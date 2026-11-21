@@ -53,8 +53,7 @@ template <version_t version_v> struct calculate_too_much_t {
   make(const auto &range_of_range) noexcept {
     calculate_too_much_t ret{};
     ret.edge_of_node = make_basic_forest<version_v>(range_of_range);
-    ret.pred_of_node =
-        make_basic_inv_forest<version_v>(ret.edge_of_node.range());
+    ret.pred_of_node = ret.edge_of_node.make_inv();
     ret.strongly_connected_components =
         calculate_strongly_connected_components(ret.edge_of_node);
     auto [sec, wc] = calculate_graph_sequenced_components(
@@ -76,8 +75,7 @@ template <version_t version_v> struct calculate_too_much_t {
     }
 
     ret.immidiate_dominators = calculate_dominators_from_entry(
-        total_node_count, ret.edge_of_node,
-        make_basic_inv_forest<version_v>(ret.edge_of_node.range()));
+        total_node_count, ret.edge_of_node, ret.edge_of_node.make_inv());
     uintlen_t i{};
     for (uintlen_t &id : ret.immidiate_dominators) {
       if (id == total_node_count) {

@@ -90,11 +90,10 @@ MJZ_CX_FN treversal_result_t<version_v>
 calculate_dominance_frontiers_given_dominators(
     immidiate_dominators_t &&immidiate_dominators,
     const basic_forest_t<version_v, R> &preds_of_node) noexcept {
-  return make_basic_inv_forest<version_v>(
-      calculate_inverse_dominance_frontiers_given_dominators(
-          std::forward<immidiate_dominators_t>(immidiate_dominators),
-          preds_of_node)
-          .range());
+  return calculate_inverse_dominance_frontiers_given_dominators(
+             std::forward<immidiate_dominators_t>(immidiate_dominators),
+             preds_of_node)
+      .make_inv();
 }
 
 template <version_t version_v,
@@ -104,11 +103,11 @@ MJZ_CX_FN treversal_result_t<version_v>
 calculate_dominance_frontiers_given_post_dominators(
     immidiate_post_dominators_t &&immidiate_post_dominators,
     const basic_forest_t<version_v, R> &edges_of_node) noexcept {
-  return make_basic_inv_forest<version_v>(
-      calculate_inverse_dominance_frontiers_given_dominators(
-          std::forward<immidiate_post_dominators_t>(immidiate_post_dominators),
-          edges_of_node)
-          .range());
+  return calculate_inverse_dominance_frontiers_given_dominators(
+             std::forward<immidiate_post_dominators_t>(
+                 immidiate_post_dominators),
+             edges_of_node)
+      .make_inv();
 }
 
 template <version_t version_v, class R = std::span<const uintlen_t>,
