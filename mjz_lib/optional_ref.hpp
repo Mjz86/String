@@ -367,7 +367,7 @@ MJZ_EXPORT namespace mjz {
   }; // namespace no_type_ns
 
   template <class T> struct optioal_of_type_helper_t {
-    using type = std::optional<T>;
+    using type = std::optional<std::remove_reference_t<T>>;
   };
   template <class T>
   requires std::same_as<std::remove_reference_t<T>, T>

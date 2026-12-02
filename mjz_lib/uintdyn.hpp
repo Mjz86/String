@@ -1368,7 +1368,8 @@ MJZ_EXPORT namespace mjz {
       return {};
     uintlen_t bw = input.bit_width();
     if (bw == 0) {
-      aligned8_output_and_temp_buffer[0] = details_ns::ascii_offset;
+      aligned8_output_and_temp_buffer[0] = std::bit_cast<uint64_t>(
+          std::array{'0', '0', '0', '0', '0', '0', '0', '0'});
       return 1;
     }
 
@@ -1398,7 +1399,8 @@ MJZ_EXPORT namespace mjz {
     while (!vals[0])
       vals = vals.subspan(1);
     vectorizable_conv_base_impl<version_v>.base10p8_to_base10_u64(vals);
-    uint64_t first = (vals[0] & ~details_ns::ascii_offset);
+    uint64_t first = (vals[0] & ~std::bit_cast<uint64_t>(std::array{
+                                    '0', '0', '0', '0', '0', '0', '0', '0'}));
     uintlen_t count = vals.size() * 8;
     uintlen_t offset{};
     if constexpr (std::endian::big == std::endian::native) {

@@ -386,7 +386,7 @@ MJZ_EXPORT namespace mjz {
       m_exponent = !m_coeffient ? 0 : m_exponent;
       is_neg = m_coeffient < 0;
       m_coeffient = is_neg ? int64_t(1 + ~uint64_t(m_coeffient)) : m_coeffient;
-      uint64_t cof_log = log2_ceil_of_val_create(uint64_t(m_coeffient));
+      uint64_t cof_log = std::bit_width(uint64_t(m_coeffient));
       int64_t cof_log_delta{cof_log_dest - int64_t(cof_log)};
       m_exponent -= cof_log_delta;
       uint64_t coeffient = uint64_t(m_coeffient);
