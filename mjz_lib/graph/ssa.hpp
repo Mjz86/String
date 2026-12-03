@@ -131,11 +131,29 @@ calculate_noop_blocks_of_var(uintlen_t var_count,
 
 template <version_t version_v>
 MJZ_CX_FN treversal_result_t<version_v>
-calculate_read_write_blocks_of_var(uintlen_t var_count,
-                                   const auto &events_of_block) noexcept {
+calculate_read_and_write_blocks_of_var(uintlen_t var_count,
+                                       const auto &events_of_block) noexcept {
   return calculate_pred_blocks_of_var<version_v>(
       var_count, events_of_block,
       [](bool read, bool write) noexcept { return read && write; });
+}
+
+template <version_t version_v>
+MJZ_CX_FN treversal_result_t<version_v>
+calculate_read_or_write_blocks_of_var(uintlen_t var_count,
+                                      const auto &events_of_block) noexcept {
+  return calculate_pred_blocks_of_var<version_v>(
+      var_count, events_of_block,
+      [](bool read, bool write) noexcept { return read || write; });
+}
+
+template <version_t version_v>
+MJZ_CX_FN treversal_result_t<version_v>
+calculate_read_xor_write_blocks_of_var(uintlen_t var_count,
+                                       const auto &events_of_block) noexcept {
+  return calculate_pred_blocks_of_var<version_v>(
+      var_count, events_of_block,
+      [](bool read, bool write) noexcept { return read != write; });
 }
 
 using dummy_lambda_t = decltype([](auto &&...) noexcept {});
