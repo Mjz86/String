@@ -35,10 +35,10 @@ template <version_t version_v, class Rdf = std::span<const uintlen_t>,
 MJZ_CX_FN treversal_result_t<version_v> calculate_blocks_of_phis(
     const basic_forest_t<version_v, Rdf> &dominance_frontiers,
     const basic_forest_t<version_v, Rvdf> &write_blocks_of_var) noexcept {
-  uintlen_t total_node_count = std::ranges::size(dominance_frontiers.range());
+  uintlen_t total_node_count = dominance_frontiers.node_count();
   treversal_result_t<version_v> inv_ret{};
   std::vector<uintlen_t> idf{};
-  inv_ret.nodes_index.reserve(std::ranges::size(write_blocks_of_var.range()));
+  inv_ret.nodes_index.reserve(write_blocks_of_var.node_count());
   inv_ret.edges.reserve(total_node_count + dominance_frontiers.edges.size());
   idf.reserve(total_node_count);
   for (const auto &write_row : write_blocks_of_var.range()) {

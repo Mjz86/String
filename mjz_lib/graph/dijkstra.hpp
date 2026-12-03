@@ -240,8 +240,7 @@ MJZ_CX_FN tuple_t<
 calculate_shortest_positive_path_distanced(
     uintlen_t entry_index, const basic_forest_t<version_v, T> &graph,
     edge_wights_t &&weight_of_adjust) noexcept {
-  auto node_parents =
-      std::vector<uintlen_t>(std::ranges::size(graph.range()), uintlen_t(-1));
+  auto node_parents = std::vector<uintlen_t>(graph.node_count(), uintlen_t(-1));
   auto distance_metic_ = calculate_shortest_positive_path_distanced_impl_(
       entry_index, graph, weight_of_adjust,
       [&](uintlen_t, uintlen_t from_index, uintlen_t to_index) noexcept {

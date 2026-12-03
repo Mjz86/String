@@ -186,7 +186,7 @@ MJZ_CX_FN treversal_result_t<version_v>
 calculate_strongly_connected_components_with_entry(
     uintlen_t entry_node,
     const basic_forest_t<version_v, R> &edge_of_node_) noexcept {
-  uintlen_t total_node_count = std::ranges::size(edge_of_node_.range());
+  uintlen_t total_node_count = edge_of_node_.node_count();
   return calculate_strongly_connected_components_with_order(
       edge_of_node_,
       std::views::iota(entry_node, entry_node + total_node_count) |
@@ -198,7 +198,7 @@ calculate_strongly_connected_components_with_entry(
 template <version_t version_v, class R = std::span<const uintlen_t>>
 MJZ_CX_FN treversal_result_t<version_v> calculate_strongly_connected_components(
     const basic_forest_t<version_v, R> &edge_of_node_) noexcept {
-  uintlen_t total_node_count = std::ranges::size(edge_of_node_.range());
+  uintlen_t total_node_count = edge_of_node_.node_count();
   return calculate_strongly_connected_components_with_order(
       edge_of_node_,
       std::views::iota(total_node_count ^ total_node_count, total_node_count));

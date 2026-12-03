@@ -291,7 +291,7 @@ MJZ_CX_FN
         const basic_forest_t<version_v, R1>
             &scc_forest_with_topological_sequnce,
         const basic_forest_t<version_v, R2> &preds_of_node) noexcept {
-  uintlen_t total_node_count = std::ranges::size(preds_of_node.range());
+  uintlen_t total_node_count = preds_of_node.node_count();
   std::vector<uintlen_t> monotonic_dominator_ordenal(total_node_count * 2,
                                                      uintlen_t(-1));
   auto frozen_ordenal = std::span<uintlen_t>(monotonic_dominator_ordenal)

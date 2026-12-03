@@ -370,7 +370,7 @@ MJZ_CX_FN void union_unreducibles_given_depth_first_and_dominance_intervals(
     depth_first_interval_end_t &&depth_first_interval_end,
     const basic_forest_t<version_v, R> &edge_of_node_,
     visit_range_t &&visit_range) noexcept {
-  ret.init(std::ranges::size(edge_of_node_.range()));
+  ret.init(edge_of_node_.node_count());
   for_each_unreducibles_given_depth_first_and_dominance_intervals(
       dominance_interval_begin, dominance_interval_end,
       depth_first_interval_begin, depth_first_interval_end, edge_of_node_,

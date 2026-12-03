@@ -71,8 +71,7 @@ template <version_t version_v, class T>
 MJZ_CX_FN pair_t<std::vector<uintlen_t>, uintlen_t>
 color_graph_greedy(const basic_forest_t<version_v, T> &graph) noexcept {
   return color_graph_greedy_by_order(
-      graph, std::views::iota(uintlen_t(0),
-                              uintlen_t(std::ranges::size(graph.range()))));
+      graph, std::views::iota(uintlen_t(0), graph.node_count()));
 }
 
 template <

@@ -182,8 +182,7 @@ struct MJZ_maybe_trivially_relocatable basic_forest_t {
   template <usable_index_range_c<version_v> R>
   MJZ_CX_FN basic_forest_t<version_v, std::vector<uintlen_t>>
   transform_node_only(R &&index_range) const noexcept {
-    asserts(asserts.assume_rn,
-            std::ranges::size(index_range) == std::ranges::size(range()));
+    asserts(asserts.assume_rn, std::ranges::size(index_range) == node_count());
     basic_forest_t<version_v, std::vector<uintlen_t>> ordered{};
     ordered.nodes_index.reserve(nodes_index.size());
     ordered.edges.reserve(edges.size());
@@ -197,8 +196,7 @@ struct MJZ_maybe_trivially_relocatable basic_forest_t {
   template <usable_index_range_c<version_v> R>
   MJZ_CX_FN basic_forest_t<version_v, std::vector<uintlen_t>>
   transform_edge_only(R &&index_range) const noexcept {
-    asserts(asserts.assume_rn,
-            std::ranges::size(index_range) == std::ranges::size(range()));
+    asserts(asserts.assume_rn, std::ranges::size(index_range) == node_count());
     basic_forest_t<version_v, std::vector<uintlen_t>> ret{};
     ret.nodes_index = nodes_index;
     auto v = edges | std::views::transform(
@@ -224,16 +222,14 @@ struct MJZ_maybe_trivially_relocatable basic_forest_t {
   MJZ_CX_FN basic_forest_t<version_v, std::vector<uintlen_t>>
   transform(R &&index_range) const noexcept {
     auto inv = range_bijective_inv<version_v>(index_range);
-    asserts(asserts.assume_rn,
-            std::ranges::size(inv) == std::ranges::size(range()));
+    asserts(asserts.assume_rn, std::ranges::size(inv) == node_count());
     return transform_impl_(index_range, std::move(inv));
   }
   template <usable_index_range_c<version_v> R>
   MJZ_CX_FN basic_forest_t<version_v, std::vector<uintlen_t>>
   inv_transform(R &&index_range) const noexcept {
     auto inv = range_bijective_inv<version_v>(index_range);
-    asserts(asserts.assume_rn,
-            std::ranges::size(inv) == std::ranges::size(range()));
+    asserts(asserts.assume_rn, std::ranges::size(inv) == node_count());
     return transform_impl_(std::move(inv), index_range);
   }
 

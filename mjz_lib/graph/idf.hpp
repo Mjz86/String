@@ -38,7 +38,7 @@ MJZ_CX_FN treversal_result_t<version_v>
 calculate_inverse_dominance_frontiers_given_dominators(
     immidiate_dominators_t &&immidiate_dominators,
     const basic_forest_t<version_v, R> &preds_of_node) noexcept {
-  uintlen_t total_node_count = std::ranges::size(preds_of_node.range());
+  uintlen_t total_node_count = preds_of_node.node_count();
   treversal_result_t<version_v> ret{};
   ret.nodes_index.reserve(total_node_count);
   ret.edges.reserve(total_node_count + std::ranges::size(preds_of_node.edges));

@@ -553,8 +553,8 @@ MJZ_CX_FN
     calculate_graph_topo_sequenced_components(
         const basic_forest_t<version_v, R1> &scc_forest_,
         const basic_forest_t<version_v, R2> &edge_of_node_) noexcept {
-  uintlen_t total_node_count = std::ranges::size(edge_of_node_.range());
-  uintlen_t total_scc_count = std::ranges::size(scc_forest_.range());
+  uintlen_t total_node_count = edge_of_node_.node_count();
+  uintlen_t total_scc_count = scc_forest_.node_count();
   auto [sequence_number, wave_count] =
       calculate_graph_sequenced_components(scc_forest_, edge_of_node_);
   MJZ_UNUSED auto scc_indexies_compl =

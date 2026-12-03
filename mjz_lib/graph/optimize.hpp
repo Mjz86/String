@@ -37,7 +37,7 @@ optimize_transformer_ordering_graph(
     const basic_forest_t<version_v, T> &suboptimal_indexed_graph,
     auto &&index_transformer) noexcept {
   auto order = optimize_transformer_ordering<version_v>(
-      std::ranges::size(suboptimal_indexed_graph.range()), index_transformer);
+      suboptimal_indexed_graph.node_count(), index_transformer);
   return {order, organize_graph_edges(
                      suboptimal_indexed_graph,
                      [&](uintlen_t lhs, uintlen_t rhs) noexcept {
@@ -160,8 +160,7 @@ template <version_t version_v, class T>
 MJZ_CX_FN std::vector<uintlen_t> optimize_maximum_cardinality_search_ordering(
     const basic_forest_t<version_v, T> &graph) noexcept {
   return optimize_maximum_cardinality_search_ordering(
-      graph, std::views::iota(uintlen_t(),
-                              uintlen_t(std::ranges::size(graph.range()))));
+      graph, std::views::iota(uintlen_t(), graph.node_count()));
 }
 
 template <version_t version_v, class T, usable_index_range_c<version_v> R>
@@ -215,8 +214,7 @@ template <version_t version_v, class T>
 MJZ_CX_FN std::vector<uintlen_t> optimize_maximum_degree_ordering(
     const basic_forest_t<version_v, T> &graph) noexcept {
   return optimize_maximum_degree_ordering(
-      graph, std::views::iota(uintlen_t(),
-                              uintlen_t(std::ranges::size(graph.range()))));
+      graph, std::views::iota(uintlen_t(), graph.node_count()));
 }
 };     // namespace mjz::graph_ns
 #endif // MJZ_SRC_GRAPH_optimize_FILE_
