@@ -28,7 +28,7 @@ SOFTWARE.
 #define MJZ_LIB_FILE_UINTN_HPP_
 
 MJZ_EXPORT namespace mjz {
-  namespace uint_to_ascci_ns0 {
+  inline namespace uint_to_ascci_ns0 {
   constexpr inline size_t int_to_dec(char *buffer, const size_t cap,
                                      std::integral auto num_) noexcept;
   } // namespace uint_to_ascci_ns0
@@ -1116,6 +1116,7 @@ MJZ_EXPORT namespace mjz {
     return tuple_t{fraction_bit_count, result_bit_width, factor2d,
                    most_significant_bit_is_set_comparasion_shift};
   }
+
   template <version_t version_v = version_t{}, uintlen_t n_ = 64>
   MJZ_CX_AL_FN auto get_devide_inverse_and_shift(
       uint_min_N_t<version_v, n_> max_value_,

@@ -138,7 +138,7 @@ calculate_read_write_blocks_of_var(uintlen_t var_count,
       [](bool read, bool write) noexcept { return read && write; });
 }
 
-using dummy_lambda_t_impl_ = decltype([](auto &&...) noexcept {});
+using dummy_lambda_t = decltype([](auto &&...) noexcept {});
 
 template <version_t version_v,
           usable_index_range_c<version_v> idoms_t = std::span<const uintlen_t>,
@@ -159,8 +159,7 @@ rename_ssa(std::vector<uintlen_t> &scratch_buffer, uintlen_t var_count,
            const auto &events_of_block, auto &&set_phi_source,
            auto &&set_phi_slot, auto &&set_read_source, auto &&set_write_source,
            auto &&start_block, auto &&children_block, auto &&end_block,
-           auto &&push_log = dummy_lambda_t_impl_{},
-           auto &&pop_log = dummy_lambda_t_impl_{}) noexcept {
+           auto &&push_log, auto &&pop_log) noexcept {
   struct frame_members_t {
     uintlen_t &child_idx;
   };
@@ -402,7 +401,7 @@ template <version_t version_v> struct edge_class_grouped_t {
     asserts(asserts.assume_rn, class_count);
     const uintlen_t base = edge_source * class_count;
     auto view = std::views::iota(uintlen_t(), class_count) |
-                std::views::transform([](uintlen_t cls) noexcept {
+                std::views::transform([this, base](uintlen_t cls) noexcept {
                   return class_start[base + cls];
                 });
     return uintlen_t(std::ranges::upper_bound(view, edge_index) -
@@ -419,9 +418,7 @@ template <version_t version_v> struct edge_class_grouped_t {
   }
 };
 
-template <version_t version_v, class Rsu = std::span<const uintlen_t>,
-          class Rpr = std::span<const uintlen_t>,
-          usable_index_range_c<version_v> spbij_t>
+template <version_t version_v, class Rpr = std::span<const uintlen_t>>
 MJZ_CX_FN edge_class_grouped_t<version_v> make_edge_class_grouped_forest(
     const basic_forest_t<version_v, Rpr> &succ_of_block, auto &&edge_class,
     uintlen_t class_count_) noexcept {
@@ -430,7 +427,7 @@ MJZ_CX_FN edge_class_grouped_t<version_v> make_edge_class_grouped_forest(
   const uintlen_t node_count = succ_of_block.node_count();
   const uintlen_t edge_count = succ_of_block.edge_count();
   ret.class_start = std::vector<uintlen_t>(node_count * class_count_ * 2);
-  ret.old_edge_to_new = std::vector<uintlen_t>(node_count);
+  ret.old_edge_to_new = std::vector<uintlen_t>(edge_count);
   std::span<uintlen_t> next_free_slot =
       std::span(ret.class_start).subspan(node_count * class_count_);
   ret.result.edges = std::vector<uintlen_t>(edge_count, uintlen_t(-1));

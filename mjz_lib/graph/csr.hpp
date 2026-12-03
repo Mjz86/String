@@ -287,7 +287,7 @@ struct MJZ_maybe_trivially_relocatable basic_forest_t {
           continue;
         edge_mapping(+edge_i, ret.edge_count(), +old_i, +new_i, +old_dest,
                      +new_dest);
-        ret.edges.push_nack(new_dest);
+        ret.edges.push_back(new_dest);
       }
     }
     return ret_;
@@ -320,9 +320,10 @@ struct MJZ_maybe_trivially_relocatable basic_forest_t {
     basic_forest_t<version_v, std::vector<uintlen_t>> ret{};
     ret.nodes_index.reserve(node_count());
     ret.edges.reserve(edge_count());
-    for (auto &&edge_idx_range : index_range()) {
+    auto index_range_ = index_range();
+    for (uintlen_t from : node_index_range()) {
       ret.nodes_index.push_back(uintlen_t(ret.edges.size()));
-      for (uintlen_t edge_idx : edge_idx_range) {
+      for (uintlen_t edge_idx : index_range_[from]) {
         uintlen_t to = edges[edge_idx];
         if (keep_edge_predicate_map(+edge_idx, uintlen_t(ret.edges.size()),
                                     +from, +to)) {
