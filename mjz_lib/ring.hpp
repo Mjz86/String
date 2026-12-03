@@ -23,12 +23,13 @@ SOFTWARE.
 
 #ifndef MJZ_SRC_ring_base_FILE_
 #define MJZ_SRC_ring_base_FILE_
-#include "../releasers.hpp"
+#include "versions.hpp"
 
 MJZ_EXPORT
 //
 namespace mjz {
 template <version_t version_v> class basic_index_ring_t {
+public:
   uintlen_t capacity{};
   uintlen_t head{};
   uintlen_t tail{};
@@ -93,7 +94,7 @@ template <version_t version_v> class basic_index_ring_t {
   }
 
   MJZ_CX_FN uintlen_t dequeue() noexcept {
-    if (empty())
+    if (is_empty())
       return uintlen_t(-1);
     const uintlen_t i = front();
     ++head;

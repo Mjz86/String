@@ -28,6 +28,11 @@ SOFTWARE.
 #define MJZ_LIB_FILE_UINTN_HPP_
 
 MJZ_EXPORT namespace mjz {
+  namespace uint_to_ascci_ns0 {
+  constexpr inline size_t int_to_dec(char *buffer, const size_t cap,
+                                     std::integral auto num_) noexcept;
+  } // namespace uint_to_ascci_ns0
+  using uint_to_ascci_ns0::int_to_dec;
   inline namespace uint_ex_t {
   template <class T>
   concept fixed_extended_ingeral_c = requires() {

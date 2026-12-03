@@ -400,5 +400,28 @@ MJZ_CX_FN uintlen_t count_unreducibles_given_dfs_and_dominance_intervals(
       depth_first_interval_begin, depth_first_interval_end, edge_of_node_,
       visit_range, [](auto &&...) noexcept {}, [](auto &&...) noexcept {});
 }
+
+template <version_t version_v, class R = std::span<const uintlen_t>,
+          usable_index_range_c<version_v> Rt = std::span<const uintlen_t>>
+MJZ_CX_FN uintlen_t for_each_unreachable_block(
+    const basic_forest_t<version_v, R> &edge_of_node_, Rt &&entries_range,
+    auto &&unreachable_block_callback) noexcept {
+  const uintlen_t node_count = edge_of_node_.node_count();
+  std::vector<uintlen_t> scratch(node_count * 2, 0);
+  auto level = std::span<uintlen_t>(scratch).subspan(0, node_count);
+  auto order = std::span<uintlen_t>(scratch).subspan(node_count, node_count);
+  auto dummy_callback = [](auto &&...) noexcept {};
+  std::ignore = calculate_breadth_first_levels_no_parent<version_v>(
+      level, order, edge_of_node_, std::forward<Rt>(entries_range),
+      dummy_callback, dummy_callback, dummy_callback);
+  uintlen_t unreachable_count{};
+  for (uintlen_t node : edge_of_node_.node_index_range()) {
+    if (level[node])
+      continue;
+    unreachable_count++;
+    unreachable_block_callback(+node);
+  }
+  return unreachable_count;
+}
 };     // namespace mjz::graph_ns
 #endif // MJZ_SRC_GRAPH_search_FILE_

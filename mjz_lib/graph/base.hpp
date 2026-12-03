@@ -72,9 +72,12 @@ concept mutable_index_range_c =
 template <version_t version_v, usable_index_range_c<version_v> R>
 MJZ_CX_FN std::vector<uintlen_t> range_bijective_inv(R &&index_range) noexcept {
   uintlen_t sz = std::ranges::size(index_range);
-  std::vector<uintlen_t> inverse_index_range(sz);
+  std::vector<uintlen_t> inverse_index_range(sz, uintlen_t(-1));
   for (uintlen_t i : std::views::iota(uintlen_t(0), sz)) {
-    inverse_index_range[index_range[i]] = i;
+    uintlen_t invi = index_range[i];
+    if (uintlen_t(-1) == invi)
+      continue;
+    inverse_index_range[invi] = i;
   }
   return inverse_index_range;
 }
@@ -145,13 +148,13 @@ template <usable_type_iter_c<uintlen_t &> iter_t> struct word_call_stack_t {
   template <class T, size_t... Is>
   MJZ_CX_FN auto abs_object_impl(uintlen_t offset,
                                  std::index_sequence<Is...>) noexcept {
-    return T{call_stack.word(offset + Is)...};
+    return T{word(offset + Is)...};
   };
 
   template <class T, size_t... Is>
   MJZ_CX_FN auto abs_object_impl(uintlen_t offset,
                                  std::index_sequence<Is...>) const noexcept {
-    return T{call_stack.word(offset + Is)...};
+    return T{word(offset + Is)...};
   };
 
   template <class T>

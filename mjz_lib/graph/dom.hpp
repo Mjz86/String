@@ -228,6 +228,44 @@ MJZ_CX_FN std::vector<uintlen_t> calculate_dominators_from_entry(
 }
 
 template <version_t version_v,
+          index_range_of_c<version_v> Rt = std::span<const uintlen_t>>
+MJZ_CX_FN std::vector<uintlen_t> calculate_dominators_from_entries_impl(
+    Rt &&entries_range,
+    basic_forest_t<version_v, std::vector<uintlen_t>> edge_of_node_) noexcept {
+  edge_of_node_.nodes_index.push_back(edge_of_node_.edges.size());
+  edge_of_node_.edges.insert(edge_of_node_.edges.end(),
+                             std::ranges::begin(entries_range),
+                             std::ranges::end(entries_range));
+  std::vector<uintlen_t> idoms = calculate_dominators_from_entry(
+      node_count, edge_of_node_, edge_of_node_.make_inv());
+  for (uintlen_t node : std::views::iota(uintlen_t(), node_count)) {
+    if (idoms[node] == node_count)
+      idoms[node] = node;
+  }
+  return idoms;
+}
+
+template <version_t version_v,
+          index_range_of_c<version_v> Rt = std::span<const uintlen_t>>
+MJZ_CX_FN std::vector<uintlen_t> calculate_dominators_from_entries(
+    Rt &&entries_range,
+    const basic_forest_t<version_v, R2> &edge_of_node_) noexcept {
+  return calculate_dominators_from_entries_impl<version_v, Rt>(
+      std::forward<Rt>(entries_range),
+      make_basic_forest<version_v>(edge_of_node_.range()));
+}
+
+template <version_t version_v,
+          index_range_of_c<version_v> Rt = std::span<const uintlen_t>>
+MJZ_CX_FN std::vector<uintlen_t> calculate_post_dominators_from_exits(
+    Rt &&exits_range,
+    const basic_forest_t<version_v, R2> &edge_of_node_) noexcept {
+  return calculate_dominators_from_entries_impl<version_v, Rt>(
+      std::forward<Rt>(exits_range),
+      make_basic_inv_forest<version_v>(edge_of_node_.range()));
+}
+
+template <version_t version_v,
           usable_index_range_c<version_v> immidiate_dominators_t>
 MJZ_CX_FN basic_forest_t<version_v, std::vector<uintlen_t>>
 make_dominator_forest_given_dominators(

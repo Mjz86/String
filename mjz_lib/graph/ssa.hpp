@@ -53,6 +53,28 @@ MJZ_CX_FN treversal_result_t<version_v> calculate_blocks_of_phis(
 
 template <version_t version_v, class Rdf = std::span<const uintlen_t>,
           class Rvdf = std::span<const uintlen_t>>
+MJZ_CX_FN uintlen_t for_each_phi_block_of_var(
+    const basic_forest_t<version_v, Rdf> &dominance_frontiers,
+    const basic_forest_t<version_v, Rvdf> &write_blocks_of_var,
+    auto &&phi_block_callback) noexcept {
+  std::vector<uintlen_t> idf{};
+  uintlen_t total_pair_count{};
+  uintlen_t var_index{};
+  for (const auto &write_row : write_blocks_of_var.range()) {
+    idf.clear();
+    calculate_iterated_dominance_frontiers_given_dominance_frontiers<version_v>(
+        idf, dominance_frontiers, write_row);
+    for (const uintlen_t block_index : idf) {
+      total_pair_count++;
+      phi_block_callback(+var_index, +block_index);
+    }
+    var_index++;
+  }
+  return total_pair_count;
+}
+
+template <version_t version_v, class Rdf = std::span<const uintlen_t>,
+          class Rvdf = std::span<const uintlen_t>>
 MJZ_CX_FN treversal_result_t<version_v> calculate_phis_of_block(
     const basic_forest_t<version_v, Rdf> &dominance_frontiers,
     const basic_forest_t<version_v, Rvdf> &write_blocks_of_var) noexcept {
@@ -61,6 +83,63 @@ MJZ_CX_FN treversal_result_t<version_v> calculate_phis_of_block(
       .make_inv(dominance_frontiers.node_count());
 }
 
+template <version_t version_v>
+MJZ_CX_FN treversal_result_t<version_v>
+calculate_pred_blocks_of_var(uintlen_t var_count, const auto &events_of_block,
+                             auto &&rw_pred) noexcept {
+  return make_basic_inv_forest<version_v>(
+      events_of_block |
+          std::views::transform([&]<class T>(T &&events) noexcept {
+            return std::forward<T>(events) |
+                   std::views::filter([&](const auto &event) noexcept {
+                     auto &&[source_index, var_index, reads, writes] = event;
+                     return rw_pred(bool(reads), bool(writes));
+                   }) |
+                   std::views::transform([&](auto &&event) noexcept {
+                     auto &&[source_index, var_index, reads, writes] = event;
+                     return var_index;
+                   });
+          }),
+      var_count);
+}
+
+template <version_t version_v>
+MJZ_CX_FN treversal_result_t<version_v>
+calculate_read_blocks_of_var(uintlen_t var_count,
+                             const auto &events_of_block) noexcept {
+  return calculate_pred_blocks_of_var<version_v>(
+      var_count, events_of_block,
+      [](bool read, bool) noexcept { return read; });
+}
+template <version_t version_v>
+MJZ_CX_FN treversal_result_t<version_v>
+calculate_write_blocks_of_var(uintlen_t var_count,
+                              const auto &events_of_block) noexcept {
+  return calculate_pred_blocks_of_var<version_v>(
+      var_count, events_of_block,
+      [](bool, bool write) noexcept { return write; });
+}
+
+template <version_t version_v>
+MJZ_CX_FN treversal_result_t<version_v>
+calculate_noop_blocks_of_var(uintlen_t var_count,
+                             const auto &events_of_block) noexcept {
+  return calculate_pred_blocks_of_var<version_v>(
+      var_count, events_of_block,
+      [](bool read, bool write) noexcept { return !(read || write); });
+}
+
+template <version_t version_v>
+MJZ_CX_FN treversal_result_t<version_v>
+calculate_read_write_blocks_of_var(uintlen_t var_count,
+                                   const auto &events_of_block) noexcept {
+  return calculate_pred_blocks_of_var<version_v>(
+      var_count, events_of_block,
+      [](bool read, bool write) noexcept { return read && write; });
+}
+
+using dummy_lambda_t_impl_ = decltype([](auto &&...) noexcept {});
+
 template <version_t version_v,
           usable_index_range_c<version_v> idoms_t = std::span<const uintlen_t>,
           class Rdf = std::span<const uintlen_t>,
@@ -68,17 +147,20 @@ template <version_t version_v,
           class Rpr = std::span<const uintlen_t>,
           class Rph = std::span<const uintlen_t>,
           usable_index_range_c<version_v> spbij_t>
-MJZ_CX_FN void rename_ssa(
-    std::vector<uintlen_t> &scratch_buffer, uintlen_t var_count,
-    uintlen_t source_count, uintlen_t write_count, const idoms_t &idom_of_block,
-    const graph_ns::basic_forest_t<version_v, Rdf> &dom_forest,
-    const graph_ns::basic_forest_t<version_v, Rsu> &succs_of_block,
-    const graph_ns::basic_forest_t<version_v, Rpr> &preds_of_block,
-    const spbij_t &succ_edge_to_pred_bijective_map,
-    const graph_ns::basic_forest_t<version_v, Rph> &phis_of_block,
-    const auto &events_of_block, auto &&set_phi_source, auto &&set_phi_slot,
-    auto &&set_read_source, auto &&set_write_source, auto &&start_block,
-    auto &&children_block, auto &&end_block) noexcept {
+MJZ_CX_FN void
+rename_ssa(std::vector<uintlen_t> &scratch_buffer, uintlen_t var_count,
+           uintlen_t source_count, uintlen_t write_count,
+           const idoms_t &idom_of_block,
+           const graph_ns::basic_forest_t<version_v, Rdf> &dom_forest,
+           const graph_ns::basic_forest_t<version_v, Rsu> &succs_of_block,
+           const graph_ns::basic_forest_t<version_v, Rpr> &preds_of_block,
+           const spbij_t &succ_edge_to_pred_bijective_map,
+           const graph_ns::basic_forest_t<version_v, Rph> &phis_of_block,
+           const auto &events_of_block, auto &&set_phi_source,
+           auto &&set_phi_slot, auto &&set_read_source, auto &&set_write_source,
+           auto &&start_block, auto &&children_block, auto &&end_block,
+           auto &&push_log = dummy_lambda_t_impl_{},
+           auto &&pop_log = dummy_lambda_t_impl_{}) noexcept {
   struct frame_members_t {
     uintlen_t &child_idx;
   };
@@ -112,7 +194,9 @@ MJZ_CX_FN void rename_ssa(
 
   auto pop_def = [&]() noexcept {
     write_log_t def = call_stack.template pop_object<write_log_t>();
-    variable_top_compl[def.variable_index] = ~def.source_index;
+    uintlen_t pop_top = ~std::exchange(variable_top_compl[def.variable_index],
+                                       ~def.source_index);
+    pop_log(+def.variable_index, +pop_top, +def.source_index);
   };
 
   auto var_top = [&](uintlen_t var_index) noexcept {
@@ -123,19 +207,21 @@ MJZ_CX_FN void rename_ssa(
     def.variable_index = var_index;
     def.source_index = ~variable_top_compl[var_index];
     variable_top_compl[var_index] = ~source_index;
+    push_log(+def.variable_index, +source_index, +def.source_index);
   };
   auto process_block = [&](uintlen_t block_index) noexcept {
     for (const uintlen_t phi : phi_index_range[block_index]) {
+      const uintlen_t phi_var_index = phis_of_block.edges[phi];
       set_phi_source(source_count + phi, +phi, +block_index,
-                     +var_top(phis_of_block.edges[phi]));
-      push_def(source_count + phi, phis_of_block.edges[phi]);
+                     +var_top(phi_var_index), +phi_var_index);
+      push_def(source_count + phi, phi_var_index);
     }
     uintlen_t event_idx{};
     for (auto &&[source_index, var_index, reads, writes] :
          events_of_block[block_index]) {
       if (reads) {
         set_read_source(+source_index, +event_idx, +block_index,
-                        +var_top(var_index));
+                        +var_top(var_index), var_index);
       }
       if (writes) {
         set_write_source(+source_index, +event_idx, +block_index, +var_index);
@@ -150,9 +236,10 @@ MJZ_CX_FN void rename_ssa(
       const uintlen_t pred_slot =
           index_prd_edge - preds_of_block.nodes_index[succ_block_index];
       for (const uintlen_t phi : phi_index_range[succ_block_index]) {
+        const uintlen_t phi_var_index = phis_of_block.edges[phi];
         set_phi_slot(+phi, +pred_slot, +index_suc_edge, +index_prd_edge,
-                     +block_index, +succ_block_index,
-                     +var_top(phis_of_block.edges[phi]));
+                     +block_index, +succ_block_index, +var_top(phi_var_index),
+                     +phi_var_index);
       }
     }
   };
@@ -220,6 +307,163 @@ calculate_reflow_plan(const Rhc &head_count_of_block,
     block_index++;
   }
   ret[block_index] = instruction_index;
+  return ret;
+}
+
+template <version_t version_v, usable_index_range_c<version_v> phi_args_t =
+                                   std::span<const uintlen_t>>
+MJZ_CX_FN uintlen_t calculate_trivial_phi_picked(
+    const phi_args_t &phi_args, uintlen_t dst = uintlen_t(-1)) noexcept {
+  uintlen_t pick = uintlen_t(-1);
+  for (uintlen_t arg : phi_args) {
+    if (arg == uintlen_t(-1) || arg == dst)
+      continue;
+    if (pick == uintlen_t(-1)) {
+      pick = arg;
+      continue;
+    }
+    if (pick != arg) {
+      return uintlen_t(-1);
+    }
+  }
+  return pick;
+}
+template <version_t version_v,
+          usable_index_range_c<version_v> idoms_t = std::span<const uintlen_t>,
+          class Rdf = std::span<const uintlen_t>,
+          class Rsu = std::span<const uintlen_t>,
+          class Rpr = std::span<const uintlen_t>,
+          class Rph = std::span<const uintlen_t>,
+          usable_index_range_c<version_v> spbij_t>
+MJZ_CX_FN uintlen_t for_each_maybe_uninitialized_read(
+    std::vector<uintlen_t> &scratch_buffer, uintlen_t var_count,
+    uintlen_t source_count, uintlen_t write_count, const idoms_t &idom_of_block,
+    const graph_ns::basic_forest_t<version_v, Rdf> &dom_forest,
+    const graph_ns::basic_forest_t<version_v, Rsu> &succs_of_block,
+    const graph_ns::basic_forest_t<version_v, Rpr> &preds_of_block,
+    const spbij_t &succ_edge_to_pred_bijective_map,
+    const graph_ns::basic_forest_t<version_v, Rph> &phis_of_block,
+    const auto &events_of_block, auto &&on_uninitialized_read,
+    auto &&on_uninitialized_phi_operand,
+    auto &&on_uninitialized_phi_entry) noexcept {
+  uintlen_t report_count{};
+  auto dummy_callback = [](auto &&...) noexcept {};
+  graph_ns::rename_ssa<version_v>(
+      scratch_buffer, var_count, source_count, write_count, idom_of_block,
+      dom_forest, succs_of_block, preds_of_block,
+      succ_edge_to_pred_bijective_map, phis_of_block, events_of_block,
+      /*set_phi_source*/
+      [&](uintlen_t, uintlen_t phi, uintlen_t block, uintlen_t reach,
+          uintlen_t phi_var_index) noexcept {
+        if (reach != uintlen_t(-1))
+          return;
+        report_count++;
+        on_uninitialized_phi_entry(+phi, +block, +phi_var_index);
+      },
+      /*set_phi_slot*/
+      [&](uintlen_t phi, uintlen_t slot, uintlen_t succ_edge,
+          uintlen_t pred_edge, uintlen_t from, uintlen_t to, uintlen_t reach,
+          uintlen_t phi_var_index) noexcept {
+        if (reach != uintlen_t(-1))
+          return;
+        report_count++;
+        on_uninitialized_phi_operand(+phi, +slot, +succ_edge, +pred_edge, +from,
+                                     +to, +phi_var_index);
+      },
+      /*set_read_source*/
+      [&](uintlen_t source_index, uintlen_t event_index, uintlen_t block,
+          uintlen_t reach, uintlen_t var_index) noexcept {
+        if (reach != uintlen_t(-1))
+          return;
+        report_count++;
+        on_uninitialized_read(+source_index, +event_index, +block, +var_index);
+      },
+      /*set_write_source*/ dummy_callback, /*start_block*/ dummy_callback,
+      /*children_block*/ dummy_callback,
+      /*end_block*/ dummy_callback, /*push_log*/
+      dummy_callback, /*pop_log*/ dummy_callback);
+  return report_count;
+}
+
+template <version_t version_v> struct edge_class_grouped_t {
+  treversal_result_t<version_v> result{};
+  std::vector<uintlen_t> old_edge_to_new{};
+  std::vector<uintlen_t> class_start{};
+  uintlen_t class_count{};
+  MJZ_CX_FN uintlen_t slot_in_class(uintlen_t edge_index, uintlen_t cls,
+                                    uintlen_t edge_source) const noexcept {
+    asserts(asserts.assume_rn, cls < class_count);
+    const uintlen_t start = class_start[edge_source * class_count + cls];
+    asserts(asserts.assume_rn, edge_index >= start);
+    return edge_index - start;
+  }
+  MJZ_CX_FN uintlen_t class_of_slot(uintlen_t edge_index,
+                                    uintlen_t edge_source) const noexcept {
+    asserts(asserts.assume_rn, class_count);
+    const uintlen_t base = edge_source * class_count;
+    auto view = std::views::iota(uintlen_t(), class_count) |
+                std::views::transform([](uintlen_t cls) noexcept {
+                  return class_start[base + cls];
+                });
+    return uintlen_t(std::ranges::upper_bound(view, edge_index) -
+                     std::ranges::begin(view)) -
+           1;
+  }
+  MJZ_CX_FN uintlen_t slot_in_class(uintlen_t edge_index,
+                                    uintlen_t cls) const noexcept {
+    return slot_in_class(edge_index, cls, result.get_edge_from(edge_index));
+  }
+
+  MJZ_CX_FN uintlen_t class_of_slot(uintlen_t edge_index) const noexcept {
+    return class_of_slot(edge_index, result.get_edge_from(edge_index));
+  }
+};
+
+template <version_t version_v, class Rsu = std::span<const uintlen_t>,
+          class Rpr = std::span<const uintlen_t>,
+          usable_index_range_c<version_v> spbij_t>
+MJZ_CX_FN edge_class_grouped_t<version_v> make_edge_class_grouped_forest(
+    const basic_forest_t<version_v, Rpr> &succ_of_block, auto &&edge_class,
+    uintlen_t class_count_) noexcept {
+  edge_class_grouped_t<version_v> ret{};
+  ret.class_count = class_count_;
+  const uintlen_t node_count = succ_of_block.node_count();
+  const uintlen_t edge_count = succ_of_block.edge_count();
+  ret.class_start = std::vector<uintlen_t>(node_count * class_count_ * 2);
+  ret.old_edge_to_new = std::vector<uintlen_t>(node_count);
+  std::span<uintlen_t> next_free_slot =
+      std::span(ret.class_start).subspan(node_count * class_count_);
+  ret.result.edges = std::vector<uintlen_t>(edge_count, uintlen_t(-1));
+  ret.result.nodes_index = std::vector<uintlen_t>(node_count);
+  auto edge_range = succ_of_block.index_range();
+  auto node_range = succ_of_block.node_index_range();
+  for (uintlen_t block : node_range) {
+    for (uintlen_t edge : edge_range[block]) {
+      const uintlen_t from_node = succ_of_block.edges[edge];
+      const uintlen_t cls = edge_class(+edge, +from_node, +block);
+      asserts(asserts.assume_rn, cls < class_count_);
+      ret.class_start[block * class_count_ + cls]++;
+    }
+  }
+  uintlen_t total{};
+  for (uintlen_t block : node_range) {
+    for (uintlen_t cls : std::views::iota(uintlen_t(), class_count_)) {
+      uintlen_t i = block * class_count_ + cls;
+      total += std::exchange(ret.class_start[i], total);
+      next_free_slot[i] = ret.class_start[i];
+    }
+  }
+  for (uintlen_t block : node_range) {
+    ret.result.nodes_index[block] = ret.class_start[block * class_count_];
+    for (uintlen_t edge : edge_range[block]) {
+      const uintlen_t from_node = succ_of_block.edges[edge];
+      const uintlen_t cls = edge_class(+edge, +from_node, +block);
+      const uintlen_t slot = next_free_slot[block * class_count_ + cls]++;
+      ret.result.edges[slot] = from_node;
+      ret.old_edge_to_new[edge] = slot;
+    }
+  }
+  ret.class_start.resize(next_free_slot.size());
   return ret;
 }
 
