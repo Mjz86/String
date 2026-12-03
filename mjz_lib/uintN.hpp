@@ -1094,7 +1094,7 @@ MJZ_EXPORT namespace mjz {
     const auto mvbw_ = uint32_t(bit_width(max_value_));
     const auto floor_log2_plus1_divisor = uint32_t(bit_width(devisor_));
     const auto bwd = floor_log2_plus1_divisor - factor2d;
-    const auto bwmv = mvbw_ - factor2d;
+    const auto bwmv = mvbw_;
     const auto ceil_log2_mv = bwmv - has_single_bit(max_value_);
     const auto ceil_log2_d = bwd - has_single_bit(devisor_);
     const auto fraction_bit_count =
