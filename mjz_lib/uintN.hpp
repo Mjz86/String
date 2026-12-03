@@ -1117,13 +1117,13 @@ MJZ_EXPORT namespace mjz {
                    most_significant_bit_is_set_comparasion_shift};
   }
   template <version_t version_v = version_t{}, uintlen_t n_ = 64>
-  MJZ_CX_AL_FN auto
-  get_devide_inverse_and_shift(uint_min_N_t<version_v, n_> max_value_,
-                               uint_min_N_t<version_v, n_> devisor_,
-                               bool reduce_ = true,
-                               uint_min_N_t<version_v, n_> modulos_percition =
-                                   uint_min_N_t<version_v, n_>{},
-                               bool two_shifts_ = false) noexcept {
+  MJZ_CX_AL_FN auto get_devide_inverse_and_shift(
+      uint_min_N_t<version_v, n_> max_value_,
+      uint_min_N_t<version_v, n_> devisor_, bool reduce_ = true,
+      uint_min_N_t<version_v, n_> modulos_percition =
+          uint_min_N_t<version_v, n_>{},
+      /* on this mode we shift the  value by second_shift then do the rest  */
+      bool two_shifts_ = false) noexcept {
     uint_min_N_t<version_v, n_ * 2 + 1> ret{1};
     const auto [fraction_bit_count, bit_count, second_shift,
                 most_significant_bit_is_set_comparasion_shift] =
