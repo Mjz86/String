@@ -39,7 +39,7 @@ calculate_strongly_connected_components_with_order_get_scc_count(
     RIR_t &&entry_node_order) noexcept {
 
   auto edge_of_node = edge_of_node_.range();
-  uintlen_t total_node_count = std::ranges::size(edge_of_node);
+  uintlen_t total_node_count = edge_of_node_.node_count();
   uintlen_t ret_append_entact_sz = ret.size();
   uintlen_t max_size_total = total_node_count * 7;
   asserts(total_node_count <= max_size_total);

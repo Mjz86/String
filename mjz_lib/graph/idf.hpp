@@ -41,7 +41,7 @@ calculate_inverse_dominance_frontiers_given_dominators(
   uintlen_t total_node_count = preds_of_node.node_count();
   treversal_result_t<version_v> ret{};
   ret.nodes_index.reserve(total_node_count);
-  ret.edges.reserve(total_node_count + std::ranges::size(preds_of_node.edges));
+  ret.edges.reserve(total_node_count + preds_of_node.edge_count());
 
   auto preds = preds_of_node.range();
   auto current_inverse_frontiers =
@@ -118,7 +118,7 @@ calculate_iterated_dominance_frontiers_given_dominance_frontiers(
     const basic_forest_t<version_v, R> &dominance_frontiers_forest,
     definion_range_t &&definion_range) noexcept {
   auto dominance_frontiers_range = dominance_frontiers_forest.range();
-  uintlen_t total_node_count = std::ranges::size(dominance_frontiers_range);
+  uintlen_t total_node_count = dominance_frontiers_forest.node_count();
   if (!total_node_count) {
     return 0;
   }

@@ -91,8 +91,8 @@ MJZ_CX_AL_FN void calculate_shortest_positive_path_entry_edge_distance_events(
       });
 }
 {
-  uintlen_t esz = std::ranges::size(graph.edges);
-  uintlen_t nsz = std::ranges::size(graph.nodes_index);
+  uintlen_t esz = graph.edge_count();
+  uintlen_t nsz = graph.node_count();
   auto it_edge_node = std::ranges::begin(graph.edges);
   auto edge_indexies = graph.index_range();
 
@@ -206,8 +206,7 @@ MJZ_CX_FN
         edge_wights_t &&weight_of_adjust, auto &&edge_select_event) noexcept {
   auto dummy = [](auto &&...) noexcept { return false; };
   using dist_t = std::remove_cvref_t<std::ranges::range_value_t<edge_wights_t>>;
-  std::vector<dist_t> distance_metic_(std::ranges::size(graph.edges) +
-                                          std::ranges::size(graph.nodes_index),
+  std::vector<dist_t> distance_metic_(graph.edge_count() + graph.node_count(),
                                       distance_inf<version_v, dist_t>());
   calculate_shortest_positive_path_entry_edge_distance_events(
       distance_metic_, entry_index, graph,
@@ -302,9 +301,8 @@ calculate_A_start_path(uintlen_t entry_index, uintlen_t exit_index,
   auto it_potential = std::ranges::begin(potential_nodes);
 
   using dist_t = std::remove_cvref_t<std::ranges::range_value_t<edge_wights_t>>;
-  uintlen_t node_sz = uintlen_t(std::ranges::size(graph.nodes_index));
-  uintlen_t distance_count =
-      uintlen_t(std::ranges::size(graph.edges)) + node_sz;
+  uintlen_t node_sz = graph.node_count();
+  uintlen_t distance_count = graph.edge_count() + node_sz;
   std::byte *calloc_ptr{};
   dist_t *ptr{};
 

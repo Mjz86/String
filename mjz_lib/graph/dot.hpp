@@ -46,8 +46,7 @@ MJZ_CX_ND_FN mjz::bstr_ns::basic_str_t<version_v> directed_graph_to_dot_styled(
     mjz::bstr_ns::basic_string_view_t<version_v> style =
         directed_graph_to_dot_style_v_<version_v>) noexcept {
   auto edge_of_node = edge_of_node_.range();
-  auto iv =
-      std::views::iota(uintlen_t(), uintlen_t(std::ranges::size(edge_of_node)));
+  auto iv = std::views::iota(uintlen_t(), edge_of_node_.node_count());
   return mjz::bstr_ns::format_ns::format(
       bstr_ns::format_ns::fmt_litteral_ns::operator_fmt<version_v,
                                                         R"RAW(digraph {} {{

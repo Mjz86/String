@@ -38,7 +38,7 @@ color_graph_greedy_by_order(const basic_forest_t<version_v, T> &graph,
                             R &&order) noexcept {
   uintlen_t color_count{};
   auto adjs = graph.range();
-  uintlen_t sz = std::ranges::size(adjs);
+  uintlen_t sz = graph.node_count();
   std::vector<uintlen_t> graph_color(sz, uintlen_t(-1));
   for (uintlen_t i : std::forward<R>(order)) {
     uintlen_t selected_color{color_count};

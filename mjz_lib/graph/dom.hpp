@@ -38,7 +38,7 @@ MJZ_CX_FN void calculate_dominators_from_entry(
     const basic_forest_t<version_v, R1> &edge_of_node_,
     const basic_forest_t<version_v, R2> &pred_of_node_) noexcept {
   auto adj = edge_of_node_.range();
-  uintlen_t total_node_count = std::ranges::size(adj);
+  uintlen_t total_node_count = edge_of_node_.node_count();
   uintlen_t ret_append_entact_sz = ret.size();
   if (!total_node_count) {
     return;

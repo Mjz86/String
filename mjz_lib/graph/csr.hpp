@@ -107,7 +107,7 @@ struct MJZ_maybe_trivially_relocatable basic_forest_t {
 
   MJZ_CX_FN std::optional<uintlen_t>
   get_edge_to_opt(uintlen_t edge_index) const noexcept {
-    if (edge_index < std::ranges::size(edges))
+    if (edge_index < edge_count())
       return get_edge_to(edge_index);
     return std::nullopt;
   }
@@ -116,7 +116,7 @@ struct MJZ_maybe_trivially_relocatable basic_forest_t {
   }
   MJZ_CX_FN std::optional<uintlen_t>
   get_edge_from_opt(uintlen_t edge_index) const noexcept {
-    if (edge_index >= std::ranges::size(edges))
+    if (edge_index >= edge_count())
       return std::nullopt;
     auto it = std::ranges::upper_bound(nodes_index, edge_index);
     return uintlen_t(it - std::ranges::begin(nodes_index)) - 1;
@@ -346,7 +346,7 @@ make_basic_forest(const auto &range_of_range) noexcept {
 
   uintlen_t accumulate{};
   for (auto &&range : range_of_range) {
-    accumulate += std::ranges::size(range);
+    accumulate += uintlen_t(std::ranges::distance(range));
   }
   ret.edges.reserve(accumulate);
   for (auto &&range : range_of_range) {
