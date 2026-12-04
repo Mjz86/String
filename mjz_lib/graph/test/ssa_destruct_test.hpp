@@ -1,0 +1,338 @@
+/*MIT License
+
+Copyright (c) 2026 Mjz86
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software") to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+*/
+// SSA destruction test : edge specific phi copies + critical edge handling +
+// parallel copy resolution + phi removal + duplicate edges + exceptional
+// edge classes , all verified semantically by running the SSA form and the
+// destructed form along the same paths .
+//
+// the cfg :
+//   B0 -----> B1 <------+
+//    |        |          | ( loop back edge )
+//    v        v          |
+//   B2 -----> B3 --------+
+//    |        |
+//    v        v
+//   B4 -----> B5
+//   B6 ( unreachable ) -> B0
+//
+// vars : v0 written B0,B1(,B6) ; v1 written B0,B2 ; v2 written B3 ;
+//        v3 written B4 ( so reading v3 via B5's B3-in-edge is uninit on a
+//        path ; v3's first read inside B4 itself is also uninit ) .
+
+// ------------------------------------------------------------------
+// converted to a header test ( mjz_lib/graph/test/ ) from
+// tests/ssa_destruct_test.cpp : the program body is verbatim ; only the include
+// paths moved and the file 's main ( ) became run_ssa_destruct_test_impl ( )
+// inside ssa_destruct_test_detail_ns . running the test :
+//   include this header and call mjz::graph_ns::test_ns::run_ssa_destruct_test(
+//   )  ( returns 0 on pass ) .
+// uses the shared ssa_pipeline.hpp harness from the same directory .
+// ------------------------------------------------------------------
+
+#ifndef MJZ_SRC_GRAPH_TEST_ssa_destruct_test_FILE_
+#define MJZ_SRC_GRAPH_TEST_ssa_destruct_test_FILE_
+
+#include "ssa_pipeline.hpp"
+#include <cstdio>
+
+namespace mjz::graph_ns::test_ns {
+namespace ssa_destruct_test_detail_ns {
+
+using namespace pi_ns;
+
+static int fails = 0;
+#define MJZ_TEST_SSA_DESTRUCT_CHECK(cond)                                      \
+  do {                                                                         \
+    if (!(cond)) {                                                             \
+      std::printf("FAIL %s : %d\n", #cond, __LINE__);                          \
+      fails++;                                                                 \
+    }                                                                          \
+  } while (0)
+
+static pi_func_t make_func() { return make_default_pi_func(); }
+
+static bool run_destruction_tests() {
+  pi_func_t f = make_func();
+  // ---- structural : the phi placement ----
+  // ( the unreachable B6's frontier B0 gets a spurious-but-harmless v0 phi ;
+  //   that is the documented input driven behavior : run
+  //   eliminate_unreachable_blocks first if that is not wanted . )
+  // B1:{v0,v1,v2} B3:{v0,v1,v2} B5:{v0,v1,v2,v3} B0:{v0} .
+  MJZ_TEST_SSA_DESTRUCT_CHECK(f.phi_count() == 11);
+  {
+    std::vector<std::pair<uintlen_t, uintlen_t>> got{};
+    for (uintlen_t b = 0; b < f.node_count; ++b)
+      for (uintlen_t phi : f.phis_f.index_range()[b])
+        got.emplace_back(b, f.phi_var(phi));
+    const std::vector<std::pair<uintlen_t, uintlen_t>> want{
+        {0, 0}, {1, 0}, {1, 1}, {1, 2}, {3, 0}, {3, 1},
+        {3, 2}, {5, 0}, {5, 1}, {5, 2}, {5, 3}};
+    MJZ_TEST_SSA_DESTRUCT_CHECK(got == want);
+  }
+  // ---- structural : exact edge -> phi operand correspondence ----
+  // every ( phi , in-edge ) fires exactly once through rename_ssa and has
+  // an operand , duplicate edges included ( none in this cfg yet ) .
+  for (const auto &[key, count] : f.slot_fire_count)
+    MJZ_TEST_SSA_DESTRUCT_CHECK(count == 1);
+  for (uintlen_t b = 0; b < f.node_count; ++b) {
+    for (uintlen_t phi : f.phis_f.index_range()[b]) {
+      for (uintlen_t pe : f.preds_f.index_range()[b]) {
+        // unreachable pred blocks never rename : their edges carry no
+        // operand ( consistent with the dominator tree walk ) .
+        const uintlen_t from = f.preds_f.edges[pe];
+        if (f.idoms_[from] == uintlen_t(-1))
+          continue;
+        MJZ_TEST_SSA_DESTRUCT_CHECK(f.phi_operand.count({phi, pe}) == 1);
+      }
+    }
+  }
+  // ---- structural : hand checked operands ( global pred edge ids ) ----
+  {
+    // B1's phi1 ( v0 ) : from B0 = source 0 , from B3 = phi4 ( B3's v0 phi )
+    const uintlen_t b1_from_b0 =
+        uintlen_t(f.preds_f.basic_index_range()[1].i) + 0;
+    const uintlen_t b1_from_b3 =
+        uintlen_t(f.preds_f.basic_index_range()[1].i) + 1;
+    MJZ_TEST_SSA_DESTRUCT_CHECK(f.preds_f.edges[b1_from_b0] == 0);
+    MJZ_TEST_SSA_DESTRUCT_CHECK(f.preds_f.edges[b1_from_b3] == 3);
+    MJZ_TEST_SSA_DESTRUCT_CHECK(f.phi_operand_of(1, b1_from_b0) == 0);
+    MJZ_TEST_SSA_DESTRUCT_CHECK(f.phi_operand_of(1, b1_from_b3) ==
+                                f.phi_source(4));
+    // B3's phi4 ( v0 ) : from B1 = source 2 , from B2 = source 0
+    const uintlen_t b3_from_b1 =
+        uintlen_t(f.preds_f.basic_index_range()[3].i) + 0;
+    const uintlen_t b3_from_b2 =
+        uintlen_t(f.preds_f.basic_index_range()[3].i) + 1;
+    MJZ_TEST_SSA_DESTRUCT_CHECK(f.preds_f.edges[b3_from_b1] == 1);
+    MJZ_TEST_SSA_DESTRUCT_CHECK(f.preds_f.edges[b3_from_b2] == 2);
+    MJZ_TEST_SSA_DESTRUCT_CHECK(f.phi_operand_of(4, b3_from_b1) == 2);
+    MJZ_TEST_SSA_DESTRUCT_CHECK(f.phi_operand_of(4, b3_from_b2) == 0);
+    // B5's phi10 ( v3 ) : from B3 = undefined , from B4 = source 7
+    const uintlen_t b5_from_b3 =
+        uintlen_t(f.preds_f.basic_index_range()[5].i) + 0;
+    const uintlen_t b5_from_b4 =
+        uintlen_t(f.preds_f.basic_index_range()[5].i) + 1;
+    MJZ_TEST_SSA_DESTRUCT_CHECK(f.phi_operand_of(10, b5_from_b3) ==
+                                uintlen_t(-1));
+    MJZ_TEST_SSA_DESTRUCT_CHECK(f.phi_operand_of(10, b5_from_b4) == 7);
+  }
+  // ---- uninitialized on some paths ----
+  {
+    std::vector<std::array<uintlen_t, 4>> reports{};
+    std::vector<uintlen_t> scratch{};
+    uintlen_t n = for_each_maybe_uninitialized_read<pi_version_v>(
+        scratch, f.var_count, f.source_count, f.source_count, f.idoms_,
+        f.dom_forest_, f.succs_f, f.preds_f, f.succ_to_pred, f.phis_f, f.events,
+        /*on_uninitialized_read (source , event , block , var)*/
+        [&](uintlen_t source, uintlen_t event, uintlen_t block,
+            uintlen_t) noexcept {
+          reports.push_back({0, source, event, block});
+        },
+        /*on_uninitialized_phi_operand (phi , slot , se , pe , from , to ,
+           var)*/
+        [&](uintlen_t, uintlen_t, uintlen_t, uintlen_t, uintlen_t from,
+            uintlen_t to, uintlen_t var) noexcept {
+          reports.push_back({1, from, to, var});
+        },
+        /*on_uninitialized_phi_entry (phi , block , var)*/
+        [&](uintlen_t phi, uintlen_t block, uintlen_t var) noexcept {
+          reports.push_back({2, phi, block, var});
+        });
+    MJZ_TEST_SSA_DESTRUCT_CHECK(n == reports.size());
+    auto has = [&](uintlen_t kind, uintlen_t a, uintlen_t b,
+                   uintlen_t c) noexcept {
+      return std::any_of(
+          reports.begin(), reports.end(), [&](const auto &r) noexcept {
+            return r[0] == kind && r[1] == a && r[2] == b && r[3] == c;
+          });
+    };
+    // the read inside B4 ( event 7 = source 7 ) reads v3 before any def :
+    MJZ_TEST_SSA_DESTRUCT_CHECK(has(0, 7, 0, 4));
+    // v3's phi at B5 fed by the B3 in-edge is undefined on that path :
+    MJZ_TEST_SSA_DESTRUCT_CHECK(has(1, 3, 5, 3));
+    // v2's phi at B5 fed by the B4 in-edge is undefined on that path :
+    MJZ_TEST_SSA_DESTRUCT_CHECK(has(1, 4, 5, 2));
+    // v2's phi at B1 has no reaching def on its own entry ( var 2 at B1 ) :
+    MJZ_TEST_SSA_DESTRUCT_CHECK(has(2, 3, 1, 2));
+  }
+  // ---- destruction ----
+  const auto edge_copies = f.destroy();
+  // critical edge : B2 -> B3 ( B2 has 2 succs , B3 has 2 preds ) carries
+  // the copies of B3's three phis ( v0 , v1 , v2 ) .
+  {
+    const uintlen_t b2_b3_edge =
+        uintlen_t(f.succs_f.basic_index_range()[2].i) + 0;
+    MJZ_TEST_SSA_DESTRUCT_CHECK(f.succs_f.edges[b2_b3_edge] == 3);
+    MJZ_TEST_SSA_DESTRUCT_CHECK(edge_copies[b2_b3_edge].size() == 3);
+  }
+  // ---- semantic : SSA form == destructed form on many paths ----
+  std::vector<std::pair<uintlen_t, uint64_t>> ssa_prints, dst_prints;
+  std::vector<uint64_t> ssa_values, dst_values;
+  uintlen_t paths = 0;
+  for (uintlen_t policy = 0; policy < 3; ++policy) {
+    for (uintlen_t steps = 2; steps <= 64; steps += 3) {
+      const auto path = f.make_path(
+          0,
+          [&](uintlen_t step, uintlen_t n) noexcept {
+            return (policy * 7 + step * 3 + steps) % n;
+          },
+          steps);
+      ssa_prints.clear();
+      dst_prints.clear();
+      f.eval_ssa(path, ssa_prints, ssa_values);
+      f.eval_destructed(path, edge_copies, dst_prints, dst_values);
+      MJZ_TEST_SSA_DESTRUCT_CHECK(ssa_prints == dst_prints);
+      MJZ_TEST_SSA_DESTRUCT_CHECK(std::equal(
+          ssa_values.begin(), ssa_values.begin() + int64_t(f.source_count),
+          dst_values.begin()));
+      paths++;
+    }
+  }
+  std::printf("  destruction paths checked: %u\n", unsigned(paths));
+  // ---- duplicate edges ----
+  {
+    pi_func_t g = make_func();
+    g.succs[0].push_back(1); // a parallel B0 -> B1 edge
+    g.build();
+    for (const auto &[key, count] : g.slot_fire_count)
+      MJZ_TEST_SSA_DESTRUCT_CHECK(count == 1);
+    const uintlen_t b1_pred_count =
+        uintlen_t(std::ranges::size(g.preds_f.range()[1]));
+    MJZ_TEST_SSA_DESTRUCT_CHECK(b1_pred_count == 3); // B0 , B0-dup , B3
+    for (uintlen_t phi : g.phis_f.index_range()[1]) {
+      uintlen_t operands = 0;
+      uintlen_t operand_count = 0;
+      for (uintlen_t pe : g.preds_f.index_range()[1])
+        operand_count += uintlen_t(g.phi_operand.count({phi, pe}));
+      operands = operand_count;
+      MJZ_TEST_SSA_DESTRUCT_CHECK(operands ==
+                                  3); // one operand per parallel edge
+    }
+    // both parallel B0->B1 edges carry the phi copies of B1 ( iterate B0's
+    // out edges by GLOBAL succ edge id , the row values are targets ) :
+    const auto copies = g.destroy();
+    uintlen_t edges_with_copies = 0;
+    for (uintlen_t se : g.succs_f.index_range()[0])
+      if (!copies[se].empty())
+        edges_with_copies++;
+    MJZ_TEST_SSA_DESTRUCT_CHECK(edges_with_copies == 2);
+    // semantic equivalence with the duplicate edge present :
+    for (uintlen_t policy = 0; policy < 3; ++policy) {
+      const auto path = g.make_path(
+          0,
+          [&](uintlen_t step, uintlen_t n) noexcept {
+            return (policy + step) % n;
+          },
+          37);
+      g.eval_ssa(path, ssa_prints, ssa_values);
+      g.eval_destructed(path, copies, dst_prints, dst_values);
+      MJZ_TEST_SSA_DESTRUCT_CHECK(ssa_prints == dst_prints);
+      MJZ_TEST_SSA_DESTRUCT_CHECK(std::equal(
+          ssa_values.begin(), ssa_values.begin() + int64_t(g.source_count),
+          dst_values.begin()));
+    }
+  }
+  // ---- exceptional edge classes ----
+  {
+    pi_func_t g = make_func();
+    // class 1 on the B3 -> B1 loop back edge ( an "unwind" path ) .
+    g.class_count_v = 2;
+    g.edge_class_of = [](uintlen_t from, uintlen_t to) noexcept {
+      return (from == 3 && to == 1) ? 1u : 0u;
+    };
+    g.build();
+    MJZ_TEST_SSA_DESTRUCT_CHECK(g.grouped_.has_value());
+    // every block's pred row is ordered class 0 then class 1 :
+    for (uintlen_t b = 0; b < g.node_count; ++b) {
+      uintlen_t prev_class = 0;
+      for (uintlen_t pe : g.preds_f.index_range()[b]) {
+        const uintlen_t from = g.preds_f.edges[pe];
+        const uintlen_t cls = g.edge_class_of(from, b);
+        MJZ_TEST_SSA_DESTRUCT_CHECK(cls >= prev_class);
+        prev_class = cls;
+      }
+    }
+    // the grouped bijection is a bijection : succ edge -> unique pred edge
+    {
+      std::vector<uintlen_t> seen(g.preds_f.edge_count(), 0);
+      for (uintlen_t se = 0; se < g.succs_f.edge_count(); ++se) {
+        const uintlen_t pe = g.succ_to_pred[se];
+        MJZ_TEST_SSA_DESTRUCT_CHECK(pe < g.preds_f.edge_count());
+        MJZ_TEST_SSA_DESTRUCT_CHECK(seen[pe] == 0);
+        seen[pe] = 1;
+      }
+    }
+    // slot correspondence stays exact through the grouped run :
+    for (const auto &[key, count] : g.slot_fire_count)
+      MJZ_TEST_SSA_DESTRUCT_CHECK(count == 1);
+    // class aware pred slots are GLOBAL edge ids : B0's single class 0 pred
+    // occupies slot 0 , so B1's class 0 row starts at 1 and its class 1 row
+    // at 2 . the lib's edge_class_grouped_t members : class_start is
+    // [block * class_count + class] , slot_in_class/class_of_slot take the
+    // GLOBAL grouped edge id .
+    const uintlen_t c0 = g.grouped_->class_start[1 * 2 + 0];
+    const uintlen_t c1 = g.grouped_->class_start[1 * 2 + 1];
+    MJZ_TEST_SSA_DESTRUCT_CHECK(c0 == 1);
+    MJZ_TEST_SSA_DESTRUCT_CHECK(c1 == 2);
+    MJZ_TEST_SSA_DESTRUCT_CHECK(g.grouped_->class_of_slot(c0 + 0) == 0);
+    MJZ_TEST_SSA_DESTRUCT_CHECK(g.grouped_->class_of_slot(c1 + 0) == 1);
+    MJZ_TEST_SSA_DESTRUCT_CHECK(g.grouped_->slot_in_class(c0 + 0, 0) == 0);
+    MJZ_TEST_SSA_DESTRUCT_CHECK(g.grouped_->slot_in_class(c1 + 0, 1) == 0);
+    // semantics survive the grouped rename + destruction :
+    const auto copies = g.destroy();
+    for (uintlen_t policy = 0; policy < 3; ++policy) {
+      const auto path = g.make_path(
+          0,
+          [&](uintlen_t step, uintlen_t n) noexcept {
+            return (policy + step) % n;
+          },
+          37);
+      g.eval_ssa(path, ssa_prints, ssa_values);
+      g.eval_destructed(path, copies, dst_prints, dst_values);
+      MJZ_TEST_SSA_DESTRUCT_CHECK(ssa_prints == dst_prints);
+      MJZ_TEST_SSA_DESTRUCT_CHECK(std::equal(
+          ssa_values.begin(), ssa_values.begin() + int64_t(g.source_count),
+          dst_values.begin()));
+    }
+  }
+  return fails == 0;
+}
+
+inline int run_ssa_destruct_test_impl() {
+  fails = 0;
+  const bool ok = run_destruction_tests();
+  std::printf("ssa destruction test : %s\n", ok ? "PASSED" : "FAILED");
+  return ok ? 0 : 1;
+}
+
+} // namespace ssa_destruct_test_detail_ns
+
+inline int run_ssa_destruct_test() {
+  return ssa_destruct_test_detail_ns::run_ssa_destruct_test_impl();
+}
+
+} // namespace mjz::graph_ns::test_ns
+
+#undef MJZ_TEST_SSA_DESTRUCT_CHECK
+
+#endif // MJZ_SRC_GRAPH_TEST_ssa_destruct_test_FILE_

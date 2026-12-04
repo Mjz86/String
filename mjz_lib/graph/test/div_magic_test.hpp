@@ -1,0 +1,199 @@
+// probe : uintN.hpp must compile standalone ( without mjz_uintconv.hpp first )
+// and uintN_t<64>::to_ascii ( the int_to_dec branch ) must now instantiate .
+// the definition comes later on purpose : the old hard error was that the
+// declaration was missing entirely before uintN_t's template definition .
+
+// ------------------------------------------------------------------
+// converted to a header test ( mjz_lib/graph/test/ ) from
+// tests/div_magic_test.cpp : the program body is verbatim ; only the include
+// paths moved and the file 's main ( ) became run_div_magic_test_impl ( )
+// inside div_magic_test_detail_ns . running the test :
+//   include this header and call mjz::graph_ns::test_ns::run_div_magic_test( )
+//   ( returns 0 on pass ) .
+// the uintN.hpp-then-mjz_uintconv.hpp include ORDER is kept verbatim :
+// include this header ALONE in a tu to keep testing uintN.hpp 's
+// standalone compilation ; inside the aggregate the lib is of
+// course already included .
+// ------------------------------------------------------------------
+
+#ifndef MJZ_SRC_GRAPH_TEST_div_magic_test_FILE_
+#define MJZ_SRC_GRAPH_TEST_div_magic_test_FILE_
+
+#include "../../mjz_uintconv.hpp"
+#include "../../uintN.hpp"
+#include <bit>
+#include <cstdint>
+#include <cstdio>
+#include <cstring>
+
+namespace mjz::graph_ns::test_ns {
+namespace div_magic_test_detail_ns {
+
+using namespace mjz;
+
+static int fails = 0;
+#define MJZ_TEST_DIV_MAGIC_CHECK(cond)                                         \
+  do {                                                                         \
+    if (!(cond)) {                                                             \
+      printf("FAIL %s : %d\n", #cond, __LINE__);                               \
+      fails++;                                                                 \
+    }                                                                          \
+  } while (0)
+
+// run the checks at compile time as well ( UB free constexpr execution )
+static_assert(
+    [] {
+      uintN_t<version_t{}, 64> v{18446744073709551615ull};
+      char buf[64]{};
+      return v.to_ascii(buf, sizeof(buf)) == 20;
+    }(),
+    "uintN_t<64>::to_ascii must work at compile time");
+
+inline int run_div_magic_test_impl() {
+  fails = 0;
+  // ---- finding 3 : the int_to_dec header order bug ----
+  // instantiating uintN_t<64>::to_ascii was a hard compile error before .
+  {
+    uintN_t<version_t{}, 64> v{18446744073709551615ull};
+    char buf[80]{};
+    uintlen_t n = v.to_ascii(buf, sizeof(buf));
+    MJZ_TEST_DIV_MAGIC_CHECK(n == 20);
+    MJZ_TEST_DIV_MAGIC_CHECK(std::memcmp(buf, "18446744073709551615", 20) == 0);
+    uintN_t<version_t{}, 64> z{0};
+    n = z.to_ascii(buf, sizeof(buf));
+    MJZ_TEST_DIV_MAGIC_CHECK(n == 1 && buf[0] == '0');
+    uintN_t<version_t{}, 64> v2{123456789};
+    n = v2.to_ascii(buf, sizeof(buf));
+    MJZ_TEST_DIV_MAGIC_CHECK(n == 9 && std::memcmp(buf, "123456789", 9) == 0);
+    printf(
+        "[ok] uintN_t<64>::to_ascii (int_to_dec branch) compiles and works\n");
+  }
+  // ---- the renamed div magic : standard mode ----
+  {
+    using u64 = uint_min_N_t<version_t{}, 64>;
+    for (u64 d = 1; d < 4096; ++d) {
+      auto magic = make_division_magic<version_t{}, 64>(~u64(), u64(d));
+      MJZ_TEST_DIV_MAGIC_CHECK(magic.magic_multiplier !=
+                               typename decltype(magic)::wide_uint_t{});
+      // verify all x in a dense prefix + edges
+      auto check = [&](u64 x) {
+        // x*magic fits the wide type (product_bit_width < its bits)
+        using wide = typename decltype(magic)::wide_uint_t;
+        wide p = wide(x) * magic.magic_multiplier;
+        u64 q = u64(p >> magic.fraction_shift);
+        wide masked = p & ((wide(1) << magic.fraction_shift) - wide(1));
+        u64 r = u64((masked * wide(d)) >> magic.fraction_shift);
+        if (q != x / d || r != x % d) {
+          printf("FAIL std mode d=%llu x=%llu q=%llu (%llu) r=%llu (%llu)\n",
+                 (unsigned long long)d, (unsigned long long)x,
+                 (unsigned long long)q, (unsigned long long)(x / d),
+                 (unsigned long long)r, (unsigned long long)(x % d));
+          fails++;
+        }
+      };
+      for (u64 x = 0; x < 512; ++x)
+        check(x);
+      check(~u64());
+      check(~u64() - 1);
+      for (u64 k = 0; k < 8; ++k) {
+        check(k * d + 1);
+        check(k * d - 1 + (k ? 0 : 1));
+        check(~u64() - k);
+        check(~u64() / 2 + k * 77);
+      }
+    }
+    printf("[ok] standard mode q+r dense+edges (4095 divisors)\n");
+  }
+  // ---- the renamed div magic : quotient_only mode ( the two shifts ) ----
+  // q = ((x>>ss)*m)>>(shift-ss) == x/d ; remainder NOT available .
+  {
+    using u64 = uint_min_N_t<version_t{}, 64>;
+    for (u64 d = 2; d < 8192; ++d) {
+      if ((d & 1) && d != 1 && ((d & (d - 1)) != 0 || d == 1)) {
+        // keep odd divisors too - they just get ss=0
+      }
+      auto magic = make_division_magic<version_t{}, 64>(~u64(), u64(d), true,
+                                                        u64(0), true);
+      const uintlen_t ss = magic.dividend_pre_shift;
+      MJZ_TEST_DIV_MAGIC_CHECK(ss == uintlen_t(std::countr_zero(unsigned(d))));
+      auto check = [&](u64 x) {
+        using wide = typename decltype(magic)::wide_uint_t;
+        wide p = wide(x >> ss) * magic.magic_multiplier;
+        u64 q = u64(p >> (magic.fraction_shift - ss));
+        if (q != x / d) {
+          printf("FAIL q-only d=%llu ss=%u x=%llu q=%llu (%llu)\n",
+                 (unsigned long long)d, unsigned(ss), (unsigned long long)x,
+                 (unsigned long long)q, (unsigned long long)(x / d));
+          fails++;
+        }
+      };
+      for (u64 x = 0; x < 512; ++x)
+        check(x);
+      check(~u64());
+      check(~u64() - 1);
+      for (u64 k = 0; k < 8; ++k) {
+        check(k * d + 1);
+        check(~u64() - k);
+        check((~u64() >> ss) - k);
+      }
+    }
+    printf("[ok] quotient_only (two shifts) q dense+edges (8191 divisors)\n");
+  }
+  // ---- named structs + get<I> compatibility + old names deprecated ----
+  {
+    auto plan = calculate_division_magic_bit_plan<version_t{}, 64>(
+        ~uint64_t(0), uint64_t(10));
+    auto [fbc, pw, ss, qb] = plan; // structured binding on the aggregate
+    MJZ_TEST_DIV_MAGIC_CHECK(fbc == get<0>(plan) && pw == get<1>(plan) &&
+                             ss == get<2>(plan) && qb == get<3>(plan));
+    auto magic =
+        make_division_magic<version_t{}, 64>(~uint64_t(0), uint64_t(10));
+    auto [m, sh, pw2, ss2, maxd] = magic;
+    MJZ_TEST_DIV_MAGIC_CHECK(m == get<0>(magic) && sh == get<1>(magic) &&
+                             pw2 == get<2>(magic) && ss2 == get<3>(magic) &&
+                             maxd == get<4>(magic));
+    MJZ_TEST_DIV_MAGIC_CHECK(countr_zero(magic.magic_multiplier) ==
+                             0); // reduced : odd magic
+    MJZ_TEST_DIV_MAGIC_CHECK(magic.dividend_pre_shift == 0);
+    printf("[ok] named structs , get<I> , structured bindings\n");
+  }
+  // ---- the old two-shifts bug , demonstrated fixed ----
+  // old code : bwmv = bw(M>>ss) - ss under-counted the budget by ss bits .
+  // the report's example : M = 2^64-1 , d = 12 (ss=2) , x =
+  // 18446744073709515611
+  {
+    using u64 = uint_min_N_t<version_t{}, 64>;
+    auto magic = make_division_magic<version_t{}, 64>(~u64(), u64(12), true,
+                                                      u64(0), true);
+    using wide = typename decltype(magic)::wide_uint_t;
+    const u64 x = 18446744073709515611ull;
+    wide p = wide(x >> magic.dividend_pre_shift) * magic.magic_multiplier;
+    u64 q = u64(p >> (magic.fraction_shift - magic.dividend_pre_shift));
+    MJZ_TEST_DIV_MAGIC_CHECK(q == x / 12); // true : 1537228672809126300
+    MJZ_TEST_DIV_MAGIC_CHECK(q == 1537228672809126300ull);
+    const u64 x2 = 18446744073709515612ull;
+    p = wide(x2 >> magic.dividend_pre_shift) * magic.magic_multiplier;
+    q = u64(p >> (magic.fraction_shift - magic.dividend_pre_shift));
+    MJZ_TEST_DIV_MAGIC_CHECK(
+        q == x2 / 12); // old code produced remainder-4-style wrong q
+    printf("[ok] old two-shifts repro cases now correct\n");
+  }
+  if (fails) {
+    printf("TOTAL FAILS: %d\n", fails);
+    return 1;
+  }
+  printf("ALL PROBES PASSED\n");
+  return 0;
+}
+
+} // namespace div_magic_test_detail_ns
+
+inline int run_div_magic_test() {
+  return div_magic_test_detail_ns::run_div_magic_test_impl();
+}
+
+} // namespace mjz::graph_ns::test_ns
+
+#undef MJZ_TEST_DIV_MAGIC_CHECK
+
+#endif // MJZ_SRC_GRAPH_TEST_div_magic_test_FILE_

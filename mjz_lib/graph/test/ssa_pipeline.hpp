@@ -1,0 +1,485 @@
+/*MIT License
+
+Copyright (c) 2026 Mjz86
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software") to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+*/
+// the shared SSA pipeline harness for the unit tests and the fuzzer .
+// it builds a tiny event IR over the graph lib , runs the whole pipeline
+//   CFG -> dominators ( multi entry ) -> dominance frontiers -> phi
+//   placement -> rename -> { uninit analysis , const prop , DCE , trivial
+//   phis , SSA destruction , live ranges , regalloc , debug remap }
+// and evaluates the same program with an SSA interpreter and a destructed
+// interpreter so every pass can be checked semantically .
+#pragma once
+
+// converted to mjz_lib/graph/test/ssa_pipeline.hpp from
+// tests/ssa_pipeline.hpp : everything is verbatim ( namespace pi_ns
+// stays at global scope -- its consumers use it unqualified ) ;
+// only the include paths moved .
+
+#include "../../alllib_import.hpp"
+#include "../regalloc.hpp"
+#include "../ssa.hpp"
+#include "../ssa_debug.hpp"
+#include "../ssa_destruct.hpp"
+#include "../ssa_opt.hpp"
+#include <cstdint>
+#include <functional>
+#include <map>
+#include <utility>
+#include <vector>
+
+using namespace mjz;
+using namespace mjz::graph_ns;
+inline static constexpr version_t pi_version_v{};
+
+namespace pi_ns {
+
+struct pi_event_t {
+  uintlen_t source{};
+  uintlen_t var{};
+  bool reads{};
+  bool writes{};
+  uint32_t op{};
+  uint64_t k{};
+};
+// ops :
+//  0 : result = k            ( writes only )
+//  1 : result = read         ( copy )
+//  2 : result = read + k     ( add const )
+//  3 : observable print      ( reads only , the DCE root )
+//  4 : branch condition      ( reads only ; const value 0/1 selects the
+//                              first/second out edge when the block has 2 )
+inline constexpr uint32_t op_const_v = 0;
+inline constexpr uint32_t op_copy_v = 1;
+inline constexpr uint32_t op_add_v = 2;
+inline constexpr uint32_t op_print_v = 3;
+inline constexpr uint32_t op_branch_v = 4;
+
+// tuple protocol : the lib's rename/events loops bind 4 names
+// ( source , var , reads , writes ) on every event row .
+template <size_t I>
+requires(I < 4) constexpr uintlen_t get(const pi_event_t &e) noexcept {
+  if constexpr (I == 0) {
+    return e.source;
+  } else if constexpr (I == 1) {
+    return e.var;
+  } else if constexpr (I == 2) {
+    return e.reads ? 1u : 0u;
+  } else {
+    return e.writes ? 1u : 0u;
+  }
+}
+
+inline uint64_t pi_eval_event(const pi_event_t &e, uint64_t read) noexcept {
+  switch (e.op) {
+  case op_const_v:
+    return e.k;
+  case op_copy_v:
+    return read;
+  case op_add_v:
+    return read + e.k;
+  default:
+    return read;
+  }
+}
+
+struct pi_func_t {
+  uintlen_t node_count{};
+  std::vector<std::vector<uintlen_t>> succs{};
+  std::vector<std::vector<pi_event_t>> events{};
+  std::vector<uintlen_t> entries{};
+  uintlen_t var_count{};
+  // exceptional edge classes ( optional ) : class of ( from , to ) ;
+  // class_count > 1 groups the pred edges per class .
+  std::function<uintlen_t(uintlen_t, uintlen_t)> edge_class_of{};
+  uintlen_t class_count_v = 1;
+
+  // ------------- derived tables -------------
+  treversal_result_t<pi_version_v> succs_f{}, preds_f{}, dom_forest_{}, df_{},
+      phis_f{}, write_blocks_f{};
+  std::vector<uintlen_t> succ_to_pred{}, idoms_{};
+  uintlen_t source_count = 0;
+  std::vector<uintlen_t> event_begin{};
+  std::vector<uintlen_t> branch_source_of_block{};
+  // rename capture :
+  std::map<std::pair<uintlen_t, uintlen_t>, uintlen_t> read_reach{};
+  std::map<std::pair<uintlen_t, uintlen_t>, uintlen_t> phi_operand{};
+  std::map<uintlen_t, uintlen_t> phi_entry_reach{};
+  std::map<std::pair<uintlen_t, uintlen_t>, uintlen_t> slot_fire_count{};
+
+  void build() {
+    succs_f = make_basic_forest<pi_version_v>(succs);
+    auto [p0, bij0] = succs_f.make_inv_bij(node_count, false);
+    preds_f = p0;
+    succ_to_pred = bij0;
+    if (class_count_v > 1) {
+      // the lib's grouping primitive regroups ANY forest's rows : fed
+      // the PRED forest it regroups the pred rows by class , which is
+      // what rename_ssa's class aware phi operand slots need ( the
+      // callback sees ( pred_edge , pred_node , block ) = the CFG's
+      // ( edge , from , to ) ) . the succ rows keep their order , so the
+      // succ->pred bijection is remapped through old_edge_to_new ( old
+      // pred edge id -> new pred edge id ) .
+      grouped_ = make_edge_class_grouped_forest<pi_version_v>(
+          preds_f,
+          [&](uintlen_t /*pred_edge*/, uintlen_t from, uintlen_t to) noexcept {
+            return edge_class_of(+from, +to);
+          },
+          class_count_v);
+      preds_f = grouped_->result;
+      succ_to_pred = [&] {
+        std::vector<uintlen_t> bij(succ_to_pred.size(), uintlen_t(-1));
+        for (uintlen_t se = 0; se < succ_to_pred.size(); ++se)
+          bij[se] = grouped_->old_edge_to_new[succ_to_pred[se]];
+        return bij;
+      }();
+    }
+    event_begin.assign(node_count + 1, 0);
+    uintlen_t total = 0;
+    for (uintlen_t b = 0; b < node_count; ++b) {
+      event_begin[b] = total;
+      total += uintlen_t(events[b].size());
+    }
+    event_begin[node_count] = total;
+    source_count = total;
+    idoms_ = calculate_dominators_from_entries<pi_version_v>(
+        std::vector<uintlen_t>(entries.begin(), entries.end()), succs_f);
+    // the entries variant appends the synthetic root ( its own idom ) :
+    // drop that last entry , the real blocks' dominators come first .
+    idoms_.resize(node_count);
+    dom_forest_ = make_dominator_forest_given_dominators<pi_version_v>(idoms_);
+    df_ = calculate_dominance_frontiers_given_dominators<pi_version_v>(idoms_,
+                                                                       preds_f);
+    // write blocks per var : the lib's own calculator ( fix branch ) .
+    write_blocks_f =
+        calculate_write_blocks_of_var<pi_version_v>(var_count, events);
+    phis_f = calculate_phis_of_block<pi_version_v>(df_, write_blocks_f);
+    // per block : the source of the branch condition event ( op 4 )
+    branch_source_of_block.assign(node_count, uintlen_t(-1));
+    for (uintlen_t b = 0; b < node_count; ++b)
+      for (const pi_event_t &e : events[b])
+        if (e.op == op_branch_v)
+          branch_source_of_block[b] = e.source;
+    rename();
+  }
+
+  // the lib's own grouping result type ( the pred side of
+  // make_edge_class_grouped_forest ) .
+  using grouped_preds_t = edge_class_grouped_t<pi_version_v>;
+  std::optional<grouped_preds_t> grouped_{};
+
+  uintlen_t event_id(uintlen_t block, uintlen_t event) const {
+    return event_begin[block] + event;
+  }
+  uintlen_t phi_count() const { return phis_f.edge_count(); }
+  uintlen_t phi_source(uintlen_t phi) const { return source_count + phi; }
+  uintlen_t phi_var(uintlen_t phi) const { return phis_f.edges[phi]; }
+  uintlen_t block_of_phi(uintlen_t phi) const {
+    for (uintlen_t b = 0; b < node_count; ++b)
+      for (uintlen_t row_phi : phis_f.index_range()[b])
+        if (row_phi == phi)
+          return b;
+    return uintlen_t(-1);
+  }
+
+  void rename() {
+    read_reach.clear();
+    phi_operand.clear();
+    phi_entry_reach.clear();
+    slot_fire_count.clear();
+    std::vector<uintlen_t> scratch{};
+    // NOTE the write_count argument : rename_ssa wants the phi source
+    // count budget ( source_count + phi count here ) for its scratch
+    // bookkeeping ; the fix branch renamed/reshaped the callbacks —
+    // set_phi_source / set_phi_slot / set_read_source each gained the
+    // trailing phi/var index argument .
+    rename_ssa<pi_version_v>(
+        scratch, var_count, source_count, source_count, idoms_, dom_forest_,
+        succs_f, preds_f, succ_to_pred, phis_f, events,
+        /*set_phi_source (phi , block , reach , var)*/
+        [&](uintlen_t, uintlen_t phi, uintlen_t, uintlen_t reach,
+            uintlen_t) noexcept { phi_entry_reach[phi] = reach; },
+        /*set_phi_slot (phi , pred_slot , succ_edge , pred_edge , from ,
+          to , reach , var)*/
+        [&](uintlen_t phi, uintlen_t, uintlen_t succ_edge, uintlen_t pred_edge,
+            uintlen_t, uintlen_t, uintlen_t reach, uintlen_t) noexcept {
+          phi_operand[{phi, pred_edge}] = reach;
+          slot_fire_count[{phi, succ_edge}]++;
+        },
+        /*set_read_source (source , event , block , reach , var)*/
+        [&](uintlen_t, uintlen_t event, uintlen_t block, uintlen_t reach,
+            uintlen_t) noexcept {
+          read_reach[{block, event}] = reach;
+        },
+        /*set_write_source (source , event , block , var)*/
+        [](uintlen_t, uintlen_t, uintlen_t, uintlen_t) noexcept {},
+        /*start_block*/ [](uintlen_t) noexcept {},
+        /*children_block*/ [](uintlen_t) noexcept {},
+        /*end_block*/ [](uintlen_t) noexcept {},
+        /*push_log / pop_log : the fix branch gives these defaulted auto&&
+          parameters , but g++ cannot deduce defaulted auto&& parameters
+          ( " couldn't deduce template parameter " ) — pass them
+          explicitly like the lib's own for_each_maybe_uninitialized_read
+          does . def stack instrumentation hooks , unused here . */
+        [](uintlen_t, uintlen_t, uintlen_t) noexcept {},
+        [](uintlen_t, uintlen_t, uintlen_t) noexcept {});
+  }
+
+  uintlen_t read_reach_of(uintlen_t block, uintlen_t event) const {
+    auto it = read_reach.find({block, event});
+    return (it == read_reach.end()) ? uintlen_t(-1) : it->second;
+  }
+  uintlen_t phi_operand_of(uintlen_t phi, uintlen_t pred_edge) const {
+    auto it = phi_operand.find({phi, pred_edge});
+    return (it == phi_operand.end()) ? uintlen_t(-1) : it->second;
+  }
+
+  // ------------- paths & interpreters -------------
+  struct path_t {
+    std::vector<uintlen_t> blocks{};
+    std::vector<uintlen_t> in_edges{};  // edge INTO blocks[i] ( -1 entry )
+    std::vector<uintlen_t> out_edges{}; // edge LEAVING blocks[i] ( -1 exit )
+  };
+
+  // walk from an entry choosing out edges by the policy callback
+  // ( step , out_count ) -> chosen out edge position .
+  path_t make_path(uintlen_t entry, const auto &choose,
+                   uintlen_t max_steps = 64) const {
+    path_t path{};
+    uintlen_t current = entry;
+    uintlen_t in_edge = uintlen_t(-1);
+    for (uintlen_t step = 0; step < max_steps; ++step) {
+      path.blocks.push_back(current);
+      path.in_edges.push_back(in_edge);
+      const auto &row = succs[current];
+      if (row.empty()) {
+        path.out_edges.push_back(uintlen_t(-1));
+        break;
+      }
+      const uintlen_t position =
+          choose(uintlen_t(path.blocks.size() - 1), uintlen_t(row.size()));
+      // the row's first edge id : basic_index_range()[current].i
+      uintlen_t succ_edge =
+          uintlen_t(succs_f.basic_index_range()[current].i) + position;
+      asserts(asserts.assume_rn, succ_edge < succs_f.edge_count() &&
+                                     succs_f.edges[succ_edge] == row[position]);
+      path.out_edges.push_back(succ_edge);
+      in_edge = succ_edge;
+      current = row[position];
+    }
+    return path;
+  }
+
+  // walk respecting branch conditions ( op 4 ) : a const 0/1 condition on a
+  // 2-succ block selects the first/second out edge ; anything else takes
+  // the given default chooser .
+  path_t make_branching_path(uintlen_t entry, const auto &choose,
+                             uintlen_t max_steps = 64) const {
+    path_t path{};
+    uintlen_t current = entry;
+    uintlen_t in_edge = uintlen_t(-1);
+    std::vector<uint64_t> values(source_count + phi_count() + 16, 0);
+    for (uintlen_t step = 0; step < max_steps; ++step) {
+      path.blocks.push_back(current);
+      path.in_edges.push_back(in_edge);
+      // entering : phi values from the taken in-edge
+      if (in_edge != uintlen_t(-1)) {
+        const uintlen_t pred_edge = succ_to_pred[in_edge];
+        for (uintlen_t phi : phis_f.index_range()[current]) {
+          const uintlen_t reach = phi_operand_of(phi, pred_edge);
+          values[phi_source(phi)] =
+              (reach == uintlen_t(-1)) ? 0 : values[reach];
+        }
+      }
+      const uintlen_t branch_source = branch_source_of_block[current];
+      int64_t branch_value = -1;
+      for (uintlen_t e = 0; e < events[current].size(); ++e) {
+        const pi_event_t &ev = events[current][e];
+        uint64_t read = 0;
+        if (ev.reads) {
+          const uintlen_t reach = read_reach_of(current, e);
+          read = (reach == uintlen_t(-1)) ? 0 : values[reach];
+        }
+        values[ev.source] = pi_eval_event(ev, read);
+        if (ev.op == op_branch_v)
+          branch_value = int64_t(read);
+      }
+      const auto &row = succs[current];
+      if (row.empty()) {
+        path.out_edges.push_back(uintlen_t(-1));
+        break;
+      }
+      uintlen_t position =
+          choose(uintlen_t(path.blocks.size() - 1), uintlen_t(row.size()));
+      if (branch_value >= 0 && row.size() == 2)
+        position = uintlen_t(branch_value & 1);
+      const uintlen_t succ_edge =
+          uintlen_t(succs_f.basic_index_range()[current].i) + position;
+      path.out_edges.push_back(succ_edge);
+      in_edge = succ_edge;
+      current = row[position];
+    }
+    return path;
+  }
+
+  // evaluate the SSA form along a path : prints + final values per var .
+  void eval_ssa(const path_t &path,
+                std::vector<std::pair<uintlen_t, uint64_t>> &prints,
+                std::vector<uint64_t> &final_values) const {
+    std::vector<uint64_t> values(source_count + phi_count() + 16, 0);
+    for (uintlen_t i = 0; i < path.blocks.size(); ++i) {
+      const uintlen_t block = path.blocks[i];
+      const uintlen_t in_edge = path.in_edges[i];
+      if (in_edge != uintlen_t(-1)) {
+        const uintlen_t pred_edge = succ_to_pred[in_edge];
+        for (uintlen_t phi : phis_f.index_range()[block]) {
+          const uintlen_t reach = phi_operand_of(phi, pred_edge);
+          values[phi_source(phi)] =
+              (reach == uintlen_t(-1)) ? 0 : values[reach];
+        }
+      }
+      for (uintlen_t e = 0; e < events[block].size(); ++e) {
+        const pi_event_t &ev = events[block][e];
+        uint64_t read = 0;
+        if (ev.reads) {
+          const uintlen_t reach = read_reach_of(block, e);
+          read = (reach == uintlen_t(-1)) ? 0 : values[reach];
+        }
+        if (ev.op == op_print_v) {
+          prints.emplace_back(event_id(block, e), read);
+          continue;
+        }
+        // every non print event's value is stored at its own source id (
+        // even pure reads like branch conditions ) , matching the constant
+        // propagation pass .
+        values[ev.source] = pi_eval_event(ev, read);
+      }
+    }
+    final_values = values;
+  }
+
+  // evaluate the destructed form along the same path ( identity locations )
+  // using the edge copy program from destroy_ssa .
+  void eval_destructed(
+      const path_t &path,
+      const std::vector<std::vector<std::pair<uintlen_t, uintlen_t>>>
+          &edge_copies,
+      std::vector<std::pair<uintlen_t, uint64_t>> &prints,
+      std::vector<uint64_t> &final_values) const {
+    std::vector<uint64_t> values(source_count + phi_count() + 64, 0);
+    for (uintlen_t i = 0; i < path.blocks.size(); ++i) {
+      const uintlen_t block = path.blocks[i];
+      for (uintlen_t e = 0; e < events[block].size(); ++e) {
+        const pi_event_t &ev = events[block][e];
+        uint64_t read = 0;
+        if (ev.reads) {
+          const uintlen_t reach = read_reach_of(block, e);
+          read = (reach == uintlen_t(-1)) ? 0 : values[reach];
+        }
+        if (ev.op == op_print_v) {
+          prints.emplace_back(event_id(block, e), read);
+          continue;
+        }
+        values[ev.source] = pi_eval_event(ev, read);
+      }
+      // leaving over the taken out edge : the sequential copy program
+      const uintlen_t out_edge = path.out_edges[i];
+      if (out_edge == uintlen_t(-1))
+        continue;
+      for (const auto &[dst, src] : edge_copies[out_edge])
+        values[dst] = (src == uintlen_t(-1)) ? 0 : values[src];
+    }
+    final_values = values;
+  }
+
+  // run destroy_ssa with identity locations and collect the edge copies .
+  std::vector<std::vector<std::pair<uintlen_t, uintlen_t>>> destroy() const {
+    std::vector<std::vector<std::pair<uintlen_t, uintlen_t>>> edge_copies(
+        succs_f.edge_count());
+    std::vector<uintlen_t> critical{};
+    std::vector<uintlen_t> removed_phis{};
+    auto location_of = [](uintlen_t source) noexcept { return source; };
+    destroy_ssa<pi_version_v>(
+        succs_f, preds_f, succ_to_pred, phis_f, source_count,
+        /*phi_operand_source_of*/
+        [&](uintlen_t phi, uintlen_t pred_edge) noexcept {
+          return phi_operand_of(phi, pred_edge);
+        },
+        location_of,
+        /*critical_edge_callback*/
+        [&](uintlen_t succ_edge, uintlen_t, uintlen_t, uintlen_t) noexcept {
+          critical.push_back(succ_edge);
+        },
+        /*copy_callback*/
+        [&](uintlen_t dst, uintlen_t src, uintlen_t succ_edge, uintlen_t,
+            uintlen_t, uintlen_t, uintlen_t, uintlen_t, uintlen_t) noexcept {
+          edge_copies[succ_edge].emplace_back(dst, src);
+        },
+        /*temp_callback*/
+        [&](uintlen_t, uintlen_t) noexcept {},
+        /*remove_phi_callback*/
+        [&](uintlen_t phi, uintlen_t, uintlen_t) noexcept {
+          removed_phis.push_back(phi);
+        });
+    std::ignore = critical;
+    std::ignore = removed_phis;
+    return edge_copies;
+  }
+};
+
+// the shared example : a loop with a critical edge , an unreachable block
+// and uninitialized-on-some-path variables ( see ssa_destruct_test.cpp for
+// the picture ) .
+inline pi_func_t make_default_pi_func() {
+  pi_func_t f{};
+  f.node_count = 7;
+  f.var_count = 4;
+  f.entries = {0};
+  f.succs = {{1, 2}, {3}, {3, 4}, {5, 1}, {5}, {}, {0}};
+  using ev = pi_event_t;
+  f.events = {
+      /* B0 */ {ev{0, 0, false, true, op_const_v, 7},
+                ev{1, 1, false, true, op_const_v, 3}},
+      /* B1 */
+      {ev{2, 0, true, true, op_add_v, 10},
+       ev{3, 0, true, false, op_print_v, 0}},
+      /* B2 */ {ev{4, 1, true, true, op_add_v, 5}},
+      /* B3 */
+      {ev{5, 2, true, true, op_add_v, 1}, ev{6, 2, true, false, op_print_v, 0}},
+      /* B4 */ {ev{7, 3, true, true, op_add_v, 100}},
+      /* B5 */
+      {ev{8, 3, true, false, op_print_v, 0},
+       ev{9, 2, true, false, op_print_v, 0}},
+      /* B6 */ {ev{10, 0, false, true, op_const_v, 99}},
+  };
+  f.build();
+  return f;
+}
+
+} // namespace pi_ns
+
+namespace std {
+template <>
+struct tuple_size<pi_ns::pi_event_t> : std::integral_constant<size_t, 4> {};
+template <size_t I> struct tuple_element<I, pi_ns::pi_event_t> {
+  using type = mjz::uintlen_t;
+};
+} // namespace std
