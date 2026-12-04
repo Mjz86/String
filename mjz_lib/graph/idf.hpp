@@ -100,7 +100,7 @@ template <version_t version_v,
           usable_index_range_c<version_v> immidiate_post_dominators_t,
           class R = std::span<const uintlen_t>>
 MJZ_CX_FN treversal_result_t<version_v>
-calculate_dominance_frontiers_given_post_dominators(
+calculate_post_dominance_frontiers_given_post_dominators(
     immidiate_post_dominators_t &&immidiate_post_dominators,
     const basic_forest_t<version_v, R> &edges_of_node) noexcept {
   return calculate_inverse_dominance_frontiers_given_dominators(
@@ -111,7 +111,7 @@ calculate_dominance_frontiers_given_post_dominators(
 }
 
 template <version_t version_v, class R = std::span<const uintlen_t>,
-          usable_index_range_c<version_v> definion_range_t>
+          index_range_of_c<version_v> definion_range_t>
 MJZ_CX_FN uintlen_t
 calculate_iterated_dominance_frontiers_given_dominance_frontiers(
     std::vector<uintlen_t> &ret,
@@ -182,7 +182,7 @@ calculate_iterated_dominance_frontiers_given_dominance_frontiers(
 }
 
 template <version_t version_v, class R = std::span<const uintlen_t>,
-          usable_index_range_c<version_v> definion_range_t>
+          index_range_of_c<version_v> definion_range_t>
 MJZ_CX_FN std::vector<uintlen_t>
 calculate_iterated_dominance_frontiers_given_dominance_frontiers(
     const basic_forest_t<version_v, R> &dominance_frontiers_forest,
