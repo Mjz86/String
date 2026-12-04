@@ -667,7 +667,7 @@ template <version_t version_v> struct graph_from_named_edges_t {
       j++;
     };
     for (auto &[src, dest, i] : sorted_src_dest_pairs) {
-      while (sorted_var_of_index[j] <= src)
+      while (j < sorted_var_of_index.size() && sorted_var_of_index[j] <= src)
         init_node();
       uintlen_t dest_id = get_index_of(dest);
       uintlen_t src_id = j - 1;
