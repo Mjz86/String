@@ -37,7 +37,17 @@ template <version_t version_v,
 MJZ_CX_FN treversal_result_t<version_v>
 calculate_inverse_dominance_frontiers_given_dominators(
     immidiate_dominators_t &&immidiate_dominators,
-    const basic_forest_t<version_v, R> &preds_of_node) noexcept {
+    const basic_forest_t<version_v, R> &preds_of_node,
+    auto &&keep_idf) noexcept requires
+    requires(uintlen_t node, uintlen_t stop_node,
+             uintlen_t current_inverse_frontiers_head,
+             uintlen_t offset_of_idf) {
+  {
+    keep_idf(+node, +stop_node, +current_inverse_frontiers_head, +offset_of_idf)
+  }
+  noexcept->std::same_as<bool>;
+}
+{
   uintlen_t total_node_count = preds_of_node.node_count();
   treversal_result_t<version_v> ret{};
   ret.nodes_index.reserve(total_node_count);
@@ -73,11 +83,14 @@ calculate_inverse_dominance_frontiers_given_dominators(
     ret.edges.resize(offset_of_node + current_inverse_frontiers_count);
     while (current_inverse_frontiers_head != uintlen_t(-1) &&
            current_inverse_frontiers_head != uintlen_t(-2)) {
-      ret.edges[offset_of_node++] = current_inverse_frontiers_head;
+      if (keep_idf(+y, +stop_node, +current_inverse_frontiers_head,
+                   +offset_of_node))
+        ret.edges[offset_of_node++] = current_inverse_frontiers_head;
       current_inverse_frontiers_head = std::exchange(
           current_inverse_frontiers[current_inverse_frontiers_head],
           uintlen_t(-1));
     }
+    ret.edges.resize(offset_of_node);
   }
 
   return ret;
@@ -87,10 +100,43 @@ template <version_t version_v,
           usable_index_range_c<version_v> immidiate_dominators_t,
           class R = std::span<const uintlen_t>>
 MJZ_CX_FN treversal_result_t<version_v>
+calculate_inverse_dominance_frontiers_given_dominators(
+    immidiate_dominators_t &&immidiate_dominators,
+    const basic_forest_t<version_v, R> &preds_of_node) noexcept {
+  return calculate_inverse_dominance_frontiers_given_dominators<version_v>(
+      immidiate_dominators, preds_of_node,
+      [](auto &&...) noexcept { return true; });
+}
+
+template <version_t version_v,
+          usable_index_range_c<version_v> immidiate_dominators_t,
+          class R = std::span<const uintlen_t>>
+MJZ_CX_FN treversal_result_t<version_v>
+calculate_dominance_frontiers_given_dominators(
+    immidiate_dominators_t &&immidiate_dominators,
+    const basic_forest_t<version_v, R> &preds_of_node,
+    auto &&keep_idf) noexcept requires requires(uintlen_t dest, uintlen_t src) {
+  { keep_idf(+dest, +src) }
+  noexcept->std::same_as<bool>;
+}
+{
+  return calculate_inverse_dominance_frontiers_given_dominators<version_v>(
+             std::forward<immidiate_dominators_t>(immidiate_dominators),
+             preds_of_node,
+             [&](uintlen_t dest, uintlen_t, uintlen_t src, uintlen_t) noexcept {
+               return keep_idf(+src, +dest);
+             })
+      .make_inv();
+}
+
+template <version_t version_v,
+          usable_index_range_c<version_v> immidiate_dominators_t,
+          class R = std::span<const uintlen_t>>
+MJZ_CX_FN treversal_result_t<version_v>
 calculate_dominance_frontiers_given_dominators(
     immidiate_dominators_t &&immidiate_dominators,
     const basic_forest_t<version_v, R> &preds_of_node) noexcept {
-  return calculate_inverse_dominance_frontiers_given_dominators(
+  return calculate_inverse_dominance_frontiers_given_dominators<version_v>(
              std::forward<immidiate_dominators_t>(immidiate_dominators),
              preds_of_node)
       .make_inv();
@@ -103,7 +149,7 @@ MJZ_CX_FN treversal_result_t<version_v>
 calculate_post_dominance_frontiers_given_post_dominators(
     immidiate_post_dominators_t &&immidiate_post_dominators,
     const basic_forest_t<version_v, R> &edges_of_node) noexcept {
-  return calculate_inverse_dominance_frontiers_given_dominators(
+  return calculate_inverse_dominance_frontiers_given_dominators<version_v>(
              std::forward<immidiate_post_dominators_t>(
                  immidiate_post_dominators),
              edges_of_node)
@@ -188,7 +234,7 @@ calculate_iterated_dominance_frontiers_given_dominance_frontiers(
     const basic_forest_t<version_v, R> &dominance_frontiers_forest,
     definion_range_t &&definion_range) noexcept {
   std::vector<uintlen_t> ret{};
-  calculate_iterated_dominance_frontiers_given_dominance_frontiers(
+  calculate_iterated_dominance_frontiers_given_dominance_frontiers<version_v>(
       ret, dominance_frontiers_forest,
       std::forward<definion_range_t>(definion_range));
   return ret;
