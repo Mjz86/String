@@ -1613,7 +1613,10 @@ uint_to_dec_aligned_unchekced_branchless(char *buffer, size_t cap,
   if (cap < sizeof(str_int_buf) || !buffer) {
     mjz_unreachable_impl_();
   }
-  char *ptr = mjz::assume_aligned<min_align_v>(buffer);
+  if (!std::is_constant_evaluated()) {
+    buffer = std::assume_aligned<min_align_v>(buffer);
+  }
+  char *ptr = buffer;
   constexpr size_t num_words = sizeof(str_int_buf) / 4;
 
   std::array<uint32_t, num_words> words =
@@ -2278,19 +2281,29 @@ constexpr MJZ_JUST_FORCED_INLINE_ size_t uint_to_dec_pre_calc_impl_seq_lessmul_(
   }
   return dec_width_;
 }
-template <size_t size_of_myt>
-using uint_sizeof_t =
-    type_at_index_t<size_of_myt, uint8_t, uint8_t, uint16_t, uint32_t, uint32_t,
-                    uint64_t, uint64_t, uint64_t, uint64_t>;
-template <size_t size_of_myt>
-using int_sizeof_t = std::make_signed<uint_sizeof_t<size_of_myt>>;
 
 template <size_t size_v, std::unsigned_integral T>
 constexpr MJZ_JUST_FORCED_INLINE_ size_t
 uint_to_dec_pre_calc_impl_seq_less_mul_(char *buffer, const size_t dec_width_0_,
                                         T num_) noexcept {
-  return uint_to_dec_pre_calc_impl_seq_lessmul_<size_v>(
-      buffer, dec_width_0_, uint_sizeof_t<sizeof(num_)>(num_));
+  if constexpr (sizeof(T) == 8) {
+
+    return uint_to_dec_pre_calc_impl_seq_lessmul_<size_v>(buffer, dec_width_0_,
+                                                          uint64_t(num_));
+  } else if constexpr (sizeof(T) == 4) {
+
+    return uint_to_dec_pre_calc_impl_seq_lessmul_<size_v>(buffer, dec_width_0_,
+                                                          uint32_t(num_));
+  } else if constexpr (sizeof(T) == 2) {
+
+    return uint_to_dec_pre_calc_impl_seq_lessmul_<size_v>(buffer, dec_width_0_,
+                                                          uint16_t(num_));
+  } else if constexpr (sizeof(T) == 1) {
+    return uint_to_dec_pre_calc_impl_seq_lessmul_<size_v>(buffer, dec_width_0_,
+                                                          uint8_t(num_));
+  } else {
+    return {};
+  }
 }
 
 template <size_t min_size_v, std::unsigned_integral T_>
