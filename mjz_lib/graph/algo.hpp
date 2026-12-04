@@ -59,7 +59,7 @@ template <version_t version_v> struct calculate_too_much_t {
     auto [sec, wc] = calculate_graph_sequenced_components(
         ret.strongly_connected_components, ret.edge_of_node);
     ret.sequenced_components = pair_t{std::move(sec), wc};
-    uintlen_t total_node_count = std::ranges::size(ret.edge_of_node.range());
+    uintlen_t total_node_count = ret.edge_of_node.node_count();
 
     ret.edge_of_node.nodes_index.push_back(ret.edge_of_node.edges.size());
     auto scc_range = ret.strongly_connected_components.range();

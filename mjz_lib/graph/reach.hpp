@@ -170,7 +170,7 @@ template <version_t version_v> struct reachability_checker_t {
     m_node_to_pred_ = std::move(too_much.pred_of_node);
     auto node_to_edge = m_node_to_edge_.range();
     auto node_to_pred = m_node_to_pred_.range();
-    const uintlen_t node_count = std::ranges::size(m_node_to_edge_.range());
+    const uintlen_t node_count = m_node_to_edge_.node_count();
     reachability_cache.reserve(m_node_to_edge_.edges.size());
 
     scc_dsu.parent_then_rank.resize(node_count);

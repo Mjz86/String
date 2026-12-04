@@ -38,7 +38,7 @@ color_graph_greedy_by_order(const basic_forest_t<version_v, T> &graph,
                             R &&order) noexcept {
   uintlen_t color_count{};
   auto adjs = graph.range();
-  uintlen_t sz = std::ranges::size(adjs);
+  uintlen_t sz = graph.node_count();
   std::vector<uintlen_t> graph_color(sz, uintlen_t(-1));
   for (uintlen_t i : std::forward<R>(order)) {
     uintlen_t selected_color{color_count};
@@ -71,39 +71,41 @@ template <version_t version_v, class T>
 MJZ_CX_FN pair_t<std::vector<uintlen_t>, uintlen_t>
 color_graph_greedy(const basic_forest_t<version_v, T> &graph) noexcept {
   return color_graph_greedy_by_order(
-      graph, std::views::iota(uintlen_t(0),
-                              uintlen_t(std::ranges::size(graph.range()))));
+      graph, std::views::iota(uintlen_t(0), graph.node_count()));
 }
 
-template <version_t version_v, bool packed_keys = false>
-MJZ_CX_FN pair_t<std::vector<uintlen_t>, uintlen_t> color_timeline(
-    std::span<const basic_index_range_t<version_v>> timelines) noexcept {
-
+template <
+    version_t version_v, bool packed_keys = false,
+    usable_type_range_c<basic_index_range_t<version_v>, version_v> timelines_t>
+MJZ_CX_FN pair_t<std::vector<uintlen_t>, uintlen_t>
+color_timeline(const timelines_t &timelines) noexcept {
+  const uintlen_t tsize{std::ranges::size(timelines)};
   // empty timelines get colored with  uintlen_t(-1)
-  std::vector<uintlen_t> ret(timelines.size() * 4, uintlen_t(-1));
-  uintlen_t bumbp_alloc_ptr{timelines.size()};
+  std::vector<uintlen_t> ret(tsize * 4, uintlen_t(-1));
+  uintlen_t bumbp_alloc_ptr{tsize};
   auto alloc_ptr_fn_ = [&](uintlen_t sz) noexcept {
     bumbp_alloc_ptr += sz;
     asserts(bumbp_alloc_ptr <= ret.size());
     return std::span(ret).subspan(bumbp_alloc_ptr - sz, sz);
   };
-  auto free_list = alloc_ptr_fn_(timelines.size());
-  auto intersected_time = alloc_ptr_fn_(timelines.size() * 2);
+  auto free_list = alloc_ptr_fn_(tsize);
+  auto intersected_time = alloc_ptr_fn_(tsize * 2);
   uintlen_t color_count{};
   uintlen_t free_list_ptr{};
   uintlen_t intersected_time_ptr{};
   if constexpr (!packed_keys) {
-    for (uintlen_t i{}; i < timelines.size(); i++) {
-      if (!timelines[i].n)
+    for (uintlen_t i{}; i < tsize; i++) {
+      if (!basic_index_range_t<version_v>(timelines[i]).n)
         continue;
       intersected_time[intersected_time_ptr++] = (i << 1) | 1;
       intersected_time[intersected_time_ptr++] = (i << 1);
     }
   } else {
-    for (uintlen_t i{}; i < timelines.size(); i++) {
-      if (!timelines[i].n)
+    for (uintlen_t i{}; i < tsize; i++) {
+      auto bir = basic_index_range_t<version_v>(timelines[i]);
+      if (!bir.n)
         continue;
-      auto [begi, endi] = timelines[i].bounds();
+      auto [begi, endi] = bir.bounds();
       asserts(asserts.assume_rn, endi < (uintlen_t(1) << 31));
       asserts(asserts.assume_rn, uint32_t(i) == i);
       intersected_time[intersected_time_ptr++] =
@@ -120,7 +122,8 @@ MJZ_CX_FN pair_t<std::vector<uintlen_t>, uintlen_t> color_timeline(
   } else {
     std::ranges::sort(
         intersected_time_slice, std::ranges::less{}, [&](uintlen_t i) noexcept {
-          auto [begi, endi] = timelines[i >> 1].bounds();
+          auto [begi, endi] =
+              basic_index_range_t<version_v>(timelines[i >> 1]).bounds();
           return (i & 1) ? pair_t{begi * 2 + 1, i} : pair_t{endi * 2, i};
         });
   }
@@ -140,7 +143,7 @@ MJZ_CX_FN pair_t<std::vector<uintlen_t>, uintlen_t> color_timeline(
     free_list_ptr += !free_list_ptr;
     ret[index] = free_list[--free_list_ptr];
   }
-  ret.resize(timelines.size());
+  ret.resize(tsize);
   return {std::move(ret), color_count};
 }
 
@@ -150,5 +153,45 @@ color_chordal_graph(const basic_forest_t<version_v, T> &graph) noexcept {
   return color_graph_greedy_by_order(
       graph, optimize_maximum_cardinality_search_ordering(graph));
 }
+
+template <version_t version_v>
+MJZ_CX_FN pair_t<uintlen_t, uintlen_t>
+assign_locations_linear_scan(const auto &live_ranges, uintlen_t register_count,
+                             auto &&on_assignment) noexcept requires
+    requires(uintlen_t reg_count, uintlen_t spill_count, uintlen_t source_index,
+             uintlen_t location_index) {
+  {
+    on_assignment(+reg_count, +spill_count, +source_index, true,
+                  +location_index)
+  }
+  noexcept;
+}
+{
+  auto timelines =
+      live_ranges | std::views::transform([](auto &&live_range) noexcept {
+        const auto &[source, i, n] = live_range;
+        return basic_index_range_t<version_v>{.i = uintlen_t(i),
+                                              .n = uintlen_t(n)};
+      });
+
+  auto sources =
+      live_ranges | std::views::transform([](auto &&live_range) noexcept {
+        const auto &[source, i, n] = live_range;
+        return uintlen_t(source);
+      });
+  auto [colors, color_count] = color_timeline<version_v>(timelines);
+  uintlen_t reg_count = std::min(color_count, register_count);
+  uintlen_t spill_count = color_count - reg_count;
+  for (uintlen_t i = 0; i < colors.size(); ++i) {
+    if (colors[i] < register_count) {
+      on_assignment(+reg_count, +spill_count, +sources[i], true, +colors[i]);
+    } else {
+      on_assignment(+reg_count, +spill_count, +sources[i], false,
+                    colors[i] - register_count);
+    }
+  }
+  return {reg_count, spill_count};
+}
+
 };     // namespace mjz::graph_ns
 #endif // MJZ_SRC_GRAPH_color_FILE_

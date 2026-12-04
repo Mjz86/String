@@ -138,8 +138,8 @@ calculate_graph_sequenced_components_events(
 {
   auto edge_of_node = edge_of_node_.index_range();
   auto scc_forest = scc_forest_.range();
-  uintlen_t total_node_count = std::ranges::size(edge_of_node);
-  uintlen_t total_scc_count = std::ranges::size(scc_forest);
+  uintlen_t total_node_count = edge_of_node_.node_count();
+  uintlen_t total_scc_count = scc_forest_.node_count();
   std::vector<intlen_t> sequence_number((total_node_count + total_scc_count) *
                                         2);
   auto scc_indexies_compl =
@@ -303,7 +303,7 @@ MJZ_CX_FN pair_t<std::vector<intlen_t>, intlen_t>
 calculate_acyclic_graph_sequenced_components(
     const basic_forest_t<version_v, R> &edge_of_node_) noexcept {
   auto edge_of_node = edge_of_node_.range();
-  uintlen_t total_node_count = std::ranges::size(edge_of_node);
+  uintlen_t total_node_count = edge_of_node_.node_count();
   std::vector<intlen_t> sequence_number(total_node_count * 3);
   auto wave_que =
       std::span(sequence_number).subspan(total_node_count, total_node_count);
@@ -350,7 +350,7 @@ MJZ_CX_FN pair_t<std::vector<uintlen_t>, uintlen_t>
 calculate_acyclic_graph_topological_sort_sequenced_components(
     const basic_forest_t<version_v, R> &edge_of_node_) noexcept {
   auto edge_of_node = edge_of_node_.range();
-  uintlen_t total_node_count = std::ranges::size(edge_of_node);
+  uintlen_t total_node_count = edge_of_node_.node_count();
   std::vector<uintlen_t> sequence_number(total_node_count * 3 + 1);
   auto wave_que = std::span(sequence_number)
                       .subspan(total_node_count, total_node_count + 1);
@@ -392,7 +392,7 @@ MJZ_CX_FN pair_t<std::vector<uintlen_t>, uintlen_t>
 calculate_acyclic_graph_topological_sort_components(
     const basic_forest_t<version_v, R> &edge_of_node_) noexcept {
   auto edge_of_node = edge_of_node_.range();
-  uintlen_t total_node_count = std::ranges::size(edge_of_node);
+  uintlen_t total_node_count = edge_of_node_.node_count();
   std::vector<uintlen_t> wave_que(total_node_count * 2 + 1);
   auto in_degree =
       std::span(wave_que).subspan(total_node_count + 1, total_node_count);
@@ -476,7 +476,7 @@ calculate_acyclic_graph_topological_sort_events(
 }
 {
   auto edge_of_node_index = edge_of_node_.index_range();
-  uintlen_t total_node_count = std::ranges::size(edge_of_node_index);
+  uintlen_t total_node_count = edge_of_node_.node_count();
   std::vector<uintlen_t> wave_que(total_node_count * 2 + 1);
   auto in_degree =
       std::span(wave_que).subspan(total_node_count + 1, total_node_count);
@@ -553,8 +553,8 @@ MJZ_CX_FN
     calculate_graph_topo_sequenced_components(
         const basic_forest_t<version_v, R1> &scc_forest_,
         const basic_forest_t<version_v, R2> &edge_of_node_) noexcept {
-  uintlen_t total_node_count = std::ranges::size(edge_of_node_.range());
-  uintlen_t total_scc_count = std::ranges::size(scc_forest_.range());
+  uintlen_t total_node_count = edge_of_node_.node_count();
+  uintlen_t total_scc_count = scc_forest_.node_count();
   auto [sequence_number, wave_count] =
       calculate_graph_sequenced_components(scc_forest_, edge_of_node_);
   MJZ_UNUSED auto scc_indexies_compl =
@@ -598,7 +598,7 @@ calculate_acyclic_graph_topological_sort_waves(
     const basic_forest_t<version_v, R> &edge_of_node_) noexcept {
   auto edge_of_node = edge_of_node_.range();
   treversal_result_t<version_v> ret{};
-  uintlen_t total_node_count = std::ranges::size(edge_of_node);
+  uintlen_t total_node_count = edge_of_node_.node_count();
   ret.edges.resize(total_node_count * 2 + 1);
   ret.nodes_index.reserve(total_node_count);
   auto wave_que =

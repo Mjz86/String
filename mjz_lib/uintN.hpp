@@ -28,6 +28,11 @@ SOFTWARE.
 #define MJZ_LIB_FILE_UINTN_HPP_
 
 MJZ_EXPORT namespace mjz {
+  inline namespace uint_to_ascci_ns0 {
+  constexpr inline size_t int_to_dec(char *buffer, const size_t cap,
+                                     std::integral auto num_) noexcept;
+  } // namespace uint_to_ascci_ns0
+  using uint_to_ascci_ns0::int_to_dec;
   inline namespace uint_ex_t {
   template <class T>
   concept fixed_extended_ingeral_c = requires() {
@@ -1072,11 +1077,49 @@ MJZ_EXPORT namespace mjz {
       (n <= 64), uint_size_of_t<std::min<uintlen_t>(8, (n + 7) >> 3)>,
       uintN_t<version_v, ((((n | (n == 0)) + 63) >> 6) << 6)>>;
 
+  template <version_t version_v, uintlen_t n_bits>
+  struct division_magic_bit_plan_t {
+    uintlen_t fraction_bit_count{};
+    uintlen_t product_bit_width{};
+    uintlen_t dividend_pre_shift{};
+    uintlen_t quotient_bit_width{};
+  };
+
+  template <version_t version_v, uintlen_t n_bits> struct division_magic_t {
+    using wide_uint_t = uint_min_N_t<version_v, n_bits * 2 + 1>;
+    using uint_t = uint_min_N_t<version_v, n_bits>;
+    wide_uint_t magic_multiplier{};
+    wide_uint_t max_dividend{};
+    uint_t devisor{};
+    uintlen_t fraction_shift{};
+    uintlen_t product_bit_width{};
+    uintlen_t dividend_pre_shift{};
+    MJZ_CX_FN uint_t quotient_of(uint_t left) const noexcept {
+      return uint_t(
+          (wide_uint_t(left >> dividend_pre_shift) * magic_multiplier) >>
+          uintlen_t(fraction_shift - dividend_pre_shift));
+    }
+    MJZ_CX_FN pair_t<uint_t, uint_t>
+    quotient_and_remainder_of(uint_t left) const noexcept {
+      if (!dividend_pre_shift) {
+        wide_uint_t res = wide_uint_t(left) * magic_multiplier;
+        return pair_t{uint_t(res >> fraction_shift),
+                      uint_t(((res & ((wide_uint_t(1) << fraction_shift) -
+                                      wide_uint_t(1))) *
+                              wide_uint_t(devisor)) >>
+                             fraction_shift)};
+      }
+      uint_t quotient = quotient_of(left);
+      return pair_t{quotient, left - quotient * devisor};
+    }
+  };
+
   template <version_t version_v = version_t{}, uintlen_t n_ = 64>
-  MJZ_CX_AL_FN auto get_devision_by_mul_rs_shift_and_bit_count(
+  MJZ_CX_AL_FN auto calculate_division_magic_bit_plan(
       uint_min_N_t<version_v, n_> max_value_,
       uint_min_N_t<version_v, n_> devisor_,
-      uint_min_N_t<version_v, n_> modulos_percition,
+      uint_min_N_t<version_v, n_> modulos_percition =
+          uint_min_N_t<version_v, n_>{},
       bool two_shifts_ = false) noexcept {
     max_value_ = std::max(max_value_, devisor_);
     uint32_t factor2d = 0;
@@ -1089,7 +1132,7 @@ MJZ_EXPORT namespace mjz {
     const auto mvbw_ = uint32_t(bit_width(max_value_));
     const auto floor_log2_plus1_divisor = uint32_t(bit_width(devisor_));
     const auto bwd = floor_log2_plus1_divisor - factor2d;
-    const auto bwmv = mvbw_ - factor2d;
+    const auto bwmv = mvbw_;
     const auto ceil_log2_mv = bwmv - has_single_bit(max_value_);
     const auto ceil_log2_d = bwd - has_single_bit(devisor_);
     const auto fraction_bit_count =
@@ -1108,21 +1151,23 @@ MJZ_EXPORT namespace mjz {
     //\frac{2^{k}}{m}v\ge2^{N}
     const auto most_significant_bit_is_set_comparasion_shift =
         result_bit_width - 1 - fraction_bit_count;
-    return tuple_t{fraction_bit_count, result_bit_width, factor2d,
-                   most_significant_bit_is_set_comparasion_shift};
+    return division_magic_bit_plan_t<version_v, n_>{
+        fraction_bit_count, result_bit_width, factor2d,
+        most_significant_bit_is_set_comparasion_shift};
   }
+
   template <version_t version_v = version_t{}, uintlen_t n_ = 64>
-  MJZ_CX_AL_FN auto
-  get_devide_inverse_and_shift(uint_min_N_t<version_v, n_> max_value_,
-                               uint_min_N_t<version_v, n_> devisor_,
-                               bool reduce_ = true,
-                               uint_min_N_t<version_v, n_> modulos_percition =
-                                   uint_min_N_t<version_v, n_>{},
-                               bool two_shifts_ = false) noexcept {
+  MJZ_CX_AL_FN auto make_division_magic(
+      uint_min_N_t<version_v, n_> max_value_,
+      uint_min_N_t<version_v, n_> devisor_, bool reduce_ = true,
+      uint_min_N_t<version_v, n_> modulos_percition =
+          uint_min_N_t<version_v, n_>{},
+      /* on this mode we shift the  value by second_shift then do the rest  */
+      bool two_shifts_ = false) noexcept {
     uint_min_N_t<version_v, n_ * 2 + 1> ret{1};
     const auto [fraction_bit_count, bit_count, second_shift,
                 most_significant_bit_is_set_comparasion_shift] =
-        get_devision_by_mul_rs_shift_and_bit_count<version_v, n_>(
+        calculate_division_magic_bit_plan<version_v, n_>(
             max_value_, devisor_, modulos_percition, two_shifts_);
     asserts(asserts.assume_rn, bit_count < sizeof(ret) * 8);
     ret <<= uintlen_t(fraction_bit_count);
@@ -1136,8 +1181,45 @@ MJZ_EXPORT namespace mjz {
     temp = (decltype(temp)(devisor_)
             << most_significant_bit_is_set_comparasion_shift) -
            decltype(temp)(1);
-    return tuple_t{ret, uintlen_t(fraction_bit_count - zcnt_),
-                   uintlen_t(bit_count - zcnt_), second_shift, temp};
+    return division_magic_t<version_v, n_>{
+        ret,
+        temp,
+        devisor_,
+        uintlen_t(fraction_bit_count - zcnt_),
+        uintlen_t(bit_count - zcnt_),
+        second_shift};
+  }
+
+  template <version_t version_v = version_t{}, uintlen_t n_ = 64>
+  MJZ_CX_AL_FN auto get_devision_by_mul_rs_shift_and_bit_count(
+      uint_min_N_t<version_v, n_> max_value_,
+      uint_min_N_t<version_v, n_> devisor_,
+      uint_min_N_t<version_v, n_> modulos_percition =
+          uint_min_N_t<version_v, n_>{},
+      /* on this mode the dividend is pre-shifted by countr_zero(d) */
+      bool two_shifts_ = false) noexcept {
+    auto [fraction_bit_count, product_bit_width, dividend_pre_shift,
+          quotient_bit_width] =
+        calculate_division_magic_bit_plan<version_v, n_>(
+            max_value_, devisor_, modulos_percition, two_shifts_);
+    return tuple_t{fraction_bit_count, product_bit_width, dividend_pre_shift,
+                   quotient_bit_width};
+  }
+
+  template <version_t version_v = version_t{}, uintlen_t n_ = 64>
+  MJZ_CX_AL_FN auto get_devide_inverse_and_shift(
+      uint_min_N_t<version_v, n_> max_value_,
+      uint_min_N_t<version_v, n_> devisor_, bool reduce_ = true,
+      uint_min_N_t<version_v, n_> modulos_percition =
+          uint_min_N_t<version_v, n_>{},
+      /* on this mode we shift the  value by second_shift then do the rest  */
+      bool two_shifts_ = false) noexcept {
+    auto [magic_multiplier, max_dividend, devisor, fraction_shift,
+          product_bit_width, dividend_pre_shift] =
+        make_division_magic<version_v, n_>(max_value_, devisor_, reduce_,
+                                           modulos_percition, two_shifts_);
+    return tuple_t{magic_multiplier, fraction_shift, product_bit_width,
+                   dividend_pre_shift, max_dividend};
   }
 
   template <version_t version_v> struct vectorizable_conv_base_impl_t {

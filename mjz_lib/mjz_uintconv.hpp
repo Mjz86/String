@@ -31,8 +31,10 @@ SOFTWARE.
 #include <bit>
 #include <concepts>
 #include <cstring>
+#include <memory>
 #include <span>
 #include <string>
+#include <type_traits>
 #include <utility>
 
 #undef MJZ_JUST_FORCED_INLINE_
@@ -49,25 +51,28 @@ SOFTWARE.
 #endif
 #else
 #endif
-MJZ_EXPORT namespace mjz{
-    inline namespace uint_to_ascci_ns0{namespace details_ns{
+#ifdef MJZ_EXPORT
+MJZ_EXPORT
+#endif
+namespace mjz {
+inline namespace uint_to_ascci_ns0 {
+namespace details_ns {
 
-        constexpr inline std::array<uint64_t, 9> inv_p10_b57 = []() noexcept {
-          std::array<uint64_t, 9> ret{};
-          uint64_t p10_{1};
-          for (size_t i{}; i < 9; i++) {
-            ret[i] =
-                ((uint64_t(1) << 57) / p10_) + !!((uint64_t(1) << 57) % p10_);
-            p10_ *= 10;
-          }
-          return ret;
-        }(); /*
-         constexpr   inline std::array<uint64_t, 21> floor10_table = []()
-         noexcept { std::array<uint64_t, 21> ret{}; ret[0] = 1; for (size_t
-         i{1}; i < 20; i++) { ret[i] = ret[i - 1] * 10;
-           }// coudnt show max pow 10 , but based on the   (64*39/128)==19 we
-         know that this is correct ret[20] = uint64_t(-1); return ret;
-         }(); */
+constexpr inline std::array<uint64_t, 9> inv_p10_b57 = []() noexcept {
+  std::array<uint64_t, 9> ret{};
+  uint64_t p10_{1};
+  for (size_t i{}; i < 9; i++) {
+    ret[i] = ((uint64_t(1) << 57) / p10_) + !!((uint64_t(1) << 57) % p10_);
+    p10_ *= 10;
+  }
+  return ret;
+}(); /*
+ constexpr   inline std::array<uint64_t, 21> floor10_table = []()
+ noexcept { std::array<uint64_t, 21> ret{}; ret[0] = 1; for (size_t
+ i{1}; i < 20; i++) { ret[i] = ret[i - 1] * 10;
+   }// coudnt show max pow 10 , but based on the   (64*39/128)==19 we
+ know that this is correct ret[20] = uint64_t(-1); return ret;
+ }(); */
 constexpr inline const auto floor10_table =
     std::array<uint64_t, 21>{1ull,
                              10ull,
@@ -1558,8 +1563,7 @@ uint_to_dec_forward(char *buffer, size_t cap, uint64_t number_0_) noexcept {
   uint_to_dec_forward_less1e11(buffer, count - 10, low);
   return count;
 }
-}
-; // namespace details_ns
+}; // namespace details_ns
 
 [[maybe_unused]] inline size_t
 uint_to_dec_less1e9(char *buffer, size_t cap, uint32_t number_0_) noexcept {
@@ -1611,7 +1615,10 @@ uint_to_dec_aligned_unchekced_branchless(char *buffer, size_t cap,
   if (cap < sizeof(str_int_buf) || !buffer) {
     mjz_unreachable_impl_();
   }
-  char *ptr = mjz::assume_aligned<min_align_v>(buffer);
+  if (!std::is_constant_evaluated()) {
+    buffer = std::assume_aligned<min_align_v>(buffer);
+  }
+  char *ptr = buffer;
   constexpr size_t num_words = sizeof(str_int_buf) / 4;
 
   std::array<uint32_t, num_words> words =
@@ -2276,19 +2283,29 @@ constexpr MJZ_JUST_FORCED_INLINE_ size_t uint_to_dec_pre_calc_impl_seq_lessmul_(
   }
   return dec_width_;
 }
-template <size_t size_of_myt>
-using uint_sizeof_t =
-    type_at_index_t<size_of_myt, uint8_t, uint8_t, uint16_t, uint32_t, uint32_t,
-                    uint64_t, uint64_t, uint64_t, uint64_t>;
-template <size_t size_of_myt>
-using int_sizeof_t = std::make_signed<uint_sizeof_t<size_of_myt>>;
 
 template <size_t size_v, std::unsigned_integral T>
 constexpr MJZ_JUST_FORCED_INLINE_ size_t
 uint_to_dec_pre_calc_impl_seq_less_mul_(char *buffer, const size_t dec_width_0_,
                                         T num_) noexcept {
-  return uint_to_dec_pre_calc_impl_seq_lessmul_<size_v>(
-      buffer, dec_width_0_, uint_sizeof_t<sizeof(num_)>(num_));
+  if constexpr (sizeof(T) == 8) {
+
+    return uint_to_dec_pre_calc_impl_seq_lessmul_<size_v>(buffer, dec_width_0_,
+                                                          uint64_t(num_));
+  } else if constexpr (sizeof(T) == 4) {
+
+    return uint_to_dec_pre_calc_impl_seq_lessmul_<size_v>(buffer, dec_width_0_,
+                                                          uint32_t(num_));
+  } else if constexpr (sizeof(T) == 2) {
+
+    return uint_to_dec_pre_calc_impl_seq_lessmul_<size_v>(buffer, dec_width_0_,
+                                                          uint16_t(num_));
+  } else if constexpr (sizeof(T) == 1) {
+    return uint_to_dec_pre_calc_impl_seq_lessmul_<size_v>(buffer, dec_width_0_,
+                                                          uint8_t(num_));
+  } else {
+    return {};
+  }
 }
 
 template <size_t min_size_v, std::unsigned_integral T_>
@@ -2973,8 +2990,7 @@ requires(int_to_dec_unchekced_size_v<T> <= size_v) constexpr inline size_t
 }
 
 } // namespace uint_to_ascci_ns0
-}
-; // namespace mjz
+}; // namespace mjz
 
 #ifndef MJZ_string_lib_macros_
 #undef MJZ_JUST_FORCED_INLINE_

@@ -35,9 +35,13 @@ MJZ_CX_FN pair_t<std::vector<uintlen_t>,
                  basic_forest_t<version_v, std::vector<uintlen_t>>>
 optimize_transformer_ordering_graph(
     const basic_forest_t<version_v, T> &suboptimal_indexed_graph,
-    auto &&index_transformer) noexcept {
+    auto &&index_transformer) noexcept requires requires(uintlen_t index) {
+  { index_transformer(+index) }
+  noexcept;
+}
+{
   auto order = optimize_transformer_ordering<version_v>(
-      std::ranges::size(suboptimal_indexed_graph.range()), index_transformer);
+      suboptimal_indexed_graph.node_count(), index_transformer);
   return {order, organize_graph_edges(
                      suboptimal_indexed_graph,
                      [&](uintlen_t lhs, uintlen_t rhs) noexcept {
@@ -48,18 +52,23 @@ optimize_transformer_ordering_graph(
 
 template <version_t version_v, class T>
 MJZ_CX_FN basic_forest_t<version_v, std::vector<uintlen_t>>
-trim_to_directed_graph_edges(const basic_forest_t<version_v, T> &graph,
-                             auto &&comp = std::ranges::less{}) noexcept {
+trim_to_directed_graph_edges(
+    const basic_forest_t<version_v, T> &graph,
+    auto &&comp = std::ranges::less{}) noexcept requires
+    requires(uintlen_t node_index, uintlen_t adj_index, bool keep) {
+  { keep == bool(comp(+node_index, +adj_index)) }
+  noexcept;
+}
+{
   treversal_result_t<version_v> ret{};
-
-  ret.nodes_index.reserve(std::ranges::size(graph.nodes_index));
-  ret.edges.reserve(std::ranges::size(graph.edges));
+  const uintlen_t sz = graph.node_count();
+  ret.nodes_index.reserve(sz);
+  ret.edges.reserve(graph.edge_count());
   auto adjs = graph.range();
-  const uintlen_t sz = std::ranges::size(adjs);
   for (uintlen_t i : std::views::iota(uintlen_t(0), sz)) {
     ret.nodes_index.push_back(ret.edges.size());
     for (uintlen_t j : adjs[i]) {
-      if (!comp(i, j))
+      if (!comp(+i, +j))
         continue;
       ret.edges.push_back(j);
     }
@@ -70,12 +79,17 @@ trim_to_directed_graph_edges(const basic_forest_t<version_v, T> &graph,
 template <version_t version_v, class T>
 MJZ_CX_FN basic_forest_t<version_v, std::vector<uintlen_t>>
 organize_graph_edges(const basic_forest_t<version_v, T> &graph,
-                     auto &&comp = std::ranges::less{}) noexcept {
+                     auto &&comp = std::ranges::less{}) noexcept requires
+    requires(uintlen_t node_index, uintlen_t adj_index, bool sorted) {
+  { sorted == bool(comp(+node_index, +adj_index)) }
+  noexcept;
+}
+{
   treversal_result_t<version_v> ret{};
-  ret.nodes_index.reserve(std::ranges::size(graph.nodes_index));
-  ret.edges.reserve(std::ranges::size(graph.edges));
+  const uintlen_t sz = graph.node_count();
+  ret.nodes_index.reserve(sz);
+  ret.edges.reserve(graph.edge_count());
   auto adjs = graph.range();
-  const uintlen_t sz = std::ranges::size(adjs);
   for (uintlen_t i : std::views::iota(uintlen_t(0), sz)) {
     uintlen_t old = ret.edges.size();
     ret.nodes_index.push_back(old);
@@ -91,7 +105,7 @@ MJZ_CX_FN std::vector<uintlen_t> optimize_maximum_cardinality_search_ordering(
     const basic_forest_t<version_v, T> &suboptimal_indexed_graph,
     R &&order) noexcept {
   auto adjs = suboptimal_indexed_graph.range();
-  const uintlen_t sz = std::ranges::size(adjs);
+  const uintlen_t sz = suboptimal_indexed_graph.node_count();
 
   std::vector<uintlen_t> ret(sz * 5, uintlen_t(-1));
   if (!sz)
@@ -160,16 +174,20 @@ template <version_t version_v, class T>
 MJZ_CX_FN std::vector<uintlen_t> optimize_maximum_cardinality_search_ordering(
     const basic_forest_t<version_v, T> &graph) noexcept {
   return optimize_maximum_cardinality_search_ordering(
-      graph, std::views::iota(uintlen_t(),
-                              uintlen_t(std::ranges::size(graph.range()))));
+      graph, std::views::iota(uintlen_t(), graph.node_count()));
 }
 
 template <version_t version_v, class T, usable_index_range_c<version_v> R>
 MJZ_CX_FN std::vector<uintlen_t> optimize_maximum_bucket_ordering(
     const basic_forest_t<version_v, T> &suboptimal_indexed_graph, R &&order,
-    auto &&bucket_fn, uintlen_t bucket_max) noexcept {
+    auto &&bucket_fn, uintlen_t bucket_max) noexcept requires
+    requires(uintlen_t node_index) {
+  { bucket_fn(+node_index) }
+  noexcept->std::same_as<uintlen_t>;
+}
+{
   auto adjs = suboptimal_indexed_graph.range();
-  const uintlen_t sz = std::ranges::size(adjs);
+  const uintlen_t sz = suboptimal_indexed_graph.node_count();
   std::vector<uintlen_t> ret(sz * 2 + 1 + bucket_max, uintlen_t(-1));
   if (!sz)
     return ret;
@@ -208,15 +226,14 @@ MJZ_CX_FN std::vector<uintlen_t> optimize_maximum_degree_ordering(
       suboptimal_indexed_graph, order,
       [adjs = suboptimal_indexed_graph.range()](uintlen_t i) noexcept
       -> uintlen_t { return std::ranges::size(adjs[i]); },
-      std::ranges::size(suboptimal_indexed_graph.edges));
+      suboptimal_indexed_graph.edge_count());
 }
 
 template <version_t version_v, class T>
 MJZ_CX_FN std::vector<uintlen_t> optimize_maximum_degree_ordering(
     const basic_forest_t<version_v, T> &graph) noexcept {
   return optimize_maximum_degree_ordering(
-      graph, std::views::iota(uintlen_t(),
-                              uintlen_t(std::ranges::size(graph.range()))));
+      graph, std::views::iota(uintlen_t(), graph.node_count()));
 }
 };     // namespace mjz::graph_ns
 #endif // MJZ_SRC_GRAPH_optimize_FILE_

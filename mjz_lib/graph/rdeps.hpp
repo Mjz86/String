@@ -360,7 +360,12 @@ struct MJZ_maybe_trivially_relocatable
 
   template <class execute_resolution_wave_fnt>
   MJZ_CX_FN bool run_one_callback(
-      execute_resolution_wave_fnt &&execute_resolution_wave_fn) noexcept {
+      execute_resolution_wave_fnt &&execute_resolution_wave_fn) noexcept
+      requires requires(std::span<const node_id_t> id_range) {
+    { execute_resolution_wave_fn(std::move(id_range)) }
+    noexcept;
+  }
+  {
     return this->run_resolution_queries(
         std::forward<execute_resolution_wave_fnt>(execute_resolution_wave_fn));
   }
@@ -368,7 +373,12 @@ struct MJZ_maybe_trivially_relocatable
   template <class execute_resolution_wave_fnt>
   MJZ_CX_FN uintlen_t run_all_callback(
       uintlen_t limit,
-      execute_resolution_wave_fnt &&execute_resolution_wave_fn) noexcept {
+      execute_resolution_wave_fnt &&execute_resolution_wave_fn) noexcept
+      requires requires(std::span<const node_id_t> id_range) {
+    { execute_resolution_wave_fn(std::move(id_range)) }
+    noexcept;
+  }
+  {
     while (limit && this->run_resolution_queries(execute_resolution_wave_fn))
       limit--;
     return limit;

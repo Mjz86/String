@@ -320,12 +320,20 @@ protected:
   }
 
 public:
-  MJZ_CX_ND_FN bool run_one(auto &&resolve_one_callback) noexcept {
-    return execute_resolution_wave(resolve_one_callback);
+  MJZ_CX_ND_FN bool run_one(auto &&resolve_one_callback) noexcept requires
+      requires(previous_states_t<version_v, max_invalid_state_v> signal) {
+    { (void)resolve_one_callback(*this, std::move(signal)) }
+    noexcept;
   }
+  { return execute_resolution_wave(resolve_one_callback); }
 
   MJZ_CX_FN uintlen_t run_all(uintlen_t limit,
-                              auto &&resolve_one_callback) noexcept {
+                              auto &&resolve_one_callback) noexcept requires
+      requires(previous_states_t<version_v, max_invalid_state_v> signal) {
+    { (void)resolve_one_callback(*this, std::move(signal)) }
+    noexcept;
+  }
+  {
     while (limit && execute_resolution_wave(resolve_one_callback))
       limit--;
     return limit;
@@ -397,12 +405,20 @@ protected:
   }
 
 public:
-  MJZ_CX_ND_FN bool run_one(auto &&resolve_one_callback) noexcept {
-    return execute_resolution_wave(resolve_one_callback);
+  MJZ_CX_ND_FN bool run_one(auto &&resolve_one_callback) noexcept requires
+      requires() {
+    { (void)resolve_one_callback(*this, base_node_id_t<version_v>()) }
+    noexcept;
   }
+  { return execute_resolution_wave(resolve_one_callback); }
 
   MJZ_CX_FN uintlen_t run_all(uintlen_t limit,
-                              auto &&resolve_one_callback) noexcept {
+                              auto &&resolve_one_callback) noexcept requires
+      requires() {
+    { (void)resolve_one_callback(*this, base_node_id_t<version_v>()) }
+    noexcept;
+  }
+  {
     while (limit && execute_resolution_wave(resolve_one_callback))
       limit--;
     return limit;

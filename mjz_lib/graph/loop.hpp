@@ -41,8 +41,8 @@ calculate_natural_loops_with_header_given_dominance_intervals(
     bool count_zero_sized_headers) noexcept {
   auto preds = preds_of_node.range();
   treversal_result_t<version_v> ret{};
-  uintlen_t total_node_count = std::ranges::size(preds);
-  uintlen_t max_natual_loop_count = std::ranges::size(preds_of_node.edges);
+  uintlen_t total_node_count = preds_of_node.node_count();
+  uintlen_t max_natual_loop_count = preds_of_node.edge_count();
   ret.nodes_index.reserve(max_natual_loop_count);
   ret.edges.reserve(total_node_count + max_natual_loop_count);
 
