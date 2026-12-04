@@ -128,6 +128,7 @@ SOFTWARE.
 #ifndef MJZ_SRC_GRAPH_TEST_graph_fuzz_FILE_
 #define MJZ_SRC_GRAPH_TEST_graph_fuzz_FILE_
 
+#include "../../cmdline.hpp"
 #include "ssa_pipeline.hpp"
 #include <chrono>
 #include <cstdio>
@@ -3835,33 +3836,37 @@ std::printf("  [s30]\n");
 
 } // namespace mjz::graph_ns::test_ns
 
-inline int run_graph_fuzz_impl(int argc, char **argv) {
+inline int run_graph_fuzz_impl(const ::mjz::cmdline_ns::main_args_t &args) {
   fuzz_ns::g_checks = 0;
   fuzz_ns::g_fails = 0;
   fuzz_ns::g_quiet = false;
   fuzz_ns::g_div = fuzz_ns::div_magic_fuzzer_t{};
   using namespace fuzz_ns;
-  uint64_t iters = 200;
-  uint64_t seconds = 0;
-  uint64_t seed =
-      uint64_t(std::chrono::steady_clock::now().time_since_epoch().count()) &
-      ~uint64_t(0xf);
-  for (int i = 1; i < argc; ++i) {
-    const std::string arg = argv[i];
-    const std::string val = (i + 1 < argc) ? argv[i + 1] : "";
-    if (arg == "--iters" && !val.empty() && i + 1 < argc) {
-      iters = std::strtoull(val.c_str(), nullptr, 10);
-      ++i;
-    } else if (arg == "--seconds" && !val.empty() && i + 1 < argc) {
-      seconds = std::strtoull(val.c_str(), nullptr, 10);
-      ++i;
-    } else if (arg == "--seed" && !val.empty() && i + 1 < argc) {
-      seed = std::strtoull(val.c_str(), nullptr, 10);
-      ++i;
-    } else if (arg == "--quiet") {
-      g_quiet = true;
-    }
+  // the typed option spec ( parsed with mjz_lib/cmdline.hpp -- the
+  // same constexpr machinery the test mains use ) :
+  //   --iters <u64> ( default 200 ) , --seconds <u64> ( default 0 ) ,
+  //   --seed <u64> ( 0 = time based ) , --quiet
+  constexpr auto spec =
+      ::mjz::tuple_t{::mjz::cmdline_ns::val_opt_t{"--iters", uint64_t(200)},
+                     ::mjz::cmdline_ns::val_opt_t{"--seconds", uint64_t(0)},
+                     ::mjz::cmdline_ns::val_opt_t{"--seed", uint64_t(0)},
+                     ::mjz::cmdline_ns::flag_opt_t{"--quiet"}};
+  const auto parsed = args.parse(spec);
+  if (!parsed) {
+    std::printf("graph fuzz : bad command line ( token %llu : '%.*s' : %s )\n",
+                (unsigned long long)parsed.bad_token_,
+                int(parsed.bad_name_.size()), parsed.bad_name_.data(),
+                ::mjz::cmdline_ns::errc_message(parsed.errc()).data());
+    ::mjz::cmdline_ns::print_usage("graph_fuzz", spec);
+    return 2;
   }
+  const auto [iters, seconds, seed_opt, quiet] = parsed.values_;
+  g_quiet = quiet;
+  uint64_t seed = seed_opt;
+  if (!seed)
+    seed =
+        uint64_t(std::chrono::steady_clock::now().time_since_epoch().count()) &
+        ~uint64_t(0xf);
   std::printf("graph fuzz : seed %llu , iters %llu%s\n",
               (unsigned long long)seed, (unsigned long long)iters,
               seconds ? " ( or time limit )" : "");
@@ -3891,32 +3896,32 @@ inline int run_graph_fuzz_impl(int argc, char **argv) {
 } // namespace graph_fuzz_detail_ns
 
 inline int run_graph_fuzz(int argc, char **argv) {
-  return graph_fuzz_detail_ns::run_graph_fuzz_impl(argc, argv);
+  return graph_fuzz_detail_ns::run_graph_fuzz_impl(
+      ::mjz::cmdline_ns::main_args_t::from_argc_argv(argc, argv));
 }
 // the plain-call form : zero / omitted arguments keep the harness
-// defaults ( 200 iterations , the time-based seed ) .
+// defaults ( 200 iterations , the time-based seed ) . the typed values
+// are formatted into a command-line string and parsed by the same
+// typed spec as the real argv ( no more char** plumbing ) .
 inline int run_graph_fuzz(uint64_t iters_ = 0, uint64_t seed_ = 0,
                           bool quiet_ = false, uint64_t seconds_ = 0) {
-  std::vector<std::string> args{"graph_fuzz"};
+  std::string cmdline = "graph_fuzz";
   if (iters_) {
-    args.push_back("--iters");
-    args.push_back(std::to_string(iters_));
+    cmdline += " --iters ";
+    cmdline += std::to_string(iters_);
   }
   if (seed_) {
-    args.push_back("--seed");
-    args.push_back(std::to_string(seed_));
+    cmdline += " --seed ";
+    cmdline += std::to_string(seed_);
   }
   if (seconds_) {
-    args.push_back("--seconds");
-    args.push_back(std::to_string(seconds_));
+    cmdline += " --seconds ";
+    cmdline += std::to_string(seconds_);
   }
   if (quiet_)
-    args.push_back("--quiet");
-  std::vector<char *> argv_{};
-  argv_.reserve(args.size());
-  for (auto &s : args)
-    argv_.push_back(s.data());
-  return run_graph_fuzz(int(argv_.size()), argv_.data());
+    cmdline += " --quiet";
+  return graph_fuzz_detail_ns::run_graph_fuzz_impl(
+      ::mjz::cmdline_ns::main_args_t::from_string(cmdline));
 }
 
 } // namespace mjz::graph_ns::test_ns

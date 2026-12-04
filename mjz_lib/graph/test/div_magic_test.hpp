@@ -139,7 +139,7 @@ inline int run_div_magic_test_impl() {
     }
     printf("[ok] quotient_only (two shifts) q dense+edges (8191 divisors)\n");
   }
-  // ---- named structs + get<I> compatibility + old names deprecated ----
+  // ---- named structs + get<I> compatibility + old names preserved ----
   {
     auto plan = calculate_division_magic_bit_plan<version_t{}, 64>(
         ~uint64_t(0), uint64_t(10));
@@ -148,14 +148,39 @@ inline int run_div_magic_test_impl() {
                              ss == get<2>(plan) && qb == get<3>(plan));
     auto magic =
         make_division_magic<version_t{}, 64>(~uint64_t(0), uint64_t(10));
-    auto [m, sh, pw2, ss2, maxd] = magic;
-    MJZ_TEST_DIV_MAGIC_CHECK(m == get<0>(magic) && sh == get<1>(magic) &&
-                             pw2 == get<2>(magic) && ss2 == get<3>(magic) &&
-                             maxd == get<4>(magic));
+    auto [m, maxd, dv, sh, pw2, ss2] = magic;
+    MJZ_TEST_DIV_MAGIC_CHECK(m == get<0>(magic) && maxd == get<1>(magic) &&
+                             dv == get<2>(magic) && sh == get<3>(magic) &&
+                             pw2 == get<4>(magic) && ss2 == get<5>(magic));
     MJZ_TEST_DIV_MAGIC_CHECK(countr_zero(magic.magic_multiplier) ==
                              0); // reduced : odd magic
     MJZ_TEST_DIV_MAGIC_CHECK(magic.dividend_pre_shift == 0);
-    printf("[ok] named structs , get<I> , structured bindings\n");
+    // the member helpers ( the struct 's own q / q+r math ) :
+    {
+      using u64 = uint_min_N_t<version_t{}, 64>;
+      const u64 x = 123456789123456789ull;
+      const auto qr = magic.quotient_and_remainder_of(x);
+      MJZ_TEST_DIV_MAGIC_CHECK(qr.first == x / 10 && qr.second == x % 10);
+      MJZ_TEST_DIV_MAGIC_CHECK(magic.quotient_of(x) == x / 10);
+    }
+    // the old tuple api is preserved ( the historical element order ) :
+    {
+      auto [M, sh_, pw_, ss_, maxd_] =
+          get_devide_inverse_and_shift<version_t{}, 64>(~uint64_t(0),
+                                                        uint64_t(10));
+      MJZ_TEST_DIV_MAGIC_CHECK(
+          M == magic.magic_multiplier && sh_ == magic.fraction_shift &&
+          pw_ == magic.product_bit_width && ss_ == magic.dividend_pre_shift &&
+          maxd_ == magic.max_dividend);
+      auto [fbc_, pw_2, ss_2, qb_2] =
+          get_devision_by_mul_rs_shift_and_bit_count<version_t{}, 64>(
+              ~uint64_t(0), uint64_t(10));
+      MJZ_TEST_DIV_MAGIC_CHECK(
+          fbc_ == plan.fraction_bit_count && pw_2 == plan.product_bit_width &&
+          ss_2 == plan.dividend_pre_shift && qb_2 == plan.quotient_bit_width);
+    }
+    printf("[ok] named structs , get<I> , structured bindings , member "
+           "helpers , old tuple api\n");
   }
   // ---- the old two-shifts bug , demonstrated fixed ----
   // old code : bwmv = bw(M>>ss) - ss under-counted the budget by ss bits .
@@ -176,6 +201,11 @@ inline int run_div_magic_test_impl() {
     q = u64(p >> (magic.fraction_shift - magic.dividend_pre_shift));
     MJZ_TEST_DIV_MAGIC_CHECK(
         q == x2 / 12); // old code produced remainder-4-style wrong q
+    // the member helper must apply the ( fraction_shift - ss ) itself :
+    MJZ_TEST_DIV_MAGIC_CHECK(magic.quotient_of(x) == x / 12);
+    MJZ_TEST_DIV_MAGIC_CHECK(magic.quotient_of(x2) == x2 / 12);
+    const auto qr = magic.quotient_and_remainder_of(x);
+    MJZ_TEST_DIV_MAGIC_CHECK(qr.first == x / 12 && qr.second == x % 12);
     printf("[ok] old two-shifts repro cases now correct\n");
   }
   if (fails) {
