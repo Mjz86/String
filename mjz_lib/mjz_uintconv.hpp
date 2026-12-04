@@ -31,8 +31,10 @@ SOFTWARE.
 #include <bit>
 #include <concepts>
 #include <cstring>
+#include <memory>
 #include <span>
 #include <string>
+#include <type_traits>
 #include <utility>
 
 #undef MJZ_JUST_FORCED_INLINE_
