@@ -627,5 +627,72 @@ make_forest_given_parents(parents_t &&parents) noexcept {
   return make_forest_given_parents_inludes<version_v>(
       parents, [](auto &&...) noexcept { return true; });
 }
+
+template <version_t version_v> struct graph_from_named_edges_t {
+  using tpl_t = tuple_t<uintlen_t, uintlen_t, uintlen_t>;
+  std::vector<tpl_t> sorted_src_dest_pairs{};
+  std::vector<uintlen_t> sorted_var_of_index{};
+  treversal_result_t<version_v> graph{};
+  MJZ_CX_FN graph_from_named_edges_t(auto &&edge_from_to_range,
+                                     auto &&keep_edge_i, auto &&edge_maping,
+                                     auto &&node_mapping) noexcept {
+    uintlen_t pair_count = std::ranges::size(edge_from_to_range);
+    sorted_var_of_index.reserve(pair_count * 2);
+    sorted_src_dest_pairs.reserve(pair_count);
+    uintlen_t i{};
+    for (auto &&[src_, dest_] : edge_from_to_range) {
+      uintlen_t src = uintlen_t(src_);
+      uintlen_t dest = uintlen_t(dest_);
+      sorted_var_of_index.push_back(src);
+      sorted_var_of_index.push_back(dest);
+      if (keep_edge_i(+src, +dest, +i)) {
+        sorted_src_dest_pairs.push_back({src, dest, i});
+      }
+      i++;
+    }
+    std::ranges::sort(sorted_src_dest_pairs);
+    std::ranges::sort(sorted_var_of_index);
+    {
+      auto [first, last] = std::ranges::unique(sorted_var_of_index);
+      sorted_var_of_index.erase(first, last);
+    }
+
+    graph.edges.reserve(sorted_src_dest_pairs.size());
+    graph.nodes_index.reserve(sorted_var_of_index.size());
+    uintlen_t total_emit_count{};
+    uintlen_t j{};
+    auto init_node = [&]() noexcept {
+      node_mapping(+sorted_var_of_index[j], +j);
+      graph.nodes_index.push_back(graph.edges.size());
+      j++;
+    };
+    for (auto &[src, dest, i] : sorted_src_dest_pairs) {
+      while (sorted_var_of_index[j] <= src)
+        init_node();
+      uintlen_t dest_id = get_index_of(dest);
+      uintlen_t src_id = j - 1;
+      edge_maping(+i, graph.edge_count(), +src, +src_id, +dest, +dest_id);
+      graph.edges.push_back(+dest_id);
+    }
+    while (j < sorted_var_of_index.size())
+      init_node();
+  }
+  MJZ_CX_FN uintlen_t get_index_of(uintlen_t var) const noexcept {
+    return uintlen_t(std::ranges::lower_bound(sorted_var_of_index, var) -
+                     std::ranges::begin(sorted_var_of_index));
+  };
+  MJZ_CX_FN uintlen_t checked_get_index_of(uintlen_t var) const noexcept {
+    uintlen_t ret = get_index_of(var);
+    if (ret == sorted_var_of_index.size())
+      return uintlen_t(-1);
+    if (sorted_var_of_index[ret] != var)
+      return uintlen_t(-1);
+    return ret;
+  };
+
+  MJZ_CX_FN uintlen_t get_var_of(uintlen_t index) const noexcept {
+    return sorted_var_of_index[index];
+  };
+};
 };     // namespace mjz::graph_ns
 #endif // MJZ_SRC_GRAPH_CSR_FILE_
