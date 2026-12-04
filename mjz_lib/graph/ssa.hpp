@@ -166,8 +166,6 @@ calculate_read_xor_write_blocks_of_var(uintlen_t var_count,
       [](bool read, bool write) noexcept { return read != write; });
 }
 
-using dummy_lambda_t = decltype([](auto &&...) noexcept {});
-
 template <version_t version_v,
           usable_index_range_c<version_v> idoms_t = std::span<const uintlen_t>,
           class Rdf = std::span<const uintlen_t>,

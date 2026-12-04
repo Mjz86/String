@@ -29,6 +29,7 @@ MJZ_EXPORT
 //
 namespace mjz::graph_ns {
 
+using dummy_lambda_t = decltype([](auto &&...) noexcept {});
 template <typename T>
 concept random_access_iterator_c =
     std::random_access_iterator<std::remove_cvref_t<T>>;
