@@ -292,7 +292,19 @@ struct MJZ_maybe_trivially_relocatable basic_forest_t {
   MJZ_CX_FN pair_t<basic_forest_t<version_v, std::vector<uintlen_t>>,
                    std::vector<uintlen_t>>
   compress_nodes(auto &&keep_node_predicate,
-                 auto &&edge_mapping) const noexcept {
+                 auto &&edge_mapping) const noexcept requires
+      requires(uintlen_t old_node_i, uintlen_t old_edge_i, uintlen_t new_edge_i,
+               uintlen_t old_src_i, uintlen_t new_src_i, uintlen_t old_dest_i,
+               uintlen_t new_dest_i) {
+    { keep_node_predicate(+old_node_i) }
+    noexcept->std::same_as<bool>;
+    {
+      edge_mapping(+old_edge_i, +new_edge_i, +old_src_i, +new_src_i,
+                   +old_dest_i, +new_dest_i)
+    }
+    noexcept;
+  }
+  {
     const uintlen_t node_count_ = node_count();
     std::vector<uintlen_t> mapping(node_count_, uintlen_t(-1));
     uintlen_t kept{};
@@ -592,7 +604,12 @@ basic_forest_t<version_v, T>::transform_impl_(
 template <version_t version_v, usable_index_range_c<version_v> parents_t>
 MJZ_CX_FN basic_forest_t<version_v, std::vector<uintlen_t>>
 make_forest_given_parents_inludes(parents_t &&parents,
-                                  auto &&inludes_edge_fn) noexcept {
+                                  auto &&inludes_edge_fn) noexcept requires
+    requires(uintlen_t parent, uintlen_t child) {
+  { inludes_edge_fn(+parent, +child) }
+  noexcept->std::same_as<bool>;
+}
+{
   const uintlen_t total_node_count = std::ranges::size(parents);
   treversal_result_t<version_v> ret{};
   ret.nodes_index = std::vector<uintlen_t>(total_node_count);

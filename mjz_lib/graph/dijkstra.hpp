@@ -203,7 +203,14 @@ MJZ_CX_FN
     std::vector<std::remove_cvref_t<std::ranges::range_value_t<edge_wights_t>>>
     calculate_shortest_positive_path_distanced_impl_(
         uintlen_t entry_index, const basic_forest_t<version_v, T> &graph,
-        edge_wights_t &&weight_of_adjust, auto &&edge_select_event) noexcept {
+        edge_wights_t &&weight_of_adjust,
+        auto &&edge_select_event) noexcept requires
+    requires(uintlen_t edge_index, uintlen_t from_index, uintlen_t to_index,
+             bool early_exit) {
+  { early_exit == bool(edge_select_event(+edge_index, +from_index, +to_index)) }
+  noexcept;
+}
+{
   auto dummy = [](auto &&...) noexcept { return false; };
   using dist_t = std::remove_cvref_t<std::ranges::range_value_t<edge_wights_t>>;
   std::vector<dist_t> distance_metic_(graph.edge_count() + graph.node_count(),
@@ -272,7 +279,38 @@ MJZ_CX_FN void calculate_shortest_positive_path_entry_edge_distance_reweight(
 
     auto &&edge_drop_event, auto &&edge_select_event,
 
-    auto &&edge_stale_event, auto &&edge_hit_event) noexcept {
+    auto &&edge_stale_event, auto &&edge_hit_event) noexcept requires
+    requires(uintlen_t node_index, uintlen_t edge_index, uintlen_t from_index,
+             uintlen_t to_index, bool early_exit) {
+  { early_exit == bool(node_entry_event(+node_index)) }
+  noexcept;
+  { early_exit == bool(node_exit_event(+node_index, bool(early_exit))) }
+  noexcept;
+  { early_exit == bool(edge_drop_event(+edge_index, +from_index, +to_index)) }
+  noexcept;
+  { early_exit == bool(edge_select_event(+edge_index, +from_index, +to_index)) }
+  noexcept;
+  requires(
+      requires() {
+        { early_exit == bool(edge_stale_event(+edge_index)) }
+        noexcept;
+        { early_exit == bool(edge_hit_event(+edge_index)) }
+        noexcept;
+      } ||
+      requires() {
+        {
+          early_exit ==
+              bool(edge_stale_event(+edge_index, +from_index, +to_index))
+        }
+        noexcept;
+        {
+          early_exit ==
+              bool(edge_hit_event(+edge_index, +from_index, +to_index))
+        }
+        noexcept;
+      });
+}
+{
   auto it_weights = std::ranges::begin(weight_of_adjust);
   auto it_potential = std::ranges::begin(potential_nodes);
   return calculate_shortest_positive_path_entry_edge_distance_events(

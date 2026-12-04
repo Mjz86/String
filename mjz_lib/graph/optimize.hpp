@@ -52,8 +52,14 @@ optimize_transformer_ordering_graph(
 
 template <version_t version_v, class T>
 MJZ_CX_FN basic_forest_t<version_v, std::vector<uintlen_t>>
-trim_to_directed_graph_edges(const basic_forest_t<version_v, T> &graph,
-                             auto &&comp = std::ranges::less{}) noexcept {
+trim_to_directed_graph_edges(
+    const basic_forest_t<version_v, T> &graph,
+    auto &&comp = std::ranges::less{}) noexcept requires
+    requires(uintlen_t node_index, uintlen_t adj_index, bool keep) {
+  { keep == bool(comp(+node_index, +adj_index)) }
+  noexcept;
+}
+{
   treversal_result_t<version_v> ret{};
   const uintlen_t sz = graph.node_count();
   ret.nodes_index.reserve(sz);
@@ -62,7 +68,7 @@ trim_to_directed_graph_edges(const basic_forest_t<version_v, T> &graph,
   for (uintlen_t i : std::views::iota(uintlen_t(0), sz)) {
     ret.nodes_index.push_back(ret.edges.size());
     for (uintlen_t j : adjs[i]) {
-      if (!comp(i, j))
+      if (!comp(+i, +j))
         continue;
       ret.edges.push_back(j);
     }
@@ -73,7 +79,12 @@ trim_to_directed_graph_edges(const basic_forest_t<version_v, T> &graph,
 template <version_t version_v, class T>
 MJZ_CX_FN basic_forest_t<version_v, std::vector<uintlen_t>>
 organize_graph_edges(const basic_forest_t<version_v, T> &graph,
-                     auto &&comp = std::ranges::less{}) noexcept {
+                     auto &&comp = std::ranges::less{}) noexcept requires
+    requires(uintlen_t node_index, uintlen_t adj_index, bool sorted) {
+  { sorted == bool(comp(+node_index, +adj_index)) }
+  noexcept;
+}
+{
   treversal_result_t<version_v> ret{};
   const uintlen_t sz = graph.node_count();
   ret.nodes_index.reserve(sz);
