@@ -405,7 +405,12 @@ template <version_t version_v, class R = std::span<const uintlen_t>,
           usable_index_range_c<version_v> Rt = std::span<const uintlen_t>>
 MJZ_CX_FN uintlen_t for_each_unreachable_block(
     const basic_forest_t<version_v, R> &edge_of_node_, Rt &&entries_range,
-    auto &&unreachable_block_callback) noexcept {
+    auto &&unreachable_block_callback) noexcept requires
+    requires(uintlen_t node_index) {
+  { unreachable_block_callback(+node_index) }
+  noexcept;
+}
+{
   const uintlen_t node_count = edge_of_node_.node_count();
   std::vector<uintlen_t> scratch(node_count * 2, 0);
   auto level = std::span<uintlen_t>(scratch).subspan(0, node_count);

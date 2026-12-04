@@ -95,7 +95,16 @@ template <version_t version_v>
 MJZ_CX_FN pair_t<uintlen_t, uintlen_t>
 assign_locations_greedy_coloring(const auto &live_ranges,
                                  uintlen_t register_count,
-                                 auto &&on_assignment) noexcept {
+                                 auto &&on_assignment) noexcept requires
+    requires(uintlen_t reg_count, uintlen_t spill_count, uintlen_t source_index,
+             uintlen_t location_index) {
+  {
+    on_assignment(+reg_count, +spill_count, +source_index, true,
+                  +location_index)
+  }
+  noexcept;
+}
+{
   const uintlen_t count = uintlen_t(std::ranges::size(live_ranges));
   if (!count)
     return {};

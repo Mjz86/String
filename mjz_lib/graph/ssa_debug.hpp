@@ -43,7 +43,14 @@ namespace mjz::graph_ns {
 // source id in order . returns the survivor count .
 template <version_t version_v>
 MJZ_CX_FN uintlen_t remap_source_ids(uintlen_t source_count, auto &&keep_source,
-                                     auto &&on_remap) noexcept {
+                                     auto &&on_remap) noexcept requires
+    requires(uintlen_t old_source_index, uintlen_t new_source_index) {
+  { keep_source(+old_source_index) }
+  noexcept->std::same_as<bool>;
+  { on_remap(+old_source_index, +new_source_index) }
+  noexcept;
+}
+{
   uintlen_t survivor_count{};
   for (uintlen_t old_source = 0; old_source < source_count; ++old_source) {
     if (!keep_source(+old_source)) {
@@ -67,7 +74,15 @@ template <version_t version_v>
 MJZ_CX_FN uintlen_t remap_debug_source_refs(const auto &source_refs,
                                             const auto &new_of_old,
                                             auto &&on_mapped,
-                                            auto &&on_deleted) noexcept {
+                                            auto &&on_deleted) noexcept requires
+    requires(uintlen_t row_index, uintlen_t old_source_index,
+             uintlen_t new_source_index) {
+  { on_mapped(+row_index, +old_source_index, +new_source_index) }
+  noexcept;
+  { on_deleted(+row_index, +old_source_index) }
+  noexcept;
+}
+{
   uintlen_t dangling_count{};
   uintlen_t row = 0;
   for (const uintlen_t old_source : source_refs) {
@@ -111,7 +126,18 @@ MJZ_CX_FN uintlen_t for_each_source_live_range(
     const basic_forest_t<version_v, Rph> &phis_of_block,
     const auto &events_of_block, uintlen_t source_count,
     const auto &reflow_plan, auto &&read_source_of_event,
-    auto &&phi_operand_source_of, auto &&on_source_live_range) noexcept {
+    auto &&phi_operand_source_of, auto &&on_source_live_range) noexcept requires
+    requires(uintlen_t block_index, uintlen_t event_index, uintlen_t phi_index,
+             uintlen_t pred_edge, uintlen_t source_index,
+             uintlen_t begin_position, uintlen_t span_count) {
+  { read_source_of_event(+block_index, +event_index) }
+  noexcept->std::same_as<uintlen_t>;
+  { phi_operand_source_of(+phi_index, +pred_edge) }
+  noexcept->std::same_as<uintlen_t>;
+  { on_source_live_range(+source_index, +begin_position, +span_count) }
+  noexcept;
+}
+{
   const uintlen_t node_count = succs_of_block.node_count();
   const uintlen_t phi_count = phis_of_block.edge_count();
   const uintlen_t total_source_count = source_count + phi_count;

@@ -635,7 +635,21 @@ template <version_t version_v> struct graph_from_named_edges_t {
   treversal_result_t<version_v> graph{};
   MJZ_CX_FN graph_from_named_edges_t(auto &&edge_from_to_range,
                                      auto &&keep_edge_i, auto &&edge_maping,
-                                     auto &&node_mapping) noexcept {
+                                     auto &&node_mapping) noexcept requires
+      requires(uintlen_t src_var, uintlen_t dest_var, uintlen_t pair_index,
+               uintlen_t new_edge_i, uintlen_t src_index, uintlen_t dest_index,
+               uintlen_t new_index) {
+    { keep_edge_i(+src_var, +dest_var, +pair_index) }
+    noexcept->std::same_as<bool>;
+    {
+      edge_maping(+pair_index, +new_edge_i, +src_var, +src_index, +dest_var,
+                  +dest_index)
+    }
+    noexcept;
+    { node_mapping(+src_var, +new_index) }
+    noexcept;
+  }
+  {
     uintlen_t pair_count = std::ranges::size(edge_from_to_range);
     sorted_var_of_index.reserve(pair_count * 2);
     sorted_src_dest_pairs.reserve(pair_count);

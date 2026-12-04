@@ -108,7 +108,29 @@ run_constant_propagation(const basic_forest_t<version_v, Rsu> &succs_of_block,
                          const auto &entry_blocks, auto &&read_source_of_event,
                          auto &&phi_operand_source_of, auto &&interpret_event,
                          auto &&interpret_branch, auto &&on_source_value,
-                         auto &&on_block_state, auto &&on_edge_state) noexcept {
+                         auto &&on_block_state,
+                         auto &&on_edge_state) noexcept requires
+    requires(uintlen_t block_index, uintlen_t event_index,
+             uintlen_t source_index, uintlen_t phi_index, uintlen_t pred_edge,
+             uintlen_t succ_edge, const_prop_value_t read_value,
+             decltype([](uintlen_t) noexcept { return const_prop_value_t{}; })
+                 value_of_source) {
+  { read_source_of_event(+block_index, +event_index) }
+  noexcept->std::same_as<uintlen_t>;
+  { phi_operand_source_of(+phi_index, +pred_edge) }
+  noexcept->std::same_as<uintlen_t>;
+  { interpret_event(+block_index, +event_index, +source_index, read_value) }
+  noexcept->std::same_as<const_prop_value_t>;
+  { interpret_branch(+block_index, value_of_source) }
+  noexcept->std::same_as<uintlen_t>;
+  { on_source_value(+source_index, read_value) }
+  noexcept;
+  { on_block_state(+block_index, true) }
+  noexcept;
+  { on_edge_state(+succ_edge, true) }
+  noexcept;
+}
+{
   const uintlen_t node_count = succs_of_block.node_count();
   const uintlen_t phi_count = phis_of_block.edge_count();
   const uintlen_t total_source_count = source_count + phi_count;
@@ -258,7 +280,23 @@ eliminate_dead_code(const basic_forest_t<version_v, Rsu> &succs_of_block,
                     const auto &events_of_block, uintlen_t source_count,
                     auto &&is_observable_event, auto &&read_source_of_event,
                     auto &&phi_operand_source_of, auto &&on_dead_event,
-                    auto &&on_dead_phi, auto &&on_live_event) noexcept {
+                    auto &&on_dead_phi, auto &&on_live_event) noexcept requires
+    requires(uintlen_t block_index, uintlen_t event_index, uintlen_t phi_index,
+             uintlen_t pred_edge, uintlen_t var_index) {
+  { is_observable_event(+block_index, +event_index) }
+  noexcept->std::same_as<bool>;
+  { read_source_of_event(+block_index, +event_index) }
+  noexcept->std::same_as<uintlen_t>;
+  { phi_operand_source_of(+phi_index, +pred_edge) }
+  noexcept->std::same_as<uintlen_t>;
+  { on_dead_event(+block_index, +event_index) }
+  noexcept;
+  { on_dead_phi(+block_index, +phi_index, +var_index) }
+  noexcept;
+  { on_live_event(+block_index, +event_index) }
+  noexcept;
+}
+{
   const uintlen_t node_count = succs_of_block.node_count();
   const uintlen_t phi_count = phis_of_block.edge_count();
   const uintlen_t total_source_count = source_count + phi_count;
@@ -437,7 +475,15 @@ template <version_t version_v, class Rpr = std::span<const uintlen_t>,
 MJZ_CX_FN uintlen_t eliminate_trivial_phis(
     const basic_forest_t<version_v, Rpr> &preds_of_block,
     const basic_forest_t<version_v, Rph> &phis_of_block, uintlen_t source_count,
-    auto &&phi_operand_source_of, auto &&on_trivial_phi) noexcept {
+    auto &&phi_operand_source_of, auto &&on_trivial_phi) noexcept requires
+    requires(uintlen_t phi_index, uintlen_t pred_edge, uintlen_t block_index,
+             uintlen_t var_index, uintlen_t replacement_source) {
+  { phi_operand_source_of(+phi_index, +pred_edge) }
+  noexcept->std::same_as<uintlen_t>;
+  { on_trivial_phi(+block_index, +phi_index, +var_index, +replacement_source) }
+  noexcept;
+}
+{
   const uintlen_t node_count = preds_of_block.node_count();
   const uintlen_t phi_count = phis_of_block.edge_count();
   auto phi_rows = phis_of_block.index_range();
@@ -517,7 +563,16 @@ template <version_t version_v, class Rsu = std::span<const uintlen_t>,
 MJZ_CX_FN pair_t<treversal_result_t<version_v>, std::vector<uintlen_t>>
 eliminate_unreachable_blocks(
     const basic_forest_t<version_v, Rsu> &succs_of_block, Rt &&entries,
-    auto &&edge_mapping) noexcept {
+    auto &&edge_mapping) noexcept requires
+    requires(uintlen_t old_edge_i, uintlen_t new_edge_i, uintlen_t old_src_i,
+             uintlen_t new_src_i, uintlen_t old_dest_i, uintlen_t new_dest_i) {
+  {
+    edge_mapping(+old_edge_i, +new_edge_i, +old_src_i, +new_src_i, +old_dest_i,
+                 +new_dest_i)
+  }
+  noexcept;
+}
+{
   const uintlen_t node_count = succs_of_block.node_count();
   std::vector<uintlen_t> keep(node_count, 1);
   for_each_unreachable_block<version_v>(
@@ -542,7 +597,19 @@ template <version_t version_v, class Rsu = std::span<const uintlen_t>,
 MJZ_CX_FN pair_t<treversal_result_t<version_v>, std::vector<uintlen_t>>
 eliminate_dead_blocks(const basic_forest_t<version_v, Rsu> &succs_of_block,
                       Rt &&entries, auto &&keep_block_callback,
-                      auto &&edge_mapping) noexcept {
+                      auto &&edge_mapping) noexcept requires
+    requires(uintlen_t block_index, uintlen_t old_edge_i, uintlen_t new_edge_i,
+             uintlen_t old_src_i, uintlen_t new_src_i, uintlen_t old_dest_i,
+             uintlen_t new_dest_i) {
+  { keep_block_callback(+block_index) }
+  noexcept->std::same_as<bool>;
+  {
+    edge_mapping(+old_edge_i, +new_edge_i, +old_src_i, +new_src_i, +old_dest_i,
+                 +new_dest_i)
+  }
+  noexcept;
+}
+{
   const uintlen_t node_count = succs_of_block.node_count();
   std::vector<uintlen_t> keep(node_count, 1);
   std::vector<uintlen_t> is_entry(node_count, 0);
@@ -600,7 +667,17 @@ MJZ_CX_FN treversal_result_t<version_v>
 merge_straight_line_blocks(const basic_forest_t<version_v, Rsu> &succs_of_block,
                            Rt &&entries, auto &&merge_allowed_callback,
                            auto &&on_merge,
-                           auto &&block_map_callback) noexcept {
+                           auto &&block_map_callback) noexcept requires
+    requires(uintlen_t block_index, uintlen_t parent_block_index,
+             uintlen_t new_block_index) {
+  { merge_allowed_callback(+block_index, +parent_block_index) }
+  noexcept->std::same_as<bool>;
+  { on_merge(+block_index, +parent_block_index) }
+  noexcept;
+  { block_map_callback(+block_index, +new_block_index) }
+  noexcept;
+}
+{
   const uintlen_t node_count = succs_of_block.node_count();
   std::vector<uintlen_t> is_entry(node_count, 0);
   for (uintlen_t entry : entries) {

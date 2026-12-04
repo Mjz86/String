@@ -1,0 +1,269 @@
+
+/*MIT License
+
+Copyright (c) 2026 Mjz86
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+*/
+
+#ifndef MJZ_SRC_GRAPH_schedule_FILE_
+#define MJZ_SRC_GRAPH_schedule_FILE_
+#include "constraints.hpp"
+#include "csr.hpp"
+#include "scc.hpp"
+
+MJZ_EXPORT
+//
+namespace mjz::graph_ns {
+
+/* ===== the critical path list schedule ==================================
+   THE MODEL : the client owns the nodes , the dependence digraph ( row n =
+   the nodes n waits for ) , the latency of every node and the resource
+   classes . every node holds latency_of ( node ) cycles and occupies
+   resource_use_of ( node , resource ) units of class resource for its whole
+   duration ; class resource has capacity_of ( resource ) units . nodes on a
+   dependence cycle ( a nontrivial scc or a self edge ) are unschedulable and
+   leave through on_unschedulable , in ascending order .
+   THE SCHEDULE : the ready nodes ( every schedulable dep done ) enter a
+   priority list keyed by the critical path length below the node ( the
+   longest latency path to a leaf , ties by node id ) ; the head of the list
+   starts at the earliest cycle where every dep finished and every resource
+   class can serve it ( the k - th smallest unit free time with k = the use
+   count ) . on_schedule ( node , start_cycle ) fires in schedule order .
+   returns ( the node order , the start cycle per node , the makespan ) .   */
+template <version_t version_v, class R = std::span<const uintlen_t>>
+MJZ_CX_FN tuple_t<std::vector<uintlen_t>, std::vector<uintlen_t>, uintlen_t>
+calculate_critical_path_list_schedule(
+    uintlen_t node_count, const basic_forest_t<version_v, R> &deps_of_node_,
+    auto &&latency_of, uintlen_t resource_class_count, auto &&resource_use_of,
+    auto &&resource_capacity_of, auto &&on_schedule,
+    auto &&on_unschedulable) noexcept requires
+    requires(uintlen_t node_index, uintlen_t resource_index) {
+  { latency_of(+node_index) }
+  noexcept->std::convertible_to<uintlen_t>;
+  { resource_use_of(+node_index, +resource_index) }
+  noexcept->std::convertible_to<uintlen_t>;
+  { resource_capacity_of(+resource_index) }
+  noexcept->std::convertible_to<uintlen_t>;
+  { on_schedule(+node_index, uintlen_t{}) }
+  noexcept->std::same_as<void>;
+  { on_unschedulable(+node_index) }
+  noexcept->std::same_as<void>;
+}
+{
+  tuple_t<std::vector<uintlen_t>, std::vector<uintlen_t>, uintlen_t> ret_{};
+  auto &[order, start_of, makespan] = ret_;
+  order.reserve(node_count);
+  start_of.assign(node_count, uintlen_t(-1));
+  if (!node_count)
+    return ret_;
+  const auto deps = deps_of_node_.range();
+  const auto users_of_node = deps_of_node_.make_inv(node_count);
+
+  // the scc filter : a node inside a nontrivial component , or waiting for
+  // itself , can never become ready . the lib ' s scc rows are the
+  // components ( the member sets ) .
+  auto scc_forest =
+      calculate_strongly_connected_components<version_v>(deps_of_node_);
+  const uintlen_t scc_count = scc_forest.node_count();
+  std::vector<uintlen_t> schedulable(node_count, 1);
+  {
+    const auto components = scc_forest.range();
+    for (uintlen_t component = 0; component < scc_count; component++) {
+      const bool nontrivial = std::ranges::size(components[component]) > 1;
+      for (uintlen_t member : components[component])
+        schedulable[member] = nontrivial ? 0 : schedulable[member];
+    }
+    for (uintlen_t node = 0; node < node_count; node++)
+      for (uintlen_t dep : deps[node])
+        if (dep == node)
+          schedulable[node] = 0;
+    for (uintlen_t node = 0; node < node_count; node++)
+      if (!schedulable[node])
+        on_unschedulable(+node);
+  }
+
+  // the critical path priorities : the longest latency path from the node
+  // down to a leaf , by kahn order over the user edges ( the leaves first ) .
+  std::vector<uintlen_t> pending_users(node_count, 0);
+  for (uintlen_t node = 0; node < node_count; node++) {
+    if (!schedulable[node])
+      continue;
+    for (uintlen_t user : users_of_node.range()[node])
+      if (schedulable[user])
+        pending_users[node]++;
+  }
+  std::vector<uintlen_t> priority(node_count, 0);
+  std::vector<uintlen_t> kahn{};
+  kahn.reserve(node_count);
+  for (uintlen_t node = 0; node < node_count; node++)
+    if (schedulable[node] && !pending_users[node])
+      kahn.push_back(node);
+  for (uintlen_t head = 0; head < kahn.size(); head++) {
+    const uintlen_t node = kahn[head];
+    uintlen_t below{};
+    for (uintlen_t user : users_of_node.range()[node])
+      if (schedulable[user])
+        below = std::max(below, priority[user]);
+    priority[node] = below + uintlen_t(latency_of(+node));
+    for (uintlen_t dep : deps[node]) {
+      if (!schedulable[dep])
+        continue;
+      if (!--pending_users[dep])
+        kahn.push_back(dep);
+    }
+  }
+
+  // the ready list as a plain array scan ( deterministic : priority
+  // descending , node id ascending ) . n is small in the clients that care ;
+  // the scan keeps the whole thing branch simple .
+  std::vector<uintlen_t> ready{};
+
+  // the resource pool : the free time of every unit of every class .
+  std::vector<std::vector<uintlen_t>> unit_free(resource_class_count);
+  for (uintlen_t resource = 0; resource < resource_class_count; resource++)
+    unit_free[resource].assign(uintlen_t(resource_capacity_of(+resource)),
+                               uintlen_t(0));
+
+  std::vector<uintlen_t> remaining(node_count, 0);
+  for (uintlen_t node = 0; node < node_count; node++)
+    if (schedulable[node])
+      for (uintlen_t dep : deps[node])
+        if (schedulable[dep])
+          remaining[node]++;
+
+  for (uintlen_t node = 0; node < node_count; node++)
+    if (schedulable[node] && !remaining[node])
+      ready.push_back(node);
+
+  while (!ready.empty()) {
+    uintlen_t best{};
+    for (uintlen_t i = 1; i < ready.size(); i++) {
+      const uintlen_t a = ready[i];
+      const uintlen_t b = ready[best];
+      if (priority[a] > priority[b] || (priority[a] == priority[b] && a < b))
+        best = i;
+    }
+    const uintlen_t node = ready[best];
+    ready.erase(ready.begin() + intlen_t(best));
+
+    uintlen_t start{};
+    for (uintlen_t dep : deps[node])
+      if (schedulable[dep] && start_of[dep] != uintlen_t(-1))
+        start = std::max(start, start_of[dep] + uintlen_t(latency_of(+dep)));
+    // the k - th smallest free time over every class the node uses ( k =
+    // the use count ; k == capacity asks for the largest , the general
+    // select handles it ) .
+    for (uintlen_t resource = 0; resource < resource_class_count; resource++) {
+      const uintlen_t use = uintlen_t(resource_use_of(+node, +resource));
+      if (!use)
+        continue;
+      asserts(asserts.assume_rn, use <= unit_free[resource].size());
+      std::vector<uintlen_t> free_times(unit_free[resource]);
+      std::ranges::sort(free_times);
+      start = std::max(start, free_times[use - 1]);
+    }
+    for (uintlen_t resource = 0; resource < resource_class_count; resource++) {
+      const uintlen_t use = uintlen_t(resource_use_of(+node, +resource));
+      if (!use)
+        continue;
+      uintlen_t taken{};
+      for (uintlen_t &free : unit_free[resource]) {
+        if (taken == use)
+          break;
+        if (free <= start) {
+          free = start + uintlen_t(latency_of(+node));
+          taken++;
+        }
+      }
+      asserts(asserts.assume_rn, taken == use);
+    }
+    start_of[node] = start;
+    order.push_back(node);
+    on_schedule(+node, +start);
+    makespan = std::max(makespan, start + uintlen_t(latency_of(+node)));
+    for (uintlen_t user : users_of_node.range()[node]) {
+      if (!schedulable[user])
+        continue;
+      if (!--remaining[user])
+        ready.push_back(user);
+    }
+  }
+  return ret_;
+}
+
+/* ===== the recurrence minimum initiation interval ========================
+   THE MODEL : modulo scheduling ' s lower bound . every dependence cycle
+   with the edge latencies ( latency_of_edge , the forest ' s edge ids ) and
+   the edge distances ( distance_of_edge , iterations between producer and
+   consumer ) bounds the initiation interval below by
+   ceil ( latency_sum / distance_sum ) . the kernel returns the exact
+   maximum over every cycle : an integer binary search on the candidate ii
+   where " some cycle has latency_sum - ( ii - 1 ) * distance_sum >= 1 "
+   becomes a negative cycle question over the negated weights , answered by
+   the difference constraint solver . no cycle ( or only zero cycles )
+   answers 0 .                                                          */
+template <version_t version_v, class R = std::span<const uintlen_t>>
+MJZ_CX_FN uintlen_t calculate_recurrence_mii(
+    uintlen_t node_count, const basic_forest_t<version_v, R> &deps_of_node_,
+    auto &&latency_of_edge, auto &&distance_of_edge) noexcept requires
+    requires(uintlen_t edge_index) {
+  { latency_of_edge(+edge_index) }
+  noexcept->std::convertible_to<uintlen_t>;
+  { distance_of_edge(+edge_index) }
+  noexcept->std::convertible_to<uintlen_t>;
+}
+{
+  if (!node_count)
+    return 0;
+  uintlen_t max_latency{};
+  const auto deps = deps_of_node_.range();
+  for (uintlen_t node = 0; node < node_count; node++)
+    for (uintlen_t edge : deps_of_node_.index_range()[node])
+      max_latency = std::max(max_latency, uintlen_t(latency_of_edge(+edge)));
+  const uintlen_t upper_bound = max_latency * node_count + 1;
+
+  auto cycle_beyond = [&](uintlen_t ii) noexcept {
+    // a cycle with latency_sum - ( ii - 1 ) * distance_sum >= 1 is a
+    // negative cycle over w = ( ii - 1 ) * distance - latency .
+    auto [bounds, witness] =
+        calculate_difference_constraint_bounds<version_v, int64_t>(
+            node_count, deps_of_node_, [&](uintlen_t edge) noexcept {
+              return int64_t(ii - 1) * int64_t(distance_of_edge(+edge)) -
+                     int64_t(latency_of_edge(+edge));
+            });
+    std::ignore = bounds;
+    return !witness.empty();
+  };
+  if (!cycle_beyond(1))
+    return 0;
+  uintlen_t low = 1;
+  uintlen_t high = upper_bound;
+  asserts(asserts.assume_rn, cycle_beyond(low));
+  while (low + 1 < high) {
+    const uintlen_t mid = low + (high - low) / 2;
+    if (cycle_beyond(mid))
+      low = mid;
+    else
+      high = mid;
+  }
+  return low;
+}
+};     // namespace mjz::graph_ns
+#endif // MJZ_SRC_GRAPH_schedule_FILE_

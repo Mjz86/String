@@ -36,3 +36,33 @@
 #if __has_include("ssa.hpp")
 #include "ssa.hpp"
 #endif
+#if __has_include("constraints.hpp")
+#include "constraints.hpp"
+#endif
+#if __has_include("lcm.hpp")
+#include "lcm.hpp"
+#endif
+#if __has_include("cd.hpp")
+#include "cd.hpp"
+#endif
+#if __has_include("lcssa.hpp")
+#include "lcssa.hpp"
+#endif
+#if __has_include("dependence.hpp")
+#include "dependence.hpp"
+#endif
+#if __has_include("schedule.hpp")
+#include "schedule.hpp"
+#endif
+#if __has_include("layout.hpp")
+#include "layout.hpp"
+#endif
+#if __has_include("pressure.hpp")
+#include "pressure.hpp"
+#endif
+#if __has_include("shrinkwrap.hpp")
+#include "shrinkwrap.hpp"
+#endif
+#if __has_include("bits.hpp")
+#include "bits.hpp"
+#endif

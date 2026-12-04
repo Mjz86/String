@@ -64,7 +64,13 @@ MJZ_CX_FN auto original_order_transform(R &&transform_range_) noexcept {
 
 template <version_t version_v>
 MJZ_CX_FN std::vector<uintlen_t>
-optimize_transformer_ordering(uintlen_t sz, auto &&index_transformer) noexcept {
+optimize_transformer_ordering(uintlen_t sz,
+                              auto &&index_transformer) noexcept requires
+    requires(uintlen_t index) {
+  { index_transformer(+index) }
+  noexcept;
+}
+{
   auto ret = make_index_vector_range<version_v>(sz);
   std::ranges::sort(ret, std::ranges::less{}, index_transformer);
   return ret;

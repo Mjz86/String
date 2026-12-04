@@ -195,6 +195,7 @@ calculate_strongly_connected_components_with_entry(
           }));
 }
 
+// the SSC order is in reverse topological partial order
 template <version_t version_v, class R = std::span<const uintlen_t>>
 MJZ_CX_FN treversal_result_t<version_v> calculate_strongly_connected_components(
     const basic_forest_t<version_v, R> &edge_of_node_) noexcept {

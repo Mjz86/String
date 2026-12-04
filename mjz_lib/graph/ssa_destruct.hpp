@@ -34,7 +34,20 @@ template <version_t version_v>
 MJZ_CX_FN uintlen_t resolve_parallel_copies(uintlen_t pair_count,
                                             auto &&get_dst, auto &&get_src,
                                             auto &&alloc_temp,
-                                            auto &&emit_move) noexcept {
+                                            auto &&emit_move) noexcept requires
+    requires(uintlen_t pair_index, uintlen_t dst_location,
+             uintlen_t src_location, uintlen_t temp_location,
+             uintlen_t sequence_index) {
+  { get_dst(+pair_index) }
+  noexcept->std::same_as<uintlen_t>;
+  { get_src(+pair_index) }
+  noexcept->std::same_as<uintlen_t>;
+  { alloc_temp() }
+  noexcept->std::same_as<uintlen_t>;
+  { emit_move(+dst_location, +src_location, +pair_index, +sequence_index) }
+  noexcept;
+}
+{
   graph_from_named_edges_t<version_v> assignment_graph(
       std::views::iota(uintlen_t(), pair_count) |
           std::views::transform([&](uintlen_t i) noexcept {
@@ -43,7 +56,8 @@ MJZ_CX_FN uintlen_t resolve_parallel_copies(uintlen_t pair_count,
       [&](uintlen_t src, uintlen_t dest, uintlen_t) noexcept {
         return src != dest;
       },
-      [](auto &&...) noexcept {});
+      /*edge_maping*/ [](auto &&...) noexcept {},
+      /*node_mapping*/ [](auto &&...) noexcept {});
   uintlen_t total_emit_count{};
   treversal_result_t<version_v> data_flow_sccs =
       calculate_strongly_connected_components<version_v>(
@@ -70,7 +84,8 @@ MJZ_CX_FN uintlen_t resolve_parallel_copies(uintlen_t pair_count,
       emit_move(+dest_var, +src_var, +op_index, total_emit_count++);
     }
   };
-  for (auto &&cycle : data_flow_sccs.range()) {
+  for (auto &&rcycle : data_flow_sccs.range()) {
+    auto &&cycle = rcycle | std::views::reverse;
     uintlen_t cycle_count = std::ranges::size(cycle);
     if (cycle_count < 2) {
       for (uintlen_t src_id : cycle)
@@ -79,14 +94,13 @@ MJZ_CX_FN uintlen_t resolve_parallel_copies(uintlen_t pair_count,
     }
     auto it = std::ranges::begin(cycle);
     auto beg = it++;
-    auto end = std::ranges::end(r);
+    auto end = std::ranges::end(cycle);
     const auto beg_src_id = *beg;
     const uintlen_t temp = alloc_temp();
     emit_move(+temp, +assignment_graph.get_var_of(beg_src_id), uintlen_t(-1),
               total_emit_count++);
     for (uintlen_t src_id : std::ranges::subrange(it, end))
       assign_all_src_id(src_id);
-
     for (const auto &[src_var, dest_var, op_index] :
          assignments_source_id[beg_src_id]) {
       emit_move(+dest_var, +temp, +op_index, total_emit_count++);
@@ -106,7 +120,28 @@ destroy_ssa(const basic_forest_t<version_v, Rsu> &succs_of_block,
             uintlen_t source_count, auto &&phi_operand_source_of,
             auto &&location_of_source, auto &&critical_edge_callback,
             auto &&copy_callback, auto &&temp_callback,
-            auto &&remove_phi_callback) noexcept {
+            auto &&remove_phi_callback) noexcept requires
+    requires(uintlen_t phi_index, uintlen_t source_index,
+             uintlen_t location_index, uintlen_t succ_edge, uintlen_t pred_edge,
+             uintlen_t from, uintlen_t to, uintlen_t var_index,
+             uintlen_t sequence_index) {
+  { phi_operand_source_of(+phi_index, +pred_edge) }
+  noexcept->std::same_as<uintlen_t>;
+  { location_of_source(+source_index) }
+  noexcept->std::same_as<uintlen_t>;
+  { critical_edge_callback(+succ_edge, +pred_edge, +from, +to) }
+  noexcept;
+  {
+    copy_callback(+location_index, +location_index, +succ_edge, +pred_edge,
+                  +from, +to, +phi_index, +var_index, +sequence_index)
+  }
+  noexcept;
+  { temp_callback(+source_index, +succ_edge) }
+  noexcept;
+  { remove_phi_callback(+phi_index, +from, +var_index) }
+  noexcept;
+}
+{
   const uintlen_t node_count = succs_of_block.node_count();
   auto succ_rows = succs_of_block.basic_index_range();
   auto pred_rows = preds_of_block.index_range();
@@ -126,8 +161,9 @@ destroy_ssa(const basic_forest_t<version_v, Rsu> &succs_of_block,
       }
       auto &&phi_row = phi_rows[to];
       phis.clear();
-      phis.insert(phis.end(), std::ranges::begin(phi_row),
-                  std::ranges::end(phi_row));
+      phis.reserve(std::ranges::size(phi_row));
+      for (uintlen_t phi : phi_row)
+        phis.push_back(phi);
       resolve_parallel_copies<version_v>(
           uintlen_t(phis.size()), /*get_dst*/
           [&](uintlen_t i) noexcept {
