@@ -1,0 +1,144 @@
+/*MIT License
+
+Copyright (c) 2026 Mjz86
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software") to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+*/
+
+// the s03 round of the graph fuzz campaign .
+// part of the split of the graph_fuzz monolith ( session 10 ) ;
+// included from ../graph_fuzz.hpp -- the aggregate TU carries
+// the includes and the shared state .
+#ifndef MJZ_SRC_GRAPH_TEST_graph_fuzz_idf_s03_phi_placement_FILE_
+#define MJZ_SRC_GRAPH_TEST_graph_fuzz_idf_s03_phi_placement_FILE_
+
+namespace mjz::graph_ns::test_ns {
+namespace graph_fuzz_detail_ns {
+namespace fuzz_ns {
+
+using namespace pi_ns;
+using namespace mjz::graph_ns;
+
+static void s03_phi_placement(fuzz_state_t &st) {
+  [[maybe_unused]] auto &rng = st.rng;
+  [[maybe_unused]] const uint64_t seed = st.seed;
+  [[maybe_unused]] auto &c = st.c;
+  [[maybe_unused]] auto &f = st.c.func;
+  [[maybe_unused]] const uintlen_t n = st.n;
+  [[maybe_unused]] const uintlen_t first_entry = st.first_entry;
+  [[maybe_unused]] auto &ref = st.ref;
+  [[maybe_unused]] auto &rr = st.rr;
+  std::printf("  [s3]\n");
+  {
+    // 3. phi placement vs the brute force IDF closure
+    // ( y in DF(x) iff x dominates some PREDECESSOR p of y and x does not
+    //   strictly dominate y )
+    {
+      std::vector<std::vector<uintlen_t>> preds{size_t(n)};
+      for (uintlen_t u = 0; u < n; ++u)
+        for (uintlen_t v : c.raw_succs[size_t(u)])
+          preds[size_t(v)].push_back(u);
+      std::vector<std::set<uintlen_t>> ref_phi(size_t(f.var_count));
+      for (uintlen_t v = 0; v < f.var_count; ++v) {
+        std::set<uintlen_t> writes;
+        for (uintlen_t b = 0; b < n; ++b)
+          for (const pi_event_t &e : f.events[b])
+            if (e.writes && e.var == v)
+              writes.insert(b);
+        std::set<uintlen_t> closure;
+        std::set<uintlen_t> work(writes);
+        while (!work.empty()) {
+          const uintlen_t x = *work.begin();
+          work.erase(work.begin());
+          for (uintlen_t y = 0; y < n; ++y) {
+            bool in_df = false;
+            for (uintlen_t p : preds[size_t(y)])
+              if (ref.dominates(x, p) && !ref.strict_dominates(x, y))
+                in_df = true;
+            if (!in_df)
+              continue;
+            if (!closure.count(y)) {
+              closure.insert(y);
+              work.insert(y);
+            }
+          }
+        }
+        ref_phi[size_t(v)] = closure;
+      }
+      std::vector<std::set<uintlen_t>> got_phi(size_t(f.var_count));
+      for_each_phi_block_of_var<pi_version_v>(
+          f.df_, f.write_blocks_f,
+          [&](uintlen_t var, uintlen_t block) noexcept {
+            if (var < f.var_count)
+              got_phi[size_t(var)].insert(block);
+          });
+      for (uintlen_t v = 0; v < f.var_count; ++v) {
+        if (got_phi[size_t(v)] != ref_phi[size_t(v)]) {
+          fail("phi-placement", seed);
+          if (std::getenv("FUZZ_DUMP")) {
+            std::printf("  var %u : nodes %u vars %u\n", unsigned(v),
+                        unsigned(n), unsigned(f.var_count));
+            std::printf("  succs :");
+            for (uintlen_t b = 0; b < n; ++b) {
+              std::printf(" B%u:{", unsigned(b));
+              for (uintlen_t t : c.raw_succs[size_t(b)])
+                std::printf("%u,", unsigned(t));
+              std::printf("}");
+            }
+            std::printf("\n  entries :");
+            for (uintlen_t e : c.entries)
+              std::printf(" %u", unsigned(e));
+            std::printf("\n  idoms(lib) :");
+            for (uintlen_t b = 0; b < n; ++b)
+              std::printf(" %d", int(f.idoms_[b]));
+            std::printf("\n  ref idom :");
+            for (uintlen_t b = 0; b < n; ++b)
+              std::printf(" %d", int(ref.idom[size_t(b)]));
+            std::printf("\n  writes of var %u :", unsigned(v));
+            for (uintlen_t b = 0; b < n; ++b)
+              for (const pi_event_t &e : f.events[b])
+                if (e.writes && e.var == v)
+                  std::printf(" B%u", unsigned(b));
+            std::printf("\n  ref phi :");
+            for (uintlen_t b : ref_phi[size_t(v)])
+              std::printf(" %u", unsigned(b));
+            std::printf("\n  got phi :");
+            for (uintlen_t b : got_phi[size_t(v)])
+              std::printf(" %u", unsigned(b));
+            std::printf("\n  DF(lib) :");
+            for (uintlen_t x = 0; x < n; ++x) {
+              std::printf(" B%u:{", unsigned(x));
+              for (uintlen_t y : f.df_.range()[x])
+                std::printf("%u,", unsigned(y));
+              std::printf("}");
+            }
+            std::printf("\n");
+          }
+        }
+        g_checks++;
+      }
+    }
+  }
+}
+
+} // namespace fuzz_ns
+} // namespace graph_fuzz_detail_ns
+} // namespace mjz::graph_ns::test_ns
+
+#endif

@@ -1,0 +1,73 @@
+/*MIT License
+
+Copyright (c) 2026 Mjz86
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software") to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+*/
+
+// the s12 round of the graph fuzz campaign .
+// part of the split of the graph_fuzz monolith ( session 10 ) ;
+// included from ../graph_fuzz.hpp -- the aggregate TU carries
+// the includes and the shared state .
+#ifndef MJZ_SRC_GRAPH_TEST_graph_fuzz_bijective_s12d_reorder_roundtrip_FILE_
+#define MJZ_SRC_GRAPH_TEST_graph_fuzz_bijective_s12d_reorder_roundtrip_FILE_
+
+namespace mjz::graph_ns::test_ns {
+namespace graph_fuzz_detail_ns {
+namespace fuzz_ns {
+
+using namespace pi_ns;
+using namespace mjz::graph_ns;
+
+static void s12d_reorder_roundtrip(fuzz_state_t &st) {
+  [[maybe_unused]] auto &rng = st.rng;
+  [[maybe_unused]] const uint64_t seed = st.seed;
+  [[maybe_unused]] auto &c = st.c;
+  [[maybe_unused]] auto &f = st.c.func;
+  [[maybe_unused]] const uintlen_t n = st.n;
+  [[maybe_unused]] const uintlen_t first_entry = st.first_entry;
+  [[maybe_unused]] auto &ref = st.ref;
+  [[maybe_unused]] auto &rr = st.rr;
+  {
+    // reorder utilities round trip ( bijective.hpp )
+    {
+      auto order = optimize_maximum_degree_ordering<pi_version_v>(f.succs_f);
+      std::vector<uintlen_t> data(n);
+      for (uintlen_t i = 0; i < n; ++i)
+        data[i] = i * 3u + 1u;
+      auto perm = make_index_vector_range<pi_version_v>(n);
+      for (uintlen_t i = 0; i < n && i < order.size(); ++i)
+        perm[size_t(i)] = order[i];
+      auto reordered = make_reorder_bijective_transform_indexies<pi_version_v>(
+          perm, data.begin());
+      auto back = make_reorder_inv_bijective_transform_indexies<pi_version_v>(
+          perm, reordered.begin());
+      for (uintlen_t i = 0; i < n; ++i)
+        if (back[i] != data[i])
+          fail("reorder-roundtrip", seed);
+      g_checks++;
+    }
+  }
+}
+
+} // namespace fuzz_ns
+} // namespace graph_fuzz_detail_ns
+} // namespace mjz::graph_ns::test_ns
+
+#endif
