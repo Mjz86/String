@@ -186,14 +186,14 @@ static void dependence_tests() {
   { // the backward dependence edge forbids the cut between it .
     std::vector<std::vector<uintlen_t>> deps{{}, {2}, {1}, {}};
     auto df = make_basic_forest<pv>(deps);
-    auto seg = calculate_dependence_distribution<pv>(4, df);
+    auto seg = calculate_dependence_distribution<pv>(df);
     MJZ_TEST_OPT_KERNELS_CHECK(seg[0] == 0 && seg[1] == 0 && seg[2] == 1 &&
                                seg[3] == 1);
   }
   { // a forward only body : nothing is forced , the minimal single loop .
     std::vector<std::vector<uintlen_t>> deps{{}, {0}, {1}, {}};
     auto df = make_basic_forest<pv>(deps);
-    auto seg = calculate_dependence_distribution<pv>(4, df);
+    auto seg = calculate_dependence_distribution<pv>(df);
     MJZ_TEST_OPT_KERNELS_CHECK(seg[0] == 0 && seg[1] == 0 && seg[2] == 0 &&
                                seg[3] == 0);
   }
@@ -206,7 +206,7 @@ static void schedule_tests() {
   uintlen_t lat[4] = {1, 1, 5, 1};
   std::vector<uintlen_t> order{}, starts{};
   auto [ord, strt, makespan] = calculate_critical_path_list_schedule<pv>(
-      4, df, [&](uintlen_t n) noexcept { return lat[n]; }, 1,
+      df, [&](uintlen_t n) noexcept { return lat[n]; }, 1,
       [](uintlen_t, uintlen_t) noexcept { return uintlen_t(0); },
       [](uintlen_t) noexcept { return uintlen_t(0); },
       [&](uintlen_t n, uintlen_t s) noexcept {
@@ -224,13 +224,13 @@ static void schedule_tests() {
     auto sf = make_basic_forest<pv>(self);
     MJZ_TEST_OPT_KERNELS_CHECK(
         calculate_recurrence_mii<pv>(
-            1, sf, [](uintlen_t) noexcept { return uintlen_t(5); },
+            sf, [](uintlen_t) noexcept { return uintlen_t(5); },
             [](uintlen_t) noexcept { return uintlen_t(1); }) == 5);
     std::vector<std::vector<uintlen_t>> chain{{1}, {}};
     auto cf = make_basic_forest<pv>(chain);
     MJZ_TEST_OPT_KERNELS_CHECK(
         calculate_recurrence_mii<pv>(
-            2, cf, [](uintlen_t) noexcept { return uintlen_t(9); },
+            cf, [](uintlen_t) noexcept { return uintlen_t(9); },
             [](uintlen_t) noexcept { return uintlen_t(1); }) == 0);
   }
   { // the three node cycle 0 - 1 - 2 - 0 with a chain into it :
@@ -240,7 +240,7 @@ static void schedule_tests() {
     auto tf = make_basic_forest<pv>(rows);
     MJZ_TEST_OPT_KERNELS_CHECK(
         calculate_recurrence_mii<pv>(
-            4, tf,
+            tf,
             [](uintlen_t e) noexcept {
               return uintlen_t(e == 0 ? 3 : e == 1 ? 5 : 7);
             },
@@ -256,11 +256,11 @@ static void schedule_tests() {
     auto zf = make_basic_forest<pv>(rows);
     MJZ_TEST_OPT_KERNELS_CHECK(
         calculate_recurrence_mii<pv>(
-            1, zf, [](uintlen_t) noexcept { return uintlen_t(7); },
+            zf, [](uintlen_t) noexcept { return uintlen_t(7); },
             [](uintlen_t) noexcept { return uintlen_t(0); }) == 7);
     MJZ_TEST_OPT_KERNELS_CHECK(
         calculate_recurrence_mii<pv>(
-            1, zf, [](uintlen_t) noexcept { return uintlen_t(0); },
+            zf, [](uintlen_t) noexcept { return uintlen_t(0); },
             [](uintlen_t) noexcept { return uintlen_t(0); }) == 0);
   }
   { // the mixed case : a normal two node cycle ( ( 1 + 1 ) / ( 1 + 1 )
@@ -270,8 +270,7 @@ static void schedule_tests() {
     auto mf = make_basic_forest<pv>(rows);
     MJZ_TEST_OPT_KERNELS_CHECK(
         calculate_recurrence_mii<pv>(
-            3, mf,
-            [](uintlen_t e) noexcept { return uintlen_t(e == 2 ? 3 : 1); },
+            mf, [](uintlen_t e) noexcept { return uintlen_t(e == 2 ? 3 : 1); },
             [](uintlen_t e) noexcept { return uintlen_t(e == 2 ? 0 : 1); }) ==
         9);
   }
@@ -282,12 +281,12 @@ static void layout_tests() {
   std::vector<std::vector<uintlen_t>> succs{{1}, {1, 2}, {}};
   auto sf = make_basic_forest<pv>(succs);
   auto freq = calculate_block_frequencies<pv>(
-      3, std::vector<uintlen_t>{0}, 10, sf,
+      std::vector<uintlen_t>{0}, 10, sf,
       [](uintlen_t) noexcept { return uintlen_t(1); }, 1000);
   MJZ_TEST_OPT_KERNELS_CHECK(freq[0] == 10 && freq[1] == 1000 &&
                              freq[2] == 1000);
   auto freq2 = calculate_block_frequencies<pv>(
-      3, std::vector<uintlen_t>{0}, 10, sf,
+      std::vector<uintlen_t>{0}, 10, sf,
       [](uintlen_t) noexcept { return uintlen_t(0); }, 1000);
   MJZ_TEST_OPT_KERNELS_CHECK(freq2[0] == 10 && freq2[1] == 0 && freq2[2] == 0);
   std::vector<std::vector<uintlen_t>> succs2{{1, 4}, {2}, {3}, {}, {3}};

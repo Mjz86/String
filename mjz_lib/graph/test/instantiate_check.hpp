@@ -470,28 +470,26 @@ static void test_opt_kernels(const forest_t &f) noexcept {
   {
     uint64_t a[]{1}, b[]{3};
     sink += uintlen_t(gcd_dependence_impossible<version_t{}>(a, b, 2));
-    sink += uintlen_t(
-        calculate_dependence_distribution<version_t{}>(f.node_count(), f)
-            .size());
+    sink += uintlen_t(calculate_dependence_distribution<version_t{}>(f).size());
   }
   // the scheduler + the recurrence mii .
   {
     auto [order, starts, makespan] =
         calculate_critical_path_list_schedule<version_t{}>(
-            f.node_count(), f, [](uintlen_t) noexcept { return uintlen_t(1); },
-            1, [](uintlen_t, uintlen_t) noexcept { return uintlen_t(0); },
+            f, [](uintlen_t) noexcept { return uintlen_t(1); }, 1,
+            [](uintlen_t, uintlen_t) noexcept { return uintlen_t(0); },
             [](uintlen_t) noexcept { return uintlen_t(1); },
             [](uintlen_t, uintlen_t) noexcept {}, [](uintlen_t) noexcept {});
     sink += uintlen_t(order.size()) + uintlen_t(starts.size()) + makespan;
     sink += calculate_recurrence_mii<version_t{}>(
-        f.node_count(), f, [](uintlen_t) noexcept { return uintlen_t(1); },
+        f, [](uintlen_t) noexcept { return uintlen_t(1); },
         [](uintlen_t) noexcept { return uintlen_t(1); });
   }
   // the layout family .
   {
     auto freq = calculate_block_frequencies<version_t{}>(
-        f.node_count(), entries, 1, f,
-        [](uintlen_t) noexcept { return uintlen_t(1); }, uintlen_t(-1) / 8);
+        entries, 1, f, [](uintlen_t) noexcept { return uintlen_t(1); },
+        uintlen_t(-1) / 8);
     sink += uintlen_t(freq.size());
     auto order = calculate_block_layout<version_t{}>(
         f, [](uintlen_t) noexcept { return uintlen_t(0); },

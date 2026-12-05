@@ -24,9 +24,14 @@ SOFTWARE.
 // the shared harness of the fuzz campaign : the counters , the
 // fail ( ) reporter , the ubsan gate , the state enum of the deps
 // family drivers and the division magic fuzzer ( the fuzzer 's
-// own / and % ) . included from ../graph_fuzz.hpp first .
+// own / and % ) . a standalone header since the independence
+// round -- it includes the ssa pipeline harness itself .
 #ifndef MJZ_SRC_GRAPH_TEST_graph_fuzz_common_FILE_
 #define MJZ_SRC_GRAPH_TEST_graph_fuzz_common_FILE_
+
+#include "../ssa_pipeline.hpp"
+#include <cstdint>
+#include <cstdio>
 
 namespace mjz::graph_ns::test_ns {
 namespace graph_fuzz_detail_ns {

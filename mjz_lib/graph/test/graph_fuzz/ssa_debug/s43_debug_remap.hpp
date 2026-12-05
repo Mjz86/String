@@ -23,10 +23,18 @@ SOFTWARE.
 
 // the s43 round of the graph fuzz campaign .
 // part of the split of the graph_fuzz monolith ( session 10 ) ;
-// included from ../graph_fuzz.hpp -- the aggregate TU carries
-// the includes and the shared state .
+// a proper standalone header since the independence round : the
+// section carries its own includes ( the shared fuzz harness and
+// the std headers it uses ) ; ../graph_fuzz.hpp still pulls every
+// section in the monolith order .
 #ifndef MJZ_SRC_GRAPH_TEST_graph_fuzz_ssa_debug_s43_debug_remap_FILE_
 #define MJZ_SRC_GRAPH_TEST_graph_fuzz_ssa_debug_s43_debug_remap_FILE_
+
+#include "../fuzz_common.hpp"
+#include "../fuzz_state.hpp"
+#include <cstdint>
+#include <cstdio>
+#include <vector>
 
 namespace mjz::graph_ns::test_ns {
 namespace graph_fuzz_detail_ns {

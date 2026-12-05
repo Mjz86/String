@@ -23,10 +23,19 @@ SOFTWARE.
 
 // the s17 round of the graph fuzz campaign .
 // part of the split of the graph_fuzz monolith ( session 10 ) ;
-// included from ../graph_fuzz.hpp -- the aggregate TU carries
-// the includes and the shared state .
+// a proper standalone header since the independence round : the
+// section carries its own includes ( the shared fuzz harness and
+// the std headers it uses ) ; ../graph_fuzz.hpp still pulls every
+// section in the monolith order .
 #ifndef MJZ_SRC_GRAPH_TEST_graph_fuzz_dependence_s17_gcd_distribution_FILE_
 #define MJZ_SRC_GRAPH_TEST_graph_fuzz_dependence_s17_gcd_distribution_FILE_
+
+#include "../fuzz_common.hpp"
+#include "../fuzz_state.hpp"
+#include <cstdint>
+#include <cstdio>
+#include <numeric>
+#include <vector>
 
 namespace mjz::graph_ns::test_ns {
 namespace graph_fuzz_detail_ns {
@@ -83,8 +92,7 @@ static void s17_gcd_distribution(fuzz_state_t &st) {
           if (t != s && g_div.mod(rng(), 100, seed) < 22)
             rows[s].push_back(t);
       auto depf = make_basic_forest<pi_version_v>(rows);
-      auto seg =
-          calculate_dependence_distribution<pi_version_v>(stmt_count, depf);
+      auto seg = calculate_dependence_distribution<pi_version_v>(depf);
       for (uintlen_t s = 1; s < stmt_count; ++s) {
         if (seg[s] == seg[s - 1] + 1) {
           // the cut at s must be forced : a backward edge spans it .

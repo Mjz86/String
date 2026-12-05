@@ -23,10 +23,22 @@ SOFTWARE.
 
 // the s18 round of the graph fuzz campaign .
 // part of the split of the graph_fuzz monolith ( session 10 ) ;
-// included from ../graph_fuzz.hpp -- the aggregate TU carries
-// the includes and the shared state .
+// a proper standalone header since the independence round : the
+// section carries its own includes ( the shared fuzz harness and
+// the std headers it uses ) ; ../graph_fuzz.hpp still pulls every
+// section in the monolith order .
 #ifndef MJZ_SRC_GRAPH_TEST_graph_fuzz_schedule_s18_critical_path_mii_FILE_
 #define MJZ_SRC_GRAPH_TEST_graph_fuzz_schedule_s18_critical_path_mii_FILE_
+
+#include "../fuzz_common.hpp"
+#include "../fuzz_graph_gen.hpp"
+#include "../fuzz_state.hpp"
+#include <algorithm>
+#include <cstddef>
+#include <cstdint>
+#include <cstdio>
+#include <ranges>
+#include <vector>
 
 namespace mjz::graph_ns::test_ns {
 namespace graph_fuzz_detail_ns {
@@ -76,7 +88,7 @@ static void s18_critical_path_mii(fuzz_state_t &st) {
       std::vector<uintlen_t> order{}, starts{}, unsched{};
       auto [ord, strt, makespan] =
           calculate_critical_path_list_schedule<pi_version_v>(
-              g.n, depf, [&](uintlen_t b) noexcept { return lat[b]; },
+              depf, [&](uintlen_t b) noexcept { return lat[b]; },
               resource_classes,
               [&](uintlen_t b, uintlen_t r) noexcept { return use[b][r]; },
               [&](uintlen_t r) noexcept { return cap[r]; },
@@ -177,7 +189,7 @@ static void s18_critical_path_mii(fuzz_state_t &st) {
         }
         const uintlen_t unbounded_cap = max_latency * m;
         const uintlen_t got = calculate_recurrence_mii<pi_version_v>(
-            m, mf, [&](uintlen_t e) noexcept { return elat[e]; },
+            mf, [&](uintlen_t e) noexcept { return elat[e]; },
             [&](uintlen_t e) noexcept { return edist[e]; });
         uintlen_t want{};
         // enumerate cycles the plain way : walk every simple path once .
@@ -230,7 +242,7 @@ static void s18_critical_path_mii(fuzz_state_t &st) {
         auto nf = make_basic_forest<pi_version_v>(no_rows);
         auto [o2, s2, mk2] =
             calculate_critical_path_list_schedule<pi_version_v>(
-                0, nf, [](uintlen_t) noexcept { return uintlen_t(1); }, 1,
+                nf, [](uintlen_t) noexcept { return uintlen_t(1); }, 1,
                 [](uintlen_t, uintlen_t) noexcept { return uintlen_t(0); },
                 [](uintlen_t) noexcept { return uintlen_t(1); },
                 [&](uintlen_t, uintlen_t) noexcept {},
@@ -238,7 +250,7 @@ static void s18_critical_path_mii(fuzz_state_t &st) {
         if (!(o2.empty() && mk2 == 0))
           fail("schedule-zero-nodes", seed);
         if (calculate_recurrence_mii<pi_version_v>(
-                0, nf, [](uintlen_t) noexcept { return uintlen_t(1); },
+                nf, [](uintlen_t) noexcept { return uintlen_t(1); },
                 [](uintlen_t) noexcept { return uintlen_t(1); }))
           fail("mii-zero-nodes", seed);
         g_checks++;

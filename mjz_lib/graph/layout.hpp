@@ -40,14 +40,17 @@ namespace mjz::graph_ns {
    blocks unreachable from the entries stay 0 . returns the frequencies .   */
 template <version_t version_v, class R1 = std::span<const uintlen_t>,
           index_range_of_c<version_v> entries_t = std::span<const uintlen_t>>
-MJZ_CX_FN std::vector<uintlen_t> calculate_block_frequencies(
-    uintlen_t node_count, entries_t &&entry_nodes, uintlen_t entry_weight,
-    const basic_forest_t<version_v, R1> &succs_of_node_, auto &&edge_multiplier,
-    uintlen_t saturation_cap) noexcept requires requires(uintlen_t edge_index) {
+MJZ_CX_FN std::vector<uintlen_t>
+calculate_block_frequencies(entries_t &&entry_nodes, uintlen_t entry_weight,
+                            const basic_forest_t<version_v, R1> &succs_of_node_,
+                            auto &&edge_multiplier,
+                            uintlen_t saturation_cap) noexcept requires
+    requires(uintlen_t edge_index) {
   { edge_multiplier(+edge_index) }
   noexcept->std::convertible_to<uintlen_t>;
 }
 {
+  const uintlen_t node_count = succs_of_node_.node_count();
   std::vector<uintlen_t> frequency(node_count, 0);
   if (!node_count)
     return frequency;

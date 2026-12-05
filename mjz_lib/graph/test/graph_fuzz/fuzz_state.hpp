@@ -28,6 +28,11 @@ SOFTWARE.
 #ifndef MJZ_SRC_GRAPH_TEST_graph_fuzz_state_FILE_
 #define MJZ_SRC_GRAPH_TEST_graph_fuzz_state_FILE_
 
+#include "fuzz_graph_gen.hpp"
+#include "fuzz_oracles.hpp"
+#include <cstdint>
+#include <random>
+
 namespace mjz::graph_ns::test_ns {
 namespace graph_fuzz_detail_ns {
 namespace fuzz_ns {

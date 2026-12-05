@@ -50,8 +50,8 @@ namespace mjz::graph_ns {
 template <version_t version_v, class R = std::span<const uintlen_t>>
 MJZ_CX_FN tuple_t<std::vector<uintlen_t>, std::vector<uintlen_t>, uintlen_t>
 calculate_critical_path_list_schedule(
-    uintlen_t node_count, const basic_forest_t<version_v, R> &deps_of_node_,
-    auto &&latency_of, uintlen_t resource_class_count, auto &&resource_use_of,
+    const basic_forest_t<version_v, R> &deps_of_node_, auto &&latency_of,
+    uintlen_t resource_class_count, auto &&resource_use_of,
     auto &&resource_capacity_of, auto &&on_schedule,
     auto &&on_unschedulable) noexcept requires
     requires(uintlen_t node_index, uintlen_t resource_index) {
@@ -67,6 +67,7 @@ calculate_critical_path_list_schedule(
   noexcept->std::same_as<void>;
 }
 {
+  const uintlen_t node_count = deps_of_node_.node_count();
   tuple_t<std::vector<uintlen_t>, std::vector<uintlen_t>, uintlen_t> ret_{};
   auto &[order, start_of, makespan] = ret_;
   order.reserve(node_count);
@@ -291,15 +292,15 @@ calculate_critical_path_list_schedule(
    , the core restriction keeps the table at the cyclic part ) .          */
 template <version_t version_v, class R = std::span<const uintlen_t>>
 MJZ_CX_FN uintlen_t calculate_recurrence_mii(
-    uintlen_t node_count, const basic_forest_t<version_v, R> &deps_of_node_,
-    auto &&latency_of_edge, auto &&distance_of_edge) noexcept requires
-    requires(uintlen_t edge_index) {
+    const basic_forest_t<version_v, R> &deps_of_node_, auto &&latency_of_edge,
+    auto &&distance_of_edge) noexcept requires requires(uintlen_t edge_index) {
   { latency_of_edge(+edge_index) }
   noexcept->std::convertible_to<uintlen_t>;
   { distance_of_edge(+edge_index) }
   noexcept->std::convertible_to<uintlen_t>;
 }
 {
+  const uintlen_t node_count = deps_of_node_.node_count();
   if (!node_count)
     return 0;
   uintlen_t max_latency{};

@@ -31,6 +31,13 @@ SOFTWARE.
 #ifndef MJZ_SRC_GRAPH_TEST_graph_fuzz_gen_FILE_
 #define MJZ_SRC_GRAPH_TEST_graph_fuzz_gen_FILE_
 
+#include "../ssa_pipeline.hpp"
+#include "fuzz_common.hpp"
+#include <cstdint>
+#include <random>
+#include <set>
+#include <vector>
+
 namespace mjz::graph_ns::test_ns {
 namespace graph_fuzz_detail_ns {
 namespace fuzz_ns {

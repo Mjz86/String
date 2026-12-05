@@ -174,7 +174,11 @@ SOFTWARE.
 //   exceptional classes , the acyclic family ) , fuzz_oracles.hpp
 //   ( the independent reference implementations + the shared brute
 //   closure ) and fuzz_state.hpp ( the per-iteration state ) .
-//   this file stays the single include of the test aggregate : it
+//   every section header is a proper standalone header since the
+//   independence round ( session 11 ) : each carries its own
+//   includes -- the shared fuzz harness and the std headers it
+//   uses -- so any section compiles on its own . this file stays
+//   the single include of the test aggregate : it
 //   pulls every piece in the section order ( the RNG stream and the
 //   check counts are byte identical to the monolith on the same
 //   seed ) and keeps the run_graph_fuzz entry points verbatim .

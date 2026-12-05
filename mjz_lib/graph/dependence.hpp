@@ -58,8 +58,9 @@ MJZ_CX_FN bool gcd_dependence_impossible(A_t &&coefs_a, B_t &&coefs_b,
 
 /* ===== the loop distribution partition ==================================
    THE MODEL : the client supplies the statement level dependence digraph of
-   one loop body ( row s = the statements s ' s execution depends on ) plus
-   the statement count , already normalized so every edge x -> y carries
+   one loop body ( row s = the statements s ' s execution depends on , one
+   row per statement -- the forest 's own node_count ( ) is the statement
+   count ) , already normalized so every edge x -> y carries
    " x must happen before y " ( flow , anti and carried directions alike ) .
    an edge that points backwards in statement order ( x > y ) is a carried
    or reordered dependence : it can never be split across two loops , so it
@@ -74,8 +75,8 @@ MJZ_CX_FN bool gcd_dependence_impossible(A_t &&coefs_a, B_t &&coefs_b,
    ascending ) .                                        */
 template <version_t version_v, class R = std::span<const uintlen_t>>
 MJZ_CX_FN std::vector<uintlen_t> calculate_dependence_distribution(
-    uintlen_t statement_count,
     const basic_forest_t<version_v, R> &dependence_of_statement_) noexcept {
+  const uintlen_t statement_count = dependence_of_statement_.node_count();
   std::vector<uintlen_t> segment_of(statement_count, 0);
   if (!statement_count)
     return segment_of;

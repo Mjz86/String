@@ -23,10 +23,21 @@ SOFTWARE.
 
 // the s20 round of the graph fuzz campaign .
 // part of the split of the graph_fuzz monolith ( session 10 ) ;
-// included from ../graph_fuzz.hpp -- the aggregate TU carries
-// the includes and the shared state .
+// a proper standalone header since the independence round : the
+// section carries its own includes ( the shared fuzz harness and
+// the std headers it uses ) ; ../graph_fuzz.hpp still pulls every
+// section in the monolith order .
 #ifndef MJZ_SRC_GRAPH_TEST_graph_fuzz_layout_s20_frequencies_layout_FILE_
 #define MJZ_SRC_GRAPH_TEST_graph_fuzz_layout_s20_frequencies_layout_FILE_
+
+#include "../fuzz_common.hpp"
+#include "../fuzz_graph_gen.hpp"
+#include "../fuzz_state.hpp"
+#include <algorithm>
+#include <cstdint>
+#include <cstdio>
+#include <ranges>
+#include <vector>
 
 namespace mjz::graph_ns::test_ns {
 namespace graph_fuzz_detail_ns {
@@ -55,7 +66,7 @@ static void s20_frequencies_layout(fuzz_state_t &st) {
       const uintlen_t entry_weight = uintlen_t(1 + g_div.mod(rng(), 20, seed));
       const uintlen_t cap = uintlen_t(60 + g_div.mod(rng(), 200, seed));
       auto freq = calculate_block_frequencies<pi_version_v>(
-          g.n, g.entries, entry_weight, g.succs_f,
+          g.entries, entry_weight, g.succs_f,
           [&](uintlen_t e) noexcept { return mult[e]; }, cap);
       // the dense reference ( jacobi over plain arrays ) .
       std::vector<uintlen_t> ref(g.n, 0);
