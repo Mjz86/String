@@ -1615,9 +1615,7 @@ uint_to_dec_aligned_unchekced_branchless(char *buffer, size_t cap,
   if (cap < sizeof(str_int_buf) || !buffer) {
     mjz_unreachable_impl_();
   }
-  if (!std::is_constant_evaluated()) {
-    buffer = std::assume_aligned<min_align_v>(buffer);
-  }
+  buffer = std::assume_aligned<min_align_v>(buffer);
   char *ptr = buffer;
   constexpr size_t num_words = sizeof(str_int_buf) / 4;
 

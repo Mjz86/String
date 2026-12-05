@@ -1085,17 +1085,30 @@ MJZ_EXPORT namespace mjz {
     uintlen_t dividend_pre_shift{};
     uintlen_t quotient_bit_width{};
     using is_mjz_tuple_c_uuid_098765987654345678 = void;
-    template <size_t I>
-    requires(I < 4) MJZ_CX_FN decltype(auto) get() const noexcept {
+    template <size_t I, class U>
+    requires(I < 4) MJZ_CX_FN static decltype(auto)
+        get_impl(U &&self_) &noexcept {
       if constexpr (I == 0) {
-        return (fraction_bit_count);
+        return forward_like<U>(self_.fraction_bit_count);
       } else if constexpr (I == 1) {
-        return (product_bit_width);
+        return forward_like<U>(self_.product_bit_width);
       } else if constexpr (I == 2) {
-        return (dividend_pre_shift);
+        return forward_like<U>(self_.dividend_pre_shift);
       } else {
-        return (quotient_bit_width);
+        return forward_like<U>(self_.quotient_bit_width);
       }
+    }
+    template <size_t I>
+    requires(I < 4) MJZ_CX_FN decltype(auto) get() &noexcept {
+      return get_impl<I>(*this);
+    }
+    template <size_t I>
+    requires(I < 4) MJZ_CX_FN decltype(auto) get() const &noexcept {
+      return get_impl<I>(*this);
+    }
+    template <size_t I>
+    requires(I < 4) MJZ_CX_FN decltype(auto) get() &&noexcept {
+      return get_impl<I>(std::move(*this));
     }
   };
 
@@ -1109,21 +1122,35 @@ MJZ_EXPORT namespace mjz {
     uintlen_t product_bit_width{};
     uintlen_t dividend_pre_shift{};
     using is_mjz_tuple_c_uuid_098765987654345678 = void;
-    template <size_t I>
-    requires(I < 6) MJZ_CX_FN decltype(auto) get() const noexcept {
+
+    template <size_t I, class U>
+    requires(I < 6) MJZ_CX_FN static decltype(auto)
+        get_impl(U &&self_) &noexcept {
       if constexpr (I == 0) {
-        return (magic_multiplier);
+        return forward_like<U>(self_.magic_multiplier);
       } else if constexpr (I == 1) {
-        return (max_dividend);
+        return forward_like<U>(self_.max_dividend);
       } else if constexpr (I == 2) {
-        return (devisor);
+        return forward_like<U>(self_.devisor);
       } else if constexpr (I == 3) {
-        return (fraction_shift);
+        return forward_like<U>(self_.fraction_shift);
       } else if constexpr (I == 4) {
-        return (product_bit_width);
+        return forward_like<U>(self_.product_bit_width);
       } else {
-        return (dividend_pre_shift);
+        return forward_like<U>(self_.dividend_pre_shift);
       }
+    }
+    template <size_t I>
+    requires(I < 4) MJZ_CX_FN decltype(auto) get() &noexcept {
+      return get_impl<I>(*this);
+    }
+    template <size_t I>
+    requires(I < 4) MJZ_CX_FN decltype(auto) get() const &noexcept {
+      return get_impl<I>(*this);
+    }
+    template <size_t I>
+    requires(I < 4) MJZ_CX_FN decltype(auto) get() &&noexcept {
+      return get_impl<I>(std::move(*this));
     }
     MJZ_CX_FN uint_t quotient_of(uint_t left) const noexcept {
       return uint_t(

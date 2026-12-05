@@ -47,12 +47,23 @@ MJZ_CX_FN dist_t constraint_inf() noexcept {
 }
 
 /* ===== the difference constraint solver ================================
-   the engine is the queue based Bellman Ford ( SPFA ) with the classic
-   relaxation count cycle guard : a node relaxed more than var_count times
-   sits on , or under , a negative cycle . the witness is extracted from the
-   parent forest by walking parent links var_count steps into the cycle and
-   then once around , so the returned nodes form a real closed walk of the
-   input graph whose weight sums below 0 .
+   the two phase per scc form : the condensation is walked in topological
+   order ( the lib ' s scc kernel emits its component rows in reverse
+   topological order , so the descending row walk is topological ) , the
+   inter component dag edges relax EXACTLY ONCE — every edge fires in the
+   drain of its source component , when the source distances are already
+   final — and the queue based Bellman Ford ( SPFA ) runs confined to each
+   nontrivial component with already final seeds . the re relaxation work
+   is bounded to the cyclic core unconditionally : a dag never touches the
+   queue at all and a mostly dag graph probes only its cyclic components .
+   the cycle guard is the classic relaxation count : a member relaxed more
+   than its component ' s size times sits on , or under , a negative cycle
+   of the component . the witness is extracted from the parent forest by
+   walking parent links into the cycle and then once around — the walk is
+   confined to the live component ( the completed components ' parent
+   links are frozen and only a live chain carries the negativity argument
+   ) , so the returned nodes form a real closed walk of the input graph
+   whose weight sums below 0 .
    the client owns the weight type ( a signed integral ) and answers
    weight_of_edge ( edge_index ) for every edge of the forest . */
 template <version_t version_v, class dist_t,
@@ -72,6 +83,7 @@ calculate_difference_constraint_bounds(
   if (!var_count)
     return ret_;
   const auto edges = edge_of_node_.range();
+  const auto edge_base = edge_of_node_.basic_index_range();
 
   std::vector<dist_t> dist(var_count, dist_t(0));
   std::vector<uintlen_t> parent(var_count, uintlen_t(-1));
@@ -88,34 +100,29 @@ calculate_difference_constraint_bounds(
     queue.push_back(node);
   };
 
-  // the seed order : a topological order of the condensation ( the lib 's
-  // scc kernel emits its component rows in reverse topological order , so
-  // the reverse row walk is topological ) . a dag then relaxes in a
-  // single wave however the edges point — the old ascending seed order
-  // re pushed every backward edge ( the answer — the greatest solution ,
-  // the witness validity — is order independent , only the wave count
-  // changes ) . the negative cycle work is untouched : a cycle keeps
-  // relaxing itself whatever the order .
-  {
-    auto scc_forest =
-        calculate_strongly_connected_components<version_v>(edge_of_node_);
-    const auto components = scc_forest.range();
-    for (uintlen_t component = scc_forest.node_count(); component-- > 0;)
-      for (uintlen_t member : components[component])
-        push(member);
-  }
+  // the condensation : component_of carries the row index of every node ,
+  // the rows are in reverse topological order so the inter component edges
+  // all point at a lower row index ( a later processed component ) .
+  auto scc_forest =
+      calculate_strongly_connected_components<version_v>(edge_of_node_);
+  const auto components = scc_forest.range();
+  std::vector<uintlen_t> component_of(var_count, 0);
+  for (uintlen_t component = 0; component < scc_forest.node_count();
+       component++)
+    for (uintlen_t member : components[component])
+      component_of[member] = component;
 
   uintlen_t cycle_seed = uintlen_t(-1);
-  // the over - count detection : a node relaxed more than var_count times
-  // sits under a negative cycle ' s influence , but its CURRENT parent chain
-  // can still be open ( the last relaxer may point off the cycle , or die at
-  // a never - relaxed node ) . only a CLOSED parent walk ( a repeated node )
-  // is a witness , so the walk is verified before it wins ; otherwise the
-  // relaxations continue ( the cycle keeps relaxing itself , so a closing
-  // chain always arrives ) .
+  // the over - count detection : a node relaxed more than its component '
+  // s size times sits under a negative cycle ' s influence , but its
+  // CURRENT parent chain can still be open ( the last relaxer may point
+  // off the cycle , or out of the component ) . only a CLOSED parent walk
+  // ( a repeated node ) is a witness , so the walk is verified before it
+  // wins ; otherwise the relaxations continue ( the cycle keeps relaxing
+  // itself , so a closing chain always arrives ) .
   std::vector<uintlen_t> chain_stamp(var_count, uintlen_t(-1));
   std::vector<uintlen_t> chain_path{};
-  auto chain_closes_from = [&](uintlen_t start) noexcept {
+  auto chain_closes_from = [&](uintlen_t start, uintlen_t component) noexcept {
     chain_path.clear();
     uintlen_t walker = start;
     for (uintlen_t step = 0; walker != uintlen_t(-1); step++) {
@@ -130,30 +137,84 @@ calculate_difference_constraint_bounds(
       }
       chain_stamp[walker] = uintlen_t(chain_path.size());
       chain_path.push_back(walker);
-      walker = parent[walker];
+      const uintlen_t next = parent[walker];
+      // the walk stays inside the live component : the completed
+      // components ' parent links are frozen and a closed walk there
+      // carries no negativity guarantee .
+      walker = (next != uintlen_t(-1) && component_of[next] == component)
+                   ? next
+                   : uintlen_t(-1);
     }
     for (uintlen_t node : chain_path)
       chain_stamp[node] = uintlen_t(-1);
     return false;
   };
-  while (queue_head < queue.size() && uintlen_t(-1) == cycle_seed) {
-    const uintlen_t node = queue[queue_head++];
-    in_queue[node] = 0;
-    uintlen_t edge_index = uintlen_t(edge_of_node_.basic_index_range()[node].i);
-    for (uintlen_t target : edges[node]) {
-      const dist_t weight = dist_t(weight_of_edge(+edge_index));
-      edge_index++;
-      if (dist[node] == inf)
-        continue;
-      const dist_t relaxed = dist[node] + weight;
-      if (relaxed < dist[target] && relaxed > -inf) {
-        dist[target] = relaxed;
-        parent[target] = node;
-        if (++relax_count[target] > var_count && chain_closes_from(target)) {
-          cycle_seed = target;
+  // the components are processed in topological order ( the descending
+  // row walk ) : every in edge of a component has fired before it starts
+  // , so its seeds are final the moment it runs .
+  for (uintlen_t component = scc_forest.node_count(); component-- > 0;) {
+    const auto members = components[component];
+    const uintlen_t member_count = uintlen_t(members.size());
+    // the confined phase : the spfa over the internal edges only . a
+    // trivial component ( one member , no self loop ) has no internal
+    // edges and never touches the queue .
+    bool cyclic = member_count > 1;
+    if (!cyclic) {
+      const uintlen_t node = members[0];
+      for (uintlen_t target : edges[node])
+        if (target == node) {
+          cyclic = true;
           break;
         }
-        push(target);
+    }
+    if (cyclic) {
+      for (uintlen_t member : members) {
+        relax_count[member] = 0;
+        push(member);
+      }
+      while (queue_head < queue.size() && uintlen_t(-1) == cycle_seed) {
+        const uintlen_t node = queue[queue_head++];
+        in_queue[node] = 0;
+        uintlen_t edge_index = uintlen_t(edge_base[node].i);
+        for (uintlen_t target : edges[node]) {
+          const dist_t weight = dist_t(weight_of_edge(+edge_index));
+          edge_index++;
+          if (component_of[target] != component)
+            continue;
+          if (dist[node] == inf)
+            continue;
+          const dist_t relaxed = dist[node] + weight;
+          if (relaxed < dist[target] && relaxed > -inf) {
+            dist[target] = relaxed;
+            parent[target] = node;
+            if (++relax_count[target] > member_count &&
+                chain_closes_from(target, component)) {
+              cycle_seed = target;
+              break;
+            }
+            push(target);
+          }
+        }
+      }
+      if (uintlen_t(-1) != cycle_seed)
+        break;
+    }
+    // the drain : the member distances are final now , so every inter
+    // component out edge relaxes exactly once with a final value .
+    for (uintlen_t member : members) {
+      if (dist[member] == inf)
+        continue;
+      uintlen_t edge_index = uintlen_t(edge_base[member].i);
+      for (uintlen_t target : edges[member]) {
+        const dist_t weight = dist_t(weight_of_edge(+edge_index));
+        edge_index++;
+        if (component_of[target] == component)
+          continue;
+        const dist_t relaxed = dist[member] + weight;
+        if (relaxed < dist[target] && relaxed > -inf) {
+          dist[target] = relaxed;
+          parent[target] = member;
+        }
       }
     }
   }

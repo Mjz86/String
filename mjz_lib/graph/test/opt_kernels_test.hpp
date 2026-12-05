@@ -233,6 +233,48 @@ static void schedule_tests() {
             2, cf, [](uintlen_t) noexcept { return uintlen_t(9); },
             [](uintlen_t) noexcept { return uintlen_t(1); }) == 0);
   }
+  { // the three node cycle 0 - 1 - 2 - 0 with a chain into it :
+    // ( 3 + 5 + 7 ) / ( 1 + 2 + 2 ) = 15 / 5 -> ceil = 3 , the chain
+    // into the cycle does not change the bound .
+    std::vector<std::vector<uintlen_t>> rows{{1}, {2}, {0}, {0}};
+    auto tf = make_basic_forest<pv>(rows);
+    MJZ_TEST_OPT_KERNELS_CHECK(
+        calculate_recurrence_mii<pv>(
+            4, tf,
+            [](uintlen_t e) noexcept {
+              return uintlen_t(e == 0 ? 3 : e == 1 ? 5 : 7);
+            },
+            [](uintlen_t e) noexcept { return uintlen_t(e == 0 ? 1 : 2); }) ==
+        3);
+  }
+  { // the zero distance sentinel : a self loop with latency 7 and
+    // distance 0 is unbounded , the answer is the latency cap
+    // ( max latency * node count , the value the binary search
+    // converged to ) . a zero latency zero distance self loop stays
+    // at 0 .
+    std::vector<std::vector<uintlen_t>> rows{{0}};
+    auto zf = make_basic_forest<pv>(rows);
+    MJZ_TEST_OPT_KERNELS_CHECK(
+        calculate_recurrence_mii<pv>(
+            1, zf, [](uintlen_t) noexcept { return uintlen_t(7); },
+            [](uintlen_t) noexcept { return uintlen_t(0); }) == 7);
+    MJZ_TEST_OPT_KERNELS_CHECK(
+        calculate_recurrence_mii<pv>(
+            1, zf, [](uintlen_t) noexcept { return uintlen_t(0); },
+            [](uintlen_t) noexcept { return uintlen_t(0); }) == 0);
+  }
+  { // the mixed case : a normal two node cycle ( ( 1 + 1 ) / ( 1 + 1 )
+    // -> 1 ) under an unbounded self loop ( 3 / 0 ) — the sentinel wins
+    // at the cap max latency ( 3 ) * node count ( 3 ) = 9 .
+    std::vector<std::vector<uintlen_t>> rows{{1}, {0}, {2}};
+    auto mf = make_basic_forest<pv>(rows);
+    MJZ_TEST_OPT_KERNELS_CHECK(
+        calculate_recurrence_mii<pv>(
+            3, mf,
+            [](uintlen_t e) noexcept { return uintlen_t(e == 2 ? 3 : 1); },
+            [](uintlen_t e) noexcept { return uintlen_t(e == 2 ? 0 : 1); }) ==
+        9);
+  }
 }
 
 // ---- the layout family ----

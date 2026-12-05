@@ -15,18 +15,39 @@
 // the former -fsyntax-only instantiate gate : calling the func
 // forces every template instantiation ( the original main
 // already returned " int ( sink ) & 1 " ) .
+//
+// the lib wide component gate ( test_lib_components below ) extends the
+// charter from the graph family to EVERY component of mjz_lib : the tuple
+// family , the scalar family ( uintN , uintdyn , the decimal conversions ,
+// the float parser ) , the container family ( the unordered vector , the
+// index ring ) , the string family ( the string , the view , the hash ,
+// the in place string , the formatting ) , the allocs family , the threads
+// family and the misc family ( the optional ref , the bit rotate , the
+// cache lines , the command line , the coroutine frames , the static
+// ranges ) . templates that are never instantiated are never checked — the
+// aggregate header plus this gate makes the compiler check them all .
 // ------------------------------------------------------------------
 
 #ifndef MJZ_SRC_GRAPH_TEST_instantiate_check_FILE_
 #define MJZ_SRC_GRAPH_TEST_instantiate_check_FILE_
 
-#include "../alllib.hpp"
+#include "../../alllib.hpp"
+// the command line header rides outside the aggregate ( the fuzz harness
+// includes it the same way ) .
+#include "../../cmdline.hpp"
 
 namespace mjz::graph_ns::test_ns {
 namespace instantiate_check_detail_ns {
 
 using namespace mjz;
 using namespace mjz::graph_ns;
+using namespace mjz::bstr_ns;
+using namespace mjz::bstr_ns::litteral_ns;
+using namespace mjz::bstr_ns::format_ns;
+using namespace mjz::bstr_ns::format_ns::fmt_litteral_ns;
+using namespace mjz::allocs_ns;
+using namespace mjz::threads_ns;
+using namespace mjz::ccoro_ns;
 
 using forest_t = basic_forest_t<version_t{}, std::vector<uintlen_t>>;
 
@@ -34,6 +55,9 @@ static uintlen_t sink{};
 
 // the optimization kernel family ( defined below main ) .
 static void test_opt_kernels(const forest_t &f) noexcept;
+
+// the lib wide component family ( defined below main ) .
+static void test_lib_components() noexcept;
 
 // 1 . compress_nodes -> transform_remap (saw "push_nack" typo?)
 static void test_compress(const forest_t &f) noexcept {
@@ -92,7 +116,7 @@ static void test_trivial_phi() noexcept {
 }
 
 // 8 . read / write / noop / read-write blocks of var
-static void test_rw_blocks(const forest_t &f) noexcept {
+static void test_rw_blocks() noexcept {
   std::vector<std::vector<std::tuple<uintlen_t, uintlen_t, bool, bool>>>
       events{};
   auto r = calculate_read_blocks_of_var<version_t{}>(0, events);
@@ -159,12 +183,245 @@ inline int run_instantiate_check_impl() {
   test_unreachable(f);
   test_edge_class(f);
   test_trivial_phi();
-  test_rw_blocks(f);
+  test_rw_blocks();
   test_phi_blocks(f);
   test_uninit(f);
   test_linear_scan();
   test_opt_kernels(f);
+  test_lib_components();
   return int(sink) & 1;
+}
+
+// the lib wide component gate : every component of mjz_lib instantiated ,
+// not just the graph family ( templates that are never instantiated are
+// never checked ) . the compile check , not the semantics — the semantics
+// live in the dedicated tests and the fuzzers .
+static void test_lib_components() noexcept {
+  // the component gate keeps its own accumulator : the suite 's pass
+  // contract rides the parity of the ORIGINAL sink ( int ( sink ) & 1 ) ,
+  // so this gate must not disturb it .
+  uintlen_t component_sink{};
+  // ---- the tuple family : tuple_t , pair_t , the aggregate tuple face ----
+  {
+    const tuple_t<uintlen_t, uintlen_t, double> t{uintlen_t(1), uintlen_t(2),
+                                                  3.0};
+    const auto [a, b, c] = t;
+    component_sink += uintlen_t(a) + uintlen_t(b) + uintlen_t(c);
+    const pair_t<uintlen_t, double> p{7, 2.0};
+    const auto [x, y] = p;
+    component_sink += x + uintlen_t(y);
+    component_sink += uintlen_t(tuple_size_v<pair_t<uintlen_t, double>>);
+    component_sink += uintlen_t(tuple_element_t<1, tuple_t<int, uintlen_t>>{});
+    component_sink += uintlen_t(get<0>(p));
+  }
+  // ---- the scalar family : uintN ( the fixed widths 64 , 128 , 256 plus
+  // the 192 word intermediate the div magic produces ) , the decimal
+  // conversions ( mjz_uintconv through the ascii face ) , the division
+  // magic ( the named structs , the tuple orderings , the structured
+  // bindings , the member helpers ) ----
+  {
+    char dec[48]{};
+    using u256_t = uintN_t<version_t{}, 256>;
+    u256_t v{};
+    v.nth_word(0) = 0x1234;
+    v.nth_word(1) = 0x5678;
+    const u256_t w = v + v;
+    const u256_t m = v * v;
+    const u256_t d = v / (v + u256_t{});
+    const u256_t r = v % (v + u256_t{});
+    component_sink +=
+        w.nth_word(0) + m.nth_word(1) + d.nth_word(0) + r.nth_word(0);
+    const uintN_t<version_t{}, 64> u64{};
+    const uintN_t<version_t{}, 128> u128{};
+    component_sink += uintlen_t(u64 == u64) + uintlen_t(u64 < u64) +
+                      uintlen_t(u64 >= u64) + uintlen_t(u128 != u128);
+    component_sink += u64.to_ascii(dec, sizeof(dec));
+    u256_t back{};
+    back.nth_word(0) = 1;
+    component_sink += back.to_ascii(dec, sizeof(dec));
+    const auto magic =
+        make_division_magic<version_t{}, 64>(~uint64_t(0), uint64_t(10));
+    const auto [M, maxd, dv, sh, pw, ss] = magic;
+    const auto qr = magic.quotient_and_remainder_of(uint64_t(42));
+    component_sink += uintlen_t(qr.first) + uintlen_t(qr.second) +
+                      uintlen_t(M) + uintlen_t(maxd) + uintlen_t(dv) +
+                      uintlen_t(sh) + uintlen_t(pw) + uintlen_t(ss);
+    const auto [fbc, pw2, ss2, qb2] =
+        get_devision_by_mul_rs_shift_and_bit_count<version_t{}, 64>(
+            ~uint64_t(0), uint64_t(10));
+    component_sink += fbc + pw2 + ss2 + qb2;
+    const auto [M2, sh2, pw3, ss3, maxd2] =
+        get_devide_inverse_and_shift<version_t{}, 64>(~uint64_t(0),
+                                                      uint64_t(10));
+    component_sink += M2.nth_word(0) + sh2 + pw3 + ss3 + maxd2.nth_word(0);
+  }
+  // ---- the scalar family : uintdyn ( the dynamic width span view ) ----
+  {
+    uint64_t va[2] = {11, 0}, vb[2] = {3, 0};
+    uint_dyn_t<version_t{}, false> u(std::span<uint64_t>(va, 2));
+    const uint_dyn_t<version_t{}, true> v(std::span<const uint64_t>(vb, 2));
+    u += v;
+    u *= uint64_t(3);
+    u <<= 2;
+    u >>= 1;
+    uint64_t dq[2] = {}, dmn[2] = {17, 0}, drv[2] = {5, 0};
+    uint_dyn_t<version_t{}, false> dvq(std::span<uint64_t>(dq, 2));
+    uint_dyn_t<version_t{}, false> dvm(std::span<uint64_t>(dmn, 2));
+    uint_dyn_t<version_t{}, false> dvr(std::span<uint64_t>(drv, 2));
+    std::ignore = uint_dyn_t<version_t{}, false>::operator_modulo_and_devide(
+        dvq, dvm, dvr);
+    component_sink += u.nth_word(0) + dq[0] + dmn[0];
+  }
+  // ---- the scalar family : the float parser ( maths ) ----
+  {
+    const auto f =
+        big_float_t<version_t{}>::float_from_big(uintN_t<version_t{}, 64>{});
+    (void)f;
+  }
+  // ---- the container family : the unordered vector , the index ring ----
+  {
+    struct hash_fn_t {
+      MJZ_CX_FN uintlen_t operator()(const uint64_t &key,
+                                     uintlen_t) const noexcept {
+        return uintlen_t(key);
+      }
+    };
+    unordered_vector_t<version_t{}, uint64_t, uint64_t, hash_fn_t> table{};
+    component_sink += table.insert(uint64_t(1), uint64_t(2));
+    component_sink += table.find(uint64_t(1)).value_or(0);
+    table.erase(uint64_t(1));
+    basic_index_ring_t<version_t{}> ring{};
+    ring.capacity = 4;
+    ring.normalize();
+    component_sink += ring.enqueue();
+    component_sink += ring.front();
+    component_sink += ring.dequeue();
+    component_sink += ring.size() + ring.index(0) + uintlen_t(ring.is_empty()) +
+                      uintlen_t(ring.is_full()) + uintlen_t(ring.in_range(0));
+  }
+  // ---- the string family : the string , the view , the hash , the
+  // formatting ( the heavy benchmark face lives in main.cpp ) ----
+  {
+    using str_t = basic_str_t<version_t{}>;
+    str_t s = "component gate"_str;
+    str_t sub = s.make_substring(0, 4);
+    s.remove_prefix(1);
+    component_sink += s.find("o"_str, 0);
+    component_sink += "42"_str.to_integral<uintlen_t>().value_or(0);
+    (void)sub;
+    const basic_string_view_t<version_t{}> view{};
+    component_sink += view.size();
+    const hash_bytes_t<version_t{}> hashed{"abcd", 4};
+    component_sink += uintlen_t(hashed);
+    implace_str_t<version_t{}> out{};
+    format_to(out, "{}:{}"_fmt, uintlen_t(1), uintlen_t(2));
+    (void)out;
+  }
+  // ---- the allocs family : the null allocator , the pmr adaptor , the
+  // heavy allocator stacks ( the bump / pool / blocks / page bodies ) .
+  // the constructed pair is side effect free ; the heavy four compile
+  // their bodies through never taken branches ( constructing them walks
+  // the vtable self mutation dance — the compile check is the point ,
+  // the runtime exercise belongs to the dedicated alloc tests ) ----
+  {
+    null_alloc_t<version_t{}> na{};
+    alloc_base_ref_t<version_t{}> ref = na();
+#if MJZ_WITH_iostream
+    // the pmr face only exists in iostream builds ( the adaptor header is
+    // compiled out otherwise ) .
+    pmr_adaptor_t<version_t{}> adaptor{ref};
+    std::ignore = adaptor.is_equal(adaptor);
+#endif
+    (void)ref;
+  }
+  {
+    using info_t = alloc_info_t<version_t{}>;
+    using block_t = block_info_t<version_t{}>;
+    if (false) {
+      // the bump stack allocator :
+      using bump_init_t = stack_alloc_t<version_t{}, false>;
+      using bump_obj_t = typename bump_init_t::obj_t;
+      bump_obj_t &obj = *static_cast<bump_obj_t *>(nullptr);
+      std::ignore = obj.is_owner(block_t{}, info_t{});
+      std::ignore = obj.deallocate(block_t{}, info_t{});
+      std::ignore = obj.allocate(uintlen_t(8), info_t{});
+      // the pool allocator :
+      using pool_init_t = pool_alloc_info_t<version_t{}, 3, false>;
+      using pool_obj_t = typename pool_init_t::obj_t;
+      pool_obj_t &pool = *static_cast<pool_obj_t *>(nullptr);
+      std::ignore = pool.is_owner(block_t{}, info_t{});
+      std::ignore = pool.deallocate(block_t{}, info_t{});
+      std::ignore = pool.allocate(uintlen_t(8), info_t{});
+      // the blocks ( bucket ) allocator :
+      using bucket_init_t = bucket_alloc_info_t<version_t{}, false>;
+      using bucket_obj_t = typename bucket_init_t::obj_t;
+      bucket_obj_t &bucket = *static_cast<bucket_obj_t *>(nullptr);
+      std::ignore = bucket.is_owner(block_t{}, info_t{});
+      std::ignore = bucket.deallocate(block_t{}, info_t{});
+      std::ignore = bucket.allocate(uintlen_t(8), info_t{});
+      // the page allocator :
+      using page_obj_t =
+          typename allocs_ns::page_alloc_ns::page_alloc_t<version_t{}>::obj_t;
+      page_obj_t &page = *static_cast<page_obj_t *>(nullptr);
+      std::ignore = page.is_owner(block_t{}, info_t{});
+      std::ignore = page.deallocate(block_t{}, info_t{});
+      std::ignore = page.allocate(uintlen_t(8), info_t{});
+    }
+  }
+  // ---- the threads family : the bit mutex , the big mutex , the atomic
+  // ref , the lock guard ----
+  {
+    bit_mutex_t<> bm{};
+    {
+      const lock_guard_t<bit_mutex_t<>> guard{bm};
+      (void)guard;
+    }
+    bm.lock();
+    bm.unlock();
+    std::ignore = bm.try_lock();
+    bm.unlock(); // try_lock acquired it : hand it back before the scope ends
+    big_mutex_t<> big{};
+    big.lock();
+    big.unlock();
+    std::ignore = big.try_lock();
+    big.unlock();
+    int atomic_target = 0;
+    atomic_ref_t<int> ar{atomic_target};
+    ar.store(1);
+    component_sink += uintlen_t(ar.load());
+  }
+  // ---- the misc family ----
+  {
+    // the optional ref :
+    int boxed = 5;
+    const optional_ref_t<int> oref{&boxed};
+    component_sink += uintlen_t(*oref + oref.value() + oref.has_value());
+    // the bit rotate :
+    component_sink += uintlen_t(bit_rotate_t{3}.rotate_left(uint8_t(0xF0), 4));
+    uint64_t rotated = uint64_t(1);
+    rotated <<= bit_rotate_t{7};
+    component_sink += rotated;
+    // the cache lines :
+    const mjz_sharable_cache_line_t shared_line{};
+    const mjz_unique_cache_line_t unique_line{};
+    component_sink += uintlen_t(sizeof(shared_line) + sizeof(unique_line));
+    // the command line :
+    const char *argv_gate[] = {"gate", "--flag", "value"};
+    const auto args = cmdline_ns::main_args_t::from_argc_argv(
+        3, const_cast<char *const *>(argv_gate));
+    component_sink += uintlen_t(args.tokens_.count_);
+    // the coroutine frames ( the noop path is safe by construction ) :
+    auto handle = base_coroutine_frame_t::noop();
+    std::ignore = handle.resume();
+    std::ignore = handle.destroy();
+    std::ignore = handle.request_cancel();
+    // the static ranges :
+    const auto &static_range = make_static_range(
+        []() noexcept { return std::views::iota(uintlen_t{}, uintlen_t(4)); });
+    for (uintlen_t value : static_range)
+      component_sink += value;
+  }
+  std::ignore = component_sink;
 }
 
 // the optimization kernel family : every template instantiated through the

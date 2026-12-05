@@ -131,7 +131,10 @@ template <version_t version_v, class Rsu = std::span<const uintlen_t>,
 MJZ_CX_FN uintlen_t for_each_source_live_range(
     const basic_forest_t<version_v, Rsu> &succs_of_block,
     const basic_forest_t<version_v, Rpr> &preds_of_block,
-    const spbij_t &succ_edge_to_pred_bijective_map,
+    // kept for the face uniformity of the kernel family : the reflow
+    // approximation walks the predecessor rows directly , the bijection
+    // the other kernels need is not consulted here .
+    MJZ_MAYBE_UNUSED const spbij_t &succ_edge_to_pred_bijective_map,
     const basic_forest_t<version_v, Rph> &phis_of_block,
     const auto &events_of_block, uintlen_t source_count,
     const auto &reflow_plan, auto &&read_source_of_event,

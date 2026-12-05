@@ -262,11 +262,33 @@ calculate_critical_path_list_schedule(
    the edge distances ( distance_of_edge , iterations between producer and
    consumer ) bounds the initiation interval below by
    ceil ( latency_sum / distance_sum ) . the kernel returns the exact
-   maximum over every cycle : an integer binary search on the candidate ii
-   where " some cycle has latency_sum - ( ii - 1 ) * distance_sum >= 1 "
-   becomes a negative cycle question over the negated weights , answered by
-   the difference constraint solver . no cycle ( or only zero cycles )
-   answers 0 .                                                          */
+   maximum over every cycle : RecMII = ceil ( max ratio ) , and the ceil is
+   monotone so it commutes with the max . no cycle ( or only zero cycles )
+   answers 0 .
+   THE ALGORITHM : Karp ' s walk endpoint dp inside a Dinkelbach iteration
+   . the layer table holds , per ( k , node ) , the ( latency sum ,
+   distance sum ) pair of the value maximal walk of exactly k edges
+   starting at the node , where the value of a pair is q * a - p * b at the
+   current ratio lam = p / q ( the comparisons ride the house unsigned 128
+   type : both sides move the negatives across , every product stays
+   non negative ) . Karp ' s max mean identity gives the sign question for
+   free — some cycle carries a positive value iff some node 's n layer
+   strictly dominates every shorter layer — and the domination proof goes
+   further : that node 's n edge walk must contain a cycle with a positive
+   value , found by the splice extraction ( cut the non positive cycles
+   out of the walk , the first positive remainder wins ) . the extracted
+   cycle 's ratio becomes the next lam : a real cycle ' s ratio , so the
+   sequence rises strictly and never overshoots the maximum . the
+   iteration lands exactly when no positive cycle remains , at which point
+   lam IS the maximum ratio and the answer is its ceil . a cycle with a
+   zero distance sum and a positive latency sum is the unbounded case and
+   answers the latency cap ( max latency * node count , the value the old
+   binary search converged to for them ) . every pass is O ( V * E ) exact
+   — no queue heuristics , no relaxation count guards — and the pass
+   count is the number of distinct ratios the iteration climbs , two or
+   three on real dependence graphs . the layer table is O ( V ^ 2 ) cells
+   , the price of the walk dp ( the loops of a dependence graph are small
+   , the core restriction keeps the table at the cyclic part ) .          */
 template <version_t version_v, class R = std::span<const uintlen_t>>
 MJZ_CX_FN uintlen_t calculate_recurrence_mii(
     uintlen_t node_count, const basic_forest_t<version_v, R> &deps_of_node_,
@@ -285,12 +307,14 @@ MJZ_CX_FN uintlen_t calculate_recurrence_mii(
   for (uintlen_t node = 0; node < node_count; node++)
     for (uintlen_t edge : deps_of_node_.index_range()[node])
       max_latency = std::max(max_latency, uintlen_t(latency_of_edge(+edge)));
-  const uintlen_t upper_bound = max_latency * node_count + 1;
+  // the unbounded answer : the zero distance positive latency sentinel ,
+  // the value the old binary search converged to for them .
+  const uintlen_t unbounded_answer = max_latency * node_count;
 
   // the cyclic core : every closed walk lives inside the nontrivial sccs
-  // ( plus the self loops ) , so the whole binary search runs there — a
-  // dag answers 0 without a single relaxation , and a mostly dag graph
-  // probes a k - node system instead of an n - node one .
+  // ( plus the self loops ) , so the whole ratio search runs there — a
+  // dag answers 0 without one dp cell , and a mostly dag graph probes a
+  // k - node system instead of an n - node one .
   auto scc_forest =
       calculate_strongly_connected_components<version_v>(deps_of_node_);
   std::vector<uintlen_t> core_count{}; // scc id -> member count
@@ -324,8 +348,10 @@ MJZ_CX_FN uintlen_t calculate_recurrence_mii(
         }
     }
   }
-  // the renumbered core sub graph ( rows keep the old edge ordinals so
-  // the weight callbacks stay untouched ) .
+  // the renumbered core sub graph as one flat arena ( row offsets plus
+  // the per edge ( target , latency , distance ) — the bump allocator
+  // discipline ; the old nested vector per row is gone ) . the weight
+  // callbacks fire once per core edge , at the arena fill .
   std::vector<uintlen_t> new_of_old(node_count, uintlen_t(-1));
   uintlen_t core_size{};
   for (uintlen_t node = 0; node < node_count; node++)
@@ -333,9 +359,25 @@ MJZ_CX_FN uintlen_t calculate_recurrence_mii(
       new_of_old[node] = core_size++;
   if (!core_size)
     return 0;
-  std::vector<std::vector<uintlen_t>> core_rows(core_size);
-  std::vector<uintlen_t> old_edge_of{};
+  std::vector<uintlen_t> core_row(core_size + 1, 0);
   {
+    for (uintlen_t node = 0; node < node_count; node++) {
+      if (!is_core[node])
+        continue;
+      for (uintlen_t target : deps[node])
+        if (is_core[target])
+          core_row[new_of_old[node] + 1]++;
+    }
+    for (uintlen_t core = 0; core < core_size; core++)
+      core_row[core + 1] += core_row[core];
+  }
+  const uintlen_t core_edge_count = core_row[core_size];
+  std::vector<uintlen_t> core_target(core_edge_count, 0);
+  std::vector<int64_t> core_latency(core_edge_count, 0);
+  std::vector<int64_t> core_distance(core_edge_count, 0);
+  {
+    std::vector<uintlen_t> cursor(core_row.begin(),
+                                  core_row.begin() + intlen_t(core_size));
     const auto edge_rows = deps_of_node_.index_range();
     for (uintlen_t node = 0; node < node_count; node++) {
       if (!is_core[node])
@@ -343,42 +385,171 @@ MJZ_CX_FN uintlen_t calculate_recurrence_mii(
       uintlen_t i{};
       for (uintlen_t target : deps[node]) {
         const uintlen_t edge = edge_rows[node][i++];
-        if (is_core[target]) {
-          core_rows[new_of_old[node]].push_back(new_of_old[target]);
-          old_edge_of.push_back(edge);
-        }
+        if (!is_core[target])
+          continue;
+        const uintlen_t slot = cursor[new_of_old[node]]++;
+        core_target[slot] = new_of_old[target];
+        core_latency[slot] = int64_t(latency_of_edge(+edge));
+        core_distance[slot] = int64_t(distance_of_edge(+edge));
       }
     }
   }
-  const auto core_forest = make_basic_forest<version_v>(core_rows);
 
-  auto cycle_beyond = [&](uintlen_t ii) noexcept {
-    // a cycle with latency_sum - ( ii - 1 ) * distance_sum >= 1 is a
-    // negative cycle over w = ( ii - 1 ) * distance - latency , probed on
-    // the cyclic core only ( every negative closed walk sits there ) .
-    auto [bounds, witness] =
-        calculate_difference_constraint_bounds<version_v, int64_t>(
-            core_size, core_forest, [&](uintlen_t edge) noexcept {
-              const uintlen_t old_edge = old_edge_of[edge];
-              return int64_t(ii - 1) * int64_t(distance_of_edge(+old_edge)) -
-                     int64_t(latency_of_edge(+old_edge));
-            });
-    std::ignore = bounds;
-    return !witness.empty();
-  };
-  if (!cycle_beyond(1))
-    return 0;
-  uintlen_t low = 1;
-  uintlen_t high = upper_bound;
-  asserts(asserts.assume_rn, cycle_beyond(low));
-  while (low + 1 < high) {
-    const uintlen_t mid = low + (high - low) / 2;
-    if (cycle_beyond(mid))
-      low = mid;
-    else
-      high = mid;
+  // the Karp / Dinkelbach engine : lam = p / q rises through real cycle
+  // ratios to the exact maximum , one O ( V * E ) dp pass per step .
+  const uintlen_t n = core_size;
+  std::vector<int64_t> walk_latency((n + 1) * n, -1);
+  std::vector<int64_t> walk_distance((n + 1) * n, 0);
+  std::vector<uintlen_t> walk_edge((n + 1) * n, uintlen_t(-1));
+  std::vector<uintlen_t> stamp(n, 0);
+  std::vector<uintlen_t> pos(n, 0);
+  std::vector<uintlen_t> walk_nodes{};
+  std::vector<uintlen_t> walk_edges{};
+  uintlen_t scan_counter{};
+  int64_t p = 0;
+  int64_t q = 1;
+  for (;;) {
+    // the value of a ( latency sum , distance sum ) pair at lam = p / q :
+    // q * a - p * b . every comparison moves the negatives across , so
+    // both sides are non negative 128 bit sums ( the products stay below
+    // 2 ^ 128 for every input the old int64 engine already survived ) .
+    auto value_greater = [&](int64_t a1, int64_t b1, int64_t a2,
+                             int64_t b2) noexcept {
+      return (static_cast<MJZ_uint128_t_impl_t_>(q) *
+                  static_cast<MJZ_uint128_t_impl_t_>(a1) +
+              static_cast<MJZ_uint128_t_impl_t_>(p) *
+                  static_cast<MJZ_uint128_t_impl_t_>(b2)) >
+             (static_cast<MJZ_uint128_t_impl_t_>(q) *
+                  static_cast<MJZ_uint128_t_impl_t_>(a2) +
+              static_cast<MJZ_uint128_t_impl_t_>(p) *
+                  static_cast<MJZ_uint128_t_impl_t_>(b1));
+    };
+    auto value_positive = [&](int64_t a, int64_t b) noexcept {
+      return static_cast<MJZ_uint128_t_impl_t_>(q) *
+                 static_cast<MJZ_uint128_t_impl_t_>(a) >
+             static_cast<MJZ_uint128_t_impl_t_>(p) *
+                 static_cast<MJZ_uint128_t_impl_t_>(b);
+    };
+    // the layer table : walk_* [ k * n + node ] is the value maximal walk
+    // of exactly k edges starting at the node ( its latency / distance
+    // sums and its first edge ) . -1 marks " no such walk " .
+    for (uintlen_t node = 0; node < n; node++) {
+      walk_latency[node] = 0;
+      walk_distance[node] = 0;
+      walk_edge[node] = uintlen_t(-1);
+    }
+    for (uintlen_t k = 1; k <= n; k++) {
+      for (uintlen_t v = 0; v < n; v++) {
+        int64_t best_a = -1;
+        int64_t best_b{};
+        uintlen_t best_e = uintlen_t(-1);
+        for (uintlen_t slot = core_row[v]; slot < core_row[v + 1]; slot++) {
+          const uintlen_t u = core_target[slot];
+          const int64_t prev_a = walk_latency[(k - 1) * n + u];
+          if (prev_a < 0)
+            continue;
+          const int64_t cand_a = prev_a + core_latency[slot];
+          const int64_t cand_b =
+              walk_distance[(k - 1) * n + u] + core_distance[slot];
+          if (best_e == uintlen_t(-1) ||
+              value_greater(cand_a, cand_b, best_a, best_b)) {
+            best_a = cand_a;
+            best_b = cand_b;
+            best_e = slot;
+          }
+        }
+        walk_latency[k * n + v] = best_a;
+        walk_distance[k * n + v] = best_b;
+        walk_edge[k * n + v] = best_e;
+      }
+    }
+    // the sign question : some cycle carries a positive value iff some
+    // node 's n layer strictly dominates every shorter layer ( Karp ' s
+    // max mean identity , both directions ) .
+    uintlen_t root = uintlen_t(-1);
+    for (uintlen_t v = 0; v < n && root == uintlen_t(-1); v++) {
+      if (walk_latency[n * n + v] < 0)
+        continue;
+      root = v;
+      for (uintlen_t k = 0; k < n; k++) {
+        if (walk_latency[k * n + v] < 0)
+          continue;
+        if (!value_greater(walk_latency[n * n + v], walk_distance[n * n + v],
+                           walk_latency[k * n + v], walk_distance[k * n + v])) {
+          root = uintlen_t(-1);
+          break;
+        }
+      }
+    }
+    if (root == uintlen_t(-1))
+      break; // no positive cycle : lam IS the maximum ratio .
+    // the splice extraction : the root 's n edge walk , reconstructed off
+    // the layer table 's first edges , must contain a cycle with a
+    // positive value — the domination forbids the alternative ( a
+    // repeat free walk of at most n - 1 edges would have to carry the
+    // n layer 's value through a strictly smaller layer ) . cut the non
+    // positive cycles out , the first positive remainder wins .
+    walk_nodes.assign(1, root);
+    walk_edges.clear();
+    for (uintlen_t k = n; k; k--) {
+      const uintlen_t e = walk_edge[k * n + walk_nodes.back()];
+      walk_edges.push_back(e);
+      walk_nodes.push_back(core_target[e]);
+    }
+    int64_t cyc_a = 0;
+    int64_t cyc_b = 0;
+    for (;;) {
+      // the first repeated node : the segment between its last two
+      // occurrences is a cycle of the walk . the stamp ids never repeat
+      // across the passes or the extractions .
+      const uintlen_t scan = ++scan_counter;
+      uintlen_t prior{};
+      uintlen_t repeat_at = walk_nodes.size();
+      for (uintlen_t t = 0; t < walk_nodes.size(); t++) {
+        const uintlen_t node = walk_nodes[t];
+        if (stamp[node] == scan) {
+          prior = pos[node];
+          repeat_at = t;
+          break;
+        }
+        stamp[node] = scan;
+        pos[node] = t;
+      }
+      asserts(asserts.assume_rn, repeat_at < walk_nodes.size());
+      for (uintlen_t t = prior; t < repeat_at; t++) {
+        cyc_a += core_latency[walk_edges[t]];
+        cyc_b += core_distance[walk_edges[t]];
+      }
+      if (value_positive(cyc_a, cyc_b))
+        break;
+      // splice the non positive cycle out and rescan .
+      walk_nodes.erase(walk_nodes.begin() + intlen_t(prior),
+                       walk_nodes.begin() + intlen_t(repeat_at));
+      walk_edges.erase(walk_edges.begin() + intlen_t(prior),
+                       walk_edges.begin() + intlen_t(repeat_at));
+      cyc_a = 0;
+      cyc_b = 0;
+    }
+    if (!cyc_b)
+      return unbounded_answer; // the zero distance sentinel .
+    p = cyc_a;
+    q = cyc_b;
+    {
+      // the fraction stays reduced : the climb touches each ratio once .
+      uint64_t a = uint64_t(p);
+      uint64_t b = uint64_t(q);
+      while (b) {
+        const uint64_t t = a % b;
+        a = b;
+        b = t;
+      }
+      q = int64_t(uint64_t(q) / a);
+      p = int64_t(uint64_t(p) / a);
+    }
   }
-  return low;
+  // lam = p / q is the exact maximum cycle ratio : the answer is its
+  // ceil ( the monotone commute ) .
+  return uintlen_t((uint64_t(p) + uint64_t(q) - 1) / uint64_t(q));
 }
 };     // namespace mjz::graph_ns
 #endif // MJZ_SRC_GRAPH_schedule_FILE_

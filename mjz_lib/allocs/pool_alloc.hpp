@@ -102,8 +102,12 @@ MJZ_EXPORT namespace mjz ::allocs_ns {
 
     private:
       MJZ_CX_FN auto lock_gaurd(bool is_threaded, bool mut_op) const noexcept {
-        return lock_details_ns::lock_gaurd_maker<version_v>(
-            is_threaded, mutex_byte(), has_lock, !mut_op);
+        char *mutex = nullptr;
+        if constexpr (has_lock) {
+          mutex = mutex_byte();
+        }
+        return lock_details_ns::lock_gaurd_maker<version_v>(is_threaded, mutex,
+                                                            has_lock, !mut_op);
       }
 
     public:

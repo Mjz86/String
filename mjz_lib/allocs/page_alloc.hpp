@@ -122,7 +122,6 @@ MJZ_EXPORT namespace mjz ::allocs_ns {
         bool bad = strategy.cant_bother_with_good_size().is_thread_safe;
         bad |= !blk.length;
         bad |= !meta_refrence;
-        heap_block_t ret{};
         if (bad) {
           return true;
         }

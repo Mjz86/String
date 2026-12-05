@@ -695,7 +695,6 @@ static void ordering_tests() {
     for (uintlen_t step = 0; step < 4; step++) {
       const uintlen_t pick = order[step];
       uintlen_t best_count{};
-      uintlen_t best_id = uintlen_t(-1);
       for (uintlen_t v = 0; v < 4; v++) {
         if (visited[v])
           continue;
@@ -704,7 +703,6 @@ static void ordering_tests() {
           count += visited[u];
         if (count > best_count) {
           best_count = count;
-          best_id = v;
         }
       }
       // the pick 's visited - neighbor count is at least the best ( the

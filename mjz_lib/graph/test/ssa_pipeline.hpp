@@ -309,7 +309,6 @@ struct pi_func_t {
               (reach == uintlen_t(-1)) ? 0 : values[reach];
         }
       }
-      const uintlen_t branch_source = branch_source_of_block[current];
       int64_t branch_value = -1;
       for (uintlen_t e = 0; e < events[current].size(); ++e) {
         const pi_event_t &ev = events[current][e];

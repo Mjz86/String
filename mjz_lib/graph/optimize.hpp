@@ -186,7 +186,6 @@ MJZ_CX_FN std::vector<uintlen_t> optimize_maximum_bucket_ordering(
   noexcept->std::same_as<uintlen_t>;
 }
 {
-  auto adjs = suboptimal_indexed_graph.range();
   const uintlen_t sz = suboptimal_indexed_graph.node_count();
   std::vector<uintlen_t> ret(sz * 2 + 1 + bucket_max, uintlen_t(-1));
   if (!sz)

@@ -336,7 +336,6 @@ inline int run_deps_family_probe_impl() {
     for (uintlen_t k = 0; k < outs; ++k)
       succs[u].push_back(uintlen_t(1 + u + rng() % (n - 1 - u)));
   }
-  const uintlen_t height = kahn_height(succs, n);
   for (uintlen_t u = 0; u < n; ++u)
     for (uintlen_t v : succs[u])
       check(bool(g.make_edge(ids[u], ids[v])), "bidir make_edge 2");

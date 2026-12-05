@@ -664,49 +664,6 @@ static void ref_lcm(const fuzz_graph_t &g,
     }
 }
 
-// does every path from block to an exit pass through avoid ? ( the brute
-// post dominator question , by reachability with avoid removed ) . the lib
-// ' s convention : a block that cannot reach any exit at all is post
-// dominated by nothing .
-static bool fuzz_brute_pdominates(const fuzz_graph_t &g, uintlen_t avoid,
-                                  uintlen_t block) {
-  auto reaches_exit = [&](uintlen_t start) noexcept {
-    std::vector<uint8_t> seen(g.n, 0);
-    std::vector<uintlen_t> stack{start};
-    seen[start] = 1;
-    while (!stack.empty()) {
-      const uintlen_t b = stack.back();
-      stack.pop_back();
-      if (g.succs[b].empty())
-        return true;
-      for (uintlen_t s : g.succs[b])
-        if (!seen[s]) {
-          seen[s] = 1;
-          stack.push_back(s);
-        }
-    }
-    return false;
-  };
-  if (!reaches_exit(block))
-    return false;
-  std::vector<uint8_t> seen(g.n, 0);
-  std::vector<uintlen_t> stack{block};
-  seen[block] = 1;
-  while (!stack.empty()) {
-    const uintlen_t b = stack.back();
-    stack.pop_back();
-    if (g.succs[b].empty())
-      return false;
-    for (uintlen_t s : g.succs[b]) {
-      if (s == avoid || seen[s])
-        continue;
-      seen[s] = 1;
-      stack.push_back(s);
-    }
-  }
-  return true;
-}
-
 // the counted event : one event per passively triggered id per wave ,
 // every event ignites , joins and defuses exactly once ( the event driven
 // dependency graph 's accounting oracle , section s27 ) .
@@ -1676,15 +1633,18 @@ static void fuzz_iteration(std::mt19937_64 &rng, uint64_t seed) {
     for (uintlen_t round = 0; round < 16; ++round) {
       const uintlen_t depth = uintlen_t(1 + g_div.mod(rng(), 2, seed));
       int64_t gcd{};
-      int64_t ca = int64_t(g_div.mod(rng(), 80, seed)) - 40;
-      int64_t cb = int64_t(g_div.mod(rng(), 80, seed)) - 40;
+      // the two accesses a . I + ca and b . I + cb : the dependence
+      // equation is ( a − b ) . I = cb − ca , so the constant difference
+      // is the offsets ' difference ( the model , not a free draw ) .
+      const int64_t ca = int64_t(g_div.mod(rng(), 80, seed)) - 40;
+      const int64_t cb = int64_t(g_div.mod(rng(), 80, seed)) - 40;
       std::vector<int64_t> a(depth), b(depth);
       for (uintlen_t d = 0; d < depth; ++d) {
         a[d] = int64_t(g_div.mod(rng(), 9, seed));
         b[d] = int64_t(g_div.mod(rng(), 9, seed));
         gcd = std::gcd(gcd, a[d] - b[d]);
       }
-      const int64_t delta = int64_t(g_div.mod(rng(), 81, seed)) - 40;
+      const int64_t delta = cb - ca;
       const bool want = (!gcd && delta) || (gcd && (delta % gcd));
       const bool have = gcd_dependence_impossible<pi_version_v>(a, b, delta);
       if (want != have)
@@ -3031,7 +2991,13 @@ static void fuzz_iteration(std::mt19937_64 &rng, uint64_t seed) {
           fail("dijkstra-settle-not-monotone", seed);
         g_checks++;
       }
-      if (stales + pops != pops + stales)
+      // the queue accounting : every select is one push and the drained
+      // heap pops every push exactly once ( a hit or a stale ) , so the
+      // pop events and the select events must balance .
+      uintlen_t selects{};
+      for (uintlen_t v = 0; v < n; ++v)
+        selects += select_count[v];
+      if (stales + pops != selects)
         fail("dijkstra-pop-accounting", seed);
       for (uintlen_t v = 0; v < n; ++v) {
         const bool expect_hit = v != entry && dist[v] != inf;

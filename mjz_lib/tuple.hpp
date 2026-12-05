@@ -69,22 +69,8 @@ MJZ_EXPORT namespace mjz {
     };
     using const_tr = std::conditional_t<std::is_reference_v<T>, T, const T &>;
 
-    MJZ_CX_FN bool operator==(const tuple_elem_storage_t &rhs) const
-        noexcept(noexcept(std::declval<const_tr>() ==
-                          std::declval<const_tr>())) requires(requires() {
-          std::declval<const_tr>() == std::declval<const_tr>();
-        }) {
-      return get<my_I>() == rhs.template get<my_I>();
-    };
-
-    MJZ_CX_FN auto operator<=>(const tuple_elem_storage_t &rhs) const
-        noexcept(noexcept(std::declval<const_tr>() <=>
-                          std::declval<const_tr>())) requires(requires() {
-          std::declval<const_tr>() <=> std::declval<const_tr>();
-        }) {
-      return get<my_I>() <=> rhs.template get<my_I>();
-    }
-
+    MJZ_CX_FN bool operator==(const tuple_elem_storage_t &) const = default;
+    MJZ_CX_FN auto operator<=>(const tuple_elem_storage_t &rhs) const = default;
     template <class U>
     requires std::same_as<U, T> MJZ_CX_FN static size_t exact_index() noexcept {
       return my_I;

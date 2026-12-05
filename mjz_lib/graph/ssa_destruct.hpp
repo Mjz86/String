@@ -142,7 +142,6 @@ destroy_ssa(const basic_forest_t<version_v, Rsu> &succs_of_block,
   noexcept;
 }
 {
-  const uintlen_t node_count = succs_of_block.node_count();
   auto succ_rows = succs_of_block.basic_index_range();
   auto pred_rows = preds_of_block.index_range();
   auto phi_rows = phis_of_block.index_range();
