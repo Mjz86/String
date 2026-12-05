@@ -232,6 +232,9 @@ calculate_iterated_dominance_frontiers_given_dominance_frontiers(
     ret[ret_append_entact_sz + i] = iterated_dominance_frontiers[i] >> 1;
   }
 
+  // canonicalize
+  std::ranges::sort(std::span(ret).subspan(ret_append_entact_sz,
+                                           iterated_dominance_frontiers_count));
   ret_append_entact_sz += iterated_dominance_frontiers_count;
   const bool please_dont_emit_realloc = ret_append_entact_sz <= ret.size();
   asserts(please_dont_emit_realloc);
