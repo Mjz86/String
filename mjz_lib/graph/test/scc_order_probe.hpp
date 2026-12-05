@@ -37,7 +37,7 @@
 #ifndef MJZ_SRC_GRAPH_TEST_scc_order_probe_FILE_
 #define MJZ_SRC_GRAPH_TEST_scc_order_probe_FILE_
 
-#include "../../cmdline.hpp"
+#include "cmdline.hpp"
 #include "../algo.hpp"
 #include "../reach.hpp"
 #include "ssa_pipeline.hpp"

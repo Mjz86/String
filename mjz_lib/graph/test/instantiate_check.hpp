@@ -34,7 +34,7 @@
 #include "../../alllib.hpp"
 // the command line header rides outside the aggregate ( the fuzz harness
 // includes it the same way ) .
-#include "../../cmdline.hpp"
+#include "cmdline.hpp"
 
 namespace mjz::graph_ns::test_ns {
 namespace instantiate_check_detail_ns {

@@ -200,7 +200,7 @@ SOFTWARE.
 #ifndef MJZ_SRC_GRAPH_TEST_graph_fuzz_FILE_
 #define MJZ_SRC_GRAPH_TEST_graph_fuzz_FILE_
 
-#include "../../cmdline.hpp"
+#include "cmdline.hpp"
 #include "ssa_pipeline.hpp"
 #include <chrono>
 #include <cmath>
