@@ -104,7 +104,7 @@ struct MJZ_maybe_trivially_relocatable
     }
     MJZ_RAII_RELEASE {
       uintlen_t real_size = apply_list_ptr - m.m_apply_list.data();
-      const bool plese_optimize_ = real_size < m.m_apply_list.size();
+      const bool plese_optimize_ = real_size <= m.m_apply_list.size();
 
       asserts(asserts.assume_rn, plese_optimize_);
       MJZ_JUST_ASSUME_(plese_optimize_);
