@@ -171,76 +171,38 @@ calculate_post_dominance_frontiers_given_post_dominators(
       edges_of_node, keep_pdf);
 }
 
-template <version_t version_v, class R = std::span<const uintlen_t>,
+template <version_t version_v, mutable_index_range_c<version_v> zero_init_ret_t,
+          class R = std::span<const uintlen_t>,
           index_range_of_c<version_v> definion_range_t>
 MJZ_CX_FN uintlen_t
 calculate_iterated_dominance_frontiers_given_dominance_frontiers(
-    std::vector<uintlen_t> &ret,
+    zero_init_ret_t &&zero_init_arg_ret_zero_append,
     const basic_forest_t<version_v, R> &dominance_frontiers_forest,
     definion_range_t &&definion_range) noexcept {
   auto dominance_frontiers_range = dominance_frontiers_forest.range();
   uintlen_t total_node_count = dominance_frontiers_forest.node_count();
-  if (!total_node_count) {
-    return 0;
-  }
-
-  uintlen_t ret_append_entact_sz = ret.size();
-  uintlen_t max_size_total = total_node_count * 2;
-  asserts(total_node_count <= max_size_total);
-  //
-  ret.resize(max_size_total + ret_append_entact_sz);
-  //
-  uintlen_t bump_alloc_ptr{ret_append_entact_sz};
-  auto alloc_ptr_fn_ = [&](uintlen_t sz) noexcept {
-    uintlen_t old = bump_alloc_ptr;
-    bump_alloc_ptr += sz;
-    asserts(bump_alloc_ptr <= ret_append_entact_sz + max_size_total);
-    return std::span(ret).subspan(old, sz);
-  };
-
-  auto iterated_dominance_frontiers = alloc_ptr_fn_(total_node_count);
-  auto work_que = alloc_ptr_fn_(total_node_count);
-
-  uintlen_t iterated_dominance_frontiers_count{};
+  auto &work_que = zero_init_arg_ret_zero_append;
+  asserts(((total_node_count << 1) >> 1) == total_node_count &&
+          std::ranges::size(work_que) == total_node_count);
   uintlen_t work_head{};
   uintlen_t work_tail{};
-
-  for (uintlen_t node : std::forward<definion_range_t>(definion_range)) {
-    if (node >= total_node_count || (work_que[node] & 1))
-      continue;
+  auto deq_work = [&]() noexcept { return work_que[work_head++] >> 1; };
+  auto enq_work = [&](uintlen_t node) noexcept {
+    if (!(node < total_node_count && !(work_que[node] & 1)))
+      return;
     work_que[node] |= 1;
     work_que[work_tail++] |= node << 1;
-  }
-
-  while (work_head < work_tail) {
-    for (uintlen_t node :
-         dominance_frontiers_range[work_que[work_head++] >> 1]) {
-      if ((iterated_dominance_frontiers[node] & 1))
-        continue;
-      iterated_dominance_frontiers[node] |= 1;
-      iterated_dominance_frontiers[iterated_dominance_frontiers_count++] |=
-          node << 1;
-
-      if (work_que[node] & 1)
-        continue;
-      work_que[node] |= 1;
-      work_que[work_tail++] |= node << 1;
-    }
-  }
-
-  for (uintlen_t i = 0; i < iterated_dominance_frontiers_count; ++i) {
-    ret[ret_append_entact_sz + i] = iterated_dominance_frontiers[i] >> 1;
-  }
-
-  // canonicalize
-  std::ranges::sort(std::span(ret).subspan(ret_append_entact_sz,
-                                           iterated_dominance_frontiers_count));
-  ret_append_entact_sz += iterated_dominance_frontiers_count;
-  const bool please_dont_emit_realloc = ret_append_entact_sz <= ret.size();
-  asserts(please_dont_emit_realloc);
-  MJZ_JUST_ASSUME_(please_dont_emit_realloc);
-  if (please_dont_emit_realloc) {
-    ret.resize(ret_append_entact_sz);
+  };
+  for (uintlen_t node : std::forward<definion_range_t>(definion_range))
+    enq_work(node);
+  while (work_head < work_tail)
+    for (uintlen_t node : dominance_frontiers_range[deq_work()])
+      enq_work(node);
+  uintlen_t iterated_dominance_frontiers_count{};
+  // canonicalized (sorted)
+  for (uintlen_t i : std::views::iota(uintlen_t(), total_node_count)) {
+    if (std::exchange(work_que[i], uintlen_t()) & 1)
+      work_que[iterated_dominance_frontiers_count++] = i;
   }
   return iterated_dominance_frontiers_count;
 }
@@ -251,10 +213,11 @@ MJZ_CX_FN std::vector<uintlen_t>
 calculate_iterated_dominance_frontiers_given_dominance_frontiers(
     const basic_forest_t<version_v, R> &dominance_frontiers_forest,
     definion_range_t &&definion_range) noexcept {
-  std::vector<uintlen_t> ret{};
-  calculate_iterated_dominance_frontiers_given_dominance_frontiers<version_v>(
-      ret, dominance_frontiers_forest,
-      std::forward<definion_range_t>(definion_range));
+  std::vector<uintlen_t> ret =
+      std::vector<uintlen_t>(dominance_frontiers_forest.node_count());
+  ret.resize(calculate_iterated_dominance_frontiers_given_dominance_frontiers<
+             version_v>(ret, dominance_frontiers_forest,
+                        std::forward<definion_range_t>(definion_range)));
   return ret;
 }
 };     // namespace mjz::graph_ns

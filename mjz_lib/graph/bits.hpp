@@ -26,6 +26,7 @@ SOFTWARE.
 #define MJZ_SRC_GRAPH_bits_FILE_
 #include "../uintN.hpp"
 #include "csr.hpp"
+#include "use_lists.hpp"
 
 MJZ_EXPORT
 //
@@ -102,82 +103,15 @@ run_known_bits_analysis(const basic_forest_t<version_v, Rpr> &preds_of_block,
   // every phi per round — quadratic on chains ) : value [ s ] growing re
   // runs exactly the events that READ s and the phis that carry s as an
   // operand . the equations are the caller ' s monotone contract , so the
-  // least fixpoint — the answer — is identical .
-  std::vector<uintlen_t> event_begin(node_count + 1, 0);
-  {
-    uintlen_t total{};
-    for (uintlen_t block = 0; block < node_count; block++) {
-      event_begin[block] = total;
-      total += uintlen_t(std::ranges::size(events_of_block[block]));
-    }
-    event_begin[node_count] = total;
-  }
-  std::vector<uintlen_t> block_of_phi(phi_count, uintlen_t(-1));
-  for (uintlen_t block = 0; block < node_count; block++)
-    for (uintlen_t phi : phi_rows[block])
-      block_of_phi[phi] = block;
-
-  // the readers : a flat CSR of ( block , event ) pairs per source . the
-  // phis : a flat CSR of phi ids per source ( a duplicated operand lists
-  // the phi twice — the extra re meet is a harmless no op ) .
-  std::vector<uintlen_t> reader_row(total_source_count + 1, 0);
-  std::vector<uintlen_t> phi_user_row(total_source_count + 1, 0);
-  {
-    for (uintlen_t block = 0; block < node_count; block++) {
-      const uintlen_t event_count =
-          uintlen_t(std::ranges::size(events_of_block[block]));
-      for (uintlen_t event_index = 0; event_index < event_count;
-           event_index++) {
-        const uintlen_t read =
-            uintlen_t(read_source_of_event(+block, +event_index));
-        if (read != uintlen_t(-1))
-          reader_row[read + 1]++;
-      }
-    }
-    for (uintlen_t block = 0; block < node_count; block++)
-      for (uintlen_t phi : phi_rows[block])
-        for (uintlen_t pred_edge : pred_rows[block]) {
-          const uintlen_t operand =
-              uintlen_t(phi_operand_source_of(+phi, +pred_edge));
-          if (operand != uintlen_t(-1))
-            phi_user_row[operand + 1]++;
-        }
-    for (uintlen_t source = 0; source < total_source_count; source++) {
-      reader_row[source + 1] += reader_row[source];
-      phi_user_row[source + 1] += phi_user_row[source];
-    }
-  }
-  std::vector<uintlen_t> reader_block(reader_row[total_source_count], 0);
-  std::vector<uintlen_t> reader_event(reader_row[total_source_count], 0);
-  std::vector<uintlen_t> phi_user(phi_user_row[total_source_count], 0);
-  {
-    std::vector<uintlen_t> reader_fill(reader_row.begin(),
-                                       reader_row.end() - 1);
-    std::vector<uintlen_t> phi_user_fill(phi_user_row.begin(),
-                                         phi_user_row.end() - 1);
-    for (uintlen_t block = 0; block < node_count; block++) {
-      const uintlen_t event_count =
-          uintlen_t(std::ranges::size(events_of_block[block]));
-      for (uintlen_t event_index = 0; event_index < event_count;
-           event_index++) {
-        const uintlen_t read =
-            uintlen_t(read_source_of_event(+block, +event_index));
-        if (read != uintlen_t(-1)) {
-          reader_block[reader_fill[read]] = block;
-          reader_event[reader_fill[read]] = event_index;
-          reader_fill[read]++;
-        }
-      }
-    }
-    for (uintlen_t block = 0; block < node_count; block++)
-      for (uintlen_t phi : phi_rows[block])
-        for (uintlen_t pred_edge : pred_rows[block]) {
-          const uintlen_t operand =
-              uintlen_t(phi_operand_source_of(+phi, +pred_edge));
-          if (operand != uintlen_t(-1))
-            phi_user[phi_user_fill[operand]++] = phi;
-        }
-  }
+  // least fixpoint — the answer — is identical . the shared tables come
+  // from the use list kernel ( use_lists.hpp ) , the reader rows keyed by
+  // the read source .
+  const auto lists = make_event_use_lists<version_v>(
+      phis_of_block, events_of_block, total_source_count,
+      std::forward<decltype(read_source_of_event)>(read_source_of_event));
+  const auto [phi_user_row, phi_user] = make_phi_user_lists<version_v>(
+      preds_of_block, phis_of_block, total_source_count,
+      std::forward<decltype(phi_operand_source_of)>(phi_operand_source_of));
 
   std::vector<uintlen_t> work{};
   work.reserve(total_source_count * 2);
@@ -203,7 +137,7 @@ run_known_bits_analysis(const basic_forest_t<version_v, Rpr> &preds_of_block,
       push(written);
   };
   auto run_phi = [&](uintlen_t phi) noexcept {
-    const uintlen_t block = block_of_phi[phi];
+    const uintlen_t block = lists.block_of_phi[phi];
     bits_t meet{~uintN_t<version_v, n_bits_v>(),
                 ~uintN_t<version_v, n_bits_v>()};
     for (uintlen_t pred_edge : pred_rows[block]) {
@@ -233,8 +167,12 @@ run_known_bits_analysis(const basic_forest_t<version_v, Rpr> &preds_of_block,
   for (uintlen_t head = 0; head < work.size(); head++) {
     const uintlen_t source = work[head];
     in_work[source] = 0;
-    for (uintlen_t i = reader_row[source]; i < reader_row[source + 1]; i++)
-      run_event(reader_block[i], reader_event[i]);
+    for (uintlen_t i = lists.re_run_row[source];
+         i < lists.re_run_row[source + 1]; i++) {
+      const uintlen_t ordinal = lists.re_run_of[i];
+      const uintlen_t block = lists.block_of_ordinal[ordinal];
+      run_event(block, ordinal - lists.event_begin[block]);
+    }
     for (uintlen_t i = phi_user_row[source]; i < phi_user_row[source + 1]; i++)
       run_phi(phi_user[i]);
   }
@@ -294,56 +232,22 @@ MJZ_CX_FN void run_demanded_bits_analysis(
   // every phi per round ) : demanded [ s ] growing re runs exactly the
   // events that WRITE s ; a phi source ' s growth scatters into its
   // operand sources . the masks only grow ( the monotone contract ) , so
-  // the least fixpoint — the answer — is identical .
-  std::vector<uintlen_t> block_of_phi(phi_count, uintlen_t(-1));
-  for (uintlen_t block = 0; block < node_count; block++)
-    for (uintlen_t phi : phi_rows[block])
-      block_of_phi[phi] = block;
-
-  // the writers : a flat CSR of ( block , event ) pairs per source , the
-  // events whose read is a valid source ( an invalid read discards the
-  // event ' s demand , so it never re runs ) .
-  std::vector<uintlen_t> writer_row(total_source_count + 1, 0);
-  {
-    for (uintlen_t block = 0; block < node_count; block++) {
-      const uintlen_t event_count =
-          uintlen_t(std::ranges::size(events_of_block[block]));
-      for (uintlen_t event_index = 0; event_index < event_count;
-           event_index++) {
-        const uintlen_t read =
-            uintlen_t(read_source_of_event(+block, +event_index));
+  // the least fixpoint — the answer — is identical . the shared tables
+  // come from the use list kernel ( use_lists.hpp ) , the re run rows
+  // keyed by the write source of the events whose read is a valid source
+  // ( an invalid read discards the event ' s demand , so it never re
+  // runs ) .
+  const auto lists = make_event_use_lists<version_v>(
+      phis_of_block, events_of_block, total_source_count,
+      [&](uintlen_t block, uintlen_t event) noexcept {
+        const uintlen_t read = uintlen_t(read_source_of_event(+block, +event));
         const uintlen_t written =
-            uintlen_t(write_source_of_event(+block, +event_index));
-        if (read != uintlen_t(-1) && read < total_source_count &&
-            written != uintlen_t(-1) && written < total_source_count)
-          writer_row[written + 1]++;
-      }
-    }
-    for (uintlen_t source = 0; source < total_source_count; source++)
-      writer_row[source + 1] += writer_row[source];
-  }
-  std::vector<uintlen_t> writer_block(writer_row[total_source_count], 0);
-  std::vector<uintlen_t> writer_event(writer_row[total_source_count], 0);
-  {
-    std::vector<uintlen_t> fill(writer_row.begin(), writer_row.end() - 1);
-    for (uintlen_t block = 0; block < node_count; block++) {
-      const uintlen_t event_count =
-          uintlen_t(std::ranges::size(events_of_block[block]));
-      for (uintlen_t event_index = 0; event_index < event_count;
-           event_index++) {
-        const uintlen_t read =
-            uintlen_t(read_source_of_event(+block, +event_index));
-        const uintlen_t written =
-            uintlen_t(write_source_of_event(+block, +event_index));
-        if (read != uintlen_t(-1) && read < total_source_count &&
-            written != uintlen_t(-1) && written < total_source_count) {
-          writer_block[fill[written]] = block;
-          writer_event[fill[written]] = event_index;
-          fill[written]++;
-        }
-      }
-    }
-  }
+            uintlen_t(write_source_of_event(+block, +event));
+        return (read != uintlen_t(-1) && read < total_source_count &&
+                written != uintlen_t(-1) && written < total_source_count)
+                   ? written
+                   : uintlen_t(-1);
+      });
 
   std::vector<uintlen_t> work{};
   work.reserve(total_source_count * 2);
@@ -376,7 +280,7 @@ MJZ_CX_FN void run_demanded_bits_analysis(
       push(read);
   };
   auto run_phi = [&](uintlen_t phi) noexcept {
-    const uintlen_t block = block_of_phi[phi];
+    const uintlen_t block = lists.block_of_phi[phi];
     const uintlen_t phi_source = source_count + phi;
     for (uintlen_t pred_edge : pred_rows[block]) {
       const uintlen_t operand =
@@ -405,8 +309,12 @@ MJZ_CX_FN void run_demanded_bits_analysis(
     if (source >= source_count) {
       run_phi(source - source_count);
     } else {
-      for (uintlen_t i = writer_row[source]; i < writer_row[source + 1]; i++)
-        run_event(writer_block[i], writer_event[i]);
+      for (uintlen_t i = lists.re_run_row[source];
+           i < lists.re_run_row[source + 1]; i++) {
+        const uintlen_t ordinal = lists.re_run_of[i];
+        const uintlen_t block = lists.block_of_ordinal[ordinal];
+        run_event(block, ordinal - lists.event_begin[block]);
+      }
     }
   }
   for (uintlen_t source = 0; source < demanded.size(); source++)

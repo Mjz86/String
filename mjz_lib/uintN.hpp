@@ -1559,8 +1559,10 @@ MJZ_EXPORT namespace std {
   template <std::size_t I, ::mjz::version_t version_v, ::mjz::uintlen_t n_bits>
   requires(I < 4) struct tuple_element<
       I, ::mjz::uint_ex_t::division_magic_bit_plan_t<version_v, n_bits>> {
-    using type = decltype(::mjz::uint_ex_t::division_magic_bit_plan_t<
-                          version_v, n_bits>::template get<I>());
+    using type = std::remove_cvref_t<
+        decltype(std::declval<::mjz::uint_ex_t::division_magic_bit_plan_t<
+                     version_v, n_bits>>()
+                     .template get<I>())>;
   };
   template <::mjz::version_t version_v, ::mjz::uintlen_t n_bits>
   struct tuple_size<::mjz::uint_ex_t::division_magic_t<version_v, n_bits>>
@@ -1568,9 +1570,10 @@ MJZ_EXPORT namespace std {
   template <std::size_t I, ::mjz::version_t version_v, ::mjz::uintlen_t n_bits>
   requires(I < 6) struct tuple_element<
       I, ::mjz::uint_ex_t::division_magic_t<version_v, n_bits>> {
-    using type =
-        decltype(::mjz::uint_ex_t::division_magic_t<version_v,
-                                                    n_bits>::template get<I>());
+    using type = std::remove_cvref_t<
+        decltype(std::declval<
+                     ::mjz::uint_ex_t::division_magic_t<version_v, n_bits>>()
+                     .template get<I>())>;
   };
 } // namespace std
 

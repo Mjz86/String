@@ -69,14 +69,22 @@ MJZ_CX_FN std::vector<uintlen_t> calculate_loop_exit_phi_blocks(
     return exits;
   // the frontier closure of the exit seeds ( the seeds themselves are not
   // part of the idf helper ' s answer , so they ride along separately ) .
+  // the idf kernel canonicalizes its answer ( sorted , unique ) and the
+  // exits arrive ascending — the two sorted rows merge in O ( V ) instead
+  // of sorting the union , and the final unique still folds an exit that
+  // rides its own frontier closure .
   std::vector<uintlen_t> closure =
       calculate_iterated_dominance_frontiers_given_dominance_frontiers<
           version_v>(dominance_frontiers_, exits);
-  std::vector<uintlen_t> filtered = std::move(exits);
+  std::vector<uintlen_t> outside{};
+  outside.reserve(closure.size());
   for (uintlen_t block : closure)
     if (block < node_count && !is_in_loop(+block))
-      filtered.push_back(block);
-  std::ranges::sort(filtered);
+      outside.push_back(block);
+  std::vector<uintlen_t> filtered{};
+  filtered.reserve(exits.size() + outside.size());
+  std::ranges::merge(std::move(exits), std::move(outside),
+                     std::back_inserter(filtered));
   filtered.erase(std::unique(filtered.begin(), filtered.end()), filtered.end());
   return filtered;
 }

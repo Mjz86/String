@@ -32,23 +32,28 @@ namespace mjz::graph_ns {
 
 template <version_t version_v, class Rdf = std::span<const uintlen_t>,
           class Rvdf = std::span<const uintlen_t>>
-MJZ_CX_FN treversal_result_t<version_v> calculate_blocks_of_phis(
+MJZ_CX_FN uintlen_t for_each_phi_blocks_of_var(
     const basic_forest_t<version_v, Rdf> &dominance_frontiers,
-    const basic_forest_t<version_v, Rvdf> &write_blocks_of_var) noexcept {
-  uintlen_t total_node_count = dominance_frontiers.node_count();
-  treversal_result_t<version_v> inv_ret{};
-  std::vector<uintlen_t> idf{};
-  inv_ret.nodes_index.reserve(write_blocks_of_var.node_count());
-  inv_ret.edges.reserve(total_node_count + dominance_frontiers.edges.size());
-  idf.reserve(total_node_count);
+    const basic_forest_t<version_v, Rvdf> &write_blocks_of_var,
+    auto &&phi_blocks_callback) noexcept requires
+    requires(uintlen_t var_index, std::span<uintlen_t> block_indexies) {
+  { phi_blocks_callback(+var_index, std::span<uintlen_t>(block_indexies)) }
+  noexcept;
+}
+{
+  std::vector<uintlen_t> idf = std::vector<uintlen_t>(total_pair_count);
+  uintlen_t total_pair_count{};
+  uintlen_t var_index{};
   for (const auto &write_row : write_blocks_of_var.range()) {
-    inv_ret.nodes_index.push_back(inv_ret.edges.size());
-    idf.clear();
-    calculate_iterated_dominance_frontiers_given_dominance_frontiers<version_v>(
-        idf, dominance_frontiers, write_row);
-    inv_ret.edges.insert(inv_ret.edges.end(), idf.begin(), idf.end());
+    std::span<uintlen_t> block_indexies(
+        idf.data(),
+        calculate_iterated_dominance_frontiers_given_dominance_frontiers<
+            version_v>(idf, dominance_frontiers, write_row));
+    total_pair_count += block_indexies.size();
+    phi_blocks_callback(var_index++, std::span<uintlen_t>(block_indexies));
+    std::ranges::fill(block_indexies, uintlen_t());
   }
-  return inv_ret;
+  return total_pair_count;
 }
 
 template <version_t version_v, class Rdf = std::span<const uintlen_t>,
@@ -62,20 +67,31 @@ MJZ_CX_FN uintlen_t for_each_phi_block_of_var(
   noexcept;
 }
 {
-  std::vector<uintlen_t> idf{};
-  uintlen_t total_pair_count{};
-  uintlen_t var_index{};
-  for (const auto &write_row : write_blocks_of_var.range()) {
-    idf.clear();
-    calculate_iterated_dominance_frontiers_given_dominance_frontiers<version_v>(
-        idf, dominance_frontiers, write_row);
-    for (const uintlen_t block_index : idf) {
-      total_pair_count++;
-      phi_block_callback(+var_index, +block_index);
-    }
-    var_index++;
-  }
-  return total_pair_count;
+  return for_each_phi_blocks_of_var(
+      dominance_frontiers, write_blocks_of_var,
+      [&](uintlen_t var_index, std::span<uintlen_t> block_indexies) noexcept {
+        for (uintlen_t block_index : block_indexies) {
+          phi_block_callback(+var_index, +block_index);
+        }
+      });
+}
+
+template <version_t version_v, class Rdf = std::span<const uintlen_t>,
+          class Rvdf = std::span<const uintlen_t>>
+MJZ_CX_FN treversal_result_t<version_v> calculate_blocks_of_phis(
+    const basic_forest_t<version_v, Rdf> &dominance_frontiers,
+    const basic_forest_t<version_v, Rvdf> &write_blocks_of_var) noexcept {
+  uintlen_t total_node_count = dominance_frontiers.node_count();
+  treversal_result_t<version_v> inv_ret{};
+  inv_ret.nodes_index.reserve(write_blocks_of_var.node_count());
+  inv_ret.edges.reserve(total_node_count + dominance_frontiers.edges.size());
+  for_each_phi_blocks_of_var<version_v>(
+      dominance_frontiers, write_blocks_of_var,
+      [&](uintlen_t, std::span<uintlen_t> block_indexies) noexcept {
+        inv_ret.nodes_index.push_back(inv_ret.edges.size());
+        inv_ret.edges.insert(inv_ret.edges.end(), idf.begin(), idf.end());
+      });
+  return inv_ret;
 }
 
 template <version_t version_v, class Rdf = std::span<const uintlen_t>,

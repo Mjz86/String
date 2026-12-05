@@ -37,6 +37,9 @@
 // the following may contain  non-author syle and unvarified code, or suboptimal
 // algorithms
 /////////
+#if __has_include("use_lists.hpp")
+#include "use_lists.hpp"
+#endif
 #if __has_include("ssa_opt.hpp")
 #include "ssa_opt.hpp"
 #endif

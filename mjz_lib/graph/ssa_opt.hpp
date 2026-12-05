@@ -25,6 +25,7 @@ SOFTWARE.
 #define MJZ_SRC_GRAPH_ssa_opt_FILE_
 #include "search.hpp"
 #include "ssa.hpp"
+#include "use_lists.hpp"
 
 MJZ_EXPORT
 //
@@ -175,94 +176,35 @@ MJZ_CX_FN void run_constant_propagation(
   // it as an operand , and the branch of its defining block ( the
   // documented model : the branch condition is one of its own block 's
   // sources ) . the lattice and the equations are unchanged , so the
-  // least fixpoint — and the answer — is identical .
-  std::vector<uintlen_t> event_begin(node_count + 1, 0);
-  {
-    uintlen_t total{};
-    for (uintlen_t block = 0; block < node_count; block++) {
-      event_begin[block] = total;
-      total += uintlen_t(std::ranges::size(events_of_block[block]));
-    }
-    event_begin[node_count] = total;
-  }
-  const uintlen_t total_event_count = event_begin[node_count];
-  std::vector<uintlen_t> block_of_ordinal(total_event_count, 0);
+  // least fixpoint — and the answer — is identical . the shared tables
+  // come from the use list kernel ( use_lists.hpp ) , the re run rows
+  // keyed by the read source ; the event ' s own slot table ( the const
+  // prop branch query path ) stays local .
+  const auto lists = make_event_use_lists<version_v>(
+      phis_of_block, events_of_block, total_source_count,
+      std::forward<decltype(read_source_of_event)>(read_source_of_event));
+  const auto [phi_user_row, phi_user] = make_phi_user_lists<version_v>(
+      preds_of_block, phis_of_block, total_source_count,
+      std::forward<decltype(phi_operand_source_of)>(phi_operand_source_of));
+  const uintlen_t total_event_count = lists.event_begin[node_count];
   std::vector<uintlen_t> source_of_ordinal(total_event_count, 0);
-  std::vector<uintlen_t> block_of_phi(phi_count, uintlen_t(-1));
   {
     uintlen_t ordinal{};
     for (uintlen_t block = 0; block < node_count; block++) {
       const uintlen_t event_count =
           uintlen_t(std::ranges::size(events_of_block[block]));
-      for (uintlen_t event_index = 0; event_index < event_count;
-           event_index++) {
-        block_of_ordinal[ordinal] = block;
-        source_of_ordinal[ordinal] =
+      for (uintlen_t event_index = 0; event_index < event_count; event_index++)
+        source_of_ordinal[ordinal++] =
             uintlen_t(source_of_event(+block, +event_index));
-        ordinal++;
-      }
-      for (uintlen_t phi : phi_rows[block])
-        block_of_phi[phi] = block;
     }
   }
   std::vector<uintlen_t> block_of_source(total_source_count, uintlen_t(-1));
   for (uintlen_t ordinal = 0; ordinal < total_event_count; ordinal++)
     if (source_of_ordinal[ordinal] != uintlen_t(-1))
-      block_of_source[source_of_ordinal[ordinal]] = block_of_ordinal[ordinal];
+      block_of_source[source_of_ordinal[ordinal]] =
+          lists.block_of_ordinal[ordinal];
   for (uintlen_t phi = 0; phi < phi_count; phi++)
-    block_of_source[source_count + phi] = block_of_phi[phi];
-
-  // the readers : a flat CSR of event ordinals per source ; the phi
-  // users : a flat CSR of phi ids per source ( a duplicated operand
-  // lists the phi twice — the extra re meet is a harmless no op ) .
-  std::vector<uintlen_t> reader_row(total_source_count + 1, 0);
-  std::vector<uintlen_t> phi_user_row(total_source_count + 1, 0);
-  {
-    for (uintlen_t ordinal = 0; ordinal < total_event_count; ordinal++) {
-      const uintlen_t block = block_of_ordinal[ordinal];
-      const uintlen_t event_index = ordinal - event_begin[block];
-      const uintlen_t read =
-          uintlen_t(read_source_of_event(+block, +event_index));
-      if (read != uintlen_t(-1))
-        reader_row[read + 1]++;
-    }
-    for (uintlen_t block = 0; block < node_count; block++)
-      for (uintlen_t phi : phi_rows[block])
-        for (uintlen_t pred_edge : preds_of_block.index_range()[block]) {
-          const uintlen_t operand =
-              uintlen_t(phi_operand_source_of(+phi, +pred_edge));
-          if (operand != uintlen_t(-1))
-            phi_user_row[operand + 1]++;
-        }
-    for (uintlen_t source = 0; source < total_source_count; source++) {
-      reader_row[source + 1] += reader_row[source];
-      phi_user_row[source + 1] += phi_user_row[source];
-    }
-  }
-  std::vector<uintlen_t> reader_of(reader_row[total_source_count], 0);
-  std::vector<uintlen_t> phi_user_of(phi_user_row[total_source_count], 0);
-  {
-    std::vector<uintlen_t> reader_fill(reader_row.begin(),
-                                       reader_row.end() - 1);
-    std::vector<uintlen_t> phi_fill(phi_user_row.begin(),
-                                    phi_user_row.end() - 1);
-    for (uintlen_t ordinal = 0; ordinal < total_event_count; ordinal++) {
-      const uintlen_t block = block_of_ordinal[ordinal];
-      const uintlen_t event_index = ordinal - event_begin[block];
-      const uintlen_t read =
-          uintlen_t(read_source_of_event(+block, +event_index));
-      if (read != uintlen_t(-1))
-        reader_of[reader_fill[read]++] = ordinal;
-    }
-    for (uintlen_t block = 0; block < node_count; block++)
-      for (uintlen_t phi : phi_rows[block])
-        for (uintlen_t pred_edge : preds_of_block.index_range()[block]) {
-          const uintlen_t operand =
-              uintlen_t(phi_operand_source_of(+phi, +pred_edge));
-          if (operand != uintlen_t(-1))
-            phi_user_of[phi_fill[operand]++] = phi;
-        }
-  }
+    block_of_source[source_count + phi] = lists.block_of_phi[phi];
 
   // the three queues : blocks to run ( events + branch ) , sources whose
   // value moved , phis to re meet .
@@ -292,10 +234,10 @@ MJZ_CX_FN void run_constant_propagation(
   };
 
   auto run_event = [&](uintlen_t ordinal) noexcept {
-    const uintlen_t block = block_of_ordinal[ordinal];
+    const uintlen_t block = lists.block_of_ordinal[ordinal];
     if (!block_exec[block])
       return;
-    const uintlen_t event_index = ordinal - event_begin[block];
+    const uintlen_t event_index = ordinal - lists.event_begin[block];
     const uintlen_t read_source = read_source_of_event(+block, +event_index);
     const const_prop_value_t read_value = (read_source == uintlen_t(-1))
                                               ? const_prop_value_t{}
@@ -309,7 +251,7 @@ MJZ_CX_FN void run_constant_propagation(
     }
   };
   auto run_phi = [&](uintlen_t phi) noexcept {
-    const uintlen_t block = block_of_phi[phi];
+    const uintlen_t block = lists.block_of_phi[phi];
     const uintlen_t row_begin = preds_of_block.nodes_index[block];
     const uintlen_t row_end = (block + 1 < node_count)
                                   ? preds_of_block.nodes_index[block + 1]
@@ -364,8 +306,8 @@ MJZ_CX_FN void run_constant_propagation(
     }
   };
   auto run_block = [&](uintlen_t block) noexcept {
-    for (uintlen_t ordinal = event_begin[block];
-         ordinal < event_begin[block + 1]; ordinal++)
+    for (uintlen_t ordinal = lists.event_begin[block];
+         ordinal < lists.event_begin[block + 1]; ordinal++)
       run_event(ordinal);
     run_branch(block);
   };
@@ -384,11 +326,12 @@ MJZ_CX_FN void run_constant_propagation(
     } else if (vh < value_work.size()) {
       const uintlen_t source = value_work[vh++];
       in_value_work[source] = 0;
-      for (uintlen_t i = reader_row[source]; i < reader_row[source + 1]; i++)
-        run_event(reader_of[i]);
+      for (uintlen_t i = lists.re_run_row[source];
+           i < lists.re_run_row[source + 1]; i++)
+        run_event(lists.re_run_of[i]);
       for (uintlen_t i = phi_user_row[source]; i < phi_user_row[source + 1];
            i++)
-        push_phi(phi_user_of[i]);
+        push_phi(phi_user[i]);
       if (block_of_source[source] != uintlen_t(-1))
         run_branch(block_of_source[source]);
     } else {
