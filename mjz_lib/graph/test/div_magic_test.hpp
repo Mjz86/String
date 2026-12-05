@@ -141,7 +141,7 @@ inline int run_div_magic_test_impl() {
   }
   // ---- named structs + get<I> compatibility + old names preserved ----
   {
-    auto plan = calculate_division_magic_bit_plan<version_t{}, 64>(
+    auto plan = get_devision_by_mul_rs_shift_and_bit_count<version_t{}, 64>(
         ~uint64_t(0), uint64_t(10));
     auto [fbc, pw, ss, qb] = plan; // structured binding on the aggregate
     MJZ_TEST_DIV_MAGIC_CHECK(fbc == get<0>(plan) && pw == get<1>(plan) &&

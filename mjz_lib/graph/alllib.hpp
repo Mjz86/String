@@ -34,6 +34,9 @@
 #include "cd.hpp"
 #endif
 //////////
+// the following may contain  non-author syle and unvarified code, or suboptimal
+// algorithms
+/////////
 #if __has_include("ssa_opt.hpp")
 #include "ssa_opt.hpp"
 #endif
