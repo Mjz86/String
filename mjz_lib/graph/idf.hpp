@@ -195,10 +195,19 @@ calculate_iterated_dominance_frontiers_given_dominance_frontiers(
   };
   for (uintlen_t node : std::forward<definion_range_t>(definion_range))
     enq_work(node);
+  uintlen_t start_work_tail = work_tail{};
   while (work_head < work_tail)
     for (uintlen_t node : dominance_frontiers_range[deq_work()])
       enq_work(node);
+  for (uintlen_t node : std::views::iota(uintlen_t(), start_work_tail)) {
+    work_que[work_que[node] >> 1] &= ~uintlen_t(1);
+  }
+  for (uintlen_t node : std::views::iota(start_work_tail, work_tail)) {
+    work_que[work_que[node] >> 1] |= 1;
+  }
+
   uintlen_t iterated_dominance_frontiers_count{};
+
   // canonicalized (sorted)
   for (uintlen_t i : std::views::iota(uintlen_t(), total_node_count)) {
     if (std::exchange(work_que[i], uintlen_t()) & 1)
