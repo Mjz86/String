@@ -336,10 +336,10 @@ rename_ssa(std::vector<uintlen_t> &scratch_buffer, uintlen_t var_count,
       children_block(+block_index);
       frame().child_idx++;
     }
-    if (frame().child_idx != std::ranges::size(dominated_childs[block_index])) {
-      return push_block_frame(
-          *(std::ranges::begin(dominated_childs[block_index]) +
-            intlen_t(frame().child_idx++)));
+    auto &&dominated_row_ = dominated_childs[block_index];
+    if (frame().child_idx != uintlen_t(std::ranges::size(dominated_row_))) {
+      return push_block_frame(*(std::ranges::begin(dominated_row_) +
+                                intlen_t(frame().child_idx++)));
     }
     while (call_stack.template remain_frame_size<frame_members_t>())
       pop_def();

@@ -142,19 +142,29 @@ MJZ_CX_FN bool ssa_inv_bij_stage_impl() noexcept {
   return true;
 }
 
-// stage 2 : the dominators , the dominator forest and the frontiers .
-MJZ_CX_FN bool ssa_dominators_stage_impl() noexcept {
+// stage 2 : the dominators , the dominator forest and the frontiers --
+// one static_assert per kernel ( a failing host names the exact kernel
+// , not just the stage ) .
+MJZ_CX_FN bool ssa_idoms_stage_impl() noexcept {
   const ssa_test_fixture_t fx_{};
   // B5 is unreachable so it keeps uintlen_t(-1)
   if (fx_.idoms != std::vector<uintlen_t>{0, 0, 1, 2, 1, uintlen_t(-1)}) {
     return false;
   }
+  return true;
+}
+MJZ_CX_FN bool ssa_dom_forest_stage_impl() noexcept {
+  const ssa_test_fixture_t fx_{};
   // B0:{B1} B1:{B4,B2} B2:{B3} B3:{} B4:{} B5:{}
   // (make_forest_given_parents_inludes fills children rows backwards
   //  so B1's children come out as {B4,B2})
   if (!eq_forest(fx_.dom_forest, {0, 1, 3, 4, 4, 4}, {1, 4, 2, 3})) {
     return false;
   }
+  return true;
+}
+MJZ_CX_FN bool ssa_frontiers_stage_impl() noexcept {
+  const ssa_test_fixture_t fx_{};
   // DF(B1)={B1} DF(B2)={B1} DF(B3)={B1}
   if (!eq_forest(fx_.dominance_frontiers, {0, 0, 1, 2, 3, 3}, {1, 1, 1})) {
     return false;
@@ -162,8 +172,9 @@ MJZ_CX_FN bool ssa_dominators_stage_impl() noexcept {
   return true;
 }
 
-// stage 3 : the phi placement forests ( both directions ) .
-MJZ_CX_FN bool ssa_phi_placement_stage_impl() noexcept {
+// stage 3 : the phi placement forests ( both directions ) -- one
+// static_assert per kernel .
+MJZ_CX_FN bool ssa_blocks_of_phis_stage_impl() noexcept {
   const ssa_test_fixture_t fx_{};
   auto blocks_of_phis = calculate_blocks_of_phis<version_v>(
       fx_.dominance_frontiers, fx_.write_blocks_of_var);
@@ -171,6 +182,10 @@ MJZ_CX_FN bool ssa_phi_placement_stage_impl() noexcept {
   if (!eq_forest(blocks_of_phis, {0, 1, 1}, {1, 1})) {
     return false;
   }
+  return true;
+}
+MJZ_CX_FN bool ssa_phis_of_block_stage_impl() noexcept {
+  const ssa_test_fixture_t fx_{};
   // B1 has the phi of var0 then the phi of var2 (source order now)
   if (!eq_forest(fx_.phis_of_block, {0, 0, 2, 2, 2, 2}, {0, 2})) {
     return false;
@@ -297,16 +312,21 @@ MJZ_CX_FN bool ssa_reflow_stage_impl() noexcept {
 // each stage names itself , so a failing host points at the exact check
 // family instead of one opaque message .
 static_assert(ssa_inv_bij_stage_impl(), "SSA inv bij stage failed!");
-static_assert(ssa_dominators_stage_impl(), "SSA dominators stage failed!");
-static_assert(ssa_phi_placement_stage_impl(),
-              "SSA phi placement stage failed!");
+static_assert(ssa_idoms_stage_impl(), "SSA idoms stage failed!");
+static_assert(ssa_dom_forest_stage_impl(), "SSA dom forest stage failed!");
+static_assert(ssa_frontiers_stage_impl(), "SSA frontiers stage failed!");
+static_assert(ssa_blocks_of_phis_stage_impl(),
+              "SSA blocks of phis stage failed!");
+static_assert(ssa_phis_of_block_stage_impl(),
+              "SSA phis of block stage failed!");
 static_assert(ssa_rename_stage_impl(), "SSA rename stage failed!");
 static_assert(ssa_reflow_stage_impl(), "SSA reflow stage failed!");
 
 MJZ_CX_FN bool ssa_reflow_test_impl() noexcept {
-  return ssa_inv_bij_stage_impl() && ssa_dominators_stage_impl() &&
-         ssa_phi_placement_stage_impl() && ssa_rename_stage_impl() &&
-         ssa_reflow_stage_impl();
+  return ssa_inv_bij_stage_impl() && ssa_idoms_stage_impl() &&
+         ssa_dom_forest_stage_impl() && ssa_frontiers_stage_impl() &&
+         ssa_blocks_of_phis_stage_impl() && ssa_phis_of_block_stage_impl() &&
+         ssa_rename_stage_impl() && ssa_reflow_stage_impl();
 }
 
 inline int run_ssa_test_impl() {

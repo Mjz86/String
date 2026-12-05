@@ -101,6 +101,16 @@ inline constexpr uint8_t const_prop_top_v = 0;
 inline constexpr uint8_t const_prop_const_v = 1;
 inline constexpr uint8_t const_prop_over_v = 2;
 
+// the requires-clause 's stand-in for the driver 's value_of_source
+// query lambda : a named functor ( cl rejects closure types in
+// requires-expression parameter lists -- " the parameter list is
+// invalid " -- and the named type checks the same call shape ) .
+struct const_prop_value_of_source_query_t {
+  MJZ_CX_FN const_prop_value_t operator()(uintlen_t) const noexcept {
+    return const_prop_value_t{};
+  }
+};
+
 template <version_t version_v, class Rsu = std::span<const uintlen_t>,
           class Rpr = std::span<const uintlen_t>,
           class Rph = std::span<const uintlen_t>,
@@ -118,8 +128,7 @@ MJZ_CX_FN void run_constant_propagation(
     requires(uintlen_t block_index, uintlen_t event_index,
              uintlen_t source_index, uintlen_t phi_index, uintlen_t pred_edge,
              uintlen_t succ_edge, const_prop_value_t read_value,
-             decltype([](uintlen_t) noexcept { return const_prop_value_t{}; })
-                 value_of_source) {
+             const_prop_value_of_source_query_t value_of_source) {
   { source_of_event(+block_index, +event_index) }
   noexcept->std::same_as<uintlen_t>;
   { read_source_of_event(+block_index, +event_index) }

@@ -32,7 +32,6 @@ SOFTWARE.
 #include "../ssa_pipeline.hpp"
 #include <cstdint>
 #include <cstdio>
-#include <cstdlib>
 
 namespace mjz::graph_ns::test_ns {
 namespace graph_fuzz_detail_ns {
@@ -79,23 +78,6 @@ enum class fuzz_dst_e : uint8_t { s0, s1, s2, max_invalid_v };
 static void fail(const char *what, uint64_t seed) {
   g_fails++;
   std::printf("FUZZ FAIL [%s] seed %llu\n", what, (unsigned long long)seed);
-}
-
-// the dump gates read env vars ; msvc ' s crt deprecates std::getenv
-// ( it wants _dupenv_s ) , so the read goes through the portable face
-// and stays warning-free on every host . the semantics match getenv :
-// set ( even to the empty string ) counts as on .
-static bool env_enabled(const char *name_) noexcept {
-#if defined(_MSC_VER)
-  char *value_ = nullptr;
-  size_t size_ = 0;
-  const bool found_ = _dupenv_s(&value_, &size_, name_) == 0 && value_;
-  if (value_)
-    std::free(value_);
-  return found_;
-#else
-  return std::getenv(name_) != nullptr;
-#endif
 }
 
 // ---------- the division magic as the fuzzer 's own / and % ----------

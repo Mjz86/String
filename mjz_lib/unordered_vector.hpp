@@ -1231,7 +1231,7 @@ struct recycling_inline_two_leveled_interning_vector_t {
       ret[i] = !!(mask & (uint64_t(1) << i));
     }
     for (uint8_t i = 1; current_sum < target_sum; current_sum++) {
-      i += std::countr_zero(mask >> i);
+      i += uint8_t(std::countr_zero(mask >> i));
       mask &= --ret[i] ? mask : ~(uint64_t(1) << i);
       ret[i - 1] += 2;
       mask &= ret[i - 1] ? mask : ~(uint64_t(1) << (i - 1));

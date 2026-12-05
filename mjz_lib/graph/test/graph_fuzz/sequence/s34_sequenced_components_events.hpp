@@ -178,7 +178,7 @@ static void s34_sequenced_components_events(fuzz_state_t &st) {
       // the early exit : stop at the k - th event , the total must freeze
       // at k ( every event kind shares the counter ) .
       for (uint32_t k = 1; uint32_t(k) < total_events && k < 9;
-           k += 1 + total_events / 16) {
+           k += uint32_t(1 + total_events / 16)) {
         uint32_t count = 0;
         auto ev = [&](auto &&...) noexcept -> bool { return ++count == k; };
         // the wave exit event 's return is informational — the kernel

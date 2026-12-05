@@ -23,6 +23,7 @@ SOFTWARE.
 
 #ifndef MJZ_SRC_GRAPH_CSR_FILE_
 #define MJZ_SRC_GRAPH_CSR_FILE_
+#include "../optional_ref.hpp"
 #include "base.hpp"
 
 MJZ_EXPORT
