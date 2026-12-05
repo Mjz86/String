@@ -37,6 +37,7 @@
 #ifndef MJZ_SRC_GRAPH_TEST_scc_order_probe_FILE_
 #define MJZ_SRC_GRAPH_TEST_scc_order_probe_FILE_
 
+#include "../../cmdline.hpp"
 #include "../algo.hpp"
 #include "../reach.hpp"
 #include "ssa_pipeline.hpp"
@@ -57,12 +58,15 @@ static uint64_t g_fails = 0;
 static const char *g_what = "";
 static uintlen_t g_dump_n{};
 static std::vector<std::vector<uintlen_t>> g_dump_succs{};
+// the dump gate is the --dump command-line flag of the runner ( the
+// typed option spec below ) -- no env vars anywhere .
+static bool g_dump = false;
 
 static void check_fail() {
   g_fails++;
   std::printf("PROBE FAIL [%s] ( check %llu )\n", g_what,
               (unsigned long long)g_checks);
-  if (std::getenv("PROBE_DUMP")) {
+  if (g_dump) {
     std::printf("  n=%u\n  succs:", unsigned(g_dump_n));
     for (uintlen_t b = 0; b < g_dump_n; ++b) {
       std::printf(" %u:{", unsigned(b));
@@ -247,14 +251,15 @@ static void probe_copy_row_shape(std::mt19937_64 &rng) {
     // the row is one simple cycle walked in discovery order :
     // member[i] 's row contains member[i+1] , the last -> the first
     for (uintlen_t i = 0; i < k; ++i) {
-      const uintlen_t next = row[(i + 1) % k];
+      const uintlen_t member = *(std::ranges::begin(row) + intlen_t(i));
+      const uintlen_t next = *(std::ranges::begin(row) + intlen_t((i + 1) % k));
       bool found = false;
-      for (uintlen_t v : copy_succs[row[i]])
+      for (uintlen_t v : copy_succs[member])
         found = found || (v == next);
       MJZ_TEST_SCC_ORDER_CHECK(found);
       // and the member has exactly one in scc out edge
       uintlen_t in_scc_out = 0;
-      for (uintlen_t v : copy_succs[row[i]]) {
+      for (uintlen_t v : copy_succs[member]) {
         bool in_scc = false;
         for (uintlen_t m : row)
           in_scc = in_scc || (m == v);
@@ -479,8 +484,28 @@ static void probe_too_much_and_reach(std::mt19937_64 &rng) {
 inline int run_scc_order_probe_impl(int argc, char **argv) {
   g_checks = 0;
   g_fails = 0;
-  uint64_t iters = argc > 1 ? std::strtoull(argv[1], nullptr, 10) : 400;
-  uint64_t seed = argc > 2 ? std::strtoull(argv[2], nullptr, 10) : 7001;
+  g_dump = false;
+  // the typed option spec ( parsed with mjz_lib/cmdline.hpp -- the
+  // same constexpr machinery the fuzz driver uses ) :
+  //   --iters <u64> ( default 400 ) , --seed <u64> ( default 7001 ) ,
+  //   --dump ( the fail dumps , was the PROBE_DUMP env var )
+  constexpr auto spec =
+      ::mjz::tuple_t{::mjz::cmdline_ns::val_opt_t{"--iters", uint64_t(400)},
+                     ::mjz::cmdline_ns::val_opt_t{"--seed", uint64_t(7001)},
+                     ::mjz::cmdline_ns::flag_opt_t{"--dump"}};
+  const auto parsed =
+      ::mjz::cmdline_ns::main_args_t::from_argc_argv(argc, argv).parse(spec);
+  if (!parsed) {
+    std::printf(
+        "scc order probe : bad command line ( token %llu : '%.*s' : %s )\n",
+        (unsigned long long)parsed.bad_token_, int(parsed.bad_name_.size()),
+        parsed.bad_name_.data(),
+        ::mjz::cmdline_ns::errc_message(parsed.errc()).data());
+    ::mjz::cmdline_ns::print_usage("scc_order_probe", spec);
+    return 2;
+  }
+  const auto [iters, seed, dump] = parsed.values_;
+  g_dump = dump;
   std::printf("scc order probe : iters %llu seed %llu\n",
               (unsigned long long)iters, (unsigned long long)seed);
   std::mt19937_64 rng(seed);
@@ -502,12 +527,19 @@ inline int run_scc_order_probe(int argc, char **argv) {
   return scc_order_probe_detail_ns::run_scc_order_probe_impl(argc, argv);
 }
 // the plain-call form : zero / omitted keeps the 400 / 7001 defaults .
-inline int run_scc_order_probe(uint64_t iters_ = 0, uint64_t seed_ = 0) {
+inline int run_scc_order_probe(uint64_t iters_ = 0, uint64_t seed_ = 0,
+                               bool dump_ = false) {
   std::vector<std::string> args{"scc_order_probe"};
-  if (iters_)
+  if (iters_) {
+    args.push_back("--iters");
     args.push_back(std::to_string(iters_));
-  if (seed_)
+  }
+  if (seed_) {
+    args.push_back("--seed");
     args.push_back(std::to_string(seed_));
+  }
+  if (dump_)
+    args.push_back("--dump");
   std::vector<char *> argv_{};
   argv_.reserve(args.size());
   for (auto &s : args)

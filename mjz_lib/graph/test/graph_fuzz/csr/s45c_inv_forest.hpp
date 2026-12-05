@@ -67,8 +67,10 @@ static void s45c_inv_forest(fuzz_state_t &st, const fuzz_graph_t &g) {
         if (r1.size() != want_inv[v].size() || r2.size() != want_inv[v].size())
           fail("inv-row-size", seed);
         for (uintlen_t k = 0; k < r1.size(); ++k)
-          if (uintlen_t(r1[k]) != want_inv[v][k] ||
-              uintlen_t(r2[k]) != want_inv[v][k])
+          if (uintlen_t(*(std::ranges::begin(r1) + intlen_t(k))) !=
+                  want_inv[v][k] ||
+              uintlen_t(*(std::ranges::begin(r2) + intlen_t(k))) !=
+                  want_inv[v][k])
             fail("inv-row", seed);
       }
       g_checks++;

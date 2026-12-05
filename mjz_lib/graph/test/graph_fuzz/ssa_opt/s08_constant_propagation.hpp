@@ -147,7 +147,7 @@ static void s08_constant_propagation(fuzz_state_t &st) {
               continue;
             if (vals[ev.source] != it->second.value) {
               fail("const-prop-soundness", seed);
-              if (std::getenv("FUZZ_DUMP")) {
+              if (g_dump) {
                 const uintlen_t block2 = path.blocks[i];
                 std::printf("  source %u ( op %u var %u k %llu ) in B%u : "
                             "predicted %llu actual %llu\n",

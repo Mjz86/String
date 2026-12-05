@@ -23,6 +23,7 @@ SOFTWARE.
 #ifndef MJZ_SRC_cmdline_base_FILE_
 #define MJZ_SRC_cmdline_base_FILE_
 #include "tuple.hpp"
+#include "uintN.hpp"
 #include "versions.hpp"
 #include <concepts>
 #include <cstdint>
@@ -265,19 +266,41 @@ MJZ_EXPORT namespace mjz {
       if (i_ >= n_)
         return false;
     }
-    // the accumulator is at least as wide as T_ ( 128-bit types included )
+    // the accumulator is at least as wide as T_ : the 128-bit arm is
+    // the lib 's own fixed width unsigned integer -- the native __int128
+    // of gcc / clang never appears ( msvc has no such keyword , and the
+    // msvc-runtime link has no __udivti3 for its division ) . the word
+    // split carries the wider builtins in and out of the lib type , so
+    // the keyword is never named in a parsed type-id either .
     using acc_t_ = std::conditional_t<(sizeof(T_) <= sizeof(uint64_t)),
-                                      uint64_t, unsigned __int128>;
+                                      uint64_t, uintN_t<version_t{}, 128>>;
+    // the runtime value back into T_ ( captureless -- it only names T_ ) .
+    const auto value_of_ = [](const acc_t_ &acc_) noexcept {
+      if constexpr (sizeof(T_) <= sizeof(uint64_t)) {
+        return T_(acc_);
+      } else {
+        return T_(T_(acc_.nth_word(0)) + (T_(acc_.nth_word(1)) << 64));
+      }
+    };
     acc_t_ acc_{};
+    // the captureless bound lambdas carry the word split inline : only
+    // the taken if-constexpr arm is instantiated , so msvc never parses
+    // a shift of the native 128-bit builtins it does not have .
     constexpr acc_t_ pos_bound_ = [] {
-      if constexpr (std::signed_integral<T_>)
-        return acc_t_(std::numeric_limits<T_>::max());
+      if constexpr (sizeof(T_) <= sizeof(uint64_t))
+        return acc_t_(uint64_t(std::numeric_limits<T_>::max()));
       else
-        return acc_t_(std::numeric_limits<T_>::max());
+        return acc_t_(uint64_t(std::numeric_limits<T_>::max()),
+                      uint64_t(std::numeric_limits<T_>::max() >> 64));
     }();
     constexpr acc_t_ neg_bound_ = [] {
       if constexpr (std::signed_integral<T_>)
-        return acc_t_(0) - acc_t_(std::numeric_limits<T_>::min());
+        if constexpr (sizeof(T_) <= sizeof(uint64_t))
+          return acc_t_(0) - acc_t_(uint64_t(std::numeric_limits<T_>::min()));
+        else
+          return acc_t_(0) -
+                 acc_t_(uint64_t(std::numeric_limits<T_>::min()),
+                        uint64_t(std::numeric_limits<T_>::min() >> 64));
       else
         return acc_t_(0);
     }();
@@ -297,11 +320,11 @@ MJZ_EXPORT namespace mjz {
           out_ = std::numeric_limits<T_>::min();
           return true;
         }
-        out_ = T_(T_(0) - T_(acc_));
+        out_ = T_(T_(0) - value_of_(acc_));
         return true;
       }
     }
-    out_ = T_(acc_);
+    out_ = value_of_(acc_);
     return true;
   }
 

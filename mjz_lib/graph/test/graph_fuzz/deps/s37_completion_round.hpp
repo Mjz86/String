@@ -79,8 +79,8 @@ static void s37_completion_round(fuzz_state_t &st) {
         if (dg.make_edge(a, b))
           fail("deps-graph-premature-edge", seed);
         // the batch with a bad child mid - way is refused whole .
-        const id_t c[2] = {b, id_t(99)};
-        if (dg.make_edges(a, std::span<const id_t>(c, 2)))
+        const id_t kids[2] = {b, id_t(99)};
+        if (dg.make_edges(a, std::span<const id_t>(kids, 2)))
           fail("deps-graph-batch-oob", seed);
         // the out - of - bounds faces : query , defuse , is_unrecoverable ,
         // is_failed and the batch parent all answer the contract .

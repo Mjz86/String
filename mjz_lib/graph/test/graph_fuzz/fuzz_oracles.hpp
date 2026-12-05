@@ -176,7 +176,7 @@ struct ref_rename_t {
         }
         const auto &row = f.succs_f.range()[b];
         for (uintlen_t i = 0; i < row.size(); ++i) {
-          const uintlen_t to = row[i];
+          const uintlen_t to = *(std::ranges::begin(row) + intlen_t(i));
           const uintlen_t se =
               uintlen_t(f.succs_f.basic_index_range()[b].i) + i;
           const uintlen_t pe = f.succ_to_pred[se];

@@ -32,6 +32,7 @@ SOFTWARE.
 #include "../ssa_pipeline.hpp"
 #include <cstdint>
 #include <cstdio>
+#include <cstdlib>
 
 namespace mjz::graph_ns::test_ns {
 namespace graph_fuzz_detail_ns {
@@ -43,6 +44,11 @@ using namespace mjz::graph_ns;
 static uint64_t g_checks = 0;
 static uint64_t g_fails = 0;
 static bool g_quiet = false;
+// the dump gates are command-line flags of the fuzz driver now
+// ( --dump / --dump-cd in run_graph_fuzz 's typed option spec ) , set
+// once by the driver before the campaign -- no env vars anywhere .
+static bool g_dump = false;
+static bool g_dump_cd = false;
 
 // the directed state space for the deps family drivers : the three
 // state client enum with the invalid cap ( namespace scope — a
@@ -54,9 +60,18 @@ enum class fuzz_dst_e : uint8_t { s0, s1, s2, max_invalid_v };
 // non constant there ) , so the dot printer section ( the only section
 // that formats through the lib ) is skipped under a ubsan build . asan
 // only and the plain builds run it .
-#if defined(__SANITIZE_UNDEFINED__) ||                                         \
-    (defined(__has_feature) && __has_feature(undefined_behavior_sanitizer))
+// the __has_feature probe keeps its own guarded nest ( the memories.hpp
+// __has_builtin idiom ) : the msvc traditional preprocessor does not
+// short-circuit #if expressions , so the function-like call never sits
+// on a line an msvc build evaluates ( C1012 otherwise ) .
+#if defined(__SANITIZE_UNDEFINED__)
 #define MJZ_FUZZ_UBSAN_ 1
+#elif defined(__has_feature)
+#if __has_feature(undefined_behavior_sanitizer)
+#define MJZ_FUZZ_UBSAN_ 1
+#else
+#define MJZ_FUZZ_UBSAN_ 0
+#endif
 #else
 #define MJZ_FUZZ_UBSAN_ 0
 #endif
@@ -64,6 +79,23 @@ enum class fuzz_dst_e : uint8_t { s0, s1, s2, max_invalid_v };
 static void fail(const char *what, uint64_t seed) {
   g_fails++;
   std::printf("FUZZ FAIL [%s] seed %llu\n", what, (unsigned long long)seed);
+}
+
+// the dump gates read env vars ; msvc ' s crt deprecates std::getenv
+// ( it wants _dupenv_s ) , so the read goes through the portable face
+// and stays warning-free on every host . the semantics match getenv :
+// set ( even to the empty string ) counts as on .
+static bool env_enabled(const char *name_) noexcept {
+#if defined(_MSC_VER)
+  char *value_ = nullptr;
+  size_t size_ = 0;
+  const bool found_ = _dupenv_s(&value_, &size_, name_) == 0 && value_;
+  if (value_)
+    std::free(value_);
+  return found_;
+#else
+  return std::getenv(name_) != nullptr;
+#endif
 }
 
 // ---------- the division magic as the fuzzer 's own / and % ----------

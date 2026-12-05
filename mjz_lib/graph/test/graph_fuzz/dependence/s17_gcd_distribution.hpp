@@ -97,9 +97,9 @@ static void s17_gcd_distribution(fuzz_state_t &st) {
         if (seg[s] == seg[s - 1] + 1) {
           // the cut at s must be forced : a backward edge spans it .
           bool forced = false;
-          for (uintlen_t st = 0; st < stmt_count && !forced; ++st)
-            for (uintlen_t dep : rows[st])
-              if (dep > st && st < s && s <= dep)
+          for (uintlen_t stmt = 0; stmt < stmt_count && !forced; ++stmt)
+            for (uintlen_t dep : rows[stmt])
+              if (dep > stmt && stmt < s && s <= dep)
                 forced = true;
           if (!forced)
             fail("distribution-unforced-cut", seed);
@@ -107,9 +107,9 @@ static void s17_gcd_distribution(fuzz_state_t &st) {
           fail("distribution-segment-order", seed);
         } else {
           // no cut at s : no backward edge may span it .
-          for (uintlen_t st = 0; st < stmt_count; ++st)
-            for (uintlen_t dep : rows[st])
-              if (dep > st && st < s && s <= dep)
+          for (uintlen_t stmt = 0; stmt < stmt_count; ++stmt)
+            for (uintlen_t dep : rows[stmt])
+              if (dep > stmt && stmt < s && s <= dep)
                 fail("distribution-missing-cut", seed);
         }
         g_checks++;

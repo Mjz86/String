@@ -205,7 +205,6 @@ SOFTWARE.
 #include <chrono>
 #include <cmath>
 #include <cstdio>
-#include <cstdlib>
 #include <random>
 #include <set>
 #include <string>
@@ -405,16 +404,22 @@ inline int run_graph_fuzz_impl(const ::mjz::cmdline_ns::main_args_t &args) {
   fuzz_ns::g_fails = 0;
   fuzz_ns::g_quiet = false;
   fuzz_ns::g_div = fuzz_ns::div_magic_fuzzer_t{};
+  fuzz_ns::g_dump = false;
+  fuzz_ns::g_dump_cd = false;
   using namespace fuzz_ns;
   // the typed option spec ( parsed with mjz_lib/cmdline.hpp -- the
   // same constexpr machinery the test mains use ) :
   //   --iters <u64> ( default 200 ) , --seconds <u64> ( default 0 ) ,
-  //   --seed <u64> ( 0 = time based ) , --quiet
+  //   --seed <u64> ( 0 = time based ) , --quiet ,
+  //   --dump ( the section dumps , was FUZZ_DUMP ) ,
+  //   --dump-cd ( the control dependence dump , was MJZ_DUMP_CD )
   constexpr auto spec =
       ::mjz::tuple_t{::mjz::cmdline_ns::val_opt_t{"--iters", uint64_t(200)},
                      ::mjz::cmdline_ns::val_opt_t{"--seconds", uint64_t(0)},
                      ::mjz::cmdline_ns::val_opt_t{"--seed", uint64_t(0)},
-                     ::mjz::cmdline_ns::flag_opt_t{"--quiet"}};
+                     ::mjz::cmdline_ns::flag_opt_t{"--quiet"},
+                     ::mjz::cmdline_ns::flag_opt_t{"--dump"},
+                     ::mjz::cmdline_ns::flag_opt_t{"--dump-cd"}};
   const auto parsed = args.parse(spec);
   if (!parsed) {
     std::printf("graph fuzz : bad command line ( token %llu : '%.*s' : %s )\n",
@@ -424,16 +429,19 @@ inline int run_graph_fuzz_impl(const ::mjz::cmdline_ns::main_args_t &args) {
     ::mjz::cmdline_ns::print_usage("graph_fuzz", spec);
     return 2;
   }
-  const auto [iters, seconds, seed_opt, quiet] = parsed.values_;
+  const auto [iters, seconds, seed_opt, quiet, dump, dump_cd] = parsed.values_;
   g_quiet = quiet;
+  g_dump = dump;
+  g_dump_cd = dump_cd;
   uint64_t seed = seed_opt;
   if (!seed)
     seed =
         uint64_t(std::chrono::steady_clock::now().time_since_epoch().count()) &
         ~uint64_t(0xf);
-  std::printf("graph fuzz : seed %llu , iters %llu%s\n",
+  std::printf("graph fuzz : seed %llu , iters %llu%s%s\n",
               (unsigned long long)seed, (unsigned long long)iters,
-              seconds ? " ( or time limit )" : "");
+              seconds ? " ( or time limit )" : "",
+              g_dump || g_dump_cd ? " ( dumps on )" : "");
   const auto t0 = std::chrono::steady_clock::now();
   uint64_t done = 0;
   std::mt19937_64 rng(seed);
@@ -468,7 +476,8 @@ inline int run_graph_fuzz(int argc, char **argv) {
 // are formatted into a command-line string and parsed by the same
 // typed spec as the real argv ( no more char** plumbing ) .
 inline int run_graph_fuzz(uint64_t iters_ = 0, uint64_t seed_ = 0,
-                          bool quiet_ = false, uint64_t seconds_ = 0) {
+                          bool quiet_ = false, uint64_t seconds_ = 0,
+                          bool dump_ = false, bool dump_cd_ = false) {
   std::string cmdline = "graph_fuzz";
   if (iters_) {
     cmdline += " --iters ";
@@ -484,6 +493,10 @@ inline int run_graph_fuzz(uint64_t iters_ = 0, uint64_t seed_ = 0,
   }
   if (quiet_)
     cmdline += " --quiet";
+  if (dump_)
+    cmdline += " --dump";
+  if (dump_cd_)
+    cmdline += " --dump-cd";
   return graph_fuzz_detail_ns::run_graph_fuzz_impl(
       ::mjz::cmdline_ns::main_args_t::from_string(cmdline));
 }

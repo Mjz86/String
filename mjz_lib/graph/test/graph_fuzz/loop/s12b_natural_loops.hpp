@@ -67,7 +67,7 @@ static void s12b_natural_loops(fuzz_state_t &st) {
           continue;
         const uintlen_t header = row[0];
         for (uintlen_t m = 1; m < row.size(); ++m)
-          if (!reach[row[m]][header])
+          if (!reach[*(std::ranges::begin(row) + intlen_t(m))][header])
             fail("natural-loop", seed);
         g_checks++;
       }

@@ -59,16 +59,16 @@ static void s38_reach_hard(fuzz_state_t &st) {
     //     transitive closure ( the deep may_reach chains fire on the
     //     larger condensations ) .
     {
-      const uintlen_t n = uintlen_t(12 + g_div.mod(rng(), 13, seed));
-      std::vector<std::vector<uintlen_t>> succs(n);
+      const uintlen_t nc = uintlen_t(12 + g_div.mod(rng(), 13, seed));
+      std::vector<std::vector<uintlen_t>> succs(nc);
       const uintlen_t out_max = uintlen_t(1 + g_div.mod(rng(), 3, seed));
-      for (uintlen_t from = 0; from < n; ++from) {
+      for (uintlen_t from = 0; from < nc; ++from) {
         const uintlen_t out = uintlen_t(g_div.mod(rng(), out_max + 1, seed));
         for (uintlen_t i = 0; i < out; ++i)
-          succs[from].push_back(uintlen_t(g_div.mod(rng(), n, seed)));
+          succs[from].push_back(uintlen_t(g_div.mod(rng(), nc, seed)));
       }
-      std::vector<std::vector<uint8_t>> reach(n, std::vector<uint8_t>(n, 0));
-      for (uintlen_t s = 0; s < n; ++s) {
+      std::vector<std::vector<uint8_t>> reach(nc, std::vector<uint8_t>(nc, 0));
+      for (uintlen_t s = 0; s < nc; ++s) {
         reach[s][s] = 1;
         std::vector<uintlen_t> stack{s};
         while (!stack.empty()) {
@@ -82,8 +82,8 @@ static void s38_reach_hard(fuzz_state_t &st) {
         }
       }
       reachability_checker_t<pi_version_v> checker(succs);
-      for (uintlen_t u = 0; u < n; ++u)
-        for (uintlen_t v = 0; v < n; ++v)
+      for (uintlen_t u = 0; u < nc; ++u)
+        for (uintlen_t v = 0; v < nc; ++v)
           if (checker.can_reach(u, v) != bool(reach[u][v]))
             fail("reach-hard-can-reach", seed);
       g_checks++;

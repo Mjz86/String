@@ -187,7 +187,8 @@ struct MJZ_maybe_trivially_relocatable basic_forest_t {
     ordered.nodes_index.reserve(nodes_index.size());
     ordered.edges.reserve(edges.size());
     auto rows = range();
-    for (uintlen_t i : std::forward<R>(index_range)) {
+    for (auto &&node_index_ : std::forward<R>(index_range)) {
+      const uintlen_t i = uintlen_t(node_index_);
       ordered.nodes_index.push_back(uintlen_t(ordered.edges.size()));
       ordered.edges.insert(ordered.edges.end(), rows[i].begin(), rows[i].end());
     }
@@ -492,11 +493,11 @@ map_make_basic_inv_forest_edges_data(const auto &range_of_range,
         dret[inv_edge_index] = std::ranges::iter_move(*ititd);
         (void)++*ititd;
       }, /*node_begin_callback*/
-      [&](uintlen_t node_index) noexcept {
+      [&](uintlen_t) noexcept {
         drange = *itd;
         ititd = std::ranges::begin(*drange);
       }, /*node_end_callback*/
-      [&](uintlen_t node_index) noexcept {
+      [&](uintlen_t) noexcept {
         drange.reset();
         ititd.reset();
         (void)++itd;
@@ -696,12 +697,13 @@ template <version_t version_v> struct graph_from_named_edges_t {
       graph.nodes_index.push_back(graph.edges.size());
       j++;
     };
-    for (auto &[src, dest, i] : sorted_src_dest_pairs) {
+    for (auto &[src, dest, edge_index] : sorted_src_dest_pairs) {
       while (j < sorted_var_of_index.size() && sorted_var_of_index[j] <= src)
         init_node();
       uintlen_t dest_id = get_index_of(dest);
       uintlen_t src_id = j - 1;
-      edge_maping(+i, graph.edge_count(), +src, +src_id, +dest, +dest_id);
+      edge_maping(+edge_index, graph.edge_count(), +src, +src_id, +dest,
+                  +dest_id);
       graph.edges.push_back(+dest_id);
     }
     while (j < sorted_var_of_index.size())

@@ -79,7 +79,8 @@ static void s45a_forest_given_parents(fuzz_state_t &st) {
           if (row.size() != want_rows[p].size())
             fail("parents-row-size", seed);
           for (uintlen_t k = 0; k < row.size(); ++k)
-            if (uintlen_t(row[k]) != want_rows[p][k])
+            if (uintlen_t(*(std::ranges::begin(row) + intlen_t(k))) !=
+                want_rows[p][k])
               fail("parents-row", seed);
         }
         if (pforest.edge_count() != pn)
@@ -102,7 +103,8 @@ static void s45a_forest_given_parents(fuzz_state_t &st) {
           if (row.size() != want_rows[p].size())
             fail("parents-incl-row-size", seed);
           for (uintlen_t k = 0; k < row.size(); ++k)
-            if (uintlen_t(row[k]) != want_rows[p][k])
+            if (uintlen_t(*(std::ranges::begin(row) + intlen_t(k))) !=
+                want_rows[p][k])
               fail("parents-incl-row", seed);
         }
         g_checks++;

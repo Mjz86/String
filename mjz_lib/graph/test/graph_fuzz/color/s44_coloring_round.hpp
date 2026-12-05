@@ -150,8 +150,8 @@ static void s44_coloring_round(fuzz_state_t &st) {
             if (gcolors[u] == gcolors[v])
               fail("greedy-validity", seed);
         if (gcount)
-          for (uintlen_t c : gcolors)
-            if (c != uintlen_t(-1) && c >= gcount)
+          for (uintlen_t col : gcolors)
+            if (col != uintlen_t(-1) && col >= gcount)
               fail("greedy-color-range", seed);
         g_checks++;
       }

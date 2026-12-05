@@ -338,7 +338,8 @@ rename_ssa(std::vector<uintlen_t> &scratch_buffer, uintlen_t var_count,
     }
     if (frame().child_idx != std::ranges::size(dominated_childs[block_index])) {
       return push_block_frame(
-          dominated_childs[block_index][frame().child_idx++]);
+          *(std::ranges::begin(dominated_childs[block_index]) +
+            intlen_t(frame().child_idx++)));
     }
     while (call_stack.template remain_frame_size<frame_members_t>())
       pop_def();

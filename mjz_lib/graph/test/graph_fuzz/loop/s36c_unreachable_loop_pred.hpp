@@ -72,9 +72,11 @@ static void s36c_unreachable_loop_pred(fuzz_state_t &st) {
         if (row.empty() || row[0] != 1)
           continue;
         found = true;
-        for (uintlen_t m = 1; m < row.size(); ++m)
-          if (row[m] != 2 && row[m] != 1)
+        for (uintlen_t m = 1; m < row.size(); ++m) {
+          const uintlen_t member = *(std::ranges::begin(row) + intlen_t(m));
+          if (member != 2 && member != 1)
             fail("loops-unreachable-pred-members", seed);
+        }
       }
       if (!found)
         fail("loops-unreachable-pred-header", seed);

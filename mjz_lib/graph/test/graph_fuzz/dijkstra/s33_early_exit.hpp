@@ -61,7 +61,7 @@ static void s33_early_exit(fuzz_state_t &st) {
     //     run must count exactly k events and keep the entry at zero .
     {
       fuzz_graph_t g = make_fuzz_graph(rng, seed, 2, 10, 4);
-      const uintlen_t n = g.n;
+      const uintlen_t nc = g.n;
       const uintlen_t entry = g.entries[0];
       const uintlen_t ec = g.succs_f.edge_count();
       std::vector<uint64_t> w(ec);
@@ -71,7 +71,7 @@ static void s33_early_exit(fuzz_state_t &st) {
       // the full stream first : every event kind appends its kind tag .
       uintlen_t full_count = 0;
       {
-        std::vector<uint64_t> buf(ec + n, inf);
+        std::vector<uint64_t> buf(ec + nc, inf);
         auto ev = [&](auto &&...) noexcept {
           full_count++;
           return false;
@@ -87,7 +87,7 @@ static void s33_early_exit(fuzz_state_t &st) {
       // the early exits : stop at the k - th event , k spread over the
       // stream ( the exit fires from every event kind the stream reaches ) .
       for (uintlen_t k = 1; k <= full_count; k += 1 + full_count / 6) {
-        std::vector<uint64_t> buf2(ec + n, inf);
+        std::vector<uint64_t> buf2(ec + nc, inf);
         uintlen_t count = 0;
         auto ev = [&](auto &&...) noexcept { return ++count == k; };
         // the node exit event carries the early exit flag and must echo

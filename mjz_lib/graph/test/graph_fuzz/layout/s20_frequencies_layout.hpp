@@ -69,18 +69,18 @@ static void s20_frequencies_layout(fuzz_state_t &st) {
           g.entries, entry_weight, g.succs_f,
           [&](uintlen_t e) noexcept { return mult[e]; }, cap);
       // the dense reference ( jacobi over plain arrays ) .
-      std::vector<uintlen_t> ref(g.n, 0);
+      std::vector<uintlen_t> want(g.n, 0);
       for (bool changed = true; changed;) {
         changed = false;
         std::vector<uintlen_t> next(g.n, 0);
         for (uintlen_t u = 0; u < g.n; ++u) {
-          if (!ref[u])
+          if (!want[u])
             continue;
           for (uintlen_t e = g.succs_f.basic_index_range()[u].i;
                e < uintlen_t(g.succs_f.basic_index_range()[u].i) +
                        g.succs_f.index_range()[u].size();
                ++e) {
-            uintlen_t share = ref[u] > cap ? cap : ref[u];
+            uintlen_t share = want[u] > cap ? cap : want[u];
             if (share && mult[e])
               share = (share > cap / mult[e]) ? cap : share * mult[e];
             else
@@ -95,12 +95,12 @@ static void s20_frequencies_layout(fuzz_state_t &st) {
             next[b] =
                 (cap - next[b] < entry_weight) ? cap : next[b] + entry_weight;
         for (uintlen_t b = 0; b < g.n; ++b)
-          if (next[b] != ref[b]) {
-            ref[b] = next[b];
+          if (next[b] != want[b]) {
+            want[b] = next[b];
             changed = true;
           }
       }
-      if (freq != ref)
+      if (freq != want)
         fail("block-frequencies", seed);
       g_checks++;
       // the layout : a deterministic permutation , twice the same .

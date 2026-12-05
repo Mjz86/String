@@ -67,18 +67,18 @@ static void s26_dijkstra_family(fuzz_state_t &st) {
     //     distance , potentials {0,1} with weights >= 2 keep it positive ) .
     {
       fuzz_graph_t g = make_fuzz_graph(rng, seed, 2, 12, 4);
-      const uintlen_t n = g.n;
+      const uintlen_t nc = g.n;
       const uintlen_t entry = g.entries[0];
       const uintlen_t ec = g.succs_f.edge_count();
       std::vector<uint64_t> w(ec);
       for (uintlen_t se = 0; se < ec; ++se)
         w[se] = 2 + rng() % 48;
       const uint64_t inf = distance_inf<pi_version_v, uint64_t>();
-      std::vector<uint64_t> dist(n, inf);
+      std::vector<uint64_t> dist(nc, inf);
       dist[entry] = 0;
       for (bool bf = true; bf;) {
         bf = false;
-        for (uintlen_t u = 0; u < n; ++u) {
+        for (uintlen_t u = 0; u < nc; ++u) {
           if (dist[u] == inf)
             continue;
           for (uintlen_t se : g.succs_f.index_range()[u]) {
@@ -98,11 +98,11 @@ static void s26_dijkstra_family(fuzz_state_t &st) {
             calculate_shortest_positive_path_distanced<pi_version_v>(
                 entry, g.succs_f, w);
         parents = std::move(pars);
-        for (uintlen_t v = 0; v < n; ++v)
+        for (uintlen_t v = 0; v < nc; ++v)
           if (ds[v] != dist[v])
             fail("dijkstra-distanced-distance", seed);
         g_checks++;
-        for (uintlen_t v = 0; v < n; ++v) {
+        for (uintlen_t v = 0; v < nc; ++v) {
           if (v == entry || dist[v] == inf) {
             if (parents[v] != uintlen_t(-1))
               fail("dijkstra-parent-of-unreached", seed);
@@ -110,7 +110,7 @@ static void s26_dijkstra_family(fuzz_state_t &st) {
             continue;
           }
           bool tight = false;
-          for (uintlen_t u = 0; u < n && !tight; ++u)
+          for (uintlen_t u = 0; u < nc && !tight; ++u)
             if (dist[u] != inf && parents[v] == u)
               for (uintlen_t se : g.succs_f.index_range()[u])
                 if (g.succs_f.edges[se] == v && dist[u] + w[se] == dist[v])
@@ -122,7 +122,7 @@ static void s26_dijkstra_family(fuzz_state_t &st) {
         // the parents only variant is the same kernel : identical parents
         auto pars2 =
             calculate_shortest_positive_path<pi_version_v>(entry, g.succs_f, w);
-        for (uintlen_t v = 0; v < n; ++v)
+        for (uintlen_t v = 0; v < nc; ++v)
           if (pars2[v] != parents[v])
             fail("dijkstra-parents-variants-differ", seed);
         g_checks++;
@@ -132,10 +132,10 @@ static void s26_dijkstra_family(fuzz_state_t &st) {
       // the hit edge is tight , drops and selects never violate the
       // distance invariant , stale + hit = the pop count
       {
-        std::vector<uint64_t> buf(ec + n, inf);
+        std::vector<uint64_t> buf(ec + nc, inf);
         std::vector<uintlen_t> settle_order{};
-        std::vector<uintlen_t> hit_of(n, uintlen_t(-1));
-        std::vector<uintlen_t> drop_count(n, 0), select_count(n, 0);
+        std::vector<uintlen_t> hit_of(nc, uintlen_t(-1));
+        std::vector<uintlen_t> drop_count(nc, 0), select_count(nc, 0);
         uintlen_t pops = 0, stales = 0;
         auto entry_ev = [&](uintlen_t i) noexcept {
           settle_order.push_back(i);
@@ -187,11 +187,11 @@ static void s26_dijkstra_family(fuzz_state_t &st) {
         // heap pops every push exactly once ( a hit or a stale ) , so the
         // pop events and the select events must balance .
         uintlen_t selects{};
-        for (uintlen_t v = 0; v < n; ++v)
+        for (uintlen_t v = 0; v < nc; ++v)
           selects += select_count[v];
         if (stales + pops != selects)
           fail("dijkstra-pop-accounting", seed);
-        for (uintlen_t v = 0; v < n; ++v) {
+        for (uintlen_t v = 0; v < nc; ++v) {
           const bool expect_hit = v != entry && dist[v] != inf;
           if (expect_hit != (hit_of[v] != uintlen_t(-1)))
             fail("dijkstra-hit-set", seed);
@@ -200,7 +200,7 @@ static void s26_dijkstra_family(fuzz_state_t &st) {
         // the early exit at the first entry event : nothing settles but the
         // entry itself stays at zero
         {
-          std::vector<uint64_t> buf2(ec + n, inf);
+          std::vector<uint64_t> buf2(ec + nc, inf);
           uintlen_t entries_ev = 0;
           calculate_shortest_positive_path_entry_edge_distance_events<
               pi_version_v>(
@@ -219,7 +219,7 @@ static void s26_dijkstra_family(fuzz_state_t &st) {
               [](auto &&...) noexcept { return false; });
           if (entries_ev != 1 || buf2[entry] != 0)
             fail("dijkstra-early-exit-first", seed);
-          for (uintlen_t v = 0; v < n; ++v)
+          for (uintlen_t v = 0; v < nc; ++v)
             if (v != entry && buf2[v] != inf)
               fail("dijkstra-early-exit-untouched", seed);
           g_checks++;
@@ -228,10 +228,10 @@ static void s26_dijkstra_family(fuzz_state_t &st) {
       // the reweight wrapper : zero potentials give the plain distances ,
       // {0,1} potentials telescope ( d'[v] == d[v] + p[v] - p[entry] )
       {
-        std::vector<uint64_t> p(n);
-        for (uintlen_t v = 0; v < n; ++v)
+        std::vector<uint64_t> p(nc);
+        for (uintlen_t v = 0; v < nc; ++v)
           p[v] = rng() % 2;
-        std::vector<uint64_t> buf(ec + n, inf);
+        std::vector<uint64_t> buf(ec + nc, inf);
         calculate_shortest_positive_path_entry_edge_distance_reweight<
             pi_version_v>(
             std::span<uint64_t>(buf), entry, g.succs_f, w, p,
@@ -241,15 +241,15 @@ static void s26_dijkstra_family(fuzz_state_t &st) {
             [](auto &&...) noexcept { return false; },
             [](auto &&...) noexcept { return false; },
             [](auto &&...) noexcept { return false; });
-        for (uintlen_t v = 0; v < n; ++v) {
+        for (uintlen_t v = 0; v < nc; ++v) {
           const uint64_t want =
               dist[v] == inf ? inf : dist[v] + p[v] - p[entry];
           if (buf[v] != want)
             fail("dijkstra-reweight-telescoping", seed);
           g_checks++;
         }
-        std::vector<uint64_t> zeros(n, 0);
-        std::vector<uint64_t> buf2(ec + n, inf);
+        std::vector<uint64_t> zeros(nc, 0);
+        std::vector<uint64_t> buf2(ec + nc, inf);
         calculate_shortest_positive_path_entry_edge_distance_reweight<
             pi_version_v>(
             std::span<uint64_t>(buf2), entry, g.succs_f, w, zeros,
@@ -259,7 +259,7 @@ static void s26_dijkstra_family(fuzz_state_t &st) {
             [](auto &&...) noexcept { return false; },
             [](auto &&...) noexcept { return false; },
             [](auto &&...) noexcept { return false; });
-        for (uintlen_t v = 0; v < n; ++v)
+        for (uintlen_t v = 0; v < nc; ++v)
           if (buf2[v] != dist[v])
             fail("dijkstra-reweight-zero-potential", seed);
         g_checks++;
@@ -269,9 +269,9 @@ static void s26_dijkstra_family(fuzz_state_t &st) {
       // positive because every weight is >= 2 ) ; an unreachable exit
       // yields the empty path
       {
-        const uintlen_t exit_i = uintlen_t(g_div.mod(rng(), n, seed));
-        std::vector<uint64_t> p(n);
-        for (uintlen_t v = 0; v < n; ++v)
+        const uintlen_t exit_i = uintlen_t(g_div.mod(rng(), nc, seed));
+        std::vector<uint64_t> p(nc);
+        for (uintlen_t v = 0; v < nc; ++v)
           p[v] = rng() % 2;
         auto path = calculate_A_start_path<pi_version_v>(entry, exit_i,
                                                          g.succs_f, w, p);

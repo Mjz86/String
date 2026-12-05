@@ -87,7 +87,24 @@ requires(I < 4) constexpr uintlen_t get(const pi_event_t &e) noexcept {
     return e.writes ? 1u : 0u;
   }
 }
+} // namespace pi_ns
 
+// tuple protocol : the lib's rename/events loops bind 4 names
+// ( source , var , reads , writes ) on every event row . the std
+// specializations live up here -- next to the type -- so every
+// consumer below ( build ( ) 's calculate_*_blocks_of_var ,
+// rename_ssa , the destruct/opt passes ) sees them before its own
+// point of use ; a trailing one only works on compilers that defer
+// function-template instantiation to the end of the TU .
+namespace std {
+template <>
+struct tuple_size<pi_ns::pi_event_t> : std::integral_constant<size_t, 4> {};
+template <size_t I> struct tuple_element<I, pi_ns::pi_event_t> {
+  using type = mjz::uintlen_t;
+};
+} // namespace std
+
+namespace pi_ns {
 inline uint64_t pi_eval_event(const pi_event_t &e, uint64_t read) noexcept {
   switch (e.op) {
   case op_const_v:
@@ -474,11 +491,3 @@ inline pi_func_t make_default_pi_func() {
 }
 
 } // namespace pi_ns
-
-namespace std {
-template <>
-struct tuple_size<pi_ns::pi_event_t> : std::integral_constant<size_t, 4> {};
-template <size_t I> struct tuple_element<I, pi_ns::pi_event_t> {
-  using type = mjz::uintlen_t;
-};
-} // namespace std

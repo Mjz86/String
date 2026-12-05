@@ -66,7 +66,7 @@ static void s30a_edge_ordering(fuzz_state_t &st) {
     //     the register count and no two overlapping ranges share a location .
     {
       fuzz_graph_t g = make_fuzz_graph(rng, seed, 1, 10, 4);
-      const uintlen_t n = g.n;
+      const uintlen_t nc = g.n;
       const uintlen_t key_mod = uintlen_t(1 + g_div.mod(rng(), 3, seed));
       auto key_comp = [key_mod](uintlen_t a, uintlen_t b) noexcept {
         return (a % key_mod) < (b % key_mod);
@@ -76,15 +76,15 @@ static void s30a_edge_ordering(fuzz_state_t &st) {
             g.succs_f, std::ranges::less{});
         uintlen_t idx = 0;
         bool ok = true;
-        for (uintlen_t v = 0; v < n && ok; ++v) {
+        for (uintlen_t v = 0; v < nc && ok; ++v) {
           if (trimmed.nodes_index[v] != idx) {
             ok = false;
             break;
           }
-          for (uintlen_t c : g.succs[v]) {
-            if (!(v < c))
+          for (uintlen_t succ : g.succs[v]) {
+            if (!(v < succ))
               continue;
-            if (idx >= trimmed.edges.size() || trimmed.edges[idx] != c) {
+            if (idx >= trimmed.edges.size() || trimmed.edges[idx] != succ) {
               ok = false;
               break;
             }
@@ -100,15 +100,15 @@ static void s30a_edge_ordering(fuzz_state_t &st) {
             g.succs_f, std::ranges::greater{});
         uintlen_t idx = 0;
         bool ok = true;
-        for (uintlen_t v = 0; v < n && ok; ++v) {
+        for (uintlen_t v = 0; v < nc && ok; ++v) {
           if (trimmed.nodes_index[v] != idx) {
             ok = false;
             break;
           }
-          for (uintlen_t c : g.succs[v]) {
-            if (!(v > c))
+          for (uintlen_t succ : g.succs[v]) {
+            if (!(v > succ))
               continue;
-            if (idx >= trimmed.edges.size() || trimmed.edges[idx] != c) {
+            if (idx >= trimmed.edges.size() || trimmed.edges[idx] != succ) {
               ok = false;
               break;
             }
@@ -122,18 +122,18 @@ static void s30a_edge_ordering(fuzz_state_t &st) {
       {
         auto trimmed =
             trim_to_directed_graph_edges<pi_version_v>(g.succs_f, key_comp);
-        for (uintlen_t v = 0; v < n; ++v) {
+        for (uintlen_t v = 0; v < nc; ++v) {
           std::vector<uintlen_t> want{};
-          for (uintlen_t c : g.succs[v])
-            if (key_comp(v, c))
-              want.push_back(c);
+          for (uintlen_t succ : g.succs[v])
+            if (key_comp(v, succ))
+              want.push_back(succ);
           const auto row = trimmed.range()[v];
           if (std::ranges::size(row) != want.size()) {
             fail("trim-key-row-size", seed);
             break;
           }
           for (uintlen_t k = 0; k < want.size(); ++k)
-            if (row[k] != want[k]) {
+            if (*(std::ranges::begin(row) + intlen_t(k)) != want[k]) {
               fail("trim-key-row-order", seed);
               break;
             }
@@ -143,7 +143,7 @@ static void s30a_edge_ordering(fuzz_state_t &st) {
       {
         auto organized =
             organize_graph_edges<pi_version_v>(g.succs_f, std::ranges::less{});
-        for (uintlen_t v = 0; v < n; ++v) {
+        for (uintlen_t v = 0; v < nc; ++v) {
           std::vector<uintlen_t> want(g.succs[v]);
           std::ranges::sort(want);
           const auto row = organized.range()[v];
@@ -152,7 +152,7 @@ static void s30a_edge_ordering(fuzz_state_t &st) {
             break;
           }
           for (uintlen_t k = 0; k < want.size(); ++k)
-            if (row[k] != want[k]) {
+            if (*(std::ranges::begin(row) + intlen_t(k)) != want[k]) {
               fail("organize-less-row-sorted", seed);
               break;
             }
@@ -162,7 +162,7 @@ static void s30a_edge_ordering(fuzz_state_t &st) {
       {
         auto organized =
             organize_graph_edges<pi_version_v>(g.succs_f, key_comp);
-        for (uintlen_t v = 0; v < n; ++v) {
+        for (uintlen_t v = 0; v < nc; ++v) {
           std::vector<uintlen_t> want(g.succs[v]);
           std::ranges::sort(want, key_comp);
           const auto row = organized.range()[v];

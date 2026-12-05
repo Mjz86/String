@@ -59,14 +59,17 @@ assign_locations_linear_scan_compact(const auto &live_ranges,
   uintlen_t spilled_count = color_count - used_registers;
   std::vector<basic_index_range_t<version_v>> spilled{};
   std::vector<uintlen_t> spilled_source{};
+  const auto sources_begin_ = std::ranges::begin(sources);
+  const auto timelines_begin_ = std::ranges::begin(timelines);
   for (uintlen_t i : std::views::iota(
            uintlen_t(), uintlen_t(std::ranges::size(live_ranges)))) {
+    const uintlen_t source_ = uintlen_t(*(sources_begin_ + intlen_t(i)));
     if (colors[i] < register_count) {
-      on_assignment(+used_registers, +spilled_count, +sources[i], true,
+      on_assignment(+used_registers, +spilled_count, +source_, true,
                     +colors[i]);
     } else {
-      spilled.push_back(timelines[i]);
-      spilled_source.push_back(sources[i]);
+      spilled.push_back(*(timelines_begin_ + intlen_t(i)));
+      spilled_source.push_back(source_);
     }
   }
   if (!spilled.empty()) {

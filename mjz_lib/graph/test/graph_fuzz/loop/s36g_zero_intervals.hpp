@@ -70,7 +70,7 @@ static void s36g_zero_intervals(fuzz_state_t &st) {
               pi_version_v>(zb, ze, g.preds_f, false);
       for (auto row : loops.range())
         for (uintlen_t m = 1; m < row.size(); ++m)
-          if (row[m] == 2 && g.n > 2)
+          if (*(std::ranges::begin(row) + intlen_t(m)) == 2 && g.n > 2)
             fail("loops-zero-interval-joins", seed);
       g_checks++;
     }

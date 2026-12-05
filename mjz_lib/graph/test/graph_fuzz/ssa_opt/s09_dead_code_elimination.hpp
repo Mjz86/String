@@ -141,7 +141,7 @@ static void s09_dead_code_elimination(fuzz_state_t &st) {
                                         s) != dead_events.end();
         if (got_dead == bool(live_event[size_t(s)])) {
           fail("dce-liveness", seed);
-          if (std::getenv("FUZZ_DUMP")) {
+          if (g_dump) {
             // find the event
             for (uintlen_t b = 0; b < n; ++b)
               for (uintlen_t e = 0; e < f.events[b].size(); ++e)

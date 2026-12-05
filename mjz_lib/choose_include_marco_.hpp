@@ -22,6 +22,7 @@ SOFTWARE.
 */
 #ifndef MJZ_LIB_FILE_choose_include_marco_
 #define MJZ_LIB_FILE_choose_include_marco_
+#include <version>
 #ifndef MJZ_USE_cpp_lib_to_chars_int
 #define MJZ_USE_cpp_lib_to_chars_int false
 #endif

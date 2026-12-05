@@ -59,36 +59,36 @@ static void s29_disjoint_set_union(fuzz_state_t &st) {
     //     the naive reference partition ( the ranked and the rankless
     //     variants ) .
     {
-      const uintlen_t n = uintlen_t(2 + g_div.mod(rng(), 11, seed));
+      const uintlen_t sz = uintlen_t(2 + g_div.mod(rng(), 11, seed));
       const uintlen_t ops = uintlen_t(8 + g_div.mod(rng(), 40, seed));
-      std::vector<uintlen_t> ref(n);
-      for (uintlen_t v = 0; v < n; ++v)
-        ref[v] = v;
-      auto ref_find = [&](uintlen_t x) noexcept {
-        while (ref[x] != x)
-          x = ref[x];
+      std::vector<uintlen_t> parent(sz);
+      for (uintlen_t v = 0; v < sz; ++v)
+        parent[v] = v;
+      auto parent_find = [&](uintlen_t x) noexcept {
+        while (parent[x] != x)
+          x = parent[x];
         return x;
       };
       // the ranked variant
       {
-        std::vector<uintlen_t> store(2 * n);
+        std::vector<uintlen_t> store(2 * sz);
         disjoint_set_union_t<pi_version_v, std::span<uintlen_t>> dsu{
             std::span<uintlen_t>(store)};
-        dsu.init(n);
-        if (dsu.get_range_size() != n || !dsu.has_ranks())
+        dsu.init(sz);
+        if (dsu.get_range_size() != sz || !dsu.has_ranks())
           fail("dsu-init", seed);
         for (uintlen_t k = 0; k < ops; ++k) {
-          const uintlen_t a = uintlen_t(g_div.mod(rng(), n, seed));
-          const uintlen_t b = uintlen_t(g_div.mod(rng(), n, seed));
-          const bool merged_ref = ref_find(a) != ref_find(b);
+          const uintlen_t a = uintlen_t(g_div.mod(rng(), sz, seed));
+          const uintlen_t b = uintlen_t(g_div.mod(rng(), sz, seed));
+          const bool merged_ref = parent_find(a) != parent_find(b);
           if (dsu.find_and_unite_root(a, b) != merged_ref)
             fail("dsu-unite-return", seed);
           if (merged_ref)
-            ref[ref_find(b)] = ref_find(a);
+            parent[parent_find(b)] = parent_find(a);
           // the partition matches ( the root identity may differ , union by
           // rank picks its own root )
-          for (uintlen_t v = 0; v < n; ++v)
-            if (dsu.is_united(a, v) != (ref_find(a) == ref_find(v))) {
+          for (uintlen_t v = 0; v < sz; ++v)
+            if (dsu.is_united(a, v) != (parent_find(a) == parent_find(v))) {
               fail("dsu-partition", seed);
               break;
             }
@@ -96,25 +96,25 @@ static void s29_disjoint_set_union(fuzz_state_t &st) {
         }
       }
       // the rankless variant
-      for (uintlen_t v = 0; v < n; ++v)
-        ref[v] = v;
+      for (uintlen_t v = 0; v < sz; ++v)
+        parent[v] = v;
       {
-        std::vector<uintlen_t> store(n);
+        std::vector<uintlen_t> store(sz);
         disjoint_set_union_t<pi_version_v, std::span<uintlen_t>> dsu{
             std::span<uintlen_t>(store)};
-        dsu.init(n);
+        dsu.init(sz);
         if (dsu.has_ranks())
           fail("dsu-rankless-init", seed);
         for (uintlen_t k = 0; k < ops; ++k) {
-          const uintlen_t a = uintlen_t(g_div.mod(rng(), n, seed));
-          const uintlen_t b = uintlen_t(g_div.mod(rng(), n, seed));
-          const bool merged_ref = ref_find(a) != ref_find(b);
+          const uintlen_t a = uintlen_t(g_div.mod(rng(), sz, seed));
+          const uintlen_t b = uintlen_t(g_div.mod(rng(), sz, seed));
+          const bool merged_ref = parent_find(a) != parent_find(b);
           if (dsu.rankless_find_and_unite_root(a, b) != merged_ref)
             fail("dsu-rankless-unite-return", seed);
           if (merged_ref)
-            ref[ref_find(b)] = ref_find(a);
-          for (uintlen_t v = 0; v < n; ++v)
-            if (dsu.is_united(a, v) != (ref_find(a) == ref_find(v))) {
+            parent[parent_find(b)] = parent_find(a);
+          for (uintlen_t v = 0; v < sz; ++v)
+            if (dsu.is_united(a, v) != (parent_find(a) == parent_find(v))) {
               fail("dsu-rankless-partition", seed);
               break;
             }

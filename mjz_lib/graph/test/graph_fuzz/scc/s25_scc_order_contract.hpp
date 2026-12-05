@@ -72,7 +72,7 @@ static void s25_scc_order_contract(fuzz_state_t &st) {
     //     exactly as the brute condensation reachability .
     {
       fuzz_graph_t g = make_fuzz_graph(rng, seed, 1, 32, 5);
-      const uintlen_t n = g.n;
+      const uintlen_t nc = g.n;
       auto canon = [&](const treversal_result_t<pi_version_v> &sccs) noexcept {
         std::vector<std::vector<uintlen_t>> rows{};
         for (auto &&row : sccs.range()) {
@@ -95,20 +95,20 @@ static void s25_scc_order_contract(fuzz_state_t &st) {
           };
       auto index_of =
           [&](const std::vector<std::vector<uintlen_t>> &rows) noexcept {
-            std::vector<uintlen_t> row_of(n, uintlen_t(-1));
+            std::vector<uintlen_t> row_of(nc, uintlen_t(-1));
             for (uintlen_t k = 0; k < rows.size(); ++k)
               for (uintlen_t node : rows[k])
                 row_of[node] = k;
             return row_of;
           };
       // three entry orders : the identity , the reversed , a permutation
-      std::vector<uintlen_t> ident(n), rev(n), shuf(n);
-      for (uintlen_t i = 0; i < n; ++i) {
+      std::vector<uintlen_t> ident(nc), rev(nc), shuf(nc);
+      for (uintlen_t i = 0; i < nc; ++i) {
         ident[i] = i;
-        rev[i] = n - 1 - i;
+        rev[i] = nc - 1 - i;
       }
       shuf = ident;
-      for (uintlen_t i = n; i-- > 1;) {
+      for (uintlen_t i = nc; i-- > 1;) {
         const uintlen_t j = uintlen_t(g_div.mod(rng(), i + 1, seed));
         std::swap(shuf[i], shuf[j]);
       }
@@ -130,11 +130,11 @@ static void s25_scc_order_contract(fuzz_state_t &st) {
       for (const auto *entry : entries) {
         const auto rows = rows_of(order_of(*entry));
         const auto row_of = index_of(rows);
-        for (uintlen_t u = 0; u < n; ++u)
+        for (uintlen_t u = 0; u < nc; ++u)
           for (uintlen_t v : g.succs[u])
             if (row_of[v] > row_of[u])
               fail("scc-emission-not-reverse-topological", seed);
-        std::vector<uint8_t> seen(n, 0);
+        std::vector<uint8_t> seen(nc, 0);
         bool topo = true;
         for (uintlen_t k = uintlen_t(rows.size()); k-- > 0;) {
           for (uintlen_t u : rows[k])
@@ -157,16 +157,16 @@ static void s25_scc_order_contract(fuzz_state_t &st) {
       // the last -> the first ) , and every member has exactly one in scc
       // out edge — the shape resolve_parallel_copies 's cycle walk relies on
       {
-        std::vector<std::vector<uintlen_t>> copy_succs(n);
-        std::vector<uintlen_t> src_of(n, uintlen_t(-1));
-        for (uintlen_t dst = 0; dst < n; ++dst) {
+        std::vector<std::vector<uintlen_t>> copy_succs(nc);
+        std::vector<uintlen_t> src_of(nc, uintlen_t(-1));
+        for (uintlen_t dst = 0; dst < nc; ++dst) {
           if (g_div.mod(rng(), 4, seed) == 0)
             continue; // never written
-          const uintlen_t src = uintlen_t(g_div.mod(rng(), n, seed));
+          const uintlen_t src = uintlen_t(g_div.mod(rng(), nc, seed));
           if (src != dst)
             src_of[dst] = src; // the identity pairs are dropped
         }
-        for (uintlen_t dst = 0; dst < n; ++dst)
+        for (uintlen_t dst = 0; dst < nc; ++dst)
           if (src_of[dst] != uintlen_t(-1))
             copy_succs[src_of[dst]].push_back(dst);
         const auto rows =
@@ -198,7 +198,7 @@ static void s25_scc_order_contract(fuzz_state_t &st) {
         // reference — under the original and the shuffled input pair order
         {
           std::vector<std::pair<uintlen_t, uintlen_t>> pairs{};
-          for (uintlen_t dst = 0; dst < n; ++dst)
+          for (uintlen_t dst = 0; dst < nc; ++dst)
             if (src_of[dst] != uintlen_t(-1))
               pairs.emplace_back(src_of[dst], dst);
           std::vector<std::pair<uintlen_t, uintlen_t>> shuffled = pairs;
@@ -209,10 +209,10 @@ static void s25_scc_order_contract(fuzz_state_t &st) {
           for (uintlen_t variant = 0; variant < 2 && !pairs.empty();
                ++variant) {
             const auto &prog = variant ? shuffled : pairs;
-            std::vector<uint64_t> orig(n), mem(n);
-            std::vector<uint8_t> fresh(n, 1);
+            std::vector<uint64_t> orig(nc), mem(nc);
+            std::vector<uint8_t> fresh(nc, 1);
             std::vector<uint64_t> temp_mem{};
-            for (uintlen_t v = 0; v < n; ++v) {
+            for (uintlen_t v = 0; v < nc; ++v) {
               orig[v] = rng();
               mem[v] = orig[v];
             }
@@ -222,22 +222,23 @@ static void s25_scc_order_contract(fuzz_state_t &st) {
                 [&](uintlen_t i) noexcept { return prog[i].first; },
                 [&]() noexcept {
                   temp_mem.push_back(0);
-                  return uintlen_t(n + temp_mem.size() - 1);
+                  return uintlen_t(nc + temp_mem.size() - 1);
                 },
                 [&](uintlen_t dst, uintlen_t src, uintlen_t,
                     uintlen_t) noexcept {
-                  if (src < n && !fresh[src])
+                  if (src < nc && !fresh[src])
                     fail("par-copy-read-stale", seed);
                   g_checks++;
-                  const uint64_t value = src < n ? mem[src] : temp_mem[src - n];
-                  if (dst < n) {
+                  const uint64_t value =
+                      src < nc ? mem[src] : temp_mem[src - nc];
+                  if (dst < nc) {
                     mem[dst] = value;
                     fresh[dst] = 0;
                   } else {
-                    temp_mem[dst - n] = value;
+                    temp_mem[dst - nc] = value;
                   }
                 });
-            for (uintlen_t dst = 0; dst < n; ++dst) {
+            for (uintlen_t dst = 0; dst < nc; ++dst) {
               const uintlen_t src = src_of[dst];
               const uint64_t want =
                   (src == uintlen_t(-1) || src == dst) ? orig[dst] : orig[src];
@@ -256,7 +257,7 @@ static void s25_scc_order_contract(fuzz_state_t &st) {
             calculate_graph_topo_scc_order<pi_version_v>(sccs, g.succs_f));
         const auto topo_of = index_of(topo_rows);
         bool is_topo = true;
-        for (uintlen_t u = 0; u < n; ++u)
+        for (uintlen_t u = 0; u < nc; ++u)
           for (uintlen_t v : g.succs[u])
             if (topo_of[v] < topo_of[u])
               is_topo = false;
@@ -277,8 +278,8 @@ static void s25_scc_order_contract(fuzz_state_t &st) {
             calculate_strongly_connected_components<pi_version_v>(g.succs_f));
         const auto row_of = index_of(rows);
         const auto &waves = too_much.sequenced_components.first;
-        for (uintlen_t s = 0; s < n; ++s) {
-          std::vector<uint8_t> done(n, 0);
+        for (uintlen_t s = 0; s < nc; ++s) {
+          std::vector<uint8_t> done(nc, 0);
           std::vector<uintlen_t> stack(g.succs[s].begin(), g.succs[s].end());
           while (!stack.empty()) {
             const uintlen_t v = stack.back();
@@ -305,9 +306,9 @@ static void s25_scc_order_contract(fuzz_state_t &st) {
               structural_roots.push_back(node);
         auto ref_idoms = calculate_dominators_from_entries<pi_version_v>(
             structural_roots, g.succs_f);
-        if (ref_idoms.size() != n)
+        if (ref_idoms.size() != nc)
           fail("too-much-idom-size", seed);
-        for (uintlen_t v = 0; v < n; ++v) {
+        for (uintlen_t v = 0; v < nc; ++v) {
           if (too_much.immidiate_dominators[v] != ref_idoms[v])
             fail("too-much-idoms", seed);
           g_checks++;

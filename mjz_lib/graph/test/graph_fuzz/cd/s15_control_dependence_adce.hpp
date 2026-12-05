@@ -87,29 +87,29 @@ static void s15_control_dependence_adce(fuzz_state_t &st) {
             walk = next;
           }
         }
-        auto tree_pdom = [&](uintlen_t c, uintlen_t x) noexcept {
+        auto tree_pdom = [&](uintlen_t ctrl, uintlen_t x) noexcept {
           if (pdoms[x] == uintlen_t(-1))
             return false;
-          return c == x || ancestors[x].count(c);
+          return ctrl == x || ancestors[x].count(ctrl);
         };
         for (uintlen_t branch = 0; branch < g.n; ++branch)
-          for (uintlen_t c = 0; c < g.n; ++c) {
+          for (uintlen_t ctrl = 0; ctrl < g.n; ++ctrl) {
             bool want = false;
-            if (c != branch && pdoms[c] != uintlen_t(-1))
+            if (ctrl != branch && pdoms[ctrl] != uintlen_t(-1))
               for (uintlen_t s : g.succs[branch])
-                if (pdoms[s] != uintlen_t(-1) && tree_pdom(c, s) &&
-                    !tree_pdom(c, branch)) {
+                if (pdoms[s] != uintlen_t(-1) && tree_pdom(ctrl, s) &&
+                    !tree_pdom(ctrl, branch)) {
                   want = true;
                   break;
                 }
-            const bool have = std::ranges::find(cdf.range()[c], branch) !=
-                              cdf.range()[c].end();
+            const bool have = std::ranges::find(cdf.range()[ctrl], branch) !=
+                              cdf.range()[ctrl].end();
             if (want != have) {
               fail("control-dependence", seed);
-              if (std::getenv("MJZ_DUMP_CD")) {
+              if (g_dump_cd) {
                 std::printf("CD-DIFF c=%llu branch=%llu want=%d have=%d\n",
-                            (unsigned long long)c, (unsigned long long)branch,
-                            want, have);
+                            (unsigned long long)ctrl,
+                            (unsigned long long)branch, want, have);
                 std::printf("n=%llu entries:", (unsigned long long)g.n);
                 for (auto e : g.entries)
                   std::printf(" %llu", (unsigned long long)e);
@@ -147,10 +147,10 @@ static void s15_control_dependence_adce(fuzz_state_t &st) {
         for (bool changed = true; changed;) {
           changed = false;
           for (uintlen_t b = 0; b < g.n; ++b)
-            for (uintlen_t c = 0; c < g.n; ++c)
-              if ((obs[c] || live[c]) &&
-                  std::ranges::find(cdf.range()[c], b) !=
-                      cdf.range()[c].end() &&
+            for (uintlen_t ctrl = 0; ctrl < g.n; ++ctrl)
+              if ((obs[ctrl] || live[ctrl]) &&
+                  std::ranges::find(cdf.range()[ctrl], b) !=
+                      cdf.range()[ctrl].end() &&
                   !live[b]) {
                 live[b] = 1;
                 changed = true;

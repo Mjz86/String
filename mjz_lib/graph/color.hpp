@@ -93,16 +93,20 @@ color_timeline(const timelines_t &timelines) noexcept {
   uintlen_t color_count{};
   uintlen_t free_list_ptr{};
   uintlen_t intersected_time_ptr{};
+  const auto timelines_begin_ = std::ranges::begin(timelines);
+  const auto timeline_of_ = [&](uintlen_t i_) noexcept {
+    return basic_index_range_t<version_v>(*(timelines_begin_ + intlen_t(i_)));
+  };
   if constexpr (!packed_keys) {
     for (uintlen_t i{}; i < tsize; i++) {
-      if (!basic_index_range_t<version_v>(timelines[i]).n)
+      if (!timeline_of_(i).n)
         continue;
       intersected_time[intersected_time_ptr++] = (i << 1) | 1;
       intersected_time[intersected_time_ptr++] = (i << 1);
     }
   } else {
     for (uintlen_t i{}; i < tsize; i++) {
-      auto bir = basic_index_range_t<version_v>(timelines[i]);
+      auto bir = timeline_of_(i);
       if (!bir.n)
         continue;
       auto [begi, endi] = bir.bounds();
@@ -122,8 +126,7 @@ color_timeline(const timelines_t &timelines) noexcept {
   } else {
     std::ranges::sort(
         intersected_time_slice, std::ranges::less{}, [&](uintlen_t i) noexcept {
-          auto [begi, endi] =
-              basic_index_range_t<version_v>(timelines[i >> 1]).bounds();
+          auto [begi, endi] = timeline_of_(i >> 1).bounds();
           return (i & 1) ? pair_t{begi * 2 + 1, i} : pair_t{endi * 2, i};
         });
   }
@@ -182,11 +185,13 @@ assign_locations_linear_scan(const auto &live_ranges, uintlen_t register_count,
   auto [colors, color_count] = color_timeline<version_v>(timelines);
   uintlen_t reg_count = std::min(color_count, register_count);
   uintlen_t spill_count = color_count - reg_count;
+  const auto sources_begin_ = std::ranges::begin(sources);
   for (uintlen_t i = 0; i < colors.size(); ++i) {
+    const uintlen_t source_ = uintlen_t(*(sources_begin_ + intlen_t(i)));
     if (colors[i] < register_count) {
-      on_assignment(+reg_count, +spill_count, +sources[i], true, +colors[i]);
+      on_assignment(+reg_count, +spill_count, +source_, true, +colors[i]);
     } else {
-      on_assignment(+reg_count, +spill_count, +sources[i], false,
+      on_assignment(+reg_count, +spill_count, +source_, false,
                     colors[i] - register_count);
     }
   }

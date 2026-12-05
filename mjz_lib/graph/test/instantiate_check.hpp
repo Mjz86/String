@@ -337,32 +337,41 @@ static void test_lib_components() noexcept {
   {
     using info_t = alloc_info_t<version_t{}>;
     using block_t = block_info_t<version_t{}>;
+    // the fake objects live in aligned byte storage : never constructed ,
+    // never executed ( the branch is never taken ) — the point is only
+    // to odr-use ( instantiate ) the member bodies . plain nullptr deref
+    // bindings trip -Wnull-dereference , the storage keeps the reference
+    // opaque to the analyzer .
     if (false) {
       // the bump stack allocator :
       using bump_init_t = stack_alloc_t<version_t{}, false>;
       using bump_obj_t = typename bump_init_t::obj_t;
-      bump_obj_t &obj = *static_cast<bump_obj_t *>(nullptr);
+      alignas(bump_obj_t) std::byte bump_storage_[sizeof(bump_obj_t)]{};
+      bump_obj_t &obj = reinterpret_cast<bump_obj_t &>(bump_storage_);
       std::ignore = obj.is_owner(block_t{}, info_t{});
       std::ignore = obj.deallocate(block_t{}, info_t{});
       std::ignore = obj.allocate(uintlen_t(8), info_t{});
       // the pool allocator :
       using pool_init_t = pool_alloc_info_t<version_t{}, 3, false>;
       using pool_obj_t = typename pool_init_t::obj_t;
-      pool_obj_t &pool = *static_cast<pool_obj_t *>(nullptr);
+      alignas(pool_obj_t) std::byte pool_storage_[sizeof(pool_obj_t)]{};
+      pool_obj_t &pool = reinterpret_cast<pool_obj_t &>(pool_storage_);
       std::ignore = pool.is_owner(block_t{}, info_t{});
       std::ignore = pool.deallocate(block_t{}, info_t{});
       std::ignore = pool.allocate(uintlen_t(8), info_t{});
       // the blocks ( bucket ) allocator :
       using bucket_init_t = bucket_alloc_info_t<version_t{}, false>;
       using bucket_obj_t = typename bucket_init_t::obj_t;
-      bucket_obj_t &bucket = *static_cast<bucket_obj_t *>(nullptr);
+      alignas(bucket_obj_t) std::byte bucket_storage_[sizeof(bucket_obj_t)]{};
+      bucket_obj_t &bucket = reinterpret_cast<bucket_obj_t &>(bucket_storage_);
       std::ignore = bucket.is_owner(block_t{}, info_t{});
       std::ignore = bucket.deallocate(block_t{}, info_t{});
       std::ignore = bucket.allocate(uintlen_t(8), info_t{});
       // the page allocator :
       using page_obj_t =
           typename allocs_ns::page_alloc_ns::page_alloc_t<version_t{}>::obj_t;
-      page_obj_t &page = *static_cast<page_obj_t *>(nullptr);
+      alignas(page_obj_t) std::byte page_storage_[sizeof(page_obj_t)]{};
+      page_obj_t &page = reinterpret_cast<page_obj_t &>(page_storage_);
       std::ignore = page.is_owner(block_t{}, info_t{});
       std::ignore = page.deallocate(block_t{}, info_t{});
       std::ignore = page.allocate(uintlen_t(8), info_t{});

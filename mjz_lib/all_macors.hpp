@@ -336,12 +336,20 @@ using void_struct_t = totally_empty_type_t;
 /*
  *add other compiler specific macro definitions.
  */
+#if defined(__has_attribute)
+#if __has_attribute(musttail)
+#define MJZ_has_musttail_attribute_ 1
+#endif
+#endif
+#ifndef MJZ_has_musttail_attribute_
+#define MJZ_has_musttail_attribute_ 0
+#endif
 
 #if __has_cpp_attribute(clang::musttail)
 #define MJZ_musttail [[clang::musttail]]
 #elif __has_cpp_attribute(gnu::musttail)
 #define MJZ_musttail [[gnu::musttail]]
-#elif __has_attribute(musttail)
+#elif MJZ_has_musttail_attribute_
 #define MJZ_musttail __attribute__((musttail))
 #else
 #define MJZ_musttail ::mjz::asserts.panic("no tail call is supported  ");

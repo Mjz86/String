@@ -336,8 +336,8 @@ static void s27_dependency_graph_family(fuzz_state_t &st) {
       for (uintlen_t v = 0; v < n_e; ++v) {
         bool has_parent = false, has_child = false;
         for (uintlen_t u = 0; u < n_e; ++u)
-          for (uintlen_t c : succs_f[u])
-            if (c == v)
+          for (uintlen_t succ : succs_f[u])
+            if (succ == v)
               has_parent = true;
         has_child = !succs_f[v].empty();
         is_seed[v] = uint8_t(!has_parent || !has_child);

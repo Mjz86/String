@@ -67,10 +67,10 @@ static void s28_dot_printer(fuzz_state_t &st) {
     //     edge multiset round trips back to the graph 's edge multiset .
     {
       fuzz_graph_t g = make_fuzz_graph(rng, seed, 1, 10, 3);
-      const uintlen_t n = g.n;
+      const uintlen_t nc = g.n;
       // the styled variant with explicit names
-      std::vector<uintlen_t> names(n);
-      for (uintlen_t v = 0; v < n; ++v)
+      std::vector<uintlen_t> names(nc);
+      for (uintlen_t v = 0; v < nc; ++v)
         names[v] = v;
       auto parse_dot = [&](const auto &str,
                            std::vector<std::pair<uintlen_t, uintlen_t>> &edges,
@@ -113,7 +113,7 @@ static void s28_dot_printer(fuzz_state_t &st) {
                                  parse_upto(arrow + 4, semi));
           } else if (semi > p && is_numeric(p, semi)) {
             const uintlen_t v = parse_upto(p, semi);
-            if (v < n)
+            if (v < nc)
               nodes.push_back(v);
           }
           p = semi + 1;
@@ -125,11 +125,11 @@ static void s28_dot_printer(fuzz_state_t &st) {
         std::vector<uintlen_t> nodes{};
         parse_dot(s, edges, nodes);
         std::vector<std::pair<uintlen_t, uintlen_t>> want{};
-        std::vector<uintlen_t> want_nodes(n);
-        for (uintlen_t v = 0; v < n; ++v) {
+        std::vector<uintlen_t> want_nodes(nc);
+        for (uintlen_t v = 0; v < nc; ++v) {
           want_nodes[v] = v;
-          for (uintlen_t c : g.succs[v])
-            want.emplace_back(v, c);
+          for (uintlen_t succ : g.succs[v])
+            want.emplace_back(v, succ);
         }
         std::ranges::sort(edges);
         std::ranges::sort(want);
@@ -146,9 +146,9 @@ static void s28_dot_printer(fuzz_state_t &st) {
         std::vector<uintlen_t> nodes{};
         parse_dot(s, edges, nodes);
         std::vector<std::pair<uintlen_t, uintlen_t>> want{};
-        for (uintlen_t v = 0; v < n; ++v)
-          for (uintlen_t c : g.succs[v])
-            want.emplace_back(v, c);
+        for (uintlen_t v = 0; v < nc; ++v)
+          for (uintlen_t succ : g.succs[v])
+            want.emplace_back(v, succ);
         std::ranges::sort(edges);
         std::ranges::sort(want);
         if (edges != want)

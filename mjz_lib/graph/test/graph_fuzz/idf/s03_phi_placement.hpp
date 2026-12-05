@@ -101,7 +101,7 @@ static void s03_phi_placement(fuzz_state_t &st) {
       for (uintlen_t v = 0; v < f.var_count; ++v) {
         if (got_phi[size_t(v)] != ref_phi[size_t(v)]) {
           fail("phi-placement", seed);
-          if (std::getenv("FUZZ_DUMP")) {
+          if (g_dump) {
             std::printf("  var %u : nodes %u vars %u\n", unsigned(v),
                         unsigned(n), unsigned(f.var_count));
             std::printf("  succs :");
