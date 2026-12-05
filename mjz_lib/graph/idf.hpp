@@ -182,35 +182,31 @@ calculate_iterated_dominance_frontiers_given_dominance_frontiers(
   auto dominance_frontiers_range = dominance_frontiers_forest.range();
   uintlen_t total_node_count = dominance_frontiers_forest.node_count();
   auto &work_que = zero_init_arg_ret_zero_append;
-  asserts(((total_node_count << 1) >> 1) == total_node_count &&
+  asserts(((total_node_count << 2) >> 2) == total_node_count &&
           std::ranges::size(work_que) == total_node_count);
   uintlen_t work_head{};
   uintlen_t work_tail{};
-  auto deq_work = [&]() noexcept { return work_que[work_head++] >> 1; };
+  auto deq_work = [&]() noexcept { return work_que[work_head++] >> 2; };
   auto enq_work = [&](uintlen_t node) noexcept {
     if (!(node < total_node_count && !(work_que[node] & 1)))
       return;
     work_que[node] |= 1;
-    work_que[work_tail++] |= node << 1;
+    work_que[work_tail++] |= node << 2;
   };
   for (uintlen_t node : std::forward<definion_range_t>(definion_range))
     enq_work(node);
   uintlen_t start_work_tail = work_tail{};
   while (work_head < work_tail)
-    for (uintlen_t node : dominance_frontiers_range[deq_work()])
+    for (uintlen_t node : dominance_frontiers_range[deq_work()]) {
+      work_que[node] |= 2;
       enq_work(node);
-  for (uintlen_t node : std::views::iota(uintlen_t(), start_work_tail)) {
-    work_que[work_que[node] >> 1] &= ~uintlen_t(1);
-  }
-  for (uintlen_t node : std::views::iota(start_work_tail, work_tail)) {
-    work_que[work_que[node] >> 1] |= 1;
-  }
+    }
 
   uintlen_t iterated_dominance_frontiers_count{};
 
   // canonicalized (sorted)
   for (uintlen_t i : std::views::iota(uintlen_t(), total_node_count)) {
-    if (std::exchange(work_que[i], uintlen_t()) & 1)
+    if (std::exchange(work_que[i], uintlen_t()) & 2)
       work_que[iterated_dominance_frontiers_count++] = i;
   }
   return iterated_dominance_frontiers_count;
