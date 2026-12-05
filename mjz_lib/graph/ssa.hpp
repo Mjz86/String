@@ -41,7 +41,8 @@ MJZ_CX_FN uintlen_t for_each_phi_blocks_of_var(
   noexcept;
 }
 {
-  std::vector<uintlen_t> idf = std::vector<uintlen_t>(total_pair_count);
+  std::vector<uintlen_t> idf =
+      std::vector<uintlen_t>(dominance_frontiers.node_count());
   uintlen_t total_pair_count{};
   uintlen_t var_index{};
   for (const auto &write_row : write_blocks_of_var.range()) {
@@ -89,7 +90,8 @@ MJZ_CX_FN treversal_result_t<version_v> calculate_blocks_of_phis(
       dominance_frontiers, write_blocks_of_var,
       [&](uintlen_t, std::span<uintlen_t> block_indexies) noexcept {
         inv_ret.nodes_index.push_back(inv_ret.edges.size());
-        inv_ret.edges.insert(inv_ret.edges.end(), idf.begin(), idf.end());
+        inv_ret.edges.insert(inv_ret.edges.end(), block_indexies.begin(),
+                             block_indexies.end());
       });
   return inv_ret;
 }
