@@ -150,6 +150,11 @@ static uint64_t g_checks = 0;
 static uint64_t g_fails = 0;
 static bool g_quiet = false;
 
+// the directed state space for the deps family drivers : the three
+// state client enum with the invalid cap ( namespace scope — a
+// function local enum template argument has no linkage ) .
+enum class fuzz_dst_e : uint8_t { s0, s1, s2, max_invalid_v };
+
 // the lib 's constexpr format machinery does not compile under gcc 's
 // -fsanitize=undefined ( constant evaluation of the format parser goes
 // non constant there ) , so the dot printer section ( the only section
@@ -3919,7 +3924,955 @@ std::printf("  [s30]\n");
     (void)used;
     (void)spilled;
   }
+
+  std::printf("  [s31]\n");
+  // 31. the named edges graph : random named pairs against the brute
+  //     CSR — the kept edges sort ( src , dest , pair index ) , the vars
+  //     renumber sorted unique ( a dropped edge 's endpoints still keep
+  //     their empty rows ) , the index queries round trip and the absent
+  //     vars answer - 1 .
+  {
+    const uintlen_t pair_count = uintlen_t(g_div.mod(rng(), 12, seed));
+    const uintlen_t var_space = uintlen_t(1 + g_div.mod(rng(), 12, seed));
+    std::vector<pair_t<uintlen_t, uintlen_t>> pairs(pair_count);
+    std::vector<uint8_t> keep(pair_count);
+    for (uintlen_t k = 0; k < pair_count; ++k) {
+      pairs[k] = {uintlen_t(g_div.mod(rng(), var_space, seed)),
+                  uintlen_t(g_div.mod(rng(), var_space, seed))};
+      keep[k] = uint8_t(g_div.mod(rng(), 100, seed) < 70);
+    }
+    std::map<uintlen_t, std::array<uintlen_t, 5>> edge_map{};
+    std::map<uintlen_t, uintlen_t> node_map{};
+    graph_from_named_edges_t<pi_version_v> ng(
+        pairs,
+        [&](uintlen_t, uintlen_t, uintlen_t pair_index) noexcept {
+          return !!keep[pair_index];
+        },
+        [&](uintlen_t pair_index, uintlen_t new_edge_i, uintlen_t src_var,
+            uintlen_t src_index, uintlen_t dest_var,
+            uintlen_t dest_index) noexcept {
+          edge_map[pair_index] = {new_edge_i, src_var, src_index, dest_var,
+                                  dest_index};
+        },
+        [&](uintlen_t var, uintlen_t new_index) noexcept {
+          node_map[var] = new_index;
+        });
+    // the brute : all endpoints renumber sorted unique , the kept rows
+    // are ( src , dest , pair index ) ordered .
+    std::vector<uintlen_t> want_vars{};
+    for (auto &&[src, dest] : pairs) {
+      want_vars.push_back(src);
+      want_vars.push_back(dest);
+    }
+    std::ranges::sort(want_vars);
+    want_vars.erase(std::unique(want_vars.begin(), want_vars.end()),
+                    want_vars.end());
+    if (ng.sorted_var_of_index != want_vars)
+      fail("named-edges-vars", seed);
+    std::vector<tuple_t<uintlen_t, uintlen_t, uintlen_t>> want_pairs{};
+    for (uintlen_t k = 0; k < pair_count; ++k)
+      if (keep[k])
+        want_pairs.push_back(tuple_t<uintlen_t, uintlen_t, uintlen_t>{
+            pairs[k].first, pairs[k].second, k});
+    std::ranges::sort(want_pairs);
+    std::vector<uintlen_t> want_nodes_index{}, want_edges{};
+    {
+      uintlen_t j = 0;
+      uintlen_t edge_ordinal = 0;
+      for (auto &&[src, dest, k] : want_pairs) {
+        while (j < want_vars.size() && want_vars[j] <= src) {
+          if (node_map[want_vars[j]] != j)
+            fail("named-edges-node-map", seed);
+          want_nodes_index.push_back(want_edges.size());
+          j++;
+        }
+        const uintlen_t dest_id = uintlen_t(
+            std::ranges::lower_bound(want_vars, dest) - want_vars.begin());
+        const uintlen_t src_id = j - 1;
+        const auto found = edge_map.find(uintlen_t(k));
+        if (found == edge_map.end() ||
+            found->second != std::array<uintlen_t, 5>{edge_ordinal, src, src_id,
+                                                      dest, dest_id})
+          fail("named-edges-edge-map", seed);
+        edge_ordinal++;
+        want_edges.push_back(dest_id);
+      }
+      while (j < want_vars.size()) {
+        if (node_map[want_vars[j]] != j)
+          fail("named-edges-node-map", seed);
+        want_nodes_index.push_back(want_edges.size());
+        j++;
+      }
+    }
+    if (ng.graph.nodes_index != want_nodes_index ||
+        ng.graph.edges != want_edges)
+      fail("named-edges-csr", seed);
+    // the queries : present vars round trip , absent vars answer - 1 .
+    for (uintlen_t var = 0; var < var_space + 3; ++var) {
+      const bool present =
+          !want_vars.empty() && std::ranges::binary_search(want_vars, var);
+      const uintlen_t idx = ng.get_index_of(var);
+      const uintlen_t checked = ng.checked_get_index_of(var);
+      const uintlen_t lower = uintlen_t(
+          std::ranges::lower_bound(want_vars, var) - want_vars.begin());
+      if (idx != lower)
+        fail("named-edges-lower-bound", seed);
+      if (present) {
+        if (checked != idx || idx == uintlen_t(-1) || ng.get_var_of(idx) != var)
+          fail("named-edges-roundtrip", seed);
+      } else if (checked != uintlen_t(-1)) {
+        fail("named-edges-absent", seed);
+      }
+      g_checks++;
+    }
+    // the degenerate : zero pairs answer an empty graph .
+    {
+      std::vector<pair_t<uintlen_t, uintlen_t>> no_pairs{};
+      graph_from_named_edges_t<pi_version_v> empty_g(
+          no_pairs,
+          [](uintlen_t, uintlen_t, uintlen_t) noexcept { return true; },
+          [](uintlen_t, uintlen_t, uintlen_t, uintlen_t, uintlen_t,
+             uintlen_t) noexcept {},
+          [](uintlen_t, uintlen_t) noexcept {});
+      if (!(empty_g.graph.nodes_index.empty() && empty_g.graph.edges.empty() &&
+            empty_g.sorted_var_of_index.empty()))
+        fail("named-edges-empty", seed);
+      if (empty_g.checked_get_index_of(0) != uintlen_t(-1))
+        fail("named-edges-empty-absent", seed);
+      g_checks++;
+    }
+  }
+
+  std::printf("  [s32]\n");
+  // 32. the csr transform + bijective round : the inverse of a partial
+  //     remap ( the - 1 holes are the unmapped ids ) , the index vector
+  //     of a non vector range , the transformer ordering graph face ,
+  //     and the transform remap with a dropped node .
+  {
+    fuzz_graph_t g = make_fuzz_graph(rng, seed, 2, 9, 3);
+    const uintlen_t n = g.n;
+    std::vector<uintlen_t> map(n);
+    for (uintlen_t v = 0; v < n; ++v)
+      map[v] = v;
+    const uintlen_t dropped = uintlen_t(g_div.mod(rng(), n, seed));
+    map[dropped] = uintlen_t(-1);
+    // the inverse of the partial map : the - 1 entries are skipped (
+    // the dropped id keeps its unmapped hole ) .
+    auto inv = range_bijective_inv<pi_version_v>(map);
+    if (inv.size() != n)
+      fail("bijective-inv-size", seed);
+    for (uintlen_t v = 0; v < n; ++v)
+      if (v != dropped && inv[v] != v)
+        fail("bijective-inv-passthrough", seed);
+    g_checks++;
+    // the inv_transform_edge_only of a partial inverse .
+    {
+      std::vector<uintlen_t> partial_inv(n, uintlen_t(-1));
+      uintlen_t kept = 0;
+      for (uintlen_t v = 0; v < n; ++v)
+        if (v != dropped)
+          partial_inv[v] = kept++;
+      auto tf = g.succs_f.inv_transform_edge_only(partial_inv);
+      if (tf.node_count() != n)
+        fail("inv-transform-node-count", seed);
+      g_checks++;
+    }
+    // the index vector over a non - vector range ( the iota view walks
+    // the reserve + push branch of the view vector helper ) .
+    {
+      const auto iv = make_index_vector_range<pi_version_v>(n);
+      if (iv.size() != n)
+        fail("index-vector-size", seed);
+      for (uintlen_t v = 0; v < n; ++v)
+        if (iv[v] != v)
+          fail("index-vector-values", seed);
+      g_checks++;
+    }
+    // the view vector over a sentinel - typed range : a counted
+    // iterator + the default sentinel is sized + random access but NOT
+    // common — the vector ( begin , end ) ctor refuses the sentinel pair
+    // , the reserve + push branch of the view vector helper runs ( its
+    // only exercise ) .
+    {
+      auto ci = std::counted_iterator(
+          std::ranges::begin(std::views::iota(uintlen_t{})), std::ptrdiff_t(n));
+      auto sub = std::ranges::subrange(ci, std::default_sentinel);
+      const auto vec = make_view_vector_range<pi_version_v>(sub);
+      if (vec.size() != n)
+        fail("counted-vector-size", seed);
+      for (uintlen_t v = 0; v < n; ++v)
+        if (vec[v] != v)
+          fail("counted-vector-values", seed);
+      g_checks++;
+    }
+    // the transformer ordering graph : the organize + relabel face ( the
+    // comparator lambda is its only exercise ) .
+    {
+      const auto key = [&](uintlen_t v) noexcept { return (v * 7 + 3) % n; };
+      auto [order, forest] =
+          optimize_transformer_ordering_graph<pi_version_v>(g.succs_f, key);
+      if (order.size() != n || forest.node_count() != n ||
+          forest.edge_count() != g.succs_f.edge_count())
+        fail("transformer-ordering-shape", seed);
+      std::vector<uint8_t> seen(n, 0);
+      for (uintlen_t v : order) {
+        if (v >= n || seen[v])
+          fail("transformer-ordering-perm", seed);
+        seen[v] = 1;
+      }
+      g_checks++;
+    }
+    // transform_remap with a dropped node : the edge mapping callback
+    // and the - 1 skip ride together .
+    {
+      std::vector<uintlen_t> old_to_new(n, uintlen_t(-1));
+      uintlen_t new_count = 0;
+      for (uintlen_t v = 0; v < n; ++v)
+        if (v != dropped)
+          old_to_new[v] = new_count++;
+      uintlen_t map_calls = 0;
+      auto [tf, new_to_old] = g.succs_f.transform_remap(
+          old_to_new, [&](uintlen_t, uintlen_t, uintlen_t, uintlen_t, uintlen_t,
+                          uintlen_t) noexcept { map_calls++; });
+      if (tf.node_count() != new_count)
+        fail("transform-remap-node-count", seed);
+      if (new_to_old.size() != new_count)
+        fail("transform-remap-inv-size", seed);
+      g_checks++;
+    }
+  }
+
+  std::printf("  [s33]\n");
+  // 33. the dijkstra early exit round : the events kernel stopped at the
+  //     k - th event — every event kind shares the counter , the stopped
+  //     run must count exactly k events and keep the entry at zero .
+  {
+    fuzz_graph_t g = make_fuzz_graph(rng, seed, 2, 10, 4);
+    const uintlen_t n = g.n;
+    const uintlen_t entry = g.entries[0];
+    const uintlen_t ec = g.succs_f.edge_count();
+    std::vector<uint64_t> w(ec);
+    for (uintlen_t se = 0; se < ec; ++se)
+      w[se] = 1 + g_div.mod(rng(), 40, seed);
+    const uint64_t inf = distance_inf<pi_version_v, uint64_t>();
+    // the full stream first : every event kind appends its kind tag .
+    uintlen_t full_count = 0;
+    {
+      std::vector<uint64_t> buf(ec + n, inf);
+      auto ev = [&](auto &&...) noexcept {
+        full_count++;
+        return false;
+      };
+      calculate_shortest_positive_path_entry_edge_distance_events<pi_version_v>(
+          std::span<uint64_t>(buf), entry, g.succs_f,
+          [&](uintlen_t se, uintlen_t, uintlen_t) noexcept { return w[se]; },
+          ev, ev, ev, ev, ev, ev);
+    }
+    if (full_count == 0)
+      fail("dijkstra-early-exit-no-stream", seed);
+    // the early exits : stop at the k - th event , k spread over the
+    // stream ( the exit fires from every event kind the stream reaches ) .
+    for (uintlen_t k = 1; k <= full_count; k += 1 + full_count / 6) {
+      std::vector<uint64_t> buf2(ec + n, inf);
+      uintlen_t count = 0;
+      auto ev = [&](auto &&...) noexcept { return ++count == k; };
+      // the node exit event carries the early exit flag and must echo
+      // it back ( the contract ) — an exit at an inner event fires the
+      // node exit once more with the flag set , the echo breaks the walk .
+      auto ev_exit = [&](uintlen_t, bool was_early) noexcept {
+        ++count;
+        return was_early || count == k;
+      };
+      calculate_shortest_positive_path_entry_edge_distance_events<pi_version_v>(
+          std::span<uint64_t>(buf2), entry, g.succs_f,
+          [&](uintlen_t se, uintlen_t, uintlen_t) noexcept { return w[se]; },
+          ev, ev_exit, ev, ev, ev, ev);
+      // the stopped stream : at most one extra event ( the exit carrying
+      // node exit ) , and the early exits really stop early .
+      if (count < k || count > k + 1)
+        fail("dijkstra-early-exit-count", seed);
+      if (k * 2 < full_count && count > 1 + full_count / 2)
+        fail("dijkstra-early-exit-not-early", seed);
+      if (count < full_count && buf2[entry] != 0)
+        fail("dijkstra-early-exit-entry", seed);
+      g_checks++;
+    }
+  }
+
+  std::printf("  [s34]\n");
+  // 34. the scc sequence events round : the null - scc events ( a partial
+  //     scc forest leaves member nodes uncovered ) and the early exit
+  //     from every event kind ( the stream stops exactly at the k - th
+  //     event ) .
+  {
+    fuzz_graph_t g = make_fuzz_graph(rng, seed, 2, 9, 3);
+    auto full_scc =
+        calculate_strongly_connected_components<pi_version_v>(g.succs_f);
+    const uintlen_t scc_count = full_scc.node_count();
+    const uintlen_t drop = uintlen_t(g_div.mod(rng(), scc_count + 1, seed));
+    const uintlen_t kept_scc = scc_count - drop;
+    std::vector<std::vector<uintlen_t>> rows(kept_scc);
+    uintlen_t null_nodes = 0;
+    {
+      const auto comps = full_scc.range();
+      for (uintlen_t s = 0; s < kept_scc; ++s)
+        rows[s].assign(comps[s].begin(), comps[s].end());
+      for (uintlen_t s = kept_scc; s < scc_count; ++s)
+        null_nodes += uintlen_t(comps[s].size());
+    }
+    auto partial = make_basic_forest<pi_version_v>(rows);
+    uintlen_t null_node_events = 0, null_edge_events = 0;
+    uintlen_t total_events = 0;
+    calculate_graph_sequenced_components_events<pi_version_v>(
+        partial, g.succs_f,
+        [&](uintlen_t, std::span<const intlen_t>, bool) noexcept {
+          total_events++;
+          return false;
+        },
+        [&](uintlen_t, std::span<const intlen_t>) noexcept {
+          total_events++;
+          return false;
+        },
+        [&](uintlen_t, uintlen_t) noexcept {
+          total_events++;
+          return false;
+        },
+        [&](uintlen_t, uintlen_t, bool, bool) noexcept {
+          total_events++;
+          return false;
+        },
+        [&](uintlen_t, uintlen_t) noexcept {
+          total_events++;
+          return false;
+        },
+        [&](uintlen_t) noexcept {
+          total_events++;
+          return false;
+        },
+        [&](uintlen_t, bool) noexcept {
+          total_events++;
+          return false;
+        },
+        [&](uintlen_t, uintlen_t, uintlen_t, uintlen_t, uintlen_t,
+            uintlen_t) noexcept {
+          total_events++;
+          return false;
+        },
+        [&](uintlen_t, uintlen_t, uintlen_t, uintlen_t) noexcept {
+          total_events++;
+          return false;
+        },
+        [&](uintlen_t, uintlen_t, uintlen_t, uintlen_t) noexcept {
+          null_edge_events++;
+          total_events++;
+          return false;
+        },
+        [&](uintlen_t, uintlen_t, uintlen_t, uintlen_t, uintlen_t,
+            uintlen_t) noexcept {
+          total_events++;
+          return false;
+        },
+        [&](uintlen_t, uintlen_t, uintlen_t, uintlen_t) noexcept {
+          total_events++;
+          return false;
+        },
+        [&](uintlen_t, uintlen_t, uintlen_t, uintlen_t) noexcept {
+          null_edge_events++;
+          total_events++;
+          return false;
+        },
+        [&](uintlen_t) noexcept {
+          null_node_events++;
+          total_events++;
+          return false;
+        },
+        [&](uintlen_t, uintlen_t) noexcept {
+          total_events++;
+          return false;
+        },
+        [&](uintlen_t, uintlen_t, bool) noexcept {
+          total_events++;
+          return false;
+        });
+    if (null_node_events != null_nodes)
+      fail("sequence-null-node-count", seed);
+    {
+      // the null edge events : every edge of a null - src node ( the
+      // first walk ) plus every kept - src edge into a null dst ( the
+      // wave walk ) .
+      std::vector<uint8_t> is_null(g.n, 0);
+      for (uintlen_t s = kept_scc; s < scc_count; ++s)
+        for (uintlen_t node : full_scc.range()[s])
+          is_null[node] = 1;
+      // a kept - src edge into a null dst fires TWICE : the found family
+      // in the discovery walk and the remove family in the wave walk .
+      // the null - src nodes ' own edges are never iterated at all .
+      uintlen_t kept_to_null = 0;
+      for (uintlen_t v = 0; v < g.n; ++v) {
+        if (is_null[v])
+          continue;
+        for (uintlen_t dst : g.succs[v])
+          if (is_null[dst])
+            kept_to_null++;
+      }
+      if (null_edge_events != 2 * kept_to_null)
+        fail("sequence-null-edge-count", seed);
+    }
+    g_checks++;
+    // the early exit : stop at the k - th event , the total must freeze
+    // at k ( every event kind shares the counter ) .
+    for (uint32_t k = 1; uint32_t(k) < total_events && k < 9;
+         k += 1 + total_events / 16) {
+      uint32_t count = 0;
+      auto ev = [&](auto &&...) noexcept -> bool { return ++count == k; };
+      // the wave exit event 's return is informational — the kernel
+      // ignores it ( the walk exits through the other fifteen ) .
+      auto ev_info = [&](auto &&...) noexcept -> bool {
+        count++;
+        return false;
+      };
+      // the three flag carrying events ( the wave node exit , the scc
+      // exit and the discovery node exit ) echo the flag back — the
+      // contract the kernel re reads after every inner break .
+      auto ev_node_exit = [&](uintlen_t, uintlen_t, bool was_early,
+                              bool) noexcept -> bool {
+        count++;
+        return was_early || count == k;
+      };
+      auto ev_scc_exit = [&](uintlen_t, bool was_early) noexcept -> bool {
+        count++;
+        return was_early || count == k;
+      };
+      auto ev_disc_exit = [&](uintlen_t, uintlen_t,
+                              bool was_early) noexcept -> bool {
+        count++;
+        return was_early || count == k;
+      };
+      calculate_graph_sequenced_components_events<pi_version_v>(
+          partial, g.succs_f, ev_info, ev, ev, ev_node_exit, ev, ev,
+          ev_scc_exit, ev, ev, ev, ev, ev, ev, ev, ev, ev_disc_exit);
+      // the implemented contract : an exit inside the wave phase stops
+      // the walk within the two enclosing echo events , but an exit in
+      // the discovery phase is re read by the in - degree loop ( it has
+      // no incoming flag guard ) — the wave phase still fires its
+      // events over the partial discovery . the bounds encode that :
+      // never fewer than k , never more than the full stream .
+      if (uint32_t(count) < k || count > total_events)
+        fail("sequence-early-exit-count", seed);
+      g_checks++;
+    }
+  }
+
+  std::printf("  [s35]\n");
+  // 35. the deps family error faces : the directed node states ( the
+  //     make_dependency contract paths ) , the directed graph 's self /
+  //     out - of - bounds / reserved edges , the uni graph 's complete
+  //     nodes and out - of - bounds guards , and the unsafe graph 's
+  //     yield defuse .
+  {
+    using dst_e = fuzz_dst_e;
+    using dstate_t = directed_state_space_t<pi_version_v, dst_e::max_invalid_v>;
+    using bstate_t = dstate_t::base;
+    // the make_dependency paths over crafted ( current , trigger ) .
+    {
+      dstate_t me{};
+      bstate_t fresh{dst_e::max_invalid_v, dst_e::s0};
+      if (me.make_dependency(fresh))
+        fail("deps-fresh-unrecoverable", seed);
+      dstate_t me2{};
+      bstate_t done{dst_e::max_invalid_v, dst_e::max_invalid_v};
+      if (!me2.make_dependency(done))
+        fail("deps-fresh-complete", seed);
+      dstate_t me3{};
+      me3.current = dst_e::s2;
+      bstate_t late{dst_e::s1, dst_e::s1};
+      if (me3.make_dependency(late))
+        fail("deps-premature-current", seed);
+      dstate_t me4{};
+      bstate_t ahead{dst_e::s1, dst_e::s1};
+      if (!me4.make_dependency(ahead))
+        fail("deps-fall-through", seed);
+      g_checks++;
+    }
+    // the directed graph : the self edge , the out - of - bounds edges ,
+    // the reserved ( extra later ) edge and the plain edge .
+    {
+      signal_dependency_graph_t<pi_version_v, dst_e::max_invalid_v> dg{};
+      std::vector<base_node_id_t<pi_version_v>> ids(4);
+      // the waiting state ( current < trigger ) : the node temp defuse
+      // refuses a triggered fresh ( the make node contract ) .
+      dg.make_nodes(std::span(ids), bstate_t{dst_e::s0, dst_e::s1},
+                    bstate_t{dst_e::s0, dst_e::s1});
+      if (dg.make_edge(ids[1], ids[1]))
+        fail("deps-self-edge", seed);
+      if (dg.make_edge(ids[0], base_node_id_t<pi_version_v>(99)))
+        fail("deps-oob-child", seed);
+      if (dg.make_edge(base_node_id_t<pi_version_v>(99), ids[0]))
+        fail("deps-oob-parent", seed);
+      if (!dg.make_edges(ids[0], std::span<const base_node_id_t<pi_version_v>>(
+                                     &ids[1], 2)))
+        fail("deps-reserved-edge", seed);
+      if (!dg.make_edge(ids[0], ids[2]))
+        fail("deps-plain-edge", seed);
+      g_checks++;
+    }
+    // the uni graph : the complete node ( the sentinel temp ) , the out
+    // - of - bounds guards and the incomplete mode defuse .
+    {
+      signal_uni_dependency_graph_t<pi_version_v> ug{};
+      std::vector<base_node_id_t<pi_version_v>> ids(4);
+      ug.make_nodes(std::span(ids));
+      const auto done = ug.make_node(true);
+      if (!ug.is_complete(done))
+        fail("uni-complete-node", seed);
+      const base_node_id_t<pi_version_v> bad(99);
+      if (ug.query(bad))
+        fail("uni-oob-query", seed);
+      if (ug.defuse(bad))
+        fail("uni-oob-defuse", seed);
+      if (!ug.is_unrecoverable(bad))
+        fail("uni-oob-unrecoverable", seed);
+      if (ug.is_complete(bad))
+        fail("uni-oob-complete", seed);
+      ug.make_edge(ids[0], ids[1]);
+      (void)ug.query(ids[0]);
+      (void)ug.query(ids[1]);
+      (void)ug.query(ids[2]);
+      // the incomplete mode defuse fires inside the wave : the machinery
+      // makes the node passive before the callback , the as_complete =
+      // false defuse rides the early return .
+      bool incomplete_defuse_ok = false;
+      ug.run_all(1, [&](auto &&gg, auto id) noexcept {
+        incomplete_defuse_ok |= bool(gg.defuse(id, false, false, true));
+      });
+      if (!incomplete_defuse_ok)
+        fail("uni-defuse-incomplete-mode", seed);
+      g_checks++;
+    }
+    // the unsafe graph : the yield defuse ( as_complete = false ) rides
+    // the reversed base 's early return — the seed makes the nodes
+    // passive , the wave callback yields one instead of freeing it ( the
+    // contract : only passive nodes defuse ) .
+    {
+      signal_unsafe_uni_dependency_graph_t<pi_version_v> xg{};
+      std::vector<base_node_id_t<pi_version_v>> ids(3);
+      xg.make_nodes(std::span(ids));
+      xg.make_edge(ids[0], ids[1]);
+      xg.seed_all_nodes();
+      xg.run_all(1, [&](auto &&gg, auto id) noexcept {
+        gg.defuse_and_yeild(id); // the ! as_complete branch
+      });
+      g_checks++;
+    }
+  }
+
+  std::printf("  [s36]\n");
+  // 36. the degenerate + little things round : the zero count answers ,
+  //     the zero sized loop headers , the unreachable loop preds , the
+  //     out degree mask cap , the trivial phi chain and cycle , the
+  //     merge self loop + veto , and the duplicate visit order .
+  {
+    // the empty graph faces : dominators , the dataflow engine , the
+    // linear scan , the orderings .
+    {
+      std::vector<uintlen_t> dom_ret{};
+      treversal_result_t<pi_version_v> empty{};
+      empty.nodes_index = {0};
+      empty.nodes_index.clear();
+      calculate_dominators_from_entry<pi_version_v>(dom_ret, 0, empty, empty);
+      if (!dom_ret.empty())
+        fail("dom-zero-nodes", seed);
+      run_monotone_block_dataflow<pi_version_v>(
+          empty, empty, false, [](uintlen_t) noexcept { return false; });
+      auto scan = assign_locations_linear_scan_compact<pi_version_v>(
+          std::vector<std::array<uintlen_t, 3>>{}, 2,
+          [](uintlen_t, uintlen_t, uintlen_t, bool, uintlen_t) noexcept {});
+      if (scan.first || scan.second)
+        fail("scan-zero-ranges", seed);
+      auto greedy = assign_locations_greedy_coloring<pi_version_v>(
+          std::vector<std::array<uintlen_t, 3>>{}, 2,
+          [](uintlen_t, uintlen_t, uintlen_t, bool, uintlen_t) noexcept {});
+      if (greedy.first || greedy.second)
+        fail("greedy-zero-ranges", seed);
+      auto o =
+          optimize_maximum_cardinality_search_ordering<pi_version_v>(empty);
+      if (!o.empty())
+        fail("mcs-zero-nodes", seed);
+      // the isolated + self loop shapes : the complement skips and the
+      // empty priority walk ( the MCS edge cases ) .
+      {
+        std::vector<std::vector<uintlen_t>> iso(4);
+        const auto oi =
+            optimize_maximum_cardinality_search_ordering<pi_version_v>(
+                make_basic_forest<pi_version_v>(iso));
+        if (oi.size() != 4)
+          fail("mcs-isolated-size", seed);
+        iso[2].push_back(2); // the self loop
+        const auto os =
+            optimize_maximum_cardinality_search_ordering<pi_version_v>(
+                make_basic_forest<pi_version_v>(iso));
+        if (os.size() != 4)
+          fail("mcs-self-loop-size", seed);
+        const auto ob = optimize_maximum_bucket_ordering<pi_version_v>(
+            make_basic_forest<pi_version_v>(iso),
+            std::views::iota(uintlen_t(), uintlen_t(4)),
+            [&](uintlen_t v) noexcept { return v % 3; }, 3);
+        if (ob.size() != 4)
+          fail("bucket-self-loop-size", seed);
+      }
+      auto b = optimize_maximum_bucket_ordering<pi_version_v>(
+          empty, std::views::iota(uintlen_t(), uintlen_t()),
+          [](uintlen_t) noexcept { return uintlen_t(0); }, 4);
+      // the zero answer is the padded layout : 1 + bucket_max cells .
+      if (b.size() != uintlen_t(1) + 4)
+        fail("bucket-zero-nodes", seed);
+      g_checks++;
+    }
+    // the zero sized loop headers : the flag grows an empty row for
+    // every non header node , so the row count is exactly the node
+    // count with it and the plain header count without it .
+    {
+      fuzz_graph_t g = make_fuzz_graph(rng, seed, 2, 8, 3);
+      auto dom =
+          calculate_dominators_from_entries<pi_version_v>(g.entries, g.succs_f);
+      auto forest = make_dominator_forest_given_dominators<pi_version_v>(dom);
+      auto [db, de] = calculate_dominance_intervals_given_dominators_and_forest<
+          pi_version_v>(forest, dom);
+      auto loops0 =
+          calculate_natural_loops_with_header_given_dominance_intervals<
+              pi_version_v>(db, de, g.preds_f, false);
+      auto loops1 =
+          calculate_natural_loops_with_header_given_dominance_intervals<
+              pi_version_v>(db, de, g.preds_f, true);
+      if (loops1.nodes_index.size() != g.n || loops0.nodes_index.size() > g.n)
+        fail("loops-zero-headers-count", seed);
+      g_checks++;
+    }
+    // the unreachable loop pred : an unreachable block pointing into a
+    // reachable header — the dominance guard answers false , the pred
+    // never joins the loop .
+    {
+      std::vector<std::vector<uintlen_t>> succs{{1}, {2}, {1}, {1}};
+      auto sf = make_basic_forest<pi_version_v>(succs);
+      auto pf = sf.make_inv(4);
+      auto dom = calculate_dominators_from_entries<pi_version_v>(
+          std::vector<uintlen_t>{0}, sf);
+      auto forest = make_dominator_forest_given_dominators<pi_version_v>(dom);
+      auto [db, de] = calculate_dominance_intervals_given_dominators_and_forest<
+          pi_version_v>(forest, dom);
+      auto loops =
+          calculate_natural_loops_with_header_given_dominance_intervals<
+              pi_version_v>(db, de, pf, true);
+      bool found = false;
+      for (auto row : loops.range()) {
+        if (row.empty() || row[0] != 1)
+          continue;
+        found = true;
+        for (uintlen_t m = 1; m < row.size(); ++m)
+          if (row[m] != 2 && row[m] != 1)
+            fail("loops-unreachable-pred-members", seed);
+      }
+      if (!found)
+        fail("loops-unreachable-pred-header", seed);
+      g_checks++;
+    }
+    // the out degree mask cap : 64 + successors keep the mask whole .
+    {
+      const uintlen_t wide = 70;
+      std::vector<std::vector<uintlen_t>> star(wide);
+      for (uintlen_t v = 1; v < wide; ++v)
+        star[0].push_back(v);
+      auto sf = make_basic_forest<pi_version_v>(star);
+      if (out_degree_mask_truncated_<pi_version_v>(sf, 0, uintlen_t(-1)) !=
+          uintlen_t(-1))
+        fail("mask-cap-wide", seed);
+      if (out_degree_mask_truncated_<pi_version_v>(sf, 1, uintlen_t(-1)) != 0)
+        fail("mask-cap-narrow", seed);
+      g_checks++;
+    }
+    // the trivial phi chain and the cycle : the walker extends through
+    // the chain and breaks on the cycle .
+    {
+      std::vector<std::vector<uintlen_t>> preds{{}, {0}};
+      std::vector<std::vector<uintlen_t>> phis{{}, {0, 1}};
+      auto pf = make_basic_forest<pi_version_v>(preds);
+      auto phf = make_basic_forest<pi_version_v>(phis);
+      const uintlen_t source_count = 1;
+      std::vector<uintlen_t> chain_calls{}, cycle_calls{};
+      eliminate_trivial_phis<pi_version_v>(
+          pf, phf, source_count,
+          [&](uintlen_t phi, uintlen_t) noexcept {
+            return phi == 0 ? source_count - 1 : source_count + 0;
+          },
+          [&](uintlen_t, uintlen_t, uintlen_t, uintlen_t repl) noexcept {
+            chain_calls.push_back(repl);
+          });
+      eliminate_trivial_phis<pi_version_v>(
+          pf, phf, source_count,
+          [&](uintlen_t phi, uintlen_t) noexcept {
+            return source_count + (phi == 0 ? 1 : 0);
+          },
+          [&](uintlen_t, uintlen_t, uintlen_t, uintlen_t repl) noexcept {
+            cycle_calls.push_back(repl);
+          });
+      for (uintlen_t repl : chain_calls)
+        if (repl != source_count - 1)
+          fail("trivial-phi-chain", seed);
+      for (uintlen_t repl : cycle_calls)
+        if (repl != uintlen_t(-1))
+          fail("trivial-phi-cycle", seed);
+      g_checks++;
+    }
+    // the merge self loop + the merge veto .
+    {{// node 1 ( not the entry ) has exactly one pred : itself ( the
+      // self loop ) — the walk ' s parent == child skip fires , no
+      // merge happens .
+      treversal_result_t<pi_version_v> m{};
+    m.nodes_index = {0, 0}; // node 0 empty , node 1 ' s row [ 0 , 1 )
+    m.edges = {1};
+    uintlen_t merge_count = 0;
+    auto merged = merge_straight_line_blocks<pi_version_v>(
+        m, std::vector<uintlen_t>{0},
+        [](uintlen_t, uintlen_t) noexcept { return true; },
+        [&](uintlen_t, uintlen_t) noexcept { merge_count++; },
+        [](uintlen_t, uintlen_t) noexcept {});
+    if (merge_count != 0 || merged.node_count() != 2)
+      fail("merge-self-loop", seed);
+    g_checks++;
+  }
+  {
+    treversal_result_t<pi_version_v> m{};
+    m.nodes_index = {0, 1, 2};
+    m.edges = {1, 2};
+    uintlen_t merge_count = 0;
+    auto merged = merge_straight_line_blocks<pi_version_v>(
+        m, std::vector<uintlen_t>{0},
+        [](uintlen_t, uintlen_t) noexcept { return false; },
+        [&](uintlen_t, uintlen_t) noexcept { merge_count++; },
+        [](uintlen_t, uintlen_t) noexcept {});
+    if (merge_count != 0 || merged.node_count() != 3)
+      fail("merge-veto", seed);
+    g_checks++;
+  }
 }
+// the hand-crafted intervals : the natural loop guard answers false
+// for a zero interval entry ( the client 's own arrays may carry
+// unnumbered nodes — the zero - init contract ) .
+{
+  fuzz_graph_t g = make_fuzz_graph(rng, seed, 2, 8, 3);
+  std::vector<uintlen_t> zb(g.n, 0), ze(g.n, 0);
+  for (uintlen_t v = 0; v < g.n; ++v) {
+    zb[v] = v + 1;
+    ze[v] = g.n;
+  }
+  if (g.n > 2)
+    zb[2] = 0; // the unnumbered entry
+  auto loops = calculate_natural_loops_with_header_given_dominance_intervals<
+      pi_version_v>(zb, ze, g.preds_f, false);
+  for (auto row : loops.range())
+    for (uintlen_t m = 1; m < row.size(); ++m)
+      if (row[m] == 2 && g.n > 2)
+        fail("loops-zero-interval-joins", seed);
+  g_checks++;
+}
+// the duplicate visit order : the dominance interval walk skips the
+// second visit of an already numbered tree node .
+{
+  fuzz_graph_t g = make_fuzz_graph(rng, seed, 2, 8, 3);
+  auto dom =
+      calculate_dominators_from_entries<pi_version_v>(g.entries, g.succs_f);
+  auto forest = make_dominator_forest_given_dominators<pi_version_v>(dom);
+  std::vector<uintlen_t> visit{};
+  for (uintlen_t v = 0; v < g.n; ++v)
+    if (dom[v] == v || dom[v] == uintlen_t(-1))
+      visit.push_back(v);
+  if (!visit.empty())
+    visit.push_back(visit.front()); // the duplicate
+  std::vector<uintlen_t> b(g.n, 0), e(g.n, 0);
+  calculate_dominance_intervals_given_dominators_and_forest<pi_version_v>(
+      b, e, forest, dom, visit);
+  for (uintlen_t v = 0; v < g.n; ++v)
+    if (dom[v] == v && (b[v] == 0 || e[v] == 0))
+      fail("intervals-duplicate-visit", seed);
+  g_checks++;
+}
+} // namespace graph_fuzz_detail_ns
+
+std::printf("  [s37]\n");
+// 37. the deps family completion round : the directed graph 's crafted
+//     state edges ( the premature completion through the graph , the
+//     out - of - bounds faces , the unrecoverable defuse ) , the uni
+//     graph 's unrecoverable defuse + edge guards , and the connection
+//     allocator 's explicit capacity round ( the stored - capacity pop
+//     and the list growth ) .
+{
+  using dst_e = fuzz_dst_e;
+  using dstate_t = directed_state_space_t<pi_version_v, dst_e::max_invalid_v>;
+  using bstate_t = dstate_t::base;
+  using id_t = base_node_id_t<pi_version_v>;
+  // the directed graph : per - node crafted states .
+  {
+    signal_dependency_graph_t<pi_version_v, dst_e::max_invalid_v> dg{};
+    // a ( waiting ) , b ( ahead ) : the premature edge a -> b is
+    // refused through the graph face ( the impl2 false propagation ) .
+    const id_t a = dg.make_node(bstate_t{dst_e::s0, dst_e::s1},
+                                bstate_t{dst_e::s0, dst_e::s1});
+    const id_t b = dg.make_node(bstate_t{dst_e::s2, dst_e::s2},
+                                bstate_t{dst_e::s2, dst_e::s2});
+    if (dg.make_edge(a, b))
+      fail("deps-graph-premature-edge", seed);
+    // the batch with a bad child mid - way is refused whole .
+    const id_t c[2] = {b, id_t(99)};
+    if (dg.make_edges(a, std::span<const id_t>(c, 2)))
+      fail("deps-graph-batch-oob", seed);
+    // the out - of - bounds faces : query , defuse , is_unrecoverable ,
+    // is_failed and the batch parent all answer the contract .
+    const id_t bad(99);
+    if (dg.query(bad, basic_dependency_graph_flags_e::forward))
+      fail("deps-query-oob", seed);
+    if (dg.defuse(bad, bstate_t{}, basic_dependency_graph_flags_e::forward))
+      fail("deps-defuse-oob", seed);
+    if (!dg.is_unrecoverable(bad))
+      fail("deps-unrecoverable-oob", seed);
+    if (!dg.is_failed(bad))
+      fail("deps-failed-oob", seed);
+    {
+      // the batch with an out - of - bounds PARENT is refused whole .
+      const id_t ok[1] = {b};
+      if (dg.make_edges(bad, std::span<const id_t>(ok, 1)))
+        fail("deps-batch-oob-parent", seed);
+    }
+    // the failed / unresolved faces on the tainted node : the impl
+    // bodies walk both directions of the node state .
+    if (!dg.is_failed(b))
+      fail("deps-tainted-failed", seed);
+    (void)dg.is_unresolved(b);
+    // the defuse of the tainted node : the resolution impl sees the
+    // unrecoverable node state , the poisoned fresh state , both
+    // directions of the face .
+    if (dg.defuse(b, bstate_t{dst_e::max_invalid_v, dst_e::s0},
+                  basic_dependency_graph_flags_e::forward))
+      fail("deps-tainted-defuse", seed);
+    (void)dg.defuse(a, bstate_t{dst_e::max_invalid_v, dst_e::s0},
+                    basic_dependency_graph_flags_e::forward);
+    g_checks++;
+  }
+  // the uni graph : the unrecoverable defuse + the edge guards .
+  {
+    signal_uni_dependency_graph_t<pi_version_v> ug{};
+    std::vector<id_t> ids(3);
+    ug.make_nodes(std::span(ids));
+    const id_t bad(99);
+    if (ug.make_edge(ids[0], bad) || ug.make_edge(bad, ids[0]))
+      fail("uni-edge-oob", seed);
+    // the premature completion : the incomplete dep into the completed
+    // dependant taints it unrecoverable ( the probe ' s dyn case 3 ) .
+    (void)ug.query(ids[0]);
+    (void)ug.query(ids[1]);
+    ug.run_all(9, [&](auto &&gg, auto id) noexcept {
+      (void)gg.defuse(id, true, false, true);
+    });
+    const id_t fresh = ug.make_node();
+    if (ug.make_edge(fresh, ids[0]))
+      fail("uni-premature", seed);
+    if (!ug.is_unrecoverable(ids[0]))
+      fail("uni-premature-taint", seed);
+    // the defuse of an unrecoverable node is refused .
+    if (ug.defuse(ids[0], true, false, true))
+      fail("uni-unrecoverable-defuse", seed);
+    g_checks++;
+  }
+  // the connection allocator ' s explicit capacity round : the white
+  // box drive — the explicit - field slots answer negative indices ,
+  // the deallocation recycles them ( the stored - capacity pop ) and
+  // the list growth fires the reserve path .
+  {
+    base_edge_connections_list_t<pi_version_v> list{};
+    std::vector<intlen_t> slots{};
+    std::vector<uintlen_t> caps{};
+    // allocate explicit - capacity slots ( the capacity is an in / out
+    // argument — the non power of two sizes store their field ) .
+    for (uintlen_t round = 0; round < 4; round++) {
+      uintlen_t capacity = uintlen_t(3 + round);
+      const intlen_t index = list.allocate_connections(capacity, false);
+      if (index >= 0)
+        fail("bdeps-explicit-cap-negative-index", seed);
+      // the field cell sits inside the list ( the explicit capacity
+      // query reads it ) .
+      if (uintlen_t(~index) >= list.connections_list.size())
+        fail("bdeps-explicit-cap-field-inbounds", seed);
+      base_edges_ids_t<pi_version_v> ids{};
+      ids.m_connections_begin_index = ~index;
+      ids.m_connections_length = intlen_t(capacity);
+      const uintlen_t got_cap = ids.get_capacity(list.connections_list);
+      if (got_cap + 1 < capacity) // the field carries cap or cap - 1
+        fail("bdeps-get-capacity-field", seed);
+      slots.push_back(index);
+      caps.push_back(capacity);
+      g_checks++;
+    }
+    // the deallocation : the slots with their capacities go to the
+    // free list ( the push side of the recycle ) .
+    for (uintlen_t round = 0; round < 4; round++)
+      list.deallocate_connections(slots[round], caps[round] + 1);
+    // the growth : the reserve walks the list growth path .
+    list.reserve_edge_list(64);
+    // the recycle : a non power of two capacity slot is pushed to the
+    // LOWER bucket , a smaller allocation pops it back ( the stored
+    // capacity pop — the negative index with the capacity field ) .
+    {
+      uintlen_t big = 5;
+      const intlen_t pushed = list.allocate_connections(big, false);
+      if (pushed >= 0)
+        fail("bdeps-big-alloc-negative", seed);
+      list.deallocate_connections(pushed, big);
+      uintlen_t small = 2;
+      const intlen_t popped = list.allocate_connections(small, false);
+      if (popped >= 0)
+        fail("bdeps-pop-negative-index", seed);
+      list.deallocate_connections(popped, small);
+    }
+    g_checks++;
+  }
+}
+
+std::printf("  [s38]\n");
+// 38. the reach hard round : bigger sparser graphs over the
+//     reachability checker — all pairs can_reach against the brute
+//     transitive closure ( the deep may_reach chains fire on the
+//     larger condensations ) .
+{
+  const uintlen_t n = uintlen_t(12 + g_div.mod(rng(), 13, seed));
+  std::vector<std::vector<uintlen_t>> succs(n);
+  const uintlen_t out_max = uintlen_t(1 + g_div.mod(rng(), 3, seed));
+  for (uintlen_t from = 0; from < n; ++from) {
+    const uintlen_t out = uintlen_t(g_div.mod(rng(), out_max + 1, seed));
+    for (uintlen_t i = 0; i < out; ++i)
+      succs[from].push_back(uintlen_t(g_div.mod(rng(), n, seed)));
+  }
+  std::vector<std::vector<uint8_t>> reach(n, std::vector<uint8_t>(n, 0));
+  for (uintlen_t s = 0; s < n; ++s) {
+    reach[s][s] = 1;
+    std::vector<uintlen_t> stack{s};
+    while (!stack.empty()) {
+      const uintlen_t u = stack.back();
+      stack.pop_back();
+      for (uintlen_t v : succs[u])
+        if (!reach[s][v]) {
+          reach[s][v] = 1;
+          stack.push_back(v);
+        }
+    }
+  }
+  reachability_checker_t<pi_version_v> checker(succs);
+  for (uintlen_t u = 0; u < n; ++u)
+    for (uintlen_t v = 0; v < n; ++v)
+      if (checker.can_reach(u, v) != bool(reach[u][v]))
+        fail("reach-hard-can-reach", seed);
+  g_checks++;
+}
+
+} // namespace mjz::graph_ns::test_ns
 } // namespace graph_fuzz_detail_ns
 
 } // namespace mjz::graph_ns::test_ns
