@@ -1087,7 +1087,7 @@ MJZ_EXPORT namespace mjz {
     using is_mjz_tuple_c_uuid_098765987654345678 = void;
     template <size_t I, class U>
     requires(I < 4) MJZ_CX_FN static decltype(auto)
-        get_impl(U &&self_) &noexcept {
+        get_impl(U &&self_) noexcept {
       if constexpr (I == 0) {
         return forward_like<U>(self_.fraction_bit_count);
       } else if constexpr (I == 1) {
@@ -1125,7 +1125,7 @@ MJZ_EXPORT namespace mjz {
 
     template <size_t I, class U>
     requires(I < 6) MJZ_CX_FN static decltype(auto)
-        get_impl(U &&self_) &noexcept {
+        get_impl(U &&self_) noexcept {
       if constexpr (I == 0) {
         return forward_like<U>(self_.magic_multiplier);
       } else if constexpr (I == 1) {
@@ -1141,15 +1141,15 @@ MJZ_EXPORT namespace mjz {
       }
     }
     template <size_t I>
-    requires(I < 4) MJZ_CX_FN decltype(auto) get() &noexcept {
+    requires(I < 6) MJZ_CX_FN decltype(auto) get() &noexcept {
       return get_impl<I>(*this);
     }
     template <size_t I>
-    requires(I < 4) MJZ_CX_FN decltype(auto) get() const &noexcept {
+    requires(I < 6) MJZ_CX_FN decltype(auto) get() const &noexcept {
       return get_impl<I>(*this);
     }
     template <size_t I>
-    requires(I < 4) MJZ_CX_FN decltype(auto) get() &&noexcept {
+    requires(I < 6) MJZ_CX_FN decltype(auto) get() &&noexcept {
       return get_impl<I>(std::move(*this));
     }
     MJZ_CX_FN uint_t quotient_of(uint_t left) const noexcept {

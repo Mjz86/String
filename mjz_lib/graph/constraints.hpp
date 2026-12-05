@@ -181,8 +181,9 @@ calculate_difference_constraint_bounds(
           edge_index++;
           if (component_of[target] != component)
             continue;
-          if (dist[node] == inf)
-            continue;
+          // dist starts at 0 , only ever takes values under its current
+          // one and stays above - inf , so the positive inf guard here
+          // could never fire — it is gone .
           const dist_t relaxed = dist[node] + weight;
           if (relaxed < dist[target] && relaxed > -inf) {
             dist[target] = relaxed;
@@ -202,8 +203,6 @@ calculate_difference_constraint_bounds(
     // the drain : the member distances are final now , so every inter
     // component out edge relaxes exactly once with a final value .
     for (uintlen_t member : members) {
-      if (dist[member] == inf)
-        continue;
       uintlen_t edge_index = uintlen_t(edge_base[member].i);
       for (uintlen_t target : edges[member]) {
         const dist_t weight = dist_t(weight_of_edge(+edge_index));

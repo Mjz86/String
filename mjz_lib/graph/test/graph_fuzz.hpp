@@ -1809,10 +1809,17 @@ static void fuzz_iteration(std::mt19937_64 &rng, uint64_t seed) {
       }
       auto mf = make_basic_forest<pi_version_v>(mrows);
       std::vector<uintlen_t> elat(mf.edge_count()), edist(mf.edge_count());
+      // the distances may be 0 now : the unbounded sentinel ( the zero
+      // distance positive latency cycle ) and the 0 / 0 cycles ride the
+      // same generator as the bounded ones — the deterministic pins in
+      // opt_kernels_test are no longer the sentinel 's only exercise .
+      uintlen_t max_latency{};
       for (uintlen_t i = 0; i < mf.edge_count(); ++i) {
         elat[i] = uintlen_t(g_div.mod(rng(), 6, seed));
-        edist[i] = uintlen_t(1 + g_div.mod(rng(), 3, seed));
+        edist[i] = uintlen_t(g_div.mod(rng(), 3, seed));
+        max_latency = std::max(max_latency, elat[i]);
       }
+      const uintlen_t unbounded_cap = max_latency * m;
       const uintlen_t got = calculate_recurrence_mii<pi_version_v>(
           m, mf, [&](uintlen_t e) noexcept { return elat[e]; },
           [&](uintlen_t e) noexcept { return edist[e]; });
@@ -1834,6 +1841,14 @@ static void fuzz_iteration(std::mt19937_64 &rng, uint64_t seed) {
                 ls += elat[edge_stack[i]];
                 ds += edist[edge_stack[i]];
               }
+              // the zero distance cases : a positive latency cycle with
+              // zero distance is unbounded ( the kernel 's latency cap )
+              // , a 0 / 0 cycle carries no ratio at all .
+              if (!ds) {
+                if (ls)
+                  want = std::max<uintlen_t>(want, unbounded_cap);
+                continue;
+              }
               want = std::max<uintlen_t>(want, uintlen_t((ls + ds - 1) / ds));
               continue;
             }
@@ -1850,6 +1865,24 @@ static void fuzz_iteration(std::mt19937_64 &rng, uint64_t seed) {
       }
       if (got != want)
         fail("recurrence-mii", seed);
+      g_checks++;
+    }
+    // the degenerate domain : the zero node count answers of both
+    // schedule faces ( the empty graph ) .
+    {
+      std::vector<std::vector<uintlen_t>> no_rows{};
+      auto nf = make_basic_forest<pi_version_v>(no_rows);
+      auto [o2, s2, mk2] = calculate_critical_path_list_schedule<pi_version_v>(
+          0, nf, [](uintlen_t) noexcept { return uintlen_t(1); }, 1,
+          [](uintlen_t, uintlen_t) noexcept { return uintlen_t(0); },
+          [](uintlen_t) noexcept { return uintlen_t(1); },
+          [&](uintlen_t, uintlen_t) noexcept {}, [&](uintlen_t) noexcept {});
+      if (!(o2.empty() && mk2 == 0))
+        fail("schedule-zero-nodes", seed);
+      if (calculate_recurrence_mii<pi_version_v>(
+              0, nf, [](uintlen_t) noexcept { return uintlen_t(1); },
+              [](uintlen_t) noexcept { return uintlen_t(1); }))
+        fail("mii-zero-nodes", seed);
       g_checks++;
     }
   }
@@ -1937,6 +1970,23 @@ static void fuzz_iteration(std::mt19937_64 &rng, uint64_t seed) {
       if (sum >= 0)
         fail("witness-not-negative", seed);
     }
+    // the checked face + the degenerate zero var count : the wrapper
+    // carries the same bounds and the same witness out through the
+    // pointer , and the empty system answers empty .
+    {
+      std::vector<uintlen_t> w2{};
+      const auto b2 =
+          calculate_difference_constraint_bounds_checked<pi_version_v, int64_t>(
+              g.n, g.succs_f, [&](uintlen_t e) noexcept { return w[e]; }, &w2);
+      if (b2 != bounds || w2 != witness)
+        fail("constraints-checked-face", seed);
+      const auto b3 =
+          calculate_difference_constraint_bounds_checked<pi_version_v, int64_t>(
+              0, g.succs_f, [&](uintlen_t e) noexcept { return w[e]; });
+      if (!b3.empty())
+        fail("constraints-zero-vars", seed);
+      g_checks++;
+    }
     g_checks++;
   }
 
@@ -2014,18 +2064,35 @@ static void fuzz_iteration(std::mt19937_64 &rng, uint64_t seed) {
   // final profile fits , the uses stay covered .
   {
     const uintlen_t point_count = uintlen_t(4 + g_div.mod(rng(), 16, seed));
-    const uintlen_t range_count = uintlen_t(2 + g_div.mod(rng(), 5, seed));
+    // the zero range count case rides the same section now : a small
+    // slice of the instances ( the kernel 's trivial answer path ) .
+    const uintlen_t range_count = uintlen_t(
+        g_div.mod(rng(), 100, seed) < 5 ? 0 : 2 + g_div.mod(rng(), 5, seed));
     const uintlen_t reg_count = uintlen_t(1 + g_div.mod(rng(), 3, seed));
     std::vector<uintlen_t> begins(range_count), ends(range_count);
     std::vector<std::vector<uintlen_t>> uses(range_count);
     for (uintlen_t r = 0; r < range_count; ++r) {
       begins[r] = uintlen_t(g_div.mod(rng(), point_count, seed));
-      ends[r] = uintlen_t(begins[r] + 1 +
-                          g_div.mod(rng(), point_count - begins[r], seed));
+      // the degenerate domain the kernel contract carries ( the 42 000
+      // instance differential drove it ) : the window may invert (
+      // end < begin ) , sit empty ( end == begin ) or overshoot
+      // point_count ( the kernel clips ) — the plain window is the rest .
+      ends[r] =
+          uintlen_t(g_div.mod(rng(), 100, seed) < 25
+                        ? g_div.mod(rng(), point_count + 3, seed)
+                        : begins[r] + 1 +
+                              g_div.mod(rng(), point_count - begins[r], seed));
+      const uintlen_t eff_end = std::min<uintlen_t>(ends[r], point_count);
+      const bool live = begins[r] < eff_end;
       const uintlen_t use_count = uintlen_t(g_div.mod(rng(), 3, seed));
       for (uintlen_t i = 0; i < use_count; ++i)
+        // a live range 's uses sit inside its effective window ; a
+        // degenerate range 's uses sit anywhere ( outside the contract
+        // , the range never joins the sweep ) .
         uses[r].push_back(
-            uintlen_t(begins[r] + g_div.mod(rng(), ends[r] - begins[r], seed)));
+            live ? uintlen_t(begins[r] +
+                             g_div.mod(rng(), eff_end - begins[r], seed))
+                 : uintlen_t(g_div.mod(rng(), point_count, seed)));
       std::ranges::sort(uses[r]);
     }
     auto uses_f = make_basic_forest<pi_version_v>(uses);
@@ -2040,7 +2107,9 @@ static void fuzz_iteration(std::mt19937_64 &rng, uint64_t seed) {
     std::vector<std::vector<std::pair<uintlen_t, uintlen_t>>> pieces(
         range_count);
     for (uintlen_t r = 0; r < range_count; ++r) {
-      open[r] = {begins[r], ends[r]};
+      // the replay mirrors the kernel 's clip : the effective window is
+      // [ begin , min ( end , point_count ) ) .
+      open[r] = {begins[r], std::min<uintlen_t>(ends[r], point_count)};
       pieces[r].push_back(open[r]);
     }
     for (auto &[r, cut, resume] : splits) {
@@ -2061,7 +2130,9 @@ static void fuzz_iteration(std::mt19937_64 &rng, uint64_t seed) {
       for (uintlen_t p = 0; p < point_count; ++p)
         if (profile[p] > reg_count)
           fail("pressure-over-budget", seed);
-      for (uintlen_t r = 0; r < range_count; ++r)
+      for (uintlen_t r = 0; r < range_count; ++r) {
+        if (begins[r] >= std::min<uintlen_t>(ends[r], point_count))
+          continue; // the degenerate window : no piece can cover its uses
         for (uintlen_t u : uses[r]) {
           bool covered = false;
           for (auto [lo, hi] : pieces[r])
@@ -2070,6 +2141,7 @@ static void fuzz_iteration(std::mt19937_64 &rng, uint64_t seed) {
           if (!covered)
             fail("pressure-use-uncovered", seed);
         }
+      }
     } else {
       bool over = false;
       for (uintlen_t p = 0; p < point_count; ++p)
@@ -2077,6 +2149,21 @@ static void fuzz_iteration(std::mt19937_64 &rng, uint64_t seed) {
           over = true;
       if (!over)
         fail("pressure-false-negative", seed);
+    }
+    // the pressure profile itself : the difference array form vs the
+    // brute per point count over the same windows ( the degenerate ones
+    // included — the profile function had no oracle before ) .
+    {
+      const auto prof = calculate_pressure_profile<pi_version_v>(
+          point_count, range_count, begins, ends);
+      std::vector<uintlen_t> want_prof(point_count, 0);
+      for (uintlen_t r = 0; r < range_count; ++r)
+        for (uintlen_t p = begins[r];
+             p < std::min<uintlen_t>(ends[r], point_count); ++p)
+          want_prof[p]++;
+      if (prof != want_prof)
+        fail("pressure-profile", seed);
+      g_checks++;
     }
     g_checks++;
   }

@@ -429,7 +429,10 @@ MJZ_CX_FN uintlen_t calculate_recurrence_mii(
     };
     // the layer table : walk_* [ k * n + node ] is the value maximal walk
     // of exactly k edges starting at the node ( its latency / distance
-    // sums and its first edge ) . -1 marks " no such walk " .
+    // sums and its first edge ) . every core node has a core out edge (
+    // an scc member 's cycle edge or the self loop ) and the latencies
+    // are unsigned , so every cell is reachable from the empty layer 0
+    // and stays set : no " no such walk " case exists in the core .
     for (uintlen_t node = 0; node < n; node++) {
       walk_latency[node] = 0;
       walk_distance[node] = 0;
@@ -443,8 +446,6 @@ MJZ_CX_FN uintlen_t calculate_recurrence_mii(
         for (uintlen_t slot = core_row[v]; slot < core_row[v + 1]; slot++) {
           const uintlen_t u = core_target[slot];
           const int64_t prev_a = walk_latency[(k - 1) * n + u];
-          if (prev_a < 0)
-            continue;
           const int64_t cand_a = prev_a + core_latency[slot];
           const int64_t cand_b =
               walk_distance[(k - 1) * n + u] + core_distance[slot];
@@ -461,16 +462,13 @@ MJZ_CX_FN uintlen_t calculate_recurrence_mii(
       }
     }
     // the sign question : some cycle carries a positive value iff some
-    // node 's n layer strictly dominates every shorter layer ( Karp ' s
-    // max mean identity , both directions ) .
+    // node 's n layer strictly dominates every shorter layer ( Karp 's
+    // max mean identity , both directions ) . every layer cell is set (
+    // the core invariant above ) , so no existence guard is needed .
     uintlen_t root = uintlen_t(-1);
     for (uintlen_t v = 0; v < n && root == uintlen_t(-1); v++) {
-      if (walk_latency[n * n + v] < 0)
-        continue;
       root = v;
       for (uintlen_t k = 0; k < n; k++) {
-        if (walk_latency[k * n + v] < 0)
-          continue;
         if (!value_greater(walk_latency[n * n + v], walk_distance[n * n + v],
                            walk_latency[k * n + v], walk_distance[k * n + v])) {
           root = uintlen_t(-1);
@@ -480,12 +478,17 @@ MJZ_CX_FN uintlen_t calculate_recurrence_mii(
     }
     if (root == uintlen_t(-1))
       break; // no positive cycle : lam IS the maximum ratio .
-    // the splice extraction : the root 's n edge walk , reconstructed off
-    // the layer table 's first edges , must contain a cycle with a
-    // positive value — the domination forbids the alternative ( a
-    // repeat free walk of at most n - 1 edges would have to carry the
-    // n layer 's value through a strictly smaller layer ) . cut the non
-    // positive cycles out , the first positive remainder wins .
+    // the cycle extraction : the root 's n edge walk , reconstructed off
+    // the layer table 's first edges , carries n + 1 node occurrences
+    // over at most n distinct nodes , so some node repeats — the segment
+    // between its two occurrences is a cycle of the walk , and it is
+    // positive : were it not , cutting it out would leave a shorter (
+    // n - len < n edges ) walk from the root carrying at least the n
+    // layer 's own value , against the root 's strict domination of
+    // every shorter layer . the first repeated node wins outright —
+    // no splice pass can ever be needed ( the rescan loop the sketch
+    // carried never fired once in 10 000 fuzz iterations , and the
+    // argument above says why : it cannot ) .
     walk_nodes.assign(1, root);
     walk_edges.clear();
     for (uintlen_t k = n; k; k--) {
@@ -495,10 +498,9 @@ MJZ_CX_FN uintlen_t calculate_recurrence_mii(
     }
     int64_t cyc_a = 0;
     int64_t cyc_b = 0;
-    for (;;) {
-      // the first repeated node : the segment between its last two
-      // occurrences is a cycle of the walk . the stamp ids never repeat
-      // across the passes or the extractions .
+    {
+      // the first repeated node : the segment between its two occurrences
+      // is the cycle . one scan , one fresh stamp id per extraction .
       const uintlen_t scan = ++scan_counter;
       uintlen_t prior{};
       uintlen_t repeat_at = walk_nodes.size();
@@ -517,15 +519,7 @@ MJZ_CX_FN uintlen_t calculate_recurrence_mii(
         cyc_a += core_latency[walk_edges[t]];
         cyc_b += core_distance[walk_edges[t]];
       }
-      if (value_positive(cyc_a, cyc_b))
-        break;
-      // splice the non positive cycle out and rescan .
-      walk_nodes.erase(walk_nodes.begin() + intlen_t(prior),
-                       walk_nodes.begin() + intlen_t(repeat_at));
-      walk_edges.erase(walk_edges.begin() + intlen_t(prior),
-                       walk_edges.begin() + intlen_t(repeat_at));
-      cyc_a = 0;
-      cyc_b = 0;
+      asserts(asserts.assume_rn, value_positive(cyc_a, cyc_b));
     }
     if (!cyc_b)
       return unbounded_answer; // the zero distance sentinel .
