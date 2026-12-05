@@ -194,9 +194,9 @@ static void test_opt_kernels(const forest_t &f) noexcept {
     pdoms.resize(f.node_count());
     auto cdf = make_control_dependence_forest<version_t{}>(pdoms, f);
     sink += cdf.edge_count();
-    sink += calculate_live_control_dependences<version_t{}>(
-        cdf, [](uintlen_t) noexcept { return false; },
-        [](uintlen_t) noexcept {});
+    sink += uintlen_t(calculate_live_control_dependences<version_t{}>(
+                          cdf, [](uintlen_t) noexcept { return false; })
+                          .size());
   }
   // the loop exit phi layer .
   {

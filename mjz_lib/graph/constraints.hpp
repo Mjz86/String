@@ -25,6 +25,7 @@ SOFTWARE.
 #ifndef MJZ_SRC_GRAPH_constraints_FILE_
 #define MJZ_SRC_GRAPH_constraints_FILE_
 #include "csr.hpp"
+#include "scc.hpp"
 
 MJZ_EXPORT
 //
@@ -87,8 +88,22 @@ calculate_difference_constraint_bounds(
     queue.push_back(node);
   };
 
-  for (uintlen_t node = 0; node < var_count; node++)
-    push(node);
+  // the seed order : a topological order of the condensation ( the lib 's
+  // scc kernel emits its component rows in reverse topological order , so
+  // the reverse row walk is topological ) . a dag then relaxes in a
+  // single wave however the edges point — the old ascending seed order
+  // re pushed every backward edge ( the answer — the greatest solution ,
+  // the witness validity — is order independent , only the wave count
+  // changes ) . the negative cycle work is untouched : a cycle keeps
+  // relaxing itself whatever the order .
+  {
+    auto scc_forest =
+        calculate_strongly_connected_components<version_v>(edge_of_node_);
+    const auto components = scc_forest.range();
+    for (uintlen_t component = scc_forest.node_count(); component-- > 0;)
+      for (uintlen_t member : components[component])
+        push(member);
+  }
 
   uintlen_t cycle_seed = uintlen_t(-1);
   // the over - count detection : a node relaxed more than var_count times

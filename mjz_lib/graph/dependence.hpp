@@ -83,14 +83,23 @@ MJZ_CX_FN std::vector<uintlen_t> calculate_dependence_distribution(
   // a cut at position c ( between statements c - 1 and c ) is forbidden when
   // a backward edge spans it : the edge dep -> statement ( dep must happen
   // before statement ) with dep > statement forbids c in ( statement , dep ] .
-  std::vector<uintlen_t> cut_forbidden(statement_count, 0);
+  // the intervals are stabbed with a difference array : every edge marks its
+  // span in O ( 1 ) , the prefix sum resolves the forbidden positions in one
+  // linear pass ( the old nested span fill was quadratic in the span ) .
+  std::vector<uintlen_t> cut_delta(statement_count + 1, 0);
   for (uintlen_t statement = 0; statement < statement_count; statement++) {
     for (uintlen_t dep : dependences[statement]) {
       if (dep <= statement || dep >= statement_count)
         continue;
-      for (uintlen_t position = statement + 1; position <= dep; position++)
-        cut_forbidden[position] = 1;
+      cut_delta[statement + 1]++;
+      cut_delta[dep + 1]--;
     }
+  }
+  std::vector<uintlen_t> cut_forbidden(statement_count, 0);
+  uintlen_t running{};
+  for (uintlen_t position = 0; position < statement_count; position++) {
+    running += cut_delta[position];
+    cut_forbidden[position] = uintlen_t(running > 0);
   }
   uintlen_t segment_id = 0;
   for (uintlen_t statement = 0; statement < statement_count; statement++) {

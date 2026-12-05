@@ -1,0 +1,1072 @@
+// MIT License ( same as the repo , see mjz_lib/... )
+// the unit tests for the graph kernel families that had no direct
+// coverage :
+//   search ( the breadth first levels + parent / no parent walks , the
+//   depth first intervals with the edge classification , the unreachable
+//   walk , the irreducible - region family ) ,
+//   dom ( the single - exit post dominators , the multi - entry
+//   dominators , the unreachable -1 convention ) ,
+//   idf ( the post dominance frontier kernel + the iterated dominance
+//   frontiers closure , against brute definition oracles ) ,
+//   loop ( the natural loops + the loop nesting layer ) ,
+//   color ( the timeline ( interval ) coloring , the greedy by order
+//   coloring , the chordal coloring ) ,
+//   optimize ( the maximum cardinality search ordering , the bucket
+//   ordering , the degree ordering , the transformer ordering ) ,
+//   constraints ( the checked bounds + the cycle witness ) ,
+//   sequence ( the topological waves , the node -> scc map ) ,
+//   ssa ( the read / write / noop / read - and - write / read - xor -
+//   write / pred block calculators of a var ) ,
+//   dsu ( find / unite / cache vs brute classes ) ,
+//   dijkstra ( the shortest positive paths vs a brute bellman ford ) and
+//   bijective ( the reorder transforms and the inverse permutation ) .
+//
+// the oracles are brute force by definition ( the remove - a - node
+// dominator definition , the frontier definition , the fixpoint closure ,
+// the manual walks on hand - built graphs ) , so the kernels are pinned
+// to their contracts , not to their own implementations .
+
+#ifndef MJZ_SRC_GRAPH_TEST_graph_kernels_test_FILE_
+#define MJZ_SRC_GRAPH_TEST_graph_kernels_test_FILE_
+
+#include "../../alllib_import.hpp"
+#include "../alllib.hpp"
+#include <cstdio>
+#include <set>
+
+namespace mjz::graph_ns::test_ns {
+namespace graph_kernels_test_detail_ns {
+
+using namespace mjz;
+using namespace mjz::graph_ns;
+inline static constexpr version_t pv{};
+
+static int fails = 0;
+#define MJZ_TEST_KERNELS_CHECK(cond)                                           \
+  do {                                                                         \
+    if (!(cond)) {                                                             \
+      std::printf("FAIL %s : %d\n", #cond, __LINE__);                          \
+      fails++;                                                                 \
+    }                                                                          \
+  } while (0)
+
+// ---------- the brute oracles ----------
+static std::vector<std::set<uintlen_t>>
+brute_reach_sets(const std::vector<std::vector<uintlen_t>> &rows) {
+  const uintlen_t n = uintlen_t(rows.size());
+  std::vector<std::set<uintlen_t>> reach(n);
+  for (uintlen_t s = 0; s < n; s++) {
+    std::vector<uintlen_t> stack{s};
+    std::vector<uint8_t> seen(n, 0);
+    seen[s] = 1;
+    while (!stack.empty()) {
+      const uintlen_t u = stack.back();
+      stack.pop_back();
+      for (uintlen_t v : rows[u])
+        if (!seen[v]) {
+          seen[v] = 1;
+          stack.push_back(v);
+        }
+    }
+    for (uintlen_t v = 0; v < n; v++)
+      if (seen[v])
+        reach[s].insert(v);
+  }
+  return reach;
+}
+
+// the remove - a - node definition : u dominates v iff every entry - to - v
+// path passes u ( v unreachable from entry once u is removed ) .
+static std::vector<std::set<uintlen_t>>
+brute_dom_sets(const std::vector<std::vector<uintlen_t>> &rows,
+               uintlen_t entry) {
+  const uintlen_t n = uintlen_t(rows.size());
+  const auto reach = brute_reach_sets(rows);
+  std::vector<std::set<uintlen_t>> dom(n);
+  for (uintlen_t v = 0; v < n; v++) {
+    if (!reach[entry].count(v))
+      continue; // unreachable : no dominators at all
+    for (uintlen_t u = 0; u < n; u++) {
+      if (!reach[entry].count(u))
+        continue;
+      std::vector<uint8_t> seen(n, 0);
+      std::vector<uintlen_t> stack{};
+      if (u != entry) {
+        seen[entry] = 1;
+        stack.push_back(entry);
+      }
+      while (!stack.empty()) {
+        const uintlen_t x = stack.back();
+        stack.pop_back();
+        for (uintlen_t y : rows[x]) {
+          if (y == u || seen[y])
+            continue;
+          seen[y] = 1;
+          stack.push_back(y);
+        }
+      }
+      if (!seen[v])
+        dom[v].insert(u);
+    }
+  }
+  return dom;
+}
+
+// the immediate dominator : the strict dominator with the largest
+// dominator set ( the closest one ) ; the entry is its own , the
+// unreachable keep -1 .
+static std::vector<uintlen_t>
+brute_idoms(const std::vector<std::vector<uintlen_t>> &rows, uintlen_t entry) {
+  const uintlen_t n = uintlen_t(rows.size());
+  const auto dom = brute_dom_sets(rows, entry);
+  std::vector<uintlen_t> idoms(n, uintlen_t(-1));
+  for (uintlen_t v = 0; v < n; v++) {
+    if (dom[v].empty())
+      continue;
+    if (v == entry) {
+      idoms[v] = v;
+      continue;
+    }
+    uintlen_t best = v;
+    uintlen_t best_size = 0;
+    for (uintlen_t u : dom[v]) {
+      if (u == v)
+        continue;
+      if (dom[u].size() >= best_size) {
+        best_size = uintlen_t(dom[u].size());
+        best = u;
+      }
+    }
+    idoms[v] = best;
+  }
+  return idoms;
+}
+
+// dominates via the idom chain ( including the reflexive case ) .
+static bool chain_dominates(const std::vector<uintlen_t> &idoms, uintlen_t a,
+                            uintlen_t b) noexcept {
+  uintlen_t walk = b;
+  for (uintlen_t step = 0;; step++) {
+    if (walk == uintlen_t(-1))
+      return false;
+    if (walk == a)
+      return true;
+    const uintlen_t next = idoms[walk];
+    if (next == walk)
+      return false;
+    walk = next;
+    if (step > idoms.size())
+      return false;
+  }
+}
+
+// the frontier definition : c is in the post dominance frontier of b (
+// the control - dependence contract ) iff c weakly post dominates some
+// successor of b while c does not strictly post dominate b . the -1
+// blocks post dominate nothing ( not even themselves ) .
+static std::vector<std::set<uintlen_t>>
+brute_post_dom_frontiers(const std::vector<std::vector<uintlen_t>> &rows,
+                         const std::vector<uintlen_t> &ipdoms) {
+  const uintlen_t n = uintlen_t(rows.size());
+  std::vector<std::set<uintlen_t>> pdf(n);
+  for (uintlen_t b = 0; b < n; b++)
+    for (uintlen_t c = 0; c < n; c++) {
+      if (ipdoms[c] == uintlen_t(-1) || c == b)
+        continue;
+      for (uintlen_t s : rows[b]) {
+        const bool weak_pdom_s =
+            (ipdoms[s] != uintlen_t(-1)) && chain_dominates(ipdoms, c, s);
+        const bool strict_pdom_b =
+            (ipdoms[b] != uintlen_t(-1)) && chain_dominates(ipdoms, c, b);
+        if (weak_pdom_s && !strict_pdom_b) {
+          pdf[c].insert(b);
+          break;
+        }
+      }
+    }
+  return pdf;
+}
+
+// the idf closure : seeds queue , members join only through a frontier
+// row ( the seeds themselves only if a frontier row carries them ) .
+static std::set<uintlen_t>
+brute_idf(const std::vector<std::set<uintlen_t>> &frontiers,
+          const std::vector<uintlen_t> &seeds) {
+  std::set<uintlen_t> visited{};
+  std::vector<uintlen_t> work{seeds};
+  for (uintlen_t head = 0; head < work.size(); head++) {
+    for (uintlen_t y : frontiers[work[head]]) {
+      if (visited.insert(y).second)
+        work.push_back(y);
+    }
+  }
+  return visited;
+}
+
+// the natural loop of a back edge p -> h ( h dominates p ) : h plus the
+// reverse - reachable from p that avoids h .
+static std::vector<std::set<uintlen_t>>
+brute_natural_loops(const std::vector<std::vector<uintlen_t>> &rows,
+                    const std::vector<uintlen_t> &idoms) {
+  const uintlen_t n = uintlen_t(rows.size());
+  std::vector<std::set<uintlen_t>> loops{};
+  std::vector<std::vector<uintlen_t>> preds(n);
+  for (uintlen_t u = 0; u < n; u++)
+    for (uintlen_t v : rows[u])
+      preds[v].push_back(u);
+  for (uintlen_t h = 0; h < n; h++) {
+    std::set<uintlen_t> loop{};
+    for (uintlen_t p : preds[h]) {
+      if (!chain_dominates(idoms, h, p))
+        continue;
+      // the back edge p -> h .
+      std::vector<uintlen_t> stack{p};
+      std::set<uintlen_t> seen{h, p};
+      while (!stack.empty()) {
+        const uintlen_t x = stack.back();
+        stack.pop_back();
+        for (uintlen_t q : preds[x]) {
+          if (seen.count(q))
+            continue;
+          if (!chain_dominates(idoms, h, q))
+            continue;
+          seen.insert(q);
+          stack.push_back(q);
+        }
+      }
+      for (uintlen_t x : seen)
+        loop.insert(x);
+    }
+    if (!loop.empty())
+      loops.push_back(loop);
+  }
+  return loops;
+}
+
+// the brute bellman ford over the global edge ids .
+static std::vector<uintlen_t>
+brute_shortest(const std::vector<std::vector<uintlen_t>> &rows,
+               const std::vector<uintlen_t> &weights, uintlen_t entry) {
+  const uintlen_t n = uintlen_t(rows.size());
+  const uintlen_t inf = ~uintlen_t(0);
+  std::vector<uintlen_t> dist(n, inf);
+  dist[entry] = 0;
+  for (bool changed = true; changed;) {
+    changed = false;
+    uintlen_t e = 0;
+    for (uintlen_t u = 0; u < n; u++) {
+      for (uintlen_t v : rows[u]) {
+        if (dist[u] != inf && dist[u] + weights[e] < dist[v]) {
+          dist[v] = dist[u] + weights[e];
+          changed = true;
+        }
+        e++;
+      }
+    }
+  }
+  return dist;
+}
+
+// ---------- 1 . the breadth first walks ( search.hpp ) ----------
+static void bfs_tests() {
+  // two components : 0 -> {1,2} -> 3 and 4 -> 5 .
+  const std::vector<std::vector<uintlen_t>> rows{{1, 2}, {3}, {3}, {}, {5}, {}};
+  auto f = make_basic_forest<pv>(rows);
+  const uintlen_t n = 6;
+  {
+    std::vector<uintlen_t> level(n, 0);
+    std::vector<uintlen_t> order(n, uintlen_t(-1));
+    std::vector<uintlen_t> parent(n, uintlen_t(-1));
+    uintlen_t entries = 0, tree_edges = 0, visited_edges = 0;
+    auto [max_level, visited] = calculate_breadth_first_levels_and_parent<pv>(
+        level, order, parent, f, std::views::iota(uintlen_t(0), n),
+        [&](uintlen_t, uintlen_t, uintlen_t) noexcept { entries++; },
+        [&](uintlen_t, uintlen_t) noexcept { tree_edges++; },
+        [&](uintlen_t, uintlen_t) noexcept { visited_edges++; });
+    MJZ_TEST_KERNELS_CHECK(max_level == 3);
+    MJZ_TEST_KERNELS_CHECK(visited == n);
+    MJZ_TEST_KERNELS_CHECK(entries == n);
+    MJZ_TEST_KERNELS_CHECK(tree_edges == 4);
+    MJZ_TEST_KERNELS_CHECK(visited_edges == 1); // the second 2 -> 3
+    MJZ_TEST_KERNELS_CHECK((level == std::vector<uintlen_t>{1, 2, 2, 3, 1, 2}));
+    MJZ_TEST_KERNELS_CHECK(parent[0] == uintlen_t(-1));
+    MJZ_TEST_KERNELS_CHECK(parent[4] == uintlen_t(-1));
+    MJZ_TEST_KERNELS_CHECK(parent[1] == 0 && parent[2] == 0);
+    MJZ_TEST_KERNELS_CHECK(parent[3] == 1); // 1 queued before 2
+    MJZ_TEST_KERNELS_CHECK(parent[5] == 4);
+    // the order : the bfs queue itself ( component 0 first ) .
+    MJZ_TEST_KERNELS_CHECK((order == std::vector<uintlen_t>{0, 1, 2, 3, 4, 5}));
+  }
+  {
+    std::vector<uintlen_t> level(n, 0);
+    std::vector<uintlen_t> order(n, uintlen_t(-1));
+    uintlen_t entries = 0, tree_edges = 0, visited_edges = 0;
+    auto [max_level, visited] = calculate_breadth_first_levels_no_parent<pv>(
+        level, order, f, std::views::iota(uintlen_t(0), n),
+        [&](uintlen_t, uintlen_t) noexcept { entries++; },
+        [&](uintlen_t, uintlen_t) noexcept { tree_edges++; },
+        [&](uintlen_t, uintlen_t) noexcept { visited_edges++; });
+    MJZ_TEST_KERNELS_CHECK(max_level == 3 && visited == n);
+    MJZ_TEST_KERNELS_CHECK(entries == n && tree_edges == 4 &&
+                           visited_edges == 1);
+    MJZ_TEST_KERNELS_CHECK((level == std::vector<uintlen_t>{1, 2, 2, 3, 1, 2}));
+  }
+  // the unreachable walk .
+  {
+    std::set<uintlen_t> unreachable{};
+    const uintlen_t count = for_each_unreachable_block<pv>(
+        f, std::vector<uintlen_t>{0},
+        [&](uintlen_t node) noexcept { unreachable.insert(node); });
+    MJZ_TEST_KERNELS_CHECK(count == 2);
+    MJZ_TEST_KERNELS_CHECK((unreachable == std::set<uintlen_t>{4, 5}));
+  }
+}
+
+// ---------- 2 . the depth first intervals + the edge classes ----------
+static void dfs_tests() {
+  // 0 -> {1,2} , 1 -> {2} , 2 -> {0,3} , 3 -> {} , 4 -> {1} ( a second
+  // root so a cross edge shows up ) .
+  const std::vector<std::vector<uintlen_t>> rows{{1, 2}, {2}, {0, 3}, {}, {1}};
+  auto f = make_basic_forest<pv>(rows);
+  const uintlen_t n = 5;
+  std::vector<uintlen_t> begin(n, 0), end(n, 0), parent(n, uintlen_t(-1));
+  std::set<pair_t<uintlen_t, uintlen_t>> tree{}, back{}, forward{}, cross{};
+  const uintlen_t timer = calculate_depth_first_intervals<pv>(
+      begin, end, parent, f, std::views::iota(uintlen_t(0), n),
+      [](auto &&...) noexcept {}, // entry
+      [&](uintlen_t u, uintlen_t v) noexcept {
+        tree.insert({u, v});
+      },
+      [&](uintlen_t u, uintlen_t v) noexcept {
+        back.insert({u, v});
+      },
+      [&](uintlen_t u, uintlen_t v) noexcept {
+        cross.insert({u, v});
+      },
+      [&](uintlen_t u, uintlen_t v) noexcept {
+        forward.insert({u, v});
+      },
+      [](auto &&...) noexcept {}); // exit
+  MJZ_TEST_KERNELS_CHECK(timer == 10);
+  MJZ_TEST_KERNELS_CHECK((begin == std::vector<uintlen_t>{1, 2, 3, 4, 9}));
+  MJZ_TEST_KERNELS_CHECK((end == std::vector<uintlen_t>{8, 7, 6, 5, 10}));
+  MJZ_TEST_KERNELS_CHECK((
+      parent == std::vector<uintlen_t>{uintlen_t(-1), 0, 1, 2, uintlen_t(-1)}));
+  MJZ_TEST_KERNELS_CHECK(
+      (tree == std::set<pair_t<uintlen_t, uintlen_t>>{{0, 1}, {1, 2}, {2, 3}}));
+  MJZ_TEST_KERNELS_CHECK(
+      (back == std::set<pair_t<uintlen_t, uintlen_t>>{{2, 0}}));
+  MJZ_TEST_KERNELS_CHECK(
+      (forward == std::set<pair_t<uintlen_t, uintlen_t>>{{0, 2}}));
+  MJZ_TEST_KERNELS_CHECK(
+      (cross == std::set<pair_t<uintlen_t, uintlen_t>>{{4, 1}}));
+  // the interval containment : u is an ancestor of v iff u 's interval
+  // nests v 's .
+  for (uintlen_t u = 0; u < n; u++)
+    for (uintlen_t v = 0; v < n; v++) {
+      bool is_anc = begin[u] <= begin[v] && end[u] >= end[v] && u != v;
+      // the parent chain oracle .
+      bool via_parent = false;
+      for (uintlen_t w = v; w != uintlen_t(-1); w = parent[w])
+        if (w == u && u != v) {
+          via_parent = true;
+          break;
+        }
+      MJZ_TEST_KERNELS_CHECK(is_anc == via_parent);
+    }
+}
+
+// ---------- 3 . the irreducible family ( search.hpp ) ----------
+static void unreducible_tests() {
+  // the classic two - node swap : 0 -> {1,2} , 1 -> 2 , 2 -> 1 . 2 -> 1
+  // is a dfs ancestor edge whose head does not dominate it , so the
+  // region is irreducible .
+  const std::vector<std::vector<uintlen_t>> rows{{1, 2}, {2}, {1}};
+  auto sf = make_basic_forest<pv>(rows);
+  auto pf = sf.make_inv();
+  const auto idoms = calculate_dominators_from_entry<pv>(0, sf, pf);
+  MJZ_TEST_KERNELS_CHECK((idoms == std::vector<uintlen_t>{0, 0, 0}));
+  auto dom_forest = make_dominator_forest_given_dominators<pv>(idoms);
+  std::vector<uintlen_t> dbegin(3, 0), dend(3, 0);
+  std::ignore = calculate_dominance_intervals_given_dominators_and_forest<pv>(
+      dbegin, dend, dom_forest, idoms,
+      std::views::iota(uintlen_t(0), uintlen_t(3)));
+  std::vector<uintlen_t> fbegin(3, 0), fend(3, 0), fparent(3, 0);
+  std::ignore = calculate_depth_first_intervals<pv>(
+      fbegin, fend, fparent, sf, std::views::iota(uintlen_t(0), uintlen_t(3)),
+      [](auto &&...) noexcept {}, [](auto &&...) noexcept {},
+      [](auto &&...) noexcept {}, [](auto &&...) noexcept {},
+      [](auto &&...) noexcept {}, [](auto &&...) noexcept {});
+  std::set<pair_t<uintlen_t, uintlen_t>> unreduce{};
+  const uintlen_t count =
+      count_unreducibles_given_dfs_and_dominance_intervals<pv>(
+          dbegin, dend, fbegin, fend, sf,
+          std::views::iota(uintlen_t(0), uintlen_t(3)));
+  MJZ_TEST_KERNELS_CHECK(count == 1);
+  // the for_each variant reports the same edge .
+  const uintlen_t count2 =
+      for_each_unreducibles_given_depth_first_and_dominance_intervals<pv>(
+          dbegin, dend, fbegin, fend, sf,
+          std::views::iota(uintlen_t(0), uintlen_t(3)),
+          [&](uintlen_t u, uintlen_t v) noexcept {
+            unreduce.insert({u, v});
+          },
+          [](auto &&...) noexcept {});
+  MJZ_TEST_KERNELS_CHECK(count2 == 1);
+  MJZ_TEST_KERNELS_CHECK(
+      (unreduce == std::set<pair_t<uintlen_t, uintlen_t>>{{2, 1}}));
+  // the union variant folds the region into one class .
+  {
+    disjoint_set_union_t<pv, std::vector<uintlen_t>> dsu{};
+    dsu.parent_then_rank.resize(6); // 2x the node count : the ranks ride along
+    union_unreducibles_given_depth_first_and_dominance_intervals<pv>(
+        dsu, dbegin, dend, fbegin, fend, sf,
+        std::views::iota(uintlen_t(0), uintlen_t(3)));
+    MJZ_TEST_KERNELS_CHECK(dsu.find_and_cache_root(1) ==
+                           dsu.find_and_cache_root(2));
+    MJZ_TEST_KERNELS_CHECK(dsu.find_and_cache_root(0) !=
+                           dsu.find_and_cache_root(1));
+  }
+}
+
+// ---------- 4 . the dominator family ( dom.hpp ) ----------
+static void dominator_tests() {
+  // 0 -> {1,2} , 1 -> 3 , 2 -> 3 , 3 -> {} , 4 -> 2 ( unreachable 4 ) .
+  const std::vector<std::vector<uintlen_t>> rows{{1, 2}, {3}, {3}, {}, {2}};
+  auto sf = make_basic_forest<pv>(rows);
+  auto pf = sf.make_inv();
+  {
+    const auto idoms = calculate_dominators_from_entry<pv>(0, sf, pf);
+    const auto brute = brute_idoms(rows, 0);
+    MJZ_TEST_KERNELS_CHECK(idoms.size() == 5);
+    for (uintlen_t v = 0; v < 5; v++)
+      MJZ_TEST_KERNELS_CHECK(idoms[v] == brute[v]);
+    // the unreachable node keeps -1 .
+    MJZ_TEST_KERNELS_CHECK(idoms[4] == uintlen_t(-1));
+  }
+  // the multi - entry layer : entries { 0 , 4 } . 2 and 3 have no strict
+  // dominator ( reachable heads from both entries ) , 1 is only fed by
+  // the 0 side , the entries are their own idoms .
+  {
+    const auto idoms =
+        calculate_dominators_from_entries<pv>(std::vector<uintlen_t>{0, 4}, sf);
+    MJZ_TEST_KERNELS_CHECK((idoms == std::vector<uintlen_t>{0, 0, 2, 3, 4}));
+  }
+  // the single - entry version agrees with the synthetic - root one .
+  {
+    const auto a =
+        calculate_dominators_from_entries<pv>(std::vector<uintlen_t>{0}, sf);
+    const auto b = calculate_dominators_from_entry<pv>(0, sf, pf);
+    for (uintlen_t v = 0; v < 5; v++)
+      MJZ_TEST_KERNELS_CHECK(a[v] == b[v]);
+  }
+  // the post dominator layer on the reversed graph : the exit as the
+  // entry . 0 -> {1,2} , 1 -> 3 , 2 -> 3 : everything funnels into 3 .
+  {
+    const std::vector<std::vector<uintlen_t>> rrows{{1, 2}, {3}, {3}, {}};
+    auto rsf = make_basic_forest<pv>(rrows);
+    auto rpf = rsf.make_inv();
+    const auto pdoms = calculate_post_dominators_from_exit<pv>(3, rsf, rpf);
+    // brute : reverse the graph , dominators with exit as entry .
+    std::vector<std::vector<uintlen_t>> rev(4);
+    for (uintlen_t u = 0; u < 4; u++)
+      for (uintlen_t v : rrows[u])
+        rev[v].push_back(u);
+    const auto brute = brute_idoms(rev, 3);
+    for (uintlen_t v = 0; v < 4; v++)
+      MJZ_TEST_KERNELS_CHECK(pdoms[v] == brute[v]);
+    MJZ_TEST_KERNELS_CHECK((pdoms == std::vector<uintlen_t>{3, 3, 3, 3}));
+    // the multi - exit layer agrees on the single exit .
+    const auto pdoms2 = calculate_post_dominators_from_exits<pv>(
+        std::vector<uintlen_t>{3}, rsf);
+    for (uintlen_t v = 0; v < 4; v++)
+      MJZ_TEST_KERNELS_CHECK(pdoms2[v] == pdoms[v]);
+  }
+  // the multi - exit case : 0 -> {1,2} , 2 -> 3 : exits { 1 , 3 } . 0
+  // has no strict post dominator ( the two arms reach different exits )
+  // so it is its own ipdom ; 2 funnels into 3 .
+  {
+    const std::vector<std::vector<uintlen_t>> rrows{{1, 2}, {}, {3}, {}};
+    auto rsf = make_basic_forest<pv>(rrows);
+    const auto pdoms = calculate_post_dominators_from_exits<pv>(
+        std::vector<uintlen_t>{1, 3}, rsf);
+    MJZ_TEST_KERNELS_CHECK((pdoms == std::vector<uintlen_t>{0, 1, 3, 3}));
+  }
+}
+
+// ---------- 5 . the frontier kernels ( idf.hpp ) ----------
+static void frontier_tests() {
+  // the post dominance frontier kernel = the control dependence
+  // contract , checked against the brute definition oracle .
+  {
+    const std::vector<std::vector<uintlen_t>> rows{{1, 2}, {3}, {3}, {}};
+    auto sf = make_basic_forest<pv>(rows);
+    auto pdoms =
+        calculate_post_dominators_from_exits<pv>(std::vector<uintlen_t>{3}, sf);
+    pdoms.resize(4);
+    auto pdf_forest =
+        calculate_post_dominance_frontiers_given_post_dominators<pv>(pdoms, sf);
+    const auto brute = brute_post_dom_frontiers(rows, pdoms);
+    for (uintlen_t c = 0; c < 4; c++) {
+      std::set<uintlen_t> row{pdf_forest.range()[c].begin(),
+                              pdf_forest.range()[c].end()};
+      MJZ_TEST_KERNELS_CHECK(row == brute[c]);
+    }
+    // the classic diamond by hand : 1 and 2 are control dependent on 0 .
+    MJZ_TEST_KERNELS_CHECK((brute[1] == std::set<uintlen_t>{0}));
+    MJZ_TEST_KERNELS_CHECK((brute[2] == std::set<uintlen_t>{0}));
+    MJZ_TEST_KERNELS_CHECK(brute[0].empty() && brute[3].empty());
+  }
+  // the iterated dominance frontiers closure vs the brute fixpoint .
+  {
+    // a two level example : the inner block 's frontier climbs twice .
+    // rows : 0 -> 1 , 1 -> 2 , 2 -> 1 ( the loop ) , 2 -> 3 .
+    const std::vector<std::vector<uintlen_t>> rows{{1}, {2}, {1, 3}, {}};
+    auto sf = make_basic_forest<pv>(rows);
+    auto pf = sf.make_inv();
+    const auto idoms = calculate_dominators_from_entry<pv>(0, sf, pf);
+    auto df_forest =
+        calculate_dominance_frontiers_given_dominators<pv>(idoms, pf);
+    // the brute df rows from the definition .
+    const uintlen_t n = 4;
+    std::vector<std::set<uintlen_t>> brute_df(n);
+    for (uintlen_t b = 0; b < n; b++) {
+      std::set<uintlen_t> row{df_forest.range()[b].begin(),
+                              df_forest.range()[b].end()};
+      brute_df[b] = row;
+    }
+    // the definition oracle over the raw idoms .
+    std::vector<std::set<uintlen_t>> want_df(n);
+    std::vector<std::vector<uintlen_t>> preds(n);
+    for (uintlen_t u = 0; u < n; u++)
+      for (uintlen_t v : rows[u])
+        preds[v].push_back(u);
+    for (uintlen_t b = 0; b < n; b++)
+      for (uintlen_t pred : preds[b]) {
+        // every node that dominates pred but not strictly b .
+        for (uintlen_t x = 0; x < n; x++) {
+          if (!chain_dominates(idoms, x, pred))
+            continue;
+          if (x != b && chain_dominates(idoms, x, b))
+            continue;
+          want_df[x].insert(b);
+        }
+      }
+    for (uintlen_t x = 0; x < n; x++)
+      MJZ_TEST_KERNELS_CHECK(brute_df[x] == want_df[x]);
+    // the idf closure : seeds { 2 } . the brute walk .
+    const auto idf =
+        calculate_iterated_dominance_frontiers_given_dominance_frontiers<pv>(
+            df_forest, std::vector<uintlen_t>{2});
+    std::set<uintlen_t> got{idf.begin(), idf.end()};
+    const std::set<uintlen_t> want = brute_idf(want_df, {2});
+    MJZ_TEST_KERNELS_CHECK(got == want);
+  }
+}
+
+// ---------- 6 . the natural loops + the nesting ( loop.hpp ) ----------
+static void loop_tests() {
+  // 0 -> 1 , 1 -> 2 , 2 -> 3 , 3 -> 2 ( inner loop ) , 3 -> 4 ,
+  // 4 -> 1 ( outer loop ) .
+  const std::vector<std::vector<uintlen_t>> rows{{1}, {2}, {3}, {2, 4}, {1}};
+  auto sf = make_basic_forest<pv>(rows);
+  auto pf = sf.make_inv();
+  const auto idoms = calculate_dominators_from_entry<pv>(0, sf, pf);
+  auto dom_forest = make_dominator_forest_given_dominators<pv>(idoms);
+  std::vector<uintlen_t> dbegin(5, 0), dend(5, 0);
+  std::ignore = calculate_dominance_intervals_given_dominators_and_forest<pv>(
+      dbegin, dend, dom_forest, idoms,
+      std::views::iota(uintlen_t(0), uintlen_t(5)));
+  auto loops =
+      calculate_natural_loops_with_header_given_dominance_intervals<pv>(
+          dbegin, dend, pf, false);
+  // rows per header ascending : header 1 ( back edge 4 -> 1 ) owns
+  // {1,2,3,4} , header 2 ( back edge 3 -> 2 ) owns {2,3} .
+  MJZ_TEST_KERNELS_CHECK(loops.node_count() == 2);
+  std::set<uintlen_t> outer{loops.range()[0].begin(), loops.range()[0].end()};
+  std::set<uintlen_t> inner{loops.range()[1].begin(), loops.range()[1].end()};
+  MJZ_TEST_KERNELS_CHECK((outer == std::set<uintlen_t>{1, 2, 3, 4}));
+  MJZ_TEST_KERNELS_CHECK((inner == std::set<uintlen_t>{2, 3}));
+  // the brute oracle agrees .
+  {
+    const auto brute = brute_natural_loops(rows, idoms);
+    MJZ_TEST_KERNELS_CHECK(brute.size() == 2);
+    MJZ_TEST_KERNELS_CHECK((brute[0] == outer));
+    MJZ_TEST_KERNELS_CHECK((brute[1] == inner));
+  }
+  // the nesting layer : loop 0 = the outer , loop 1 = the inner .
+  {
+    std::vector<uintlen_t> inner_most(5, uintlen_t(-1));
+    std::vector<uintlen_t> outer_most(2, uintlen_t(-1));
+    std::vector<uintlen_t> nest(2, uintlen_t(-1));
+    calculate_nesting_of_natural_loop_headers<pv>(loops, inner_most, outer_most,
+                                                  nest);
+    MJZ_TEST_KERNELS_CHECK(inner_most[0] == uintlen_t(-1));
+    MJZ_TEST_KERNELS_CHECK(inner_most[1] == 0);
+    MJZ_TEST_KERNELS_CHECK(inner_most[2] == 1);
+    MJZ_TEST_KERNELS_CHECK(inner_most[3] == 1);
+    MJZ_TEST_KERNELS_CHECK(inner_most[4] == 0);
+    MJZ_TEST_KERNELS_CHECK(outer_most[0] == 0); // the outermost is itself
+    MJZ_TEST_KERNELS_CHECK(outer_most[1] == 0);
+    MJZ_TEST_KERNELS_CHECK(nest[0] == 0); // depth 0
+    MJZ_TEST_KERNELS_CHECK(nest[1] == 1); // depth 1
+  }
+}
+
+// ---------- 7 . the coloring family ( color.hpp ) ----------
+static void color_tests() {
+  // the timeline coloring : half open intervals , touching intervals
+  // share a slot . [0,2) , [1,3) , [2,4) , [5,6) .
+  {
+    std::vector<basic_index_range_t<pv>> timelines{
+        {0, 2}, {1, 3}, {2, 4}, {5, 6}};
+    auto [colors, color_count] = color_timeline<pv>(timelines);
+    MJZ_TEST_KERNELS_CHECK(color_count == 2);
+    // the validity oracle : same color => disjoint ( half open ) .
+    for (uintlen_t a = 0; a < 4; a++)
+      for (uintlen_t b = a + 1; b < 4; b++) {
+        const auto [ab, an] = timelines[a].bounds();
+        const auto [bb, bn] = timelines[b].bounds();
+        const bool disjoint = ab + an <= bb || bb + bn <= ab;
+        if (colors[a] == colors[b])
+          MJZ_TEST_KERNELS_CHECK(disjoint);
+      }
+    // the overlapping pair 0 / 1 must differ .
+    MJZ_TEST_KERNELS_CHECK(colors[0] != colors[1]);
+    MJZ_TEST_KERNELS_CHECK(colors[1] != colors[2]);
+  }
+  // the greedy by order coloring on the path 0 - 1 - 2 - 3 .
+  {
+    const std::vector<std::vector<uintlen_t>> rows{{1}, {0, 2}, {1, 3}, {2}};
+    auto f = make_basic_forest<pv>(rows);
+    auto [colors, color_count] = color_graph_greedy_by_order<pv>(
+        f, std::views::iota(uintlen_t(0), uintlen_t(4)));
+    MJZ_TEST_KERNELS_CHECK(color_count == 2);
+    MJZ_TEST_KERNELS_CHECK((colors == std::vector<uintlen_t>{0, 1, 0, 1}));
+    // the default greedy is the same order .
+    auto [colors2, count2] = color_graph_greedy<pv>(f);
+    MJZ_TEST_KERNELS_CHECK(count2 == 2);
+    MJZ_TEST_KERNELS_CHECK(colors2 == colors);
+  }
+  // the chordal coloring : an interval graph ( chordal ) , the clique of
+  // [0,3) , [1,4) , [2,5) forces 3 colors ; [6,8) is isolated .
+  {
+    auto overlap = [](auto &&a, auto &&b) noexcept {
+      return a.first < b.first + b.second && b.first < a.first + a.second;
+    };
+    const std::vector<std::pair<uintlen_t, uintlen_t>> intervals{
+        {0, 3}, {1, 4}, {2, 5}, {6, 8}};
+    std::vector<std::vector<uintlen_t>> rows(4);
+    for (uintlen_t a = 0; a < 4; a++)
+      for (uintlen_t b = 0; b < 4; b++)
+        if (a != b && overlap(intervals[a], intervals[b]))
+          rows[a].push_back(b);
+    auto f = make_basic_forest<pv>(rows);
+    auto [colors, color_count] = color_chordal_graph<pv>(f);
+    // the clique number of the 3 interval clique is 3 : the chordal
+    // coloring is optimal .
+    MJZ_TEST_KERNELS_CHECK(color_count == 3);
+    MJZ_TEST_KERNELS_CHECK(colors[0] != colors[1]);
+    MJZ_TEST_KERNELS_CHECK(colors[0] != colors[2]);
+    MJZ_TEST_KERNELS_CHECK(colors[1] != colors[2]);
+    // the isolated interval reuses color 0 .
+    MJZ_TEST_KERNELS_CHECK(colors[3] == 0);
+  }
+}
+
+// ---------- 8 . the ordering family ( optimize.hpp ) ----------
+static void ordering_tests() {
+  // the maximum cardinality search on the 4 - path : a valid mcs is a
+  // permutation whose greedy coloring of a chordal graph is optimal (
+  // pinned in the color tests ) ; here the exact pick sequence on a
+  // small star : the center 0 with leaves 1..3 ( symmetric adjacency ) .
+  {
+    const std::vector<std::vector<uintlen_t>> rows{{1, 2, 3}, {0}, {0}, {0}};
+    auto f = make_basic_forest<pv>(rows);
+    const auto order = optimize_maximum_cardinality_search_ordering<pv>(f);
+    MJZ_TEST_KERNELS_CHECK((order.size() == 4));
+    // a permutation .
+    std::vector<uintlen_t> sorted(order);
+    std::ranges::sort(sorted);
+    MJZ_TEST_KERNELS_CHECK((sorted == std::vector<uintlen_t>{0, 1, 2, 3}));
+    // the mcs property : each pick maximizes the visited - neighbor
+    // count among the unvisited ( ties by the initial order ) .
+    std::vector<uint8_t> visited(4, 0);
+    for (uintlen_t step = 0; step < 4; step++) {
+      const uintlen_t pick = order[step];
+      uintlen_t best_count{};
+      uintlen_t best_id = uintlen_t(-1);
+      for (uintlen_t v = 0; v < 4; v++) {
+        if (visited[v])
+          continue;
+        uintlen_t count{};
+        for (uintlen_t u : rows[v])
+          count += visited[u];
+        if (count > best_count) {
+          best_count = count;
+          best_id = v;
+        }
+      }
+      // the pick 's visited - neighbor count is at least the best ( the
+      // tie break may prefer a smaller id ) .
+      uintlen_t pick_count{};
+      for (uintlen_t u : rows[pick])
+        pick_count += visited[u];
+      MJZ_TEST_KERNELS_CHECK(pick_count >= best_count);
+      visited[pick] = 1;
+    }
+  }
+  // the bucket ordering : stable sort by ( key desc , position asc ) .
+  // the graph must carry one row per key ( sz comes from the graph ) .
+  {
+    const std::vector<std::vector<uintlen_t>> rows{
+        {1, 2}, {2}, {}, {0, 1, 2}, {}};
+    auto f = make_basic_forest<pv>(rows);
+    const std::vector<uintlen_t> keys{2, 1, 2, 0, 1};
+    const auto order = optimize_maximum_bucket_ordering<pv>(
+        f, std::views::iota(uintlen_t(0), uintlen_t(5)),
+        [&](uintlen_t i) noexcept { return keys[i]; }, uintlen_t(2));
+    MJZ_TEST_KERNELS_CHECK((order == std::vector<uintlen_t>{0, 2, 1, 4, 3}));
+  }
+  // the degree ordering : the same bucket sort keyed by out - degree .
+  {
+    const std::vector<std::vector<uintlen_t>> rows{{1, 2}, {2}, {}, {0, 1, 2}};
+    auto f = make_basic_forest<pv>(rows);
+    const auto order = optimize_maximum_degree_ordering<pv>(
+        f, std::views::iota(uintlen_t(0), uintlen_t(4)));
+    MJZ_TEST_KERNELS_CHECK((order == std::vector<uintlen_t>{3, 0, 1, 2}));
+  }
+  // the transformer ordering : the ids sorted by the transformer key .
+  {
+    const std::vector<uintlen_t> keys{5, 3, 3, 1};
+    const auto order = optimize_transformer_ordering<pv>(
+        4, [&](uintlen_t i) noexcept { return keys[i]; });
+    MJZ_TEST_KERNELS_CHECK((order == std::vector<uintlen_t>{3, 1, 2, 0}));
+    // the graph variant : the rows follow the new indices .
+    const std::vector<std::vector<uintlen_t>> rows{{1}, {0}, {3}, {2}};
+    auto f = make_basic_forest<pv>(rows);
+    auto [order2, moved] = optimize_transformer_ordering_graph<pv>(
+        f, [&](uintlen_t i) noexcept { return keys[i]; });
+    MJZ_TEST_KERNELS_CHECK((order2 == std::vector<uintlen_t>{3, 1, 2, 0}));
+    // node 3 ( key 1 ) becomes 0 , 1 ( key 3 ) becomes 1 , 2 stays 2 ,
+    // 0 ( key 5 ) becomes 3 : the edges 1<->0 become 1<->3 , 3<->2
+    // become 0<->2 .
+    MJZ_TEST_KERNELS_CHECK(moved.node_count() == 4);
+    MJZ_TEST_KERNELS_CHECK(moved.edge_count() == 4);
+    {
+      const std::vector<uintlen_t> row0{moved.range()[0].begin(),
+                                        moved.range()[0].end()};
+      const std::vector<uintlen_t> row3{moved.range()[3].begin(),
+                                        moved.range()[3].end()};
+      MJZ_TEST_KERNELS_CHECK((row0 == std::vector<uintlen_t>{2}));
+      MJZ_TEST_KERNELS_CHECK((row3 == std::vector<uintlen_t>{1}));
+    }
+  }
+}
+
+// ---------- 9 . the checked constraints + the witness ----------
+static void constraint_tests() {
+  { // feasible : the greatest solution at 0 , the witness empty .
+    const std::vector<std::vector<uintlen_t>> edges{{1}, {}, {}};
+    auto f = make_basic_forest<pv>(edges);
+    std::vector<uintlen_t> witness{};
+    const auto bounds =
+        calculate_difference_constraint_bounds_checked<pv, int64_t>(
+            3, f, [](uintlen_t) noexcept { return int64_t(5); }, &witness);
+    MJZ_TEST_KERNELS_CHECK(witness.empty());
+    MJZ_TEST_KERNELS_CHECK((bounds == std::vector<int64_t>{0, 0, 0}));
+  }
+  { // the negative cycle : the checked variant hands the witness over .
+    const std::vector<std::vector<uintlen_t>> edges{{1}, {0}};
+    auto f = make_basic_forest<pv>(edges);
+    std::vector<uintlen_t> witness{};
+    const auto bounds =
+        calculate_difference_constraint_bounds_checked<pv, int64_t>(
+            2, f,
+            [](uintlen_t edge) noexcept {
+              return edge ? int64_t(-1) : int64_t(-2);
+            },
+            &witness);
+    MJZ_TEST_KERNELS_CHECK(!witness.empty());
+    MJZ_TEST_KERNELS_CHECK(witness.size() == 2);
+    MJZ_TEST_KERNELS_CHECK(witness[0] != witness[1]);
+    // the bounds keep the last relaxed values ( the witness flags the
+    // infeasibility , the bounds are meaningless from then on ) .
+    MJZ_TEST_KERNELS_CHECK(bounds.size() == 2);
+  }
+}
+
+// ---------- 10 . the topological waves + the node -> scc map ----------
+static void sequence_tests() {
+  // the dag : 0 -> 1 , 0 -> 2 , 1 -> 3 , 2 -> 3 , 3 -> 4 . the waves
+  // are the longest - path - from - a - source levels .
+  {
+    const std::vector<std::vector<uintlen_t>> rows{{1, 2}, {3}, {3}, {4}, {}};
+    auto f = make_basic_forest<pv>(rows);
+    auto waves = calculate_acyclic_graph_topological_sort_waves<pv>(f);
+    // the brute levels .
+    std::vector<uintlen_t> level(5, 0);
+    for (bool changed = true; changed;) {
+      changed = false;
+      for (uintlen_t v = 0; v < 5; v++) {
+        uintlen_t best = 0;
+        for (uintlen_t u = 0; u < 5; u++)
+          for (uintlen_t w : rows[u])
+            if (w == v && level[u] + 1 > best)
+              best = level[u] + 1;
+        if (best > level[v]) {
+          level[v] = best;
+          changed = true;
+        }
+      }
+    }
+    MJZ_TEST_KERNELS_CHECK((level == std::vector<uintlen_t>{0, 1, 1, 2, 3}));
+    // the wave rows group exactly by level .
+    MJZ_TEST_KERNELS_CHECK(waves.node_count() == 4);
+    std::vector<uintlen_t> seen{};
+    uintlen_t wave_i = 0;
+    for (auto &&row : waves.range()) {
+      std::set<uintlen_t> want{};
+      for (uintlen_t v = 0; v < 5; v++)
+        if (level[v] == wave_i)
+          want.insert(v);
+      std::set<uintlen_t> got{row.begin(), row.end()};
+      MJZ_TEST_KERNELS_CHECK(got == want);
+      for (uintlen_t v : got)
+        seen.push_back(v);
+      wave_i++;
+    }
+    std::vector<uintlen_t> sorted(seen);
+    std::ranges::sort(sorted);
+    MJZ_TEST_KERNELS_CHECK((sorted == std::vector<uintlen_t>{0, 1, 2, 3, 4}));
+  }
+  // the node -> scc map : 0 <-> 1 ( a cycle ) , 1 -> 2 .
+  {
+    const std::vector<std::vector<uintlen_t>> rows{{1}, {0, 2}, {}};
+    auto f = make_basic_forest<pv>(rows);
+    auto sccs = calculate_strongly_connected_components<pv>(f);
+    std::vector<uintlen_t> scc_of(3, uintlen_t(-1));
+    node_to_scc_map<pv>(scc_of, sccs);
+    MJZ_TEST_KERNELS_CHECK(scc_of[0] == scc_of[1]);
+    MJZ_TEST_KERNELS_CHECK(scc_of[2] != scc_of[0]);
+    // the map is a partition of the nodes over the component ids .
+    std::set<uintlen_t> ids{scc_of[0], scc_of[2]};
+    MJZ_TEST_KERNELS_CHECK(ids.size() == 2);
+    MJZ_TEST_KERNELS_CHECK(*ids.begin() == 0 && *ids.rbegin() == 1);
+  }
+}
+
+// ---------- 11 . the var block calculators ( ssa.hpp ) ----------
+static void ssa_var_tests() {
+  // events : ( source , var , reads , writes ) per block .
+  std::vector<std::vector<std::tuple<uintlen_t, uintlen_t, bool, bool>>> events(
+      4);
+  events[0].emplace_back(0, 0, false, true);  // var0 written
+  events[0].emplace_back(1, 1, true, false);  // var1 read
+  events[1].emplace_back(2, 0, true, false);  // var0 read
+  events[1].emplace_back(3, 2, true, true);   // var2 read + written
+  events[2].emplace_back(4, 1, true, true);   // var1 read + written
+  events[3].emplace_back(5, 3, false, false); // var3 noop
+  const uintlen_t var_count = 4;
+  {
+    auto reads = calculate_read_blocks_of_var<pv>(var_count, events);
+    auto writes = calculate_write_blocks_of_var<pv>(var_count, events);
+    auto noops = calculate_noop_blocks_of_var<pv>(var_count, events);
+    auto rw = calculate_read_and_write_blocks_of_var<pv>(var_count, events);
+    auto xor_ = calculate_read_xor_write_blocks_of_var<pv>(var_count, events);
+    auto preds = calculate_pred_blocks_of_var<pv>(
+        var_count, events, [](bool, bool) noexcept { return true; });
+    MJZ_TEST_KERNELS_CHECK(reads.node_count() == var_count);
+    // var0 : read in 1 . var1 : read in 0 and 2 . var2 : read in 1 .
+    // var3 : nowhere .
+    MJZ_TEST_KERNELS_CHECK(reads.edge_count() == 4);
+    MJZ_TEST_KERNELS_CHECK(reads.range()[0].size() == 1);
+    MJZ_TEST_KERNELS_CHECK(reads.range()[0][0] == 1);
+    MJZ_TEST_KERNELS_CHECK(reads.range()[1].size() == 2);
+    MJZ_TEST_KERNELS_CHECK(reads.range()[1][0] == 0);
+    MJZ_TEST_KERNELS_CHECK(reads.range()[1][1] == 2);
+    MJZ_TEST_KERNELS_CHECK(reads.range()[2].size() == 1);
+    MJZ_TEST_KERNELS_CHECK(reads.range()[2][0] == 1);
+    MJZ_TEST_KERNELS_CHECK(reads.range()[3].size() == 0);
+    // var0 written in 0 , var2 written in 1 , var1 written in 2 .
+    MJZ_TEST_KERNELS_CHECK(writes.edge_count() == 3);
+    MJZ_TEST_KERNELS_CHECK(writes.range()[0][0] == 0);
+    MJZ_TEST_KERNELS_CHECK(writes.range()[2][0] == 1);
+    MJZ_TEST_KERNELS_CHECK(writes.range()[1][0] == 2);
+    // the noop rows : var3 only .
+    MJZ_TEST_KERNELS_CHECK(noops.edge_count() == 1);
+    MJZ_TEST_KERNELS_CHECK(noops.range()[3][0] == 3);
+    // the read - and - write : var1 in 2 , var2 in 1 .
+    MJZ_TEST_KERNELS_CHECK(rw.edge_count() == 2);
+    MJZ_TEST_KERNELS_CHECK(rw.range()[1][0] == 2);
+    MJZ_TEST_KERNELS_CHECK(rw.range()[2][0] == 1);
+    // the read - xor - write : only the pure reads and the pure writes
+    // ( a read - AND - write event has read == write so it drops out ) :
+    // var0 ( 0 w , 1 r ) , var1 ( 0 r only ) , var2 nowhere .
+    MJZ_TEST_KERNELS_CHECK(xor_.edge_count() == 3);
+    MJZ_TEST_KERNELS_CHECK(xor_.range()[0].size() == 2);
+    MJZ_TEST_KERNELS_CHECK(xor_.range()[1].size() == 1);
+    MJZ_TEST_KERNELS_CHECK(xor_.range()[2].size() == 0);
+    MJZ_TEST_KERNELS_CHECK(xor_.range()[3].size() == 0);
+    // the unfiltered pred rows : every event mentioning the var ( the
+    // noop event included ) : 2 + 2 + 1 + 1 .
+    MJZ_TEST_KERNELS_CHECK(preds.edge_count() == 6);
+  }
+}
+
+// ---------- 12 . the disjoint set union ----------
+static void dsu_tests() {
+  disjoint_set_union_t<pv, std::vector<uintlen_t>> dsu{};
+  dsu.parent_then_rank.resize(6);
+  dsu.init(6);
+  MJZ_TEST_KERNELS_CHECK(dsu.find_and_cache_root(0) == 0);
+  // unite 0-1 , 2-3 , 1-3 ( a merge ) , 4-5 .
+  MJZ_TEST_KERNELS_CHECK(dsu.find_and_unite_root(0, 1));
+  MJZ_TEST_KERNELS_CHECK(dsu.find_and_unite_root(2, 3));
+  MJZ_TEST_KERNELS_CHECK(dsu.find_and_unite_root(1, 3));
+  MJZ_TEST_KERNELS_CHECK(!dsu.find_and_unite_root(0, 3)); // already one
+  MJZ_TEST_KERNELS_CHECK(dsu.find_and_unite_root(4, 5));
+  const std::vector<uintlen_t> roots{
+      dsu.find_and_cache_root(0), dsu.find_and_cache_root(1),
+      dsu.find_and_cache_root(2), dsu.find_and_cache_root(3),
+      dsu.find_and_cache_root(4), dsu.find_and_cache_root(5)};
+  MJZ_TEST_KERNELS_CHECK(roots[0] == roots[1]);
+  MJZ_TEST_KERNELS_CHECK(roots[1] == roots[2]);
+  MJZ_TEST_KERNELS_CHECK(roots[2] == roots[3]);
+  MJZ_TEST_KERNELS_CHECK(roots[4] == roots[5]);
+  MJZ_TEST_KERNELS_CHECK(roots[0] != roots[4]);
+  // the is_united probe and the cached roots stay valid .
+  MJZ_TEST_KERNELS_CHECK(dsu.is_united(roots[0], 5) == false);
+  MJZ_TEST_KERNELS_CHECK(dsu.is_united(roots[0], 2) == true);
+  // the rankless unite on a fresh dsu .
+  {
+    disjoint_set_union_t<pv, std::vector<uintlen_t>> d2{};
+    d2.parent_then_rank.resize(3);
+    d2.init(3);
+    d2.rankless_find_and_unite_root(0, 1);
+    d2.rankless_find_and_unite_root(1, 2);
+    MJZ_TEST_KERNELS_CHECK(d2.find_and_cache_root(0) ==
+                           d2.find_and_cache_root(2));
+  }
+}
+
+// ---------- 13 . the shortest positive paths ( dijkstra.hpp ) ----------
+static void dijkstra_tests() {
+  // 0 -> 1 ( w1 ) , 0 -> 2 ( w5 ) , 1 -> 3 ( w1 ) , 2 -> 3 ( w1 ) .
+  const std::vector<std::vector<uintlen_t>> rows{{1, 2}, {3}, {3}, {}, {3}};
+  auto f = make_basic_forest<pv>(rows);
+  const std::vector<uintlen_t> weights{1, 5, 1, 1, 7};
+  auto [parents, dist] =
+      calculate_shortest_positive_path_distanced<pv>(0, f, weights);
+  const auto brute = brute_shortest(rows, weights, 0);
+  for (uintlen_t v = 0; v < 4; v++)
+    MJZ_TEST_KERNELS_CHECK(dist[v] == brute[v]);
+  MJZ_TEST_KERNELS_CHECK(
+      (brute == std::vector<uintlen_t>{0, 1, 5, 2, ~uintlen_t(0)}));
+  // the parents follow the shortest tree : 3 via 1 ( not via 2 ) .
+  MJZ_TEST_KERNELS_CHECK(parents[0] == uintlen_t(-1));
+  MJZ_TEST_KERNELS_CHECK(parents[1] == 0);
+  MJZ_TEST_KERNELS_CHECK(parents[2] == 0);
+  MJZ_TEST_KERNELS_CHECK(parents[3] == 1);
+  // the unreachable node 4 stays at the infinite distance .
+  MJZ_TEST_KERNELS_CHECK(dist[4] == ~uintlen_t(0));
+  // the parent - only wrapper .
+  {
+    const auto only_parents =
+        calculate_shortest_positive_path<pv>(0, f, weights);
+    MJZ_TEST_KERNELS_CHECK(only_parents == parents);
+  }
+}
+
+// ---------- 14 . the bijective transforms ----------
+static void bijective_tests() {
+  // make_view_vector_range materializes any index range .
+  {
+    const auto v = make_view_vector_range<pv>(
+        std::views::iota(uintlen_t(0), uintlen_t(4)) |
+        std::views::transform([](uintlen_t i) noexcept { return i * 10; }));
+    MJZ_TEST_KERNELS_CHECK((v == std::vector<uintlen_t>{0, 10, 20, 30}));
+  }
+  // the inverse permutation .
+  {
+    const std::vector<uintlen_t> perm{2, 0, 3, 1};
+    const auto inv = range_bijective_inv<pv>(perm);
+    MJZ_TEST_KERNELS_CHECK((inv == std::vector<uintlen_t>{1, 3, 0, 2}));
+  }
+  // the out - of - place reorder : ret [ i ] = data [ map [ i ] ] .
+  {
+    const std::vector<uintlen_t> map{1, 2, 0};
+    const std::vector<uintlen_t> data{10, 20, 30};
+    const auto out =
+        make_reorder_bijective_transform_indexies<pv>(map, data.begin());
+    MJZ_TEST_KERNELS_CHECK((out == std::vector<uintlen_t>{20, 30, 10}));
+    // the inverse direction .
+    const auto inv_out =
+        make_reorder_inv_bijective_transform_indexies<pv>(map, data.begin());
+    MJZ_TEST_KERNELS_CHECK((inv_out == std::vector<uintlen_t>{30, 10, 20}));
+  }
+  // the in - place reorder : data [ i ] < = data [ map [ i ] ] , the map
+  // becomes the identity .
+  {
+    const std::vector<uintlen_t> want{20, 30, 10};
+    std::vector<uintlen_t> map{1, 2, 0};
+    std::vector<uintlen_t> data{10, 20, 30};
+    reorder_range_bijective_transform_indexies<pv>(map, data.begin());
+    MJZ_TEST_KERNELS_CHECK(data == want);
+    MJZ_TEST_KERNELS_CHECK((map == std::vector<uintlen_t>{0, 1, 2}));
+  }
+  // the iterator flavour : the map carries iterators into mutable data .
+  {
+    std::vector<uintlen_t> data{10, 20, 30};
+    uintlen_t *base = data.data();
+    std::vector<uintlen_t *> map{base + 1, base + 2, base + 0};
+    reorder_range_bijective_transform_iterators(map, base);
+    MJZ_TEST_KERNELS_CHECK((data == std::vector<uintlen_t>{20, 30, 10}));
+    for (uintlen_t i = 0; i < 3; i++)
+      MJZ_TEST_KERNELS_CHECK(map[size_t(i)] == base + i);
+  }
+  // the original order transform view : a piped adaptor , i -> transform [ i ]
+  // .
+  {
+    const std::vector<uintlen_t> transform{7, 5, 6};
+    const auto view = std::views::iota(uintlen_t(0), uintlen_t(3)) |
+                      original_order_transform<pv>(transform);
+    std::vector<uintlen_t> got{};
+    for (uintlen_t x : view)
+      got.push_back(x);
+    MJZ_TEST_KERNELS_CHECK((got == std::vector<uintlen_t>{7, 5, 6}));
+  }
+}
+
+inline int run_graph_kernels_test_impl() {
+  fails = 0;
+  bfs_tests();
+  dfs_tests();
+  unreducible_tests();
+  dominator_tests();
+  frontier_tests();
+  loop_tests();
+  color_tests();
+  ordering_tests();
+  constraint_tests();
+  sequence_tests();
+  ssa_var_tests();
+  dsu_tests();
+  dijkstra_tests();
+  bijective_tests();
+  if (fails) {
+    std::printf("graph_kernels_test : %d FAILS\n", fails);
+    return 1;
+  }
+  std::printf("graph_kernels_test : ALL PASSED\n");
+  return 0;
+}
+
+} // namespace graph_kernels_test_detail_ns
+
+inline int run_graph_kernels_test() {
+  return graph_kernels_test_detail_ns::run_graph_kernels_test_impl();
+}
+
+} // namespace mjz::graph_ns::test_ns
+#endif // MJZ_SRC_GRAPH_TEST_graph_kernels_test_FILE_

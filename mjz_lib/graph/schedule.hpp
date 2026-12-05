@@ -130,10 +130,53 @@ calculate_critical_path_list_schedule(
     }
   }
 
-  // the ready list as a plain array scan ( deterministic : priority
-  // descending , node id ascending ) . n is small in the clients that care ;
-  // the scan keeps the whole thing branch simple .
-  std::vector<uintlen_t> ready{};
+  // the ready list as a binary max heap keyed ( priority descending ,
+  // node id ascending ) — the exact pick order of the old linear scan
+  // ( the scan was quadratic : O ( ready ) per pop plus an O ( ready )
+  // erase ) . unique ( priority , node ) keys make the pop sequence
+  // identical to the sorted order .
+  std::vector<uintlen_t> ready_heap{};
+  auto ready_better = [&](uintlen_t a, uintlen_t b) noexcept {
+    return priority[a] > priority[b] || (priority[a] == priority[b] && a < b);
+  };
+  auto heap_up = [&](uintlen_t i) noexcept {
+    while (i) {
+      const uintlen_t parent = (i - 1) / 2;
+      if (!ready_better(ready_heap[i], ready_heap[parent]))
+        break;
+      std::swap(ready_heap[i], ready_heap[parent]);
+      i = parent;
+    }
+  };
+  auto heap_down = [&](uintlen_t i) noexcept {
+    for (;;) {
+      const uintlen_t left = i * 2 + 1;
+      const uintlen_t right = left + 1;
+      uintlen_t best = i;
+      if (left < ready_heap.size() &&
+          ready_better(ready_heap[left], ready_heap[best]))
+        best = left;
+      if (right < ready_heap.size() &&
+          ready_better(ready_heap[right], ready_heap[best]))
+        best = right;
+      if (best == i)
+        break;
+      std::swap(ready_heap[i], ready_heap[best]);
+      i = best;
+    }
+  };
+  auto ready_push = [&](uintlen_t node) noexcept {
+    ready_heap.push_back(node);
+    heap_up(uintlen_t(ready_heap.size() - 1));
+  };
+  auto ready_pop = [&]() noexcept {
+    const uintlen_t node = ready_heap[0];
+    ready_heap[0] = ready_heap.back();
+    ready_heap.pop_back();
+    if (!ready_heap.empty())
+      heap_down(0);
+    return node;
+  };
 
   // the resource pool : the free time of every unit of every class .
   std::vector<std::vector<uintlen_t>> unit_free(resource_class_count);
@@ -150,18 +193,14 @@ calculate_critical_path_list_schedule(
 
   for (uintlen_t node = 0; node < node_count; node++)
     if (schedulable[node] && !remaining[node])
-      ready.push_back(node);
+      ready_push(node);
 
-  while (!ready.empty()) {
-    uintlen_t best{};
-    for (uintlen_t i = 1; i < ready.size(); i++) {
-      const uintlen_t a = ready[i];
-      const uintlen_t b = ready[best];
-      if (priority[a] > priority[b] || (priority[a] == priority[b] && a < b))
-        best = i;
-    }
-    const uintlen_t node = ready[best];
-    ready.erase(ready.begin() + intlen_t(best));
+  // the k - th smallest probe scratch ( nth_element replaces the old
+  // full copy + sort : the picked value is identical , the cost linear ) .
+  std::vector<uintlen_t> free_times{};
+
+  while (!ready_heap.empty()) {
+    const uintlen_t node = ready_pop();
 
     uintlen_t start{};
     for (uintlen_t dep : deps[node])
@@ -175,8 +214,9 @@ calculate_critical_path_list_schedule(
       if (!use)
         continue;
       asserts(asserts.assume_rn, use <= unit_free[resource].size());
-      std::vector<uintlen_t> free_times(unit_free[resource]);
-      std::ranges::sort(free_times);
+      free_times = unit_free[resource];
+      std::ranges::nth_element(free_times,
+                               free_times.begin() + intlen_t(use - 1));
       start = std::max(start, free_times[use - 1]);
     }
     for (uintlen_t resource = 0; resource < resource_class_count; resource++) {
@@ -202,7 +242,7 @@ calculate_critical_path_list_schedule(
       if (!schedulable[user])
         continue;
       if (!--remaining[user])
-        ready.push_back(user);
+        ready_push(user);
     }
   }
   return ret_;
@@ -239,14 +279,81 @@ MJZ_CX_FN uintlen_t calculate_recurrence_mii(
       max_latency = std::max(max_latency, uintlen_t(latency_of_edge(+edge)));
   const uintlen_t upper_bound = max_latency * node_count + 1;
 
+  // the cyclic core : every closed walk lives inside the nontrivial sccs
+  // ( plus the self loops ) , so the whole binary search runs there — a
+  // dag answers 0 without a single relaxation , and a mostly dag graph
+  // probes a k - node system instead of an n - node one .
+  auto scc_forest =
+      calculate_strongly_connected_components<version_v>(deps_of_node_);
+  std::vector<uintlen_t> core_count{}; // scc id -> member count
+  {
+    const auto components = scc_forest.range();
+    core_count.assign(scc_forest.node_count(), 0);
+    for (uintlen_t component = 0; component < scc_forest.node_count();
+         component++)
+      core_count[component] = uintlen_t(components[component].size());
+  }
+  std::vector<uintlen_t> is_core(node_count, 0);
+  {
+    // the trivial components carry a self loop check ( a self edge is a
+    // one node cycle ) .
+    const auto components = scc_forest.range();
+    std::vector<uintlen_t> component_of(node_count, uintlen_t(-1));
+    for (uintlen_t component = 0; component < scc_forest.node_count();
+         component++)
+      for (uintlen_t member : components[component])
+        component_of[member] = component;
+    for (uintlen_t node = 0; node < node_count; node++) {
+      const uintlen_t component = component_of[node];
+      if (component != uintlen_t(-1) && core_count[component] > 1) {
+        is_core[node] = 1;
+        continue;
+      }
+      for (uintlen_t dep : deps[node])
+        if (dep == node) {
+          is_core[node] = 1;
+          break;
+        }
+    }
+  }
+  // the renumbered core sub graph ( rows keep the old edge ordinals so
+  // the weight callbacks stay untouched ) .
+  std::vector<uintlen_t> new_of_old(node_count, uintlen_t(-1));
+  uintlen_t core_size{};
+  for (uintlen_t node = 0; node < node_count; node++)
+    if (is_core[node])
+      new_of_old[node] = core_size++;
+  if (!core_size)
+    return 0;
+  std::vector<std::vector<uintlen_t>> core_rows(core_size);
+  std::vector<uintlen_t> old_edge_of{};
+  {
+    const auto edge_rows = deps_of_node_.index_range();
+    for (uintlen_t node = 0; node < node_count; node++) {
+      if (!is_core[node])
+        continue;
+      uintlen_t i{};
+      for (uintlen_t target : deps[node]) {
+        const uintlen_t edge = edge_rows[node][i++];
+        if (is_core[target]) {
+          core_rows[new_of_old[node]].push_back(new_of_old[target]);
+          old_edge_of.push_back(edge);
+        }
+      }
+    }
+  }
+  const auto core_forest = make_basic_forest<version_v>(core_rows);
+
   auto cycle_beyond = [&](uintlen_t ii) noexcept {
     // a cycle with latency_sum - ( ii - 1 ) * distance_sum >= 1 is a
-    // negative cycle over w = ( ii - 1 ) * distance - latency .
+    // negative cycle over w = ( ii - 1 ) * distance - latency , probed on
+    // the cyclic core only ( every negative closed walk sits there ) .
     auto [bounds, witness] =
         calculate_difference_constraint_bounds<version_v, int64_t>(
-            node_count, deps_of_node_, [&](uintlen_t edge) noexcept {
-              return int64_t(ii - 1) * int64_t(distance_of_edge(+edge)) -
-                     int64_t(latency_of_edge(+edge));
+            core_size, core_forest, [&](uintlen_t edge) noexcept {
+              const uintlen_t old_edge = old_edge_of[edge];
+              return int64_t(ii - 1) * int64_t(distance_of_edge(+old_edge)) -
+                     int64_t(latency_of_edge(+old_edge));
             });
     std::ignore = bounds;
     return !witness.empty();

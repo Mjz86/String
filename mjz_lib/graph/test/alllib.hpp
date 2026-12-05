@@ -4,7 +4,8 @@
 //   mjz::graph_ns::test_ns::run_all_graph_tests ( )
 // ( returns the number of failed suites -- 0 = everything passed ) .
 // it runs the deterministic battery ( ssa , csr transform , div magic ,
-// ssa destruct , ssa opt , the opt kernels , the instantiate gate , uvec )
+// ssa destruct , ssa opt , the opt kernels , the instantiate gate , uvec ,
+// the named edge graph + csr accessors , the graph kernel families )
 // plus the two standalone probes ( the deps family , the scc order ) .
 //
 // NOT part of run_all_graph_tests ( campaigns / benchmarks , not pass-fail
@@ -44,6 +45,12 @@
 #if __has_include("instantiate_check.hpp")
 #include "instantiate_check.hpp"
 #endif
+#if __has_include("named_edge_test.hpp")
+#include "named_edge_test.hpp"
+#endif
+#if __has_include("graph_kernels_test.hpp")
+#include "graph_kernels_test.hpp"
+#endif
 #if __has_include("uvec_test.hpp")
 #include "uvec_test.hpp"
 #endif
@@ -78,6 +85,8 @@ inline int run_all_graph_tests() {
       {"ssa_opt_test", [] { return run_ssa_opt_test(); }},
       {"opt_kernels_test", [] { return run_opt_kernels_test(); }},
       {"instantiate_check", [] { return run_instantiate_check(); }},
+      {"named_edge_test", [] { return run_named_edge_test(); }},
+      {"graph_kernels_test", [] { return run_graph_kernels_test(); }},
       {"uvec_test", [] { return run_uvec_test(); }},
       {"deps_family_probe", [] { return run_deps_family_probe(); }},
       {"scc_order_probe", [] { return run_scc_order_probe(); }},

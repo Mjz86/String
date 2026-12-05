@@ -156,11 +156,11 @@ static void cd_tests() {
   MJZ_TEST_OPT_KERNELS_CHECK(cr[1].size() == 1 && cr[1][0] == 0);
   MJZ_TEST_OPT_KERNELS_CHECK(cr[2].size() == 1 && cr[2][0] == 0);
   MJZ_TEST_OPT_KERNELS_CHECK(cr[3].size() == 0);
-  std::vector<uintlen_t> live{};
-  auto live_count = calculate_live_control_dependences<pv>(
-      cdf, [](uintlen_t b) noexcept { return b == 1; },
-      [&](uintlen_t b) noexcept { live.push_back(b); });
-  MJZ_TEST_OPT_KERNELS_CHECK(live_count == 1);
+  // the api after the upstream improvement : the live branches come back
+  // as a sorted vector instead of a callback stream .
+  std::vector<uintlen_t> live = calculate_live_control_dependences<pv>(
+      cdf, [](uintlen_t b) noexcept { return b == 1; });
+  MJZ_TEST_OPT_KERNELS_CHECK(live.size() == 1);
   MJZ_TEST_OPT_KERNELS_CHECK(live.size() == 1 && live[0] == 0);
 }
 

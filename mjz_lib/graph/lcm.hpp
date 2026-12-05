@@ -153,65 +153,100 @@ MJZ_CX_FN pair_t<uintlen_t, uintlen_t> calculate_lazy_code_motion(
     }
   }
 
-  // the backwards anticipation system : full sweeps , descending block order
-  // so the meet front converges fast . the tail bits stay clean so the
-  // phantom expressions never become anticipated .
-  for (bool changed = true; changed;) {
-    changed = false;
-    for (uintlen_t block = node_count; block-- > 0;) {
+  // the backwards anticipation system : the worklist discipline ( the
+  // old full sweeps paid V + E + V * W per round however small the
+  // frontier ) . the bit rows only lose bits ( the monotone AND meet
+  // system ) , so the unique fixpoint — and the whole plan — is
+  // identical . the seed runs the old descending order once , then a
+  // block re fires only when some successor ' s antin moved ( its graph
+  // predecessors re queue ) .
+  {
+    std::vector<uintlen_t> work{};
+    std::vector<uintlen_t> in_work(node_count, 0);
+    auto push = [&](uintlen_t block) noexcept {
+      if (in_work[block])
+        return;
+      in_work[block] = 1;
+      work.push_back(block);
+    };
+    for (uintlen_t block = node_count; block-- > 0;)
+      push(block);
+    for (uintlen_t head = 0; head < work.size(); head++) {
+      const uintlen_t block = work[head];
+      in_work[block] = 0;
       const auto antout = row_of(antout_e, block);
       if (!std::ranges::size(succs[block])) {
         for (uint64_t &word : antout)
-          changed |= word != uint64_t(0), word = uint64_t(0);
+          word = uint64_t(0);
       } else {
         for (uintlen_t word = 0; word < word_count; word++) {
           uint64_t meet = uint64_t(-1);
           for (uintlen_t successor : succs[block])
             meet &= row_of(antin_e, successor)[word];
-          changed |= antout[word] != meet;
           antout[word] = meet;
         }
       }
       const auto antin = row_of(antin_e, block);
       const auto antloc = row_of(antloc_e, block);
       const auto transp = row_of(transp_e, block);
+      bool antin_changed = false;
       for (uintlen_t word = 0; word < word_count; word++) {
         const uint64_t next =
             (antloc[word] | (transp[word] & antout[word])) &
             (word + 1 == word_count ? ~tail_mask : ~uint64_t(0));
-        changed |= antin[word] != next;
+        antin_changed |= antin[word] != next;
         antin[word] = next;
       }
+      if (antin_changed)
+        for (uintlen_t predecessor : preds[block])
+          push(predecessor);
     }
   }
 
-  // the forward availability system : ascending sweeps . blocks without
-  // preds that are not entries keep the vacuous meet ( unreachable code
-  // never needs an insertion ) .
-  for (bool changed = true; changed;) {
-    changed = false;
-    for (uintlen_t block = 0; block < node_count; block++) {
+  // the forward availability system : the worklist discipline ( monotone
+  // AND meet , unique fixpoint , identical plan ) . the seed runs the old
+  // ascending order once , then a block re fires only when some
+  // predecessor ' s avout moved ( its graph successors re queue ) .
+  // blocks without preds that are not entries keep the vacuous meet
+  // ( unreachable code never needs an insertion ) .
+  {
+    std::vector<uintlen_t> work{};
+    std::vector<uintlen_t> in_work(node_count, 0);
+    auto push = [&](uintlen_t block) noexcept {
+      if (in_work[block])
+        return;
+      in_work[block] = 1;
+      work.push_back(block);
+    };
+    for (uintlen_t block = 0; block < node_count; block++)
+      push(block);
+    for (uintlen_t head = 0; head < work.size(); head++) {
+      const uintlen_t block = work[head];
+      in_work[block] = 0;
       const auto avin = row_of(avin_e, block);
       if (is_entry[block]) {
         for (uint64_t &word : avin)
-          changed |= word != uint64_t(0), word = uint64_t(0);
+          word = uint64_t(0);
       } else if (std::ranges::size(preds[block])) {
         for (uintlen_t word = 0; word < word_count; word++) {
           uint64_t meet = uint64_t(-1);
           for (uintlen_t predecessor : preds[block])
             meet &= row_of(avout_e, predecessor)[word];
-          changed |= avin[word] != meet;
           avin[word] = meet;
         }
       }
       const auto avout = row_of(avout_e, block);
       const auto antloc = row_of(antloc_e, block);
       const auto transp = row_of(transp_e, block);
+      bool avout_changed = false;
       for (uintlen_t word = 0; word < word_count; word++) {
         const uint64_t next = (avin[word] | antloc[word]) & transp[word];
-        changed |= avout[word] != next;
+        avout_changed |= avout[word] != next;
         avout[word] = next;
       }
+      if (avout_changed)
+        for (uintlen_t successor : succs[block])
+          push(successor);
     }
   }
 
@@ -224,31 +259,47 @@ MJZ_CX_FN pair_t<uintlen_t, uintlen_t> calculate_lazy_code_motion(
     for (uintlen_t word = 0; word < word_count; word++)
       earliest[word] = antin[word] & ~avin[word];
   }
-  for (bool changed = true; changed;) {
-    changed = false;
-    for (uintlen_t block = 0; block < node_count; block++) {
+  // the forward postponability system : the same worklist discipline
+  // ( monotone , unique fixpoint , identical plan ) .
+  {
+    std::vector<uintlen_t> work{};
+    std::vector<uintlen_t> in_work(node_count, 0);
+    auto push = [&](uintlen_t block) noexcept {
+      if (in_work[block])
+        return;
+      in_work[block] = 1;
+      work.push_back(block);
+    };
+    for (uintlen_t block = 0; block < node_count; block++)
+      push(block);
+    for (uintlen_t head = 0; head < work.size(); head++) {
+      const uintlen_t block = work[head];
+      in_work[block] = 0;
       const auto laterin = row_of(laterin_e, block);
       if (is_entry[block]) {
         for (uint64_t &word : laterin)
-          changed |= word != uint64_t(0), word = uint64_t(0);
+          word = uint64_t(0);
       } else if (std::ranges::size(preds[block])) {
         for (uintlen_t word = 0; word < word_count; word++) {
           uint64_t meet = uint64_t(-1);
           for (uintlen_t predecessor : preds[block])
             meet &= row_of(earliest_e, predecessor)[word] |
                     row_of(laterout_e, predecessor)[word];
-          changed |= laterin[word] != meet;
           laterin[word] = meet;
         }
       }
       const auto laterout = row_of(laterout_e, block);
       const auto antloc = row_of(antloc_e, block);
       const auto transp = row_of(transp_e, block);
+      bool laterout_changed = false;
       for (uintlen_t word = 0; word < word_count; word++) {
         const uint64_t next = (laterin[word] & transp[word]) | antloc[word];
-        changed |= laterout[word] != next;
+        laterout_changed |= laterout[word] != next;
         laterout[word] = next;
       }
+      if (laterout_changed)
+        for (uintlen_t successor : succs[block])
+          push(successor);
     }
   }
 
@@ -267,9 +318,22 @@ MJZ_CX_FN pair_t<uintlen_t, uintlen_t> calculate_lazy_code_motion(
 
   // the final availability of the transformed program ( insertions count as
   // computations ) , then the deletion rows .
-  for (bool changed = true; changed;) {
-    changed = false;
-    for (uintlen_t block = 0; block < node_count; block++) {
+  // the final availability of the transformed program : the same
+  // worklist discipline ( monotone , unique fixpoint , identical plan ) .
+  {
+    std::vector<uintlen_t> work{};
+    std::vector<uintlen_t> in_work(node_count, 0);
+    auto push = [&](uintlen_t block) noexcept {
+      if (in_work[block])
+        return;
+      in_work[block] = 1;
+      work.push_back(block);
+    };
+    for (uintlen_t block = 0; block < node_count; block++)
+      push(block);
+    for (uintlen_t head = 0; head < work.size(); head++) {
+      const uintlen_t block = work[head];
+      in_work[block] = 0;
       const auto finalin = row_of(finalin_e, block);
       if (is_entry[block]) {
         for (uint64_t &word : finalin)
@@ -291,11 +355,15 @@ MJZ_CX_FN pair_t<uintlen_t, uintlen_t> calculate_lazy_code_motion(
       const auto finalout = row_of(finalout_e, block);
       const auto antloc = row_of(antloc_e, block);
       const auto transp = row_of(transp_e, block);
+      bool finalout_changed = false;
       for (uintlen_t word = 0; word < word_count; word++) {
         const uint64_t next = (finalin[word] | antloc[word]) & transp[word];
-        changed |= finalout[word] != next;
+        finalout_changed |= finalout[word] != next;
         finalout[word] = next;
       }
+      if (finalout_changed)
+        for (uintlen_t successor : succs[block])
+          push(successor);
     }
   }
   for (uintlen_t block = 0; block < node_count; block++) {

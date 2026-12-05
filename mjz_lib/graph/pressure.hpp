@@ -41,12 +41,23 @@ MJZ_CX_FN std::vector<uintlen_t>
 calculate_pressure_profile(uintlen_t point_count, uintlen_t range_count,
                            begins_t &&range_begins,
                            ends_t &&range_ends) noexcept {
+  // the difference array : every range marks its window in O ( 1 ) , one
+  // prefix pass resolves the whole profile ( the old per point loop was
+  // quadratic in the window span ) .
   std::vector<uintlen_t> profile(point_count, 0);
+  std::vector<uintlen_t> delta(point_count + 1, 0);
   for (uintlen_t range = 0; range < range_count; range++) {
     const uintlen_t begin = range_begins[range];
     const uintlen_t end = std::min<uintlen_t>(range_ends[range], point_count);
-    for (uintlen_t point = begin; point < end; point++)
-      profile[point]++;
+    if (begin >= end)
+      continue;
+    delta[begin]++;
+    delta[end]--;
+  }
+  uintlen_t running{};
+  for (uintlen_t point = 0; point < point_count; point++) {
+    running += delta[point];
+    profile[point] = running;
   }
   return profile;
 }
@@ -84,12 +95,10 @@ MJZ_CX_FN bool calculate_live_range_splits(
   if (!range_count)
     return true;
   const auto uses_of_range = uses_of_range_.range();
-  std::vector<uintlen_t> profile = calculate_pressure_profile<version_v>(
-      point_count, range_count, range_begins, range_ends);
   // the resident window of every range : [ begin , end ) until a cut moves
   // the begin to the resume point ( a split ) or the end to the cut point
   // ( a dead tail ) . a cut victim stops covering its cut point , so the
-  // victim scan needs no extra bookkeeping .
+  // candidate collect needs no extra bookkeeping .
   std::vector<uintlen_t> resident_begin(range_count, 0);
   std::vector<uintlen_t> resident_end(range_count, 0);
   for (uintlen_t range = 0; range < range_count; range++) {
@@ -104,51 +113,91 @@ MJZ_CX_FN bool calculate_live_range_splits(
     std::ranges::sort(uses[range]);
   }
 
+  // the base profile ( the difference array build ) plus the cut window
+  // deltas as a fenwick ( range add , point query ) : a cut decrements its
+  // whole relief window in O ( log ) instead of a linear walk , and the
+  // over pressure probe at every point is a point query .
+  std::vector<uintlen_t> base = calculate_pressure_profile<version_v>(
+      point_count, range_count, range_begins, range_ends);
+  std::vector<uintlen_t> fenwick(point_count + 1, 0);
+  auto fenwick_add = [&](uintlen_t index, uintlen_t value) noexcept {
+    for (uintlen_t i = index + 1; i < fenwick.size(); i += i & uintlen_t(-i))
+      fenwick[i] += value;
+  };
+  auto window_add = [&](uintlen_t begin, uintlen_t end,
+                        uintlen_t value) noexcept {
+    // profile [ begin , end ) += value ( the difference trick ) .
+    if (begin >= end)
+      return;
+    fenwick_add(begin, value);
+    fenwick_add(end, uintlen_t(-value));
+  };
+  auto profile_at = [&](uintlen_t point) noexcept {
+    uintlen_t sum{};
+    for (uintlen_t i = point + 1; i; i &= i - 1)
+      sum += fenwick[i];
+    return base[point] + sum;
+  };
+
+  // the next use probe : a per range cursor into the sorted use row , only
+  // ever moving forward ( the old scan rewalked the row from the front for
+  // every candidate of every cut ) .
+  std::vector<uintlen_t> use_ptr(range_count, 0);
+  auto next_use_after = [&](uintlen_t range, uintlen_t point) noexcept {
+    auto &row = uses[range];
+    while (use_ptr[range] < row.size() && row[use_ptr[range]] < point)
+      use_ptr[range]++;
+    return (use_ptr[range] < row.size()) ? row[use_ptr[range]] : uintlen_t(-1);
+  };
+
   for (uintlen_t point = 0; point < point_count;) {
-    if (profile[point] <= register_count) {
+    if (profile_at(point) <= register_count) {
       point++;
       continue;
     }
-    // the victim scan at the over pressure point : the furthest next use
-    // ( no next use at all is the infinite window : the dead tail ) . a
-    // range read at p itself can never relieve p ( the reload holds a
-    // register there ) , so it is not a candidate .
-    uintlen_t victim = uintlen_t(-1);
-    uintlen_t victim_next = 0;
+    // the candidates at the over pressure point , collected once and
+    // ordered by ( furthest next use , lower range id ) — exactly the pick
+    // order of the old per cut scan ( a range read at p itself can never
+    // relieve p : the reload holds a register there , so it never becomes
+    // a candidate ; its next use only moves when the point moves ) .
+    std::vector<std::pair<uintlen_t, uintlen_t>> candidates{};
     for (uintlen_t range = 0; range < range_count; range++) {
       if (resident_begin[range] > point || resident_end[range] <= point)
         continue;
-      uintlen_t next = uintlen_t(-1);
-      for (uintlen_t use : uses[range]) {
-        if (use >= point) {
-          next = use;
-          break;
-        }
-      }
+      const uintlen_t next = next_use_after(range, point);
       if (next == point)
         continue;
-      if (victim == uintlen_t(-1) || next > victim_next) {
-        victim = range;
-        victim_next = next;
+      candidates.emplace_back(next, range);
+    }
+    std::ranges::sort(candidates, [](const auto &a, const auto &b) noexcept {
+      if (a.first != b.first)
+        return a.first > b.first;
+      return a.second < b.second;
+    });
+    // the cuts at this point , taken from the ordered list : after a cut
+    // the remaining candidates keep their covering status and their next
+    // use ( only the victim left the window ) , so the order stays valid .
+    uintlen_t candidate_head{};
+    while (profile_at(point) > register_count &&
+           candidate_head < candidates.size()) {
+      const auto [victim_next, victim] = candidates[candidate_head++];
+      const uintlen_t relief_end = std::min(victim_next, resident_end[victim]);
+      window_add(point, relief_end, uintlen_t(-1));
+      const uintlen_t resume =
+          (victim_next < resident_end[victim]) ? victim_next : uintlen_t(-1);
+      on_split(+victim, +point, +resume);
+      if (resume == uintlen_t(-1)) {
+        // the dead tail form : nothing re enters .
+        resident_end[victim] = point;
+      } else {
+        resident_begin[victim] = resume;
       }
     }
-    if (victim == uintlen_t(-1))
+    if (profile_at(point) > register_count)
       return false;
-    const uintlen_t relief_end = std::min(victim_next, resident_end[victim]);
-    for (uintlen_t p = point; p < relief_end; p++)
-      profile[p]--;
-    const uintlen_t resume =
-        (victim_next < resident_end[victim]) ? victim_next : uintlen_t(-1);
-    on_split(+victim, +point, +resume);
-    if (resume == uintlen_t(-1)) {
-      // the dead tail form : nothing re enters .
-      resident_end[victim] = point;
-    } else {
-      resident_begin[victim] = resume;
-    }
   }
   for (uintlen_t point = 0; point < point_count; point++)
-    if (profile[point] > register_count)
+    if (profile_at(point) > register_count)
       return false;
   return true;
 }

@@ -51,14 +51,7 @@ MJZ_CX_FN std::vector<uintlen_t> calculate_block_frequencies(
   std::vector<uintlen_t> frequency(node_count, 0);
   if (!node_count)
     return frequency;
-  const auto succs = succs_of_node_.range();
-  std::vector<uintlen_t> is_entry(node_count, 0);
-  for (uintlen_t entry : std::forward<entries_t>(entry_nodes))
-    if (entry < node_count)
-      is_entry[entry] = 1;
 
-  // the whole sweep iterates from the source side , so every multiplier
-  // lookup is a direct edge id : contribution = saturate ( freq * mult ) .
   auto saturating_add = [&](uintlen_t &to, uintlen_t value) noexcept {
     to = (saturation_cap - to < value) ? saturation_cap : to + value;
   };
@@ -70,31 +63,55 @@ MJZ_CX_FN std::vector<uintlen_t> calculate_block_frequencies(
     return a * b;
   };
 
-  // jacobi sweeps from below : the values only grow to the least fixpoint ,
-  // the cap bounds the lattice so the fixpoint always lands .
-  std::vector<uintlen_t> next(node_count, 0);
-  for (bool changed = true; changed;) {
-    std::ranges::fill(next, 0);
-    for (uintlen_t pred = 0; pred < node_count; pred++) {
-      if (!frequency[pred])
-        continue;
-      uintlen_t edge = uintlen_t(succs_of_node_.basic_index_range()[pred].i);
-      for (uintlen_t target : succs[pred]) {
+  // the worklist discipline ( the old full Jacobi sweeps paid V + E per
+  // round however small the active frontier ) : a block is recomputed only
+  // when some predecessor ' s frequency moved , and it re pushes only its
+  // own successors . the equation per block is the same saturating sum
+  // ( in edge contributions + the entry weight ) , the lattice is the same
+  // monotone grow to cap , so the least fixpoint — and the answer — is
+  // identical .
+  // the multiplier is a SUCC edge id , so the pred forest rides with the
+  // pred edge -> succ edge bijection ( make_inv_ibij ) .
+  const auto [preds, pred_edge_to_succ_edge] =
+      succs_of_node_.make_inv_ibij(node_count);
+  const auto pred_rows = preds.index_range();
+
+  std::vector<uintlen_t> is_entry(node_count, 0);
+  for (uintlen_t entry : std::forward<entries_t>(entry_nodes))
+    if (entry < node_count)
+      is_entry[entry] = 1;
+
+  std::vector<uintlen_t> work{};
+  work.reserve(node_count * 2);
+  std::vector<uintlen_t> in_work(node_count, 0);
+  auto push = [&](uintlen_t block) noexcept {
+    if (in_work[block])
+      return;
+    in_work[block] = 1;
+    work.push_back(block);
+  };
+  for (uintlen_t entry = 0; entry < node_count; entry++)
+    if (is_entry[entry])
+      push(entry);
+
+  for (uintlen_t head = 0; head < work.size(); head++) {
+    const uintlen_t block = work[head];
+    in_work[block] = 0;
+    uintlen_t sum{};
+    for (uintlen_t pred_edge : pred_rows[block]) {
+      const uintlen_t source = preds.edges[pred_edge];
+      if (frequency[source])
         saturating_add(
-            next[target],
-            saturating_mul(frequency[pred], uintlen_t(edge_multiplier(+edge))));
-        edge++;
-      }
+            sum, saturating_mul(frequency[source],
+                                uintlen_t(edge_multiplier(
+                                    +pred_edge_to_succ_edge[pred_edge]))));
     }
-    for (uintlen_t block = 0; block < node_count; block++)
-      if (is_entry[block])
-        saturating_add(next[block], entry_weight);
-    changed = false;
-    for (uintlen_t block = 0; block < node_count; block++) {
-      if (next[block] != frequency[block]) {
-        frequency[block] = next[block];
-        changed = true;
-      }
+    if (is_entry[block])
+      saturating_add(sum, entry_weight);
+    if (sum > frequency[block]) {
+      frequency[block] = sum;
+      for (uintlen_t target : succs_of_node_.range()[block])
+        push(target);
     }
   }
   return frequency;
@@ -127,18 +144,27 @@ calculate_block_layout(const basic_forest_t<version_v, R1> &succs_of_node_,
   std::vector<uintlen_t> order{};
   order.reserve(node_count);
 
-  // the seeds by ( weight descending , id ascending ) : a plain stable scan
-  // per chain seed keeps the code branch simple for the sizes that matter .
+  // the seeds by ( weight descending , id ascending ) : precomputed once
+  // ( the old per chain rescan was quadratic ) . popping the first
+  // unplaced seed of the sorted order is exactly the scan ' s pick .
+  std::vector<uintlen_t> by_weight(node_count);
+  for (uintlen_t block = 0; block < node_count; block++)
+    by_weight[block] = block;
+  const auto weight_of = [&](uintlen_t block) noexcept {
+    return uintlen_t(block_weight(+block));
+  };
+  std::ranges::sort(by_weight, [&](uintlen_t a, uintlen_t b) noexcept {
+    if (weight_of(a) != weight_of(b))
+      return weight_of(a) > weight_of(b);
+    return a < b;
+  });
+  uintlen_t next_seed{};
+
   while (order.size() < node_count) {
-    uintlen_t seed = uintlen_t(-1);
-    for (uintlen_t block = 0; block < node_count; block++) {
-      if (placed[block])
-        continue;
-      if (seed == uintlen_t(-1) ||
-          uintlen_t(block_weight(+block)) > uintlen_t(block_weight(+seed)))
-        seed = block;
-    }
-    asserts(asserts.assume_rn, seed != uintlen_t(-1));
+    while (next_seed < node_count && placed[by_weight[next_seed]])
+      next_seed++;
+    asserts(asserts.assume_rn, next_seed < node_count);
+    uintlen_t seed = by_weight[next_seed];
     for (;;) {
       placed[seed] = 1;
       order.push_back(seed);

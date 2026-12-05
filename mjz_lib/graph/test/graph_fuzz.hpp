@@ -1525,6 +1525,31 @@ static void fuzz_iteration(std::mt19937_64 &rng, uint64_t seed) {
               std::ranges::find(cdf.range()[c], branch) != cdf.range()[c].end();
           if (want != have) {
             fail("control-dependence", seed);
+            if (std::getenv("MJZ_DUMP_CD")) {
+              std::printf("CD-DIFF c=%llu branch=%llu want=%d have=%d\n",
+                          (unsigned long long)c, (unsigned long long)branch,
+                          want, have);
+              std::printf("n=%llu entries:", (unsigned long long)g.n);
+              for (auto e : g.entries)
+                std::printf(" %llu", (unsigned long long)e);
+              std::printf("\nsuccs:\n");
+              for (uintlen_t b = 0; b < g.n; b++) {
+                std::printf("  %llu ->", (unsigned long long)b);
+                for (auto s : g.succs[b])
+                  std::printf(" %llu", (unsigned long long)s);
+                std::printf("\n");
+              }
+              std::printf("pdoms:");
+              for (uintlen_t b = 0; b < g.n; b++)
+                std::printf(" %lld", (long long)pdoms[b]);
+              std::printf("\ncdf rows:\n");
+              for (uintlen_t b = 0; b < g.n; b++) {
+                std::printf("  %llu :", (unsigned long long)b);
+                for (auto x : cdf.range()[b])
+                  std::printf(" %llu", (unsigned long long)x);
+                std::printf("\n");
+              }
+            }
             break;
           }
           g_checks++;
@@ -1534,10 +1559,9 @@ static void fuzz_iteration(std::mt19937_64 &rng, uint64_t seed) {
       std::vector<uint8_t> obs(g.n, 0);
       for (uintlen_t b = 0; b < g.n; ++b)
         obs[b] = uint8_t(g_div.mod(rng(), 100, seed) < 25);
-      std::vector<uintlen_t> live_cb{};
-      std::ignore = calculate_live_control_dependences<pi_version_v>(
-          cdf, [&](uintlen_t b) noexcept { return !!obs[b]; },
-          [&](uintlen_t b) noexcept { live_cb.push_back(b); });
+      std::vector<uintlen_t> live_cb =
+          calculate_live_control_dependences<pi_version_v>(
+              cdf, [&](uintlen_t b) noexcept { return !!obs[b]; });
       std::vector<uint8_t> live(g.n, 0);
       for (bool changed = true; changed;) {
         changed = false;

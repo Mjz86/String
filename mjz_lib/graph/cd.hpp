@@ -37,12 +37,10 @@ MJZ_CX_FN treversal_result_t<version_v> make_control_dependence_forest(
     immediate_post_dominators_t &&immediate_post_dominators,
     const basic_forest_t<version_v, R> &succs_of_node) noexcept {
   return calculate_post_dominance_frontiers_given_post_dominators<version_v>(
-             std::forward<immediate_post_dominators_t>(
-                 immediate_post_dominators),
-             succs_of_node)
-      .filter_edges([](uintlen_t, uintlen_t, uintlen_t new_src_i,
-                       uintlen_t new_dest_i) noexcept {
-        return new_dest_i != new_src_i;
+      immediate_post_dominators, succs_of_node,
+      [&](uintlen_t dependent, uintlen_t controller) noexcept {
+        return dependent != controller &&
+               immediate_post_dominators[dependent] != uintlen_t(-1);
       });
 }
 template <version_t version_v, class R = std::span<const uintlen_t>>

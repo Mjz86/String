@@ -149,11 +149,26 @@ MJZ_CX_FN treversal_result_t<version_v>
 calculate_post_dominance_frontiers_given_post_dominators(
     immidiate_post_dominators_t &&immidiate_post_dominators,
     const basic_forest_t<version_v, R> &edges_of_node) noexcept {
-  return calculate_inverse_dominance_frontiers_given_dominators<version_v>(
-             std::forward<immidiate_post_dominators_t>(
-                 immidiate_post_dominators),
-             edges_of_node)
-      .make_inv();
+  return calculate_dominance_frontiers_given_dominators<version_v>(
+      std::forward<immidiate_post_dominators_t>(immidiate_post_dominators),
+      edges_of_node);
+}
+
+template <version_t version_v,
+          usable_index_range_c<version_v> immidiate_post_dominators_t,
+          class R = std::span<const uintlen_t>>
+MJZ_CX_FN treversal_result_t<version_v>
+calculate_post_dominance_frontiers_given_post_dominators(
+    immidiate_post_dominators_t &&immidiate_post_dominators,
+    const basic_forest_t<version_v, R> &edges_of_node,
+    auto &&keep_pdf) noexcept requires requires(uintlen_t dest, uintlen_t src) {
+  { keep_pdf(+dest, +src) }
+  noexcept->std::same_as<bool>;
+}
+{
+  return calculate_dominance_frontiers_given_dominators<version_v>(
+      std::forward<immidiate_post_dominators_t>(immidiate_post_dominators),
+      edges_of_node, keep_pdf);
 }
 
 template <version_t version_v, class R = std::span<const uintlen_t>,
