@@ -24,10 +24,10 @@ SOFTWARE.
 
 #ifndef MJZ_SRC_GRAPH_schedule_FILE_
 #define MJZ_SRC_GRAPH_schedule_FILE_
+#include "../uintN.hpp"
 #include "constraints.hpp"
 #include "csr.hpp"
 #include "scc.hpp"
-
 MJZ_EXPORT
 //
 namespace mjz::graph_ns {
@@ -409,26 +409,23 @@ MJZ_CX_FN uintlen_t calculate_recurrence_mii(
   int64_t p = 0;
   int64_t q = 1;
   for (;;) {
+
+    using mjz_uint128_t_ = uintN_t<version_v, 128>;
     // the value of a ( latency sum , distance sum ) pair at lam = p / q :
     // q * a - p * b . every comparison moves the negatives across , so
     // both sides are non negative 128 bit sums ( the products stay below
     // 2 ^ 128 for every input the old int64 engine already survived ) .
     auto value_greater = [&](int64_t a1, int64_t b1, int64_t a2,
                              int64_t b2) noexcept {
-      return (static_cast<MJZ_uint128_t_impl_t_>(q) *
-                  static_cast<MJZ_uint128_t_impl_t_>(a1) +
-              static_cast<MJZ_uint128_t_impl_t_>(p) *
-                  static_cast<MJZ_uint128_t_impl_t_>(b2)) >
-             (static_cast<MJZ_uint128_t_impl_t_>(q) *
-                  static_cast<MJZ_uint128_t_impl_t_>(a2) +
-              static_cast<MJZ_uint128_t_impl_t_>(p) *
-                  static_cast<MJZ_uint128_t_impl_t_>(b1));
+      return (static_cast<mjz_uint128_t_>(q) * static_cast<mjz_uint128_t_>(a1) +
+              static_cast<mjz_uint128_t_>(p) *
+                  static_cast<mjz_uint128_t_>(b2)) >
+             (static_cast<mjz_uint128_t_>(q) * static_cast<mjz_uint128_t_>(a2) +
+              static_cast<mjz_uint128_t_>(p) * static_cast<mjz_uint128_t_>(b1));
     };
     auto value_positive = [&](int64_t a, int64_t b) noexcept {
-      return static_cast<MJZ_uint128_t_impl_t_>(q) *
-                 static_cast<MJZ_uint128_t_impl_t_>(a) >
-             static_cast<MJZ_uint128_t_impl_t_>(p) *
-                 static_cast<MJZ_uint128_t_impl_t_>(b);
+      return static_cast<mjz_uint128_t_>(q) * static_cast<mjz_uint128_t_>(a) >
+             static_cast<mjz_uint128_t_>(p) * static_cast<mjz_uint128_t_>(b);
     };
     // the layer table : walk_* [ k * n + node ] is the value maximal walk
     // of exactly k edges starting at the node ( its latency / distance
