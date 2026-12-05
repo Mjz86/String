@@ -51,13 +51,10 @@ MJZ_CX_FN std::vector<uintlen_t> calculate_live_control_dependences(
   noexcept->std::same_as<bool>;
 }
 {
-  std::vector<uintlen_t> live_branches =
-      calculate_iterated_dominance_frontiers_given_dominance_frontiers<
-          version_v>(control_dependence_of_block_,
-                     control_dependence_of_block_.node_index_range() |
-                         std::views::filter(is_observable));
-  std::ranges::sort(live_branches);
-  return live_branches;
+  return calculate_iterated_dominance_frontiers_given_dominance_frontiers<
+      version_v>(control_dependence_of_block_,
+                 control_dependence_of_block_.node_index_range() |
+                     std::views::filter(is_observable));
 }
 };     // namespace mjz::graph_ns
 #endif // MJZ_SRC_GRAPH_cd_FILE_
