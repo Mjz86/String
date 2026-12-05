@@ -178,11 +178,19 @@ calculate_critical_path_list_schedule(
     return node;
   };
 
-  // the resource pool : the free time of every unit of every class .
-  std::vector<std::vector<uintlen_t>> unit_free(resource_class_count);
+  // the resource pool : the free time of every unit of every class , one
+  // flat arena plus one offset per class ( the bump allocator discipline
+  // of the scc / dominator kernels — the old nested vector per class paid
+  // one allocation per class ) .
+  std::vector<uintlen_t> unit_row(resource_class_count + 1, 0);
   for (uintlen_t resource = 0; resource < resource_class_count; resource++)
-    unit_free[resource].assign(uintlen_t(resource_capacity_of(+resource)),
-                               uintlen_t(0));
+    unit_row[resource + 1] =
+        unit_row[resource] + uintlen_t(resource_capacity_of(+resource));
+  std::vector<uintlen_t> unit_free(unit_row[resource_class_count], 0);
+  auto units_of = [&](uintlen_t resource) noexcept {
+    return std::span(unit_free).subspan(
+        unit_row[resource], unit_row[resource + 1] - unit_row[resource]);
+  };
 
   std::vector<uintlen_t> remaining(node_count, 0);
   for (uintlen_t node = 0; node < node_count; node++)
@@ -213,8 +221,8 @@ calculate_critical_path_list_schedule(
       const uintlen_t use = uintlen_t(resource_use_of(+node, +resource));
       if (!use)
         continue;
-      asserts(asserts.assume_rn, use <= unit_free[resource].size());
-      free_times = unit_free[resource];
+      asserts(asserts.assume_rn, use <= units_of(resource).size());
+      free_times.assign(units_of(resource).begin(), units_of(resource).end());
       std::ranges::nth_element(free_times,
                                free_times.begin() + intlen_t(use - 1));
       start = std::max(start, free_times[use - 1]);
@@ -224,7 +232,7 @@ calculate_critical_path_list_schedule(
       if (!use)
         continue;
       uintlen_t taken{};
-      for (uintlen_t &free : unit_free[resource]) {
+      for (uintlen_t &free : units_of(resource)) {
         if (taken == use)
           break;
         if (free <= start) {

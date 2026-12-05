@@ -44,6 +44,11 @@ namespace mjz::graph_ns {
  * equal else over ; anything with over is over ; top is the identity .
  *
  * callbacks :
+ *   source_of_event(block , event) -> the event ' s own result slot
+ *       ( -1 : the event holds no slot , nothing stores and no branch
+ *       queries it ) . the result lands there even for events that write
+ *       nothing — that is how a branch condition event exposes its value
+ *       to interpret_branch through value_of_source .
  *   read_source_of_event(block , event) -> source or uintlen_t(-1)
  *       the reaching def the event's read sees ( rename_ssa's
  *       set_read_source output ) .
@@ -99,22 +104,23 @@ template <version_t version_v, class Rsu = std::span<const uintlen_t>,
           class Rpr = std::span<const uintlen_t>,
           class Rph = std::span<const uintlen_t>,
           usable_index_range_c<version_v> spbij_t>
-MJZ_CX_FN void
-run_constant_propagation(const basic_forest_t<version_v, Rsu> &succs_of_block,
-                         const basic_forest_t<version_v, Rpr> &preds_of_block,
-                         const spbij_t &succ_edge_to_pred_bijective_map,
-                         const basic_forest_t<version_v, Rph> &phis_of_block,
-                         const auto &events_of_block, uintlen_t source_count,
-                         const auto &entry_blocks, auto &&read_source_of_event,
-                         auto &&phi_operand_source_of, auto &&interpret_event,
-                         auto &&interpret_branch, auto &&on_source_value,
-                         auto &&on_block_state,
-                         auto &&on_edge_state) noexcept requires
+MJZ_CX_FN void run_constant_propagation(
+    const basic_forest_t<version_v, Rsu> &succs_of_block,
+    const basic_forest_t<version_v, Rpr> &preds_of_block,
+    const spbij_t &succ_edge_to_pred_bijective_map,
+    const basic_forest_t<version_v, Rph> &phis_of_block,
+    const auto &events_of_block, uintlen_t source_count,
+    const auto &entry_blocks, auto &&source_of_event,
+    auto &&read_source_of_event, auto &&phi_operand_source_of,
+    auto &&interpret_event, auto &&interpret_branch, auto &&on_source_value,
+    auto &&on_block_state, auto &&on_edge_state) noexcept requires
     requires(uintlen_t block_index, uintlen_t event_index,
              uintlen_t source_index, uintlen_t phi_index, uintlen_t pred_edge,
              uintlen_t succ_edge, const_prop_value_t read_value,
              decltype([](uintlen_t) noexcept { return const_prop_value_t{}; })
                  value_of_source) {
+  { source_of_event(+block_index, +event_index) }
+  noexcept->std::same_as<uintlen_t>;
   { read_source_of_event(+block_index, +event_index) }
   noexcept->std::same_as<uintlen_t>;
   { phi_operand_source_of(+phi_index, +pred_edge) }
@@ -142,7 +148,6 @@ run_constant_propagation(const basic_forest_t<version_v, Rsu> &succs_of_block,
   std::vector<uintlen_t> block_mask(node_count, uintlen_t(-1));
   std::vector<uintlen_t> pred_edge_to_succ =
       range_bijective_inv<version_v>(succ_edge_to_pred_bijective_map);
-  auto succ_rows = succs_of_block.range();
   auto phi_rows = phis_of_block.index_range();
   auto meet = [](const const_prop_value_t &a,
                  const const_prop_value_t &b) noexcept {
@@ -183,21 +188,18 @@ run_constant_propagation(const basic_forest_t<version_v, Rsu> &succs_of_block,
   const uintlen_t total_event_count = event_begin[node_count];
   std::vector<uintlen_t> block_of_ordinal(total_event_count, 0);
   std::vector<uintlen_t> source_of_ordinal(total_event_count, 0);
-  std::vector<uint32_t> reads_of_ordinal(total_event_count, 0);
   std::vector<uintlen_t> block_of_phi(phi_count, uintlen_t(-1));
   {
     uintlen_t ordinal{};
     for (uintlen_t block = 0; block < node_count; block++) {
-      uintlen_t event_index = 0;
-      for (auto &&[event_source, var_index, reads, writes] :
-           events_of_block[block]) {
-        std::ignore = +var_index;
-        std::ignore = +writes;
+      const uintlen_t event_count =
+          uintlen_t(std::ranges::size(events_of_block[block]));
+      for (uintlen_t event_index = 0; event_index < event_count;
+           event_index++) {
         block_of_ordinal[ordinal] = block;
-        source_of_ordinal[ordinal] = uintlen_t(event_source);
-        reads_of_ordinal[ordinal] = uint32_t(reads);
+        source_of_ordinal[ordinal] =
+            uintlen_t(source_of_event(+block, +event_index));
         ordinal++;
-        event_index++;
       }
       for (uintlen_t phi : phi_rows[block])
         block_of_phi[phi] = block;
@@ -205,7 +207,8 @@ run_constant_propagation(const basic_forest_t<version_v, Rsu> &succs_of_block,
   }
   std::vector<uintlen_t> block_of_source(total_source_count, uintlen_t(-1));
   for (uintlen_t ordinal = 0; ordinal < total_event_count; ordinal++)
-    block_of_source[source_of_ordinal[ordinal]] = block_of_ordinal[ordinal];
+    if (source_of_ordinal[ordinal] != uintlen_t(-1))
+      block_of_source[source_of_ordinal[ordinal]] = block_of_ordinal[ordinal];
   for (uintlen_t phi = 0; phi < phi_count; phi++)
     block_of_source[source_count + phi] = block_of_phi[phi];
 
@@ -216,8 +219,6 @@ run_constant_propagation(const basic_forest_t<version_v, Rsu> &succs_of_block,
   std::vector<uintlen_t> phi_user_row(total_source_count + 1, 0);
   {
     for (uintlen_t ordinal = 0; ordinal < total_event_count; ordinal++) {
-      if (!reads_of_ordinal[ordinal])
-        continue;
       const uintlen_t block = block_of_ordinal[ordinal];
       const uintlen_t event_index = ordinal - event_begin[block];
       const uintlen_t read =
@@ -246,8 +247,6 @@ run_constant_propagation(const basic_forest_t<version_v, Rsu> &succs_of_block,
     std::vector<uintlen_t> phi_fill(phi_user_row.begin(),
                                     phi_user_row.end() - 1);
     for (uintlen_t ordinal = 0; ordinal < total_event_count; ordinal++) {
-      if (!reads_of_ordinal[ordinal])
-        continue;
       const uintlen_t block = block_of_ordinal[ordinal];
       const uintlen_t event_index = ordinal - event_begin[block];
       const uintlen_t read =
@@ -297,20 +296,14 @@ run_constant_propagation(const basic_forest_t<version_v, Rsu> &succs_of_block,
     if (!block_exec[block])
       return;
     const uintlen_t event_index = ordinal - event_begin[block];
-    const_prop_value_t new_value{};
-    if (reads_of_ordinal[ordinal]) {
-      const uintlen_t read_source = read_source_of_event(+block, +event_index);
-      const const_prop_value_t read_value = (read_source == uintlen_t(-1))
-                                                ? const_prop_value_t{}
-                                                : value[read_source];
-      new_value =
-          interpret_event(+block, +event_index, +read_source, read_value);
-    } else {
-      new_value = interpret_event(+block, +event_index, +uintlen_t(-1),
-                                  const_prop_value_t{});
-    }
+    const uintlen_t read_source = read_source_of_event(+block, +event_index);
+    const const_prop_value_t read_value = (read_source == uintlen_t(-1))
+                                              ? const_prop_value_t{}
+                                              : value[read_source];
+    const const_prop_value_t new_value =
+        interpret_event(+block, +event_index, +read_source, read_value);
     const uintlen_t target = source_of_ordinal[ordinal];
-    if (!(new_value == value[target])) {
+    if (target != uintlen_t(-1) && !(new_value == value[target])) {
       value[target] = new_value;
       push_value(target);
     }
@@ -421,13 +414,16 @@ eliminate_dead_code(const basic_forest_t<version_v, Rsu> &succs_of_block,
                     const basic_forest_t<version_v, Rph> &phis_of_block,
                     const auto &events_of_block, uintlen_t source_count,
                     auto &&is_observable_event, auto &&read_source_of_event,
-                    auto &&phi_operand_source_of, auto &&on_dead_event,
-                    auto &&on_dead_phi, auto &&on_live_event) noexcept requires
+                    auto &&write_source_of_event, auto &&phi_operand_source_of,
+                    auto &&on_dead_event, auto &&on_dead_phi,
+                    auto &&on_live_event) noexcept requires
     requires(uintlen_t block_index, uintlen_t event_index, uintlen_t phi_index,
              uintlen_t pred_edge, uintlen_t var_index) {
   { is_observable_event(+block_index, +event_index) }
   noexcept->std::same_as<bool>;
   { read_source_of_event(+block_index, +event_index) }
+  noexcept->std::same_as<uintlen_t>;
+  { write_source_of_event(+block_index, +event_index) }
   noexcept->std::same_as<uintlen_t>;
   { phi_operand_source_of(+phi_index, +pred_edge) }
   noexcept->std::same_as<uintlen_t>;
@@ -457,16 +453,14 @@ eliminate_dead_code(const basic_forest_t<version_v, Rsu> &succs_of_block,
   std::vector<uintlen_t> definer_kind(total_source_count, 0);
   std::vector<uintlen_t> definer_id(total_source_count, uintlen_t(-1));
   for (uintlen_t block = 0; block < node_count; ++block) {
-    uintlen_t event_index = 0;
-    for (auto &&[event_source, var_index, reads, writes] :
-         events_of_block[block]) {
-      std::ignore = +var_index;
-      std::ignore = +reads;
-      if (writes) {
-        definer_kind[event_source] = 1;
-        definer_id[event_source] = event_begin[block] + event_index;
-      }
-      event_index++;
+    const uintlen_t event_count =
+        uintlen_t(std::ranges::size(events_of_block[block]));
+    for (uintlen_t event_index = 0; event_index < event_count; ++event_index) {
+      const uintlen_t written = write_source_of_event(+block, +event_index);
+      if (written == uintlen_t(-1))
+        continue;
+      definer_kind[written] = 1;
+      definer_id[written] = event_begin[block] + event_index;
     }
   }
   for (uintlen_t phi = 0; phi < phi_count; ++phi) {
@@ -501,22 +495,9 @@ eliminate_dead_code(const basic_forest_t<version_v, Rsu> &succs_of_block,
                   event_begin.begin()) -
         1;
     uintlen_t event_index = event_ordinal - event_begin[block];
-    uint32_t reads{};
-    uintlen_t read_source = uintlen_t(-1);
-    {
-      auto it = std::ranges::begin(events_of_block[block]);
-      it += intlen_t(event_index);
-      auto &&[src, var, r, w] = *it;
-      std::ignore = +src;
-      std::ignore = +var;
-      std::ignore = +w;
-      reads = r;
-    }
-    if (reads) {
-      read_source = read_source_of_event(+block, +event_index);
-      if (read_source != uintlen_t(-1))
-        mark_source(read_source);
-    }
+    const uintlen_t read_source = read_source_of_event(+block, +event_index);
+    if (read_source != uintlen_t(-1))
+      mark_source(read_source);
   };
   auto mark_phi = [&](uintlen_t phi) noexcept {
     if (live_phi[phi])
@@ -539,23 +520,16 @@ eliminate_dead_code(const basic_forest_t<version_v, Rsu> &succs_of_block,
   };
   // seeds : observable events
   for (uintlen_t block = 0; block < node_count; ++block) {
-    uintlen_t event_index = 0;
-    for (auto &&[event_source, var_index, reads, writes] :
-         events_of_block[block]) {
-      std::ignore = +var_index;
-      std::ignore = +writes;
-      std::ignore = +event_source;
-      if (is_observable_event(+block, +event_index)) {
-        const uintlen_t ordinal = event_begin[block] + event_index;
-        live_event[ordinal] = 1;
-        if (reads) {
-          const uintlen_t read_source =
-              read_source_of_event(+block, +event_index);
-          if (read_source != uintlen_t(-1))
-            mark_source(read_source);
-        }
-      }
-      event_index++;
+    const uintlen_t event_count =
+        uintlen_t(std::ranges::size(events_of_block[block]));
+    for (uintlen_t event_index = 0; event_index < event_count; ++event_index) {
+      if (!is_observable_event(+block, +event_index))
+        continue;
+      const uintlen_t ordinal = event_begin[block] + event_index;
+      live_event[ordinal] = 1;
+      const uintlen_t read_source = read_source_of_event(+block, +event_index);
+      if (read_source != uintlen_t(-1))
+        mark_source(read_source);
     }
   }
   // propagate
@@ -573,11 +547,9 @@ eliminate_dead_code(const basic_forest_t<version_v, Rsu> &succs_of_block,
   // report
   uintlen_t dead_count = 0;
   for (uintlen_t block = 0; block < node_count; ++block) {
-    uintlen_t event_index = 0;
-    for (auto &&[event_source, var_index, reads, writes] :
-         events_of_block[block]) {
-      std::ignore = +reads;
-      std::ignore = +writes;
+    const uintlen_t event_count =
+        uintlen_t(std::ranges::size(events_of_block[block]));
+    for (uintlen_t event_index = 0; event_index < event_count; ++event_index) {
       const uintlen_t ordinal = event_begin[block] + event_index;
       if (live_event[ordinal]) {
         on_live_event(+block, +event_index);
@@ -585,7 +557,6 @@ eliminate_dead_code(const basic_forest_t<version_v, Rsu> &succs_of_block,
         dead_count++;
         on_dead_event(+block, +event_index);
       }
-      event_index++;
     }
   }
   for (uintlen_t block = 0; block < node_count; ++block) {

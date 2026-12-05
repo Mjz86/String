@@ -79,6 +79,10 @@ static bool const_prop_tests() {
   run_constant_propagation<pi_version_v>(
       f.succs_f, f.preds_f, f.succ_to_pred, f.phis_f, f.events, f.source_count,
       std::vector<uintlen_t>{0},
+      /*source_of_event*/
+      [&](uintlen_t block, uintlen_t event) noexcept {
+        return f.events[block][event].source;
+      },
       /*read_source_of_event*/
       [&](uintlen_t block, uintlen_t event) noexcept {
         return f.read_reach_of(block, event);
@@ -216,6 +220,7 @@ static bool dce_tests() {
       }, // no roots : all dead
       [&](uintlen_t, uintlen_t) noexcept -> uintlen_t { return uintlen_t(-1); },
       [&](uintlen_t, uintlen_t) noexcept -> uintlen_t { return uintlen_t(-1); },
+      [&](uintlen_t, uintlen_t) noexcept -> uintlen_t { return uintlen_t(-1); },
       /*on_dead_event*/
       [&](uintlen_t block, uintlen_t event) noexcept {
         dead_events.push_back(f.event_id(block, event));
@@ -242,6 +247,12 @@ static bool dce_tests() {
       },
       [&](uintlen_t block, uintlen_t event) noexcept {
         return f.read_reach_of(block, event);
+      },
+      /*write_source_of_event*/
+      [&](uintlen_t block, uintlen_t event) noexcept {
+        return f.events[block][event].writes
+                   ? uintlen_t(f.events[block][event].source)
+                   : uintlen_t(-1);
       },
       [&](uintlen_t phi, uintlen_t pred_edge) noexcept {
         return f.phi_operand_of(phi, pred_edge);
@@ -497,6 +508,12 @@ static bool regalloc_tests() {
         f.source_count, plan,
         [&](uintlen_t block, uintlen_t event) noexcept {
           return f.read_reach_of(block, event);
+        },
+        /*write_source_of_event*/
+        [&](uintlen_t block, uintlen_t event) noexcept {
+          return f.events[block][event].writes
+                     ? uintlen_t(f.events[block][event].source)
+                     : uintlen_t(-1);
         },
         [&](uintlen_t phi, uintlen_t pred_edge) noexcept {
           return f.phi_operand_of(phi, pred_edge);

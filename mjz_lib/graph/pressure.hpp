@@ -105,12 +105,21 @@ MJZ_CX_FN bool calculate_live_range_splits(
     resident_begin[range] = range_begins[range];
     resident_end[range] = std::min<uintlen_t>(range_ends[range], point_count);
   }
-  // the sorted local use rows ( the client 's rows may come in any order ) .
-  std::vector<std::vector<uintlen_t>> uses(range_count);
+  // the sorted local use rows ( the client 's rows may come in any order ) :
+  // one flat arena plus one offset per range — the bump allocator
+  // discipline of the scc / dominator kernels ( the old nested vector per
+  // range paid one allocation per range ) .
+  std::vector<uintlen_t> use_begin(range_count + 1, 0);
+  for (uintlen_t range = 0; range < range_count; range++)
+    use_begin[range + 1] =
+        use_begin[range] + uintlen_t(std::ranges::size(uses_of_range[range]));
+  std::vector<uintlen_t> use_flat(use_begin[range_count], 0);
   for (uintlen_t range = 0; range < range_count; range++) {
-    uses[range].assign(uses_of_range[range].begin(),
-                       uses_of_range[range].end());
-    std::ranges::sort(uses[range]);
+    uintlen_t fill = use_begin[range];
+    for (uintlen_t use : uses_of_range[range])
+      use_flat[fill++] = use;
+    std::ranges::sort(std::span(use_flat).subspan(
+        use_begin[range], use_begin[range + 1] - use_begin[range]));
   }
 
   // the base profile ( the difference array build ) plus the cut window
@@ -139,16 +148,24 @@ MJZ_CX_FN bool calculate_live_range_splits(
     return base[point] + sum;
   };
 
-  // the next use probe : a per range cursor into the sorted use row , only
-  // ever moving forward ( the old scan rewalked the row from the front for
-  // every candidate of every cut ) .
+  // the next use probe : a per range cursor into the sorted flat use row ,
+  // only ever moving forward ( the old scan rewalked the row from the
+  // front for every candidate of every cut ) .
   std::vector<uintlen_t> use_ptr(range_count, 0);
+  for (uintlen_t range = 0; range < range_count; range++)
+    use_ptr[range] = use_begin[range];
   auto next_use_after = [&](uintlen_t range, uintlen_t point) noexcept {
-    auto &row = uses[range];
-    while (use_ptr[range] < row.size() && row[use_ptr[range]] < point)
+    const uintlen_t row_end = use_begin[range + 1];
+    while (use_ptr[range] < row_end && use_flat[use_ptr[range]] < point)
       use_ptr[range]++;
-    return (use_ptr[range] < row.size()) ? row[use_ptr[range]] : uintlen_t(-1);
+    return (use_ptr[range] < row_end) ? use_flat[use_ptr[range]]
+                                      : uintlen_t(-1);
   };
+
+  // the candidate scratch : one buffer , cleared per over pressure point
+  // ( the old per point vector paid an allocation per cut site ) .
+  std::vector<pair_t<uintlen_t, uintlen_t>> candidates{};
+  candidates.reserve(range_count);
 
   for (uintlen_t point = 0; point < point_count;) {
     if (profile_at(point) <= register_count) {
@@ -160,14 +177,14 @@ MJZ_CX_FN bool calculate_live_range_splits(
     // order of the old per cut scan ( a range read at p itself can never
     // relieve p : the reload holds a register there , so it never becomes
     // a candidate ; its next use only moves when the point moves ) .
-    std::vector<std::pair<uintlen_t, uintlen_t>> candidates{};
+    candidates.clear();
     for (uintlen_t range = 0; range < range_count; range++) {
       if (resident_begin[range] > point || resident_end[range] <= point)
         continue;
       const uintlen_t next = next_use_after(range, point);
       if (next == point)
         continue;
-      candidates.emplace_back(next, range);
+      candidates.push_back(pair_t<uintlen_t, uintlen_t>{next, range});
     }
     std::ranges::sort(candidates, [](const auto &a, const auto &b) noexcept {
       if (a.first != b.first)

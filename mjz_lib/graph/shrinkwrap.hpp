@@ -167,46 +167,30 @@ calculate_shrink_wrapping(const basic_forest_t<version_v, R1> &succs_of_node,
   std::vector<uint64_t> need_rows(size_t(node_count) * size_t(word_count), 0);
   std::vector<uint64_t> need_in_rows(size_t(node_count) * size_t(word_count),
                                      0);
-  // the may need flow : the worklist discipline ( the old full sweeps paid
-  // V + E + V * W per round however small the frontier ) . the rows only
-  // gain bits ( the monotone OR system ) , so the unique fixpoint — and
-  // the whole plan — is identical . the seed runs the old descending
-  // order once , then a block re fires only when some successor ' s
-  // need_in moved ( its graph predecessors re queue ) .
-  {
-    std::vector<uintlen_t> work{};
-    std::vector<uintlen_t> in_work(node_count, 0);
-    auto push = [&](uintlen_t block) noexcept {
-      if (in_work[block])
-        return;
-      in_work[block] = 1;
-      work.push_back(block);
-    };
-    for (uintlen_t block = node_count; block-- > 0;)
-      push(block);
-    for (uintlen_t head = 0; head < work.size(); head++) {
-      const uintlen_t block = work[head];
-      in_work[block] = 0;
-      const auto need = row_of(need_rows, block);
-      const auto need_in = row_of(need_in_rows, block);
-      const auto used = row_of_const(used_rows, block);
-      const auto clobber = row_of_const(clobber_rows, block);
-      bool need_in_changed = false;
-      for (uintlen_t word = 0; word < word_count; word++) {
-        uint64_t next = 0;
-        for (uintlen_t successor : succs[block])
-          next |= row_of_const(need_in_rows, successor)[word];
-        next &= ~clobber[word];
-        need[word] = next;
-        const uint64_t next_in = used[word] | (need[word] & ~clobber[word]);
-        need_in_changed |= need_in[word] != next_in;
-        need_in[word] = next_in;
-      }
-      if (need_in_changed)
-        for (uintlen_t predecessor : preds[block])
-          push(predecessor);
-    }
-  }
+  // the worklist engine ( the old full sweeps paid V + E + V * W per round
+  // however small the frontier ) . the rows only gain bits ( the monotone
+  // OR system ) , so the unique fixpoint — and the whole plan — is
+  // identical .
+  run_monotone_block_dataflow<version_v>(
+      succs_of_node, preds_of_node, /*is_backward*/ true,
+      [&](uintlen_t block) noexcept {
+        const auto need = row_of(need_rows, block);
+        const auto need_in = row_of(need_in_rows, block);
+        const auto used = row_of_const(used_rows, block);
+        const auto clobber = row_of_const(clobber_rows, block);
+        bool need_in_changed = false;
+        for (uintlen_t word = 0; word < word_count; word++) {
+          uint64_t next = 0;
+          for (uintlen_t successor : succs[block])
+            next |= row_of_const(need_in_rows, successor)[word];
+          next &= ~clobber[word];
+          need[word] = next;
+          const uint64_t next_in = used[word] | (need[word] & ~clobber[word]);
+          need_in_changed |= need_in[word] != next_in;
+          need_in[word] = next_in;
+        }
+        return need_in_changed;
+      });
 
   // the may hold fixpoint : could a path arrive at the block still holding ?
   // the flow : a path pops on ARRIVAL at a block it does not need (
@@ -222,63 +206,47 @@ calculate_shrink_wrapping(const basic_forest_t<version_v, R1> &succs_of_node,
       size_t(node_count) * size_t(word_count), 0);
   std::vector<uint64_t> entry_restore_rows(
       size_t(node_count) * size_t(word_count), 0);
-  // the may hold fixpoint : the same worklist discipline ( monotone OR ,
-  // unique fixpoint , identical plan ) . the seed runs the old ascending
-  // order once , then a block re fires only when some predecessor ' s
-  // may_out moved ( its graph successors re queue ) . a back edge can
-  // re - enter an entry block , so the entries carry no forced zero here
-  // — only the program starts ( no preds ) do .
-  {
-    std::vector<uintlen_t> work{};
-    std::vector<uintlen_t> in_work(node_count, 0);
-    auto push = [&](uintlen_t block) noexcept {
-      if (in_work[block])
-        return;
-      in_work[block] = 1;
-      work.push_back(block);
-    };
-    for (uintlen_t block = 0; block < node_count; block++)
-      push(block);
-    for (uintlen_t head = 0; head < work.size(); head++) {
-      const uintlen_t block = work[head];
-      in_work[block] = 0;
-      const auto may_in = row_of(may_in_rows, block);
-      const auto may_out = row_of(may_out_rows, block);
-      if (!std::ranges::size(preds[block])) {
-        for (uint64_t &word : may_in)
-          word = uint64_t(0);
-      } else {
-        for (uintlen_t word = 0; word < word_count; word++) {
-          uint64_t join = 0;
-          for (uintlen_t predecessor : preds[block])
-            join |= row_of_const(may_out_rows, predecessor)[word];
-          may_in[word] = join;
+  // the may hold fixpoint : the same worklist engine ( monotone OR ,
+  // unique fixpoint , identical plan ) . a back edge can re - enter an
+  // entry block , so the entries carry no forced zero here — only the
+  // program starts ( no preds ) do .
+  run_monotone_block_dataflow<version_v>(
+      succs_of_node, preds_of_node, /*is_backward*/ false,
+      [&](uintlen_t block) noexcept {
+        const auto may_in = row_of(may_in_rows, block);
+        const auto may_out = row_of(may_out_rows, block);
+        if (!std::ranges::size(preds[block])) {
+          for (uint64_t &word : may_in)
+            word = uint64_t(0);
+        } else {
+          for (uintlen_t word = 0; word < word_count; word++) {
+            uint64_t join = 0;
+            for (uintlen_t predecessor : preds[block])
+              join |= row_of_const(may_out_rows, predecessor)[word];
+            may_in[word] = join;
+          }
         }
-      }
-      const auto save = row_of_const(saved, block);
-      const auto clobber = row_of_const(clobber_rows, block);
-      const auto need = row_of_const(need_rows, block);
-      const auto need_in = row_of_const(need_in_rows, block);
-      const auto exit_restore = row_of(exit_restore_rows, block);
-      const auto entry_restore = row_of(entry_restore_rows, block);
-      bool may_out_changed = false;
-      for (uintlen_t word = 0; word < word_count; word++) {
-        const uint64_t next_entry = may_in[word] & ~need_in[word];
-        entry_restore[word] = next_entry;
-        // the hold at the block end : an arrival that survives its entry
-        // pop , or the block ' s own save .
-        const uint64_t held_up = (may_in[word] & need_in[word]) | save[word];
-        const uint64_t next_exit = held_up & ~need[word];
-        exit_restore[word] = next_exit;
-        const uint64_t next_out = held_up & need[word] & ~clobber[word];
-        may_out_changed |= may_out[word] != next_out;
-        may_out[word] = next_out;
-      }
-      if (may_out_changed)
-        for (uintlen_t successor : succs[block])
-          push(successor);
-    }
-  }
+        const auto save = row_of_const(saved, block);
+        const auto clobber = row_of_const(clobber_rows, block);
+        const auto need = row_of_const(need_rows, block);
+        const auto need_in = row_of_const(need_in_rows, block);
+        const auto exit_restore = row_of(exit_restore_rows, block);
+        const auto entry_restore = row_of(entry_restore_rows, block);
+        bool may_out_changed = false;
+        for (uintlen_t word = 0; word < word_count; word++) {
+          const uint64_t next_entry = may_in[word] & ~need_in[word];
+          entry_restore[word] = next_entry;
+          // the hold at the block end : an arrival that survives its entry
+          // pop , or the block ' s own save .
+          const uint64_t held_up = (may_in[word] & need_in[word]) | save[word];
+          const uint64_t next_exit = held_up & ~need[word];
+          exit_restore[word] = next_exit;
+          const uint64_t next_out = held_up & need[word] & ~clobber[word];
+          may_out_changed |= may_out[word] != next_out;
+          may_out[word] = next_out;
+        }
+        return may_out_changed;
+      });
   for (uintlen_t block = 0; block < node_count; block++) {
     const auto entry_restore = row_of_const(entry_restore_rows, block);
     const auto exit_restore = row_of_const(exit_restore_rows, block);

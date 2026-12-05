@@ -961,6 +961,9 @@ static void fuzz_iteration(std::mt19937_64 &rng, uint64_t seed) {
         f.succs_f, f.preds_f, f.succ_to_pred, f.phis_f, f.events,
         f.source_count, c.entries,
         [&](uintlen_t b, uintlen_t e) noexcept {
+          return f.events[b][e].source;
+        },
+        [&](uintlen_t b, uintlen_t e) noexcept {
           return f.read_reach_of(b, e);
         },
         [&](uintlen_t phi, uintlen_t pe) noexcept {
@@ -1160,6 +1163,10 @@ static void fuzz_iteration(std::mt19937_64 &rng, uint64_t seed) {
         [&](uintlen_t b, uintlen_t e) noexcept {
           return f.read_reach_of(b, e);
         },
+        [&](uintlen_t b, uintlen_t e) noexcept {
+          return f.events[b][e].writes ? uintlen_t(f.events[b][e].source)
+                                       : uintlen_t(-1);
+        },
         [&](uintlen_t phi, uintlen_t pe) noexcept {
           return f.phi_operand_of(phi, pe);
         },
@@ -1219,6 +1226,10 @@ static void fuzz_iteration(std::mt19937_64 &rng, uint64_t seed) {
         f.source_count, plan,
         [&](uintlen_t b, uintlen_t e) noexcept {
           return f.read_reach_of(b, e);
+        },
+        [&](uintlen_t b, uintlen_t e) noexcept {
+          return f.events[b][e].writes ? uintlen_t(f.events[b][e].source)
+                                       : uintlen_t(-1);
         },
         [&](uintlen_t phi, uintlen_t pe) noexcept {
           return f.phi_operand_of(phi, pe);

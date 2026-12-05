@@ -30,6 +30,68 @@ MJZ_EXPORT
 //
 namespace mjz::graph_ns {
 
+/* ===== the monotone block dataflow worklist =============================
+   THE MODEL : the client owns the equations — run_block ( block ) rewrites
+   the block ' s own state from its neighbors ' state ( a meet over the
+   neighbors plus a local transfer , any granularity : bit rows , counters
+   , lattices ) and reports whether the flow relevant output moved . the
+   monotone contract ( the state only ever moves one way per system ) owns
+   the uniqueness of the fixpoint , so the answer is seed order free .
+   THE ENGINE : a backward system ( is_backward ) meets over the successors
+   , re queues the predecessors and seeds descending ; a forward system
+   meets over the predecessors , re queues the successors and seeds
+   ascending . every block runs once from the seed , then a block re runs
+   exactly when a neighbor ' s output moved — the old full sweeps paid
+   V + E per round however small the frontier ( the round count was the
+   only difference : the least fixpoint — the answer — is identical ) .   */
+template <version_t version_v, class R1 = std::span<const uintlen_t>,
+          class R2 = std::span<const uintlen_t>>
+MJZ_CX_FN void
+run_monotone_block_dataflow(const basic_forest_t<version_v, R1> &succs_of_node,
+                            const basic_forest_t<version_v, R2> &preds_of_node,
+                            bool is_backward,
+                            auto &&run_block) noexcept requires
+    requires(uintlen_t block_index) {
+  { run_block(+block_index) }
+  noexcept->std::same_as<bool>;
+}
+{
+  const uintlen_t node_count = succs_of_node.node_count();
+  if (!node_count)
+    return;
+  const auto succs = succs_of_node.range();
+  const auto preds = preds_of_node.range();
+  std::vector<uintlen_t> work{};
+  work.reserve(node_count * 2);
+  std::vector<uintlen_t> in_work(node_count, 0);
+  auto push = [&](uintlen_t block) noexcept {
+    if (in_work[block])
+      return;
+    in_work[block] = 1;
+    work.push_back(block);
+  };
+  if (is_backward) {
+    for (uintlen_t block = node_count; block-- > 0;)
+      push(block);
+  } else {
+    for (uintlen_t block = 0; block < node_count; block++)
+      push(block);
+  }
+  for (uintlen_t head = 0; head < work.size(); head++) {
+    const uintlen_t block = work[head];
+    in_work[block] = 0;
+    if (!run_block(+block))
+      continue;
+    if (is_backward) {
+      for (uintlen_t predecessor : preds[block])
+        push(predecessor);
+    } else {
+      for (uintlen_t successor : succs[block])
+        push(successor);
+    }
+  }
+}
+
 /* ===== lazy code motion ( partial redundancy elimination ) =============
    THE MODEL : the client owns the expression space ( 0 ..
    expression_count - 1 ) and answers two questions per ( block ,
@@ -130,6 +192,18 @@ MJZ_CX_FN pair_t<uintlen_t, uintlen_t> calculate_lazy_code_motion(
         (size_t(row) * size_t(node_count) + size_t(block)) * size_t(word_count),
         word_count);
   };
+  // the meet over a whole neighbor row set : AND ( the bit only survives
+  // when every neighbor carries it ) or OR ( the bit appears when any
+  // neighbor carries it ) , one word at a time .
+  auto meet_neighbors = [&](uint64_t *into, row_e from_row,
+                            const auto &neighbors) noexcept {
+    for (uintlen_t word = 0; word < word_count; word++) {
+      uint64_t meet = uint64_t(-1);
+      for (uintlen_t neighbor : neighbors)
+        meet &= row_of(from_row, neighbor)[word];
+      into[word] = meet;
+    }
+  };
 
   // the client properties land in the antloc / transp rows .
   for (uintlen_t block = 0; block < node_count; block++) {
@@ -153,105 +227,65 @@ MJZ_CX_FN pair_t<uintlen_t, uintlen_t> calculate_lazy_code_motion(
     }
   }
 
-  // the backwards anticipation system : the worklist discipline ( the
-  // old full sweeps paid V + E + V * W per round however small the
-  // frontier ) . the bit rows only lose bits ( the monotone AND meet
-  // system ) , so the unique fixpoint — and the whole plan — is
-  // identical . the seed runs the old descending order once , then a
-  // block re fires only when some successor ' s antin moved ( its graph
-  // predecessors re queue ) .
-  {
-    std::vector<uintlen_t> work{};
-    std::vector<uintlen_t> in_work(node_count, 0);
-    auto push = [&](uintlen_t block) noexcept {
-      if (in_work[block])
-        return;
-      in_work[block] = 1;
-      work.push_back(block);
-    };
-    for (uintlen_t block = node_count; block-- > 0;)
-      push(block);
-    for (uintlen_t head = 0; head < work.size(); head++) {
-      const uintlen_t block = work[head];
-      in_work[block] = 0;
-      const auto antout = row_of(antout_e, block);
-      if (!std::ranges::size(succs[block])) {
-        for (uint64_t &word : antout)
-          word = uint64_t(0);
-      } else {
-        for (uintlen_t word = 0; word < word_count; word++) {
-          uint64_t meet = uint64_t(-1);
-          for (uintlen_t successor : succs[block])
-            meet &= row_of(antin_e, successor)[word];
-          antout[word] = meet;
+  // the backwards anticipation system ( antout = the AND over the
+  // successors ' antin , exit rows 0 ; antin = antloc OR ( transp AND
+  // antout ) ) — the worklist engine , the bits only disappear ( the
+  // monotone AND meet system ) , so the unique fixpoint — and the whole
+  // plan — is identical to the old sweeps .
+  run_monotone_block_dataflow<version_v>(
+      succs_of_node, preds_of_node, /*is_backward*/ true,
+      [&](uintlen_t block) noexcept {
+        const auto antout = row_of(antout_e, block);
+        if (!std::ranges::size(succs[block])) {
+          for (uint64_t &word : antout)
+            word = uint64_t(0);
+        } else {
+          meet_neighbors(antout.data(), antin_e, succs[block]);
         }
-      }
-      const auto antin = row_of(antin_e, block);
-      const auto antloc = row_of(antloc_e, block);
-      const auto transp = row_of(transp_e, block);
-      bool antin_changed = false;
-      for (uintlen_t word = 0; word < word_count; word++) {
-        const uint64_t next =
-            (antloc[word] | (transp[word] & antout[word])) &
-            (word + 1 == word_count ? ~tail_mask : ~uint64_t(0));
-        antin_changed |= antin[word] != next;
-        antin[word] = next;
-      }
-      if (antin_changed)
-        for (uintlen_t predecessor : preds[block])
-          push(predecessor);
-    }
-  }
+        const auto antin = row_of(antin_e, block);
+        const auto antloc = row_of(antloc_e, block);
+        const auto transp = row_of(transp_e, block);
+        bool antin_changed = false;
+        for (uintlen_t word = 0; word < word_count; word++) {
+          const uint64_t next =
+              (antloc[word] | (transp[word] & antout[word])) &
+              (word + 1 == word_count ? ~tail_mask : ~uint64_t(0));
+          antin_changed |= antin[word] != next;
+          antin[word] = next;
+        }
+        return antin_changed;
+      });
 
-  // the forward availability system : the worklist discipline ( monotone
-  // AND meet , unique fixpoint , identical plan ) . the seed runs the old
-  // ascending order once , then a block re fires only when some
-  // predecessor ' s avout moved ( its graph successors re queue ) .
-  // blocks without preds that are not entries keep the vacuous meet
-  // ( unreachable code never needs an insertion ) .
-  {
-    std::vector<uintlen_t> work{};
-    std::vector<uintlen_t> in_work(node_count, 0);
-    auto push = [&](uintlen_t block) noexcept {
-      if (in_work[block])
-        return;
-      in_work[block] = 1;
-      work.push_back(block);
-    };
-    for (uintlen_t block = 0; block < node_count; block++)
-      push(block);
-    for (uintlen_t head = 0; head < work.size(); head++) {
-      const uintlen_t block = work[head];
-      in_work[block] = 0;
-      const auto avin = row_of(avin_e, block);
-      if (is_entry[block]) {
-        for (uint64_t &word : avin)
-          word = uint64_t(0);
-      } else if (std::ranges::size(preds[block])) {
-        for (uintlen_t word = 0; word < word_count; word++) {
-          uint64_t meet = uint64_t(-1);
-          for (uintlen_t predecessor : preds[block])
-            meet &= row_of(avout_e, predecessor)[word];
-          avin[word] = meet;
+  // the forward availability system ( avin = the AND over the preds '
+  // avout , entry rows 0 ; avout = ( avin OR antloc ) AND transp ) — the
+  // same engine . blocks without preds that are not entries keep the
+  // vacuous meet ( unreachable code never needs an insertion ) .
+  run_monotone_block_dataflow<version_v>(
+      succs_of_node, preds_of_node, /*is_backward*/ false,
+      [&](uintlen_t block) noexcept {
+        const auto avin = row_of(avin_e, block);
+        if (is_entry[block]) {
+          for (uint64_t &word : avin)
+            word = uint64_t(0);
+        } else if (std::ranges::size(preds[block])) {
+          meet_neighbors(avin.data(), avout_e, preds[block]);
         }
-      }
-      const auto avout = row_of(avout_e, block);
-      const auto antloc = row_of(antloc_e, block);
-      const auto transp = row_of(transp_e, block);
-      bool avout_changed = false;
-      for (uintlen_t word = 0; word < word_count; word++) {
-        const uint64_t next = (avin[word] | antloc[word]) & transp[word];
-        avout_changed |= avout[word] != next;
-        avout[word] = next;
-      }
-      if (avout_changed)
-        for (uintlen_t successor : succs[block])
-          push(successor);
-    }
-  }
+        const auto avout = row_of(avout_e, block);
+        const auto antloc = row_of(antloc_e, block);
+        const auto transp = row_of(transp_e, block);
+        bool avout_changed = false;
+        for (uintlen_t word = 0; word < word_count; word++) {
+          const uint64_t next = (avin[word] | antloc[word]) & transp[word];
+          avout_changed |= avout[word] != next;
+          avout[word] = next;
+        }
+        return avout_changed;
+      });
 
   // earliest : the frontier where a computation first becomes needed and
-  // unavailable , then the forward postponability system rides it .
+  // unavailable , then the forward postponability system rides it
+  // ( laterin = the AND over the preds ' ( earliest OR laterout ) , entry
+  // rows 0 ; laterout = ( laterin AND transp ) OR antloc ) .
   for (uintlen_t block = 0; block < node_count; block++) {
     const auto earliest = row_of(earliest_e, block);
     const auto antin = row_of(antin_e, block);
@@ -259,49 +293,33 @@ MJZ_CX_FN pair_t<uintlen_t, uintlen_t> calculate_lazy_code_motion(
     for (uintlen_t word = 0; word < word_count; word++)
       earliest[word] = antin[word] & ~avin[word];
   }
-  // the forward postponability system : the same worklist discipline
-  // ( monotone , unique fixpoint , identical plan ) .
-  {
-    std::vector<uintlen_t> work{};
-    std::vector<uintlen_t> in_work(node_count, 0);
-    auto push = [&](uintlen_t block) noexcept {
-      if (in_work[block])
-        return;
-      in_work[block] = 1;
-      work.push_back(block);
-    };
-    for (uintlen_t block = 0; block < node_count; block++)
-      push(block);
-    for (uintlen_t head = 0; head < work.size(); head++) {
-      const uintlen_t block = work[head];
-      in_work[block] = 0;
-      const auto laterin = row_of(laterin_e, block);
-      if (is_entry[block]) {
-        for (uint64_t &word : laterin)
-          word = uint64_t(0);
-      } else if (std::ranges::size(preds[block])) {
-        for (uintlen_t word = 0; word < word_count; word++) {
-          uint64_t meet = uint64_t(-1);
-          for (uintlen_t predecessor : preds[block])
-            meet &= row_of(earliest_e, predecessor)[word] |
-                    row_of(laterout_e, predecessor)[word];
-          laterin[word] = meet;
+  run_monotone_block_dataflow<version_v>(
+      succs_of_node, preds_of_node, /*is_backward*/ false,
+      [&](uintlen_t block) noexcept {
+        const auto laterin = row_of(laterin_e, block);
+        if (is_entry[block]) {
+          for (uint64_t &word : laterin)
+            word = uint64_t(0);
+        } else if (std::ranges::size(preds[block])) {
+          for (uintlen_t word = 0; word < word_count; word++) {
+            uint64_t meet = uint64_t(-1);
+            for (uintlen_t predecessor : preds[block])
+              meet &= row_of(earliest_e, predecessor)[word] |
+                      row_of(laterout_e, predecessor)[word];
+            laterin[word] = meet;
+          }
         }
-      }
-      const auto laterout = row_of(laterout_e, block);
-      const auto antloc = row_of(antloc_e, block);
-      const auto transp = row_of(transp_e, block);
-      bool laterout_changed = false;
-      for (uintlen_t word = 0; word < word_count; word++) {
-        const uint64_t next = (laterin[word] & transp[word]) | antloc[word];
-        laterout_changed |= laterout[word] != next;
-        laterout[word] = next;
-      }
-      if (laterout_changed)
-        for (uintlen_t successor : succs[block])
-          push(successor);
-    }
-  }
+        const auto laterout = row_of(laterout_e, block);
+        const auto antloc = row_of(antloc_e, block);
+        const auto transp = row_of(transp_e, block);
+        bool laterout_changed = false;
+        for (uintlen_t word = 0; word < word_count; word++) {
+          const uint64_t next = (laterin[word] & transp[word]) | antloc[word];
+          laterout_changed |= laterout[word] != next;
+          laterout[word] = next;
+        }
+        return laterout_changed;
+      });
 
   // the insertion rows : a fresh computation lands at entry ( block ) exactly
   // when the expression is needed there ( antin ) , cannot be postponed into
@@ -317,55 +335,36 @@ MJZ_CX_FN pair_t<uintlen_t, uintlen_t> calculate_lazy_code_motion(
   }
 
   // the final availability of the transformed program ( insertions count as
-  // computations ) , then the deletion rows .
-  // the final availability of the transformed program : the same
-  // worklist discipline ( monotone , unique fixpoint , identical plan ) .
-  {
-    std::vector<uintlen_t> work{};
-    std::vector<uintlen_t> in_work(node_count, 0);
-    auto push = [&](uintlen_t block) noexcept {
-      if (in_work[block])
-        return;
-      in_work[block] = 1;
-      work.push_back(block);
-    };
-    for (uintlen_t block = 0; block < node_count; block++)
-      push(block);
-    for (uintlen_t head = 0; head < work.size(); head++) {
-      const uintlen_t block = work[head];
-      in_work[block] = 0;
-      const auto finalin = row_of(finalin_e, block);
-      if (is_entry[block]) {
-        for (uint64_t &word : finalin)
-          word = uint64_t(0);
-      } else if (std::ranges::size(preds[block])) {
-        for (uintlen_t word = 0; word < word_count; word++) {
-          uint64_t meet = uint64_t(-1);
-          for (uintlen_t predecessor : preds[block])
-            meet &= row_of(finalout_e, predecessor)[word];
-          finalin[word] = meet;
+  // computations , finalin = the AND over the preds ' finalout OR insert ,
+  // entry rows insert only , no pred non entry rows stay vacuous full ;
+  // finalout = ( finalin OR antloc ) AND transp ) , then the deletion rows .
+  run_monotone_block_dataflow<version_v>(
+      succs_of_node, preds_of_node, /*is_backward*/ false,
+      [&](uintlen_t block) noexcept {
+        const auto finalin = row_of(finalin_e, block);
+        if (is_entry[block]) {
+          for (uint64_t &word : finalin)
+            word = uint64_t(0);
+        } else if (std::ranges::size(preds[block])) {
+          meet_neighbors(finalin.data(), finalout_e, preds[block]);
+        } else {
+          for (uint64_t &word : finalin)
+            word = uint64_t(-1);
         }
-      } else {
-        for (uint64_t &word : finalin)
-          word = uint64_t(-1);
-      }
-      const auto insert = row_of(insert_e, block);
-      for (uintlen_t word = 0; word < word_count; word++)
-        finalin[word] |= insert[word];
-      const auto finalout = row_of(finalout_e, block);
-      const auto antloc = row_of(antloc_e, block);
-      const auto transp = row_of(transp_e, block);
-      bool finalout_changed = false;
-      for (uintlen_t word = 0; word < word_count; word++) {
-        const uint64_t next = (finalin[word] | antloc[word]) & transp[word];
-        finalout_changed |= finalout[word] != next;
-        finalout[word] = next;
-      }
-      if (finalout_changed)
-        for (uintlen_t successor : succs[block])
-          push(successor);
-    }
-  }
+        const auto insert = row_of(insert_e, block);
+        for (uintlen_t word = 0; word < word_count; word++)
+          finalin[word] |= insert[word];
+        const auto finalout = row_of(finalout_e, block);
+        const auto antloc = row_of(antloc_e, block);
+        const auto transp = row_of(transp_e, block);
+        bool finalout_changed = false;
+        for (uintlen_t word = 0; word < word_count; word++) {
+          const uint64_t next = (finalin[word] | antloc[word]) & transp[word];
+          finalout_changed |= finalout[word] != next;
+          finalout[word] = next;
+        }
+        return finalout_changed;
+      });
   for (uintlen_t block = 0; block < node_count; block++) {
     const auto deleted = row_of(delete_e, block);
     const auto antloc = row_of(antloc_e, block);
