@@ -221,10 +221,12 @@ has_many_valid_indexies(index_range_of_c<version_v> auto &&range) noexcept {
 template <version_t version_v, class R = std::span<const uintlen_t>>
 MJZ_CX_FN uintlen_t calculate_edge_splits(
     const basic_forest_t<version_v, R> &succs_of_node, const auto &has_phi,
-    auto &&edge_node_mapping) noexcept requires
+    auto &&edge_split_node_mapping, auto &&edge_node_mapping) noexcept requires
     requires(uintlen_t from, uintlen_t to, uintlen_t edge_i,
              uintlen_t new_node_index) {
-  { edge_node_mapping(+from, +to, +edge_i, +new_node_index) }
+  { edge_split_node_mapping(+from, +to, +edge_i, +new_node_index) }
+  noexcept->std::same_as<void>;
+  { edge_node_mapping(+from, +to, +edge_i) }
   noexcept->std::same_as<void>;
 }
 {
@@ -233,13 +235,15 @@ MJZ_CX_FN uintlen_t calculate_edge_splits(
   auto succs_rows = succs_of_node.range();
   uintlen_t new_node_index = sz;
   for (uintlen_t from : succs_of_node.node_index_range()) {
-    if (!has_many_valid_indexies<version_v>(succs_rows[from]))
-      continue;
+    const bool needs_split_from =
+        has_many_valid_indexies<version_v>(succs_rows[from]);
     for (uintlen_t edge_i : succs_rows_index[from]) {
       uintlen_t to = succs_of_node.edges[edge_i];
-      if (sz <= to || !has_phi[to])
+      if (!needs_split_from || sz <= to || !has_phi[to]) {
+        edge_node_mapping(+from, +to, +edge_i);
         continue;
-      edge_node_mapping(+from, +to, +edge_i, new_node_index++);
+      }
+      edge_split_node_mapping(+from, +to, +edge_i, new_node_index++);
     }
   }
   return new_node_index;
