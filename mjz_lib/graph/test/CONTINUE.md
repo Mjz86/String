@@ -77,6 +77,7 @@ no parameters that are trivial to compute inside the algo .
 
 ## note:
 pull the https://github.com/Mjz86/String , we work on the fix branch , after each session you: commit  , step-loop: and if theere is somthing in upstream , inspect that and then after the correction , redo the step-loop until no upstream changes  come after corrections,  finish session with,  write a summary and continue file markdown , and zip everything in the repo including .git and zend zip 
+context is in String/mjz_lib/graph/test/CONTINUE.md
 
 write the code in repositories own style  , modern , generic , version_v, callback driven, index , allocation optimization , constexpr ,c++20 ranges and views , ect
 
