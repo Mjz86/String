@@ -320,7 +320,7 @@ rename_ssa(uintlen_t var_count, uintlen_t site_count, const Rid &idom_of_block,
       frame_t &fr = frames.back();
       auto ch = dom_rows[fr.block];
       if (fr.child_idx < uintlen_t(std::ranges::size(ch))) {
-        const uintlen_t next = ch[fr.child_idx++];
+        const uintlen_t next = ch[intlen_t(fr.child_idx++)];
         const uintlen_t child_mark = pushed;
         process(next);
         frames.push_back({next, 0, child_mark});
