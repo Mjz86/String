@@ -53,7 +53,6 @@
 #if __has_include("lcm.hpp")
 #include "lcm.hpp"
 #endif
-
 #if __has_include("lcssa.hpp")
 #include "lcssa.hpp"
 #endif
@@ -75,21 +74,6 @@
 #if __has_include("bits.hpp")
 #include "bits.hpp"
 #endif
-// the ported families ( the graph algo set carried in from the
-// minijzc generic tree , upgraded and fuzz-pinned here ) :
-// flow / cut ( Dinic , the SSP min-cost flow on Dijkstra
-// potentials , Stoer-Wagner , Gomory-Hu , max-cut , closure ) ,
-// matching ( Hopcroft-Karp , Kuhn , Koenig , blossoms ) , mst
-// ( Kruskal , Prim , Boruvka ) , biconnect ( bridges ,
-// articulation , BCCs , k-cores ) , euler , distances ( Bellman-
-// Ford , Floyd , DAG-SP , eccentricities ) , rmas ( the exact
-// feedback arc set sweep , the bitset transitive reduction , the
-// minimum equivalent arc set ) , the table-driven SSA rename
-// tables ( the ssa_ns face folded INTO ssa.hpp -- the callback
-// driven graph_ns face and the table face are one family now ) ,
-// and the SSA destruction 's own split plan and split graph ( the
-// edge-split faces folded INTO ssa_destruct.hpp beside its
-// resolver and destroy_ssa -- the family was always here ) .
 #if __has_include("ssa_rename.hpp")
 #include "ssa_rename.hpp"
 #endif
