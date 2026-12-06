@@ -55,29 +55,140 @@ static void s06_uninitialized_reads(fuzz_state_t &st) {
   [[maybe_unused]] auto &rr = st.rr;
   std::printf("  [s6]\n");
   {
-    // 6. uninitialized on some paths : no false positives
+    // 6. uninitialized on some paths : no false positives , no misses
+    //    ( the round-8 extension : all three report faces are recorded
+    //    in full and checked against the rename capture , both
+    //    directions -- the reads , the phi operands and the phi
+    //    entries ) .
     {
-      std::vector<std::tuple<uintlen_t, uintlen_t, uintlen_t>> reads{};
+      struct read_rec_t {
+        uintlen_t source{}, event{}, block{}, var{};
+      };
+      struct operand_rec_t {
+        uintlen_t phi{}, slot{}, succ_edge{}, pred_edge{}, from{}, to{}, var{};
+      };
+      struct entry_rec_t {
+        uintlen_t phi{}, block{}, var{};
+      };
+      std::vector<read_rec_t> reads{};
+      std::vector<operand_rec_t> operands{};
+      std::vector<entry_rec_t> entries{};
       std::vector<uintlen_t> scratch{};
-      for_each_maybe_uninitialized_read<pi_version_v>(
+      const auto cnt = for_each_maybe_uninitialized_read<pi_version_v>(
           scratch, f.var_count, f.source_count, f.source_count, f.idoms_,
           f.dom_forest_, f.succs_f, f.preds_f, f.succ_to_pred, f.phis_f,
           f.events,
-          [&](uintlen_t, uintlen_t event, uintlen_t block, uintlen_t) noexcept {
-            reads.emplace_back(event, 0, block);
+          [&](uintlen_t source, uintlen_t event, uintlen_t block,
+              uintlen_t var) noexcept {
+            reads.push_back(read_rec_t{source, event, block, var});
           },
-          [](uintlen_t, uintlen_t, uintlen_t, uintlen_t, uintlen_t, uintlen_t,
-             uintlen_t) noexcept {},
-          [](uintlen_t, uintlen_t, uintlen_t) noexcept {});
-      for (const auto &[event, marker, block] : reads) {
-        std::ignore = marker;
-        std::ignore = block;
-        auto it = rr.read_reach.find({block, event});
-        const uintlen_t want =
-            (it == rr.read_reach.end()) ? uintlen_t(-1) : it->second;
-        if (want != uintlen_t(-1))
-          fail("uninit-read-false-positive", seed);
-        g_checks++;
+          [&](uintlen_t phi, uintlen_t slot, uintlen_t succ_edge,
+              uintlen_t pred_edge, uintlen_t from, uintlen_t to,
+              uintlen_t var) noexcept {
+            operands.push_back(
+                operand_rec_t{phi, slot, succ_edge, pred_edge, from, to, var});
+          },
+          [&](uintlen_t phi, uintlen_t block, uintlen_t var) noexcept {
+            entries.push_back(entry_rec_t{phi, block, var});
+          });
+      // the return : the three faces together .
+      if (cnt != reads.size() + operands.size() + entries.size())
+        fail("uninit-count", seed);
+      // THE READS : every report names a real reading event whose
+      // rename reach is the none , the tuple faces agree with the
+      // event program , and every none-reach read reports exactly
+      // once ( the no-miss face ) .
+      {
+        std::vector<std::pair<uintlen_t, uintlen_t>> seen{};
+        for (const auto &r : reads) {
+          if (r.block >= f.events.size() || r.event >= f.events[r.block].size())
+            fail("uninit-read-tuple", seed);
+          const auto &ev = f.events[r.block][r.event];
+          if (!ev.reads || ev.source != r.source || ev.var != r.var)
+            fail("uninit-read-tuple", seed);
+          const auto it = rr.read_reach.find({r.block, r.event});
+          if (it != rr.read_reach.end() && it->second != uintlen_t(-1))
+            fail("uninit-read-false-positive", seed);
+          seen.push_back({r.block, r.event});
+        }
+        uintlen_t want = 0;
+        for (const auto &kv : rr.read_reach)
+          if (kv.second == uintlen_t(-1))
+            ++want;
+        if (seen.size() != want)
+          fail("uninit-read-missed", seed);
+        for (uintlen_t i = 0; i < seen.size(); ++i)
+          for (uintlen_t j = i + 1; j < seen.size(); ++j)
+            if (seen[i] == seen[j])
+              fail("uninit-read-duplicate", seed);
+        g_checks += uintlen_t(seen.size() + want + 3);
+      }
+      // THE PHI OPERANDS : every report 's edges agree with the
+      // forests ( the succ edge 's from / to , the pred bijection ,
+      // the phi rides the target 's own row with its var ) , the
+      // reported ( phi , pred edge ) pairs are exactly the none-reach
+      // operand captures .
+      {
+        std::vector<std::pair<uintlen_t, uintlen_t>> seen{};
+        for (const auto &r : operands) {
+          if (f.succ_to_pred[r.succ_edge] != r.pred_edge ||
+              f.succs_f.get_edge_from(r.succ_edge) != r.from ||
+              f.succs_f.get_edge_to(r.succ_edge) != r.to ||
+              f.preds_f.get_edge_from(r.pred_edge) != r.to)
+            fail("uninit-operand-edges", seed);
+          if (r.var != f.phis_f.edges[r.phi])
+            fail("uninit-operand-var", seed);
+          bool in_row = false;
+          for (uintlen_t row_phi : f.phis_f.index_range()[r.to])
+            in_row = in_row || row_phi == r.phi;
+          if (!in_row)
+            fail("uninit-operand-row", seed);
+          const auto it = rr.phi_operand.find({r.phi, r.pred_edge});
+          if (it != rr.phi_operand.end() && it->second != uintlen_t(-1))
+            fail("uninit-operand-false-positive", seed);
+          seen.push_back({r.phi, r.pred_edge});
+        }
+        uintlen_t want = 0;
+        for (const auto &kv : rr.phi_operand)
+          if (kv.second == uintlen_t(-1))
+            ++want;
+        if (seen.size() != want)
+          fail("uninit-operand-missed", seed);
+        for (uintlen_t i = 0; i < seen.size(); ++i)
+          for (uintlen_t j = i + 1; j < seen.size(); ++j)
+            if (seen[i] == seen[j])
+              fail("uninit-operand-duplicate", seed);
+        g_checks += uintlen_t(seen.size() + want + 3);
+      }
+      // THE PHI ENTRIES : every report names a phi of the block it
+      // rides with its var , and the reported phis are exactly the
+      // none-reach entry captures .
+      {
+        std::vector<uintlen_t> seen{};
+        for (const auto &r : entries) {
+          if (r.var != f.phis_f.edges[r.phi])
+            fail("uninit-entry-var", seed);
+          bool in_row = false;
+          for (uintlen_t row_phi : f.phis_f.index_range()[r.block])
+            in_row = in_row || row_phi == r.phi;
+          if (!in_row)
+            fail("uninit-entry-row", seed);
+          auto it = rr.phi_entry.find(r.phi);
+          if (it == rr.phi_entry.end() || it->second != uintlen_t(-1))
+            fail("uninit-entry-false-positive", seed);
+          seen.push_back(r.phi);
+        }
+        uintlen_t want = 0;
+        for (const auto &kv : rr.phi_entry)
+          if (kv.second == uintlen_t(-1))
+            ++want;
+        if (seen.size() != want)
+          fail("uninit-entry-missed", seed);
+        for (uintlen_t i = 0; i < seen.size(); ++i)
+          for (uintlen_t j = i + 1; j < seen.size(); ++j)
+            if (seen[i] == seen[j])
+              fail("uninit-entry-duplicate", seed);
+        g_checks += uintlen_t(seen.size() + want + 3);
       }
     }
   }

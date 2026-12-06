@@ -354,6 +354,90 @@ static bool run_resolver_tests() {
         moves ==
         std::vector<pair_t<uintlen_t, uintlen_t>>{{100, 1}, {1, 0}, {0, 100}}));
   }
+  // the swap cycle THROUGH destroy_ssa ( the round-8 save-path fix ) :
+  // two phis of one join swap their slots along every pred edge -- the
+  // resolver mints one temp per edge , the copy callback 's save row
+  // answers the NONE phi and the NONE var ( the old adapter indexed
+  // phis[none] , out of bounds -- the save path is unreachable through
+  // strict rename programs , live for coalescing clients ) , and the
+  // restore reads the temp back into the phi 's own slot .
+  {
+    // B0 -> B1 , B1 -> B1 ( the self loop ) : both edges enter B1 ,
+    // both phis live at B1 , the operands swap their slots .
+    const std::vector<std::vector<uintlen_t>> succs{{1}, {1}};
+    const auto succs_f = make_basic_forest<pi_version_v>(succs);
+    auto [preds_f, bij] = succs_f.make_inv_bij(2, false);
+    const std::vector<std::vector<uintlen_t>> phis{{}, {0, 1}};
+    const auto phis_f = make_basic_forest<pi_version_v>(phis);
+    const uintlen_t source_count = 1;
+    const uintlen_t first_temp = source_count * 2 + phis_f.edge_count();
+    struct copy_rec_t {
+      uintlen_t dst{}, src{}, succ_edge{}, phi{}, var{}, seq{};
+    };
+    std::vector<copy_rec_t> copies{};
+    std::vector<uintlen_t> temps{};
+    std::vector<pair_t<uintlen_t, uintlen_t>> removed{};
+    const auto [copy_count, temps_end] = destroy_ssa<pi_version_v>(
+        succs_f, preds_f, bij, phis_f, source_count,
+        /*phi_operand_source_of*/
+        [&](uintlen_t phi, uintlen_t) noexcept {
+          return source_count + (phi == 0 ? 1 : 0);
+        },
+        /*location_of_source*/ [](uintlen_t s) noexcept { return s; },
+        /*critical_edge_callback*/
+        [](uintlen_t, uintlen_t, uintlen_t, uintlen_t) noexcept {},
+        /*copy_callback*/
+        [&](uintlen_t dst, uintlen_t src, uintlen_t succ_edge, uintlen_t,
+            uintlen_t, uintlen_t, uintlen_t phi, uintlen_t var,
+            uintlen_t seq) noexcept {
+          copies.push_back(copy_rec_t{dst, src, succ_edge, phi, var, seq});
+        },
+        /*temp_callback*/
+        [&](uintlen_t temp_id, uintlen_t, auto &&) noexcept {
+          temps.push_back(temp_id);
+        },
+        /*remove_phi_callback*/
+        [&](uintlen_t phi, uintlen_t block, uintlen_t var) noexcept {
+          removed.push_back(pair_t<uintlen_t, uintlen_t>{phi, block});
+          MJZ_TEST_SSA_DESTRUCT_CHECK(var == phis_f.edges[phi]);
+        });
+    // one temp per entering edge ( two edges ) , three moves each .
+    MJZ_TEST_SSA_DESTRUCT_CHECK(temps.size() == 2);
+    MJZ_TEST_SSA_DESTRUCT_CHECK(temps[0] == first_temp &&
+                                temps[1] == first_temp + 1);
+    MJZ_TEST_SSA_DESTRUCT_CHECK(temps_end == first_temp + 2);
+    MJZ_TEST_SSA_DESTRUCT_CHECK(copies.size() == 6);
+    MJZ_TEST_SSA_DESTRUCT_CHECK(copy_count == 6);
+    uintlen_t seq = 0, saves = 0, restores = 0, plains = 0;
+    for (const auto &r : copies) {
+      MJZ_TEST_SSA_DESTRUCT_CHECK(r.seq == seq++);
+      MJZ_TEST_SSA_DESTRUCT_CHECK(r.succ_edge < 2);
+      if (r.phi == uintlen_t(-1)) {
+        // THE SAVE FACE : the none phi , the none var , the temp 's
+        // own dst , a real src .
+        MJZ_TEST_SSA_DESTRUCT_CHECK(r.var == uintlen_t(-1));
+        MJZ_TEST_SSA_DESTRUCT_CHECK(r.dst == first_temp ||
+                                    r.dst == first_temp + 1);
+        MJZ_TEST_SSA_DESTRUCT_CHECK(r.src != uintlen_t(-1));
+        saves++;
+        continue;
+      }
+      MJZ_TEST_SSA_DESTRUCT_CHECK(r.phi < 2);
+      MJZ_TEST_SSA_DESTRUCT_CHECK(r.var == phis_f.edges[r.phi]);
+      MJZ_TEST_SSA_DESTRUCT_CHECK(r.dst == source_count + r.phi);
+      const bool reads_other = r.src == source_count + (1 - r.phi);
+      const bool reads_temp = r.src == first_temp || r.src == first_temp + 1;
+      MJZ_TEST_SSA_DESTRUCT_CHECK(reads_other != reads_temp);
+      reads_temp ? restores++ : plains++;
+    }
+    MJZ_TEST_SSA_DESTRUCT_CHECK(saves == 2 && restores == 2 && plains == 2);
+    // both phis removed , at their block .
+    MJZ_TEST_SSA_DESTRUCT_CHECK(removed.size() == 2);
+    MJZ_TEST_SSA_DESTRUCT_CHECK(removed[0].first == 0 &&
+                                removed[0].second == 1);
+    MJZ_TEST_SSA_DESTRUCT_CHECK(removed[1].first == 1 &&
+                                removed[1].second == 1);
+  }
   // the undef face : the none source rides as an ordinary location , the
   // client materializes it ( here : the pair passes through verbatim ) .
   {

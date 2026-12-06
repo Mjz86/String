@@ -60,30 +60,54 @@ static void s36e_trivial_phis(fuzz_state_t &st) {
       auto pf = make_basic_forest<pi_version_v>(preds);
       auto phf = make_basic_forest<pi_version_v>(phis);
       const uintlen_t source_count = 1;
-      std::vector<uintlen_t> chain_calls{}, cycle_calls{};
+      struct call_rec_t {
+        uintlen_t block{}, phi{}, var{}, repl{};
+      };
+      std::vector<call_rec_t> chain_calls{}, cycle_calls{};
       eliminate_trivial_phis<pi_version_v>(
           pf, phf, source_count,
           [&](uintlen_t phi, uintlen_t) noexcept {
             return phi == 0 ? source_count - 1 : source_count + 0;
           },
-          [&](uintlen_t, uintlen_t, uintlen_t, uintlen_t repl) noexcept {
-            chain_calls.push_back(repl);
+          [&](uintlen_t block, uintlen_t phi, uintlen_t var,
+              uintlen_t repl) noexcept {
+            chain_calls.push_back(call_rec_t{block, phi, var, repl});
           });
       eliminate_trivial_phis<pi_version_v>(
           pf, phf, source_count,
           [&](uintlen_t phi, uintlen_t) noexcept {
             return source_count + (phi == 0 ? 1 : 0);
           },
-          [&](uintlen_t, uintlen_t, uintlen_t, uintlen_t repl) noexcept {
-            cycle_calls.push_back(repl);
+          [&](uintlen_t block, uintlen_t phi, uintlen_t var,
+              uintlen_t repl) noexcept {
+            cycle_calls.push_back(call_rec_t{block, phi, var, repl});
           });
-      for (uintlen_t repl : chain_calls)
-        if (repl != source_count - 1)
+      // the tuple faces ( the round-8 extension ) : both phis of the
+      // join report exactly once , the block is the phi 's own , the
+      // var rides along , and the replacement is the chain 's head /
+      // the cycle 's none .
+      if (chain_calls.size() != 2 || cycle_calls.size() != 2)
+        fail("trivial-phi-count", seed);
+      for (const auto &call : chain_calls)
+        if (call.repl != source_count - 1 || call.block != 1 ||
+            call.var != call.phi)
           fail("trivial-phi-chain", seed);
-      for (uintlen_t repl : cycle_calls)
-        if (repl != uintlen_t(-1))
+      for (const auto &call : cycle_calls)
+        if (call.repl != uintlen_t(-1) || call.block != 1 ||
+            call.var != call.phi)
           fail("trivial-phi-cycle", seed);
-      g_checks++;
+      for (const auto &calls : {&chain_calls, &cycle_calls}) {
+        bool saw0 = false, saw1 = false;
+        for (const auto &call : *calls) {
+          if (call.phi == 0)
+            saw0 = true;
+          if (call.phi == 1)
+            saw1 = true;
+        }
+        if (!saw0 || !saw1)
+          fail("trivial-phi-coverage", seed);
+      }
+      g_checks += 9;
     }
   }
 }

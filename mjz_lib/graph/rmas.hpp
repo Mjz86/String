@@ -973,8 +973,10 @@ calculate_minimum_equivalent_arc_set(
         for (uintlen_t u : row)
           rep = rep < u ? rep : u;
         std::vector<uintlen_t> index_of(n, uintlen_t(-1));
-        for (uintlen_t i = 0; i < size; ++i)
-          index_of[row[intlen_t(i)]] = i;
+        auto en = std::ranges::end(row);
+        auto bg = std::ranges::begin(row);
+        for (auto it = bg; it != en; ++it)
+          index_of[uintlen_t(*it)] = uintlen_t(it - bg);
         // the in-tree: reverse BFS toward the rep (each member picks
         // one arc INTO the growing tree)
         {
@@ -982,10 +984,13 @@ calculate_minimum_equivalent_arc_set(
           std::vector<char> seen(size, 0);
           std::vector<uintlen_t> queue{rep};
           seen[index_of[rep]] = 1;
+          auto en2 = std::ranges::end(row);
+          auto bg2 = std::ranges::begin(row);
           for (uintlen_t qh = 0; qh < queue.size(); ++qh) {
             const uintlen_t v = queue[qh];
-            for (uintlen_t i = 0; i < size; ++i) {
-              const uintlen_t u = row[intlen_t(i)];
+            for (auto it = bg2; it != en2; ++it) {
+              const uintlen_t i = uintlen_t(it - bg2);
+              const uintlen_t u = uintlen_t(*it);
               if (seen[i])
                 continue;
               for (uintlen_t e : edge_ids[u]) {
@@ -1009,8 +1014,10 @@ calculate_minimum_equivalent_arc_set(
           std::vector<uintlen_t> parent_edge(size, uintlen_t(-1));
           std::vector<char> seen(size, 0);
           std::vector<uintlen_t> index_of2(n, uintlen_t(-1));
-          for (uintlen_t i = 0; i < size; ++i)
-            index_of2[row[intlen_t(i)]] = i;
+          auto en2 = std::ranges::end(row);
+          auto bg2 = std::ranges::begin(row);
+          for (auto it = bg2; it != en2; ++it)
+            index_of2[uintlen_t(*it)] = uintlen_t(it - bg2);
           std::vector<uintlen_t> queue{rep};
           seen[index_of2[rep]] = 1;
           for (uintlen_t qh = 0; qh < queue.size(); ++qh) {

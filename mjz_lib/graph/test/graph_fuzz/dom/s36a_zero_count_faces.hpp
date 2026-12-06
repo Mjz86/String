@@ -70,16 +70,25 @@ static void s36a_zero_count_faces(fuzz_state_t &st) {
         fail("dom-zero-nodes", seed);
       run_monotone_block_dataflow<pi_version_v>(
           empty, empty, false, [](uintlen_t) noexcept { return false; });
+      // the empty-input callback faces ( the round-8 extension ) :
+      // zero ranges mean zero reports -- the callbacks record and the
+      // counts must stay zero .
+      uintlen_t scan_calls = 0, greedy_calls = 0;
       auto scan = assign_locations_linear_scan_compact<pi_version_v>(
           std::vector<std::array<uintlen_t, 3>>{}, 2,
-          [](uintlen_t, uintlen_t, uintlen_t, bool, uintlen_t) noexcept {});
-      if (scan.first || scan.second)
+          [&](uintlen_t, uintlen_t, uintlen_t, bool, uintlen_t) noexcept {
+            ++scan_calls;
+          });
+      if (scan.first || scan.second || scan_calls)
         fail("scan-zero-ranges", seed);
       auto greedy = assign_locations_greedy_coloring<pi_version_v>(
           std::vector<std::array<uintlen_t, 3>>{}, 2,
-          [](uintlen_t, uintlen_t, uintlen_t, bool, uintlen_t) noexcept {});
-      if (greedy.first || greedy.second)
+          [&](uintlen_t, uintlen_t, uintlen_t, bool, uintlen_t) noexcept {
+            ++greedy_calls;
+          });
+      if (greedy.first || greedy.second || greedy_calls)
         fail("greedy-zero-ranges", seed);
+      g_checks += 2;
       auto o =
           optimize_maximum_cardinality_search_ordering<pi_version_v>(empty);
       if (!o.empty())

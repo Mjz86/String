@@ -23,24 +23,32 @@ SOFTWARE.
 
 // the s57 round : the SSA destruction family 's own resolver face
 // ( graph/ssa_destruct.hpp -- resolve_parallel_copies ) , its split
-// plan ( calculate_edge_splits , folded in beside destroy_ssa ) and
-// the plan 's APPLY face ( calculate_edge_split_graph -- the split
-// graph rebuilt row by row and walked ) . the
+// plan ( calculate_edge_splits , folded in beside destroy_ssa ) , the
+// plan 's APPLY face ( calculate_edge_split_graph -- the split
+// graph rebuilt row by row and walked ) and destroy_ssa ITSELF on
+// non-strict shapes ( the same-block phi swaps the strict rename face
+// can never mint -- the temp save / restore path fires live ) . the
 // resolver 's emission order is the SCC walk 's own ( the condensation
 // in topological order , one temp per cyclic component , the pairs
 // sorted by source ) -- the oracle is SEMANTIC ( the parallel
 // assignment replay , every dst written once , the temps internal and
 // minimal ) plus the COUNT contract ( the temp saves are one per
 // cycle : the stats match the greedy reference walk ) ; the split
-// plan and the split graph ride the definitional brute force .
+// plan and the split graph ride the definitional brute force ; the
+// resolver 's pair / sequence faces and destroy_ssa 's five callback
+// streams ( the critical hint set , the copy invariants , the temp
+// pairing , the per edge replay , the removed phi census ) are
+// recorded in full and verified -- no callback left ignored .
 #ifndef MJZ_SRC_GRAPH_TEST_graph_fuzz_ssa_destruct_s57_parallel_copies_FILE_
 #define MJZ_SRC_GRAPH_TEST_graph_fuzz_ssa_destruct_s57_parallel_copies_FILE_
 
 #include "../fuzz_common.hpp"
 #include "../fuzz_state.hpp"
 #include <algorithm>
+#include <array>
 #include <cstdint>
 #include <cstdio>
+#include <map>
 #include <ranges>
 #include <tuple>
 #include <utility>
@@ -137,7 +145,10 @@ static void s57_parallel_copies(fuzz_state_t &st) {
       greedy(want_st);
       uintlen_t got_temps = 0;
       uintlen_t got_zeros = 0, got_self = 0;
-      std::vector<pair_t<uintlen_t, uintlen_t>> got_moves{};
+      struct move_rec_t {
+        uintlen_t dst{}, src{}, pair_i{}, seq{};
+      };
+      std::vector<move_rec_t> got_moves{};
       resolve_parallel_copies<pi_version_v>(
           uintlen_t(pcs.size()),
           [&](uintlen_t i) noexcept { return pcs[i].first; },
@@ -155,8 +166,9 @@ static void s57_parallel_copies(fuzz_state_t &st) {
             }
             return 10000 + got_temps++;
           },
-          [&](uintlen_t dst, uintlen_t src, uintlen_t, uintlen_t) noexcept {
-            got_moves.push_back(pair_t<uintlen_t, uintlen_t>{dst, src});
+          [&](uintlen_t dst, uintlen_t src, uintlen_t pair_i,
+              uintlen_t seq) noexcept {
+            got_moves.push_back(move_rec_t{dst, src, pair_i, seq});
             if (src == fuzz_none_v)
               ++got_zeros;
           });
@@ -173,6 +185,43 @@ static void s57_parallel_copies(fuzz_state_t &st) {
       if (got_moves.size() != pcs.size() - got_self + got_temps)
         fail("pcopy-size", seed);
 
+      // the pair / sequence faces ( the round-8 extension ) : the
+      // sequence runs the call ordinals , the none pair rides ONLY the
+      // temp save ( the minted temp 's own dst , a real src ) , every
+      // other move carries its original pair index with the pair 's
+      // own dst , and the restore faces read the minted temp back .
+      {
+        std::vector<uintlen_t> pair_seen(pcs.size(), 0);
+        uintlen_t seq = 0;
+        for (const auto &mv : got_moves) {
+          if (mv.seq != seq)
+            fail("pcopy-sequence", seed);
+          ++seq;
+          const bool is_temp = mv.dst >= 10000 && mv.dst < 10000 + got_temps;
+          const bool from_temp = mv.src >= 10000 && mv.src < 10000 + got_temps;
+          if (mv.pair_i == fuzz_none_v) {
+            if (!is_temp || mv.src == fuzz_none_v)
+              fail("pcopy-save-face", seed);
+            continue;
+          }
+          if (mv.pair_i >= pcs.size() || mv.dst != pcs[mv.pair_i].first)
+            fail("pcopy-pair-dst", seed);
+          if (mv.src != pcs[mv.pair_i].second && !from_temp)
+            fail("pcopy-pair-src", seed);
+          const bool self = pcs[mv.pair_i].first == pcs[mv.pair_i].second &&
+                            pcs[mv.pair_i].second != fuzz_none_v;
+          if (self)
+            fail("pcopy-self-emitted", seed);
+          ++pair_seen[mv.pair_i];
+        }
+        for (uintlen_t i = 0; i < pcs.size(); ++i) {
+          const bool self =
+              pcs[i].first == pcs[i].second && pcs[i].second != fuzz_none_v;
+          if (pair_seen[i] != (self ? 0u : 1u))
+            fail("pcopy-pair-once", seed);
+        }
+        g_checks += uintlen_t(got_moves.size() + pcs.size() + 2);
+      }
       // the semantic replay : every location the stream can touch is
       // collected up front , every location starts at its own identity
       // value , the moves apply in order , and every dst must end
@@ -186,9 +235,9 @@ static void s57_parallel_copies(fuzz_state_t &st) {
             locations.push_back(pc.second);
         }
         for (const auto &mv : got_moves) {
-          locations.push_back(mv.first);
-          if (mv.second != fuzz_none_v)
-            locations.push_back(mv.second);
+          locations.push_back(mv.dst);
+          if (mv.src != fuzz_none_v)
+            locations.push_back(mv.src);
         }
         std::ranges::sort(locations);
         locations.erase(std::unique(locations.begin(), locations.end()),
@@ -203,9 +252,9 @@ static void s57_parallel_copies(fuzz_state_t &st) {
         std::vector<uintlen_t> vals = initial;
         std::vector<uintlen_t> writes(locations.size(), 0);
         for (const auto &mv : got_moves) {
-          vals[dense(mv.first)] =
-              mv.second == fuzz_none_v ? uintlen_t(0) : vals[dense(mv.second)];
-          ++writes[dense(mv.first)];
+          vals[dense(mv.dst)] =
+              mv.src == fuzz_none_v ? uintlen_t(0) : vals[dense(mv.src)];
+          ++writes[dense(mv.dst)];
         }
         for (const auto &pc : pcs)
           if (vals[dense(pc.first)] != (pc.second == fuzz_none_v
@@ -452,6 +501,260 @@ static void s57_parallel_copies(fuzz_state_t &st) {
           }
         }
       g_checks += uintlen_t(E + want.size() + 8);
+    }
+
+    // 57d. destroy_ssa itself on NON-STRICT shapes ( the round-8
+    // callback extension ) : random CFGs with random phi rows whose
+    // operands mix real sources , the none , and OTHER PHIS ' slots of
+    // the SAME block ( the swap cycles the strict rename face can
+    // never mint ) -- the full callback surface fires live : the
+    // critical hint set vs its definitional gate , the copy stream 's
+    // invariants ( the edges , the phi / var faces , the identity
+    // locations , the save / restore pairing ) , the semantic replay
+    // per edge ( the parallel assignment realized sequentially , the
+    // temps internal ) , and the removed phi census .
+    for (uintlen_t round = 0; round < 40; round++) {
+      const uintlen_t nb = uintlen_t(1 + g_div.mod(rng(), 7, seed));
+      std::vector<std::vector<uintlen_t>> succs(nb);
+      for (uintlen_t b = 0; b < nb; b++) {
+        const uintlen_t fan = uintlen_t(g_div.mod(rng(), 4, seed));
+        for (uintlen_t j = 0; j < fan; j++)
+          succs[b].push_back(uintlen_t(g_div.mod(rng(), nb, seed)));
+      }
+      const uintlen_t source_count = uintlen_t(1 + g_div.mod(rng(), 5, seed));
+      std::vector<std::vector<uintlen_t>> phis(nb);
+      for (uintlen_t b = 0; b < nb; b++) {
+        const uintlen_t pc = uintlen_t(g_div.mod(rng(), 4, seed));
+        for (uintlen_t j = 0; j < pc; j++)
+          phis[b].push_back(uintlen_t(g_div.mod(rng(), 4, seed))); // vars
+      }
+      const auto succs_f = make_basic_forest<pi_version_v>(succs);
+      auto [preds_f, bij] = succs_f.make_inv_bij(nb, false);
+      const auto phis_f = make_basic_forest<pi_version_v>(phis);
+      const uintlen_t phi_total = phis_f.edge_count();
+      // the phi id bases ( block order , row order ) .
+      std::vector<uintlen_t> phi_base(nb + 1, 0);
+      for (uintlen_t b = 0; b < nb; b++)
+        phi_base[b + 1] = phi_base[b] + uintlen_t(phis[b].size());
+      // the operand table : ( phi id , pred edge ) -> source . a fifth
+      // rides the none , a third draws a SAME-BLOCK phi slot ( the
+      // deliberate swap ) , the rest a real source .
+      std::map<std::pair<uintlen_t, uintlen_t>, uintlen_t> operand{};
+      for (uintlen_t b = 0; b < nb; b++)
+        for (uintlen_t j = 0; j < phis[b].size(); j++)
+          for (uintlen_t pe : preds_f.index_range()[b]) {
+            const uintlen_t r = uintlen_t(g_div.mod(rng(), 100, seed));
+            uintlen_t src = fuzz_none_v;
+            if (r >= 20 && r < 50)
+              src = source_count + phi_base[b] +
+                    uintlen_t(g_div.mod(rng(), phis[b].size(), seed));
+            else if (r >= 50)
+              src = uintlen_t(g_div.mod(rng(), source_count, seed));
+            operand[{phi_base[b] + j, pe}] = src;
+          }
+      const auto operand_of = [&](uintlen_t phi,
+                                  uintlen_t pe) noexcept -> uintlen_t {
+        auto it = operand.find({phi, pe});
+        return it == operand.end() ? fuzz_none_v : it->second;
+      };
+      // the recorded streams .
+      struct copy_rec_t {
+        uintlen_t dst{}, src{}, succ_edge{}, pred_edge{}, from{}, to{}, phi{},
+            var{}, seq{};
+      };
+      std::vector<copy_rec_t> copies{};
+      std::vector<std::array<uintlen_t, 4>> critical{};
+      std::vector<std::array<uintlen_t, 3>> removed{};
+      std::vector<std::array<uintlen_t, 2>> temps{}; // ( id , succ_edge )
+      std::vector<std::vector<uintlen_t>> temp_cycles{};
+      const uintlen_t first_temp = source_count * 2 + phi_total;
+      auto [copy_count_ret, temps_ret] = destroy_ssa<pi_version_v>(
+          succs_f, preds_f, bij, phis_f, source_count,
+          /*phi_operand_source_of*/
+          [&](uintlen_t phi, uintlen_t pred_edge) noexcept {
+            return operand_of(phi, pred_edge);
+          },
+          /*location_of_source*/ [](uintlen_t s) noexcept { return s; },
+          /*critical_edge_callback*/
+          [&](uintlen_t succ_edge, uintlen_t pred_edge, uintlen_t from,
+              uintlen_t to) noexcept {
+            critical.push_back({succ_edge, pred_edge, from, to});
+          },
+          /*copy_callback*/
+          [&](uintlen_t dst, uintlen_t src, uintlen_t succ_edge,
+              uintlen_t pred_edge, uintlen_t from, uintlen_t to, uintlen_t phi,
+              uintlen_t var, uintlen_t seq) noexcept {
+            copies.push_back(copy_rec_t{dst, src, succ_edge, pred_edge, from,
+                                        to, phi, var, seq});
+          },
+          /*temp_callback*/
+          [&](uintlen_t temp_id, uintlen_t succ_edge,
+              auto &&cycle_locations) noexcept {
+            temp_cycles.emplace_back();
+            for (uintlen_t v : cycle_locations)
+              temp_cycles.back().push_back(v);
+            temps.push_back({temp_id, succ_edge});
+          },
+          /*remove_phi_callback*/
+          [&](uintlen_t phi, uintlen_t block, uintlen_t var) noexcept {
+            removed.push_back({phi, block, var});
+          });
+      // THE CRITICAL SET : the definitional gate ( the phi bearing
+      // target , the fan-out source , the multi pred target , the
+      // multi_dest rule ) , the order included .
+      {
+        std::vector<std::array<uintlen_t, 4>> want{};
+        for (uintlen_t from : succs_f.node_index_range()) {
+          const bool multi_dest =
+              has_many_valid_indexies<pi_version_v>(succs_f.range()[from]);
+          const auto succ_edges = succs_f.basic_index_range()[from];
+          for (uintlen_t succ_edge : succ_edges.iota()) {
+            const uintlen_t to = succs_f.edges[succ_edge];
+            if (std::ranges::empty(phis_f.index_range()[to]))
+              continue;
+            if (succ_edges.n > 1 &&
+                uintlen_t(std::ranges::size(preds_f.index_range()[to])) > 1 &&
+                multi_dest)
+              want.push_back({succ_edge, bij[succ_edge], from, to});
+          }
+        }
+        if (critical != want)
+          fail("destroy-critical-set", seed);
+      }
+      // THE COPY STREAM : the invariants ( the sequence , the edges ,
+      // the phi / var faces , the identity locations , the save /
+      // restore pairing ) and the per edge dst discipline .
+      {
+        std::vector<uintlen_t> edge_from(succs_f.edge_count(), fuzz_none_v);
+        for (uintlen_t from : succs_f.node_index_range())
+          for (uintlen_t e : succs_f.basic_index_range()[from].iota())
+            edge_from[e] = from;
+        const auto is_temp = [&](uintlen_t loc) noexcept {
+          return first_temp <= loc && loc < first_temp + temps.size();
+        };
+        std::vector<uintlen_t> temp_writes(temps.size(), 0);
+        std::vector<uintlen_t> temp_reads(temps.size(), 0);
+        uintlen_t seq = 0;
+        for (const auto &r : copies) {
+          if (r.seq != seq)
+            fail("destroy-sequence", seed);
+          ++seq;
+          if (edge_from[r.succ_edge] != r.from ||
+              succs_f.edges[r.succ_edge] != r.to ||
+              bij[r.succ_edge] != r.pred_edge)
+            fail("destroy-edges", seed);
+          if (r.phi == fuzz_none_v) {
+            // the save face : the temp 's dst , a real src , the var
+            // the none .
+            if (r.var != fuzz_none_v || !is_temp(r.dst) || r.src == fuzz_none_v)
+              fail("destroy-save-face", seed);
+            ++temp_writes[r.dst - first_temp];
+            continue;
+          }
+          if (r.var != phis_f.edges[r.phi])
+            fail("destroy-var", seed);
+          bool in_row = false;
+          for (uintlen_t row_phi : phis_f.index_range()[r.to])
+            in_row = in_row || row_phi == r.phi;
+          if (!in_row)
+            fail("destroy-phi-row", seed);
+          const uintlen_t op = operand_of(r.phi, r.pred_edge);
+          if (r.dst != source_count + r.phi && !is_temp(r.dst))
+            fail("destroy-dst", seed);
+          if (r.src != op && r.src != fuzz_none_v && !is_temp(r.src))
+            fail("destroy-src", seed);
+          if (is_temp(r.src)) {
+            if (r.dst != source_count + r.phi)
+              fail("destroy-restore-face", seed);
+            ++temp_reads[r.src - first_temp];
+          }
+          if (is_temp(r.dst))
+            fail("destroy-temp-dst-pair", seed);
+        }
+        if (seq != copies.size() || uintlen_t(copies.size()) != copy_count_ret)
+          fail("destroy-count", seed);
+        // every temp saved exactly once and restored at least once .
+        for (uintlen_t t = 0; t < temps.size(); ++t)
+          if (temp_writes[t] != 1 || temp_reads[t] < 1)
+            fail("destroy-temp-pairing", seed);
+        for (uintlen_t i = 0; i < temps.size(); ++i)
+          if (temps[i][0] != first_temp + i ||
+              temps[i][1] >= succs_f.edge_count() || temp_cycles[i].size() < 2)
+            fail("destroy-temp-shape", seed);
+        if (first_temp + uintlen_t(temps.size()) != temps_ret)
+          fail("destroy-temps-ret", seed);
+      }
+      // THE SEMANTIC REPLAY : per succ edge with a phi bearing target
+      // , the sequential program ( the recorded moves in call order )
+      // realizes the parallel assignment { phi slot := operand } --
+      // every phi slot ends holding its operand 's PRE value , the
+      // none reads zero , and only the phi slots and the temps are
+      // ever written .
+      {
+        const uintlen_t loc_count = first_temp + uintlen_t(temps.size());
+        const auto is_temp_loc = [&](uintlen_t loc) noexcept {
+          return first_temp <= loc && loc < loc_count;
+        };
+        std::vector<uintlen_t> pre(loc_count, 0);
+        for (uintlen_t i = 0; i < loc_count; i++)
+          pre[i] = 1 + i;
+        std::vector<std::vector<const copy_rec_t *>> per_edge(
+            succs_f.edge_count());
+        for (const auto &r : copies)
+          per_edge[r.succ_edge].push_back(&r);
+        for (uintlen_t e = 0; e < succs_f.edge_count(); e++) {
+          const uintlen_t to = succs_f.edges[e];
+          if (per_edge[e].empty()) {
+            // the all-self program is legal ( every phi reads its own
+            // slot -- nothing to move ) : anything else must emit .
+            for (uintlen_t phi : phis_f.index_range()[to])
+              if (operand_of(phi, bij[e]) != source_count + phi)
+                fail("destroy-empty-program", seed);
+            continue;
+          }
+          if (std::ranges::empty(phis_f.index_range()[to]))
+            fail("destroy-program-no-phi", seed);
+          std::vector<uintlen_t> vals = pre;
+          std::vector<uint8_t> wrote(loc_count, 0);
+          for (const copy_rec_t *r : per_edge[e]) {
+            if (r->dst >= loc_count ||
+                (r->src != fuzz_none_v && r->src >= loc_count))
+              fail("destroy-replay-loc", seed);
+            vals[r->dst] = r->src == fuzz_none_v ? uintlen_t(0) : vals[r->src];
+            wrote[r->dst] = 1;
+          }
+          for (uintlen_t phi : phis_f.index_range()[to]) {
+            const uintlen_t op = operand_of(phi, bij[e]);
+            const uintlen_t want = op == fuzz_none_v ? uintlen_t(0) : pre[op];
+            if (vals[source_count + phi] != want)
+              fail("destroy-replay", seed);
+            const bool self = op == source_count + phi;
+            if (!self && !wrote[source_count + phi])
+              fail("destroy-replay-write", seed);
+          }
+          for (uintlen_t loc = 0; loc < loc_count; loc++)
+            if (wrote[loc] &&
+                !(source_count <= loc && loc < source_count + phi_total) &&
+                !is_temp_loc(loc))
+              fail("destroy-replay-dst-discipline", seed);
+        }
+      }
+      // THE REMOVED PHI CENSUS : every phi once , the block order ,
+      // the block and the var along .
+      {
+        uintlen_t i = 0;
+        for (uintlen_t block : phis_f.node_index_range())
+          for (uintlen_t phi : phis_f.index_range()[block]) {
+            if (i >= removed.size() || removed[i][0] != phi ||
+                removed[i][1] != block || removed[i][2] != phis_f.edges[phi])
+              fail("destroy-removed-census", seed);
+            ++i;
+          }
+        if (i != removed.size())
+          fail("destroy-removed-count", seed);
+      }
+      g_checks += uintlen_t(copies.size() + critical.size() + removed.size() +
+                            temps.size() * 2 + 10);
     }
   }
 }

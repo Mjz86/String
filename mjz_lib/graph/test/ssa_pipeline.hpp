@@ -40,6 +40,7 @@ SOFTWARE.
 #include "../ssa_debug.hpp"
 #include "../ssa_destruct.hpp"
 #include "../ssa_opt.hpp"
+#include <array>
 #include <cstdint>
 #include <functional>
 #include <map>
@@ -427,16 +428,27 @@ struct pi_func_t {
   }
 
   // run destroy_ssa with identity locations and collect the edge copies .
+  // the round-8 extension : every observer callback is recorded IN
+  // FULL and verified -- the critical edge hint stream against the
+  // definitional gate ( the phi bearing target , the fan-out source ,
+  // the multi pred target , the multi_dest rule ) , the copy stream 's
+  // per move invariants ( the running sequence , the edge / phi / var
+  // consistency , the identity locations , the temps only on the save
+  // and the restore faces ) , the temp minting order and the removed
+  // phi census ( every phi once , the block and the var along ) .
   std::vector<std::vector<std::pair<uintlen_t, uintlen_t>>> destroy() const {
     std::vector<std::vector<std::pair<uintlen_t, uintlen_t>>> edge_copies(
         succs_f.edge_count());
-    std::vector<uintlen_t> critical{};
-    std::vector<uintlen_t> removed_phis{};
+    std::vector<std::array<uintlen_t, 4>> critical{};
+    std::vector<std::array<uintlen_t, 3>> removed_phis{};
+    std::vector<std::array<uintlen_t, 9>> copies{};
     // the cycle source info the temp callback receives ( one row per
     // minted temp : the locations of the cycle it breaks ) .
     std::vector<std::vector<uintlen_t>> temp_cycles{};
+    std::vector<std::array<uintlen_t, 2>> temp_ids{};
     auto location_of = [](uintlen_t source) noexcept { return source; };
-    destroy_ssa<pi_version_v>(
+    const uintlen_t first_temp = source_count * 2 + phis_f.edge_count();
+    auto [copy_count_ret, temps_ret] = destroy_ssa<pi_version_v>(
         succs_f, preds_f, succ_to_pred, phis_f, source_count,
         /*phi_operand_source_of*/
         [&](uintlen_t phi, uintlen_t pred_edge) noexcept {
@@ -444,35 +456,134 @@ struct pi_func_t {
         },
         location_of,
         /*critical_edge_callback*/
-        [&](uintlen_t succ_edge, uintlen_t, uintlen_t, uintlen_t) noexcept {
-          critical.push_back(succ_edge);
+        [&](uintlen_t succ_edge, uintlen_t pred_edge, uintlen_t from,
+            uintlen_t to) noexcept {
+          critical.push_back({succ_edge, pred_edge, from, to});
         },
         /*copy_callback*/
-        [&](uintlen_t dst, uintlen_t src, uintlen_t succ_edge, uintlen_t,
-            uintlen_t, uintlen_t, uintlen_t, uintlen_t, uintlen_t) noexcept {
+        [&](uintlen_t dst, uintlen_t src, uintlen_t succ_edge,
+            uintlen_t pred_edge, uintlen_t from, uintlen_t to, uintlen_t phi,
+            uintlen_t var, uintlen_t sequence) noexcept {
           edge_copies[succ_edge].emplace_back(dst, src);
+          copies.push_back(
+              {dst, src, succ_edge, pred_edge, from, to, phi, var, sequence});
         },
         /*temp_callback*/
-        [&](uintlen_t, uintlen_t, auto &&cycle_locations) noexcept {
+        [&](uintlen_t temp_id, uintlen_t succ_edge,
+            auto &&cycle_locations) noexcept {
           // the body compiles for EVERY range face : the requires check
           // instantiates it with the dummy iota view too , and the
           // iterator-pair ctor chokes on the iota iterators ( libstdc++ )
           temp_cycles.emplace_back();
           for (uintlen_t v : cycle_locations)
             temp_cycles.back().push_back(v);
+          temp_ids.push_back({temp_id, succ_edge});
         },
         /*remove_phi_callback*/
-        [&](uintlen_t phi, uintlen_t, uintlen_t) noexcept {
-          removed_phis.push_back(phi);
+        [&](uintlen_t phi, uintlen_t block, uintlen_t var) noexcept {
+          removed_phis.push_back({phi, block, var});
         });
-    std::ignore = critical;
-    std::ignore = removed_phis;
-    // the source info face : every minted temp rode a REAL cycle ( two
-    // or more locations -- the resolver breaks nothing smaller ) . the
-    // s07 fuzz drives this through every random program .
-    for (const auto &row : temp_cycles)
-      asserts(asserts.assume_rn, row.size() >= 2);
-    std::ignore = temp_cycles;
+    // THE CRITICAL SET : the definitional walk -- a phi bearing target
+    // , a fan-out source ( 2+ succ edges ) , a multi pred target and
+    // two or more DISTINCT valid targets ( the multi_dest rule ) . the
+    // recorded stream IS the set , the order included ( the kernel 's
+    // own row walk ) .
+    {
+      std::vector<std::array<uintlen_t, 4>> want{};
+      for (uintlen_t from : succs_f.node_index_range()) {
+        const bool multi_dest =
+            has_many_valid_indexies<pi_version_v>(succs_f.range()[from]);
+        const auto succ_edges = succs_f.basic_index_range()[from];
+        for (uintlen_t succ_edge : succ_edges.iota()) {
+          const uintlen_t to = succs_f.edges[succ_edge];
+          if (std::ranges::empty(phis_f.index_range()[to]))
+            continue;
+          if (succ_edges.n > 1 &&
+              uintlen_t(std::ranges::size(preds_f.index_range()[to])) > 1 &&
+              multi_dest)
+            want.push_back({succ_edge, succ_to_pred[succ_edge], from, to});
+        }
+      }
+      asserts(asserts.assume_rn, critical == want);
+    }
+    // THE COPY STREAM : the sequence ordinals run 0 .. n - 1 , every
+    // move 's edges agree with the forests ( the from owns the succ
+    // edge , the to is its target , the pred bijection matches ) , the
+    // phi serves the target 's own row , the var is the phi 's var ,
+    // the dst is the phi 's identity location ( or a minted temp on
+    // the save face ) , and the src is the operand 's location ( or a
+    // minted temp on the restore face , or the none for an undefined
+    // operand ) . the temp faces pair up : a temp dst saves a real
+    // source , a temp src restores into the phi 's own slot .
+    {
+      const auto is_temp = [&](uintlen_t loc) noexcept {
+        return first_temp <= loc && loc < first_temp + temp_ids.size();
+      };
+      std::vector<uintlen_t> edge_from(succs_f.edge_count(), uintlen_t(-1));
+      for (uintlen_t from : succs_f.node_index_range())
+        for (uintlen_t e : succs_f.basic_index_range()[from].iota())
+          edge_from[e] = from;
+      uintlen_t seq = 0;
+      for (const auto &r : copies) {
+        const uintlen_t dst = r[0], src = r[1], succ_edge = r[2],
+                        pred_edge = r[3], from = r[4], to = r[5], phi = r[6],
+                        var = r[7], sequence = r[8];
+        asserts(asserts.assume_rn, sequence == seq);
+        ++seq;
+        asserts(asserts.assume_rn, succ_edge < succs_f.edge_count() &&
+                                       edge_from[succ_edge] == from &&
+                                       succs_f.edges[succ_edge] == to &&
+                                       succ_to_pred[succ_edge] == pred_edge);
+        if (phi == uintlen_t(-1)) {
+          // the save face : the temp 's dst , a real source , and the
+          // var face is the none too .
+          asserts(asserts.assume_rn,
+                  var == uintlen_t(-1) && is_temp(dst) && src != uintlen_t(-1));
+          continue;
+        }
+        asserts(asserts.assume_rn, var == phis_f.edges[phi]);
+        bool in_row = false;
+        for (uintlen_t row_phi : phis_f.index_range()[to])
+          in_row = in_row || row_phi == phi;
+        asserts(asserts.assume_rn, in_row);
+        const uintlen_t operand = phi_operand_of(phi, pred_edge);
+        asserts(asserts.assume_rn, dst == source_count + phi || is_temp(dst));
+        asserts(asserts.assume_rn,
+                src == operand || src == uintlen_t(-1) || is_temp(src));
+        if (is_temp(dst))
+          asserts(asserts.assume_rn, !is_temp(src));
+        if (is_temp(src))
+          asserts(asserts.assume_rn, dst == source_count + phi);
+      }
+      asserts(asserts.assume_rn, seq == copies.size());
+      asserts(asserts.assume_rn, uintlen_t(copies.size()) == copy_count_ret);
+    }
+    // THE TEMPS : the ids mint sequentially from the first free slot
+    // , each on a real succ edge , and every minted temp rode a REAL
+    // cycle ( two or more locations -- the resolver breaks nothing
+    // smaller ) .
+    for (uintlen_t i = 0; i < temp_ids.size(); ++i) {
+      asserts(asserts.assume_rn, temp_ids[i][0] == first_temp + i &&
+                                     temp_ids[i][1] < succs_f.edge_count());
+      asserts(asserts.assume_rn, temp_cycles[i].size() >= 2);
+    }
+    asserts(asserts.assume_rn,
+            first_temp + uintlen_t(temp_ids.size()) == temps_ret);
+    // THE REMOVED PHI CENSUS : every phi exactly once , the kernel 's
+    // own walk ( blocks ascending , the row order inside ) , the block
+    // and the var along on every row .
+    {
+      uintlen_t i = 0;
+      for (uintlen_t block : phis_f.node_index_range())
+        for (uintlen_t phi : phis_f.index_range()[block]) {
+          asserts(asserts.assume_rn,
+                  i < removed_phis.size() && removed_phis[i][0] == phi &&
+                      removed_phis[i][1] == block &&
+                      removed_phis[i][2] == phis_f.edges[phi]);
+          ++i;
+        }
+      asserts(asserts.assume_rn, i == removed_phis.size());
+    }
     return edge_copies;
   }
 };

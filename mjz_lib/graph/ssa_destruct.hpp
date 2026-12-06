@@ -208,9 +208,12 @@ destroy_ssa(const basic_forest_t<version_v, Rsu> &succs_of_block,
           /*emit_move*/
           [&](uintlen_t dst, uintlen_t src, uintlen_t pair_index,
               uintlen_t /*sequence*/) noexcept {
-            copy_callback(dst, src, +succ_edge, +pred_edge, +from, +to,
-                          +phis[pair_index],
-                          +phis_of_block.edges[phis[pair_index]], +copy_count);
+            const uintlen_t phi_i =
+                pair_index == uintlen_t(-1) ? uintlen_t(-1) : phis[pair_index];
+            copy_callback(dst, src, +succ_edge, +pred_edge, +from, +to, +phi_i,
+                          phi_i == uintlen_t(-1) ? uintlen_t(-1)
+                                                 : +phis_of_block.edges[phi_i],
+                          +copy_count);
             copy_count++;
           });
     }
