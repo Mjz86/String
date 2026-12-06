@@ -34,20 +34,18 @@ template <version_t version_v>
 MJZ_CX_FN uintlen_t resolve_parallel_copies(uintlen_t pair_count,
                                             auto &&get_dst, auto &&get_src,
                                             auto &&alloc_temp,
-                                            auto &&emit_move) noexcept requires
-    requires(uintlen_t pair_index, uintlen_t dst_location,
-             uintlen_t src_location, uintlen_t temp_location,
-             uintlen_t sequence_index,
-             std::ranges::iota_view<uintlen_t, uintlen_t> cycle_locs) {
-  { get_dst(+pair_index) }
-  noexcept->std::same_as<uintlen_t>;
-  { get_src(+pair_index) }
-  noexcept->std::same_as<uintlen_t>;
-  { alloc_temp(std::move(cycle_locs)) }
-  noexcept->std::same_as<uintlen_t>;
-  { emit_move(+dst_location, +src_location, +pair_index, +sequence_index) }
-  noexcept;
-}
+                                            auto &&emit_move) noexcept
+  requires requires(uintlen_t pair_index, uintlen_t dst_location,
+                    uintlen_t src_location, uintlen_t temp_location,
+                    uintlen_t sequence_index,
+                    std::ranges::iota_view<uintlen_t, uintlen_t> cycle_locs) {
+    { get_dst(+pair_index) } noexcept -> std::same_as<uintlen_t>;
+    { get_src(+pair_index) } noexcept -> std::same_as<uintlen_t>;
+    { alloc_temp(std::move(cycle_locs)) } noexcept -> std::same_as<uintlen_t>;
+    {
+      emit_move(+dst_location, +src_location, +pair_index, +sequence_index)
+    } noexcept;
+  }
 {
   graph_from_named_edges_t<version_v> assignment_graph(
       std::views::iota(uintlen_t(), pair_count) |
@@ -125,28 +123,24 @@ destroy_ssa(const basic_forest_t<version_v, Rsu> &succs_of_block,
             uintlen_t source_count, auto &&phi_operand_source_of,
             auto &&location_of_source, auto &&critical_edge_callback,
             auto &&copy_callback, auto &&temp_callback,
-            auto &&remove_phi_callback) noexcept requires
-    requires(uintlen_t phi_index, uintlen_t source_index,
-             uintlen_t location_index, uintlen_t succ_edge, uintlen_t pred_edge,
-             uintlen_t from, uintlen_t to, uintlen_t var_index,
-             uintlen_t sequence_index,
-             std::ranges::iota_view<uintlen_t, uintlen_t> cycle_sources) {
-  { phi_operand_source_of(+phi_index, +pred_edge) }
-  noexcept->std::same_as<uintlen_t>;
-  { location_of_source(+source_index) }
-  noexcept->std::same_as<uintlen_t>;
-  { critical_edge_callback(+succ_edge, +pred_edge, +from, +to) }
-  noexcept;
-  {
-    copy_callback(+location_index, +location_index, +succ_edge, +pred_edge,
-                  +from, +to, +phi_index, +var_index, +sequence_index)
+            auto &&remove_phi_callback) noexcept
+  requires requires(
+      uintlen_t phi_index, uintlen_t source_index, uintlen_t location_index,
+      uintlen_t succ_edge, uintlen_t pred_edge, uintlen_t from, uintlen_t to,
+      uintlen_t var_index, uintlen_t sequence_index,
+      std::ranges::iota_view<uintlen_t, uintlen_t> cycle_sources) {
+    {
+      phi_operand_source_of(+phi_index, +pred_edge)
+    } noexcept -> std::same_as<uintlen_t>;
+    { location_of_source(+source_index) } noexcept -> std::same_as<uintlen_t>;
+    { critical_edge_callback(+succ_edge, +pred_edge, +from, +to) } noexcept;
+    {
+      copy_callback(+location_index, +location_index, +succ_edge, +pred_edge,
+                    +from, +to, +phi_index, +var_index, +sequence_index)
+    } noexcept;
+    { temp_callback(+source_index, +succ_edge, cycle_sources) } noexcept;
+    { remove_phi_callback(+phi_index, +from, +var_index) } noexcept;
   }
-  noexcept;
-  { temp_callback(+source_index, +succ_edge, cycle_sources) }
-  noexcept;
-  { remove_phi_callback(+phi_index, +from, +var_index) }
-  noexcept;
-}
 {
   auto succ_rows = succs_of_block.basic_index_range();
   auto pred_rows = preds_of_block.index_range();
@@ -221,14 +215,14 @@ has_many_valid_indexies(index_range_of_c<version_v> auto &&range) noexcept {
 template <version_t version_v, class R = std::span<const uintlen_t>>
 MJZ_CX_FN uintlen_t calculate_edge_splits(
     const basic_forest_t<version_v, R> &succs_of_node, const auto &has_phi,
-    auto &&edge_split_node_mapping, auto &&edge_node_mapping) noexcept requires
-    requires(uintlen_t from, uintlen_t to, uintlen_t edge_i,
-             uintlen_t new_node_index) {
-  { edge_split_node_mapping(+from, +to, +edge_i, +new_node_index) }
-  noexcept->std::same_as<void>;
-  { edge_node_mapping(+from, +to, +edge_i) }
-  noexcept->std::same_as<void>;
-}
+    auto &&edge_split_node_mapping, auto &&edge_node_mapping) noexcept
+  requires requires(uintlen_t from, uintlen_t to, uintlen_t edge_i,
+                    uintlen_t new_node_index) {
+    {
+      edge_split_node_mapping(+from, +to, +edge_i, +new_node_index)
+    } noexcept -> std::same_as<void>;
+    { edge_node_mapping(+from, +to, +edge_i) } noexcept -> std::same_as<void>;
+  }
 {
   const uintlen_t sz = succs_of_node.node_count();
   auto succs_rows_index = succs_of_node.index_range();
@@ -248,5 +242,38 @@ MJZ_CX_FN uintlen_t calculate_edge_splits(
   }
   return new_node_index;
 }
-};     // namespace mjz::graph_ns
+
+template <version_t version_v, class R = std::span<const uintlen_t>>
+MJZ_CX_FN treversal_result_t<version_v>
+calculate_edge_split_graph(const basic_forest_t<version_v, R> &succs_of_node,
+                           const auto &has_phi, auto &&edge_split_node_mapping,
+                           auto &&edge_node_mapping) noexcept
+  requires requires(uintlen_t from, uintlen_t to, uintlen_t edge_i,
+                    uintlen_t new_node_index, uintlen_t new_edge_index) {
+    {
+      edge_split_node_mapping(+from, +to, +edge_i, +new_node_index,
+                              +new_edge_index)
+    } noexcept -> std::same_as<void>;
+    { edge_node_mapping(+from, +to, +edge_i) } noexcept -> std::same_as<void>;
+  }
+{
+  treversal_result_t<version_v> ret =
+      make_basic_forest<version_v>(succs_of_node);
+  uintlen_t node_count_ret = calculate_edge_splits<version_v>(
+      succs_of_node, has_phi,
+      [&](uintlen_t from, uintlen_t to, uintlen_t edge_i,
+          uintlen_t new_node_index) noexcept {
+        asserts(new_node_index == ret.node_count() && ret.edges[edge_i] == to);
+        uintlen_t new_edge_index = ret.edge_count();
+        ret.nodes_index.push_back(new_edge_index);
+        ret.edges[edge_i] = new_node_index;
+        ret.edges.push_back(to);
+        edge_split_node_mapping(+from, +to, +edge_i, +new_node_index,
+                                +new_edge_index);
+      },
+      edge_node_mapping);
+  asserts(node_count_ret == ret.node_count());
+  return ret;
+}
+}; // namespace mjz::graph_ns
 #endif // MJZ_SRC_GRAPH_ssa_destruct_FILE_
