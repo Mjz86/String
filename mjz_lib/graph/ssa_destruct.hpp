@@ -42,7 +42,7 @@ MJZ_CX_FN uintlen_t resolve_parallel_copies(uintlen_t pair_count,
   noexcept->std::same_as<uintlen_t>;
   { get_src(+pair_index) }
   noexcept->std::same_as<uintlen_t>;
-  { alloc_temp() }
+  { alloc_temp(std::views::iota(uintlen_t(), uintlen_t())) }
   noexcept->std::same_as<uintlen_t>;
   { emit_move(+dst_location, +src_location, +pair_index, +sequence_index) }
   noexcept;
@@ -95,7 +95,10 @@ MJZ_CX_FN uintlen_t resolve_parallel_copies(uintlen_t pair_count,
     auto beg = it++;
     auto end = std::ranges::end(cycle);
     const auto beg_src_id = *beg;
-    const uintlen_t temp = alloc_temp();
+    const uintlen_t temp = alloc_temp(
+        cycle | std::views::transform([&](uintlen_t src_id) noexcept {
+          return +assignment_graph.get_var_of(src_id);
+        }));
     emit_move(+temp, +assignment_graph.get_var_of(beg_src_id), uintlen_t(-1),
               total_emit_count++);
     for (uintlen_t src_id : std::ranges::subrange(it, end))
@@ -135,7 +138,10 @@ destroy_ssa(const basic_forest_t<version_v, Rsu> &succs_of_block,
                   +from, +to, +phi_index, +var_index, +sequence_index)
   }
   noexcept;
-  { temp_callback(+source_index, +succ_edge) }
+  {
+    temp_callback(+source_index, +succ_edge,
+                  std::views::iota(uintlen_t(), uintlen_t()))
+  }
   noexcept;
   { remove_phi_callback(+phi_index, +from, +var_index) }
   noexcept;
@@ -173,9 +179,9 @@ destroy_ssa(const basic_forest_t<version_v, Rsu> &succs_of_block,
                 phi_operand_source_of(phis[i], pred_edge));
           },
           /*alloc_temp*/
-          [&]() noexcept {
+          [&](auto &&cycle_range) noexcept {
             const uintlen_t temp_id = edge_temp_i++;
-            temp_callback(+temp_id, +succ_edge);
+            temp_callback(+temp_id, +succ_edge, cycle_range);
             return temp_id;
           },
           /*emit_move*/
