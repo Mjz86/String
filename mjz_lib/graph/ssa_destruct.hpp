@@ -170,7 +170,6 @@ destroy_ssa(const basic_forest_t<version_v, Rsu> &succs_of_block,
   auto phi_rows = phis_of_block.index_range();
   uintlen_t copy_count{};
   uintlen_t edge_temp_i = source_count * 2 + phis_of_block.edge_count();
-  std::vector<uintlen_t> phis{};
   for (uintlen_t from : succs_of_block.node_index_range()) {
     const bool multi_dest =
         has_many_valid_indexies<version_v>(succs_of_block.range()[from]);
@@ -185,19 +184,15 @@ destroy_ssa(const basic_forest_t<version_v, Rsu> &succs_of_block,
         critical_edge_callback(+succ_edge, +pred_edge, +from, +to);
       }
       auto &&phi_row = phi_rows[to];
-      phis.clear();
-      phis.reserve(std::ranges::size(phi_row));
-      for (uintlen_t phi : phi_row)
-        phis.push_back(phi);
       resolve_parallel_copies<version_v>(
-          uintlen_t(phis.size()), /*get_dst*/
+          uintlen_t(std::ranges::size(phi_row)), /*get_dst*/
           [&](uintlen_t i) noexcept {
-            return location_of_source(source_count + phis[i]);
+            return location_of_source(source_count + phi_row[i]);
           },
           /*get_src*/
           [&](uintlen_t i) noexcept {
             return location_of_source(
-                phi_operand_source_of(phis[i], pred_edge));
+                phi_operand_source_of(phi_row[i], pred_edge));
           },
           /*alloc_temp*/
           [&](auto &&cycle_range) noexcept {
@@ -208,8 +203,9 @@ destroy_ssa(const basic_forest_t<version_v, Rsu> &succs_of_block,
           /*emit_move*/
           [&](uintlen_t dst, uintlen_t src, uintlen_t pair_index,
               uintlen_t /*sequence*/) noexcept {
-            const uintlen_t phi_i =
-                pair_index == uintlen_t(-1) ? uintlen_t(-1) : phis[pair_index];
+            const uintlen_t phi_i = pair_index == uintlen_t(-1)
+                                        ? uintlen_t(-1)
+                                        : uintlen_t(phi_row[pair_index]);
             copy_callback(dst, src, +succ_edge, +pred_edge, +from, +to, +phi_i,
                           phi_i == uintlen_t(-1) ? uintlen_t(-1)
                                                  : +phis_of_block.edges[phi_i],
