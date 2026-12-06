@@ -331,6 +331,114 @@ static void s55_rmas_family(fuzz_state_t &st) {
           fail("cycle-nodes-vs-scc", seed);
       g_checks++;
     }
+    // ---- the reducible family : the ramachandran engine vs the exact
+    // sweep . the generator is reducible BY CONSTRUCTION : a rooted
+    // tree ( every node ' s idom is its tree parent ) plus back arcs (
+    // descendant -> ancestor , the ancestor dominates the source -- the
+    // reducible back-arc rule ) . every cycle owns exactly one header
+    // ( the tree ancestor the back arc climbs to ) , so the contract
+    // holds and the engine must answer exactly .
+    {
+      const uintlen_t rn = uintlen_t(3 + g_div.mod(rng(), 4, seed));
+      std::vector<std::vector<uintlen_t>> rsuccs(rn);
+      std::vector<pair_t<uintlen_t, uintlen_t>> rarcs{};
+      std::vector<uintlen_t> rparent(rn, uintlen_t(-1));
+      for (uintlen_t u = 1; u < rn; ++u) {
+        const uintlen_t p = uintlen_t(g_div.mod(rng(), u, seed));
+        rparent[u] = p;
+        rsuccs[p].push_back(u);
+        rarcs.push_back({p, u});
+      }
+      const uintlen_t back = uintlen_t(g_div.mod(rng(), 6, seed));
+      for (uintlen_t k = 0; k < back; ++k) {
+        uintlen_t u = uintlen_t(1 + g_div.mod(rng(), rn - 1, seed));
+        uintlen_t a = u;
+        for (uintlen_t step = g_div.mod(rng(), 3, seed); step--;)
+          if (rparent[a] != uintlen_t(-1))
+            a = rparent[a];
+        if (a == u)
+          continue; // a self loop is not a back arc here
+        rsuccs[u].push_back(a);
+        rarcs.push_back({u, a});
+      }
+      const uintlen_t rm = uintlen_t(rarcs.size());
+      std::vector<uintlen_t> rw(rm);
+      for (uintlen_t e = 0; e < rm; ++e)
+        rw[e] = uintlen_t(1 + g_div.mod(rng(), 9, seed));
+      auto rg = make_basic_forest<pi_version_v>(rsuccs);
+      // the forest renumbers the arcs row-major : rebuild the ( from ,
+      // to ) table on the FOREST ' s own edge ids ( the generator ' s
+      // push order is NOT the forest order -- the same row/id trap )
+      std::vector<pair_t<uintlen_t, uintlen_t>> rfarcs(rm, {0, 0});
+      {
+        auto redge_ids = rg.index_range();
+        for (uintlen_t u = 0; u < rn; ++u)
+          for (uintlen_t e : redge_ids[u])
+            rfarcs[e] = {u, rg.get_edge_to(e)};
+      }
+      // the engine 's two forms : the standalone ( dominators computed
+      // inside ) and the given-dominators form ( the tree fact : a
+      // tree + back-arc graph ' s idoms ARE the tree parents , the
+      // root answering 0 -- the back arcs cannot shortcut domination
+      // , they only climb ) . the two must agree byte for byte .
+      std::vector<uintlen_t> ridoms(rn, 0);
+      for (uintlen_t u = 1; u < rn; ++u)
+        ridoms[u] = rparent[u];
+      const auto rstd =
+          calculate_minimum_feedback_arc_set_reducible<pi_version_v>(0, rg, rw);
+      const auto rgiven =
+          calculate_minimum_feedback_arc_set_reducible_given_dominators<
+              pi_version_v>(0, rg, rw, ridoms);
+      if (rstd.reducible != rgiven.reducible ||
+          rstd.total_weight != rgiven.total_weight ||
+          rstd.packing_weight != rgiven.packing_weight ||
+          rstd.removed_arcs != rgiven.removed_arcs ||
+          rstd.order != rgiven.order)
+        fail("rfas-two-forms-disagree", seed);
+      g_checks++;
+      if (!rstd.reducible)
+        fail("rfas-construction-not-reducible", seed);
+      else {
+        // the shape checks : removed ids unique + in range , the
+        // weight is their sum , the packing bounds from below
+        std::vector<char> rremoved(rm, 0);
+        uintlen_t rremoved_w = 0;
+        for (uintlen_t e : rstd.removed_arcs) {
+          if (e >= rm || rremoved[e]) {
+            fail("rfas-removed-ids", seed);
+            break;
+          }
+          rremoved[e] = 1;
+          rremoved_w += rw[e];
+        }
+        if (rremoved_w != rstd.total_weight)
+          fail("rfas-weight-sum", seed);
+        if (rstd.packing_weight > rstd.total_weight)
+          fail("rfas-packing-bounds", seed);
+        // the survivors are a DAG and the order respects them
+        {
+          std::vector<uintlen_t> pos(rn, 0);
+          if (rstd.order.size() != rn)
+            fail("rfas-order-shape", seed);
+          else {
+            for (uintlen_t i = 0; i < rn; ++i)
+              pos[rstd.order[i]] = i;
+            for (uintlen_t e = 0; e < rm; ++e)
+              if (!rremoved[e] && pos[rfarcs[e].first] >= pos[rfarcs[e].second])
+                fail("rfas-order-respects-survivors", seed);
+          }
+        }
+        g_checks++;
+        // THE EXACTNESS PIN : the committed answer vs the exact 2^V
+        // sweep on the same graph -- the ramachandran engine ' s own
+        // contract on reducible inputs
+        const auto sweep =
+            calculate_minimum_feedback_arc_set<pi_version_v>(rg, rw);
+        if (rstd.total_weight != sweep.total_weight)
+          fail("rfas-vs-exact-sweep", seed);
+        g_checks++;
+      }
+    }
   }
 }
 

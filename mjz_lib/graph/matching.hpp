@@ -1,4 +1,27 @@
 
+/*MIT License
+
+Copyright (c) 2026 Mjz86
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+*/
+
 #ifndef MJZ_SRC_GRAPH_matching_FILE_
 #define MJZ_SRC_GRAPH_matching_FILE_
 #include "csr.hpp"
@@ -7,34 +30,45 @@ MJZ_EXPORT
 //
 namespace mjz::graph_ns {
 
-// THE MATCHING LAYER.
-//
-//   * BIPARTITE maximum matching over a CSR relation: left rows over
-//     right ids (the same bipartite shape make_basic_inv_forest_
-//     universe transposes). TWO algorithms: Hopcroft-Karp (the O(E
-//     sqrt(V)) layered engine) and Kuhn's augmenting path (the O(V*E)
-//     classic, kept as the family's simple sibling -- and as the
-//     fuzzer's independent cross-check).
-//   * KONIG's minimum vertex cover of the same bipartite graph, read
-//     off a maximum matching by the alternating-reachability sweep
-//     (|cover| == |matching| -- the duality the fuzzer pins).
-//   * the MINIMUM PATH COVER of a DAG (Dilworth's lens): the fewest
-//     vertex-disjoint paths covering the nodes = n - a maximum
-//     bipartite matching over the split graph (tails x heads); the
-//     chains are walked off the matched succ/pred pairing.
-//   * GENERAL maximum matching (Edmonds' blossoms) over a symmetric
-//     CSR graph: one alternating search per exposed vertex, the odd
-//     cycles melted into even supernodes in place (a base union-find
-//     and re-pointed parents -- no graph is ever rebuilt), iterative.
-//
-// THE CONVENTIONS. Bipartite input: `left_rows[l]` lists right ids
-// (duplicates legal -- they are separate adjacency slots); `right_
-// count` sizes the right space. General input: the graph is UNDIRECTED
-// -- every edge must appear in BOTH endpoint rows (each direction is
-// a separate arc of the same undirected edge; parallel arcs and self
-// loops are tolerated, self loops never match). none_v marks the
-// unmatched.
-
+/* ===== the matching layer ==================================================
+   the bipartite and general matching set :
+     * bipartite maximum matching over a left-rows relation ( left
+       row l ' s slots list right ids -- the same bipartite shape
+       make_basic_inv_forest_ universe transposes ) . two engines :
+       hopcroft-karp ( the O ( E sqrt ( V ) ) layered engine ) and
+       kuhn ' s augmenting path ( the O ( V * E ) classic , kept as
+       the family ' s simple sibling -- and as the fuzzer ' s
+       independent cross-check ) .
+     * konig ' s minimum vertex cover of the same bipartite graph ,
+       read off a maximum matching by the alternating-reachability
+       sweep ( | cover | == | matching | -- the duality the fuzzer
+       pins ) .
+     * the minimum path cover of a DAG ( dilworth ' s lens ) : the
+       fewest vertex-disjoint paths covering the nodes = n - a
+       maximum bipartite matching over the split graph ( tails x
+       heads ) ; the chains are walked off the matched succ / pred
+       pairing .
+     * general maximum matching ( edmonds ' blossoms ) over a
+       symmetric CSR graph : one alternating search per exposed
+       vertex , the odd cycles melted into even supernodes in place
+       ( a base union-find and re-pointed parents -- no graph is
+       ever rebuilt ) , iterative .
+   the conventions . bipartite input : left_rows [ l ] lists right
+   ids ( duplicates legal -- they are separate adjacency slots ) ,
+   right_count sizes the right space . general input : the graph is
+   undirected -- every edge must appear in BOTH endpoint rows (
+   each direction is a separate arc of the same undirected edge ;
+   parallel arcs and self loops are tolerated , self loops never
+   match ) . none_v marks the unmatched .
+   the events faces : the bipartite kernels take the relation as
+   the two callbacks right_of_slot ( + left_index , + slot_index )
+   and slot_count ( + left_index ) -- the container never has to be
+   materialized ( a slot answering none_v rides the junk rule , it
+   is the caller ' s own skip ) -- and stream every newly paired (
+   left , right ) through on_augment ( + left_index , +right_index
+   ) as the augmenting paths land . the blossom kernel streams its
+   re-pairs the same way . the plain faces bind the rows container
+   and dummy the event .                                       */
 template <version_t version_v> struct bipartite_matching_result_t {
   std::vector<uintlen_t> right_of_left{}; // none_v = free
   std::vector<uintlen_t> left_of_right{}; // none_v = free
@@ -45,20 +79,32 @@ template <version_t version_v> struct maximum_matching_result_t {
   uintlen_t size{};
 };
 
-// ---- Hopcroft-Karp ---------------------------------------------------------
+// ---- hopcroft-karp ---------------------------------------------------------
 template <version_t version_v>
 MJZ_CX_FN bipartite_matching_result_t<version_v>
-calculate_maximum_bipartite_matching(const auto &left_rows,
-                                     uintlen_t right_count) noexcept {
+calculate_maximum_bipartite_matching_events(uintlen_t left_count,
+                                            uintlen_t right_count,
+                                            auto &&right_of_slot,
+                                            auto &&slot_count,
+                                            auto &&on_augment) noexcept requires
+    requires(uintlen_t left_index, uintlen_t slot_index,
+             uintlen_t right_index) {
+  { right_of_slot(+left_index, +slot_index) }
+  noexcept->std::same_as<uintlen_t>;
+  { slot_count(+left_index) }
+  noexcept->std::same_as<uintlen_t>;
+  { on_augment(+left_index, +right_index) }
+  noexcept;
+}
+{
   bipartite_matching_result_t<version_v> ret{};
-  const uintlen_t nl = uintlen_t(std::ranges::size(left_rows));
+  const uintlen_t nl = left_count;
   constexpr uintlen_t free_v = uintlen_t(-1);
   ret.right_of_left.assign(nl, free_v);
   ret.left_of_right.assign(right_count, free_v);
   ret.size = 0;
   if (!nl || !right_count)
     return ret;
-  auto rows = left_rows; // sized random-access copy of the row view
   std::vector<intlen_t> dist(nl);
   std::vector<uintlen_t> queue(nl);
   auto bfs_layers = [&]() noexcept {
@@ -72,9 +118,10 @@ calculate_maximum_bipartite_matching(const auto &left_rows,
     }
     while (qh < qt) {
       const uintlen_t l = queue[qh++];
-      for (uintlen_t r : rows[l]) {
+      for (uintlen_t k = 0; k < slot_count(+l); ++k) {
+        const uintlen_t r = right_of_slot(+l, +k);
         if (r >= right_count)
-          continue; // junk slot: skipped, not fatal (the augmenter's rule)
+          continue; // junk slot (none_v included): skipped, not fatal
         const uintlen_t l2 = ret.left_of_right[r];
         if (l2 != free_v && dist[l2] < 0) {
           dist[l2] = dist[l] + 1;
@@ -100,7 +147,7 @@ calculate_maximum_bipartite_matching(const auto &left_rows,
     std::vector<step_t> trail{};
     while (!frame_node.empty()) {
       const uintlen_t l = frame_node.back();
-      if (frame_cursor.back() >= uintlen_t(std::ranges::size(rows[l]))) {
+      if (frame_cursor.back() >= slot_count(+l)) {
         // exhausted: backtrack
         frame_node.pop_back();
         frame_cursor.pop_back();
@@ -108,10 +155,9 @@ calculate_maximum_bipartite_matching(const auto &left_rows,
           trail.pop_back(); // the step that led here is abandoned
         continue;
       }
-      const uintlen_t r = uintlen_t(
-          *(std::ranges::begin(rows[l]) + intlen_t(frame_cursor.back()++)));
+      const uintlen_t r = right_of_slot(+l, +frame_cursor.back()++);
       if (r >= right_count)
-        continue; // junk slot: skipped, not fatal
+        continue; // junk slot (none_v included): skipped, not fatal
       const uintlen_t l2 = ret.left_of_right[r];
       if (l2 == free_v) {
         // augmenting path found: re-pair the trail plus this step
@@ -119,6 +165,7 @@ calculate_maximum_bipartite_matching(const auto &left_rows,
         for (uintlen_t k = 0; k < trail.size(); ++k) {
           ret.right_of_left[trail[k].l] = trail[k].r;
           ret.left_of_right[trail[k].r] = trail[k].l;
+          on_augment(+trail[k].l, +trail[k].r);
         }
         return true;
       }
@@ -145,20 +192,30 @@ calculate_maximum_bipartite_matching(const auto &left_rows,
   return ret;
 }
 
-// ---- Kuhn ------------------------------------------------------------------
+// ---- kuhn -------------------------------------------------------------------
 // the simple sibling: one DFS per left node, no layers -- O(V*E)
 template <version_t version_v>
 MJZ_CX_FN bipartite_matching_result_t<version_v>
-calculate_maximum_bipartite_matching_kuhn(const auto &left_rows,
-                                          uintlen_t right_count) noexcept {
+calculate_maximum_bipartite_matching_kuhn_events(
+    uintlen_t left_count, uintlen_t right_count, auto &&right_of_slot,
+    auto &&slot_count, auto &&on_augment) noexcept requires
+    requires(uintlen_t left_index, uintlen_t slot_index,
+             uintlen_t right_index) {
+  { right_of_slot(+left_index, +slot_index) }
+  noexcept->std::same_as<uintlen_t>;
+  { slot_count(+left_index) }
+  noexcept->std::same_as<uintlen_t>;
+  { on_augment(+left_index, +right_index) }
+  noexcept;
+}
+{
   bipartite_matching_result_t<version_v> ret{};
-  const uintlen_t nl = uintlen_t(std::ranges::size(left_rows));
+  const uintlen_t nl = left_count;
   constexpr uintlen_t free_v = uintlen_t(-1);
   ret.right_of_left.assign(nl, free_v);
   ret.left_of_right.assign(right_count, free_v);
   ret.size = 0;
   std::vector<char> visited(right_count + 1, 0);
-  auto rows = left_rows;
   // iterative DFS with the classic (node, cursor) frames; the trail
   // re-pairs on success exactly like Hopcroft-Karp's try_augment
   std::vector<uintlen_t> frame_node{}, frame_cursor{};
@@ -177,17 +234,16 @@ calculate_maximum_bipartite_matching_kuhn(const auto &left_rows,
     frame_cursor.push_back(0);
     while (!frame_node.empty()) {
       const uintlen_t l = frame_node.back();
-      if (frame_cursor.back() >= uintlen_t(std::ranges::size(rows[l]))) {
+      if (frame_cursor.back() >= slot_count(+l)) {
         frame_node.pop_back();
         frame_cursor.pop_back();
         if (!trail.empty() && !frame_node.empty())
           trail.pop_back();
         continue;
       }
-      const uintlen_t r = uintlen_t(
-          *(std::ranges::begin(rows[l]) + intlen_t(frame_cursor.back()++)));
+      const uintlen_t r = right_of_slot(+l, +frame_cursor.back()++);
       if (r >= right_count)
-        continue;
+        continue; // junk slot (none_v included): skipped, not fatal
       if (visited[r]) {
         continue;
       }
@@ -198,6 +254,7 @@ calculate_maximum_bipartite_matching_kuhn(const auto &left_rows,
         for (uintlen_t k = 0; k < trail.size(); ++k) {
           ret.right_of_left[trail[k].l] = trail[k].r;
           ret.left_of_right[trail[k].r] = trail[k].l;
+          on_augment(+trail[k].l, +trail[k].r);
         }
         ret.size++;
         break;
@@ -210,12 +267,15 @@ calculate_maximum_bipartite_matching_kuhn(const auto &left_rows,
   return ret;
 }
 
-// ---- Konig's minimum vertex cover ------------------------------------------
-// from a maximum matching: Z = the right nodes reachable from free
-// left nodes by alternating paths (free-left -> unmatched-right is
-// impossible by maximality, so the sweep alternates matched-right ->
-// left -> unmatched-right); the cover is (L \ Z_L) + (R in Z_R), and
-// its size equals the matching (the duality).
+// ---- konig ' s minimum vertex cover
+// ------------------------------------------ from a maximum matching: Z = the
+// right nodes reachable from free left nodes by alternating paths (free-left ->
+// unmatched-right is impossible by maximality, so the sweep alternates
+// matched-right -> left -> unmatched-right); the cover is (L \ Z_L) + (R in
+// Z_R), and its size equals the matching (the duality). the rows arrive as a
+// plain range -- a read-off , not a search : no events face , and the
+// walk indexes the caller ' s rows directly ( the container copy the
+// port paid is gone ) .
 template <version_t version_v>
 MJZ_CX_FN std::vector<char> calculate_bipartite_minimum_vertex_cover(
     const auto &left_rows, uintlen_t right_count,
@@ -223,7 +283,6 @@ MJZ_CX_FN std::vector<char> calculate_bipartite_minimum_vertex_cover(
   const uintlen_t nl = uintlen_t(std::ranges::size(left_rows));
   constexpr uintlen_t free_v = uintlen_t(-1);
   std::vector<char> zl(nl, 0), zr(right_count, 0);
-  auto rows = left_rows;
   std::vector<uintlen_t> stack{};
   for (uintlen_t l = 0; l < nl; ++l) {
     if (matching.right_of_left[l] == free_v) {
@@ -234,7 +293,7 @@ MJZ_CX_FN std::vector<char> calculate_bipartite_minimum_vertex_cover(
   while (!stack.empty()) {
     const uintlen_t l = stack.back();
     stack.pop_back();
-    for (uintlen_t r : rows[l]) {
+    for (uintlen_t r : left_rows[l]) {
       if (r >= right_count || zr[r])
         continue;
       // only UNMATCHED (l,r) edges extend the alternating path (the
@@ -257,11 +316,11 @@ MJZ_CX_FN std::vector<char> calculate_bipartite_minimum_vertex_cover(
   return cover;
 }
 
-// ---- Edmonds' blossoms (general graphs) ------------------------------------
-// THE GENERAL MATCHING, one exposed root at a time: an alternating
-// breadth-first search whose ODD vertices would be dead ends -- every
-// augmenting path uses their unmatched arcs from the far end -- EXCEPT
-// that an even-even arc of one tree closes an odd cycle: a BLOSSOM.
+// ---- edmonds ' blossoms ( general graphs )
+// ------------------------------------ THE GENERAL MATCHING, one exposed root
+// at a time: an alternating breadth-first search whose ODD vertices would be
+// dead ends -- every augmenting path uses their unmatched arcs from the far end
+// -- EXCEPT that an even-even arc of one tree closes an odd cycle: a BLOSSOM.
 // The blossom is contracted IN PLACE: its members melt into one even
 // supernode (base_, a union-find; find_ climbs to the cycle's even
 // attachment point, the base), the ODD members join the scan queue --
@@ -286,7 +345,8 @@ constexpr uintlen_t blossom_free_v = uintlen_t(-1);
 
 template <version_t version_v, class R>
 MJZ_CX_FN void blossom_solve_(const basic_forest_t<version_v, R> &graph,
-                              std::vector<uintlen_t> &mate) noexcept {
+                              std::vector<uintlen_t> &mate,
+                              auto &&on_augment) noexcept {
   const uintlen_t n = uintlen_t(std::ranges::size(graph.range()));
   mate.assign(n, blossom_free_v);
   if (!n)
@@ -363,7 +423,7 @@ MJZ_CX_FN void blossom_solve_(const basic_forest_t<version_v, R> &graph,
   // the augment: re-pair along the alternating path from the exposed
   // end to the root -- each step's partner comes from p_, the
   // partner's displaced mate walks on (the root's mate is free; the
-  // walk ends there)
+  // walk ends there) . every re-pair is one on_augment event .
   auto augment_ = [&](uintlen_t w) noexcept {
     uintlen_t v = w;
     while (v != blossom_free_v) {
@@ -371,6 +431,7 @@ MJZ_CX_FN void blossom_solve_(const basic_forest_t<version_v, R> &graph,
       const uintlen_t nv = mate[pv];
       mate[v] = pv;
       mate[pv] = v;
+      on_augment(+pv, +v);
       v = nv;
     }
   };
@@ -424,12 +485,18 @@ MJZ_CX_FN void blossom_solve_(const basic_forest_t<version_v, R> &graph,
 
 template <version_t version_v, class R>
 MJZ_CX_FN maximum_matching_result_t<version_v>
-calculate_maximum_matching(const basic_forest_t<version_v, R> &graph) noexcept {
+calculate_maximum_matching_events(const basic_forest_t<version_v, R> &graph,
+                                  auto &&on_augment) noexcept requires
+    requires(uintlen_t left_index, uintlen_t right_index) {
+  { on_augment(+left_index, +right_index) }
+  noexcept;
+}
+{
   maximum_matching_result_t<version_v> ret{};
   const uintlen_t n = uintlen_t(std::ranges::size(graph.range()));
   if (!n)
     return ret;
-  detail::blossom_solve_<version_v>(graph, ret.mate);
+  detail::blossom_solve_<version_v>(graph, ret.mate, on_augment);
   ret.size = 0;
   for (uintlen_t u = 0; u < n; ++u)
     ret.size += ret.mate[u] != uintlen_t(-1);
@@ -437,16 +504,20 @@ calculate_maximum_matching(const basic_forest_t<version_v, R> &graph) noexcept {
   return ret;
 }
 
-// ---- the minimum path cover of a DAG ---------------------------------------
-// A vertex-disjoint path cover is a set of paths touching every node
-// exactly once. Dilworth's lens: matching a tail u to the head v it
-// flows into (the split graph's left = tails, right = heads, one slot
-// per arc) fuses two paths into one, so the fewest paths is n minus a
-// maximum bipartite matching. The reconstruction walks the matched
+// ---- the minimum path cover of a DAG
+// ----------------------------------------- A vertex-disjoint path cover is a
+// set of paths touching every node exactly once. Dilworth's lens: matching a
+// tail u to the head v it flows into (the split graph's left = tails, right =
+// heads, one slot per arc) fuses two paths into one, so the fewest paths is n
+// minus a maximum bipartite matching. The reconstruction walks the matched
 // succ/pred pairing from every headless node, starts ascending --
 // deterministic in the input. The input must be a DAG (the name says
 // it: matched arcs cannot cycle on a real DAG, and the walk cap is
 // the belt-and-braces guard the capped resolves carry).
+// the split relation rides the graph 's own rows through the
+// callback face -- the jagged rows copy the port paid is gone (
+// self loops and junk slots answer none_v , the kernel ' s junk
+// rule skips them ) .
 template <version_t version_v> struct min_path_cover_result_t {
   uintlen_t path_count{};                      // the minimum
   std::vector<uintlen_t> succ_of{};            // node -> successor / none
@@ -461,18 +532,21 @@ MJZ_CX_FN min_path_cover_result_t<version_v> calculate_minimum_path_cover_dag(
   ret.succ_of.assign(n, free_v);
   if (!n)
     return ret;
-  // the split relation: left = tails, right = heads (duplicates are
-  // separate adjacency slots -- Hopcroft-Karp's documented tolerance;
-  // junk and self loops fuse nothing and are dropped)
-  std::vector<std::vector<uintlen_t>> rows(n);
   auto edge_ids = graph.index_range();
-  for (uintlen_t u = 0; u < n; ++u)
-    for (uintlen_t e : edge_ids[u]) {
-      const uintlen_t v = graph.get_edge_to(e);
-      if (v < n && v != u)
-        rows[u].push_back(v);
-    }
-  auto m = calculate_maximum_bipartite_matching<version_v>(rows, n);
+  auto rows = graph.range();
+  const auto m = calculate_maximum_bipartite_matching_events<version_v>(
+      n, n,
+      [&](uintlen_t u, uintlen_t k) noexcept -> uintlen_t {
+        const uintlen_t e = uintlen_t(edge_ids[u][intlen_t(k)]);
+        const uintlen_t v = uintlen_t(rows[u][intlen_t(k)]);
+        if (v >= n || v == u)
+          return uintlen_t(-1); // junk / self loop: the caller's skip
+        return v;
+      },
+      [&](uintlen_t u) noexcept -> uintlen_t {
+        return uintlen_t(std::ranges::size(rows[u]));
+      },
+      [](uintlen_t, uintlen_t) noexcept {});
   ret.succ_of = m.right_of_left; // free_v where a path ends
   // the chains: every node no match flows into starts one
   std::vector<char> is_head(n, 1);
@@ -497,6 +571,50 @@ MJZ_CX_FN min_path_cover_result_t<version_v> calculate_minimum_path_cover_dag(
   }
   ret.path_count = uintlen_t(ret.paths.size());
   return ret;
+}
+
+// ---- the plain faces -------------------------------------------------------
+template <version_t version_v>
+MJZ_CX_FN bipartite_matching_result_t<version_v>
+calculate_maximum_bipartite_matching(const auto &left_rows,
+                                     uintlen_t right_count) noexcept {
+  auto it_rows = std::ranges::begin(left_rows);
+  return calculate_maximum_bipartite_matching_events<version_v>(
+      uintlen_t(std::ranges::size(left_rows)), right_count,
+      [&](uintlen_t l, uintlen_t k) noexcept -> uintlen_t {
+        auto &&row = *(it_rows + intlen_t(l));
+        return uintlen_t(*(std::ranges::begin(row) + intlen_t(k)));
+      },
+      [&](uintlen_t l) noexcept -> uintlen_t {
+        auto &&row = *(it_rows + intlen_t(l));
+        return uintlen_t(std::ranges::size(row));
+      },
+      [](uintlen_t, uintlen_t) noexcept {});
+}
+
+template <version_t version_v>
+MJZ_CX_FN bipartite_matching_result_t<version_v>
+calculate_maximum_bipartite_matching_kuhn(const auto &left_rows,
+                                          uintlen_t right_count) noexcept {
+  auto it_rows = std::ranges::begin(left_rows);
+  return calculate_maximum_bipartite_matching_kuhn_events<version_v>(
+      uintlen_t(std::ranges::size(left_rows)), right_count,
+      [&](uintlen_t l, uintlen_t k) noexcept -> uintlen_t {
+        auto &&row = *(it_rows + intlen_t(l));
+        return uintlen_t(*(std::ranges::begin(row) + intlen_t(k)));
+      },
+      [&](uintlen_t l) noexcept -> uintlen_t {
+        auto &&row = *(it_rows + intlen_t(l));
+        return uintlen_t(std::ranges::size(row));
+      },
+      [](uintlen_t, uintlen_t) noexcept {});
+}
+
+template <version_t version_v, class R>
+MJZ_CX_FN maximum_matching_result_t<version_v>
+calculate_maximum_matching(const basic_forest_t<version_v, R> &graph) noexcept {
+  return calculate_maximum_matching_events<version_v>(
+      graph, [](uintlen_t, uintlen_t) noexcept {});
 }
 
 };     // namespace mjz::graph_ns

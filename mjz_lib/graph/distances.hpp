@@ -1,4 +1,27 @@
 
+/*MIT License
+
+Copyright (c) 2026 Mjz86
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+*/
+
 #ifndef MJZ_SRC_GRAPH_distances_FILE_
 #define MJZ_SRC_GRAPH_distances_FILE_
 #include "csr.hpp"
@@ -9,64 +32,76 @@ MJZ_EXPORT
 //
 namespace mjz::graph_ns {
 
-// THE DISTANCES LAYER -- the shortest-path family around dijkstra's
-// positive-weight engine:
-//
-//   * BELLMAN-FORD: the maybe-negative single-source engine (plain
-//     rounds, O(V*E), deterministic edge order), reporting the
-//     negative-cycle verdict -- distances of nodes reachable FROM a
-//     negative cycle are not facts, so they come back as unreachable
-//     and `has_negative_cycle` says why.
-//   * FLOYD-WARSHALL: all-pairs on the dense matrix (O(V^3), the
-//     classic in-place relaxation), same negative-cycle verdict.
-//   * DAG SHORTEST PATHS: one pass over the topological order (the
-//     acyclic engine, O(V+E) -- the compiler's own loop-shape
-//     machinery's favorite); the DAG contract is asserted.
-//   * ECCENTRICITIES (unweighted): BFS from every node (O(V*(V+E))),
-//     with the DIAMETER (max eccentricity) and the RADIUS/CENTER
-//     (min eccentricity) derived in the same sweep. Unreachable
-//     pairs read as eccentricity NONE_V -- the caller decides whether
-//     that is "infinite" or "not a fact" (the graph may be a forest).
-//
-// THE WEIGHTS. dist_t is the metric type: signed or unsigned integers
-// (or uintN widths). NONE_V (uintlen_t(-1)) marks "no path"; the
-// caller passes INF_INITed rows where the algorithms write.
-
-// ---- Bellman-Ford
-// ------------------------------------------------------------
+/* ===== the distances layer ================================================
+   the shortest-path family around dijkstra ' s positive-weight
+   engine :
+     * bellman-ford : the maybe-negative single-source engine (
+       plain rounds , O ( V * E ) , deterministic edge order ) ,
+       reporting the negative-cycle verdict -- distances of nodes
+       reachable FROM a negative cycle are not facts , so they come
+       back as unreachable and ` has_negative_cycle ` says why .
+     * floyd-warshall : all-pairs on the dense matrix ( O ( V^3 ) ,
+       the classic in-place relaxation ) , same negative-cycle
+       verdict .
+     * dag shortest paths : one pass over the topological order ( the
+       acyclic engine , O ( V + E ) -- the compiler ' s own
+       loop-shape machinery ' s favorite ) ; the DAG contract is
+       asserted .
+     * eccentricities ( unweighted ) : BFS from every node ( O ( V *
+       ( V + E ) ) ) , with the diameter ( max eccentricity ) and the
+       radius / center ( min eccentricity ) derived in the same sweep
+       . unreachable pairs read as eccentricity none_v -- the caller
+       decides whether that is " infinite " or " not a fact " ( the
+       graph may be a forest ) .
+   the weights : dist_t is the metric type , signed or unsigned
+   integers ( or uintN widths ) , arriving as the weight_of_edge (
+   + edge_index ) callback on every kernel -- the range faces bind
+   one iterator walk . none_v ( uintlen_t ( -1 ) ) marks " no path "
+   for the unweighted answers , unreached_v the signed ones .
+   the events faces : every kernel settles each node ' s distance
+   once -- on_settle ( + node_index , + distance ) -- and streams the
+   final rows through it ( bellman-ford and the dag engine after
+   their sweeps , floyd per source row , the eccentricity sweep per
+   node with its ecc ) . the plain faces dummy the event .        */
 template <version_t version_v> struct bellman_ford_result_t {
-  std::vector<int64_t> dist{}; // NONE_V = no path / poisoned by a cycle
+  std::vector<int64_t> dist{}; // unreached_v = no path / poisoned by a cycle
   bool has_negative_cycle{};
 };
 
-template <version_t version_v, class R,
-          usable_range_exact_c<version_v> weights_t>
+// ---- bellman-ford ----------------------------------------------------------
+template <version_t version_v, class R>
 MJZ_CX_FN bellman_ford_result_t<version_v>
-calculate_shortest_path_maybe_negative(
+calculate_shortest_path_maybe_negative_events(
     uintlen_t entry, const basic_forest_t<version_v, R> &graph,
-    const weights_t &weights) noexcept {
+    auto &&weight_of_edge, auto &&on_settle) noexcept requires
+    requires(uintlen_t edge_index, uintlen_t node_index, int64_t distance) {
+  { weight_of_edge(+edge_index) }
+  noexcept->std::convertible_to<int64_t>;
+  { on_settle(+node_index, +distance) }
+  noexcept;
+}
+{
+  constexpr int64_t unreached_v = 0x7fffffffffffffff;
   bellman_ford_result_t<version_v> ret{};
   const uintlen_t n = uintlen_t(std::ranges::size(graph.range()));
-  constexpr int64_t none_ = 0x7fffffffffffffff;
-  ret.dist.assign(n, none_);
-  if (entry >= n)
-    return ret;
   auto rows = graph.range();           // targets
   auto edge_ids = graph.index_range(); // arc ids
-  auto it_w = std::ranges::begin(weights);
+  ret.dist.assign(n, unreached_v);
+  if (entry >= n)
+    return ret;
   ret.dist[entry] = 0;
   // n-1 plain rounds (deterministic: row order, then arc order)
   for (uintlen_t round = 0; round + 1 < n; ++round) {
     bool changed = false;
     for (uintlen_t u = 0; u < n; ++u) {
-      if (ret.dist[u] == none_)
+      if (ret.dist[u] == unreached_v)
         continue;
       for (uintlen_t k = 0; k < uintlen_t(std::ranges::size(rows[u])); ++k) {
         const uintlen_t v = uintlen_t(rows[u][intlen_t(k)]);
         if (v >= n)
           continue;
         const uintlen_t e = uintlen_t(edge_ids[u][intlen_t(k)]);
-        const int64_t cand = ret.dist[u] + int64_t(*(it_w + intlen_t(e)));
+        const int64_t cand = ret.dist[u] + int64_t(weight_of_edge(+e));
         if (cand < ret.dist[v]) {
           ret.dist[v] = cand;
           changed = true;
@@ -81,14 +116,14 @@ calculate_shortest_path_maybe_negative(
   std::vector<char> poison(n, 0);
   bool any = false;
   for (uintlen_t u = 0; u < n; ++u) {
-    if (ret.dist[u] == none_)
+    if (ret.dist[u] == unreached_v)
       continue;
     for (uintlen_t k = 0; k < uintlen_t(std::ranges::size(rows[u])); ++k) {
       const uintlen_t v = uintlen_t(rows[u][intlen_t(k)]);
       if (v >= n)
         continue;
       const uintlen_t e = uintlen_t(edge_ids[u][intlen_t(k)]);
-      if (ret.dist[u] + int64_t(*(it_w + intlen_t(e))) < ret.dist[v]) {
+      if (ret.dist[u] + int64_t(weight_of_edge(+e)) < ret.dist[v]) {
         poison[u] = 1;
         any = true;
       }
@@ -112,37 +147,44 @@ calculate_shortest_path_maybe_negative(
     }
     for (uintlen_t u = 0; u < n; ++u)
       if (poison[u])
-        ret.dist[u] = none_;
+        ret.dist[u] = unreached_v;
   }
+  for (uintlen_t u = 0; u < n; ++u)
+    on_settle(+u, +ret.dist[u]);
   return ret;
 }
 
-// ---- Floyd-Warshall
-// -----------------------------------------------------------
+// ---- floyd-warshall --------------------------------------------------------
 template <version_t version_v> struct all_pairs_result_t {
-  std::vector<int64_t> dist{}; // n*n row-major; NONE_V = no path
+  std::vector<int64_t> dist{}; // n*n row-major; unreached_v = no path
   bool has_negative_cycle{};
 };
 
-template <version_t version_v, class R,
-          usable_range_exact_c<version_v> weights_t>
+template <version_t version_v, class R>
 MJZ_CX_FN all_pairs_result_t<version_v>
-calculate_all_pairs_shortest_paths(const basic_forest_t<version_v, R> &graph,
-                                   const weights_t &weights) noexcept {
+calculate_all_pairs_shortest_paths_events(
+    const basic_forest_t<version_v, R> &graph, auto &&weight_of_edge,
+    auto &&on_settle) noexcept requires
+    requires(uintlen_t edge_index, uintlen_t node_index, int64_t distance) {
+  { weight_of_edge(+edge_index) }
+  noexcept->std::convertible_to<int64_t>;
+  { on_settle(+node_index, +distance) }
+  noexcept;
+}
+{
+  constexpr int64_t unreached_v = 0x7fffffffffffffff;
   all_pairs_result_t<version_v> ret{};
   const uintlen_t n = uintlen_t(std::ranges::size(graph.range()));
-  constexpr int64_t none_ = 0x7fffffffffffffff;
-  ret.dist.assign(uintlen_t(n) * n, none_);
+  ret.dist.assign(uintlen_t(n) * n, unreached_v);
   for (uintlen_t u = 0; u < n; ++u)
     ret.dist[uintlen_t(u) * n + u] = 0;
   auto edge_ids = graph.index_range();
-  auto it_w = std::ranges::begin(weights);
   for (uintlen_t u = 0; u < n; ++u) {
     for (uintlen_t e : edge_ids[u]) {
       const uintlen_t v = graph.get_edge_to(e);
       if (v >= n)
         continue;
-      const int64_t w = int64_t(*(it_w + intlen_t(e)));
+      const int64_t w = int64_t(weight_of_edge(+e));
       const uintlen_t k = uintlen_t(u) * n + v;
       if (w < ret.dist[k])
         ret.dist[k] = w; // parallel arcs: the cheapest wins
@@ -151,11 +193,11 @@ calculate_all_pairs_shortest_paths(const basic_forest_t<version_v, R> &graph,
   for (uintlen_t k = 0; k < n; ++k) {
     for (uintlen_t i = 0; i < n; ++i) {
       const int64_t dik = ret.dist[uintlen_t(i) * n + k];
-      if (dik == none_)
+      if (dik == unreached_v)
         continue;
       for (uintlen_t j = 0; j < n; ++j) {
         const int64_t dkj = ret.dist[uintlen_t(k) * n + j];
-        if (dkj == none_)
+        if (dkj == unreached_v)
           continue;
         const int64_t cand = dik + dkj;
         if (cand < ret.dist[uintlen_t(i) * n + j])
@@ -166,22 +208,33 @@ calculate_all_pairs_shortest_paths(const basic_forest_t<version_v, R> &graph,
   for (uintlen_t u = 0; u < n; ++u)
     if (ret.dist[uintlen_t(u) * n + u] < 0)
       ret.has_negative_cycle = true; // a negative closed walk exists
+  // the settle stream : one row per source , the row ' s own metric
+  for (uintlen_t s = 0; s < n; ++s)
+    for (uintlen_t u = 0; u < n; ++u)
+      on_settle(+u, +ret.dist[uintlen_t(s) * n + u]);
   return ret;
 }
 
-// ---- DAG shortest paths
-// -------------------------------------------------------
-template <version_t version_v, class R,
-          usable_range_exact_c<version_v> weights_t>
-MJZ_CX_FN std::vector<int64_t>
-calculate_dag_shortest_paths(uintlen_t entry,
-                             const basic_forest_t<version_v, R> &graph,
-                             const weights_t &weights) noexcept {
+// ---- dag shortest paths ----------------------------------------------------
+template <version_t version_v, class R>
+MJZ_CX_FN std::vector<int64_t> calculate_dag_shortest_paths_events(
+    uintlen_t entry, const basic_forest_t<version_v, R> &graph,
+    auto &&weight_of_edge, auto &&on_settle) noexcept requires
+    requires(uintlen_t edge_index, uintlen_t node_index, int64_t distance) {
+  { weight_of_edge(+edge_index) }
+  noexcept->std::convertible_to<int64_t>;
+  { on_settle(+node_index, +distance) }
+  noexcept;
+}
+{
+  constexpr int64_t unreached_v = 0x7fffffffffffffff;
   const uintlen_t n = uintlen_t(std::ranges::size(graph.range()));
-  constexpr int64_t none_ = 0x7fffffffffffffff;
-  std::vector<int64_t> dist(n, none_);
-  if (entry >= n)
+  std::vector<int64_t> dist(n, unreached_v);
+  if (entry >= n) {
+    for (uintlen_t u = 0; u < n; ++u)
+      on_settle(+u, +dist[u]);
     return dist;
+  }
   {
     const auto cyc = calculate_cycle_nodes<version_v>(graph);
     for (uintlen_t u = 0; u < n; ++u)
@@ -189,7 +242,6 @@ calculate_dag_shortest_paths(uintlen_t entry,
   }
   auto rows = graph.range();           // targets
   auto edge_ids = graph.index_range(); // arc ids
-  auto it_w = std::ranges::begin(weights);
   const auto [waves, wave_count] =
       calculate_acyclic_graph_sequenced_components<version_v>(graph);
   std::vector<uintlen_t> order(n, 0);
@@ -199,23 +251,24 @@ calculate_dag_shortest_paths(uintlen_t entry,
                     [&](uintlen_t u) { return uintlen_t(waves[u]); });
   dist[entry] = 0;
   for (uintlen_t u : order) {
-    if (dist[u] == none_)
+    if (dist[u] == unreached_v)
       continue;
     for (uintlen_t k = 0; k < uintlen_t(std::ranges::size(rows[u])); ++k) {
       const uintlen_t v = uintlen_t(rows[u][intlen_t(k)]);
       if (v >= n)
         continue;
       const uintlen_t e = uintlen_t(edge_ids[u][intlen_t(k)]);
-      const int64_t cand = dist[u] + int64_t(*(it_w + intlen_t(e)));
+      const int64_t cand = dist[u] + int64_t(weight_of_edge(+e));
       if (cand < dist[v])
         dist[v] = cand;
     }
   }
+  for (uintlen_t u = 0; u < n; ++u)
+    on_settle(+u, +dist[u]);
   return dist;
 }
 
-// ---- eccentricity / diameter / radius (unweighted)
-// ------------------------------
+// ---- eccentricity / diameter / radius ( unweighted ) ----------------------
 template <version_t version_v> struct eccentricity_result_t {
   static constexpr uintlen_t none_v = uintlen_t(-1);
   std::vector<uintlen_t> eccentricity{}; // per node; none_v = unreachable pair
@@ -225,8 +278,15 @@ template <version_t version_v> struct eccentricity_result_t {
 };
 
 template <version_t version_v, class R>
-MJZ_CX_FN eccentricity_result_t<version_v> calculate_eccentricities_unweighted(
-    const basic_forest_t<version_v, R> &graph) noexcept {
+MJZ_CX_FN eccentricity_result_t<version_v>
+calculate_eccentricities_unweighted_events(
+    const basic_forest_t<version_v, R> &graph,
+    auto &&on_settle) noexcept requires
+    requires(uintlen_t node_index, uintlen_t eccentricity_value) {
+  { on_settle(+node_index, +eccentricity_value) }
+  noexcept;
+}
+{
   eccentricity_result_t<version_v> ret{};
   const uintlen_t n = uintlen_t(std::ranges::size(graph.range()));
   ret.eccentricity.assign(n, 0);
@@ -257,6 +317,8 @@ MJZ_CX_FN eccentricity_result_t<version_v> calculate_eccentricities_unweighted(
     ret.eccentricity[s] = all ? far : eccentricity_result_t<version_v>::none_v;
   }
   for (uintlen_t u = 0; u < n; ++u)
+    on_settle(+u, +ret.eccentricity[u]);
+  for (uintlen_t u = 0; u < n; ++u)
     if (ret.eccentricity[u] != ret.none_v)
       ret.diameter =
           ret.diameter == ret.none_v
@@ -274,6 +336,55 @@ MJZ_CX_FN eccentricity_result_t<version_v> calculate_eccentricities_unweighted(
       if (ret.eccentricity[u] == ret.radius)
         ret.center.push_back(u);
   return ret;
+}
+
+// ---- the range faces -------------------------------------------------------
+template <version_t version_v, class R,
+          usable_range_exact_c<version_v> weights_t>
+MJZ_CX_FN bellman_ford_result_t<version_v>
+calculate_shortest_path_maybe_negative(
+    uintlen_t entry, const basic_forest_t<version_v, R> &graph,
+    const weights_t &weights) noexcept {
+  return calculate_shortest_path_maybe_negative_events<version_v>(
+      entry, graph,
+      [it_w = std::ranges::begin(weights)](uintlen_t e) noexcept {
+        return int64_t(*(it_w + intlen_t(e)));
+      },
+      [](uintlen_t, int64_t) noexcept {});
+}
+
+template <version_t version_v, class R,
+          usable_range_exact_c<version_v> weights_t>
+MJZ_CX_FN all_pairs_result_t<version_v>
+calculate_all_pairs_shortest_paths(const basic_forest_t<version_v, R> &graph,
+                                   const weights_t &weights) noexcept {
+  return calculate_all_pairs_shortest_paths_events<version_v>(
+      graph,
+      [it_w = std::ranges::begin(weights)](uintlen_t e) noexcept {
+        return int64_t(*(it_w + intlen_t(e)));
+      },
+      [](uintlen_t, int64_t) noexcept {});
+}
+
+template <version_t version_v, class R,
+          usable_range_exact_c<version_v> weights_t>
+MJZ_CX_FN std::vector<int64_t>
+calculate_dag_shortest_paths(uintlen_t entry,
+                             const basic_forest_t<version_v, R> &graph,
+                             const weights_t &weights) noexcept {
+  return calculate_dag_shortest_paths_events<version_v>(
+      entry, graph,
+      [it_w = std::ranges::begin(weights)](uintlen_t e) noexcept {
+        return int64_t(*(it_w + intlen_t(e)));
+      },
+      [](uintlen_t, int64_t) noexcept {});
+}
+
+template <version_t version_v, class R>
+MJZ_CX_FN eccentricity_result_t<version_v> calculate_eccentricities_unweighted(
+    const basic_forest_t<version_v, R> &graph) noexcept {
+  return calculate_eccentricities_unweighted_events<version_v>(
+      graph, [](uintlen_t, uintlen_t) noexcept {});
 }
 
 };     // namespace mjz::graph_ns
