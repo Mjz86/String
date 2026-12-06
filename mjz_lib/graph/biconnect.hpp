@@ -168,7 +168,6 @@ calculate_biconnectivity(const basic_forest_t<version_v, R> &graph) noexcept {
   auto ret = detail::biconnect_dfs_<version_v>(graph);
   const uintlen_t n = uintlen_t(std::ranges::size(graph.range()));
   auto edge_ids = graph.index_range();
-  auto rows = graph.range(); // targets
   auto edge_to = [&](uintlen_t e) noexcept {
     return uintlen_t(*(std::ranges::begin(graph.edges) + intlen_t(e)));
   };

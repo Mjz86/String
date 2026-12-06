@@ -74,10 +74,10 @@ static void s49_cut_family(fuzz_state_t &st) {
     // scale the cut exactly as intended )
     std::vector<uint32_t> arc_w{};
     {
-      auto edge_ids = ug.index_range();
-      for (uintlen_t u = 0; u < n; ++u)
-        for (uintlen_t ei : edge_ids[u])
-          arc_w.push_back(uint32_t(1 + g_div.mod(rng(), 9, seed)));
+      // one draw per arc , the edge-id order ( the rows walk ascending )
+      arc_w.resize(ug.edge_count());
+      for (auto &w : arc_w)
+        w = uint32_t(1 + g_div.mod(rng(), 9, seed));
     }
     // the undirected crossing weight of a side ( each u < v arc
     // once ) and the directed crossing weight ( every crossing arc )

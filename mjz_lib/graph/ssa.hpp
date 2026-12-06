@@ -560,5 +560,6 @@ MJZ_CX_FN edge_class_grouped_t<version_v> make_edge_class_grouped_forest(
   return ret;
 }
 
-};     // namespace mjz::graph_ns
+}; // namespace mjz::graph_ns
+
 #endif // MJZ_SRC_GRAPH_ssa_FILE_

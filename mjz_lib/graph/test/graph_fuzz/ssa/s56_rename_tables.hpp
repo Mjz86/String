@@ -22,7 +22,7 @@ SOFTWARE.
 */
 
 // the s56 round of the graph fuzz campaign : the table-driven SSA
-// rename family ( ssa_ns , the table face of the ssa family ) -- the
+// family ( ssa_ns , the table face of the ssa family ) -- the
 // Cytron walk over a RANDOM dominator
 // forest ( arbitrary parent arrays : multi-root , idom-NONE leaves ,
 // deep chains -- the walk 's own contract ) with random phi rows and
@@ -31,6 +31,10 @@ SOFTWARE.
 // entry ( pred + def , the edge-ownership via my own positional pred
 // rows ) , the phi enumeration facts , and the visit order contract
 // ( roots ascending , children descending , the preorder ) .
+// the reflow plan ( the layout replay , the partition and the order
+// contracts ) and the merge chain plan ( the binary chain rebuilt
+// and walked , every pred still reaching the join ) ride along --
+// every face of the family carries its own rounds .
 #ifndef MJZ_SRC_GRAPH_TEST_graph_fuzz_ssa_s56_rename_tables_FILE_
 #define MJZ_SRC_GRAPH_TEST_graph_fuzz_ssa_s56_rename_tables_FILE_
 
@@ -222,6 +226,164 @@ static void s56_rename_tables(fuzz_state_t &st) {
     if (got.visit_order != want_order)
       fail("rename-visit-order", seed);
     g_checks++;
+  }
+
+  // ---- 56b. the reflow plan ( the table face ) : random block ranges
+  // , keep bits , head and after counts -- the layout replayed by an
+  // independent client walk , then the structural contract ( the new
+  // ranges partition [ 0 , total ) , every kept slot lands inside its
+  // own block , the order survives , the dropped slots ride the none )
+  // .
+  for (uintlen_t round = 0; round < 40; round++) {
+    const uintlen_t nb = uintlen_t(1 + g_div.mod(rng(), 8, seed));
+    std::vector<uintlen_t> sizes(nb);
+    for (uintlen_t &s : sizes)
+      s = uintlen_t(g_div.mod(rng(), 5, seed));
+    std::vector<uintlen_t> old_begin(nb), old_end(nb);
+    uintlen_t total = 0;
+    for (uintlen_t b = 0; b < nb; b++) {
+      old_begin[b] = total;
+      total += sizes[b];
+      old_end[b] = total;
+    }
+    std::vector<uint8_t> keep(total);
+    std::vector<uintlen_t> after_count(total);
+    for (uintlen_t i = 0; i < total; i++) {
+      keep[i] = uint8_t(g_div.mod(rng(), 100, seed) < 55);
+      after_count[i] = uintlen_t(g_div.mod(rng(), 3, seed));
+    }
+    std::vector<uintlen_t> head_count(nb);
+    for (uintlen_t &h : head_count)
+      h = uintlen_t(g_div.mod(rng(), 4, seed));
+    const auto plan = mjz::ssa_ns::calculate_reflow_plan<pi_version_v>(
+        old_begin, old_end, keep, head_count, after_count);
+    // the independent client walk : the heads first , then every kept
+    // slot at the next free position with its after-gap behind it .
+    std::vector<uintlen_t> want_o2n(total, uintlen_t(-1));
+    std::vector<uintlen_t> want_begin(nb), want_end(nb);
+    uintlen_t w = 0;
+    for (uintlen_t b = 0; b < nb; b++) {
+      want_begin[b] = w;
+      w += head_count[b];
+      for (uintlen_t i = old_begin[b]; i < old_end[b]; i++) {
+        if (!keep[i])
+          continue;
+        want_o2n[i] = w;
+        w += 1 + after_count[i];
+      }
+      want_end[b] = w;
+    }
+    if (plan.total != w || plan.old_to_new != want_o2n ||
+        plan.new_begin != want_begin || plan.new_end != want_end)
+      fail("reflow-plan-tables", seed);
+    // the partition : no holes , no overlaps , the exact span .
+    for (uintlen_t b = 0; b < nb; b++) {
+      if (plan.new_begin[b] > plan.new_end[b] ||
+          (b + 1 < nb && plan.new_end[b] != plan.new_begin[b + 1]))
+        fail("reflow-partition", seed);
+      for (uintlen_t i = old_begin[b]; i < old_end[b]; i++)
+        if (keep[i] && (plan.old_to_new[i] < plan.new_begin[b] ||
+                        plan.old_to_new[i] >= plan.new_end[b]))
+          fail("reflow-block-own", seed);
+    }
+    if (plan.new_begin[0] != 0 || plan.new_end[nb - 1] != plan.total)
+      fail("reflow-span", seed);
+    // the monotone order : the kept slots of a block keep their order .
+    for (uintlen_t b = 0; b < nb; b++) {
+      uintlen_t prev = 0;
+      bool first = true;
+      for (uintlen_t i = old_begin[b]; i < old_end[b]; i++)
+        if (keep[i]) {
+          if (!first && plan.old_to_new[i] <= prev)
+            fail("reflow-order", seed);
+          prev = plan.old_to_new[i];
+          first = false;
+        }
+    }
+    g_checks += uintlen_t(total + nb + 6);
+  }
+
+  // ---- 56c. the merge chain plan : random pred rows ( duplicates
+  // included -- a switch with two arms on one pred is a legal row ) ,
+  // the right-leaning binary chain rebuilt edge by edge and walked :
+  // every pred still reaches the join , the chain blocks stay binary ,
+  // the join keeps exactly two in-edges once the chain exists .
+  for (uintlen_t round = 0; round < 40; round++) {
+    const uintlen_t k = uintlen_t(g_div.mod(rng(), 10, seed));
+    const uintlen_t block = uintlen_t(g_div.mod(rng(), 8, seed));
+    std::vector<uintlen_t> preds(k);
+    for (uintlen_t &p : preds)
+      p = uintlen_t(g_div.mod(rng(), 12, seed));
+    const auto plan =
+        mjz::ssa_ns::calculate_merge_chain_plan<pi_version_v>(block, preds);
+    const uintlen_t want_cc = k >= 2 ? k - 2 : 0;
+    if (plan.block != block || plan.chain_count != want_cc)
+      fail("chain-shape", seed);
+    if (k <= 2) {
+      // the no-rewrite contract : a binary ( or empty ) join is its
+      // own merge chain , the redirect rows stay empty .
+      if (!plan.redirect_pred.empty() || !plan.redirect_chain.empty())
+        fail("chain-no-rewrite", seed);
+      g_checks += 3;
+      continue;
+    }
+    if (plan.redirect_pred.size() != k - 1 ||
+        plan.redirect_chain.size() != k - 1)
+      fail("chain-row-size", seed);
+    for (uintlen_t m = 0; m + 1 < k; m++) {
+      const uintlen_t j = m + 1;
+      if (plan.redirect_pred[m] != preds[j] ||
+          plan.redirect_chain[m] != (j <= 2 ? uintlen_t(0) : j - 2))
+        fail("chain-rows", seed);
+    }
+    // the semantic replay : rebuild the rewritten CFG and walk it .
+    const uintlen_t chain_base = 100; // the fresh ids the client mints
+    std::vector<pair_t<uintlen_t, uintlen_t>> edges{};
+    edges.push_back(pair_t<uintlen_t, uintlen_t>{preds[0], block});
+    for (uintlen_t m = 0; m + 1 < k; m++)
+      edges.push_back(pair_t<uintlen_t, uintlen_t>{
+          plan.redirect_pred[m], chain_base + plan.redirect_chain[m]});
+    for (uintlen_t c = 0; c < plan.chain_count; c++)
+      edges.push_back(pair_t<uintlen_t, uintlen_t>{
+          chain_base + c,
+          c + 1 == plan.chain_count ? block : chain_base + c + 1});
+    const auto reaches = [&](uintlen_t from, uintlen_t to) noexcept {
+      std::vector<uintlen_t> stack{from};
+      std::vector<uint8_t> seen(chain_base + plan.chain_count + 1, 0);
+      if (from < seen.size())
+        seen[from] = 1;
+      while (!stack.empty()) {
+        const uintlen_t u = stack.back();
+        stack.pop_back();
+        for (const auto &e : edges)
+          if (e.first == u && e.second == to)
+            return true;
+        for (const auto &e : edges)
+          if (e.first == u && e.second < seen.size() && !seen[e.second]) {
+            seen[e.second] = 1;
+            stack.push_back(e.second);
+          }
+      }
+      return false;
+    };
+    // every pred ( but p0 , already direct ) walks to the join through
+    // the chain ; the chain blocks are binary ; the join ends with
+    // exactly the two in-edges ( p0 and the chain 's tail ) .
+    for (uintlen_t j = 1; j < k; j++)
+      if (!reaches(preds[j], block))
+        fail("chain-reach", seed);
+    std::vector<uintlen_t> in_deg(chain_base + plan.chain_count + 1, 0);
+    for (const auto &e : edges)
+      if (e.second < in_deg.size())
+        in_deg[e.second]++;
+    for (uintlen_t c = 0; c < plan.chain_count; c++)
+      if (in_deg[chain_base + c] != 2)
+        fail("chain-binary", seed);
+    if (in_deg[block] != 2)
+      fail("chain-join-in", seed);
+    if (edges.size() != 1 + (k - 1) + plan.chain_count)
+      fail("chain-edge-count", seed);
+    g_checks += uintlen_t(k + plan.chain_count + 6);
   }
 }
 

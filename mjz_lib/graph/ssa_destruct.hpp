@@ -251,7 +251,6 @@ MJZ_CX_FN uintlen_t calculate_edge_splits(
   }
   return new_node_index;
 }
-
 template <version_t version_v, class R = std::span<const uintlen_t>>
 MJZ_CX_FN treversal_result_t<version_v>
 calculate_edge_split_graph(const basic_forest_t<version_v, R> &succs_of_node,
@@ -269,7 +268,7 @@ calculate_edge_split_graph(const basic_forest_t<version_v, R> &succs_of_node,
 }
 {
   treversal_result_t<version_v> ret =
-      make_basic_forest<version_v>(succs_of_node);
+      make_basic_forest<version_v>(succs_of_node.range());
   uintlen_t node_count_ret = calculate_edge_splits<version_v>(
       succs_of_node, has_phi,
       [&](uintlen_t from, uintlen_t to, uintlen_t edge_i,

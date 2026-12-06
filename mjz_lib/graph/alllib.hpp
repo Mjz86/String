@@ -87,9 +87,12 @@
 // minimum equivalent arc set ) , the table-driven SSA rename
 // tables ( the ssa_ns face folded INTO ssa.hpp -- the callback
 // driven graph_ns face and the table face are one family now ) ,
-// and the SSA destruction 's own split plan ( the edge-split
-// face folded INTO ssa_destruct.hpp beside its resolver and
-// destroy_ssa -- the family was always here ) .
+// and the SSA destruction 's own split plan and split graph ( the
+// edge-split faces folded INTO ssa_destruct.hpp beside its
+// resolver and destroy_ssa -- the family was always here ) .
+#if __has_include("ssa_rename.hpp")
+#include "ssa_rename.hpp"
+#endif
 #if __has_include("flow.hpp")
 #include "flow.hpp"
 #endif

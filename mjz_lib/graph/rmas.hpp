@@ -86,7 +86,6 @@ calculate_minimum_feedback_arc_set(const basic_forest_t<version_v, R> &graph,
   asserts(asserts.assume_rn, std::ranges::size(weights) == nedges);
   asserts(n < 26); // the sweep is exact and exponential: 2^V -- the
                    // caller holds the size class, the assert the shift
-  auto rows = graph.range();           // row slots -> TARGETS
   auto edge_ids = graph.index_range(); // row slots -> arc ids
   auto edge_to = [&](uintlen_t e) noexcept {
     return uintlen_t(*(std::ranges::begin(graph.edges) + intlen_t(e)));
@@ -810,7 +809,6 @@ calculate_transitive_reduction_dag(
     for (uintlen_t u = 0; u < n; ++u)
       asserts(!cyc[u]);
   }
-  auto rows = graph.range();           // targets
   auto edge_ids = graph.index_range(); // arc ids
   const uintlen_t words = (n + 63) / 64;
   std::vector<uint64_t> reach(uintlen_t(n) * words, 0);
@@ -879,7 +877,6 @@ calculate_minimum_equivalent_arc_set(
   const uintlen_t nedges = uintlen_t(std::ranges::size(graph.edges));
   if (!n)
     return ret;
-  auto rows = graph.range();           // targets
   auto edge_ids = graph.index_range(); // arc ids
   auto edge_to = [&](uintlen_t e) noexcept {
     return uintlen_t(*(std::ranges::begin(graph.edges) + intlen_t(e)));
@@ -977,7 +974,7 @@ calculate_minimum_equivalent_arc_set(
           rep = rep < u ? rep : u;
         std::vector<uintlen_t> index_of(n, uintlen_t(-1));
         for (uintlen_t i = 0; i < size; ++i)
-          index_of[row[i]] = i;
+          index_of[row[intlen_t(i)]] = i;
         // the in-tree: reverse BFS toward the rep (each member picks
         // one arc INTO the growing tree)
         {
@@ -988,7 +985,7 @@ calculate_minimum_equivalent_arc_set(
           for (uintlen_t qh = 0; qh < queue.size(); ++qh) {
             const uintlen_t v = queue[qh];
             for (uintlen_t i = 0; i < size; ++i) {
-              const uintlen_t u = row[i];
+              const uintlen_t u = row[intlen_t(i)];
               if (seen[i])
                 continue;
               for (uintlen_t e : edge_ids[u]) {
@@ -1013,7 +1010,7 @@ calculate_minimum_equivalent_arc_set(
           std::vector<char> seen(size, 0);
           std::vector<uintlen_t> index_of2(n, uintlen_t(-1));
           for (uintlen_t i = 0; i < size; ++i)
-            index_of2[row[i]] = i;
+            index_of2[row[intlen_t(i)]] = i;
           std::vector<uintlen_t> queue{rep};
           seen[index_of2[rep]] = 1;
           for (uintlen_t qh = 0; qh < queue.size(); ++qh) {

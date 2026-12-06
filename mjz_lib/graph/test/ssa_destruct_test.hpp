@@ -386,18 +386,108 @@ static bool run_resolver_tests() {
         });
     MJZ_TEST_SSA_DESTRUCT_CHECK(n == 0 && moves.empty());
   }
-  // the split plan : the fan-out + the phi gate .
+  // the split plan : the fan-out + the phi gate ( the callback face --
+  // every edge reports once : the split edges through
+  // edge_split_node_mapping with their fresh node id , the rest
+  // through edge_node_mapping ; the return the next fresh node id ) .
   {
-    const std::vector<std::vector<uintlen_t>> rows{{1, 2}, {2}, {}};
+    const auto rows = make_basic_forest<pi_version_v>(
+        std::vector<std::vector<uintlen_t>>{{1, 2}, {2}, {}});
     const std::vector<uint8_t> has_phi{0, 0, 1};
-    const auto plan = calculate_edge_splits<pi_version_v>(rows, has_phi);
-    MJZ_TEST_SSA_DESTRUCT_CHECK(plan.size() == 1);
-    MJZ_TEST_SSA_DESTRUCT_CHECK(plan[0].pred == 0 && plan[0].slot == 1);
-    MJZ_TEST_SSA_DESTRUCT_CHECK(plan[0].target == 2 && plan[0].fresh == 3);
-    const std::vector<std::vector<uintlen_t>> same{{1, 1}, {}};
-    MJZ_TEST_SSA_DESTRUCT_CHECK(
-        calculate_edge_splits<pi_version_v>(same, std::vector<uint8_t>{1, 1})
-            .empty());
+    std::vector<pair_t<uintlen_t, uintlen_t>> got{}; // ( edge_i , fresh )
+    std::vector<uintlen_t> plain{};                  // the kept edges
+    const uintlen_t next = calculate_edge_splits<pi_version_v>(
+        rows, has_phi,
+        [&](uintlen_t from, uintlen_t to, uintlen_t edge_i,
+            uintlen_t fresh) noexcept {
+          got.push_back(pair_t<uintlen_t, uintlen_t>{edge_i, fresh});
+          MJZ_TEST_SSA_DESTRUCT_CHECK(from == 0 && to == 2);
+        },
+        [&](uintlen_t from, uintlen_t to, uintlen_t edge_i) noexcept {
+          plain.push_back(edge_i);
+          if (edge_i == 0)
+            MJZ_TEST_SSA_DESTRUCT_CHECK(from == 0 && to == 1);
+          if (edge_i == 2)
+            MJZ_TEST_SSA_DESTRUCT_CHECK(from == 1 && to == 2);
+        });
+    // node 0 fans to two distinct targets ; only the B2 arm carries a
+    // phi ( edge 1 : 0 -> 2 ) , the first fresh id is the node count .
+    // every other edge reports through the plain face .
+    MJZ_TEST_SSA_DESTRUCT_CHECK(next == 4 && got.size() == 1);
+    MJZ_TEST_SSA_DESTRUCT_CHECK(got[0].first == 1 && got[0].second == 3);
+    MJZ_TEST_SSA_DESTRUCT_CHECK(plain.size() == 2 && plain[0] == 0 &&
+                                plain[1] == 2);
+    // the all-arms-one-target pred never splits ( one distinct valid
+    // index -- has_many_valid_indexies says no ) : both edges report
+    // through the plain face , no fresh id is minted .
+    const auto same = make_basic_forest<pi_version_v>(
+        std::vector<std::vector<uintlen_t>>{{1, 1}, {}});
+    uintlen_t calls{};
+    uintlen_t plain_calls{};
+    const uintlen_t next2 = calculate_edge_splits<pi_version_v>(
+        same, std::vector<uint8_t>{1, 1},
+        [&](uintlen_t, uintlen_t, uintlen_t, uintlen_t) noexcept { ++calls; },
+        [&](uintlen_t, uintlen_t, uintlen_t) noexcept { ++plain_calls; });
+    MJZ_TEST_SSA_DESTRUCT_CHECK(calls == 0 && next2 == 2);
+    MJZ_TEST_SSA_DESTRUCT_CHECK(plain_calls == 2);
+  }
+  // the split graph : the plan applied -- the split edge retargeted to
+  // its fresh block ( the edge keeps its id ) , the fresh block a
+  // single-edge row appended at the end , everything else verbatim .
+  {
+    const auto rows = make_basic_forest<pi_version_v>(
+        std::vector<std::vector<uintlen_t>>{{1, 2}, {2}, {}});
+    const std::vector<uint8_t> has_phi{0, 0, 1};
+    std::vector<pair_t<uintlen_t, uintlen_t>> got{}; // ( fresh , new_edge )
+    uintlen_t plain_calls{};
+    const auto split_g = calculate_edge_split_graph<pi_version_v>(
+        rows, has_phi,
+        [&](uintlen_t from, uintlen_t to, uintlen_t, uintlen_t fresh,
+            uintlen_t new_edge) noexcept {
+          got.push_back(pair_t<uintlen_t, uintlen_t>{fresh, new_edge});
+          MJZ_TEST_SSA_DESTRUCT_CHECK(from == 0 && to == 2);
+        },
+        [&](uintlen_t, uintlen_t, uintlen_t) noexcept { ++plain_calls; });
+    // B0 fans to two distinct targets and B2 holds the phi : edge 1
+    // splits , fresh node 3 rides the tail as new edge 3 , edge 1
+    // retargets to the fresh node , edges 0 and 2 pass through .
+    MJZ_TEST_SSA_DESTRUCT_CHECK(split_g.node_count() == 4);
+    MJZ_TEST_SSA_DESTRUCT_CHECK(split_g.edge_count() == 4);
+    MJZ_TEST_SSA_DESTRUCT_CHECK(got.size() == 1 && plain_calls == 2);
+    MJZ_TEST_SSA_DESTRUCT_CHECK(got[0].first == 3 && got[0].second == 3);
+    // the rows : B0 -> { B1 , fresh } , B1 -> { B2 } , B2 -> { } ,
+    // fresh -> { B2 } .
+    const auto out_rows = split_g.range();
+    std::vector<uintlen_t> r0{}, r1{}, r2{}, r3{};
+    for (uintlen_t t : out_rows[0])
+      r0.push_back(t);
+    for (uintlen_t t : out_rows[1])
+      r1.push_back(t);
+    for (uintlen_t t : out_rows[2])
+      r2.push_back(t);
+    for (uintlen_t t : out_rows[3])
+      r3.push_back(t);
+    MJZ_TEST_SSA_DESTRUCT_CHECK((r0 == std::vector<uintlen_t>{1, 3}));
+    MJZ_TEST_SSA_DESTRUCT_CHECK((r1 == std::vector<uintlen_t>{2}));
+    MJZ_TEST_SSA_DESTRUCT_CHECK(r2.empty());
+    MJZ_TEST_SSA_DESTRUCT_CHECK((r3 == std::vector<uintlen_t>{2}));
+    // the no-split graph comes back verbatim .
+    const auto same = make_basic_forest<pi_version_v>(
+        std::vector<std::vector<uintlen_t>>{{1, 1}, {}});
+    const auto same_g = calculate_edge_split_graph<pi_version_v>(
+        same, std::vector<uint8_t>{1, 1},
+        [](uintlen_t, uintlen_t, uintlen_t, uintlen_t, uintlen_t) noexcept {},
+        [](uintlen_t, uintlen_t, uintlen_t) noexcept {});
+    MJZ_TEST_SSA_DESTRUCT_CHECK(same_g.node_count() == 2);
+    MJZ_TEST_SSA_DESTRUCT_CHECK(same_g.edge_count() == 2);
+    const auto same_rows = same_g.range();
+    std::vector<uintlen_t> s0{}, s1{};
+    for (uintlen_t t : same_rows[0])
+      s0.push_back(t);
+    for (uintlen_t t : same_rows[1])
+      s1.push_back(t);
+    MJZ_TEST_SSA_DESTRUCT_CHECK((s0 == std::vector<uintlen_t>{1, 1}));
+    MJZ_TEST_SSA_DESTRUCT_CHECK(s1.empty());
   }
   return fails == 0;
 }
