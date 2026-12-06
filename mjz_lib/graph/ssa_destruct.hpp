@@ -221,7 +221,9 @@ has_many_valid_indexies(index_range_of_c<version_v> auto &&range) noexcept {
 template <version_t version_v, class R = std::span<const uintlen_t>>
 MJZ_CX_FN uintlen_t calculate_edge_splits(
     const basic_forest_t<version_v, R> &succs_of_node, const auto &has_phi,
-    auto &&edge_node_mapping) noexcept requires requires() {
+    auto &&edge_node_mapping) noexcept requires
+    requires(uintlen_t from, uintlen_t to, uintlen_t edge_i,
+             uintlen_t new_node_index) {
   { edge_node_mapping(+from, +to, +edge_i, +new_node_index) }
   noexcept->std::same_as<void>;
 }
