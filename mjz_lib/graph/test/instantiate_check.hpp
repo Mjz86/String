@@ -512,6 +512,7 @@ static void test_opt_kernels(const forest_t &f) noexcept {
     std::vector<uintlen_t> profile =
         calculate_pressure_profile<version_t{}>(4, 1, begins, ends);
     sink += uintlen_t(profile.size());
+    //harness BUG!!!!!!!!!!!!! hereb , fix 
     sink += uintlen_t(calculate_live_range_splits<version_t{}>(
         4, 1, begins, ends, preds, 1,
         [](uintlen_t, uintlen_t, uintlen_t) noexcept {}));

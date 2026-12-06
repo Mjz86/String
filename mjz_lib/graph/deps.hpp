@@ -927,8 +927,7 @@ public:
   }
 };
 
-template <version_t version_v,
-          dependency_state_c<version_v> auto max_invalid_state_v>
+template <version_t version_v, auto max_invalid_state_v>
 using previous_states_t = typename basic_dependency_graph_base_t<
     version_v, max_invalid_state_v>::previous_states_t;
 

@@ -117,7 +117,7 @@ static void s18_critical_path_mii(fuzz_state_t &st) {
               }
             }
           }
-          std::ranges::fill(seen, 0);
+          std::ranges::fill(seen, uint8_t());
           stack = {v};
           seen[v] = 1;
           while (!stack.empty()) {

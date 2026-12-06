@@ -309,7 +309,7 @@ MJZ_EXPORT namespace mjz {
         if (is_neg) {
           std::array<char, sizeof(T)> za = get_XE_bitcast<T, false, false>(z);
           za[uintptr_t(sign_bit->i / 8)] |=
-              char(uint8_t(1) << (sign_bit->i % 8));
+              char(uint8_t(uint8_t(1) << (sign_bit->i % 8)));
           z = from_XE_bitcast<T, false, false>(za);
         }
         return z;

@@ -191,7 +191,7 @@ SOFTWARE.
 // graph_fuzz_detail_ns . running the test :
 //   include this header and call mjz::graph_ns::test_ns::run_graph_fuzz( )  (
 //   returns 0 on pass ) .
-// the 47-section fuzz harness ; the counters reset at every call ;
+// the 56-section fuzz harness ; the counters reset at every call ;
 // run_graph_fuzz ( argc , argv ) keeps the command line verbatim
 // ( --iters , --seconds , --seed , --quiet ) and the ( iters , seed ,
 // quiet , seconds ) overload is the plain-call form .
@@ -216,6 +216,7 @@ SOFTWARE.
 #include "graph_fuzz/fuzz_state.hpp"
 
 #include "graph_fuzz/base/s32a_partial_remap_inverse.hpp"
+#include "graph_fuzz/biconnect/s52_biconnect_family.hpp"
 #include "graph_fuzz/bijective/s12d_reorder_roundtrip.hpp"
 #include "graph_fuzz/bijective/s32c_index_vector_ranges.hpp"
 #include "graph_fuzz/bijective/s45e_reorder_range.hpp"
@@ -232,6 +233,7 @@ SOFTWARE.
 #include "graph_fuzz/csr/s45b_edge_lookups.hpp"
 #include "graph_fuzz/csr/s45c_inv_forest.hpp"
 #include "graph_fuzz/csr/s45d_callbacked_inv_forest.hpp"
+#include "graph_fuzz/cuts/s49_cut_family.hpp"
 #include "graph_fuzz/dependence/s17_gcd_distribution.hpp"
 #include "graph_fuzz/deps/s27_dependency_graph_family.hpp"
 #include "graph_fuzz/deps/s35_error_faces.hpp"
@@ -239,11 +241,14 @@ SOFTWARE.
 #include "graph_fuzz/dijkstra/s12e_dijkstra_bellman_ford.hpp"
 #include "graph_fuzz/dijkstra/s26_dijkstra_family.hpp"
 #include "graph_fuzz/dijkstra/s33_early_exit.hpp"
+#include "graph_fuzz/distances/s54_distances_family.hpp"
 #include "graph_fuzz/dom/s01_dominators_from_entries.hpp"
 #include "graph_fuzz/dom/s36a_zero_count_faces.hpp"
 #include "graph_fuzz/dom/s46a_post_dominators_from_exit.hpp"
 #include "graph_fuzz/dot/s28_dot_printer.hpp"
 #include "graph_fuzz/dsu/s29_disjoint_set_union.hpp"
+#include "graph_fuzz/euler/s53_euler_family.hpp"
+#include "graph_fuzz/flow/s48_flow_family.hpp"
 #include "graph_fuzz/idf/s03_phi_placement.hpp"
 #include "graph_fuzz/idf/s46c_inverse_dominance_frontiers.hpp"
 #include "graph_fuzz/idf/s46e_iterated_dominance_frontiers.hpp"
@@ -255,6 +260,8 @@ SOFTWARE.
 #include "graph_fuzz/loop/s36c_unreachable_loop_pred.hpp"
 #include "graph_fuzz/loop/s36g_zero_intervals.hpp"
 #include "graph_fuzz/loop/s46f_loop_nesting.hpp"
+#include "graph_fuzz/matching/s50_matching_family.hpp"
+#include "graph_fuzz/mst/s51_mst_family.hpp"
 #include "graph_fuzz/optimize/s12c_degree_orderings.hpp"
 #include "graph_fuzz/optimize/s30a_edge_ordering.hpp"
 #include "graph_fuzz/optimize/s32d_transformer_ordering.hpp"
@@ -263,6 +270,7 @@ SOFTWARE.
 #include "graph_fuzz/regalloc/s10a_live_range_scan.hpp"
 #include "graph_fuzz/regalloc/s10b_interference_coloring.hpp"
 #include "graph_fuzz/regalloc/s30b_compact_linear_scan.hpp"
+#include "graph_fuzz/rmas/s55_rmas_family.hpp"
 #include "graph_fuzz/scc/s12a_scc_vs_brute.hpp"
 #include "graph_fuzz/scc/s25_scc_order_contract.hpp"
 #include "graph_fuzz/scc/s46b_scc_with_entry.hpp"
@@ -285,6 +293,7 @@ SOFTWARE.
 #include "graph_fuzz/ssa_opt/s36d_out_degree_mask.hpp"
 #include "graph_fuzz/ssa_opt/s36e_trivial_phis.hpp"
 #include "graph_fuzz/ssa_opt/s36f_merge_self_loop_veto.hpp"
+#include "graph_fuzz/ssa_rename/s56_rename_tables.hpp"
 #include "graph_fuzz/uint/s13_wide_division.hpp"
 #include "graph_fuzz/uint/s24_fixed_dynamic_width.hpp"
 #include "graph_fuzz/use_lists/s42_use_lists.hpp"
@@ -395,6 +404,18 @@ static void fuzz_iteration(std::mt19937_64 &rng, uint64_t seed) {
     s46f_loop_nesting(st);
   }
   s47_acyclic_kahn(st);
+  // the ported families ( s48-s56 ) : each draws its own shape and
+  // carries its own oracle ; appended at the stream 's end so the
+  // earlier sections ' draws are unchanged
+  s48_flow_family(st);
+  s49_cut_family(st);
+  s50_matching_family(st);
+  s51_mst_family(st);
+  s52_biconnect_family(st);
+  s53_euler_family(st);
+  s54_distances_family(st);
+  s55_rmas_family(st);
+  s56_rename_tables(st);
 }
 
 } // namespace fuzz_ns
