@@ -286,14 +286,15 @@ SOFTWARE.
 #include "graph_fuzz/ssa/s04_rename.hpp"
 #include "graph_fuzz/ssa/s05_phi_operand_correspondence.hpp"
 #include "graph_fuzz/ssa/s06_uninitialized_reads.hpp"
+#include "graph_fuzz/ssa/s56_rename_tables.hpp"
 #include "graph_fuzz/ssa_debug/s43_debug_remap.hpp"
 #include "graph_fuzz/ssa_destruct/s07_destruct_semantics.hpp"
+#include "graph_fuzz/ssa_destruct/s57_parallel_copies.hpp"
 #include "graph_fuzz/ssa_opt/s08_constant_propagation.hpp"
 #include "graph_fuzz/ssa_opt/s09_dead_code_elimination.hpp"
 #include "graph_fuzz/ssa_opt/s36d_out_degree_mask.hpp"
 #include "graph_fuzz/ssa_opt/s36e_trivial_phis.hpp"
 #include "graph_fuzz/ssa_opt/s36f_merge_self_loop_veto.hpp"
-#include "graph_fuzz/ssa_rename/s56_rename_tables.hpp"
 #include "graph_fuzz/uint/s13_wide_division.hpp"
 #include "graph_fuzz/uint/s24_fixed_dynamic_width.hpp"
 #include "graph_fuzz/use_lists/s42_use_lists.hpp"
@@ -404,7 +405,7 @@ static void fuzz_iteration(std::mt19937_64 &rng, uint64_t seed) {
     s46f_loop_nesting(st);
   }
   s47_acyclic_kahn(st);
-  // the ported families ( s48-s56 ) : each draws its own shape and
+  // the ported families ( s48-s57 ) : each draws its own shape and
   // carries its own oracle ; appended at the stream 's end so the
   // earlier sections ' draws are unchanged
   s48_flow_family(st);
@@ -416,6 +417,7 @@ static void fuzz_iteration(std::mt19937_64 &rng, uint64_t seed) {
   s54_distances_family(st);
   s55_rmas_family(st);
   s56_rename_tables(st);
+  s57_parallel_copies(st);
 }
 
 } // namespace fuzz_ns

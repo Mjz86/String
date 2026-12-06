@@ -66,7 +66,7 @@ static void s19_difference_constraints(fuzz_state_t &st) {
         w[e] = int64_t(g_div.mod(rng(), 17, seed)) - 8;
       auto [bounds, witness] =
           calculate_difference_constraint_bounds<pi_version_v, int64_t>(
-              g.n, g.succs_f, [&](uintlen_t e) noexcept { return w[e]; });
+              g.succs_f, [&](uintlen_t e) noexcept { return w[e]; });
       // the dense reference : n full rounds , a change in the last round
       // means a negative cycle exists .
       std::vector<int64_t> dist(g.n, 0);
@@ -139,7 +139,7 @@ static void s19_difference_constraints(fuzz_state_t &st) {
         if (sum >= 0)
           fail("witness-not-negative", seed);
       }
-      // the checked face + the degenerate zero var count : the wrapper
+      // the checked face + the degenerate empty forest : the wrapper
       // carries the same bounds and the same witness out through the
       // pointer , and the empty system answers empty .
       {
@@ -147,14 +147,14 @@ static void s19_difference_constraints(fuzz_state_t &st) {
         const auto b2 =
             calculate_difference_constraint_bounds_checked<pi_version_v,
                                                            int64_t>(
-                g.n, g.succs_f, [&](uintlen_t e) noexcept { return w[e]; },
-                &w2);
+                g.succs_f, [&](uintlen_t e) noexcept { return w[e]; }, &w2);
         if (b2 != bounds || w2 != witness)
           fail("constraints-checked-face", seed);
         const auto b3 =
             calculate_difference_constraint_bounds_checked<pi_version_v,
                                                            int64_t>(
-                0, g.succs_f, [&](uintlen_t e) noexcept { return w[e]; });
+                treversal_result_t<pi_version_v>{},
+                [&](uintlen_t) noexcept { return int64_t(0); });
         if (!b3.empty())
           fail("constraints-zero-vars", seed);
         g_checks++;

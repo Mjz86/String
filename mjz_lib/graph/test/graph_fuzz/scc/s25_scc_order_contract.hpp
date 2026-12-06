@@ -220,7 +220,7 @@ static void s25_scc_order_contract(fuzz_state_t &st) {
                 uintlen_t(prog.size()),
                 [&](uintlen_t i) noexcept { return prog[i].second; },
                 [&](uintlen_t i) noexcept { return prog[i].first; },
-                [&]() noexcept {
+                [&](auto &&) noexcept {
                   temp_mem.push_back(0);
                   return uintlen_t(nc + temp_mem.size() - 1);
                 },

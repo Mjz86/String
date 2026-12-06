@@ -201,5 +201,46 @@ destroy_ssa(const basic_forest_t<version_v, Rsu> &succs_of_block,
   return {copy_count, edge_temp_i};
 }
 
+template <version_t version_v>
+MJZ_CX_FN bool
+has_many_valid_indexies(index_range_of_c<version_v> auto &&range) noexcept {
+  uintlen_t prev = uintlen_t(-1);
+  for (uintlen_t i : range) {
+    if (i == uintlen_t(-1))
+      continue;
+    uintlen_t j = std::exchange(prev, i);
+    if (j == uintlen_t(-1))
+      continue;
+    if (i == j)
+      continue;
+    return true;
+  }
+  return false;
+}
+
+template <version_t version_v, class R = std::span<const uintlen_t>>
+MJZ_CX_FN uintlen_t calculate_edge_splits(
+    const basic_forest_t<version_v, R> &succs_of_node, const auto &has_phi,
+    auto &&edge_node_mapping) noexcept requires requires() {
+  { edge_node_mapping(+from, +to, +edge_i, +new_node_index) }
+  noexcept->std::same_as<void>;
+}
+{
+  const uintlen_t sz = succs_of_node.node_count();
+  auto succs_rows_index = succs_of_node.index_range();
+  auto succs_rows = succs_of_node.range();
+  uintlen_t new_node_index = sz;
+  for (uintlen_t from : succs_of_node.node_index_range()) {
+    if (!has_many_valid_indexies<version_v>(succs_rows[from]))
+      continue;
+    for (uintlen_t edge_i : succs_rows_index[from]) {
+      uintlen_t to = succs_of_node.edges[edge_i];
+      if (sz <= to || !has_phi[to])
+        continue;
+      edge_node_mapping(+from, +to, +edge_i, new_node_index++);
+    }
+  }
+  return new_node_index;
+}
 };     // namespace mjz::graph_ns
 #endif // MJZ_SRC_GRAPH_ssa_destruct_FILE_

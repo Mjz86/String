@@ -197,7 +197,6 @@ MJZ_CX_FN bool ssa_phis_of_block_stage_impl() noexcept {
 // restore ) .
 MJZ_CX_FN bool ssa_rename_stage_impl() noexcept {
   const ssa_test_fixture_t fx_{};
-
   std::vector<uintlen_t> starts{}, children{}, ends{};
   std::vector<uintlen_t> phi_srcs{}, slots{}, reads{}, writes{};
 
@@ -311,7 +310,18 @@ MJZ_CX_FN bool ssa_reflow_stage_impl() noexcept {
 // run the stages at compile time too (checks UB free constexpr execution) ;
 // each stage names itself , so a failing host points at the exact check
 // family instead of one opaque message .
-/*
+// THE BUDGET : the fixture chain ( make_inv_bij + the dsu dominators +
+// the frontiers + the phi placement , ~450K constexpr ops on gcc thanks
+// to its call cache , far more on the clang hosts ) rides past the 1M
+// step default of the strict hosts , so the seven fixture stages are
+// OPT - IN : define MJZ_SSA_TEST_CX_STAGES_ to 1 ( with a raised step
+// budget where the host needs it ) to run the whole chain in the
+// compiler . the reflow stage ( ~30K ops , no fixture ) stays on
+// everywhere . the runtime test below runs every stage either way .
+#ifndef MJZ_SSA_TEST_CX_STAGES_
+#define MJZ_SSA_TEST_CX_STAGES_ 0
+#endif
+#if MJZ_SSA_TEST_CX_STAGES_
 static_assert(ssa_inv_bij_stage_impl(), "SSA inv bij stage failed!");
 static_assert(ssa_idoms_stage_impl(), "SSA idoms stage failed!");
 static_assert(ssa_dom_forest_stage_impl(), "SSA dom forest stage failed!");
@@ -321,8 +331,8 @@ static_assert(ssa_blocks_of_phis_stage_impl(),
 static_assert(ssa_phis_of_block_stage_impl(),
               "SSA phis of block stage failed!");
 static_assert(ssa_rename_stage_impl(), "SSA rename stage failed!");
+#endif
 static_assert(ssa_reflow_stage_impl(), "SSA reflow stage failed!");
-*/
 MJZ_CX_FN bool ssa_reflow_test_impl() noexcept {
   return ssa_inv_bij_stage_impl() && ssa_idoms_stage_impl() &&
          ssa_dom_forest_stage_impl() && ssa_frontiers_stage_impl() &&

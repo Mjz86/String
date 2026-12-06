@@ -70,7 +70,7 @@ template <version_t version_v, class dist_t,
           class R = std::span<const uintlen_t>>
 MJZ_CX_FN pair_t<std::vector<dist_t>, std::vector<uintlen_t>>
 calculate_difference_constraint_bounds(
-    uintlen_t var_count, const basic_forest_t<version_v, R> &edge_of_node_,
+    const basic_forest_t<version_v, R> &edge_of_node_,
     auto &&weight_of_edge) noexcept requires requires(uintlen_t edge_index) {
   { weight_of_edge(+edge_index) }
   noexcept->std::convertible_to<dist_t>;
@@ -80,6 +80,9 @@ calculate_difference_constraint_bounds(
   pair_t<std::vector<dist_t>, std::vector<uintlen_t>> ret_{};
   auto &[bounds, witness] = ret_;
   const dist_t inf = constraint_inf<version_v, dist_t>();
+  // the variable set IS the node set of the constraint forest ( x [ i ]
+  // rides on node i ) : the count is the forest 's own , not a parameter .
+  const uintlen_t var_count = edge_of_node_.node_count();
   if (!var_count)
     return ret_;
   const auto edges = edge_of_node_.range();
@@ -227,8 +230,7 @@ calculate_difference_constraint_bounds(
 template <version_t version_v, class dist_t,
           class R = std::span<const uintlen_t>>
 MJZ_CX_FN std::vector<dist_t> calculate_difference_constraint_bounds_checked(
-    uintlen_t var_count, const basic_forest_t<version_v, R> &edge_of_node_,
-    auto &&weight_of_edge,
+    const basic_forest_t<version_v, R> &edge_of_node_, auto &&weight_of_edge,
     std::vector<uintlen_t> *cycle_witness = nullptr) noexcept requires
     requires(uintlen_t edge_index) {
   { weight_of_edge(+edge_index) }
@@ -237,8 +239,7 @@ MJZ_CX_FN std::vector<dist_t> calculate_difference_constraint_bounds_checked(
 }
 {
   auto ret = calculate_difference_constraint_bounds<version_v, dist_t>(
-      var_count, edge_of_node_,
-      std::forward<decltype(weight_of_edge)>(weight_of_edge));
+      edge_of_node_, std::forward<decltype(weight_of_edge)>(weight_of_edge));
   if (cycle_witness)
     *cycle_witness = std::move(ret.second);
   return std::move(ret.first);

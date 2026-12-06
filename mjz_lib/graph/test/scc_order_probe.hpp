@@ -344,7 +344,7 @@ static void probe_parallel_copies(std::mt19937_64 &rng) {
         uintlen_t(prog.size()),
         [&](uintlen_t i) noexcept { return prog[i].second; },
         [&](uintlen_t i) noexcept { return prog[i].first; },
-        [&]() noexcept {
+        [&](auto &&) noexcept {
           temp_mem.push_back(0);
           return uintlen_t(V + temp_mem.size() - 1);
         },

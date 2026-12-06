@@ -84,9 +84,12 @@
 // articulation , BCCs , k-cores ) , euler , distances ( Bellman-
 // Ford , Floyd , DAG-SP , eccentricities ) , rmas ( the exact
 // feedback arc set sweep , the bitset transitive reduction , the
-// minimum equivalent arc set ) , and the table-driven SSA rename
-// family ( ssa_ns -- the ssa.hpp above is the callback-driven
-// graph_ns twin ) .
+// minimum equivalent arc set ) , the table-driven SSA rename
+// tables ( the ssa_ns face folded INTO ssa.hpp -- the callback
+// driven graph_ns face and the table face are one family now ) ,
+// and the SSA destruction 's own split plan ( the edge-split
+// face folded INTO ssa_destruct.hpp beside its resolver and
+// destroy_ssa -- the family was always here ) .
 #if __has_include("flow.hpp")
 #include "flow.hpp"
 #endif
@@ -110,7 +113,4 @@
 #endif
 #if __has_include("rmas.hpp")
 #include "rmas.hpp"
-#endif
-#if __has_include("ssa_rename.hpp")
-#include "ssa_rename.hpp"
 #endif

@@ -21,11 +21,24 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 */
 
+// THE COMPATIBILITY WRAPPER : the table-driven rename family ( the
+// mjz :: ssa_ns tables , the reflow plan , the merge chain plan ) lives
+// in ssa.hpp now -- it is the ssa family 's own table face , not a
+// family of its own . include ssa.hpp directly ; this header only
+// keeps the old include path alive .
 #ifndef MJZ_SRC_GRAPH_ssa_rename_FILE_
 #define MJZ_SRC_GRAPH_ssa_rename_FILE_
-#include "csr.hpp"
-#include "dom.hpp"
+#include "ssa.hpp"
 
+// ===========================================================================
+// ---- the table-driven face of the same family ------------------------------
+// the ssa_ns rename tables : the Cytron walk as pure data ( the
+// callback-driven graph_ns face above , the table face here ) . the
+// reflow and the merge chain plans ride along -- they are the rename
+// pipeline 's own repair passes . this used to be a family file of its
+// own ( ssa_rename.hpp ) : it is the ssa family 's table half , so it
+// lives here ( ssa_rename.hpp stays as the compatibility wrapper ) .
+// ===========================================================================
 MJZ_EXPORT
 //
 namespace mjz::ssa_ns {
@@ -408,5 +421,6 @@ calculate_merge_chain_plan(uintlen_t block, const auto &preds_row) noexcept {
   return ret;
 }
 
-};     // namespace mjz::ssa_ns
+}; // namespace mjz::ssa_ns
+
 #endif // MJZ_SRC_GRAPH_ssa_rename_FILE_

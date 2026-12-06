@@ -770,7 +770,7 @@ static void constraint_tests() {
     std::vector<uintlen_t> witness{};
     const auto bounds =
         calculate_difference_constraint_bounds_checked<pv, int64_t>(
-            3, f, [](uintlen_t) noexcept { return int64_t(5); }, &witness);
+            f, [](uintlen_t) noexcept { return int64_t(5); }, &witness);
     MJZ_TEST_KERNELS_CHECK(witness.empty());
     MJZ_TEST_KERNELS_CHECK((bounds == std::vector<int64_t>{0, 0, 0}));
   }
@@ -780,7 +780,7 @@ static void constraint_tests() {
     std::vector<uintlen_t> witness{};
     const auto bounds =
         calculate_difference_constraint_bounds_checked<pv, int64_t>(
-            2, f,
+            f,
             [](uintlen_t edge) noexcept {
               return edge ? int64_t(-1) : int64_t(-2);
             },

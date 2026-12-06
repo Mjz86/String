@@ -114,7 +114,7 @@ static void constraints_tests() {
     auto f = make_basic_forest<pv>(edges);
     auto [bounds, witness] =
         calculate_difference_constraint_bounds<pv, int64_t>(
-            3, f, [](uintlen_t) noexcept { return int64_t(5); });
+            f, [](uintlen_t) noexcept { return int64_t(5); });
     MJZ_TEST_OPT_KERNELS_CHECK(witness.empty());
     MJZ_TEST_OPT_KERNELS_CHECK(bounds[0] == 0 && bounds[1] == 0 &&
                                bounds[2] == 0);
@@ -124,7 +124,7 @@ static void constraints_tests() {
     auto f = make_basic_forest<pv>(edges);
     auto [bounds, witness] =
         calculate_difference_constraint_bounds<pv, int64_t>(
-            2, f, [](uintlen_t) noexcept { return int64_t(1); });
+            f, [](uintlen_t) noexcept { return int64_t(1); });
     MJZ_TEST_OPT_KERNELS_CHECK(witness.empty());
     MJZ_TEST_OPT_KERNELS_CHECK(bounds[0] == 0 && bounds[1] == 0);
   }
@@ -133,7 +133,7 @@ static void constraints_tests() {
     auto f = make_basic_forest<pv>(edges);
     auto [bounds, witness] =
         calculate_difference_constraint_bounds<pv, int64_t>(
-            2, f, [](uintlen_t edge) noexcept {
+            f, [](uintlen_t edge) noexcept {
               return edge ? int64_t(-1) : int64_t(-2);
             });
     MJZ_TEST_OPT_KERNELS_CHECK(!witness.empty());
@@ -309,7 +309,7 @@ static void pressure_tests() {
   auto uf = make_basic_forest<pv>(uses);
   std::vector<std::pair<uintlen_t, uintlen_t>> splits{};
   bool fits = calculate_live_range_splits<pv>(
-      10, 3, begins, ends, uf, 2,
+      10, begins, ends, uf, 2,
       [&](uintlen_t r, uintlen_t c, uintlen_t) noexcept {
         splits.push_back({r, c});
       });

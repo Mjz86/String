@@ -432,6 +432,9 @@ struct pi_func_t {
         succs_f.edge_count());
     std::vector<uintlen_t> critical{};
     std::vector<uintlen_t> removed_phis{};
+    // the cycle source info the temp callback receives ( one row per
+    // minted temp : the locations of the cycle it breaks ) .
+    std::vector<std::vector<uintlen_t>> temp_cycles{};
     auto location_of = [](uintlen_t source) noexcept { return source; };
     destroy_ssa<pi_version_v>(
         succs_f, preds_f, succ_to_pred, phis_f, source_count,
@@ -450,13 +453,26 @@ struct pi_func_t {
           edge_copies[succ_edge].emplace_back(dst, src);
         },
         /*temp_callback*/
-        [&](uintlen_t, uintlen_t) noexcept {},
+        [&](uintlen_t, uintlen_t, auto &&cycle_locations) noexcept {
+          // the body compiles for EVERY range face : the requires check
+          // instantiates it with the dummy iota view too , and the
+          // iterator-pair ctor chokes on the iota iterators ( libstdc++ )
+          temp_cycles.emplace_back();
+          for (uintlen_t v : cycle_locations)
+            temp_cycles.back().push_back(v);
+        },
         /*remove_phi_callback*/
         [&](uintlen_t phi, uintlen_t, uintlen_t) noexcept {
           removed_phis.push_back(phi);
         });
     std::ignore = critical;
     std::ignore = removed_phis;
+    // the source info face : every minted temp rode a REAL cycle ( two
+    // or more locations -- the resolver breaks nothing smaller ) . the
+    // s07 fuzz drives this through every random program .
+    for (const auto &row : temp_cycles)
+      asserts(asserts.assume_rn, row.size() >= 2);
+    std::ignore = temp_cycles;
     return edge_copies;
   }
 };

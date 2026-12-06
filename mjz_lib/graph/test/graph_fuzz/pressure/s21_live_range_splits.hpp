@@ -96,7 +96,7 @@ static void s21_live_range_splits(fuzz_state_t &st) {
       auto uses_f = make_basic_forest<pi_version_v>(uses);
       std::vector<std::tuple<uintlen_t, uintlen_t, uintlen_t>> splits{};
       const bool fits = calculate_live_range_splits<pi_version_v>(
-          point_count, range_count, begins, ends, uses_f, reg_count,
+          point_count, begins, ends, uses_f, reg_count,
           [&](uintlen_t r, uintlen_t cut, uintlen_t resume) noexcept {
             splits.push_back({r, cut, resume});
           });

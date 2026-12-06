@@ -213,7 +213,7 @@ static bool parallel_copy_tests() {
         uintlen_t(pairs.size()),
         [&](uintlen_t i) noexcept { return pairs[i].first; },
         [&](uintlen_t i) noexcept { return pairs[i].second; },
-        []() noexcept { return uintlen_t(99); },
+        [](auto &&) noexcept { return uintlen_t(99); },
         [&](uintlen_t dst, uintlen_t src, uintlen_t, uintlen_t) noexcept {
           moves.emplace_back(dst, src);
         });
@@ -231,7 +231,7 @@ static bool parallel_copy_tests() {
         uintlen_t(pairs.size()),
         [&](uintlen_t i) noexcept { return pairs[i].first; },
         [&](uintlen_t i) noexcept { return pairs[i].second; },
-        [&]() noexcept {
+        [&](auto &&) noexcept {
           temps++;
           return uintlen_t(50 + temps);
         },
@@ -255,7 +255,7 @@ static bool parallel_copy_tests() {
         uintlen_t(pairs.size()),
         [&](uintlen_t i) noexcept { return pairs[i].first; },
         [&](uintlen_t i) noexcept { return pairs[i].second; },
-        [&]() noexcept {
+        [&](auto &&) noexcept {
           temps++;
           return uintlen_t(60 + temps);
         },
@@ -279,7 +279,7 @@ static bool parallel_copy_tests() {
         uintlen_t(pairs.size()),
         [&](uintlen_t i) noexcept { return pairs[i].first; },
         [&](uintlen_t i) noexcept { return pairs[i].second; },
-        []() noexcept { return uintlen_t(9); },
+        [](auto &&) noexcept { return uintlen_t(9); },
         [&](uintlen_t, uintlen_t, uintlen_t, uintlen_t) noexcept { count++; });
     MJZ_TEST_CSR_TRANSFORM_CHECK(count == 1);
   }

@@ -318,9 +318,93 @@ static bool run_destruction_tests() {
   return fails == 0;
 }
 
+// ---- the resolver face : resolve_parallel_copies on the deterministic
+// shapes ( the SCC walk 's own order : the condensation topological ,
+// the pairs sorted by source , one temp per cyclic component ) and the
+// split plan face ( calculate_edge_splits ) .
+static bool run_resolver_tests() {
+  // the chain : the condensation is topological , sources first .
+  {
+    std::vector<pair_t<uintlen_t, uintlen_t>> moves{};
+    const uintlen_t n = resolve_parallel_copies<pi_version_v>(
+        3, [](uintlen_t i) noexcept { return i; },
+        [](uintlen_t i) noexcept { return i + 1; },
+        [](auto &&) noexcept { return uintlen_t(100); },
+        [&](uintlen_t dst, uintlen_t src, uintlen_t, uintlen_t) noexcept {
+          moves.push_back(pair_t<uintlen_t, uintlen_t>{dst, src});
+        });
+    MJZ_TEST_SSA_DESTRUCT_CHECK(n == 3);
+    MJZ_TEST_SSA_DESTRUCT_CHECK(
+        (moves ==
+         std::vector<pair_t<uintlen_t, uintlen_t>>{{0, 1}, {1, 2}, {2, 3}}));
+  }
+  // the swap cycle : the temp save , the unwind , one break .
+  {
+    std::vector<pair_t<uintlen_t, uintlen_t>> moves{};
+    uintlen_t temps = 0;
+    resolve_parallel_copies<pi_version_v>(
+        2, [](uintlen_t i) noexcept { return 1 - i; },
+        [](uintlen_t i) noexcept { return i; },
+        [&](auto &&) noexcept { return 100 + temps++; },
+        [&](uintlen_t dst, uintlen_t src, uintlen_t, uintlen_t) noexcept {
+          moves.push_back(pair_t<uintlen_t, uintlen_t>{dst, src});
+        });
+    MJZ_TEST_SSA_DESTRUCT_CHECK(temps == 1);
+    MJZ_TEST_SSA_DESTRUCT_CHECK((
+        moves ==
+        std::vector<pair_t<uintlen_t, uintlen_t>>{{100, 1}, {1, 0}, {0, 100}}));
+  }
+  // the undef face : the none source rides as an ordinary location , the
+  // client materializes it ( here : the pair passes through verbatim ) .
+  {
+    std::vector<pair_t<uintlen_t, uintlen_t>> moves{};
+    resolve_parallel_copies<pi_version_v>(
+        2,
+        [&](uintlen_t i) noexcept {
+          return i == 0 ? uintlen_t(3) : uintlen_t(4);
+        },
+        [&](uintlen_t i) noexcept {
+          return i == 0 ? uintlen_t(-1) : uintlen_t(5);
+        },
+        [](auto &&) noexcept { return uintlen_t(100); },
+        [&](uintlen_t dst, uintlen_t src, uintlen_t, uintlen_t) noexcept {
+          moves.push_back(pair_t<uintlen_t, uintlen_t>{dst, src});
+        });
+    MJZ_TEST_SSA_DESTRUCT_CHECK((
+        moves ==
+        std::vector<pair_t<uintlen_t, uintlen_t>>{{4, 5}, {3, uintlen_t(-1)}}));
+  }
+  // the self copies drop at the graph face ( src == dest ) .
+  {
+    std::vector<pair_t<uintlen_t, uintlen_t>> moves{};
+    const uintlen_t n = resolve_parallel_copies<pi_version_v>(
+        2, [](uintlen_t i) noexcept { return i; },
+        [](uintlen_t i) noexcept { return i; },
+        [](auto &&) noexcept { return uintlen_t(100); },
+        [&](uintlen_t dst, uintlen_t src, uintlen_t, uintlen_t) noexcept {
+          moves.push_back(pair_t<uintlen_t, uintlen_t>{dst, src});
+        });
+    MJZ_TEST_SSA_DESTRUCT_CHECK(n == 0 && moves.empty());
+  }
+  // the split plan : the fan-out + the phi gate .
+  {
+    const std::vector<std::vector<uintlen_t>> rows{{1, 2}, {2}, {}};
+    const std::vector<uint8_t> has_phi{0, 0, 1};
+    const auto plan = calculate_edge_splits<pi_version_v>(rows, has_phi);
+    MJZ_TEST_SSA_DESTRUCT_CHECK(plan.size() == 1);
+    MJZ_TEST_SSA_DESTRUCT_CHECK(plan[0].pred == 0 && plan[0].slot == 1);
+    MJZ_TEST_SSA_DESTRUCT_CHECK(plan[0].target == 2 && plan[0].fresh == 3);
+    const std::vector<std::vector<uintlen_t>> same{{1, 1}, {}};
+    MJZ_TEST_SSA_DESTRUCT_CHECK(
+        calculate_edge_splits<pi_version_v>(same, std::vector<uint8_t>{1, 1})
+            .empty());
+  }
+  return fails == 0;
+}
+
 inline int run_ssa_destruct_test_impl() {
   fails = 0;
-  const bool ok = run_destruction_tests();
+  const bool ok = run_destruction_tests() && run_resolver_tests();
   std::printf("ssa destruction test : %s\n", ok ? "PASSED" : "FAILED");
   return ok ? 0 : 1;
 }

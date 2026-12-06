@@ -451,7 +451,7 @@ static void test_opt_kernels(const forest_t &f) noexcept {
   {
     auto [bounds, witness] =
         calculate_difference_constraint_bounds<version_t{}, int64_t>(
-            f.node_count(), f, [](uintlen_t) noexcept { return int64_t(0); });
+            f, [](uintlen_t) noexcept { return int64_t(0); });
     sink += uintlen_t(bounds.size()) + uintlen_t(witness.size());
   }
   // the control dependence + the adce flood .
@@ -512,9 +512,13 @@ static void test_opt_kernels(const forest_t &f) noexcept {
     std::vector<uintlen_t> profile =
         calculate_pressure_profile<version_t{}>(4, 1, begins, ends);
     sink += uintlen_t(profile.size());
-    // harness BUG!!!!!!!!!!!!! hereb , fix
+    // the split kernel 's uses forest owns one row per live range ( the
+    // graph 's inverse forest is not a uses forest ) : one range
+    // [ 0 , 4 ) whose single use sits at point 1 .
+    const auto uses_f = make_basic_forest<version_t{}>(
+        std::vector<std::vector<uintlen_t>>{{1}});
     sink += uintlen_t(calculate_live_range_splits<version_t{}>(
-        4, 1, begins, ends, preds, 1,
+        4, begins, ends, uses_f, 1,
         [](uintlen_t, uintlen_t, uintlen_t) noexcept {}));
   }
   // the shrink wrapping .
