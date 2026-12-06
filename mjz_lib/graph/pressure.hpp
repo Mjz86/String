@@ -104,8 +104,8 @@ template <version_t version_v, class R = std::span<const uintlen_t>,
           usable_index_range_c<version_v> begins_t,
           usable_index_range_c<version_v> ends_t>
 MJZ_CX_FN bool calculate_live_range_splits(
-    uintlen_t point_count, begins_t &&range_begins,
-    ends_t &&range_ends, const basic_forest_t<version_v, R> &uses_of_range_,
+    uintlen_t point_count, begins_t &&range_begins, ends_t &&range_ends,
+    const basic_forest_t<version_v, R> &uses_of_range_,
     uintlen_t register_count, auto &&on_split) noexcept requires
     requires(uintlen_t range_index, uintlen_t cut_point,
              uintlen_t resume_point) {
@@ -113,7 +113,7 @@ MJZ_CX_FN bool calculate_live_range_splits(
   noexcept->std::same_as<void>;
 }
 {
-  uintlen_t range_count=uses_of_range_.node_count();
+  uintlen_t range_count = uses_of_range_.node_count();
   if (!range_count)
     return true;
   const auto uses_of_range = uses_of_range_.range();

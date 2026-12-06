@@ -77,7 +77,6 @@ MJZ_CX_FN uintlen_t resolve_parallel_copies(uintlen_t pair_count,
                 inv_graph.batchy_range(2, uintlen_t(-1)))) == 0 &&
             " assignments to an SSA var must not exceed 1");
   }
-
   auto assign_all_src_id = [&](uintlen_t src_id) noexcept {
     for (const auto &[src_var, dest_var, op_index] :
          assignments_source_id[src_id]) {
