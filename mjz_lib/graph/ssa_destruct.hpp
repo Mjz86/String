@@ -37,12 +37,13 @@ MJZ_CX_FN uintlen_t resolve_parallel_copies(uintlen_t pair_count,
                                             auto &&emit_move) noexcept requires
     requires(uintlen_t pair_index, uintlen_t dst_location,
              uintlen_t src_location, uintlen_t temp_location,
-             uintlen_t sequence_index) {
+             uintlen_t sequence_index,
+             std::ranges::iota_view<uintlen_t, uintlen_t> cycle_locs) {
   { get_dst(+pair_index) }
   noexcept->std::same_as<uintlen_t>;
   { get_src(+pair_index) }
   noexcept->std::same_as<uintlen_t>;
-  { alloc_temp(std::views::iota(uintlen_t(), uintlen_t())) }
+  { alloc_temp(std::move(cycle_locs)) }
   noexcept->std::same_as<uintlen_t>;
   { emit_move(+dst_location, +src_location, +pair_index, +sequence_index) }
   noexcept;
@@ -72,6 +73,8 @@ MJZ_CX_FN uintlen_t resolve_parallel_copies(uintlen_t pair_count,
                    });
           });
   if constexpr (MJZ_IN_DEBUG_MODE) {
+    // note: doesnt check self assigned  a=a; a=b; but its a contract violation
+    // anyway, just no assert :/
     auto inv_graph = assignment_graph.graph.make_inv();
     asserts(uintlen_t(std::ranges::distance(
                 inv_graph.batchy_range(2, uintlen_t(-1)))) == 0 &&
@@ -126,7 +129,8 @@ destroy_ssa(const basic_forest_t<version_v, Rsu> &succs_of_block,
     requires(uintlen_t phi_index, uintlen_t source_index,
              uintlen_t location_index, uintlen_t succ_edge, uintlen_t pred_edge,
              uintlen_t from, uintlen_t to, uintlen_t var_index,
-             uintlen_t sequence_index) {
+             uintlen_t sequence_index,
+             std::ranges::iota_view<uintlen_t, uintlen_t> cycle_sources) {
   { phi_operand_source_of(+phi_index, +pred_edge) }
   noexcept->std::same_as<uintlen_t>;
   { location_of_source(+source_index) }
@@ -138,10 +142,7 @@ destroy_ssa(const basic_forest_t<version_v, Rsu> &succs_of_block,
                   +from, +to, +phi_index, +var_index, +sequence_index)
   }
   noexcept;
-  {
-    temp_callback(+source_index, +succ_edge,
-                  std::views::iota(uintlen_t(), uintlen_t()))
-  }
+  { temp_callback(+source_index, +succ_edge, cycle_sources) }
   noexcept;
   { remove_phi_callback(+phi_index, +from, +var_index) }
   noexcept;
