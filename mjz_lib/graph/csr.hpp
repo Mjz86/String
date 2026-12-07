@@ -365,8 +365,22 @@ make_basic_forest(const auto &range_of_range) noexcept {
   ret.edges.reserve(accumulate);
   for (auto &&range : range_of_range) {
     ret.nodes_index.push_back(ret.edges.size());
-    ret.edges.insert(ret.edges.end(), std::ranges::begin(range),
-                     std::ranges::end(range));
+    if constexpr (requires() {
+                    {ret.edges.insert(ret.edges.end(),
+                                      std::ranges::begin(range),
+                                      std::ranges::end(range))};
+                  }) {
+      ret.edges.insert(ret.edges.end(), std::ranges::begin(range),
+                       std::ranges::end(range));
+    } else if constexpr (requires() { {std::ranges::size(range)}; }) {
+      uintlen_t edg_i = ret.edges.size();
+      ret.edges.resize(edg_i + std::ranges::size(range));
+      for (uintlen_t e : range)
+        ret.edges[edg_i++] = e;
+    } else {
+      for (uintlen_t e : range)
+        ret.edges.push_back(e);
+    }
   }
   return ret;
 }

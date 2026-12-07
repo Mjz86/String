@@ -85,23 +85,28 @@ assign_locations_linear_scan_compact(const auto &live_ranges,
 template <version_t version_v>
 MJZ_CX_FN treversal_result_t<version_v>
 build_interference_forest(const auto &live_ranges) noexcept {
+  auto index_ranges = [&](uintlen_t a) noexcept {
+    const auto &[source_a, begin_a, span_a] =
+        *(std::ranges::begin(live_ranges) + intlen_t(a));
+    return basic_index_range_t<version_v>{.i = uintlen_t(begin_a),
+                                          .n = uintlen_t(span_a)};
+  };
   const uintlen_t count = uintlen_t(std::ranges::size(live_ranges));
-  std::vector<std::vector<uintlen_t>> rows(count);
-  for (uintlen_t a : std::views::iota(uintlen_t(), count)) {
-    const auto &[source_a, begin_a, span_a] = live_ranges[a];
-    const basic_index_range_t<version_v> ra{.i = uintlen_t(begin_a),
-                                            .n = uintlen_t(span_a)};
-    for (uintlen_t b : std::views::iota(uintlen_t(), count)) {
-      const auto &[source_b, begin_b, span_b] = live_ranges[b];
-      const basic_index_range_t<version_v> rb{.i = uintlen_t(begin_b),
-                                              .n = uintlen_t(span_b)};
-      if (!ra.overlaps(rb) || a == b)
-        continue;
-      rows[a].push_back(b);
-      rows[b].push_back(a);
-    }
-  }
-  return make_basic_forest<version_v>(rows);
+  auto indexies = std::views::iota(uintlen_t(), count);
+  return make_basic_forest<version_v>(
+      indexies | std::views::transform([&](uintlen_t a_) noexcept {
+        return indexies | std::views::transform([a_](uintlen_t b_) noexcept {
+                 return pair_t{a_, b_};
+               }) |
+               std::views::filter([&index_ranges](auto a_b) noexcept {
+                 auto [a, b] = a_b;
+                 return a != b && index_ranges(a).overlaps(index_ranges(b));
+               }) |
+               std::views::transform([](auto a_b) noexcept {
+                 auto [a, b] = a_b;
+                 return b;
+               });
+      }));
 }
 template <version_t version_v>
 MJZ_CX_FN pair_t<uintlen_t, uintlen_t>
