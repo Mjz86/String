@@ -692,7 +692,6 @@ template <version_t version_v> struct graph_from_named_edges_t {
 
     graph.edges.reserve(sorted_src_dest_pairs.size());
     graph.nodes_index.reserve(sorted_var_of_index.size());
-
     uintlen_t j{};
     auto init_node = [&]() noexcept {
       node_mapping(+sorted_var_of_index[j], +j);

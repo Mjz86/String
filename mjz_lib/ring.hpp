@@ -35,7 +35,7 @@ public:
   uintlen_t tail{};
 
   MJZ_CX_FN bool has_invariant() const noexcept {
-    return head <= tail && tail <= head + capacity && tail < 2 * capacity;
+    return (head <= tail && tail <= head + capacity && tail < 2 * capacity)||!(capacity||head||tail);
   };
   MJZ_CX_FN uintlen_t size() const noexcept {
     invariant();
