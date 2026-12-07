@@ -24,26 +24,33 @@
 #if __has_include("ssa_destruct.hpp")
 #include "ssa_destruct.hpp"
 #endif
-#if __has_include("ssa_opt.hpp")
-#include "ssa_opt.hpp"
-#endif
-#if __has_include("ssa_debug.hpp")
-#include "ssa_debug.hpp"
-#endif
 #if __has_include("regalloc.hpp")
 #include "regalloc.hpp"
 #endif
 #if __has_include("ssa.hpp")
 #include "ssa.hpp"
 #endif
+#if __has_include("cd.hpp")
+#include "cd.hpp"
+#endif
+//////////
+// the following may contain  non-author syle and unvarified code, or suboptimal
+// algorithms
+/////////
+#if __has_include("use_lists.hpp")
+#include "use_lists.hpp"
+#endif
+#if __has_include("ssa_opt.hpp")
+#include "ssa_opt.hpp"
+#endif
+#if __has_include("ssa_debug.hpp")
+#include "ssa_debug.hpp"
+#endif
 #if __has_include("constraints.hpp")
 #include "constraints.hpp"
 #endif
 #if __has_include("lcm.hpp")
 #include "lcm.hpp"
-#endif
-#if __has_include("cd.hpp")
-#include "cd.hpp"
 #endif
 #if __has_include("lcssa.hpp")
 #include "lcssa.hpp"
@@ -65,4 +72,31 @@
 #endif
 #if __has_include("bits.hpp")
 #include "bits.hpp"
+#endif
+#if __has_include("ssa_rename.hpp")
+#include "ssa_rename.hpp"
+#endif
+#if __has_include("flow.hpp")
+#include "flow.hpp"
+#endif
+#if __has_include("cut.hpp")
+#include "cut.hpp"
+#endif
+#if __has_include("matching.hpp")
+#include "matching.hpp"
+#endif
+#if __has_include("mst.hpp")
+#include "mst.hpp"
+#endif
+#if __has_include("biconnect.hpp")
+#include "biconnect.hpp"
+#endif
+#if __has_include("euler.hpp")
+#include "euler.hpp"
+#endif
+#if __has_include("distances.hpp")
+#include "distances.hpp"
+#endif
+#if __has_include("rmas.hpp")
+#include "rmas.hpp"
 #endif

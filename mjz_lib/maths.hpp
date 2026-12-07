@@ -309,7 +309,7 @@ MJZ_EXPORT namespace mjz {
         if (is_neg) {
           std::array<char, sizeof(T)> za = get_XE_bitcast<T, false, false>(z);
           za[uintptr_t(sign_bit->i / 8)] |=
-              char(uint8_t(1) << (sign_bit->i % 8));
+              char(uint8_t(uint8_t(1) << (sign_bit->i % 8)));
           z = from_XE_bitcast<T, false, false>(za);
         }
         return z;
@@ -386,7 +386,7 @@ MJZ_EXPORT namespace mjz {
       m_exponent = !m_coeffient ? 0 : m_exponent;
       is_neg = m_coeffient < 0;
       m_coeffient = is_neg ? int64_t(1 + ~uint64_t(m_coeffient)) : m_coeffient;
-      uint64_t cof_log = std::bit_width(uint64_t(m_coeffient));
+      uint64_t cof_log = uint64_t(std::bit_width(uint64_t(m_coeffient)));
       int64_t cof_log_delta{cof_log_dest - int64_t(cof_log)};
       m_exponent -= cof_log_delta;
       uint64_t coeffient = uint64_t(m_coeffient);

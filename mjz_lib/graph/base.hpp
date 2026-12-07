@@ -29,6 +29,7 @@ MJZ_EXPORT
 //
 namespace mjz::graph_ns {
 
+using dummy_lambda_t = decltype([](auto &&...) noexcept {});
 template <typename T>
 concept random_access_iterator_c =
     std::random_access_iterator<std::remove_cvref_t<T>>;
@@ -87,7 +88,10 @@ template <version_t version_v> struct basic_iota_forest_t {
   basic_index_range_t<version_v> nodes_index_index{};
 };
 
-template <usable_type_iter_c<uintlen_t &> iter_t> struct word_call_stack_t {
+template <typename T>
+concept mutable_index_iter_c = usable_type_iter_c<T, uintlen_t &>;
+
+template <mutable_index_iter_c iter_t> struct word_call_stack_t {
   iter_t data;
   uintlen_t stack_pointer{};
   uintlen_t base_pointer{};

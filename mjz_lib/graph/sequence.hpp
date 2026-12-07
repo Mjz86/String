@@ -194,7 +194,7 @@ calculate_graph_sequenced_components_events(
       }
       early_exit =
           bool(edge_found_event(+edge_index, +node_index_, +src_scc, +to_index,
-                                +dst_scc, +(in_degree[dst_scc]++)));
+                                +dst_scc, +uintlen_t(in_degree[dst_scc]++)));
       if (early_exit)
         break;
     }
@@ -207,7 +207,7 @@ calculate_graph_sequenced_components_events(
   for (uintlen_t i{}; i < in_degree.size(); i++) {
     if (!in_degree[i])
       wave_que[head++] = intlen_t(i);
-    early_exit = bool(scc_found_event(+i, +in_degree[i]));
+    early_exit = bool(scc_found_event(+i, +uintlen_t(in_degree[i])));
     if (early_exit)
       break;
   }
@@ -217,7 +217,8 @@ calculate_graph_sequenced_components_events(
     wave_index_sequence++;
     auto sp = wave_que.subspan(tail, head - tail);
 
-    early_exit = bool(wave_entry_event(+wave_index_sequence, std::span(sp)));
+    early_exit =
+        bool(wave_entry_event(+uintlen_t(wave_index_sequence), std::span(sp)));
     if (early_exit)
       break;
 
@@ -257,8 +258,8 @@ calculate_graph_sequenced_components_events(
           if (!deg)
             wave_que[head++] = intlen_t(dst_scc);
 
-          early_exit = bool(
-              edge_remove_event(+edge_index, +node, +i, +next, +dst_scc, +deg));
+          early_exit = bool(edge_remove_event(+edge_index, +node, +i, +next,
+                                              +dst_scc, +uintlen_t(deg)));
           if (early_exit)
             break;
         }
@@ -274,8 +275,8 @@ calculate_graph_sequenced_components_events(
       if (early_exit)
         break;
     }
-    early_exit = bool(
-        wave_exit_event(+wave_index_sequence, std::span(sp), bool(early_exit)));
+    early_exit = bool(wave_exit_event(+uintlen_t(wave_index_sequence),
+                                      std::span(sp), bool(early_exit)));
     if (early_exit)
       break;
   }

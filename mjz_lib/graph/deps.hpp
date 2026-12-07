@@ -401,7 +401,7 @@ public:
 
     MJZ_RAII_RELEASE {
       const bool plese_optimize_ =
-          size_real_apply_list_size < m.m_apply_list.size();
+          size_real_apply_list_size <= m.m_apply_list.size();
       asserts(plese_optimize_);
       MJZ_JUST_ASSUME_(plese_optimize_);
       if (plese_optimize_) {
@@ -927,8 +927,7 @@ public:
   }
 };
 
-template <version_t version_v,
-          dependency_state_c<version_v> auto max_invalid_state_v>
+template <version_t version_v, auto max_invalid_state_v>
 using previous_states_t = typename basic_dependency_graph_base_t<
     version_v, max_invalid_state_v>::previous_states_t;
 

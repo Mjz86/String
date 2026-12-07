@@ -197,7 +197,7 @@ MJZ_CX_FN void calculate_dominators_from_entry(
             : immidiate_dominators[current_ordered_node];
   }
   ret_append_entact_sz += total_node_count;
-  const bool plese_dont_emit_realoc = ret_append_entact_sz < ret.size();
+  const bool plese_dont_emit_realoc = ret_append_entact_sz <= ret.size();
   asserts(plese_dont_emit_realoc);
   MJZ_JUST_ASSUME_(plese_dont_emit_realoc);
   if (plese_dont_emit_realoc) {

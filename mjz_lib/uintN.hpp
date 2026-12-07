@@ -21,6 +21,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 */
 
+#include "aggregate_tuple.hpp"
 #include "traits.hpp"
 #include "tuple.hpp"
 #include "versions.hpp"
@@ -1083,6 +1084,32 @@ MJZ_EXPORT namespace mjz {
     uintlen_t product_bit_width{};
     uintlen_t dividend_pre_shift{};
     uintlen_t quotient_bit_width{};
+    using is_mjz_tuple_c_uuid_098765987654345678 = void;
+    template <size_t I, class U>
+    requires(I < 4) MJZ_CX_FN static decltype(auto)
+        get_impl(U &&self_) noexcept {
+      if constexpr (I == 0) {
+        return forward_like<U>(self_.fraction_bit_count);
+      } else if constexpr (I == 1) {
+        return forward_like<U>(self_.product_bit_width);
+      } else if constexpr (I == 2) {
+        return forward_like<U>(self_.dividend_pre_shift);
+      } else {
+        return forward_like<U>(self_.quotient_bit_width);
+      }
+    }
+    template <size_t I>
+    requires(I < 4) MJZ_CX_FN decltype(auto) get() &noexcept {
+      return get_impl<I>(*this);
+    }
+    template <size_t I>
+    requires(I < 4) MJZ_CX_FN decltype(auto) get() const &noexcept {
+      return get_impl<I>(*this);
+    }
+    template <size_t I>
+    requires(I < 4) MJZ_CX_FN decltype(auto) get() &&noexcept {
+      return get_impl<I>(std::move(*this));
+    }
   };
 
   template <version_t version_v, uintlen_t n_bits> struct division_magic_t {
@@ -1094,6 +1121,37 @@ MJZ_EXPORT namespace mjz {
     uintlen_t fraction_shift{};
     uintlen_t product_bit_width{};
     uintlen_t dividend_pre_shift{};
+    using is_mjz_tuple_c_uuid_098765987654345678 = void;
+
+    template <size_t I, class U>
+    requires(I < 6) MJZ_CX_FN static decltype(auto)
+        get_impl(U &&self_) noexcept {
+      if constexpr (I == 0) {
+        return forward_like<U>(self_.magic_multiplier);
+      } else if constexpr (I == 1) {
+        return forward_like<U>(self_.max_dividend);
+      } else if constexpr (I == 2) {
+        return forward_like<U>(self_.devisor);
+      } else if constexpr (I == 3) {
+        return forward_like<U>(self_.fraction_shift);
+      } else if constexpr (I == 4) {
+        return forward_like<U>(self_.product_bit_width);
+      } else {
+        return forward_like<U>(self_.dividend_pre_shift);
+      }
+    }
+    template <size_t I>
+    requires(I < 6) MJZ_CX_FN decltype(auto) get() &noexcept {
+      return get_impl<I>(*this);
+    }
+    template <size_t I>
+    requires(I < 6) MJZ_CX_FN decltype(auto) get() const &noexcept {
+      return get_impl<I>(*this);
+    }
+    template <size_t I>
+    requires(I < 6) MJZ_CX_FN decltype(auto) get() &&noexcept {
+      return get_impl<I>(std::move(*this));
+    }
     MJZ_CX_FN uint_t quotient_of(uint_t left) const noexcept {
       return uint_t(
           (wide_uint_t(left >> dividend_pre_shift) * magic_multiplier) >>
@@ -1198,12 +1256,8 @@ MJZ_EXPORT namespace mjz {
           uint_min_N_t<version_v, n_>{},
       /* on this mode the dividend is pre-shifted by countr_zero(d) */
       bool two_shifts_ = false) noexcept {
-    auto [fraction_bit_count, product_bit_width, dividend_pre_shift,
-          quotient_bit_width] =
-        calculate_division_magic_bit_plan<version_v, n_>(
-            max_value_, devisor_, modulos_percition, two_shifts_);
-    return tuple_t{fraction_bit_count, product_bit_width, dividend_pre_shift,
-                   quotient_bit_width};
+    return calculate_division_magic_bit_plan<version_v, n_>(
+        max_value_, devisor_, modulos_percition, two_shifts_);
   }
 
   template <version_t version_v = version_t{}, uintlen_t n_ = 64>
@@ -1524,5 +1578,30 @@ MJZ_EXPORT namespace mjz {
   }
   }; // namespace uint_ex_t
 };
+MJZ_EXPORT namespace std {
+  template <::mjz::version_t version_v, ::mjz::uintlen_t n_bits>
+  struct tuple_size<
+      ::mjz::uint_ex_t::division_magic_bit_plan_t<version_v, n_bits>>
+      : std::integral_constant<std::size_t, 4> {};
+  template <std::size_t I, ::mjz::version_t version_v, ::mjz::uintlen_t n_bits>
+  requires(I < 4) struct tuple_element<
+      I, ::mjz::uint_ex_t::division_magic_bit_plan_t<version_v, n_bits>> {
+    using type = std::remove_cvref_t<
+        decltype(std::declval<::mjz::uint_ex_t::division_magic_bit_plan_t<
+                     version_v, n_bits>>()
+                     .template get<I>())>;
+  };
+  template <::mjz::version_t version_v, ::mjz::uintlen_t n_bits>
+  struct tuple_size<::mjz::uint_ex_t::division_magic_t<version_v, n_bits>>
+      : std::integral_constant<std::size_t, 6> {};
+  template <std::size_t I, ::mjz::version_t version_v, ::mjz::uintlen_t n_bits>
+  requires(I < 6) struct tuple_element<
+      I, ::mjz::uint_ex_t::division_magic_t<version_v, n_bits>> {
+    using type = std::remove_cvref_t<
+        decltype(std::declval<
+                     ::mjz::uint_ex_t::division_magic_t<version_v, n_bits>>()
+                     .template get<I>())>;
+  };
+} // namespace std
 
 #endif /* MJZ_LIB_FILE_UINTN_HPP_ */

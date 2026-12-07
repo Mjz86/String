@@ -41,7 +41,7 @@ MJZ_CX_FN std::vector<uintlen_t> make_view_vector_range(R &&range_) noexcept {
                                   std::ranges::end(std::forward<R>(range_)));
   } else {
     std::vector<uintlen_t> vec{};
-    vec.reserve(std::ranges::size(range_));
+    vec.reserve(uintlen_t(std::ranges::size(range_)));
     for (auto &&u : range_) {
       vec.push_back(uintlen_t(u));
     }

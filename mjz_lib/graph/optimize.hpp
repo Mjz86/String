@@ -161,10 +161,13 @@ MJZ_CX_FN std::vector<uintlen_t> optimize_maximum_cardinality_search_ordering(
       if (!priority_of_node_compl[neighbor])
         continue;
       uintlen_t prio_index = ~priority_of_node_compl[neighbor];
+      if (sz <= prio_index)
+        continue;
+      const uintlen_t bumped_bucket = std::min(prio_index + 1, sz - 1);
       unlink_node_fn_(neighbor, prio_index);
       --priority_of_node_compl[neighbor];
-      link_node_fn_(neighbor, prio_index + 1);
-      highest_priority = std::max(highest_priority, prio_index + 1);
+      link_node_fn_(neighbor, bumped_bucket);
+      highest_priority = std::max(highest_priority, bumped_bucket);
     }
   }
   return (ret);
@@ -186,7 +189,7 @@ MJZ_CX_FN std::vector<uintlen_t> optimize_maximum_bucket_ordering(
   noexcept->std::same_as<uintlen_t>;
 }
 {
-  auto adjs = suboptimal_indexed_graph.range();
+
   const uintlen_t sz = suboptimal_indexed_graph.node_count();
   std::vector<uintlen_t> ret(sz * 2 + 1 + bucket_max, uintlen_t(-1));
   if (!sz)

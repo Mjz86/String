@@ -291,7 +291,7 @@ struct MJZ_maybe_trivially_relocatable base_edge_connections_list_t {
         std::exchange(expected_edges_per_node_v,
                       std::max(expected_edges_per_node_v,
                                new_direct.connection_count() + extra_later));
-    force_realloc &= extra_later;
+    force_realloc &= !!extra_later;
     edge_list_push_back(new_direct, push_val, force_realloc);
     expected_edges_per_node_v = extra_later;
   }

@@ -263,8 +263,6 @@ MJZ_CX_FN uintlen_t calculate_dominance_intervals_given_dominators_and_forest(
       zero_init_interval_end[tree_node] = ++timer;
       continue;
     }
-    if (tree_node != parent_tree)
-      continue;
     if (zero_init_interval_begin[tree_node])
       continue;
     do {

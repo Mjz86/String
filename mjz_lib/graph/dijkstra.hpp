@@ -115,7 +115,7 @@ MJZ_CX_AL_FN void calculate_shortest_positive_path_entry_edge_distance_events(
   //
 
   auto node_distance = std::views::iota(uintlen_t(), nsz) | dv_;
-  auto edge_distance = std::views::iota(nsz, esz) | dv_;
+  auto edge_distance = std::views::iota(nsz, esz + nsz) | dv_;
   node_distance[entry_index] = dist_t();
 
   uintlen_t heap_count{};
