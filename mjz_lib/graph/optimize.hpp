@@ -152,8 +152,6 @@ MJZ_CX_FN std::vector<uintlen_t> optimize_maximum_cardinality_search_ordering(
     }
     uintlen_t candidate_node_index = priority_list_head[highest_priority];
     unlink_node_fn_(candidate_node_index, highest_priority);
-    if (!priority_of_node_compl[candidate_node_index])
-      continue;
     priority_of_node_compl[candidate_node_index] = 0;
     ret[position_node_index++] = candidate_node_index;
     for (uintlen_t neighbor :

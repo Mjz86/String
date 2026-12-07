@@ -363,8 +363,7 @@ calculate_A_start_path(uintlen_t entry_index, uintlen_t exit_index,
     size_t sz = dist_sz + path_sz;
     size_t asz = sz + alignm;
     void *calloc_ptr_ = std::calloc(asz, 1);
-    if (!std::align(alignm, sz, calloc_ptr_, asz))
-      asserts(false);
+    std::align(alignm, sz, calloc_ptr_, asz);
     calloc_ptr = reinterpret_cast<std::byte *>(calloc_ptr_);
     auto dist_p = calloc_ptr;
     auto path_p = calloc_ptr;

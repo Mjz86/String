@@ -179,8 +179,6 @@ template <version_t version_v> struct reachability_checker_t {
     rand_gen_t rand_gen{};
 
     for (auto &&scc : too_much.strongly_connected_components.range()) {
-      if (scc.empty())
-        continue;
       uintlen_t root = scc.back();
       mjz_uint128_t_ tightest{};
       make_forward(tightest, rand_gen.next());
@@ -197,8 +195,6 @@ template <version_t version_v> struct reachability_checker_t {
 
     for (auto &&scc :
          too_much.strongly_connected_components.range() | std::views::reverse) {
-      if (scc.empty())
-        continue;
       uintlen_t root = scc_dsu.find_and_cache_root(scc.back());
       mjz_uint128_t_ tightest{hyper_log_log[root]};
       make_backward(tightest, rand_gen.next());
@@ -220,8 +216,6 @@ template <version_t version_v> struct reachability_checker_t {
     }
 
     for (auto &&scc : too_much.strongly_connected_components.range()) {
-      if (scc.empty())
-        continue;
       uintlen_t root = scc_dsu.find_and_cache_root(scc.back());
 
       for (uintlen_t node : scc) {
@@ -251,8 +245,6 @@ template <version_t version_v> struct reachability_checker_t {
 
     for (auto &&scc :
          too_much.strongly_connected_components.range() | std::views::reverse) {
-      if (scc.empty())
-        continue;
       uintlen_t root = scc_dsu.find_and_cache_root(scc.back());
 
       for (uintlen_t node : scc) {

@@ -30,7 +30,7 @@ MJZ_EXPORT
 //
 namespace mjz::graph_ns {
 
-template <version_t version_v, usable_index_range_c<version_v> R>
+template <version_t version_v, index_range_of_c<version_v> R>
 MJZ_CX_FN std::vector<uintlen_t> make_view_vector_range(R &&range_) noexcept {
   if constexpr (requires() {
                   {std::vector<uintlen_t>(
@@ -39,14 +39,15 @@ MJZ_CX_FN std::vector<uintlen_t> make_view_vector_range(R &&range_) noexcept {
                 }) {
     return std::vector<uintlen_t>(std::ranges::begin(std::forward<R>(range_)),
                                   std::ranges::end(std::forward<R>(range_)));
-  } else {
-    std::vector<uintlen_t> vec{};
-    vec.reserve(uintlen_t(std::ranges::size(range_)));
-    for (auto &&u : range_) {
-      vec.push_back(uintlen_t(u));
-    }
-    return vec;
   }
+  std::vector<uintlen_t> vec{};
+  if constexpr (requires() { {uintlen_t(std::ranges::size(range_))}; }) {
+    vec.reserve(uintlen_t(std::ranges::size(range_)));
+  }
+  for (auto &&u : range_) {
+    vec.push_back(uintlen_t(u));
+  }
+  return vec;
 }
 
 template <version_t version_v>
@@ -55,7 +56,7 @@ make_index_vector_range(const uintlen_t sz) noexcept {
   return make_view_vector_range<version_v>(
       std::views::iota(uintlen_t(0), uintlen_t(sz)));
 }
-template <version_t version_v, usable_index_range_c<version_v> R>
+template <version_t version_v, index_range_of_c<version_v> R>
 MJZ_CX_FN auto original_order_transform(R &&transform_range_) noexcept {
   return std::views::transform(
       [transform_range = std::forward<R>(transform_range_)](

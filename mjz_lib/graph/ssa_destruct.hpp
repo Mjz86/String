@@ -206,10 +206,11 @@ destroy_ssa(const basic_forest_t<version_v, Rsu> &succs_of_block,
             const uintlen_t phi_i = pair_index == uintlen_t(-1)
                                         ? uintlen_t(-1)
                                         : uintlen_t(phi_row[pair_index]);
+            const uintlen_t phi_slot = phi_i == uintlen_t(-1)
+                                           ? uintlen_t(-1)
+                                           : +phis_of_block.edges[phi_i];
             copy_callback(dst, src, +succ_edge, +pred_edge, +from, +to, +phi_i,
-                          phi_i == uintlen_t(-1) ? uintlen_t(-1)
-                                                 : +phis_of_block.edges[phi_i],
-                          +copy_count);
+                          +phi_slot, +copy_count);
             copy_count++;
           });
     }
