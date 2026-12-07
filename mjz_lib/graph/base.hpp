@@ -24,7 +24,7 @@ SOFTWARE.
 #ifndef MJZ_SRC_GRAPH_base_FILE_
 #define MJZ_SRC_GRAPH_base_FILE_
 #include "../releasers.hpp"
-
+#include "../ring.hpp"
 MJZ_EXPORT
 //
 namespace mjz::graph_ns {
@@ -42,9 +42,11 @@ template <typename T, class U>
 concept usable_type_iter_c =
     usable_type_iter_exact_c<std::remove_cvref_t<T>, U>;
 
-template <typename T, version_t version_v>
-concept usable_range_exact_c =
+template <typename T>
+concept usable_range_exact_c_ =
     std::ranges::random_access_range<T> && std::ranges::sized_range<T>;
+template <typename T, version_t version_v>
+concept usable_range_exact_c = usable_range_exact_c_<T>;
 template <typename T, class U, version_t version_v>
 concept usable_type_range_exact_c = usable_range_exact_c<T, version_v> &&
     std::convertible_to<std::ranges::range_reference_t<T>, U>;
@@ -64,8 +66,8 @@ concept usable_index_range_c =
     usable_index_range_exact_c<std::remove_cvref_t<T>, version_v>;
 
 template <typename T, version_t version_v>
-concept mutable_index_range_exact_c =
-    usable_type_range_exact_c<T, uintlen_t &, version_v>;
+concept mutable_index_range_exact_c = usable_range_exact_c_<T> &&
+    std::convertible_to<std::ranges::range_reference_t<T>, uintlen_t &>;
 template <typename T, version_t version_v>
 concept mutable_index_range_c =
     mutable_index_range_exact_c<std::remove_cvref_t<T>, version_v>;
@@ -97,9 +99,11 @@ template <mutable_index_iter_c iter_t> struct word_call_stack_t {
   uintlen_t base_pointer{};
 
   MJZ_CX_FN decltype(auto) word(uintlen_t index) noexcept {
+    asserts(base_pointer <= stack_pointer);
     return *(data + intlen_t(index));
   };
   MJZ_CX_FN decltype(auto) word(uintlen_t index) const noexcept {
+    asserts(base_pointer <= stack_pointer);
     return *(data + intlen_t(index));
   };
   MJZ_CX_FN decltype(auto) frame_word(uintlen_t index) noexcept {
@@ -108,10 +112,16 @@ template <mutable_index_iter_c iter_t> struct word_call_stack_t {
   MJZ_CX_FN decltype(auto) frame_word(uintlen_t index) const noexcept {
     return word(base_pointer + index);
   };
-  MJZ_CX_FN void push(uintlen_t wrd) noexcept { word(stack_pointer++) = wrd; };
+  MJZ_CX_FN void push(uintlen_t wrd) noexcept {
+    asserts(base_pointer <= stack_pointer);
+    word(stack_pointer++) = wrd;
+    asserts(base_pointer <= stack_pointer);
+  };
 
   MJZ_CX_FN uintlen_t sized_push(uintlen_t count) noexcept {
+    asserts(base_pointer <= stack_pointer);
     stack_pointer += count;
+    asserts(base_pointer <= stack_pointer);
     return stack_pointer - count - base_pointer;
   };
 
@@ -119,7 +129,9 @@ template <mutable_index_iter_c iter_t> struct word_call_stack_t {
     return sized_push(count) + base_pointer;
   }
   MJZ_CX_FN uintlen_t sized_pop(uintlen_t count) noexcept {
+    asserts(base_pointer <= stack_pointer);
     stack_pointer -= count;
+    asserts(base_pointer <= stack_pointer);
     return stack_pointer - base_pointer;
   };
 
@@ -130,13 +142,20 @@ template <mutable_index_iter_c iter_t> struct word_call_stack_t {
   MJZ_CX_FN bool has_data() const noexcept { return !!stack_pointer; }
 
   MJZ_CX_FN uintlen_t frame_size() const noexcept {
+    asserts(base_pointer <= stack_pointer);
     return stack_pointer - base_pointer;
   }
 
-  MJZ_CX_FN uintlen_t pop() noexcept { return word(--stack_pointer); };
+  MJZ_CX_FN uintlen_t pop() noexcept {
+    asserts(stack_pointer && base_pointer <= stack_pointer);
+    uintlen_t w = word(--stack_pointer);
+    asserts(base_pointer <= stack_pointer);
+    return w;
+  };
 
   MJZ_CX_FN uintlen_t push_frame(uintlen_t reserve_after = 0) noexcept {
     push(base_pointer);
+    asserts(base_pointer <= stack_pointer);
     base_pointer = stack_pointer;
     return sized_push(reserve_after);
   };
@@ -145,8 +164,11 @@ template <mutable_index_iter_c iter_t> struct word_call_stack_t {
     return push_frame(reserve_after) + base_pointer;
   }
   MJZ_CX_FN void pop_frame() noexcept {
+    asserts(base_pointer && base_pointer <= stack_pointer);
     stack_pointer = base_pointer;
-    base_pointer = pop();
+    base_pointer = word(stack_pointer - 1);
+    stack_pointer--;
+    asserts(base_pointer <= stack_pointer);
   };
 
   template <class T, size_t... Is>
@@ -197,6 +219,85 @@ template <mutable_index_iter_c iter_t> struct word_call_stack_t {
     return frame_size() - sizeof(frame_obj_t) / sizeof(uintlen_t *);
   }
 };
+
+template <version_t version_v,
+          mutable_index_range_c<version_v> zero_init_range_t>
+struct basic_dedup_worklist_t {
+  using ring_t = basic_index_ring_t<version_v>;
+  zero_init_range_t data;
+  uintlen_t head{};
+  uintlen_t tail{};
+
+  MJZ_CX_FN bool push(const uintlen_t index) noexcept {
+    if (at_(index) & 1)
+      return false;
+    ring_t r = ring_();
+    uintlen_t i = r.enqueue();
+    asserts(i != uintlen_t(-1));
+    at_(i) = (at_(i) & 1) | (index << 1);
+    at_(index) |= 1;
+    ring_(r);
+    return true;
+  }
+  MJZ_CX_FN uintlen_t max_size() const noexcept {
+    return std::ranges::size(data);
+  }
+  MJZ_CX_FN uintlen_t size() const noexcept { return ring_().size(); }
+  MJZ_CX_FN bool is_empty() const noexcept { return !size(); }
+  MJZ_CX_FN bool has_next() const noexcept { return !!size(); }
+
+  MJZ_CX_FN uintlen_t pop_next() noexcept {
+    ring_t r = ring_();
+    uintlen_t i = r.dequeue();
+    asserts(i != uintlen_t(-1));
+    ring_(r);
+    const uintlen_t index = at_(i) >> 1;
+    asserts(at_(index) & 1);
+    at_(index) ^= 1;
+    return index;
+  }
+
+  MJZ_CX_FN uintlen_t &at_(uintlen_t i) noexcept {
+    return *(std::ranges::begin(data) + intlen_t(i));
+  }
+
+  MJZ_CX_FN ring_t ring_() const noexcept {
+    return ring_t{.capacity = max_size(), .head = head, .tail = tail};
+  }
+
+  MJZ_CX_FN void ring_(ring_t r) noexcept {
+    head = r.head;
+    tail = r.tail;
+  }
+};
+
+template <version_t version_v,
+          mutable_index_range_c<version_v> zero_init_range_t>
+struct basic_once_worklist_t {
+  using ring_t = basic_index_ring_t<version_v>;
+  zero_init_range_t data;
+  uintlen_t head{};
+  uintlen_t tail{};
+  MJZ_CX_FN bool push(const uintlen_t index) noexcept {
+    if (at_(index) & 1)
+      return false;
+    at_(index) |= 1;
+    at_(tail++) |= index << 1;
+    return true;
+  }
+  MJZ_CX_FN uintlen_t max_size() const noexcept {
+    return std::ranges::size(data);
+  }
+  MJZ_CX_FN uintlen_t size() const noexcept { return tail - head; }
+  MJZ_CX_FN bool is_empty() const noexcept { return !size(); }
+  MJZ_CX_FN bool is_full() const noexcept { return tail == max_size(); }
+  MJZ_CX_FN bool has_next() const noexcept { return !!size(); }
+  MJZ_CX_FN uintlen_t pop_next() noexcept { return at_(head++) >> 1; }
+  MJZ_CX_FN uintlen_t &at_(uintlen_t i) noexcept {
+    return *(std::ranges::begin(data) + intlen_t(i));
+  }
+};
+
 }; // namespace mjz::graph_ns
 
 #endif // MJZ_SRC_GRAPH_base_FILE_
