@@ -350,9 +350,6 @@ template <version_t version_v> struct reachability_checker_t {
     if (is_dominator_impl_(u, v))
       return may_bool_t::yes;
 
-    if (is_dominator_impl_(v, u))
-      return may_bool_t::no;
-
     const bool df_u_valid = depth_first_interval_begin[u] != 0;
     const bool df_v_valid = depth_first_interval_begin[v] != 0;
 
@@ -360,10 +357,6 @@ template <version_t version_v> struct reachability_checker_t {
       if (depth_first_interval_begin[u] <= depth_first_interval_begin[v] &&
           depth_first_interval_end[u] >= depth_first_interval_end[v])
         return may_bool_t::yes;
-
-      if (depth_first_interval_begin[v] <= depth_first_interval_begin[u] &&
-          depth_first_interval_end[v] >= depth_first_interval_end[u])
-        return may_bool_t::no;
     }
 
     const mjz_uint128_t_ tighest_u = hyper_log_log[u];
@@ -376,9 +369,6 @@ template <version_t version_v> struct reachability_checker_t {
 
     if (reachability_cache.find(bijective_mix(u, v)).has_value())
       return may_bool_t::yes;
-
-    if (reachability_cache.find(bijective_mix(v, u)).has_value())
-      return may_bool_t::no;
 
     if (traversed_roots[u] || traversed_roots[v])
       return may_bool_t::no;
@@ -404,25 +394,13 @@ template <version_t version_v> struct reachability_checker_t {
     if (f_u == b_v || f_u == v || b_v == u)
       return may_bool_t::yes;
 
-    if (f_v == b_u || f_v == u || b_u == v)
-      return may_bool_t::no;
-
-    may_bool_t smr_v_u = structured_may_reach(v, u);
-    if (smr_v_u == may_bool_t::yes)
-      return may_bool_t::no;
-
     const bool dominant_backward_representation_v = is_dominator_impl_(b_v, v);
     const bool dominant_backward_representation_u = is_dominator_impl_(b_u, u);
     const bool dominated_forward_representation_v = is_dominator_impl_(v, f_v);
-    const bool dominated_forward_representation_u = is_dominator_impl_(u, f_u);
 
     may_bool_t smr_fu_bv = structured_may_reach(f_u, b_v);
     may_bool_t smr_fu_v = structured_may_reach(f_u, v);
     may_bool_t smr_u_bv = structured_may_reach(u, b_v);
-
-    may_bool_t smr_fv_bu = structured_may_reach(f_v, b_u);
-    may_bool_t smr_fv_u = structured_may_reach(f_v, u);
-    may_bool_t smr_v_bu = structured_may_reach(v, b_u);
 
     may_bool_t smr_bu_v = structured_may_reach(b_u, v);
     may_bool_t smr_bu_fv = structured_may_reach(b_u, f_v);
@@ -455,20 +433,7 @@ template <version_t version_v> struct reachability_checker_t {
         continue;
 
       if (dominated_forward_representation_v && smr_u_fv == may_bool_t::yes &&
-          smr_v_u == may_bool_t::no && test_and_set_fn(mb, true))
-        continue;
-
-      if (smr_fv_u == may_bool_t::yes && test_and_set_fn(smr_v_u, true))
-        continue;
-
-      if (smr_fv_bu == may_bool_t::yes && test_and_set_fn(smr_v_u, true))
-        continue;
-
-      if (smr_v_bu == may_bool_t::yes && test_and_set_fn(smr_v_u, true))
-        continue;
-
-      if (dominated_forward_representation_u && smr_v_fu == may_bool_t::yes &&
-          mb == may_bool_t::no && test_and_set_fn(smr_v_u, true))
+          test_and_set_fn(mb, true))
         continue;
 
       if (smr_bu_v == may_bool_t::no && test_and_set_fn(mb, false))
@@ -480,14 +445,6 @@ template <version_t version_v> struct reachability_checker_t {
       if (smr_bu_fv == may_bool_t::no && test_and_set_fn(mb, false))
         continue;
 
-      if (smr_v_u == may_bool_t::yes && test_and_set_fn(mb, false))
-        continue;
-
-      if ((smr_fv_bu == may_bool_t::yes || smr_fv_u == may_bool_t::yes ||
-           smr_v_bu == may_bool_t::yes) &&
-          test_and_set_fn(mb, false))
-        continue;
-
       if (dominant_backward_representation_v && smr_bv_u == may_bool_t::no &&
           smr_u_bv == may_bool_t::no && test_and_set_fn(mb, false))
         continue;
@@ -497,46 +454,8 @@ template <version_t version_v> struct reachability_checker_t {
           smr_bu_bv == may_bool_t::no && test_and_set_fn(mb, false))
         continue;
 
-      if (smr_bv_u == may_bool_t::no && test_and_set_fn(smr_v_u, false))
-        continue;
-
-      if (smr_v_fu == may_bool_t::no && test_and_set_fn(smr_v_u, false))
-        continue;
-
-      if (smr_bv_fu == may_bool_t::no && test_and_set_fn(smr_v_u, false))
-        continue;
-
-      if (mb == may_bool_t::yes && test_and_set_fn(smr_v_u, false))
-        continue;
-
-      if ((smr_fu_bv == may_bool_t::yes || smr_fu_v == may_bool_t::yes ||
-           smr_u_bv == may_bool_t::yes) &&
-          test_and_set_fn(smr_v_u, false))
-        continue;
-
-      if (dominant_backward_representation_u && smr_bu_v == may_bool_t::no &&
-          smr_v_bu == may_bool_t::no && test_and_set_fn(smr_v_u, false))
-        continue;
-
-      if (dominant_backward_representation_u &&
-          dominant_backward_representation_v && smr_bu_bv == may_bool_t::no &&
-          smr_bv_bu == may_bool_t::no && test_and_set_fn(smr_v_u, false))
-        continue;
-
-      if (dominant_backward_representation_v && smr_bv_fu == may_bool_t::no &&
-          smr_fu_v == may_bool_t::yes && test_and_set_fn(smr_fu_bv, true))
-        continue;
-
-      if (dominant_backward_representation_u && smr_bu_fv == may_bool_t::no &&
-          smr_fv_u == may_bool_t::yes && test_and_set_fn(smr_fv_bu, true))
-        continue;
-
       if (dominant_backward_representation_v && smr_bv_bu == may_bool_t::no &&
           smr_bu_bv == may_bool_t::no && test_and_set_fn(smr_bu_v, false))
-        continue;
-
-      if (dominant_backward_representation_u && smr_bu_fv == may_bool_t::no &&
-          smr_fv_u == may_bool_t::yes && test_and_set_fn(smr_fv_bu, true))
         continue;
 
       if (smr_bu_fv == may_bool_t::no && test_and_set_fn(smr_u_fv, false))
@@ -552,17 +471,6 @@ template <version_t version_v> struct reachability_checker_t {
         continue;
 
       if (smr_bv_fu == may_bool_t::no && test_and_set_fn(smr_bv_u, false))
-        continue;
-
-      if (smr_bv_bu == may_bool_t::no && test_and_set_fn(smr_v_bu, false))
-        continue;
-
-      if (mb == may_bool_t::yes && dominant_backward_representation_v &&
-          smr_bv_u == may_bool_t::no && test_and_set_fn(smr_u_bv, true))
-        continue;
-
-      if (smr_v_u == may_bool_t::yes && dominant_backward_representation_u &&
-          smr_bu_v == may_bool_t::no && test_and_set_fn(smr_v_bu, true))
         continue;
 
       break;

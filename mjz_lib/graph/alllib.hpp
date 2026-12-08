@@ -100,3 +100,13 @@
 #if __has_include("rmas.hpp")
 #include "rmas.hpp"
 #endif
+#if __has_include("inverse.hpp")
+#include "inverse.hpp"
+#endif
+#if __has_include("opt/alllib.hpp")
+#include "opt/alllib.hpp"
+#endif
+
+#if __has_include("opt/alllib.hpp")
+#include "opt/alllib.hpp"
+#endif
