@@ -139,18 +139,16 @@ destroy_ssa(const basic_forest_t<version_v, Rsu> &succs_of_block,
             const basic_forest_t<version_v, Rpr> &preds_of_block,
             const spbij_t &succ_edge_to_pred_bijective_map,
             const basic_forest_t<version_v, Rph> &phis_of_block,
-            uintlen_t source_count, auto &&phi_operand_source_of,
-            auto &&location_of_source, auto &&critical_edge_callback,
-            auto &&copy_callback, auto &&temp_callback,
-            auto &&remove_phi_callback) noexcept requires
-    requires(uintlen_t phi_index, uintlen_t source_index,
-             uintlen_t location_index, uintlen_t succ_edge, uintlen_t pred_edge,
-             uintlen_t from, uintlen_t to, uintlen_t var_index,
-             uintlen_t sequence_index,
+            auto &&phi_operand_source_of, auto &&phi_source_of,
+            auto &&critical_edge_callback, auto &&copy_callback,
+            auto &&temp_callback, auto &&remove_phi_callback) noexcept requires
+    requires(uintlen_t phi_index, uintlen_t location_index, uintlen_t succ_edge,
+             uintlen_t pred_edge, uintlen_t from, uintlen_t to,
+             uintlen_t var_index, uintlen_t sequence_index,
              std::ranges::iota_view<uintlen_t, uintlen_t> cycle_sources) {
-  { phi_operand_source_of(+phi_index, +pred_edge) }
+  { phi_operand_source_of(+phi_index, +succ_edge, +pred_edge) }
   noexcept->std::same_as<uintlen_t>;
-  { location_of_source(+source_index) }
+  { phi_source_of(+phi_index) }
   noexcept->std::same_as<uintlen_t>;
   { critical_edge_callback(+succ_edge, +pred_edge, +from, +to) }
   noexcept;
@@ -159,8 +157,9 @@ destroy_ssa(const basic_forest_t<version_v, Rsu> &succs_of_block,
                   +from, +to, +phi_index, +var_index, +sequence_index)
   }
   noexcept;
-  { temp_callback(+source_index, +succ_edge, cycle_sources) }
-  noexcept;
+  {
+    temp_callback(+succ_edge, +pred_edge, cycle_sources, +sequence_index)
+    } -> std::same_as<uintlen_t>;
   { remove_phi_callback(+phi_index, +from, +var_index) }
   noexcept;
 }
@@ -169,7 +168,7 @@ destroy_ssa(const basic_forest_t<version_v, Rsu> &succs_of_block,
   auto pred_rows = preds_of_block.index_range();
   auto phi_rows = phis_of_block.index_range();
   uintlen_t copy_count{};
-  uintlen_t edge_temp_i = source_count * 2 + phis_of_block.edge_count();
+  uintlen_t temp_count{};
   for (uintlen_t from : succs_of_block.node_index_range()) {
     const bool multi_dest =
         has_many_valid_indexies<version_v>(succs_of_block.range()[from]);
@@ -186,39 +185,34 @@ destroy_ssa(const basic_forest_t<version_v, Rsu> &succs_of_block,
       auto &&phi_row = phi_rows[to];
       resolve_parallel_copies<version_v>(
           uintlen_t(std::ranges::size(phi_row)), /*get_dst*/
-          [&](uintlen_t i) noexcept {
-            return location_of_source(source_count + phi_row[i]);
-          },
+          [&](uintlen_t i) noexcept { return phi_source_of(phi_row[i]); },
           /*get_src*/
           [&](uintlen_t i) noexcept {
-            return location_of_source(
-                phi_operand_source_of(phi_row[i], pred_edge));
+            return phi_operand_source_of(phi_row[i], +succ_edge, +pred_edge);
           },
           /*alloc_temp*/
           [&](auto &&cycle_range) noexcept {
-            const uintlen_t temp_id = edge_temp_i++;
-            temp_callback(+temp_id, +succ_edge, cycle_range);
-            return temp_id;
+            return temp_callback(+succ_edge, +pred_edge, cycle_range,
+                                 temp_count++);
           },
           /*emit_move*/
           [&](uintlen_t dst, uintlen_t src, uintlen_t pair_index,
               uintlen_t /*sequence*/) noexcept {
-            const uintlen_t phi_i = pair_index == uintlen_t(-1)
-                                        ? uintlen_t(-1)
-                                        : uintlen_t(phi_row[pair_index]);
-            const uintlen_t phi_slot = phi_i == uintlen_t(-1)
-                                           ? uintlen_t(-1)
-                                           : +phis_of_block.edges[phi_i];
+            uintlen_t phi_i = pair_index == uintlen_t(-1)
+                                  ? uintlen_t(-1)
+                                  : uintlen_t(phi_row[pair_index]);
+            uintlen_t phi_slot = phi_i == uintlen_t(-1)
+                                     ? uintlen_t(-1)
+                                     : +phis_of_block.edges[phi_i];
             copy_callback(dst, src, +succ_edge, +pred_edge, +from, +to, +phi_i,
-                          +phi_slot, +copy_count);
-            copy_count++;
+                          +phi_slot, copy_count++);
           });
     }
   }
   for (uintlen_t block : phis_of_block.node_index_range())
     for (uintlen_t phi : phi_rows[block])
       remove_phi_callback(+phi, +block, +phis_of_block.edges[phi]);
-  return {copy_count, edge_temp_i};
+  return {copy_count, temp_count};
 }
 
 template <version_t version_v, class R = std::span<const uintlen_t>>
