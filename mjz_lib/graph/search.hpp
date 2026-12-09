@@ -44,17 +44,17 @@ calculate_breadth_first_levels_and_parent(
     auto &&entry_callback, auto &&tree_edge_callback,
     auto &&visited_edge_callback) noexcept requires
     requires(uintlen_t parent, uintlen_t entry_level, uintlen_t node,
-             uintlen_t adj) {
+             uintlen_t edge, uintlen_t adj) {
   { (void)entry_callback(+parent, +node, +entry_level) }
   noexcept;
-  { (void)tree_edge_callback(+node, +adj) }
+  { (void)tree_edge_callback(+node, +edge, +adj) }
   noexcept;
-  { (void)visited_edge_callback(+node, +adj) }
+  { (void)visited_edge_callback(+node, +edge, +adj) }
   noexcept;
 }
 {
 
-  auto adjs = edge_of_node_.range();
+  auto adjs = edge_of_node_.index_range();
   uintlen_t head{};
   uintlen_t tail{};
   uintlen_t max_level{};
@@ -70,9 +70,10 @@ calculate_breadth_first_levels_and_parent(
       graph_node = uninit_bfs_order[tail++];
       uintlen_t level = zero_init_level[graph_node];
       (void)entry_callback(+uninit_bfs_parent[graph_node], +graph_node, +level);
-      for (uintlen_t adj : adjs[graph_node]) {
+      for (uintlen_t edge_i : adjs[graph_node]) {
+        const uintlen_t adj = edge_of_node_.get_edge_to(edge_i);
         if (zero_init_level[adj]) {
-          (void)visited_edge_callback(+graph_node, +adj);
+          (void)visited_edge_callback(+graph_node, +edge_i, +adj);
           continue;
         }
         uninit_bfs_parent[adj] = graph_node;
@@ -80,7 +81,7 @@ calculate_breadth_first_levels_and_parent(
         uninit_bfs_order[head++] = adj;
         max_level = std::max(max_level, level + 1);
 
-        (void)tree_edge_callback(+graph_node, +adj);
+        (void)tree_edge_callback(+graph_node, +edge_i, +adj);
       }
     }
   }
@@ -96,17 +97,18 @@ MJZ_CX_FN pair_t<uintlen_t, uintlen_t> calculate_breadth_first_levels_no_parent(
     const basic_forest_t<version_v, R> &edge_of_node_, RIR_t &&visit_order,
     auto &&entry_callback, auto &&tree_edge_callback,
     auto &&visited_edge_callback) noexcept requires
-    requires(uintlen_t entry_level, uintlen_t node, uintlen_t adj) {
+    requires(uintlen_t entry_level, uintlen_t node, uintlen_t edge,
+             uintlen_t adj) {
   { (void)entry_callback(+node, +entry_level) }
   noexcept;
-  { (void)tree_edge_callback(+node, +adj) }
+  { (void)tree_edge_callback(+node, +edge, +adj) }
   noexcept;
-  { (void)visited_edge_callback(+node, +adj) }
+  { (void)visited_edge_callback(+node, +edge, +adj) }
   noexcept;
 }
 {
 
-  auto adjs = edge_of_node_.range();
+  auto adjs = edge_of_node_.index_range();
   uintlen_t head{};
   uintlen_t tail{};
   uintlen_t max_level{};
@@ -121,16 +123,17 @@ MJZ_CX_FN pair_t<uintlen_t, uintlen_t> calculate_breadth_first_levels_no_parent(
       graph_node = uninit_bfs_order[tail++];
       uintlen_t level = zero_init_level[graph_node];
       (void)entry_callback(+graph_node, +level);
-      for (uintlen_t adj : adjs[graph_node]) {
+      for (uintlen_t edge_i : adjs[graph_node]) {
+        const uintlen_t adj = edge_of_node_.get_edge_to(edge_i);
         if (zero_init_level[adj]) {
-          (void)visited_edge_callback(+graph_node, +adj);
+          (void)visited_edge_callback(+graph_node, +edge_i, +adj);
           continue;
         }
         zero_init_level[adj] = level + 1;
         uninit_bfs_order[head++] = adj;
         max_level = std::max(max_level, level + 1);
 
-        (void)tree_edge_callback(+graph_node, +adj);
+        (void)tree_edge_callback(+graph_node, +edge_i, +adj);
       }
     }
   }
@@ -152,16 +155,16 @@ MJZ_CX_FN uintlen_t calculate_depth_first_intervals(
     auto &&cross_edge_callback, auto &&forward_edge_callback,
     auto &&exit_callback) noexcept requires
     requires(uintlen_t parent, uintlen_t entry_time, uintlen_t exit_time,
-             uintlen_t node, uintlen_t adj) {
+             uintlen_t node, uintlen_t edge, uintlen_t adj) {
   { (void)entry_callback(+parent, +node, +entry_time) }
   noexcept;
-  { (void)tree_edge_callback(+node, +adj) }
+  { (void)tree_edge_callback(+node, +edge, +adj) }
   noexcept;
-  { (void)back_edge_callback(+node, +adj) }
+  { (void)back_edge_callback(+node, +edge, +adj) }
   noexcept;
-  { (void)cross_edge_callback(+node, +adj) }
+  { (void)cross_edge_callback(+node, +edge, +adj) }
   noexcept;
-  { (void)forward_edge_callback(+node, +adj) }
+  { (void)forward_edge_callback(+node, +edge, +adj) }
   noexcept;
   { (void)exit_callback(+parent, +node, +exit_time) }
   noexcept;
@@ -169,6 +172,7 @@ MJZ_CX_FN uintlen_t calculate_depth_first_intervals(
 {
 
   auto adjs = edge_of_node_.range();
+  auto edge_ids = edge_of_node_.index_range();
   uintlen_t timer{};
   for (uintlen_t graph_node : visit_order) {
     if (zero_init_interval_begin[graph_node])
@@ -184,23 +188,25 @@ MJZ_CX_FN uintlen_t calculate_depth_first_intervals(
       }
 
       if (next_leaf_index < graph_size) {
-        uintlen_t next_graph_node = adjs[graph_node][intlen_t(next_leaf_index)];
+        const uintlen_t edge_i =
+            edge_ids[graph_node][intlen_t(next_leaf_index)];
+        uintlen_t next_graph_node = edge_of_node_.get_edge_to(edge_i);
         uintlen_t start_time_next = zero_init_interval_begin[next_graph_node];
         if (start_time_next) {
           if (~zero_init_interval_end[next_graph_node] <
               std::ranges::size(adjs[next_graph_node])) {
-            (void)back_edge_callback(+graph_node, +next_graph_node);
+            (void)back_edge_callback(+graph_node, +edge_i, +next_graph_node);
             continue;
           }
           if (zero_init_interval_begin[graph_node] <=
               zero_init_interval_begin[next_graph_node]) {
-            (void)forward_edge_callback(+graph_node, +next_graph_node);
+            (void)forward_edge_callback(+graph_node, +edge_i, +next_graph_node);
             continue;
           }
-          (void)cross_edge_callback(+graph_node, +next_graph_node);
+          (void)cross_edge_callback(+graph_node, +edge_i, +next_graph_node);
           continue;
         }
-        (void)tree_edge_callback(+graph_node, +next_graph_node);
+        (void)tree_edge_callback(+graph_node, +edge_i, +next_graph_node);
         uninit_dfs_parent[next_graph_node] = graph_node;
         graph_node = next_graph_node;
         continue;
@@ -235,6 +241,86 @@ MJZ_CX_FN uintlen_t calculate_depth_first_intervals(
       zero_init_interval_begin, zero_init_interval_end, uninit_dfs_parent,
       edge_of_node_, visit_order, dummy_callback, dummy_callback,
       dummy_callback, dummy_callback, dummy_callback, dummy_callback);
+}
+
+template <version_t version_v, usable_index_range_c<version_v> interval_begin_t,
+          usable_index_range_c<version_v> interval_end_t>
+MJZ_CX_FN auto
+is_superset_interval_of_fn(interval_begin_t &interval_begin,
+                           interval_end_t &interval_end) noexcept {
+  return [&interval_begin, &interval_end](uintlen_t dom,
+                                          uintlen_t sub) noexcept -> bool {
+    if (interval_begin[dom] == 0 || interval_begin[sub] == 0)
+      return false;
+    return interval_begin[dom] <= interval_begin[sub] &&
+           interval_end[dom] >= interval_end[sub];
+  };
+};
+
+template <version_t version_v,
+          usable_index_range_c<version_v> dominance_interval_begin_t,
+          usable_index_range_c<version_v> dominance_interval_end_t,
+          usable_index_range_c<version_v> post_dominance_interval_begin_t,
+          usable_index_range_c<version_v> post_dominance_interval_end_t,
+          mutable_index_range_c<version_v> zero_init_interval_begin_t,
+          mutable_index_range_c<version_v> zero_init_interval_end_t,
+          mutable_index_range_c<version_v> uninit_dfs_parent_t,
+          class R = std::span<const uintlen_t>,
+          index_range_of_c<version_v> RIR_t>
+MJZ_CX_FN uintlen_t
+calculate_depth_first_intervals_given_both_dominance_intervals(
+    dominance_interval_begin_t &&dominance_interval_begin,
+    dominance_interval_end_t &&dominance_interval_end,
+    post_dominance_interval_begin_t &&post_dominance_interval_begin,
+    post_dominance_interval_end_t &&post_dominance_interval_end,
+    zero_init_interval_begin_t &&zero_init_interval_begin,
+    zero_init_interval_end_t &&zero_init_interval_end,
+    uninit_dfs_parent_t &&uninit_dfs_parent,
+    const basic_forest_t<version_v, R> &edge_of_node_, RIR_t &&visit_order,
+    auto &&entry_callback, auto &&tree_edge_callback, auto &&back_edge_callback,
+    auto &&cross_edge_callback, auto &&forward_edge_callback,
+    auto &&exit_callback) noexcept requires
+    requires(uintlen_t parent, uintlen_t entry_time, uintlen_t exit_time,
+             uintlen_t node, uintlen_t edge, uintlen_t adj, bool structured) {
+  { (void)entry_callback(+parent, +node, +entry_time) }
+  noexcept;
+  { (void)tree_edge_callback(+node, +edge, +adj, bool(structured)) }
+  noexcept;
+  { (void)back_edge_callback(+node, +edge, +adj, bool(structured)) }
+  noexcept;
+  { (void)cross_edge_callback(+node, +edge, +adj, bool(structured)) }
+  noexcept;
+  { (void)forward_edge_callback(+node, +edge, +adj, bool(structured)) }
+  noexcept;
+  { (void)exit_callback(+parent, +node, +exit_time) }
+  noexcept;
+}
+{
+  auto dominates = is_superset_interval_of_fn<version_v>(
+      dominance_interval_begin, dominance_interval_end);
+  auto post_dominates = is_superset_interval_of_fn<version_v>(
+      post_dominance_interval_begin, post_dominance_interval_end);
+  auto is_structured = [&](uintlen_t u, uintlen_t v) noexcept {
+    return dominates(u, v) || dominates(v, u) || post_dominates(v, u);
+  };
+  return calculate_depth_first_intervals<version_v>(
+      zero_init_interval_begin, zero_init_interval_end, uninit_dfs_parent,
+      edge_of_node_, std::forward<RIR_t>(visit_order), entry_callback,
+      [&](uintlen_t from, uintlen_t edge, uintlen_t to) noexcept {
+        return tree_edge_callback(+from, +edge, +to, !!is_structured(from, to));
+      },
+      [&](uintlen_t from, uintlen_t edge, uintlen_t to) noexcept {
+        return back_edge_callback(+from, +edge, +to, !!dominates(to, from));
+      },
+      [&](uintlen_t from, uintlen_t edge, uintlen_t to) noexcept {
+        return cross_edge_callback(+from, +edge, +to,
+                                   !!is_structured(from, to));
+      },
+      [&](uintlen_t from, uintlen_t edge, uintlen_t to) noexcept {
+        return forward_edge_callback(+from, +edge, +to,
+                                     !!is_structured(from, to));
+      },
+      exit_callback);
 }
 
 template <version_t version_v,
@@ -334,20 +420,21 @@ for_each_unreducibles_given_depth_first_and_dominance_intervals(
            depth_first_interval_end[dom] >= depth_first_interval_end[sub];
   };
 
-  auto adjs = edge_of_node_.range();
+  auto adjs = edge_of_node_.index_range();
 
   uintlen_t unreducibles_count{};
   for (uintlen_t node : visit_range) {
-    for (uintlen_t next : adjs[node]) {
+    for (uintlen_t edge_i : adjs[node]) {
+      uintlen_t next = edge_of_node_.edges[edge_i];
       const bool is_dfs_ancestor_ = is_dfs_ancestor(next, node);
       const bool is_dominator_ = dominates(next, node);
       if (!is_dfs_ancestor_ || is_dominator_) {
-        (void)call_back_reducibles(+node, +next, is_dfs_ancestor_,
+        (void)call_back_reducibles(+edge_i, +node, +next, is_dfs_ancestor_,
                                    is_dominator_);
         continue;
       }
       unreducibles_count++;
-      (void)call_back_unreducibles(+node, +next);
+      (void)call_back_unreducibles(+edge_i, +node, +next);
     }
   }
   return unreducibles_count;
@@ -373,7 +460,7 @@ MJZ_CX_FN void union_unreducibles_given_depth_first_and_dominance_intervals(
       dominance_interval_begin, dominance_interval_end,
       depth_first_interval_begin, depth_first_interval_end, edge_of_node_,
       visit_range,
-      [&](uintlen_t node, uintlen_t adj) noexcept {
+      [&](uintlen_t, uintlen_t node, uintlen_t adj) noexcept {
         ret.find_and_unite_root(adj, node);
       },
       [](auto &&...) noexcept {});

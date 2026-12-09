@@ -36,6 +36,19 @@ struct MJZ_maybe_trivially_relocatable basic_forest_t {
   T edges{};
   T nodes_index{};
 
+  MJZ_CX_FN bool invariant() const noexcept {
+    const uintlen_t nc = node_count();
+    const uintlen_t ec = edge_count();
+    if (0 == nc)
+      return 0 == ec;
+    if (nodes_index[uintlen_t()]) {
+      return false;
+    }
+    if (ec < nodes_index[uintlen_t(nc - 1)]) {
+      return false;
+    }
+    return std::ranges::is_sorted(nodes_index);
+  }
   MJZ_CX_FN auto basic_index_range() const noexcept {
     uintlen_t nodes_index_sz = node_count();
     return std::views::iota(uintlen_t(0), nodes_index_sz) |
@@ -136,9 +149,11 @@ struct MJZ_maybe_trivially_relocatable basic_forest_t {
   MJZ_CX_FN auto batchy_range(uintlen_t min, uintlen_t max) const noexcept {
     return range() | batchy_range_filter(min, max);
   }
+  // meaningful on SCC return value
   MJZ_CX_FN auto cyclic_range() const noexcept {
     return batchy_range(2, uintlen_t(-1));
   }
+  // meaningful on SCC return value
   MJZ_CX_FN auto acyclic_range() const noexcept { return batchy_range(0, 2); }
 
   MJZ_CX_FN basic_forest_t<version_v, std::vector<uintlen_t>>

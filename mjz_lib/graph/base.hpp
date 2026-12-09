@@ -170,6 +170,7 @@ template <mutable_index_iter_c iter_t> struct word_call_stack_t {
     stack_pointer--;
     asserts(base_pointer <= stack_pointer);
   };
+  // the object T  below is an agragate of uintlen_t& es . not uintlen_t
 
   template <class T, size_t... Is>
   MJZ_CX_FN auto abs_object_impl(uintlen_t offset,
