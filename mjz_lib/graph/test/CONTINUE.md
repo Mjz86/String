@@ -1,111 +1,82 @@
-# CONTINUE -- next-session state ( fix branch , the AES round )
+# CONTINUE -- next-session state ( fix branch , the u128 block&ret round )
 
 read this first , then ` git log --oneline -8 ` to see where we are .
 
 ## where the work stands
 
 - repo : https://github.com/Mjz86/String , branch fix
-- local fix is AHEAD of origin/fix ( not pushed , no credentials ) :
-  NINE commits on top of 7cfc78b -- the canonicalization round ( the
-  namespace flip , the inverse retirement , the ssa_ns table-face
-  move , the structure return-value fix , the CSR sweep , the s77
-  fuzz round , the ALGO re-face ) , the 51b4242/0f4fd3a round ( the
-  interval-check factory sweep + the dummy_lambda_t sweep ) , the
-  4f729ed/9371a89 round ( the factory 's base.hpp move + reach.hpp
-  's two bracket sites + the s45f undirect-forest fuzz + the ALGO
-  re-anchor ) , the dc7b7df/98b73ba round ( the s78 csr invariant
-  fuzz + the original-contract check ) , the aaf57dd round ( THE
-  100 % COVERAGE ASK -- the audit + the six new rounds s78-s83 ,
-  every real gap closed + the coverage ruling in ALGO ) , the 7cfc78b
-  round ( the line/code coverage analysis -- COVERAGE.md , the
-  download copy + the missed-line detail ) , and the 7e0b5e1
-  ABSORPTION + the coverage-increase round ( the author 's tree =
-  the delivered state behind a clang-format pass , but the NINE
-  untracked-new files rode past a git add -u apply -- COVERAGE.md ,
-  s45f , s77 , s78 , s79-s83 restored whole , his format pass kept
-  as the base ; then the increase ask : the empty-dead instantiation
-  discovery + the seven corpus edits -- s18 / s19 / s26 / s34 /
-  s36a / s59 / s63 , each degenerate face now rides ONE hoisted
-  closure set over BOTH the empty AND a live shape -- 92.77 % ->
-  95.21 % , -520 dark lines , 23 files at 100 % , the COVERAGE.md +
-  download reports refreshed ) , then the e22497a ABSORPTION + the
-  constexpr AES-256 round ( his tree = our 3bb0282 state behind a
-  pure clang-format pass , the fifteen rewrapped files , -X theirs
-  keeps his format as the base , the post-merge diff over mjz_lib/
-  EMPTY ; then opt/aes.hpp + graph/test/aes_test.hpp : the FIPS-197
-  constexpr single-block pair over uintN_t<version_v,256> , its own
-  OpenSSL-linked TU separate from the graph fuzzing , the compile
-  time + runtime KAT battery , the two word orders , the live EVP
-  differential , the carry contracts , the roundtrip ) . origin/fix
-  at session close : e22497a ( the eleven mid-session upstream
-  commits absorbed : 0f4fd3a , 51b4242 , 4f729ed , 9371a89 ,
-  dc7b7df , 98b73ba , aaf57dd , 7cfc78b the asks , 7e0b5e1 +
-  e22497a the format-pass applies -- ALL DONE , see
-  SESSION_SUMMARY ) .
+- origin/fix @ 8d76c6f ( TWO landings this session : 99bcd55 the
+  doc-only dot re-land , then mid-loop 22d1969 the author 's OWN
+  completion -- his opt/aes.hpp + test/aes_test.hpp , the
+  ORIGINALS with the original six pinned vectors -- plus 8d76c6f
+  the .gitignore-only task commit " make the algo use 128 uint
+  block&ret " ) . local fix carries THREE commits over it : the
+  RE-RESTORE ( f55cfae -- the three dropped files rebuilt from the
+  ALGO contract + the OpenSSL oracle ; retired UNMERGED when the
+  author 's originals landed -- published-beats-regenerated , the
+  contingency this file carried ) , the merge ( --theirs on both
+  files ) , and the TASK : the two cipher faces now take the
+  block as uintN_t<version_v,128> and answer a u128 ( the key
+  stays the full u256 ) -- u256_from_le_bytes generalized to
+  u_from_le_bytes<version_v, n_bits, n_bytes> , the test rewired
+  ( the KAT rows ' zero high limbs dropped , the u128_limbs
+  builder , the u128 fuzz draw , the u256 carry contracts retired
+  with the wider carrier ) , ALGO re-anchored to the refaced
+  file . every gate green on the u128 face ( seed 1 x 2000 =
+  12,028 + 3 x 120,028 checks 0 fails , ASAN , strict , battery
+  12/0 , fuzz smoke 60 iters 0 ) .
 - THE MINIJZC SIDE : https://github.com/Mjz86/minijzc , main , ONE
-  local commit ( the consumer ports + the ssa_ns table face + the
-  CSR re-faces + the dead-test cleanup ) ahead of origin/main @
-  1bc656e -- the namespace
-  flip ( graph_ns::opt_ns , the flattened sub-namespaces , the
-  using-face ) , the ssa_ns table face in its own tree (
-  src/minijz/ir/ssa_tables.hpp , wired via ssa_generic.hpp ) , the
-  CSR re-face ports ( licm 's per-round pack INSIDE build_fn -- the
-  refresh-channel lesson , regalloc 's forest-is-the-answer ,
-  taildup 's bvals rows , sccp 's packed engine fields , splice 's
-  forest preds ) , the dead inverse/table-face tests dropped with
-  the members they tested . gates all green : units 6495/0 ( the
-  count dropped from 6507 -- the retired tests ) , demo 206/0 ,
-  selftest 208/0 , fuzz=100 clean , fuzz-kernels 59x30000 clean .
-  the vendored mjz_lib/ ( gitignored ) carries the re-anchored tree
-  ( both vendor copies -- mjz_lib/ and scripts/mjz_lib/ -- are
-  byte-identical mirrors of String 's mjz_lib ) . THE HAND-ROLLED
-  build/Makefile is a LOCAL artifact : -j1 , -DMJZ_MULTI_CPP , NO
-  HEADER DEPS -- ` make -f build/Makefile touch ` after any header
-  edit ( the stale .o lesson -- THIS SESSION stepped on it again :
-  the make build segfaulted on stale objects while the fresh ASAN
-  TU was green ; touch FIRST , always ) . AND the runtests gate
-  now spells ` --demo ` ( the ` demo ` typo predates this session
-  -- a never-green gate rots silently , see IMPORTANT ) .
+  local commit ( the silent-arm round , the fz3.c ask : try_if 's
+  dead-diamond collapse , the implicit-arm gate unification , the
+  label sweep ; bugrepro/empty_if.mjz the repro ) ahead of
+  origin/main @ 7f42bec -- d53baa0 , all its gates green at commit
+  time . THE OPEN THREAD added this round : try_if 's terminal-arm
+  ladder ( emit_c_impl.hpp ~964 ) sits BEHIND the j == NONE bail (
+  ~856 ) -- a branch whose arms BOTH return ( the taildup 'd guard
+  shape , fz3 's L73 / the sc7 repro ) can never take the terminal
+  then-only form even when it exists ; the fix would check the
+  terminal arms BEFORE the join requirement . AND the verified
+  theory for the next round 's context : the && lowering is a
+  double test with a shared false-merge ( the arm-overlap refusal
+  + the b1->b3 cross edge ) -- a structured-condition recovery
+  pass ( the No-More-Gotos lineage : re-synthesize ` if (A && B) `
+  from the two-guard pattern ) is the textbook answer if the
+  author ever asks for fewer corpus gotos .
+  the vendored mjz_lib/ ( gitignored ) still rides the
+  canonicalization-round vendor -- a re-sync to the restored tree
+  is a next-session item if minijzc 's build wants the cipher .
+  THE HAND-ROLLED build/Makefile is a LOCAL artifact : -j1 ,
+  -DMJZ_MULTI_CPP , NO HEADER DEPS -- ` make -f build/Makefile
+  touch ` after any header edit ( the stale .o lesson -- touch
+  FIRST , always ) .
 
 ## what this session shipped ( see SESSION_SUMMARY.md for the record )
 
-- THE e22497a ABSORPTION : the author 's tree was our delivered
-  state behind a pure clang-format pass ( the fifteen rewrapped
-  files , no content delta -- verified tree-vs-tree BEFORE the
-  merge ) ; the -X theirs merge keeps his format as the base , the
-  post-merge diff over mjz_lib/ is EMPTY .
-- THE CONSTEXPR AES-256 ( opt/aes.hpp ) : aes256_encrypt_block /
-  aes256_decrypt_block , both 2 x uintN_t<version_v,256> -> u256 ,
-  FIPS-197 exactly ; the key = the u256 's 32 LE bytes , the block
-  = the low 128 bits ( high ignored + answer zero-extended -- both
-  stated at the face AND fuzzed ) ; the tables COMPUTED by
-  constexpr factories ( the GF ( 2^8 ) a^254 inverse + the affine
-  map -- no hand-copied byte ) ; ALGO carries the full entry set .
-- THE STANDALONE TEST ( graph/test/aes_test.hpp + scripts/
-  aes_runner.cpp , -lcrypto ) : NEVER part of run_all_graph_tests
-  ( the battery stays OpenSSL-free -- the alllib.hpp NOT-part block
-  documents it ) ; the FIPS-197 C.3 KAT + six pinned vectors (
-  generated + verified against an OpenSSL-backed python ) , at
-  COMPILE time ( static_assert , both directions ) and at runtime ;
-  the default + the BE-words version flavors ( the uintN_t storage
-  face 's first-ever instantiation ) ; the live OpenSSL EVP
-  differential ( --iters / --seconds / --seed / --quiet via the
-  fuzz 's own cmdline.hpp typed spec ) ; the carry contracts + the
-  roundtrip . 12 checks a draw , ~0.1 s per 1000 iters .
-- THE DEBUG ARC + TWO NEW IMPORTANT PITFALLS : the typed-from-memory
-  inv_mix_columns rows ( the wrong-matrix symptom : encrypt right ,
-  decrypt wrong , compile-time agreeing with runtime on the wrong
-  answer -- a constexpr-vs-runtime divergence ruled OUT by the
-  constexpr-variable dump ) and the lying-python-reference trap (
-  pow ( a , 254 , 256 ) is integer modpow , not GF exponentiation --
-  pin every reference against a PUBLISHED table first ) ; the
-  BE-words / int-literal nth_word -Wsign-conversion find .
-- THE GATES : the AES TU ( seed 1 x 1000 : 12,028 checks ; seeds
-  2/3/4 x 20,000 : 720,084 checks -- 0 fails everywhere ; ASAN+
-  UBSAN 2,000 iters clean ; strict -W face clean on gcc ) ;
-  battery 12/0 ( the aes.hpp include chain now rides the aggregate
-  ) ; graph fuzz 60 iters 0 fails ( the post-absorption smoke ) ;
-  the minijzc side re-synced + its gates re-run ( see below ) .
+- THE u128 BLOCK&RET TASK ( 8d76c6f 's ask ) : the cipher faces '
+  block parameter and return are uintN_t<version_v,128> -- the
+  byte builder generalized ( u_from_le_bytes ) , the banner
+  contract restated ( the block IS the full u128 , nothing rides
+  a wider carrier ) , the test's u256 carry contracts ( ignore
+  high / zero-extend ) retired with the wider carrier , the
+  OpenSSL differential + the KAT battery + both word orders kept
+  on the new face .
+- THE ANSWERS ( no code ) : the fz3.c empty-else/goto anatomy ( NOT
+  structure.hpp 's doing -- the emitter 's routed fallback ; the
+  double-test && lowering , the arm-overlap refusal , the b1->b3
+  cross edge , the taildup join-deletion ) and the theory answer (
+  a short circuit IS a structured program -- the Boehm-Jacopini
+  selection ; the fz3.c artifacts are its boundary , not the
+  counterexample ) .
+- THE RE-RESTORE : the three dropped files rebuilt + gated ; ALGO
+  's aes.hpp section re-anchored to the rebuilt file ( 64 / 74 /
+  86-119 / 133-157 / 164 / 193-244 / 268 / 302 ) with the
+  verified-by lines restated for the regenerated battery .
+- TWO LANDMINES re-confirmed the hard way : the display-split pin
+  typing ( 1a5da4c1 read as 1a a5 da 4c -- the mechanical python
+  diff caught it , byte 25 ) and the ALGO complexity line AS
+  CONTRACT ( the 15-mul gf_inv square-and-multiply loop rewritten
+  to the pinned 13-mul chain : a^127 by 6 squarings + 6 muls ,
+  then the final square ) .
 
 ## the standing protocol ( unchanged )
 

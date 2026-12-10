@@ -35,6 +35,9 @@
 
 // folder
 
+#if __has_include("aes.hpp")
+#include "aes.hpp"
+#endif
 #if __has_include("ring.hpp")
 #include "ring.hpp"
 #endif

@@ -233,3 +233,17 @@ THE BE-WORDS FIRST INSTANTIATION ( the aes round ) : nothing in the
   -- always pass uintlen_t into nth_word ; the lib 's own
   internals stay clean ( they spell uintlen_t ) , and the warning
   dies at the call site without touching uintN.hpp .
+THE GREEN-BUILD LYING-DOCS TRAP ( the 99bcd55 round ) : a re-land
+  can carry the round 's DOC edits but DROP its NEW FILES ( the
+  git-add-u shape , now THREE for three : the nine corpus files ,
+  the aes trio ) -- and the tree still BUILDS GREEN because the
+  __has_include guards hide the absence , while ALGO documents
+  functions the tree does not carry . a green build is NOT an
+  absorbed round : grep every file the docs CLAIM against the tree
+  ( the doc-claims-vs-tree check ) before the loop closes . and
+  when a re-restore must be rebuilt from the docs : the ALGO
+  complexity line IS the contract ( the 13-mul gf_inv chain , not
+  the 15-mul loop ) , and every pin rides a generated or published
+  source -- the display-split pin typing ( 1a5da4c1 mis-split as
+  1a a5 da 4c ) is caught only by a MECHANICAL diff against the
+  oracle 's bytes , never by eyeballing .

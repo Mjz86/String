@@ -3489,9 +3489,9 @@ The family banner + THE SHARED SCOPED DOMINATOR PREORDER. The banner includes `.
 - style: canon.
 
 ### opt/aes.hpp -- origin: fix
-The constexpr AES-256 single-block cipher, FIPS-197 exactly (Nk=8, Nb=4, Nr=14): two pure faces `aes256_encrypt_block<version_v>(key, block)` / `aes256_decrypt_block<version_v>(key, block)`, both u256-in/u256-out over the lib's own `uintN_t<version_v,256>` (the key IS the full u256, its 32 little-endian bytes the FIPS key bytes; the block rides the LOW 128 bits, high half ignored, answer zero-extended the same way -- the byte view spelled through `nth_word`, so the version's word storage order never leaks). The whole cipher is constexpr: the S-box / inverse S-box / Rcon tables are COMPUTED by their constexpr factories (the GF(2^8) inverse by a^254 squaring + the affine map -- nothing hand-copied), the 240-byte schedule + 14 rounds run equally at compile time and at runtime. Tested by its own standalone TU (graph/test/aes_test.hpp + scripts/aes_runner.cpp, linked -lcrypto -- NOT part of run_all_graph_tests: the battery stays OpenSSL-free), separate from the graph fuzzing by contract.
+The constexpr AES-256 single-block cipher, FIPS-197 exactly (Nk=8, Nb=4, Nr=14): two pure faces `aes256_encrypt_block<version_v>(key, block)` / `aes256_decrypt_block<version_v>(key, block)` -- the KEY is the full `uintN_t<version_v,256>` (its 32 little-endian bytes the FIPS key bytes) , the BLOCK and the ANSWER are `uintN_t<version_v,128>` (the block's 16 LE bytes are the block bytes in FIPS input order -- nothing rides a wider carrier; the answer is a u128 the same way -- the byte view spelled through `nth_word`, so the version's word storage order never leaks). The whole cipher is constexpr: the S-box / inverse S-box / Rcon tables are COMPUTED by their constexpr factories (the GF(2^8) inverse by a^254 squaring + the affine map -- nothing hand-copied), the 240-byte schedule + 14 rounds run equally at compile time and at runtime. Tested by its own standalone TU (graph/test/aes_test.hpp + scripts/aes_runner.cpp, linked -lcrypto -- NOT part of run_all_graph_tests: the battery stays OpenSSL-free), separate from the graph fuzzing by contract.
 
-#### `le_byte_of<version_v, n_bits>(v, j)` -- line 62
+#### `le_byte_of<version_v, n_bits>(v, j)` -- line 60
 - summary: the little-endian byte face of a fixed big int: byte j = bits [8j, 8j+8) of the value, spelled `nth_word(j >> 3) >> ((j & 7) * 8)` -- endian-of-the-machine-proof.
 - complexity: O(1) time and space.
 - strengths: the one byte convention every aes.hpp face and the test's OpenSSL differential speak; works for every 64-multiple width.
@@ -3499,15 +3499,15 @@ The constexpr AES-256 single-block cipher, FIPS-197 exactly (Nk=8, Nb=4, Nr=14):
 - style: canon.
 - verified: the AES test ( every key/block extraction on both word orders ).
 
-#### `u256_from_le_bytes<version_v, n_bytes>(bytes)` -- line 69
-- summary: the inverse byte face: builds a u256 from its first `n_bytes` LE bytes (the rest zero) -- the zero-extended answer state of both cipher faces.
+#### `u_from_le_bytes<version_v, n_bits, n_bytes>(bytes)` -- line 68
+- summary: the inverse byte face: builds a `uintN_t<version_v, n_bits>` from its first `n_bytes` LE bytes (the rest zero) -- the u128 answer state of both cipher faces (the generic width replaced the old u256-only builder when the block face went 128-bit).
 - complexity: O(n_bytes) time, O(1) space.
-- strengths: `static_assert(n_bytes <= 32)` at the face.
+- strengths: `static_assert(n_bytes <= n_bits / 8)` at the face; one builder for every width the cipher speaks.
 - weaknesses: none.
 - style: canon.
 - verified: the AES test ( every cipher answer rides it out ).
 
-#### `aes_detail_ns::gf_mul(a, b)` / `gf_inv(a)` / `sbox_byte(a)` -- lines 87 / 101 / 113
+#### `aes_detail_ns::gf_mul(a, b)` / `gf_inv(a)` / `sbox_byte(a)` -- lines 86 / 100 / 112
 - summary: the GF(2^8) arithmetic: the xtime carry-chain product (modulus x^8+x^4+x^3+x+1), the multiplicative inverse as a^254 by repeated squaring (6 squarings, 0 = 0), and the S-box entry as the inverse followed by the affine map (b'_i = b_i + b_(i+4) + b_(i+5) + b_(i+6) + b_(i+7) + c_i, c = 0x63).
 - complexity: gf_mul O(8) fixed; gf_inv O(13 gf_mul) fixed; sbox_byte O(1 gf_inv + 8) fixed -- all O(1), typical == worst (no input-dependent branches).
 - strengths: the entire table construction is derived from the FIPS definition -- a typo anywhere in the tables is impossible by construction; the KAT + the live OpenSSL differential pin it end to end.
@@ -3515,7 +3515,7 @@ The constexpr AES-256 single-block cipher, FIPS-197 exactly (Nk=8, Nb=4, Nr=14):
 - style: canon.
 - verified: the AES test ( sbox[0..15] + rcon[1..8] against the published FIPS tables + every block ).
 
-#### `aes_detail_ns::make_sbox()` / `make_inv_sbox()` / `make_rcon()` + the three MJZ_MCONSTANT tables -- lines 127 / 134 / 142 / 150-152
+#### `aes_detail_ns::make_sbox()` / `make_inv_sbox()` / `make_rcon()` + the three MJZ_MCONSTANT tables (aes_sbox_v / aes_inv_sbox_v / aes_rcon_v) -- lines 126 / 133 / 141 / 149-151
 - summary: the compile-time table factories: the S-box over all 256 inputs, the inverse S-box as the inverse permutation, the Rcon doublings (rcon[i] = x^(i-1)); all three land as `MJZ_MCONSTANT(auto)` constant-initialized tables (computed at compile time, .rodata at runtime).
 - complexity: O(256 x 13 gf_mul) build, each O(1) read -- zero runtime cost.
 - strengths: no hand-copied byte anywhere in the lib.
@@ -3523,7 +3523,7 @@ The constexpr AES-256 single-block cipher, FIPS-197 exactly (Nk=8, Nb=4, Nr=14):
 - style: canon.
 - verified: the AES test ( the published-table match + the KAT chain ).
 
-#### `aes_detail_ns::make_schedule256(key)` -- line 164
+#### `aes_detail_ns::make_schedule256(key)` -- line 162
 - summary: the 240-byte AES-256 key schedule (the 60 four-byte words, flat, FIPS order: word w's byte j at [4w+j], the master key's 32 bytes ARE words 0..7 positionally) with the AES-256 extra SubWord at w % 8 == 4 and the RotWord+SubWord+Rcon at w % 8 == 0.
 - complexity: O(52) word steps, each O(4) -- fixed O(1) (typical == worst); O(240 bytes) space.
 - strengths: byte-serial (no 32-bit endianness anywhere -- the schedule bytes compare positionally against any reference); the flat layout makes AddRoundKey a positional XOR (st[i] ^= w[16*round + i]).
@@ -3531,24 +3531,24 @@ The constexpr AES-256 single-block cipher, FIPS-197 exactly (Nk=8, Nb=4, Nr=14):
 - style: canon.
 - verified: the AES test ( the schedule bytes 32..63 against the independent python reference + the KAT chain ).
 
-#### `aes_detail_ns::add_round_key / sub_bytes / inv_sub_bytes / shift_rows / inv_shift_rows / mix_columns / inv_mix_columns` -- lines 195 / 202 / 206 / 212 / 219 / 226 / 236
+#### `aes_detail_ns::add_round_key / sub_bytes / inv_sub_bytes / shift_rows / inv_shift_rows / mix_columns / inv_mix_columns` (the aes_state_t primitives) -- lines 194 / 200 / 204 / 210 / 217 / 224 / 234
 - summary: the seven round primitives over the FIPS flat state (st[r + 4c] = s[r][c], i.e. byte i of the block IS state position i): the positional key XOR, the table substitutions, the row rotations (left-r encrypt, right-r decrypt), and the two column mixes (the [2 3 1 1] forward circulant and the [14 11 13 9] inverse).
 - complexity: each O(16) fixed (mix_columns: O(16 gf_mul)) -- typical == worst.
-- strengths: each is a named constexpr step -- the debug probe walked them round by round against the python reference; the inverse pair is spelled symmetrically (the inv_shift_rows mod arithmetic (c + 4 - r) & 3 avoids the negative-mod trap).
+- strengths: each is a named constexpr step (a debug probe can walk them round by round against a reference); the inverse pair is spelled symmetrically (the inv_shift_rows mod arithmetic (c + 4 - r) & 3 avoids the negative-mod trap).
 - weaknesses: none.
 - style: canon.
-- verified: the AES test ( round-by-round against python on the FIPS C.3 vector, then the full differential ).
+- verified: the AES test ( the C.3 schedule row against the independent python + the KAT chain + the full differential ).
 
-#### `aes256_encrypt_block<version_v>(key, block)` -- line 260
-- summary: one FIPS-197 AES-256 block: AddRoundKey(0), 13 x (SubBytes, ShiftRows, MixColumns, AddRoundKey), then the final (SubBytes, ShiftRows, AddRoundKey(14)); key = the u256's 32 LE bytes, block = its low 16 LE bytes, answer zero-extended.
-- complexity: O(1) fixed (one 240-byte schedule + 14 rounds x 16 bytes x O(1) primitives); O(1) stack space (352 bytes of arrays) -- typical == worst.
-- strengths: pure + noexcept + constexpr end to end (the static_assert KAT battery runs it in the compiler); the u256 carry contract is stated at the face (high half ignored in, zero out).
+#### `aes256_encrypt_block<version_v>(key, block)` -- line 258
+- summary: one FIPS-197 AES-256 block: AddRoundKey(0), 13 x (SubBytes, ShiftRows, MixColumns, AddRoundKey), then the final (SubBytes, ShiftRows, AddRoundKey(14)); key = the u256's 32 LE bytes, block = the u128's 16 LE bytes, answer a u128.
+- complexity: O(1) fixed (one 240-byte schedule + 14 rounds x 16 bytes x O(1) primitives); O(1) stack space -- typical == worst.
+- strengths: pure + noexcept + constexpr end to end (the static_assert KAT battery runs it in the compiler); the key-u256 / block-u128 split is stated at the face and pinned by the OpenSSL differential.
 - weaknesses: per-call schedule (see make_schedule256); no key-schedule reuse face yet.
 - style: canon.
-- verified: the AES test ( FIPS-197 C.3 + 6 pinned vectors, compile time AND runtime, both u256 word orders, 3000+ x 12-check OpenSSL differentials ).
+- verified: the AES test ( FIPS-197 C.3 + 6 pinned vectors, compile time AND runtime, both word orders ( the u256 key face and the u128 block face ) , 60k+ live OpenSSL encrypt differentials ).
 
-#### `aes256_decrypt_block<version_v>(key, block)` -- line 285
-- summary: the FIPS-197 InvCipher over one block: AddRoundKey(14), rounds 13..1 x (InvShiftRows, InvSubBytes, AddRoundKey, InvMixColumns), the final (InvShiftRows, InvSubBytes, AddRoundKey(0)) -- the same flat state, the same schedule.
+#### `aes256_decrypt_block<version_v>(key, block)` -- line 283
+- summary: the FIPS-197 InvCipher over one block: AddRoundKey(14), rounds 13..1 x (InvShiftRows, InvSubBytes, AddRoundKey, InvMixColumns), the final (InvShiftRows, InvSubBytes, AddRoundKey(0)) -- the same flat state, the same schedule, the u128 block face.
 - complexity: O(1) fixed (same shape as the encrypt face -- the InvMixColumns gf_mul chain is equally 16 muls a round); O(1) stack space.
 - strengths: the exact FIPS round order (the equivalent-inverse-cipher reordering is NOT taken -- the plain InvCipher keeps the audit trail straight); constexpr + pure; decrypt(encrypt(k, b)) == b proven by the fuzz roundtrips.
 - weaknesses: same per-call schedule note.

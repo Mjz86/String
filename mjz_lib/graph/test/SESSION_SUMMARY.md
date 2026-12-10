@@ -1,4 +1,135 @@
-# the session summary ( fix branch , 2026-12-11 , the e22497a absorption + the constexpr AES-256 round )
+# the session summary ( fix branch , 2026-12-11 , the 99bcd55+22d1969 absorptions : the AES file re-restore then the u128 block&ret task + the short-circuit theory round )
+
+## the ask
+
+two turns , riding the standing protocol ( the upstream loop at open /
+per-commit / close , the four docs , the zip with .git for BOTH
+repos , one last loop check ) :
+
+" whats the reason for an empty else block just to have it block
+another blocks structure via a goto , is this what structure.hpp
+gave ??! " ( with the minijz-generated fz3.c pasted ) , then " read
+important.md , also , is a short circuit a structured program ? " ,
+then the session-end nudge ( " why no zip ? " ) .
+
+## where the round stood at open
+
+- upstream at open : origin/fix @ 99bcd55 -- the author 's dot
+  re-land of the AES round , and the round-NINE apply shape a THIRD
+  time : the commit carried the round 's DOC edits ( ALGO +67 ,
+  IMPORTANT +26 , SESSION_SUMMARY +90 , CONTINUE reshaped , the two
+  alllib __has_include guards ) but NOT the three NEW files (
+  opt/aes.hpp , test/aes_test.hpp , scripts/aes_runner.cpp ) -- the
+  tree built green ( the guards hide the absence ) while ALGO
+  documented functions the tree did not carry . the pitfall is
+  logged ( the green-build lying-docs trap ) .
+- the previous session 's local commits and the delivered zips were
+  lost with the sandbox ( re-cloned from origin ) -- the only
+  surviving spec was the ALGO.md the author himself landed .
+- the minijzc side : main @ d53baa0 ( the silent-arm round , the
+  fz3.c ask 's answer ) , one ahead of origin/main @ 7f42bec ,
+  unpushed .
+- MID-LOOP ( the per-commit fetch ) : upstream landed TWO more --
+  22d1969 the author 's own completion of the re-land ( his
+  opt/aes.hpp + test/aes_test.hpp , the ORIGINALS with the original
+  six pinned vectors ) and 8d76c6f " make the algo use 128 uint
+  block&ret " ( a .gitignore-only diff -- the empty-commit-as-prompt
+  pattern : the message IS the task ) .
+
+## what shipped
+
+- THE ANSWERS ( pure analysis , no code ) : the empty-else/goto
+  shape is NOT structure.hpp 's doing -- the SESE engine only
+  classifies ( the dom/pdom/loop tables + the removed cross /
+  irreducible list ) ; the visible artifacts are the C emitter 's
+  own ladder falling to the routed form , verified end to end by
+  repro ( sc5-sc8 : guard-goto + bare labeled merge + the label
+  squatting inside else braces ) and by --print-ir traces . the
+  anatomy : the && lowering is a DOUBLE test with a SHARED false
+  merge ( left-test b0 / right-test b1 -> merge b3 -> join b4 ) ;
+  with the result dead the merge empties ( phi-DCE ) ; try_if( b0 )
+  refuses on arm OVERLAP ( the true-arm flood runs through the
+  merge -- " the arms re-converge before the join " ) ; the
+  right-test 's false edge ( b1->b3 ) is a genuine step-4 CROSS
+  edge ( none of a dom b / b dom a / b pdom a -- the true path
+  skips the merge ) ; TAILDUP deletes joins outright on small
+  tails ( both arms return , pdom NONE , the line-856 bail ) .
+  the THEORY answer : a short circuit IS structured control flow
+  ( Boehm-Jacopini selection -- the diamond , SESE by
+  construction ; a program built from pure && is exactly as
+  structured as its nested-if desugaring ) ; the fz3.c artifacts
+  are the boundary , not the counterexample ( Kosaraju 1974 : the
+  escape family -- &&/||/?: conditionals , break/continue/return
+  scoped jumps , goto the unstructured remainder ) .
+- THE RE-RESTORE ( the absorption debt , the round 's code work ) :
+  the three dropped files REBUILT from the ALGO.md contract ( the
+  author accepted the doc -- it IS the spec ) + FIPS-197 + an
+  OpenSSL-backed python oracle ( scripts/aes_reference.py on the
+  delivery side ) : opt/aes.hpp verbatim to the ALGO entries (
+  le_byte_of / u256_from_le_bytes / the GF(2^8) trio / the three
+  computed tables / make_schedule256 / the seven round primitives /
+  the two constexpr faces , the byte contract kept -- key = the
+  full u256 's 32 LE bytes , block = the low 16 , answer
+  zero-extended , everything through nth_word ) ; test/aes_test.hpp
+  ( the FIPS C.3 vector + SIX REGENERATED pinned vectors -- every
+  answer verified against OpenSSL EVP when generated , the six
+  originals were lost with the sandbox -- the published-table pins
+  sbox[0..15] + rcon[1..8] + the C.3 schedule row 32..63 , the
+  COMPILE-time static_assert battery on BOTH word orders , the
+  runtime re-check , the 12-check live EVP differential per draw ,
+  the carry contracts , the roundtrip , the typed cmdline spec
+  --iters/--seconds/--seed/--quiet ) ; scripts/aes_runner.cpp ( the
+  -lcrypto TU ) . TWO landmines on the way , both the old flavor :
+  the schedule-row pin typed from the display split 1a5da4c1 as 1a
+  a5 da 4c ( the eyeball trap -- the mechanical python diff caught
+  it , byte 25 ) , and gf_inv first spelled as the 15-mul
+  square-and-multiply loop where the ALGO contract pins the 13-mul
+  chain ( a^127 by 6 squarings + 6 muls , then the final square )
+  -- the complexity line IS the contract .
+- THE ABSORPTION + THE u128 TASK ( the loop 's second half ) : the
+  merge resolved --theirs on both files ( his originals are the
+  base , our rebuilt pair retired -- published-beats-regenerated ,
+  exactly the contingency the CONTINUE note carried ) ; then the
+  task on his base : the two faces now take the block as
+  uintN_t<version_v,128> and answer a u128 ( the key stays the
+  full u256 ) -- u256_from_le_bytes generalized to
+  u_from_le_bytes<version_v, n_bits, n_bytes> ( static_assert
+  n_bytes <= n_bits/8 ) , the banner byte contract restated ( the
+  block IS the full u128 , nothing rides a wider carrier ) ; the
+  test rewired in place : the KAT table 's pt/ct rows dropped
+  their zero high limbs , the u128_limbs builder + the
+  dump_answer128 face , the fuzz draw 's block a random u128 ,
+  and the old u256 carry contracts retired with the wider carrier
+  ( no high half to ignore , no zero-extension to check -- the
+  remaining contracts : enc-vs-openssl , dec-vs-openssl , the
+  roundtrip , both word orders ) .
+- THE BYPRODUCT FINDING ( minijzc 's next round , logged in its
+  CONTINUE ) : try_if 's terminal-arm ladder ( emit_c_impl.hpp
+  ~964 ) sits BEHIND the j == NONE bail ( ~856 ) -- a branch whose
+  arms both return ( the taildup 'd guard shape , fz3 's L73 ) can
+  never take the terminal then-only form even when it exists ;
+  fz3 's ` if ( r1 >= 0 ) goto L6 ; ` could be ` if ( r1 < 0 ) {
+  ... } ` .
+
+## the gates
+
+- the AES TU ( the u128 face ) : seed 1 x 2,000 : 12,028 checks 0
+  fails ; seeds 2/3/4 x 20,000 each : 3 x 120,028 checks 0 fails ;
+  ASAN+UBSAN 2,000 iters clean ; strict face clean under the full
+  -W set on gcc ( the runner TU ) .
+- battery 12/0 ( aes.hpp rides the aggregate again through the
+  __has_include guard ) ; graph fuzz smoke 60 iters : 349,151
+  checks + 1,290,054 div-magic , 0 fails .
+- ALGO 's aes.hpp section re-anchored to the refaced file ( the
+  u_from_le_bytes entry for the retired u256_from_le_bytes , the
+  face entries ' key-u256 / block-u128 split , the verified-by
+  lines restated for the u128 battery ) .
+- the earlier rebuilt-pair gates ( the u256 face , before the
+  author 's originals landed ) : the same battery shape all green
+  ( 24,016 + 3 x 240,016 checks , ASAN , both strict faces ) --
+  the pair retired unmerged into the author 's files .
+
+## the prior round ( 2026-12-11 , the e22497a absorption + the constexpr AES-256 round )
 
 ## the ask
 
