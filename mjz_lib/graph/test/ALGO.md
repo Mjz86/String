@@ -4144,5 +4144,10 @@ Dominator-scoped value numbering (const/phi/bin keys, scoped table with three fl
 ### opt/alllib.hpp -- origin: fix
 The opt-family include aggregator: ~29 `#if __has_include(...)` guards over base/mark/vn/sccp/cfg/inv/ren/shape/route/alias/mem/interval/ai/ipa/equi/liveness/layout/escape/dse/cse/region/linform/divcert/census/edge/split/fix/hoist/apply. No functions, no style content beyond the guard pattern itself.
 
----
+- the files that originate IN FIX (don't exist in main) are:
 
+biconnect.hpp, bits.hpp, constraints.hpp, cut.hpp, dependence.hpp, distances.hpp, euler.hpp, flow.hpp, inverse.hpp, layout.hpp, lcm.hpp, lcssa.hpp, matching.hpp, mst.hpp, opt/* (whole dir), pressure.hpp, rmas.hpp, schedule.hpp, shrinkwrap.hpp, ssa_debug.hpp, ssa_opt.hpp, ssa_rename.hpp, use_lists.hpp, test/*
+
+- The files that originate in MAIN (author style, but may have been modified in fix):
+
+algo.hpp, alllib.hpp, base.hpp, bdeps.hpp, bijective.hpp, cd.hpp, color.hpp, csr.hpp, deps.hpp, dijkstra.hpp, dom.hpp, dot.hpp, dsu.hpp, idf.hpp, loop.hpp, optimize.hpp, rdeps.hpp, reach.hpp, regalloc.hpp, scc.hpp, search.hpp, sequence.hpp, ssa.hpp, ssa_destruct.hpp, stated.hpp, udeps.hpp
