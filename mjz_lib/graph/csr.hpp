@@ -594,6 +594,61 @@ MJZ_CX_FN treversal_result_t<version_v> make_basic_inv_forest_callbacked(
 
 template <version_t version_v>
 MJZ_CX_FN basic_forest_t<version_v, std::vector<uintlen_t>>
+make_basic_undirect_forest_from_directed(const auto &range_of_range,
+                                         const uintlen_t node_count,
+                                         auto &&edge_map_callback,
+                                         auto &&node_size_callback,
+                                         auto &&pram_callack) noexcept requires
+    requires(uintlen_t old_edge_index, uintlen_t edge_index,
+             uintlen_t inv_edge_index, uintlen_t node_index,
+             uintlen_t edge_count, uintlen_t node_edge_count) {
+  { node_size_callback(+node_index, +node_edge_count) }
+  noexcept->std::same_as<void>;
+  { pram_callack(+node_count, +edge_count) }
+  noexcept->std::same_as<void>;
+  { edge_map_callback(+old_edge_index, +edge_index, +inv_edge_index) }
+  noexcept->std::same_as<void>;
+}
+{
+  treversal_result_t<version_v> ret{};
+  ret.nodes_index = std::vector<uintlen_t>(node_count + 1, 0);
+  std::span<uintlen_t> nds = std::span(ret.nodes_index).subspan(1);
+
+  uintlen_t node_index{};
+  for (auto &&range : range_of_range) {
+    for (uintlen_t edge : range) {
+      nds[node_index]++;
+      nds[edge]++;
+    }
+    node_index++;
+  }
+  node_index = 0;
+  uintlen_t edge_count{};
+  for (uintlen_t &node_edge_index : nds) {
+    node_size_callback(+node_index, +node_edge_index);
+    edge_count += std::exchange(node_edge_index, edge_count);
+    node_index++;
+  }
+  ret.edges = std::vector<uintlen_t>(edge_count, 0);
+  pram_callack(+node_count, +edge_count);
+  node_index = 0;
+  edge_count = 0;
+  for (auto &&range : range_of_range) {
+    for (uintlen_t edge : range) {
+      uintlen_t edge_inv_index = nds[edge]++;
+      ret.edges[edge_inv_index] = node_index;
+      uintlen_t new_edge_index = nds[node_index]++;
+      ret.edges[new_edge_index] = edge;
+      edge_map_callback(edge_count++, +new_edge_index, +edge_inv_index);
+    }
+    node_index++;
+  }
+  ret.nodes_index.pop_back();
+  return ret;
+}
+
+template <version_t version_v>
+MJZ_CX_FN basic_forest_t<version_v, std::vector<uintlen_t>>
 make_basic_inv_forest(const auto &range_of_range,
                       const uintlen_t node_count) noexcept {
   auto dum = [](auto &&...) noexcept {};
