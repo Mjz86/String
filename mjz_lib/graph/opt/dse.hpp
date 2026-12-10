@@ -27,7 +27,7 @@ SOFTWARE.
 
 MJZ_EXPORT
 //
-namespace mjz::opt_ns {
+namespace mjz::graph_ns::opt_ns {
 
 // ---------------------------------------------------------------------------
 // dse_ns: the in-window dead-store kill table
@@ -139,5 +139,5 @@ calculate_dead_stores(const auto &events_of_block) noexcept {
   return dead;
 }
 
-};     // namespace mjz::opt_ns
+};     // namespace mjz::graph_ns::opt_ns
 #endif // MJZ_SRC_OPT_dse_FILE_

@@ -27,10 +27,8 @@ SOFTWARE.
 
 MJZ_EXPORT
 //
-namespace mjz::opt_ns {
+namespace mjz::graph_ns::opt_ns {
 // the lib 's own graph namespace , aliased the way the whole lib
-// reaches across ( see region.hpp 's gns )
-namespace gns = ::mjz::graph_ns;
 
 // ---------------------------------------------------------------------------
 // shape_ns: natural-loop shape as pure CFG math
@@ -113,10 +111,10 @@ MJZ_CX_FN loop_shape_t calculate_loop_shape(const auto &pred_row,
 // either way .
 template <version_t version_v, class R>
 MJZ_CX_FN bool
-for_each_exit_edge(const gns::basic_forest_t<version_v, R> &succs_of_node,
+for_each_exit_edge(const graph_ns::basic_forest_t<version_v, R> &succs_of_node,
                    const auto &in_loop, uintlen_t skip_edge, uintlen_t forbid0,
                    uintlen_t forbid1, auto &&on_exit_edge) noexcept requires
-    requires(gns::edge_id_t<version_v> edge_id) {
+    requires(graph_ns::edge_id_t<version_v> edge_id) {
   { on_exit_edge(+edge_id) }
   noexcept;
 }
@@ -158,5 +156,5 @@ for_each_exit_edge(const gns::basic_forest_t<version_v, R> &succs_of_node,
   return true;
 }
 
-};     // namespace mjz::opt_ns
+};     // namespace mjz::graph_ns::opt_ns
 #endif // MJZ_SRC_OPT_shape_FILE_

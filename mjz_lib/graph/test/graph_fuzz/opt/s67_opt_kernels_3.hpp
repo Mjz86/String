@@ -62,8 +62,8 @@ static void s67a_linform(const fuzz_state_t &st) {
       return {false, 0};
     return {true, cval[v]};
   };
-  auto absorb_fn = [&](uintlen_t v) -> mjz::opt_ns::linform_ns::lin_absorb_t {
-    mjz::opt_ns::linform_ns::lin_absorb_t a{};
+  auto absorb_fn = [&](uintlen_t v) -> mjz::graph_ns::opt_ns::lin_absorb_t {
+    mjz::graph_ns::opt_ns::lin_absorb_t a{};
     if (v >= dissolves.size() || !dissolves[v])
       return a;
     a.lhs = diss[v][0];
@@ -75,7 +75,7 @@ static void s67a_linform(const fuzz_state_t &st) {
   // the event stream : k * v terms into lin_term alone ( the
   // const folding is lin_const 's own entry -- a const id is just a
   // term id here , the collection test is pure )
-  mjz::opt_ns::linform_ns::lin_form_t L{};
+  mjz::graph_ns::opt_ns::lin_form_t L{};
   std::vector<std::pair<int64_t, uintlen_t>> events{};
   for (uintlen_t e = 0; e < n_events; ++e) {
     const int64_t k = int64_t(g_div.mod(rng(), 21, st.seed)) - 10;
@@ -83,7 +83,7 @@ static void s67a_linform(const fuzz_state_t &st) {
     if (k == 0)
       continue;
     events.push_back({k, v});
-    mjz::opt_ns::linform_ns::lin_term(L, k, v);
+    mjz::graph_ns::opt_ns::lin_term(L, k, v);
   }
   // the reference : the definition accumulation over the SAME
   // events , merged by id , zero coefficients dropped
@@ -119,9 +119,9 @@ static void s67a_linform(const fuzz_state_t &st) {
   {
     const uintlen_t root = uintlen_t(g_div.mod(rng(), n_ids, st.seed));
     const int64_t k = 1 + int64_t(g_div.mod(rng(), 4, st.seed));
-    mjz::opt_ns::linform_ns::lin_form_t L2{};
-    mjz::opt_ns::linform_ns::lin_expand<pi_version_v>(L2, k, root, const_fn,
-                                                      absorb_fn);
+    mjz::graph_ns::opt_ns::lin_form_t L2{};
+    mjz::graph_ns::opt_ns::lin_expand<pi_version_v>(L2, k, root, const_fn,
+                                                    absorb_fn);
     // the reference walk
     std::vector<std::pair<uintlen_t, int64_t>> stack{{root, k}};
     std::vector<std::pair<uintlen_t, int64_t>> ref_terms{};
@@ -129,7 +129,7 @@ static void s67a_linform(const fuzz_state_t &st) {
     while (!stack.empty()) {
       const auto [v, kk] = stack.back();
       stack.pop_back();
-      if (v == mjz::opt_ns::none_v || kk == 0)
+      if (v == mjz::graph_ns::opt_ns::none_v || kk == 0)
         continue;
       {
         auto [is_c, cv] = const_fn(v);
@@ -167,12 +167,12 @@ static void s67a_linform(const fuzz_state_t &st) {
       fail("s67a-expand-const", st.seed);
     // the canonical-shape test : the same form equals itself , a
     // different one does not
-    mjz::opt_ns::linform_ns::lin_form_t L3 = L2;
-    if (!mjz::opt_ns::linform_ns::lin_equal(L2, L3))
+    mjz::graph_ns::opt_ns::lin_form_t L3 = L2;
+    if (!mjz::graph_ns::opt_ns::lin_equal(L2, L3))
       fail("s67a-equal-self", st.seed);
     if (!ref_terms.empty()) {
       L3.t[0].second += 1;
-      if (mjz::opt_ns::linform_ns::lin_equal(L2, L3))
+      if (mjz::graph_ns::opt_ns::lin_equal(L2, L3))
         fail("s67a-equal-diff", st.seed);
     }
     g_checks++;
@@ -195,7 +195,7 @@ static void s67b_divcert(const fuzz_state_t &st) {
     const uint64_t m =
         2 + g_div.mod(rng(), (1ull << 20) - 2, st.seed) + (1ull << 20) / D;
     const bool cert =
-        mjz::opt_ns::divcert_ns::check_candidate<pi_version_v>(m, s, D);
+        mjz::graph_ns::opt_ns::check_candidate<pi_version_v>(m, s, D);
     // the reference : the certificate 's own definition over the
     // audited window ( every n in [0 , 1024] -- the 2^63 span 's
     // stand-in : the exactness theorem holds for all iff the
@@ -235,7 +235,7 @@ static void s67c_edge_state(const fuzz_state_t &st) {
   std::mt19937_64 rng(st.seed * 31 + 69);
   const uintlen_t nv = 1 + uintlen_t(g_div.mod(rng(), 8, st.seed));
   // the exit state : random boxes
-  opt_ns::edge_ns::edge_state_t ex{};
+  opt_ns::edge_state_t ex{};
   ex.lo.assign(nv, 0);
   ex.hi.assign(nv, 0);
   ex.bot.assign(nv, 0);
@@ -252,15 +252,15 @@ static void s67c_edge_state(const fuzz_state_t &st) {
   for (uintlen_t v = 0; v < nv; ++v)
     if (g_div.mod(rng(), 2, st.seed))
       touched.push_back(v);
-  auto refine = [&](opt_ns::edge_ns::edge_state_t &s) {
+  auto refine = [&](opt_ns::edge_state_t &s) {
     for (const auto &v : touched) {
       if (v >= s.lo.size())
         continue;
       s.lo[v] = (s.lo[v] + s.hi[v]) / 2; // a mid-point meet
     }
   };
-  opt_ns::edge_ns::edge_state_t out{};
-  opt_ns::edge_ns::calculate_edge_state<pi_version_v>(out, ex, nv, refine);
+  opt_ns::edge_state_t out{};
+  opt_ns::calculate_edge_state<pi_version_v>(out, ex, nv, refine);
   // the reference : the copy + the same edits , by the definition
   for (uintlen_t v = 0; v < nv; ++v) {
     int64_t rlo = ex.lo[v];
@@ -283,7 +283,7 @@ static void s67c_edge_state(const fuzz_state_t &st) {
     std::vector<char> extra(nv, 0);
     for (uintlen_t v = 0; v < nv; ++v)
       extra[v] = char(g_div.mod(rng(), 2, st.seed));
-    const auto mask = opt_ns::edge_ns::calculate_edge_readable<pi_version_v>(
+    const auto mask = opt_ns::calculate_edge_readable<pi_version_v>(
         nv, def_site, window_lo, window_hi,
         [&](uintlen_t v) { return extra[v] != 0; });
     for (uintlen_t v = 0; v < nv; ++v) {
@@ -324,8 +324,8 @@ static void s67d_split_plan(const fuzz_state_t &st) {
   for (uintlen_t v = 0; v < nv; ++v)
     if (g_div.mod(rng(), 2, st.seed))
       def_block[v] = uintlen_t(g_div.mod(rng(), nb + 2, st.seed)); // junk
-  const auto P = opt_ns::split_ns::calculate_split_plan<pi_version_v>(
-      succs, in_mask, x, def_block, nv);
+  const auto P = opt_ns::calculate_split_plan<pi_version_v>(succs, in_mask, x,
+                                                            def_block, nv);
   // the F reference : the same closure by the definition
   {
     std::vector<char> ref(nb, 0);
@@ -391,7 +391,7 @@ static void s67d_split_plan(const fuzz_state_t &st) {
       is_hphi[v] = char(g_div.mod(rng(), 2, st.seed));
     std::vector<char> merge{};
     std::vector<uintlen_t> bail{};
-    const bool ok = opt_ns::split_ns::check_split_uses<pi_version_v>(
+    const bool ok = opt_ns::check_split_uses<pi_version_v>(
         merge, bail, uses_of_site, site_block, in_mask, P,
         [&](uintlen_t v) { return is_hphi[v] != 0; });
     // the reference : the plain scan
@@ -430,11 +430,11 @@ static void s67d_split_plan(const fuzz_state_t &st) {
         continue;
       for (const auto &t : succs[b]) {
         const uintlen_t y = uintlen_t(t);
-        const auto kind = opt_ns::split_ns::classify_split_edge(in_mask, b, y);
+        const auto kind = opt_ns::classify_split_edge(in_mask, b, y);
         const bool yi = y < nb && in_mask[y];
-        const mjz::opt_ns::split_ns::split_edge_kind_e want =
-            yi ? mjz::opt_ns::split_ns::split_edge_kind_e::internal_v
-               : mjz::opt_ns::split_ns::split_edge_kind_e::break_v;
+        const mjz::graph_ns::opt_ns::split_edge_kind_e want =
+            yi ? mjz::graph_ns::opt_ns::split_edge_kind_e::internal_v
+               : mjz::graph_ns::opt_ns::split_edge_kind_e::break_v;
         if (kind != want)
           fail("s67d-edge-kind", st.seed);
       }

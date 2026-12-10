@@ -28,7 +28,7 @@ SOFTWARE.
 
 MJZ_EXPORT
 //
-namespace mjz::opt_ns {
+namespace mjz::graph_ns::opt_ns {
 
 // ---------------------------------------------------------------------------
 // cse_ns: the dominator-scoped memo table (pure-expression CSE)
@@ -168,14 +168,14 @@ MJZ_CX_FN std::vector<cse_hit_t> calculate_dominator_scoped_memo_hits(
 // fixpoint), so the driver pins it: the rounds that CHANGED
 // something, the terminating quiet round excluded (the fold's own
 // discipline -- a quiet first round answers zero). THE ONE DRIVER:
-// fix_ns::run_fixpoint owns the loop body -- this face is the cse
+// run_fixpoint owns the loop body -- this face is the cse
 // spelling of it ( the two contradictory quiet round definitions
 // the tree carried are one now ) .
 template <version_t version_v>
 MJZ_CX_FN uintlen_t calculate_fixpoint_rounds(const auto &step_fn,
                                               uintlen_t max_rounds) noexcept {
-  return fix_ns::run_fixpoint<version_v>(step_fn, max_rounds).rounds;
+  return run_fixpoint<version_v>(step_fn, max_rounds).rounds;
 }
 
-};     // namespace mjz::opt_ns
+};     // namespace mjz::graph_ns::opt_ns
 #endif // MJZ_SRC_OPT_cse_FILE_

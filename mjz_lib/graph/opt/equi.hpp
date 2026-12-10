@@ -31,7 +31,7 @@ SOFTWARE.
 
 MJZ_EXPORT
 //
-namespace mjz::opt_ns {
+namespace mjz::graph_ns::opt_ns {
 
 // ---------------------------------------------------------------------------
 // equi_ns::refine_by_keys: class refinement over serial keys
@@ -84,5 +84,5 @@ MJZ_CX_FN bool refine_by_keys(std::span<const uint64_t> keys, const auto &cand,
   return changed;
 }
 
-};     // namespace mjz::opt_ns
+};     // namespace mjz::graph_ns::opt_ns
 #endif // MJZ_SRC_OPT_equi_FILE_

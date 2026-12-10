@@ -30,7 +30,7 @@ static void s68a_fix(const fuzz_state_t &st) {
     const uintlen_t noisy = uintlen_t(g_div.mod(rng(), 5, st.seed));
     const uintlen_t cap = 1 + uintlen_t(g_div.mod(rng(), 12, st.seed));
     uintlen_t calls = 0;
-    const auto R = mjz::opt_ns::fix_ns::run_fixpoint<pi_version_v>(
+    const auto R = mjz::graph_ns::opt_ns::run_fixpoint<pi_version_v>(
         [&](uintlen_t) noexcept {
           ++calls;
           return uintlen_t(calls) <= noisy; // quiet after `noisy`
@@ -57,7 +57,7 @@ static void s68a_fix(const fuzz_state_t &st) {
   {
     const uintlen_t cap = 1 + uintlen_t(g_div.mod(rng(), 6, st.seed));
     uintlen_t rebuilds = 0, steps = 0;
-    const auto R = mjz::opt_ns::fix_ns::run_fixpoint_rebuild<pi_version_v>(
+    const auto R = mjz::graph_ns::opt_ns::run_fixpoint_rebuild<pi_version_v>(
         [&](uintlen_t) noexcept { ++rebuilds; },
         [&](uintlen_t) noexcept {
           ++steps;
@@ -110,7 +110,7 @@ static void s68b_hoist(const fuzz_state_t &st) {
   const uintlen_t pre = 0;
   // the def tables : every var gets a def block ( or none ) , some
   // const ( inside and outside the loop both -- the dup discipline )
-  std::vector<uintlen_t> defb(nv, mjz::opt_ns::none_v);
+  std::vector<uintlen_t> defb(nv, mjz::graph_ns::opt_ns::none_v);
   std::vector<char> const_mask(nv, 0);
   for (uintlen_t v = 0; v < nv; ++v) {
     if (g_div.mod(rng(), 3, st.seed) == 0)
@@ -139,9 +139,13 @@ static void s68b_hoist(const fuzz_state_t &st) {
     for (; s < n_sites; ++s)
       eligible[s] = char(g_div.mod(rng(), 3, st.seed) != 0);
   }
-  const auto plan = mjz::opt_ns::hoist_ns::calculate_hoist_plan<pi_version_v>(
-      loop_row, header, pre, in_loop, defb, const_mask, dom_b, dom_e,
-      sites_of_block, args_of_site, eligible);
+  // the CSR canon : the block->sites / site->args relations pack once
+  // into the lib 's own row shape ( the count-prefix-fill face )
+  const auto sites_f = make_basic_forest<pi_version_v>(sites_of_block);
+  const auto args_f = make_basic_forest<pi_version_v>(args_of_site);
+  const auto plan = mjz::graph_ns::opt_ns::calculate_hoist_plan<pi_version_v>(
+      loop_row, header, pre, in_loop, defb, const_mask, dom_b, dom_e, sites_f,
+      args_f, eligible);
   // the reference : inv_ns first-site called until it returns none ,
   // with the def tables updated by REMOVING the hoisted site 's defs
   // ( a hoist removes a def from the loop -- the pass's own rescan )
@@ -151,10 +155,10 @@ static void s68b_hoist(const fuzz_state_t &st) {
     std::vector<uintlen_t> found{};
     for (;;) {
       const auto pick =
-          mjz::opt_ns::calculate_first_invariant_site<pi_version_v>(
+          mjz::graph_ns::opt_ns::calculate_first_invariant_site<pi_version_v>(
               loop_row, header, pre, in_loop, defb2, const_mask, dom_b, dom_e,
-              sites_of_block, args_of_site, elig2);
-      if (pick.first == mjz::opt_ns::none_v)
+              sites_f, args_f, elig2);
+      if (pick.first == mjz::graph_ns::opt_ns::none_v)
         break;
       found.push_back(pick.second);
       elig2[pick.second] = 0; // the site is gone ( hoisted )
@@ -175,20 +179,22 @@ static void s68b_hoist(const fuzz_state_t &st) {
     g_checks++;
   }
   // the dup discipline : every planned dup is a const operand
-  // defined INSIDE the loop
+  // defined INSIDE the loop ( the dup rows are the CSR rows of the
+  // planned sites -- one nodes_index + one edges array )
+  const auto dup_rows = plan.dup_args.range();
   for (uintlen_t i = 0; i < plan.sites.size(); ++i) {
     const uintlen_t s = plan.sites[i].second;
-    for (const auto &v : plan.dup_args[i]) {
-      if (v == mjz::opt_ns::none_v || v >= nv || !const_mask[v] ||
+    for (const auto &v : dup_rows[i]) {
+      if (v == mjz::graph_ns::opt_ns::none_v || v >= nv || !const_mask[v] ||
           !in_loop[defb[v]])
         fail("s68b-hoist-dup-not-inloop-const", st.seed);
     }
     for (const auto &a : args_of_site[s]) {
       const uintlen_t v = uintlen_t(a);
       if (v < nv && const_mask[v] && in_loop[defb[v]]) {
-        // every in-loop const operand must be in the dup list
+        // every in-loop const operand must be in the dup row
         bool seen = false;
-        for (const auto &d : plan.dup_args[i])
+        for (const auto &d : dup_rows[i])
           if (d == v)
             seen = true;
         if (!seen)
@@ -203,12 +209,12 @@ static void s68b_hoist(const fuzz_state_t &st) {
     std::vector<uintlen_t> defb2 = defb;
     std::vector<char> cm2 = const_mask;
     std::vector<char> elig2 = eligible;
-    const auto hr = mjz::opt_ns::hoist_ns::run_hoist_rounds<pi_version_v>(
+    const auto hr = mjz::graph_ns::opt_ns::run_hoist_rounds<pi_version_v>(
         loop_row, header, pre, in_loop,
         [&]() {
           return std::pair{defb2, cm2};
         },
-        [&](const mjz::opt_ns::hoist_ns::hoist_plan_t &Pp) {
+        [&](const mjz::graph_ns::opt_ns::hoist_plan_t &Pp) {
           // the apply : every planned site's defs leave the loop ( a
           // hoist moves the def to the preheader -- OUTSIDE ) , and
           // every DUP const moves too ( the plan duplicates the
@@ -218,7 +224,7 @@ static void s68b_hoist(const fuzz_state_t &st) {
           // copy 's visibility for the NEXT round 's invariance )
           for (const auto &ps : Pp.sites) {
             const uintlen_t s = ps.second;
-            for (const auto &a : args_of_site[s]) {
+            for (const auto &a : args_f.range()[s]) {
               const uintlen_t v = uintlen_t(a);
               if (v < nv && in_loop[defb2[v]])
                 defb2[v] = pre; // moved to the preheader
@@ -226,21 +232,22 @@ static void s68b_hoist(const fuzz_state_t &st) {
             if (s < elig2.size())
               elig2[s] = 0; // the site left the loop
           }
-          for (uintlen_t di = 0; di < Pp.dup_args.size(); ++di)
-            for (const auto &v : Pp.dup_args[di])
+          const auto dup_rows2 = Pp.dup_args.range();
+          for (uintlen_t di = 0; di < Pp.sites.size(); ++di)
+            for (const auto &v : dup_rows2[di])
               if (v < nv)
                 defb2[v] = pre; // the preheader copy is the reader 's def
         },
-        10, dom_b, dom_e, sites_of_block, args_of_site, elig2);
+        10, dom_b, dom_e, sites_f, args_f, elig2);
     // converged : rounds <= 10 ; a second call with the converged
     // tables must be quiet ( zero rounds -- the fixpoint held )
-    const auto hr2 = mjz::opt_ns::hoist_ns::run_hoist_rounds<pi_version_v>(
+    const auto hr2 = mjz::graph_ns::opt_ns::run_hoist_rounds<pi_version_v>(
         loop_row, header, pre, in_loop,
         [&]() {
           return std::pair{defb2, cm2};
         },
-        [&](const mjz::opt_ns::hoist_ns::hoist_plan_t &) {}, 10, dom_b, dom_e,
-        sites_of_block, args_of_site, elig2);
+        [&](const mjz::graph_ns::opt_ns::hoist_plan_t &) {}, 10, dom_b, dom_e,
+        sites_f, args_f, elig2);
     if (hr2.rounds != 0)
       fail("s68b-hoist-not-converged", st.seed);
     if (hr.rounds > 10)
@@ -269,7 +276,7 @@ static void s68c_apply(const fuzz_state_t &st) {
   std::vector<char> in_mask(nb, 0);
   for (uintlen_t b = 0; b < nb; ++b)
     in_mask[b] = char(g_div.mod(rng(), 3, st.seed) == 0);
-  std::vector<uintlen_t> clone_of(nb, mjz::opt_ns::none_v);
+  std::vector<uintlen_t> clone_of(nb, mjz::graph_ns::opt_ns::none_v);
   {
     uintlen_t pos = 0;
     for (uintlen_t b = 0; b < nb; ++b)
@@ -288,7 +295,7 @@ static void s68c_apply(const fuzz_state_t &st) {
     }
   }
   const uintlen_t extra = uintlen_t(g_div.mod(rng(), 8, st.seed));
-  const auto P = mjz::opt_ns::apply_ns::calculate_apply_plan<pi_version_v>(
+  const auto P = mjz::graph_ns::opt_ns::calculate_apply_plan<pi_version_v>(
       in_mask, clone_of, nb, succs, rowb, rowe, extra);
   // the bijection : injective , disjoint from the live ids
   {
@@ -297,7 +304,7 @@ static void s68c_apply(const fuzz_state_t &st) {
     for (uintlen_t b = 0; b < nb; ++b) {
       const uintlen_t c = P.clone_of[b];
       if (!in_mask[b]) {
-        if (c != mjz::opt_ns::none_v)
+        if (c != mjz::graph_ns::opt_ns::none_v)
           fail("s68c-clone-outside", st.seed);
         continue;
       }
@@ -318,7 +325,7 @@ static void s68c_apply(const fuzz_state_t &st) {
     for (uintlen_t b = 0; b < nb; ++b)
       for (uintlen_t slot = 0; slot < succs[b].size(); ++slot) {
         const uintlen_t t = succs[b][slot];
-        if (t < nb && clone_of[t] != mjz::opt_ns::none_v)
+        if (t < nb && clone_of[t] != mjz::graph_ns::opt_ns::none_v)
           want.push_back({b, slot, clone_of[t]});
       }
     if (P.rekeys != want)
@@ -346,7 +353,7 @@ static void s68c_apply(const fuzz_state_t &st) {
     const uintlen_t removed = uintlen_t(g_div.mod(rng(), 4, st.seed));
     const uintlen_t added = removed + uintlen_t(g_div.mod(rng(), 5, st.seed));
     const auto shifted =
-        mjz::opt_ns::apply_ns::calculate_row_shifts(rows, at, removed, added);
+        mjz::graph_ns::opt_ns::calculate_row_shifts(rows, at, removed, added);
     for (uintlen_t i = 0; i < rows.size(); ++i) {
       const uintlen_t delta = added - removed;
       if (rows[i].first < at) {
@@ -381,7 +388,8 @@ static void s68d_census(const fuzz_state_t &st) {
     }
   }
   const auto C =
-      mjz::opt_ns::calculate_call_site_census<pi_version_v>(rows, n_callees);
+      mjz::graph_ns::opt_ns::calculate_call_site_census<pi_version_v>(
+          rows, n_callees);
   // the reference : the same sweep , grouped by callee
   {
     std::vector<std::vector<uintlen_t>> ref_sites(n_callees,
@@ -391,10 +399,15 @@ static void s68d_census(const fuzz_state_t &st) {
         ref_sites[rows[i][2]].push_back(i);
     if (C.sites.size() != rows.size())
       fail("s68d-census-size", st.seed);
-    for (uintlen_t g = 0; g < n_callees; ++g)
-      if (C.sites_of[g] != ref_sites[g])
+    auto census_rows = C.sites_of.range();
+    for (uintlen_t g = 0; g < n_callees; ++g) {
+      std::vector<uintlen_t> got_sites(census_rows[g].begin(),
+                                       census_rows[g].end());
+      if (got_sites != ref_sites[g])
         fail("s68d-census-grouping", st.seed);
+    }
     // the callers : distinct , ascending ( the census order itself )
+    auto caller_rows = C.callers_of.range();
     for (uintlen_t g = 0; g < n_callees; ++g) {
       std::vector<uintlen_t> want{};
       for (const auto &i : ref_sites[g]) {
@@ -402,7 +415,9 @@ static void s68d_census(const fuzz_state_t &st) {
         if (want.empty() || want.back() != caller)
           want.push_back(caller);
       }
-      if (C.callers_of[g] != want)
+      std::vector<uintlen_t> got_callers(caller_rows[g].begin(),
+                                         caller_rows[g].end());
+      if (got_callers != want)
         fail("s68d-census-callers", st.seed);
     }
     // the site list preserves the row order
@@ -449,7 +464,7 @@ static void s68e_destruct_faces(const fuzz_state_t &st) {
         --free_dsts;
         uintlen_t s = uintlen_t(g_div.mod(rng(), 13, st.seed));
         if (g_div.mod(rng(), 8, st.seed) == 0)
-          s = mjz::opt_ns::none_v; // an undef arg
+          s = mjz::graph_ns::opt_ns::none_v; // an undef arg
         if (g_div.mod(rng(), 6, st.seed) == 0)
           s = d; // a self copy
         pcs.push_back({d, s});
@@ -466,8 +481,8 @@ static void s68e_destruct_faces(const fuzz_state_t &st) {
                                // truth , n_pairs is only the budget )
         [&](uintlen_t i) noexcept { return pcs[i].first; },
         [&](uintlen_t i) noexcept {
-          return pcs[i].second == mjz::opt_ns::none_v ? undef_loc
-                                                      : pcs[i].second;
+          return pcs[i].second == mjz::graph_ns::opt_ns::none_v ? undef_loc
+                                                                : pcs[i].second;
         },
         [&](auto &&cycle_locations) noexcept {
           ++temps;
@@ -516,7 +531,7 @@ static void s68e_destruct_faces(const fuzz_state_t &st) {
       // the parallel semantics : dst <- its ORIGINAL source ( self
       // copies included -- slot d == d holds from the identity )
       for (const auto &p : pcs) {
-        if (p.second == mjz::opt_ns::none_v)
+        if (p.second == mjz::graph_ns::opt_ns::none_v)
           continue; // the undef pair : the client's zero , not ours
         const uintlen_t d = p.first;
         if (slot[d] != p.second)

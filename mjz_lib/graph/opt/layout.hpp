@@ -27,7 +27,7 @@ SOFTWARE.
 
 MJZ_EXPORT
 //
-namespace mjz::opt_ns {
+namespace mjz::graph_ns::opt_ns {
 
 // ---------------------------------------------------------------------------
 // layout_ns: reverse postorder + the trace chain plan
@@ -136,5 +136,5 @@ MJZ_CX_FN trace_layout_t calculate_trace_layout(const auto &succs_rows,
   return t;
 }
 
-};     // namespace mjz::opt_ns
+};     // namespace mjz::graph_ns::opt_ns
 #endif // MJZ_SRC_OPT_layout_FILE_

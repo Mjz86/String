@@ -28,8 +28,7 @@ SOFTWARE.
 
 MJZ_EXPORT
 //
-namespace mjz::opt_ns {
-namespace gns = ::mjz::graph_ns;
+namespace mjz::graph_ns::opt_ns {
 
 // ---------------------------------------------------------------------------
 // route_ns: the supplier-routing fixpoint (tail duplication's mini
@@ -70,7 +69,7 @@ template <version_t version_v> struct route_plan_t {
   // per born site: its preds' routes at birth, pred order -- one
   // flat CSR arena for every site's row (the old per-site
   // vector pair is gone)
-  gns::treversal_result_t<version_v> site_proutes{};
+  graph_ns::treversal_result_t<version_v> site_proutes{};
 };
 template <version_t version_v>
 MJZ_CX_FN route_plan_t<version_v>
@@ -100,7 +99,7 @@ calculate_supplier_routes(const auto &preds, const auto &dead_blocks,
   // out-of-range pred is dead to the routing, so it wakes nobody):
   // waking a resolved block's successors on ITS resolution is the
   // old round robin's whole-space sweep, one arc at a time.
-  const auto succ = gns::make_basic_inv_forest<version_v>(
+  const auto succ = graph_ns::make_basic_inv_forest<version_v>(
       std::views::iota(uintlen_t(0), nb) |
           std::views::transform([&](uintlen_t b) noexcept {
             return preds[b] | std::views::filter([&](const auto &pp) noexcept {
@@ -120,7 +119,7 @@ calculate_supplier_routes(const auto &preds, const auto &dead_blocks,
       if (uintlen_t(pp) < nb && R.route[uintlen_t(pp)] == route_pending_v)
         ++pending_count[b];
   }
-  gns::dedup_worklist_t<version_v> work{nb};
+  graph_ns::dedup_worklist_t<version_v> work{nb};
   for (uintlen_t b = 0; b < nb; ++b)
     if (R.route[b] == route_pending_v && !pending_count[b])
       work.push(b);
@@ -176,17 +175,35 @@ calculate_supplier_routes(const auto &preds, const auto &dead_blocks,
 // original 2-pred emission order, generalized). The site rows
 // arrive as the plan's own CSR (the born site k's pred routes =
 // plan.site_proutes rows, its block = plan.site_block[k]).
+// THE CSR CANON : the born site 's val rows are the lib 's own row
+// shape ( a treversal_result_t -- one nodes_index + one edges array )
+// , in FIRST-APPEARANCE order ( the merge order the born site must
+// keep ) . THE BUILD : the walk records each ( site , val ) first
+// appearance in ONE flat stream through a seen bitmatrix ( n_sites
+// x n_vals bits -- the O ( 1 ) dedup the old linear row scans paid
+// avg-row-length per hit for ) , then the count-prefix-fill packs
+// once -- ONE exact allocation , no per-site little vectors .
 template <version_t version_v>
 MJZ_CX_FN void
 calculate_route_needs(uintlen_t n_sources, uintlen_t n_vals,
                       const route_plan_t<version_v> &plan, const auto &reads,
                       std::vector<std::vector<char>> &need,
-                      std::vector<std::vector<uintlen_t>> &bvals) noexcept {
+                      treversal_result_t<version_v> &bvals) noexcept {
   const auto &site_block = plan.site_block;
   const auto proute_rows = plan.site_proutes.range();
   const uintlen_t n_sites = uintlen_t(site_block.size());
   need.assign(n_sources, std::vector<char>(n_vals, 0));
-  bvals.assign(n_sites, {});
+  const size_t row_words = (size_t(n_vals) + 63) / 64;
+  std::vector<uint64_t> seen(size_t(n_sites) * row_words, 0);
+  auto seen_has = [&](uintlen_t k, uintlen_t v) noexcept {
+    return bool(
+        (seen[size_t(k) * row_words + size_t(v) / 64] >> uint64_t(v % 64)) & 1);
+  };
+  auto seen_set = [&](uintlen_t k, uintlen_t v) noexcept {
+    seen[size_t(k) * row_words + size_t(v) / 64] |=
+        (uint64_t(1) << uint64_t(v % 64));
+  };
+  std::vector<std::pair<uintlen_t, uintlen_t>> first{};
   for (const auto &rr : reads) {
     const uintlen_t r = uintlen_t(rr.first);
     const uintlen_t di = uintlen_t(rr.second);
@@ -201,16 +218,28 @@ calculate_route_needs(uintlen_t n_sources, uintlen_t n_vals,
       const uintlen_t k = x - route_born_base_v;
       if (k >= n_sites)
         continue;
-      bool have = false;
-      for (const auto &vv : bvals[k])
-        have |= (vv == di);
-      if (!have)
-        bvals[k].push_back(di);
+      if (!seen_has(k, di)) { // the first appearance owns the slot
+        seen_set(k, di);
+        first.push_back({k, di});
+      }
       for (const auto &pr : proute_rows[k])
         stack.push_back(uintlen_t(pr));
     }
   }
+  bvals.nodes_index.assign(n_sites + 1, 0);
+  for (const auto &kv : first)
+    ++bvals.nodes_index[kv.first + 1];
+  for (uintlen_t k = 0; k < n_sites; ++k)
+    bvals.nodes_index[k + 1] += bvals.nodes_index[k];
+  bvals.edges.assign(first.size(), 0);
+  {
+    std::vector<uintlen_t> fill(bvals.nodes_index.begin(),
+                                bvals.nodes_index.end() - 1);
+    for (const auto &kv : first)
+      bvals.edges[fill[kv.first]++] = kv.second;
+  }
+  bvals.nodes_index.pop_back(); // the lib 's own BEGIN-only discipline
 }
 
-};     // namespace mjz::opt_ns
+};     // namespace mjz::graph_ns::opt_ns
 #endif // MJZ_SRC_OPT_route_FILE_

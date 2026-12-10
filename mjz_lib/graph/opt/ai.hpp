@@ -27,12 +27,11 @@ SOFTWARE.
 
 MJZ_EXPORT
 //
-namespace mjz::opt_ns {
+namespace mjz::graph_ns::opt_ns {
 
-namespace ai_ns {
 template <version_t version_v> struct ai_result_t {
-  std::vector<iv_ns::iv_t> entry{}; // nb * nv, block-entry states
-  std::vector<iv_ns::iv_t> exit_{}; // nb * nv, block-exit states
+  std::vector<iv_t> entry{}; // nb * nv, block-entry states
+  std::vector<iv_t> exit_{}; // nb * nv, block-exit states
   // ( the B4 extension : the edge query 's base . the exit table
   // was computed all along -- the fixpoint 's own working state --
   // it was simply never EXPORTED . the per-edge query face below
@@ -48,10 +47,10 @@ template <version_t version_v> struct ai_result_t {
 // driver ran ( the transfer tables are the client 's policy ) . this
 // is a READ-ONLY view over R 's own tables -- no re-run , no state .
 template <version_t version_v, class CB>
-MJZ_CX_FN std::vector<iv_ns::iv_t>
-edge_state_at(const ai_result_t<version_v> &R, uintlen_t nv, uintlen_t p,
-              uintlen_t b, const CB &cb) noexcept {
-  std::vector<iv_ns::iv_t> edge(nv);
+MJZ_CX_FN std::vector<iv_t> edge_state_at(const ai_result_t<version_v> &R,
+                                          uintlen_t nv, uintlen_t p,
+                                          uintlen_t b, const CB &cb) noexcept {
+  std::vector<iv_t> edge(nv);
   if (p >= uintlen_t(R.exit_.size() / (nv ? nv : 1)))
     return edge; // junk : the default rows are TOP ( full range , the
                  // caller filters ) -- NOT bottom , bot stays false
@@ -73,10 +72,10 @@ solve_forward(uintlen_t nb, uintlen_t nv, const auto &preds,
   ai_result_t<version_v> R{};
   if (!nb || !nv)
     return R;
-  std::vector<iv_ns::iv_t> entry((size_t)nb * nv, iv_ns::iv_t{0, 0, true});
-  std::vector<iv_ns::iv_t> exit_((size_t)nb * nv, iv_ns::iv_t{0, 0, true});
+  std::vector<iv_t> entry((size_t)nb * nv, iv_t{0, 0, true});
+  std::vector<iv_t> exit_((size_t)nb * nv, iv_t{0, 0, true});
   std::vector<char> touched(nb, 0);
-  std::vector<iv_ns::iv_t> st(nv), edge(nv);
+  std::vector<iv_t> st(nv), edge(nv);
   bool widening = false;
   uintlen_t round = 0;
   bool converged = false;
@@ -96,7 +95,7 @@ solve_forward(uintlen_t nb, uintlen_t nv, const auto &preds,
           edge[v] = exit_[(size_t)p * nv + v];
         cb.refine_edge(p, b, edge); // the fact the edge carries
         for (uintlen_t v = 0; v < nv; ++v)
-          st[v] = iv_ns::iv_join(st[v], edge[v]);
+          st[v] = iv_join(st[v], edge[v]);
       }
       if (!any_pred && b != entry_block) // unreachable: keep bottom
         for (uintlen_t v = 0; v < nv; ++v)
@@ -109,14 +108,14 @@ solve_forward(uintlen_t nb, uintlen_t nv, const auto &preds,
       {
         bool diff = false;
         for (uintlen_t v = 0; v < nv; ++v)
-          if (!iv_ns::iv_equal(st[v], entry[(size_t)b * nv + v])) {
+          if (!iv_equal(st[v], entry[(size_t)b * nv + v])) {
             diff = true;
             break;
           }
         if (diff) {
           if (widening && b < widen_at.size() && widen_at[b]) {
             for (uintlen_t v = 0; v < nv; ++v) {
-              iv_ns::iv_t &old = entry[(size_t)b * nv + v];
+              iv_t &old = entry[(size_t)b * nv + v];
               if (st[v].bot)
                 continue;
               if (st[v].lo < old.lo)
@@ -164,14 +163,14 @@ solve_forward(uintlen_t nb, uintlen_t nv, const auto &preds,
             edge[v] = exit_[(size_t)p * nv + v];
           cb.refine_edge(p, b, edge);
           for (uintlen_t v = 0; v < nv; ++v)
-            st[v] = iv_ns::iv_join(st[v], edge[v]);
+            st[v] = iv_join(st[v], edge[v]);
         }
         if (b == entry_block)
           cb.entry_top(st);
         else
           cb.phi_join(b, st, exit_.data(), nv);
         for (uintlen_t v = 0; v < nv; ++v)
-          iv_ns::iv_narrow(entry[(size_t)b * nv + v], st[v]);
+          iv_narrow(entry[(size_t)b * nv + v], st[v]);
         for (uintlen_t v = 0; v < nv; ++v)
           st[v] = entry[(size_t)b * nv + v];
         cb.transfer(b, st);
@@ -185,7 +184,6 @@ solve_forward(uintlen_t nb, uintlen_t nv, const auto &preds,
   R.converged = converged;
   return R;
 }
-} // namespace ai_ns
 
-};     // namespace mjz::opt_ns
+};     // namespace mjz::graph_ns::opt_ns
 #endif // MJZ_SRC_OPT_ai_FILE_

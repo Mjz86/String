@@ -651,7 +651,7 @@ template <version_t version_v>
 MJZ_CX_FN basic_forest_t<version_v, std::vector<uintlen_t>>
 make_basic_undirect_forest_from_directed(const auto &range_of_range,
                                          const uintlen_t node_count) noexcept {
-  auto dum = [](auto &&...) noexcept {};
+  dummy_lambda_t dum{};
   return make_basic_undirect_forest_from_directed<version_v>(
       range_of_range, node_count, dum, dum, dum);
 }
@@ -666,7 +666,7 @@ template <version_t version_v>
 MJZ_CX_FN basic_forest_t<version_v, std::vector<uintlen_t>>
 make_basic_inv_forest(const auto &range_of_range,
                       const uintlen_t node_count) noexcept {
-  auto dum = [](auto &&...) noexcept {};
+  dummy_lambda_t dum{};
   return make_basic_inv_forest_callbacked<version_v>(range_of_range, node_count,
                                                      dum, dum, dum, dum, dum);
 }
@@ -742,7 +742,7 @@ map_make_basic_inv_forest_edges_data(const auto &range_of_range,
         (void)++itd;
       },
       /*node_size_callback*/
-      [](auto &&...) noexcept {}, /*pram_callack*/
+      dummy_lambda_t{}, /*pram_callack*/
       [&](const uintlen_t, const uintlen_t edge_count) noexcept {
         dret = std::vector<T>(edge_count);
       });
@@ -778,7 +778,7 @@ map_make_basic_inv_forest_edges_bijection(
       [](uintlen_t) noexcept {}, /*node_end_callback*/
       [](uintlen_t) noexcept {},
       /*node_size_callback*/
-      [](auto &&...) noexcept {}, /*pram_callack*/
+      dummy_lambda_t{}, /*pram_callack*/
       [&](const uintlen_t, const uintlen_t edge_count) noexcept {
         bijective_edge_map = std::vector<uintlen_t>(edge_count);
       });

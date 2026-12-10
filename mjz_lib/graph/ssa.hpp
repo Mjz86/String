@@ -467,7 +467,7 @@ MJZ_CX_FN uintlen_t for_each_maybe_uninitialized_read(
 }
 {
   uintlen_t report_count{};
-  auto dummy_callback = [](auto &&...) noexcept {};
+  dummy_lambda_t dummy_callback{};
   rename_ssa_callbacks<version_v>(
       allocate_zeroinit_words, deallocate_words, var_count, source_count,
       write_count, idom_of_block, dom_forest, succs_of_block, preds_of_block,

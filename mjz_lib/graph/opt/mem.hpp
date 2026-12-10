@@ -27,7 +27,7 @@ SOFTWARE.
 
 MJZ_EXPORT
 //
-namespace mjz::opt_ns {
+namespace mjz::graph_ns::opt_ns {
 
 // ---------------------------------------------------------------------------
 // mem_ns: the dominator-scoped forwarding table (load elimination)
@@ -154,5 +154,5 @@ run_dom_scoped_table(const auto &dominator_tree, const auto &drop_at,
   return hits;
 }
 
-};     // namespace mjz::opt_ns
+};     // namespace mjz::graph_ns::opt_ns
 #endif // MJZ_SRC_OPT_mem_FILE_

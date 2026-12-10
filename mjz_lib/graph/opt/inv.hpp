@@ -23,11 +23,12 @@ SOFTWARE.
 
 #ifndef MJZ_SRC_OPT_inv_FILE_
 #define MJZ_SRC_OPT_inv_FILE_
+#include "../search.hpp"
 #include "base.hpp"
 
 MJZ_EXPORT
 //
-namespace mjz::opt_ns {
+namespace mjz::graph_ns::opt_ns {
 
 // ---------------------------------------------------------------------------
 // inv_ns: loop-invariant selection
@@ -60,20 +61,29 @@ find_unique_outside_pred(const auto &preds_of_header,
   return {pre, outside};
 }
 
-template <version_t version_v>
+// the CSR canon ( the hoist round 's own re-face ): the block->sites
+// and the site->args relations are the lib 's own row shape
+// ( basic_forest_t ) -- the same face calculate_hoist_plan and the
+// scan family speak .
+template <version_t version_v, class Rsi = std::span<const uintlen_t>,
+          class Rar = std::span<const uintlen_t>>
 MJZ_CX_FN std::pair<uintlen_t, uintlen_t> calculate_first_invariant_site(
     const auto &loop_row, uintlen_t header, uintlen_t preheader,
     const auto &in_loop, const auto &def_block_of_var, const auto &const_mask,
-    const auto &dom_begin, const auto &dom_end, const auto &sites_of_block,
-    const auto &args_of_site, const auto &eligible) noexcept {
+    const auto &dom_begin, const auto &dom_end,
+    const basic_forest_t<version_v, Rsi> &sites_of_block,
+    const basic_forest_t<version_v, Rar> &args_of_site,
+    const auto &eligible) noexcept {
+  auto site_rows = sites_of_block.range();
+  auto arg_rows = args_of_site.range();
   const uintlen_t n_vars = uintlen_t(def_block_of_var.size());
   const uintlen_t n_blocks = uintlen_t(in_loop.size());
+  // the bounds face rides the factory 's zero-guard ( the interval
+  // rows answer 0 = unreachable , never entered ) + the kernel 's own
+  // block-range test ( the family 's junk discipline )
+  auto superset = is_superset_interval_of_fn<version_v>(dom_begin, dom_end);
   auto dominates = [&](uintlen_t d, uintlen_t s) noexcept {
-    if (d >= n_blocks || s >= n_blocks)
-      return false;
-    if (dom_begin[d] == 0 || dom_begin[s] == 0)
-      return false;
-    return dom_begin[d] <= dom_begin[s] && dom_end[d] >= dom_end[s];
+    return d < n_blocks && s < n_blocks && superset(d, s);
   };
   auto invariant = [&](uintlen_t v) noexcept {
     if (v == none_v)
@@ -94,12 +104,12 @@ MJZ_CX_FN std::pair<uintlen_t, uintlen_t> calculate_first_invariant_site(
     const uintlen_t B = (bi == 0) ? header : uintlen_t(loop_row[bi - 1]);
     if (B >= n_blocks)
       continue;
-    for (const auto &ss : sites_of_block[B]) {
+    for (const auto &ss : site_rows[B]) {
       const uintlen_t s = uintlen_t(ss);
       if (!eligible[s])
         continue;
       bool ok = true;
-      for (const auto &vv : args_of_site[s])
+      for (const auto &vv : arg_rows[s])
         ok &= invariant(uintlen_t(vv));
       if (ok)
         return {B, s};
@@ -108,5 +118,5 @@ MJZ_CX_FN std::pair<uintlen_t, uintlen_t> calculate_first_invariant_site(
   return {none_v, none_v};
 }
 
-};     // namespace mjz::opt_ns
+};     // namespace mjz::graph_ns::opt_ns
 #endif // MJZ_SRC_OPT_inv_FILE_

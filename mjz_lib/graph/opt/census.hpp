@@ -27,8 +27,7 @@ SOFTWARE.
 
 MJZ_EXPORT
 //
-namespace mjz::opt_ns {
-inline namespace census_ns {
+namespace mjz::graph_ns::opt_ns {
 
 // ---------------------------------------------------------------------------
 // census_ns: the per-var site census + the region masks over it
@@ -152,6 +151,5 @@ calculate_innermost_first_headers(const auto &inner,
   return headers;
 }
 
-} // namespace census_ns
-};     // namespace mjz::opt_ns
+};     // namespace mjz::graph_ns::opt_ns
 #endif // MJZ_SRC_OPT_census_FILE_

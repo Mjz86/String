@@ -115,7 +115,63 @@ the born-ness trap ( the s74b round ) : a route VALUE cannot tell a
   be SIZED by the block count ( the site-count-sized row OOB 'd and
   poisoned the sibling checks -- two hours of segfault bisecting
   before the classification rethink )
-  --(minijzc side) ` make -f build/Makefile touch ` after any header edit , the
-  stale .o lesson is now the box 's own . the unit-tests TU is
-  HEADER-ONLY ( no MJZ_MULTI_CPP there -- the umbrella defines
-  everything inline , exactly the cmake face ) .
+THE BEGIN-ONLY nodes_index CANON ( the canonicalization round ) :
+  make_basic_forest builds nodes_index with NB entries -- BEGINs
+  only , the last row 's end IS the edges count . A hand-rolled CSR
+  pack that leaves the trailing total in place is a PHANTOM ROW (
+  node_count ( ) miscounts by one ) and any nodes_index [ t + 1 ]
+  read at the last row is OOB -- count into [ id+1 ] , prefix ,
+  fill , then POP_BACK the total ( make_basic_inv_forest_callbacked 's
+  own closing move ) . AND THE REFRESH CHANNEL : when a driver 's
+  contract says " build_fn recomputes the tables , the kernel reads
+  them AFTER build_fn ran " , a snapshot pack outside the call
+  captures the EMPTY rows -- the pack lives INSIDE build_fn . AND :
+  the stale .o trap is REAL on this box ( the make build segfaulted
+  on stale objects while the fresh ASAN TU was green ) -- ` make -f
+  build/Makefile touch ` after ANY header edit , before judging .
+  ( the author 's own note , the 51b4242 round : the minijzc unit-tests
+  TU is HEADER-ONLY -- no MJZ_MULTI_CPP there , the umbrella defines
+  everything inline , exactly the cmake face )
+THE ALGO LINE-REF DRIFT ( the dcrx round ) : the catalog 's "-- line NNN"
+  citations go stale EVERY upstream landing , and the drift-NOTE
+  convention ( " refs below drift by +13 " ) only holds for ONE
+  insertion -- two landings at different depths drift the file
+  NON-UNIFORMLY ( the csr.hpp refs sat +103 .. +226 off , three
+  rounds ) . RULE : when a round touches a file 's ALGO section ,
+  RE-ANCHOR every citation in that section to the current file ( the
+  rep ( ) counter in the re-face script refuses a stale pattern --
+  a zero-match is a missing entry or a moved member , never
+  " close enough " ) .
+THE GATE-COMMAND TYPO ( the dcrx round ) : minijzc 's build/Makefile
+  runtests spelled ` ./build/minijz demo --quiet ` -- the CLI wants
+  ` --demo ` , so the gate printed " cannot read 'demo' " and failed
+  EVERY time it ran . a gate that was NEVER green quietly rots :
+  the fix rides the Makefile now , and any " gate command " that
+  predates a CLI change must be re-run , not assumed .
+THE UNDIRECTED-INPUT CONTRACT ( the fcx round ) : the mst / cut /
+  matching / biconnect families are UNDIRECTED-input algorithms --
+  feeding them the one-direction CSR is malformed input ( the
+  blossom kernel HANGS on it ) . build the symmetric twin with
+  make_basic_undirect_forest_from_directed ( the s45f-fuzzed kernel )
+  AND key the weights per ENDPOINT PAIR ( the mirror arcs of an
+  undirected edge must agree -- per-SLOT weights break the mst /
+  gomory-hu contract and the faces legitimately diverge on them ) .
+THE REDUCIBLE-INPUT CONTRACT ( the fcx round ) : the rmas reducible
+  family assumes a REDUCIBLE graph -- a back edge to a REACHABLE
+  ancestor is NOT enough ( a forward edge into the cycle 's body
+  makes a 2-entry cycle and the reducible kernel loops forever ,
+  reproduced on rows [3][2][3,1][2] ) . the back edge must target a
+  DOMINATOR of its source -- the fuzz builds them via the
+  brute-avoidance dominance test ( nb is tiny ) .
+THE WEIGHT-FACE SPELLING ( the fcx round ) : the _events faces probe
+  the weight callback with PRVALUE ids ( they need a CALLABLE --
+  a lambda ) while the plain faces take the RANGE ( the vector ) .
+  mixed spellings fail the requires clauses ; and bounds ( ) on a
+  basic_index_range_t answers ( BEGIN , END ) -- not ( begin , len ) .
+THE BUFFERED-OUTPUT TRAP ( the fcx round ) : a piped fuzz run is
+  BLOCK-buffered -- the tail of a killed run shows the last FLUSHED
+  line , not the current section ( a "hang" can be a truncated
+  200-iter run ; the sNN sections after the last print simply print
+  nothing ) . judge hangs with stdbuf -oL + per-section markers ,
+  and check the CLI arg meaning first ( ` runner 1 5 ` is NOT
+  1 iteration -- the flags are --seed / --seconds ) .

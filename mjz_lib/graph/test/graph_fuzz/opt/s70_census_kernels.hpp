@@ -39,7 +39,7 @@ static void s70a_census(const fuzz_state_t &st) {
     }
     const uintlen_t ns = at;
     const uintlen_t nv = 1 + uintlen_t(g_div.mod(rng(), 7, st.seed));
-    std::vector<uintlen_t> def_of_site(ns, mjz::opt_ns::none_v);
+    std::vector<uintlen_t> def_of_site(ns, mjz::graph_ns::opt_ns::none_v);
     std::vector<char> const_of_site(ns, 0);
     std::vector<uintlen_t> value_of_site(ns, 0);
     for (uintlen_t i = 0; i < ns; ++i) {
@@ -49,13 +49,12 @@ static void s70a_census(const fuzz_state_t &st) {
         value_of_site[i] = uintlen_t(g_div.mod(rng(), 99, st.seed));
       }
     }
-    const auto C =
-        mjz::opt_ns::census_ns::calculate_census_tables<pi_version_v>(
-            block_sites, def_of_site, const_of_site, value_of_site, nv);
+    const auto C = mjz::graph_ns::opt_ns::calculate_census_tables<pi_version_v>(
+        block_sites, def_of_site, const_of_site, value_of_site, nv);
     // the reference : the naive rebuild ( every def writes ; the
     // last one wins ) -- a different engine , the same definition
-    std::vector<uintlen_t> r_def_site(nv, mjz::opt_ns::none_v),
-        r_def_block(nv, mjz::opt_ns::none_v);
+    std::vector<uintlen_t> r_def_site(nv, mjz::graph_ns::opt_ns::none_v),
+        r_def_block(nv, mjz::graph_ns::opt_ns::none_v);
     std::vector<char> r_const(nv, 0);
     std::vector<uintlen_t> r_val(nv, 0);
     for (uintlen_t b = 0; b < nb; ++b)
@@ -89,8 +88,8 @@ static void s70b_region_mask(const fuzz_state_t &st) {
     const uintlen_t nb = 1 + uintlen_t(g_div.mod(rng(), 6, st.seed));
     const uintlen_t nv = 1 + uintlen_t(g_div.mod(rng(), 8, st.seed));
     // a random census ( def blocks + none_v holes )
-    mjz::opt_ns::census_ns::census_t C{};
-    C.def_block.assign(nv, mjz::opt_ns::none_v);
+    mjz::graph_ns::opt_ns::census_t C{};
+    C.def_block.assign(nv, mjz::graph_ns::opt_ns::none_v);
     for (uintlen_t v = 0; v < nv; ++v)
       if (g_div.mod(rng(), 3, st.seed) != 0)
         C.def_block[v] = uintlen_t(g_div.mod(rng(), uint64_t(nb), st.seed));
@@ -98,13 +97,13 @@ static void s70b_region_mask(const fuzz_state_t &st) {
     for (uintlen_t b = 0; b < nb; ++b)
       in_region[b] = (g_div.mod(rng(), 2, st.seed) == 0) ? 1 : 0;
     const auto out =
-        mjz::opt_ns::census_ns::calculate_defs_in_region_mask<pi_version_v>(
+        mjz::graph_ns::opt_ns::calculate_defs_in_region_mask<pi_version_v>(
             C, in_region);
     // the reference : the direct loop
     std::vector<char> want(nv, 0);
     for (uintlen_t v = 0; v < nv; ++v)
-      want[v] = (C.def_block[v] != mjz::opt_ns::none_v && C.def_block[v] < nb &&
-                 in_region[C.def_block[v]])
+      want[v] = (C.def_block[v] != mjz::graph_ns::opt_ns::none_v &&
+                 C.def_block[v] < nb && in_region[C.def_block[v]])
                     ? 1
                     : 0;
     if (out != want)
@@ -135,7 +134,7 @@ static void s70c_innermost_first(const fuzz_state_t &st) {
       nest[h] = uintlen_t(g_div.mod(rng(), 4, st.seed));
     }
     const auto out =
-        mjz::opt_ns::census_ns::calculate_innermost_first_headers<pi_version_v>(
+        mjz::graph_ns::opt_ns::calculate_innermost_first_headers<pi_version_v>(
             inner, nest);
     // the reference : the CONTRACT order itself -- deepest first ,
     // ids ascending within a depth ( the STABLE sort the kernel now
@@ -165,7 +164,7 @@ static void s70c_counterexample(const fuzz_state_t &st) {
   const std::vector<uintlen_t> inner4{0, 1, 2, 3};
   const std::vector<uintlen_t> nest4{1, 2, 1, 9};
   const auto out =
-      mjz::opt_ns::census_ns::calculate_innermost_first_headers<pi_version_v>(
+      mjz::graph_ns::opt_ns::calculate_innermost_first_headers<pi_version_v>(
           inner4, nest4);
   const std::vector<uintlen_t> want4{3, 1, 0, 2};
   if (out != want4)

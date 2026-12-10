@@ -28,11 +28,8 @@ SOFTWARE.
 
 MJZ_EXPORT
 //
-namespace mjz::opt_ns {
-namespace region_ns {
-// the lib's own graph namespace, aliased the way the whole lib
+namespace mjz::graph_ns::opt_ns {
 // spells it (the compiler-side twin lives in its graph_lib.hpp)
-namespace gns = ::mjz::graph_ns;
 
 // ---------------------------------------------------------------------------
 // region_ns: the skip-mask forward flood (the after-loop region, the
@@ -70,7 +67,7 @@ MJZ_CX_FN std::vector<char> calculate_skip_region(const auto &succs_rows,
   // live in the view 's own predicate : a skipped block 's row is
   // the empty take , an out-of-range or skip-marked target never
   // passes the filter ) .
-  gns::treversal_result_t<version_v> forest{};
+  graph_ns::treversal_result_t<version_v> forest{};
   {
     const auto skip_of = [&](uintlen_t b) noexcept {
       return b < skip.size() && !!skip[b];
@@ -79,7 +76,7 @@ MJZ_CX_FN std::vector<char> calculate_skip_region(const auto &succs_rows,
       const uintlen_t t = uintlen_t(s);
       return t < nb && !skip_of(t);
     };
-    forest = gns::make_basic_forest<version_v>(
+    forest = graph_ns::make_basic_forest<version_v>(
         std::views::iota(uintlen_t(), nb) |
         std::views::transform([&](uintlen_t b) noexcept {
           return succs_rows[b] |
@@ -106,17 +103,17 @@ MJZ_CX_FN std::vector<char> calculate_skip_region(const auto &succs_rows,
   if (entries.empty())
     return mask;
   // the lib's own BFS: level != 0 IS the mask (level 0 = unreached)
-  std::ignore = gns::calculate_breadth_first_levels_no_parent<version_v>(
+  std::ignore = graph_ns::calculate_breadth_first_levels_no_parent<version_v>(
       level, order, forest, entries, [](uintlen_t, uintlen_t) noexcept {},
-      [](gns::edge_id_t<version_v>) noexcept {},
-      [](gns::edge_id_t<version_v>) noexcept {});
+      [](graph_ns::edge_id_t<version_v>) noexcept {},
+      [](graph_ns::edge_id_t<version_v>) noexcept {});
   for (uintlen_t b = 0; b < nb; ++b)
     mask[b] = char(!!level[b]);
   return mask;
 }
 
 // ---------------------------------------------------------------------------
-// region_ns::calculate_loop_member_flags: the in-loop mask for one
+// calculate_loop_member_flags: the in-loop mask for one
 // natural loop (loop_shape's in_loop_flags, the fifth twin)
 // ---------------------------------------------------------------------------
 // THE CONTRACT. The loop's member row (the body, WITHOUT the
@@ -141,7 +138,7 @@ calculate_loop_member_flags(uintlen_t n_blocks, uintlen_t header,
 }
 
 // ---------------------------------------------------------------------------
-// region_ns::calculate_dead_node_remap: the reachability-driven
+// calculate_dead_node_remap: the reachability-driven
 // compaction plan (the dead-fn sweep's remap), stated for any node
 // space
 // ---------------------------------------------------------------------------
@@ -168,6 +165,5 @@ calculate_dead_node_remap(const auto &survivor_mask) noexcept {
   return {std::move(remap), next};
 }
 
-} // namespace region_ns
-};     // namespace mjz::opt_ns
+};     // namespace mjz::graph_ns::opt_ns
 #endif // MJZ_SRC_OPT_region_FILE_

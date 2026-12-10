@@ -27,8 +27,7 @@ SOFTWARE.
 
 MJZ_EXPORT
 //
-namespace mjz::opt_ns {
-namespace fix_ns {
+namespace mjz::graph_ns::opt_ns {
 
 // ---------------------------------------------------------------------------
 // fix_ns: the bounded-round monotone fixpoint driver
@@ -102,6 +101,5 @@ MJZ_CX_FN fix_result_t run_fixpoint_rebuild(const Rebuild_fn &rebuild_fn,
   return R;
 }
 
-}; // namespace fix_ns
-} // namespace mjz::opt_ns
+} // namespace mjz::graph_ns::opt_ns
 #endif // MJZ_SRC_OPT_fix_FILE_

@@ -27,7 +27,7 @@ SOFTWARE.
 
 MJZ_EXPORT
 //
-namespace mjz::opt_ns {
+namespace mjz::graph_ns::opt_ns {
 
 // ---------------------------------------------------------------------------
 // cfg_ns: the splice pairing plan
@@ -55,13 +55,28 @@ struct splice_plan_t {
   std::vector<uintlen_t> absorbed_of{}; // block -> absorber / none_v
   std::vector<uintlen_t> merges_of{};   // absorber -> absorbed / none_v
 };
-MJZ_CX_FN splice_plan_t calculate_splice_plan(
-    const auto &succs_rows, std::vector<std::vector<uintlen_t>> preds,
-    uintlen_t entry, const auto &has_phi) noexcept {
+// THE CSR CANON : the preds arrive as the lib 's own row shape ( a
+// basic_forest_t ) ; the kernel 's own MUTATED copy is ONE flat edges
+// buffer over the same nodes_index ( the rekey rewrites the slots in
+// place -- one allocation , no per-node little vectors ) .
+template <version_t version_v, class Rp = std::span<const uintlen_t>,
+          class Rs = std::span<const uintlen_t>>
+MJZ_CX_FN splice_plan_t
+calculate_splice_plan(const basic_forest_t<version_v, Rs> &succs_of_node,
+                      const basic_forest_t<version_v, Rp> &preds_of_node,
+                      uintlen_t entry, const auto &has_phi) noexcept {
   splice_plan_t ret{};
-  const uintlen_t nb = uintlen_t(succs_rows.size());
+  auto succs_rows = succs_of_node.range();
+  const uintlen_t nb = uintlen_t(std::ranges::size(succs_rows));
   ret.absorbed_of.assign(nb, none_v);
   ret.merges_of.assign(nb, none_v);
+  // the kernel 's own mutated copy ( one flat buffer , the CSR 's own
+  // layout -- the client 's rows never see the rekey )
+  treversal_result_t<version_v> preds{};
+  preds.nodes_index.assign(preds_of_node.nodes_index.begin(),
+                           preds_of_node.nodes_index.end());
+  preds.edges.assign(preds_of_node.edges.begin(), preds_of_node.edges.end());
+  auto pred_rows = preds.range();
   for (uintlen_t b = 0; b < nb; ++b) {
     if (ret.absorbed_of[b] != none_v || ret.merges_of[b] != none_v)
       continue; // already in a pair this sweep
@@ -75,7 +90,7 @@ MJZ_CX_FN splice_plan_t calculate_splice_plan(
       continue;
     if (ret.absorbed_of[s] != none_v || ret.merges_of[s] != none_v)
       continue;
-    if (preds[s].size() != 1 || preds[s][0] != b)
+    if (std::ranges::size(pred_rows[s]) != 1 || pred_rows[s][0] != b)
       continue;
     if (has_phi[s])
       continue;
@@ -85,9 +100,15 @@ MJZ_CX_FN splice_plan_t calculate_splice_plan(
       const uintlen_t t = uintlen_t(tt);
       if (t >= nb)
         continue;
-      for (uintlen_t &p : preds[t])
-        if (p == s)
-          p = b;
+      // the flat rekey : the row 's slots ARE the nodes_index window
+      // ( range ( ) is a const view -- the mutation rides the array ;
+      // the LAST row 's end is the edges count , the lib 's own
+      // BEGIN-only nodes_index discipline )
+      const uintlen_t row_end = t + 1 < nb ? uintlen_t(preds.nodes_index[t + 1])
+                                           : uintlen_t(preds.edges.size());
+      for (uintlen_t i = preds.nodes_index[t]; i < row_end; ++i)
+        if (preds.edges[i] == s)
+          preds.edges[i] = b;
     }
   }
   return ret;
@@ -123,5 +144,5 @@ MJZ_CX_FN bool region_uses_escape(const auto &def_site_of_var,
   return false;
 }
 
-};     // namespace mjz::opt_ns
+};     // namespace mjz::graph_ns::opt_ns
 #endif // MJZ_SRC_OPT_cfg_FILE_

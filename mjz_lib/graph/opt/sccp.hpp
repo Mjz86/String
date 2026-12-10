@@ -27,7 +27,7 @@ SOFTWARE.
 
 MJZ_EXPORT
 //
-namespace mjz::opt_ns {
+namespace mjz::graph_ns::opt_ns {
 
 // ---------------------------------------------------------------------------
 // sccp_ns: the sparse conditional constant engine
@@ -95,16 +95,22 @@ MJZ_CX_FN void sccp_meet(uint8_t a, int64_t av, uint8_t b, int64_t bv,
   r = sccp_od_v;
 }
 
+// THE CSR CANON : the three row families ( the RAW succ rows , the
+// block->sites rows , the var->uses rows ) are the lib 's own row
+// shape ( treversal_result_t -- one nodes_index + one edges array
+// each ) , not per-node little-vector families the client allocates
+// node by node -- the client fills them with the same
+// count-prefix-fill the rest of the lib speaks .
 template <version_t version_v> struct sccp_engine_t {
   // ---- inputs (client sets these before run) ----
-  std::vector<std::vector<uintlen_t>> succs{}; // RAW slot rows, none_v holes
-  std::vector<std::vector<uintlen_t>> sites_of_block{};
+  treversal_result_t<version_v> succs{}; // RAW slot rows, none_v holes
+  treversal_result_t<version_v> sites_of_block{};
   std::vector<sccp_site_t<version_v>> sites{};
   std::vector<uintlen_t> phi_block{};
   std::vector<uintlen_t> phi_entry_begin{}; // n_phis + 1
   std::vector<uintlen_t> phi_entry_pred{};
   std::vector<uintlen_t> phi_entry_arg{};
-  std::vector<std::vector<uintlen_t>> uses{}; // var -> use sites
+  treversal_result_t<version_v> uses{}; // var -> use sites
   uintlen_t entry_block{};
   std::vector<uint8_t> lat{}; // initial states (client pre-filled)
   std::vector<int64_t> cval{};
@@ -124,7 +130,7 @@ template <version_t version_v> struct sccp_engine_t {
     return edge_base[b] + slot;
   }
   MJZ_CX_FN uintlen_t n_blocks() const noexcept {
-    return uintlen_t(succs.size());
+    return uintlen_t(std::ranges::size(succs.range()));
   }
   MJZ_CX_FN uintlen_t n_vars() const noexcept { return uintlen_t(lat.size()); }
   // is any p -> target edge executable? (a repeated pred: ANY of its
@@ -132,10 +138,13 @@ template <version_t version_v> struct sccp_engine_t {
   MJZ_CX_FN bool pred_exec_into(uintlen_t p, uintlen_t target) const noexcept {
     if (p == none_v || p >= n_blocks())
       return false;
-    const auto &row = succs[p];
-    for (uintlen_t j = 0; j < uintlen_t(row.size()); ++j)
-      if (row[j] == target && eexec[edge_id(p, j)])
+    const auto row = succs.range()[p];
+    uintlen_t j = 0;
+    for (const auto &tt : row) {
+      if (uintlen_t(tt) == target && eexec[edge_id(p, j)])
         return true;
+      ++j;
+    }
     return false;
   }
   // monotone descent, ENFORCED: only a genuine descent writes. TOP is
@@ -163,7 +172,7 @@ template <version_t version_v> struct sccp_engine_t {
     }
   }
   MJZ_CX_FN void push_edge(uintlen_t b, uintlen_t slot) noexcept {
-    if (b < n_blocks() && slot < uintlen_t(succs[b].size()))
+    if (b < n_blocks() && slot < uintlen_t(std::ranges::size(succs.range()[b])))
       edge_wl.push_back(edge_id(b, slot));
   }
   MJZ_CX_FN void eval_phi(uintlen_t p) noexcept {
@@ -192,14 +201,17 @@ template <version_t version_v> struct sccp_engine_t {
   MJZ_CX_FN bool run(const Eval &eval, uint64_t guard) noexcept {
     const uintlen_t nb = n_blocks();
     const uintlen_t n_sites = uintlen_t(sites.size());
+    auto succ_rows = succs.range();
+    auto site_rows = sites_of_block.range();
     edge_base.assign(nb + 1, 0);
     for (uintlen_t b = 0; b < nb; ++b)
-      edge_base[b + 1] = edge_base[b] + uintlen_t(succs[b].size());
+      edge_base[b + 1] =
+          edge_base[b] + uintlen_t(std::ranges::size(succ_rows[b]));
     eexec.assign(edge_base[nb], 0);
     bexec.assign(nb, 0);
     blkof.assign(n_sites, none_v);
     for (uintlen_t b = 0; b < nb; ++b)
-      for (const auto &ss : sites_of_block[b]) {
+      for (const auto &ss : site_rows[b]) {
         const uintlen_t s = uintlen_t(ss);
         if (s < n_sites)
           blkof[s] = b;
@@ -222,7 +234,7 @@ template <version_t version_v> struct sccp_engine_t {
     auto visit_block = [&](uintlen_t b) noexcept {
       if (b >= nb || !bexec[b])
         return;
-      for (const auto &ss : sites_of_block[b])
+      for (const auto &ss : site_rows[b])
         visit_site(uintlen_t(ss));
     };
     if (nb == 0)
@@ -248,7 +260,7 @@ template <version_t version_v> struct sccp_engine_t {
                        edge_base.begin()) -
                       1);
         const uintlen_t slot = e - edge_base[b];
-        const uintlen_t t = succs[b][slot];
+        const uintlen_t t = uintlen_t(succ_rows[b][slot]);
         if (t == none_v || t >= nb)
           continue;
         bexec[t] = 1;
@@ -259,12 +271,12 @@ template <version_t version_v> struct sccp_engine_t {
       ssa_wl.pop_back();
       if (v >= n_vars())
         continue;
-      for (const auto &ss : uses[v])
+      for (const auto &ss : uses.range()[v])
         visit_site(uintlen_t(ss)); // re-eval each use
     }
     return true;
   }
 };
 
-};     // namespace mjz::opt_ns
+};     // namespace mjz::graph_ns::opt_ns
 #endif // MJZ_SRC_OPT_sccp_FILE_

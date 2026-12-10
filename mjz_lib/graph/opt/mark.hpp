@@ -27,8 +27,7 @@ SOFTWARE.
 
 MJZ_EXPORT
 //
-namespace mjz::opt_ns {
-namespace gns = ::mjz::graph_ns;
+namespace mjz::graph_ns::opt_ns {
 
 // ---------------------------------------------------------------------------
 // mark_ns: mark-sweep liveness over the def/use bipartite graph
@@ -54,7 +53,7 @@ MJZ_CX_FN std::vector<char> calculate_live_sites(const auto &def_of_var,
   // live [ ] is the EVER-MARKED result , so the guard on it keeps a
   // popped site from re entering the ring ( the flag clears on pop ,
   // the fixpoint visits each site once -- the banner 's own claim ) .
-  gns::dedup_worklist_t<version_v> work{n_sites};
+  graph_ns::dedup_worklist_t<version_v> work{n_sites};
   for (const auto &r : roots) {
     const uintlen_t s = uintlen_t(r);
     if (s < n_sites && !live[s] && work.push(s))
@@ -74,5 +73,5 @@ MJZ_CX_FN std::vector<char> calculate_live_sites(const auto &def_of_var,
   return live;
 }
 
-};     // namespace mjz::opt_ns
+};     // namespace mjz::graph_ns::opt_ns
 #endif // MJZ_SRC_OPT_mark_FILE_

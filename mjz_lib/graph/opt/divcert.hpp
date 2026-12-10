@@ -28,8 +28,7 @@ SOFTWARE.
 
 MJZ_EXPORT
 //
-namespace mjz::opt_ns {
-namespace divcert_ns {
+namespace mjz::graph_ns::opt_ns {
 
 // ---------------------------------------------------------------------------
 // divcert_ns: the magic-number exactness certificate, stated pure
@@ -91,6 +90,5 @@ MJZ_CX_FN bool check_candidate(uint64_t m, uint32_t s, uint64_t D) noexcept {
   return check_exactness<version_v>(m, s, D);
 }
 
-}; // namespace divcert_ns
-} // namespace mjz::opt_ns
+} // namespace mjz::graph_ns::opt_ns
 #endif // MJZ_SRC_OPT_divcert_FILE_

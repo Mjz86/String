@@ -1,4 +1,4 @@
-# CONTINUE -- next-session state ( fix branch , the re-take + minijzc round )
+# CONTINUE -- next-session state ( fix branch , the canonicalization round )
 
 read this first , then ` git log --oneline -8 ` to see where we are .
 
@@ -6,128 +6,194 @@ read this first , then ` git log --oneline -8 ` to see where we are .
 
 - repo : https://github.com/Mjz86/String , branch fix
 - local fix is AHEAD of origin/fix ( not pushed , no credentials ) :
-  FIVE commits on top of 883c987 -- the re-take 's build fixes ,
-  the + sweep , the s76 fuzz round , the ALGO re-face , the
-  inverse half-port fix . origin/fix at session close : 883c987
-  ( the author 's "." re-take of the callback family -- the unary
-  + on the edge-id types , the interval entry / exit callbacks +
-  the depth variant , the callbacked idf , the ssa.hpp phi-block
-  rewrite . the diff WAS the brief , the build broke in four
-  spots : returh x4 , alculate x2 , the missing [&] -- all fixed
-  first thing , battery 12/0 on his tree ) .
-- THE MINIJZC SIDE : https://github.com/Mjz86/minijzc , main ,
-  ONE local commit ( 029086b ) ahead of origin/main ( c9fdfdd )
-  -- the consumer ports the new graph API demands + the vendored
-  clone replaced with the fix tree ( mjz_lib/ , gitignored ,
-  carries the same five commits in its .git ) . gates all green :
-  units 6507/0 , selftest 208/0 , fuzz windows 0 , kernels
-  25000 clean , the strong native window 0 , stress ALL PASS .
-  THE HAND-ROLLED build/Makefile is a LOCAL artifact ( gitignored
-  like the author 's ) : -j1 , -DMJZ_MULTI_CPP , NO HEADER DEPS
-  -- ` make -f build/Makefile touch ` after any header edit , the
-  stale .o lesson is now the box 's own . the unit-tests TU is
-  HEADER-ONLY ( no MJZ_MULTI_CPP there -- the umbrella defines
-  everything inline , exactly the cmake face ) .
+  SIX commits on top of 7cfc78b -- the canonicalization round ( the
+  namespace flip , the inverse retirement , the ssa_ns table-face
+  move , the structure return-value fix , the CSR sweep , the s77
+  fuzz round , the ALGO re-face ) , the 51b4242/0f4fd3a round (
+  the interval-check factory sweep + the dummy_lambda_t sweep ) , the
+  4f729ed/9371a89 round ( the factory 's base.hpp move + reach.hpp
+  's two bracket sites + the s45f undirect-forest fuzz + the ALGO
+  re-anchor ) , the dc7b7df/98b73ba round ( the s78 csr invariant
+  fuzz + the original-contract check ) , and the aaf57dd round ( THE
+  100 % COVERAGE ASK -- the audit + the six new rounds s78-s83 ,
+  every real gap closed + the coverage ruling in ALGO ) , and the
+  7cfc78b round ( the line/code coverage analysis -- COVERAGE.md ,
+  the download copy + the missed-line detail , the ranked next-step
+  list ) . origin/fix at session close : 7cfc78b ( the eight
+  mid-session upstream commits
+  absorbed : 0f4fd3a the undirect kernel + the hint , 51b4242 the
+  factory/dummy directive , 4f729ed the base.hpp move + reach site ,
+  9371a89 the undirect fuzz ask , dc7b7df the invariant fuzz ask ,
+  98b73ba the original-contract check , aaf57dd the 100 % coverage
+  ask , 7cfc78b the line/code coverage analysis -- ALL DONE , see
+  SESSION_SUMMARY ) .
+- THE MINIJZC SIDE : https://github.com/Mjz86/minijzc , main , ONE
+  local commit ( the consumer ports + the ssa_ns table face + the
+  CSR re-faces + the dead-test cleanup ) ahead of origin/main @
+  1bc656e -- the namespace
+  flip ( graph_ns::opt_ns , the flattened sub-namespaces , the
+  using-face ) , the ssa_ns table face in its own tree (
+  src/minijz/ir/ssa_tables.hpp , wired via ssa_generic.hpp ) , the
+  CSR re-face ports ( licm 's per-round pack INSIDE build_fn -- the
+  refresh-channel lesson , regalloc 's forest-is-the-answer ,
+  taildup 's bvals rows , sccp 's packed engine fields , splice 's
+  forest preds ) , the dead inverse/table-face tests dropped with
+  the members they tested . gates all green : units 6495/0 ( the
+  count dropped from 6507 -- the retired tests ) , demo 206/0 ,
+  selftest 208/0 , fuzz=100 clean , fuzz-kernels 59x30000 clean .
+  the vendored mjz_lib/ ( gitignored ) carries the re-anchored tree
+  ( both vendor copies -- mjz_lib/ and scripts/mjz_lib/ -- are
+  byte-identical mirrors of String 's mjz_lib ) . THE HAND-ROLLED
+  build/Makefile is a LOCAL artifact : -j1 , -DMJZ_MULTI_CPP , NO
+  HEADER DEPS -- ` make -f build/Makefile touch ` after any header
+  edit ( the stale .o lesson -- THIS SESSION stepped on it again :
+  the make build segfaulted on stale objects while the fresh ASAN
+  TU was green ; touch FIRST , always ) . AND the runtests gate
+  now spells ` --demo ` ( the ` demo ` typo predates this session
+  -- a never-green gate rots silently , see IMPORTANT ) .
 
 ## what this session shipped ( see SESSION_SUMMARY.md for the record )
 
-- THE BUILD FIXES : returh x4 , alculate x2 , the [&] capture .
-- THE + SWEEP : every edge-id lvalue given to a callback now
-  spells +id ( 12 files , 99 lines -- search / sequence / layout /
-  ssa / distances / dijkstra / mst / ssa_destruct / ssa_opt / csr /
-  opt/shape + the callbacked idf 's firing ) .
-- THE S76 FUZZ ROUND : the callbacked idf ( stream vs the old
-  sorted row + the zero-out AND cross-row reuse contracts ) , the
-  phi-block family vs the old plural engine , the interval
-  entry / exit callbacks vs an independent row-order DFS ( timers
-  pinned to the arrays , depths vs the idom chain , 0 = the -1
-  singles ) , the unary + copies .
-- THE INVERSE.HPP HALF-PORT : 12 stale 3-arg place riders under a
-  2-arg edge-id firing -- found BY the minijzc build ( the
-  instantiation-gap lesson below ) .
-- THE MINIJZC INTEGRATION : the vendored clone at the new tip ,
-  the consumer ports , the gates green .
+- THE NAMESPACE FLIP ( 3d92d24 ) : all non-test lib code in
+  graph_ns / graph_ns::opt_ns ; the twelve feature sub-namespaces
+  flattened ; every gns alias deleted .
+- THE BACKWARD INVERSION RETIRED : inverse.hpp EMPTY ( nothing
+  called it ; csr.hpp 's members are the canonical transpose ) .
+- THE TABLE FACE MOVED ( 47168d7 ) : ssa_rename.hpp EMPTY , the
+  ssa_ns tables + reflow + merge-chain plans in minijzc 's own
+  ir/ssa_tables.hpp ; the String s56 fuzz re-anchored on the
+  callback engine ( a test-local adapter -- the same shape the
+  consumer carries ) .
+- THE STRUCTURE RETURN VALUES ( ab0eabc ) : structure_plan_t 's
+  four duplicated tables died ( the sese answer held whole ,
+  dominates/is_header read through ) .
+- THE CSR SWEEP : hoist ( forest rows + the CSR dup_args ) ,
+  inv.hpp 's first-invariant-site ( the same rows ) , liveness (
+  the interference CSR + sort/unique vs the per-insert dedup ) ,
+  route ( the bitmatrix-dedup bvals CSR ) , ipa ( the census CSRs )
+  , sccp ( the packed engine fields ) , cfg ( the flat-mutation
+  preds face ) .
+- THE ALGO COMPLEXITY DISCIPLINE : the touched entries state
+  typical/worst/amortized/best ; the user-pinned idf entry fixed .
+- THE DCRX ROUND ( 4f729ed + 9371a89 ) : the factory moved to
+  base.hpp ( the substrate floor ) ; reach.hpp 's TWO hand-rolled
+  bracket tests died ( is_dominator_impl_ + the DFS-ancestor arm )
+  -- the factory is now THE only interval-bracket spelling in the
+  lib ; the s45f undirect-forest fuzz entry ( the whole contract :
+  pram pair , size walk , row multisets , the three-slot edge map ,
+  the wrapper faces ) ; the ALGO re-anchor ( the undirect family
+  catalogued + every csr/search/base/reach citation true to the
+  current files ) .
+- THE ECX ROUND ( dc7b7df + 98b73ba ) : the s78 csr invariant fuzz
+  ( the constructive guarantee + the brute twin vs the mutation
+  battery , the stream-appended discipline ) ; the original
+  IMPORTANT.md contract re-checked item by item ( the session-end
+  zip + the final loop-context check the closing move ) .
+- THE FCX ROUND ( aaf57dd , the 100 % coverage ask ) : the audit
+  ( 549 entries vs the corpus by name ) + SIX new rounds -- s78
+  ( the invariant ) , s79 ( the opt value faces : the interval
+  lattice , linform , sccp_meet , the mixed key , divcert , ai ,
+  alias , the sentinel ) , s80 ( the opt table faces : liveness +
+  interference , shape , layout , structure , cfg splice , the
+  outside pred ) , s81 ( the csr faces : the bijection twins , the
+  data maps , the rekeys , the view plumbing ) , s82 ( the leftovers
+  : the ssa transposes , the eliminations , the scc thin faces ,
+  the classifier , the word stack ) , s83 ( the events twins : the
+  answer-equality differentials + the stream closures across
+  euler/mst/flow/matching/biconnect/cut/rmas/distances ) ; the
+  coverage RULING in ALGO ( the indirect rides , the printers , the
+  deprecated face ) ; the four new input-contract pitfalls in
+  IMPORTANT .
+- THE S77 FUZZ ROUND : the dead-store scan vs the observability
+  replay + the region leak vs the set reference ( both were
+  unfuzzed ) .
 
-## the s76c + instantiation lessons ( for the next sessions )
+## the lessons ( for the next differential anyone writes )
 
-- the differential 's reference walk must take the KERNEL 's own
-  root filter ( idom == self || idom == -1 ) , never a walk-every-
-  node face -- the first draft mis-pinned intervals + depths and
-  the standalone focused-TU probe ( the OOM-safe pattern ) settled
-  it in minutes .
-- TEMPLATED HALF-PORTS ONLY BREAK AT INSTANTIATION : the String
-  battery instantiates less than minijzc does -- the inverse
-  family 's stale riders rode two sessions unnoticed until a
-  consumer built them . keep the minijzc build green as a second
-  instantiation oracle ; a deep instantiate_check probe over the
-  inverse / bijection families is the cheap standing fix .
-- the depth face 's delivered semantics : entry depth == exit
-  depth == 1 + the strict-dominator chain , 0 for the -1 singles
-  AND every never-entered row ( " zero = unreachable " reads the
-  same slot ) -- pinned by s76c , kept as the author wrote it .
+- THE BEGIN-ONLY nodes_index CANON : make_basic_forest builds NB
+  BEGINs ( the last row 's end IS the edges count ) . A hand-rolled
+  CSR pack counts into [id+1] , prefixes , fills , then POP_BACKs
+  the trailing total ( make_basic_inv_forest_callbacked 's own
+  closing move ) . An n+1-sized array left standing is a phantom
+  row ( node_count ( ) miscounts ) and any [t+1] read at the last
+  row is OOB .
+- THE REFRESH CHANNEL : when a driver 's contract says " build_fn
+  recomputes the tables , the kernel reads them AFTER build_fn ran
+  " , a snapshot pack outside the driver captures the EMPTY rows --
+  the pack must live INSIDE build_fn ( its output , rebuilt per
+  round ) .
+- THE FLAT DUP STREAM must ride the SUCCESS only : dups recorded
+  for a site that then fails the scan keep an ordinal that never
+  materializes -- the count pass writes past the array .
+- the dead-stores output is NOT sorted by construction ( same_v
+  answers the NEW site , a following overwrite answers the OLD
+  remembered one ) -- never pin an order the kernel never promised .
 
-## the s74b lessons ( for the next differential anyone writes )
+## the author 's house rules ( unchanged )
 
-- born-ness is a CLASSIFICATION , not a value range : an INHERITED
-  route can carry a born id ( both engines inherit born ids into the
-  same 2+k space ) -- the identity of a route is its recursive birth
-  tuple ( the pred-routes token ) , never the raw value .
-- a seen-row indexed BY BLOCK must be SIZED by the block count ( the
-  site-count-sized row OOB 'd and poisoned the sibling checks ) .
+- commit before verification is allowed , amend later .
+- NO long ( >5 min ) fuzz unless needed/told -- the 60-iter rounds
+  are the standard gate ; the 200-seed selftest needs the ~7-minute
+  window , run it in the background while the docs write .
+- write fuzz for every graph component found unfuzzed ( s77 closed
+  the dse + region_uses_escape gaps ; the unfuzzed census is now
+  empty for the opt family -- check the graph-level files the same
+  way next session ) .
 
 ## open threads ( pick up here )
 
-1. THE TWIN RESCANS ( tier-B #4 's last member ) : euler.hpp 's
-   euler_consume_twin_ ( the linear row scan per consumed arc ) +
-   biconnect 's first-matching-arc skip -- O(E x delta) where
-   flow.hpp 's 2i/2i^1 arc pairing is the lib 's own answer . the
-   pairing IS static under row-order consumption ( both rows consumed
-   first-unused-in-row-order -- the k-th arc of row v to u pairs
-   with the k-th of row u to v , self loops pair consecutively ) ;
-   the fix is the per-file twin table ( E words , the sorted or
-   bucket pairing ) -- needs the equivalence argument in the banner
-   + the s52/s53 differentials re-pinned .
-2. the census 's nested row families ( sites_of / callers_of as
-   treversal_result_t CSRs , the sites copy dropped ) -- the
-   per-file todo , s68 re-faced with it .
-3. vn 's own todos : the linear table scans ( hash or sorted-insert
-   policy ) , the per-candidate taint rescan ( one pass building the
-   block 's arg-dst adjacency ) , vn_op_t::sort_key vs
-   mixed_sort_key ( one function , two faces ) , the ren-acyclicity
-   note at the resolve lambda .
-4. the older threads : rmas ' member_id_of allocations + the
-   O(depth) dominates() vs its own dom-interval table ; ssa_rename '
-   s ~13 vectors + the reflow-plan name collision ; regalloc 's
-   O(T^2) all-pairs sweep ( the endpoint-sweep fix is O(T log T + I) )
-   ; route_needs ' cross-read closure memoization ; liveness ' flat
-   word-wise arena + the worklist ( the per-file todo ) .
-5. THE MAIN-SIDE RECONCILIATION WATCH : origin/main 's pre-canonical
-   ( node , edge , adj ) triplet callbacks in search.hpp vs our
-   edge_id_t faces -- the next re-land meets both .
+1. structure.hpp 's deeper debts : the if-form flood should ride
+   region.hpp 's calculate_skip_region ( the hand-rolled
+   work-stack disease ) ; the per-guard O(nb) barrier rebuild .
+2. the older ledger ( unchanged ) : rmas ' member_id_of + the
+   O(depth) dominates ( ) ; regalloc 's O(T^2) sweep ; route_needs '
+   cross-read closure memoization ; vn 's linear scans + taint
+   rescan + the mixed sort key ; euler + biconnect 's twin rescans
+   ( tier-B #4 's last member ) ; ssa_rename 's arena packing notes
+   MOVED WITH the table face to minijzc 's own gates .
+3. THE ALGO COMPLEXITY SWEEP : the touched entries carry the O
+   faces ; the untouched older entries still state single-O claims
+   -- sweep them per-file as the rounds touch them ( the user 's
+   standing format : average / worst / amortized / typical / best ,
+   together when similar , and the MEMORY claims audited ) .
+4. THE MAIN-SIDE RECONCILIATION WATCH : origin/main 's pre-canonical
+   triplet callbacks in search.hpp vs our edge_id_t faces -- the
+   next re-land meets both .
+5. THE ORIGINS TABLE : the fix/main file lists in ALGO.md 's tail
+   ( the 68e71a0 note ) need the two retired files struck ( they
+   are now empty carriers ) .
 
-## the author 's house rules ( the crx round )
+## the coverage next-steps ( the 7cfc78b analysis 's ranked list )
 
-- commit before verification is allowed , amend later .
-- NO long ( >5 min ) fuzz unless needed/told -- the 200-iter rounds
-  are the standard gate ; the 2000-iter gate was the one-off before
-  the rule landed .
-- write fuzz for every graph component found unfuzzed ( the standing
-  rule -- the unfuzzed census is next session 's first look ) .
+- sequence.hpp 's early-exit arms ( ~150 lines , the cheapest ) : a
+  s34-style round with stop-answering callbacks .
+- constraints.hpp 's negative-cycle witness path ( ~80 ) : plant live
+  negative cycles in s19 's generator .
+- euler.hpp 's twin-consumption corners ( ~90 ) : parallel-arc twins
+  at row ends in s53 's corpus .
+- deps.hpp 's failure schedules ( ~110 ) : s27 round 2 with
+  deliberate failures ( the unrecoverable + refresh arms ) .
+- matching.hpp 's blossom contraction arms ( ~110 ) : non-bipartite
+  dense shapes .
+- schedule.hpp 's soft-constraint fallbacks ( ~250 , the big one ) :
+  the s18 round 's own experimental faces .
+( the full per-file table + the missed-line texts :
+COVERAGE.md + graph_lib_missed_lines_detail.txt in the download )
 
 ## the standing protocol ( unchanged )
 
 - fetch origin on both repos ; if upstream moved , check the diff ,
   fix , redo the batteries , RE-FETCH -- the loop only ends when a
   post-correction fetch answers nothing .
-- the build on this box ( gcc-only , no cmake / clang-format ) : the
-  graph battery + fuzzer ride scripts/graph_runner.cpp ( g++
-  -std=c++2a -O0 -w , one TU ) ; the strict warning face is -O2
-  -fsyntax-only with the flag set ; ASAN on the full TU OOMs the 4GB
-  box ( the OOM trap -- use the standalone-probe pattern for
-  focused sanitizer runs ) .
+- the build on this box ( gcc-only , no cmake / clang-format ) :
+  the String battery rides the one-TU runner ( g++ -std=c++2a -O0 -w
+  -I String , include graph/test/alllib.hpp + call run_all_graph_tests )
+  ; the fuzz TU includes graph/test/graph_fuzz.hpp with a plain
+  argv main ; the strict face is -O2 -fsyntax-only with the flag set
+  ; ASAN on the focused TU ( the minijzc unit_tests TU fits the box )
+  -- it caught both this session 's landmines .
 - the zip protocol : the repo zip incl .git rides download/ EVERY
   session ( String_fix_<tip>.zip ) .
-
 
 # the todo ledger ( moved out of ALGO.md -- the catalog stays pure function doc )
 
@@ -139,20 +205,13 @@ per file , per entry , the open todos ( the "todo: none" lines dropped ) :
 - #### `calculate_dominance_intervals_and_depth_given_dominators_and_forest(...)` -- line 419: the zero row doubles as the unreachable marker ( 0 = never entered ) -- say so at the signature ; the exit callback seat is empty ( a dummy rides ) -- a future consumer wanting exit-time depths needs the events kernel itself .
 - #### `for_each_phi_block_of_var / calculate_blocks_of_phis ( ssa.hpp )` -- the in-row order is DISCOVERY ( the callbacked idf 's stream ) while the plural engine 's spans stay SORTED -- the two faces disagree on in-row order ; if any consumer ever needs the canonical order back , collect + sort at the face or add a sorted ride , and document the split at both banners .
 
-### ssa_rename.hpp -- origin: fix
-- #### `rename_ssa(var_count, site_count, idom_of_block, succs_of_block, phis_of_block, events_of_block)` -- line 156: pack the 9 output tables + depth + scratch into one client-provided `uninit_*`/`zero_init_*` arena (or a packed struct-of-arrays) the way idf.hpp:174 packs queue+bits into one vector and ssa.hpp:252 packs frames+defs+tops — target 1-2 allocations total instead of 12+; state the events_of_block contract in a requires-clause (`index_range_of_c` rows / random-access) or consume via `std::ranges::begin + intlen_t` like the engine does (ssa.hpp:311); rename `ssa_ns::calculate_reflow_plan` (e.g. `calculate_rebuild_plan`) — it collides with `graph_ns::calculate_reflow_plan` (ssa.hpp:379) with different inputs/outputs; fix the banner (lines 24-28) to describe what the file is (the table face), not a stub; hoist the visit_order/determinism contract from comments into the `ssa_renaming_t` doc banner; consider dropping `phi_entry_pred` (derivable from the bijection + phi_entry_begin by pure lookup) or emit rows lazily via callback to cut one N·E-prone vector; add a `noexcept`-safe overload taking `std::span` outs for the compiler's vreg-allocation caller (replays visit_order) so it can reuse its own arena.
-- #### `calculate_reflow_plan(old_begin, old_end, keep, head_count, after_count)` -- line 302: rename to avoid the graph_ns collision; pack new_begin/new_end as one CSR `nodes_index`-style offset array (N+1 entries) to cut an allocation; take client-provided `uninit_*` output spans; document that old_to_new uses ssa_none_v for dead rows next to the field, not only in the banner.
-- #### `calculate_merge_chain_plan(block, preds_row)` -- line 353: none algorithmic (O(k) is optimal); add an asserts on k == pred-row size consistency where the caller has the CFG; keep as-is otherwise.
+### ssa_rename.hpp -- origin: fix ( RETIRED this round )
+- the file is an empty carrier ( the table face lives in minijzc 's ir/ssa_tables.hpp now ) . its old todos ( the arena packing , the reflow-plan name collision , the requires-clause ) moved with the code to the consumer tree -- they are minijzc 's own debt now , not the lib 's .
 
 ### biconnect.hpp -- origin: fix
 - #### `detail::biconnect_dfs_(graph)` -- line 76: delete child_count; extract the close-bcc pop loop into one lambda; record each walked arc's twin (or build a twin table) so the events-face mirror becomes O(1) instead of a row rescan.
 - #### `calculate_biconnectivity_events(graph, on_bridge_edge, on_articulation_node)` -- line 184: build a one-pass twin_of_arc table (the flow.hpp 2i/2i^1 pairing is the library's own answer) or push both arcs during the DFS; fold seen/touch into one sweep; expose the DFS's own root-child info to skip the touch pass.
 - #### `calculate_biconnectivity(graph)` -- line 261: none beyond the kernel's; a zero_init_* client-storage face would match main-branch canon.
-- #### `calculate_bridges(graph)` -- line 269: a bridges-only face could skip the bcc edge-stack bookkeeping and the touch sweep entirely.
-- #### `calculate_articulation_points(graph)` -- line 280: same as calculate_bridges -- a leaner face would only need the DFS's low-link + root-child rules.
-- #### `calculate_k_cores_events(graph, on_core_node)` -- line 301: ride dedup_worklist_t for the peel set (its pop-clears-flag-before-drain semantics fit the re-queue pattern); optionally the degree-bucket relink to drop the maxdeg factor the banner itself flags.
-- #### `calculate_k_cores(graph)` -- line 351: none beyond the kernel's.
-
 ### cut.hpp -- origin: fix
 - #### `calculate_global_min_cut_undirected_events(graph, weight_of_edge, on_phase_weight)` -- line 94: heap/bucket maximum-adjacency order for sparse graphs (O(nm + n² log n)); have_best flag like the directed sibling instead of the -1 sentinel; skip (or at least tolerate) junk targets per the CSR contract.
 - #### `calculate_global_min_cut_directed_events(graph, capacity_of_edge, on_cut_candidate)` -- line 205: Ho-Orlin style sweep, or at minimum reuse one residual_graph_t across the t loop; document the flow-count in the banner.
@@ -231,8 +290,10 @@ per file , per entry , the open todos ( the "todo: none" lines dropped ) :
 ### idf.hpp -- origin: main
 - #### `calculate_iterated_dominance_frontiers_given_dominance_frontiers_callbacked(zero_init_zero_out_buf, dominance_frontiers_forest, definion_range, found_idf)` -- line 228: state the found_idf contract in a requires-clause ( the family 's other callback kernels carry one -- the plain kernel 's banner does not name the discovery-vs-sorted order either ) ; optionally a sorted-emission variant face for callers that want the canonical row without collecting themselves .
 
-### mjz_lib/graph/inverse.hpp -- origin: fix
-- #### `detail::inv_forest_open_<version_v, forward_fill_v>(range_of_range, node_count, fill_cursors)` -- line 102: hoist the constraint to `requires std::ranges::input_range<decltype(...)> && sized` on the template; state the junk-target policy once in the family banner.
+### mjz_lib/graph/inverse.hpp -- origin: fix ( RETIRED )
+- the file is an empty carrier ( the 3d92d24 round : nothing called it , the canonical transpose members are csr.hpp 's own ) . any future bipartite / payload-transpose need extends csr.hpp 's make_basic_inv_forest_callbacked , not this family .
+
+### `detail::inv_forest_open_<version_v, forward_fill_v>(range_of_range, node_count, fill_cursors)` -- line 102: hoist the constraint to `requires std::ranges::input_range<decltype(...)> && sized` on the template; state the junk-target policy once in the family banner.
 - #### `detail::inv_forest_fill_<version_v, forward_fill_v, Place_fn>(ret, range_of_range, fill_cursors, place)` -- line 141: constrain Place_fn with a requires clause `{ place(+rindex, +node_index, +edge_index) } noexcept;` to match the callback-contract canon.
 - #### `detail::flatten_edge_datas_<T>(range_of_edge_datas)` -- line 165: document that the copy is per-call, not cached; optionally offer a flat-payload overload for clients who already hold payloads in walk order (the graph-taking members already do exactly this).
 - #### `map_make_basic_inv_forest_edges_data_forward<T>(range_of_range, range_of_edge_datas)` -- line 199: see family todo below (payload-policy collapse).
@@ -317,8 +378,8 @@ per file , per entry , the open todos ( the "todo: none" lines dropped ) :
 - #### `calculate_innermost_first_headers(inner, nest)` -- line 132: replace the double loop with a stable sort on a (-depth, id) key (or counting sort over depths) -- fixes the complexity AND delivers the documented order.
 
 ### opt/cfg.hpp -- origin: fix
-- #### `calculate_splice_plan(succs_rows, preds, entry, has_phi)` -- line 58: add the version_v parameter; take preds as CSR rows (basic_forest_t over a client-built pred edge array) and decide "entered only from b" via absorbed_of chains or a small graph/dsu.hpp union-find instead of mutating a copied table -- removes both the copy and the vector<vector>.
-- #### `region_uses_escape(def_site_of_var, args_of_site, lo, hi)` -- line 106: version_v; optionally a for_each_-style callback face so callers can compose policies.
+- #### `calculate_splice_plan<version_v>(succs_of_node, preds_of_node, entry, has_phi)` -- line 61: PAID this round ( version_v + the basic_forest_t rows + the ONE flat mutated edges buffer ) ; still open : decide "entered only from b" via absorbed_of chains or a small graph/dsu.hpp union-find instead of mutating the copied buffer at all .
+- #### `region_uses_escape(def_site_of_var, args_of_site, lo, hi)` -- line 118: version_v; optionally a for_each_-style callback face so callers can compose policies.
 
 ### opt/cse.hpp -- origin: fix
 - #### `calculate_dominator_scoped_memo_hits(dominator_tree, sites_of_block, key_args_of_site, queries_of_site)` -- line 72: drop ent_t::args -- memo stores (site, key_a, key_b, val) and compares args through key_args_of_site[e.site]: zero allocations per miss; consider a for_each_dom_dfs face in graph/dom.hpp (enter/leave callbacks) so the mark/truncate walk is stated once; optionally accept a client key-hash policy for large tables.
@@ -344,19 +405,19 @@ per file , per entry , the open todos ( the "todo: none" lines dropped ) :
 - #### `run_fixpoint_rebuild(rebuild_fn, step_fn, max_rounds)` -- line 89: consider expressing via run_fixpoint + a compose helper (or share the loop body through a detail ns helper); add requires-clauses for both callbacks.
 
 ### opt/hoist.hpp -- origin: fix
-- #### `calculate_hoist_plan(loop_row, header, preheader, in_loop, def_block_of_var, const_mask, dom_begin, dom_end, sites_of_block, args_of_site, eligible)` -- line 78: bundle the loop/dom/table views into a query struct; bounds-check (or require) the eligible row; flatten dup_args into one id row + (begin,end) spans; reuse the dom.hpp dominance query instead of the hand-rolled bracket test.
-- #### `run_hoist_rounds(loop_row, header, preheader, in_loop, build_fn, apply_fn, max_rounds, dom_begin, dom_end, sites_of_block, args_of_site, eligible)` -- line 169: express as run_fixpoint_rebuild + a step callback that returns "plan non-empty"; bundle the nine view parameters with the plan kernel's bundle; state Build_fn as a requires-clause (`{ fn() } -> (defs, mask)`).
+- #### `calculate_hoist_plan<version_v>(loop_row, header, preheader, in_loop, def_block_of_var, const_mask, dom_begin, dom_end, sites_of_block, args_of_site, eligible)` -- line 82: PAID this round ( the basic_forest_t rows + the CSR dup_args ) ; still open : bundle the loop/dom/table views into a query struct; bounds-check (or require) the eligible row; reuse the dom.hpp dominance query instead of the hand-rolled bracket test.
+- #### `run_hoist_rounds<version_v>(...)` -- line 191: PAID ( the forest rows ) ; still open : express as run_fixpoint_rebuild + a step callback that returns "plan non-empty"; bundle the view parameters; state Build_fn as a requires-clause (`{ fn() } -> (defs, mask)`).
 
 ### opt/interval.hpp -- origin: fix
 - #### `iv_equal(a, b)` -- line 62: none beyond the banner: move the ai_ns::solve_forward doc to ai.hpp (or add a one-line "driver lives in ai.hpp" pointer) so the file's banner stops describing absent code.
 
 ### opt/inv.hpp -- origin: fix
 - #### `find_unique_outside_pred(preds_of_header, in_loop)` -- line 49: cross-reference the last-wins rule with shape.hpp::calculate_header_preds (same discipline, two spellings -- one shared doc line or one shared helper).
-- #### `calculate_first_invariant_site<version_v>(loop_row, header, preheader, in_loop, def_block_of_var, const_mask, dom_begin, dom_end, sites_of_block, args_of_site, eligible)` -- line 63: early-break on first failing arg; consider a `for_each_loop_block` helper (header-then-row is also shape.hpp's vocabulary) or at least a shared iterator so the idiom is spelled once.
+- #### `calculate_first_invariant_site<version_v>(...)` -- line 63: PAID ( the forest rows , matching the hoist plan 's face ) ; still open : early-break on first failing arg; consider a `for_each_loop_block` helper (header-then-row is also shape.hpp's vocabulary) so the idiom is spelled once.
 
 ### opt/ipa.hpp -- origin: fix
 - #### `calculate_live_params<version_v>(eligible, softs, alive&)` -- line 56: none on the driver; the census's own row families below are the file's remaining flat-CSR reface.
-- #### `calculate_call_site_census<version_v>(site_rows, n_callees)` -- line 102: return the two row families as treversal_result_t<version_v> CSRs (sites_of: prefix-sum over callee ids; callers_of likewise over the deduped stream) built via the csr.hpp count-prefix-fill face (make_basic_forest over a pre-grouped view, or a small make_csr_from_counts helper); reuse site_rows in place instead of the sites copy (or make it a view).
+- #### `calculate_call_site_census<version_v>(site_rows, n_callees)` -- line 146: PAID this round ( both row families ARE treversal_result_t CSRs , the count-prefix-fill ) ; still open : reuse site_rows in place instead of the sites copy (or make it a view).
 
 ### opt/layout.hpp -- origin: fix
 - #### `calculate_reverse_postorder(succs_rows, reach, entry)` -- line 59: either derive RPO from search.hpp's DFS intervals (post numbering is already there) or extract this stack discipline as a shared for_each_dfs face; add version_v; reverse in place to save the second buffer.
@@ -364,7 +425,7 @@ per file , per entry , the open todos ( the "todo: none" lines dropped ) :
 
 ### opt/liveness.hpp -- origin: fix
 - #### `calculate_block_liveness<version_v>(succs_rows, block_sites, args_of_site, def_of_site, skip_site, n_vars, max_rounds)` -- line 67: flatten to one `std::vector<char>`/bit-packed arena of nb x n_vars (or uint64 words), OR/compare word-wise; switch to a reverse-CFG worklist (dedup_worklist_t over blocks, revisit preds when live_in changes) for O(E+visits) instead of rounds; return a converged flag when the cap trips.
-- #### `calculate_interference_rows<version_v>(block_sites, args_of_site, def_of_site, skip_site, liv, n_vars, entry, entry_defs)` -- line 118: dedup via a transposed seen bit-matrix or by building rows sorted (insert-position binary search) or post-pass sort+unique per row; emit a CSR (prefix-sum after counting) instead of nested vectors; word-wise live sets shared with the liveness kernel (extract the backward scan as one for_each_site_backward helper used by both functions -- they are the same walk twice).
+- #### `calculate_interference_rows<version_v>(...)` -- line 119: PAID this round ( the CSR return + the sort+unique pack -- ascending duplicate-free rows , ONE allocation ) ; still open : word-wise live sets shared with the liveness kernel (extract the backward scan as one for_each_site_backward helper used by both functions -- they are the same walk twice).
 
 ### opt/linform.hpp -- origin: fix
 - #### `lin_term(L, k, v)` -- line 72: optional: std::ranges::lower_bound for the find/insert point (one search instead of find-then-insert).
@@ -383,7 +444,7 @@ per file , per entry , the open todos ( the "todo: none" lines dropped ) :
 
 ### opt/route.hpp -- origin: fix
 - #### `calculate_supplier_routes<version_v>(preds, dead_blocks, dom0, dom1, max_join_arity)` -- line 70: none on the driver.
-- #### `calculate_route_needs<version_v>(n_sources, n_vals, plan, reads, need&, bvals&)` -- line 179: per-route closure cache (or a single settled bitset per (site,val) pair -- the walk then becomes O(total closure edges)).
+- #### `calculate_route_needs<version_v>(n_sources, n_vals, plan, reads, need&, bvals&)` -- line 182: PAID ( the CSR bvals + the seen-bitmatrix dedup ) ; still open : per-route closure cache (or a single settled bitset per (site,val) pair -- the walk then becomes O(total closure edges)).
 
 ### opt/sccp.hpp -- origin: fix
 - #### `sccp_engine_t::pred_exec_into(p, target)` -- line 132: precompute per phi entry the owning edge ids once at run() start (or an inverted pred-slot CSR), making pred_exec_into O(#entries-for-that-pred); worst case today is O(Σ entries x row size).

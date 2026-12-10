@@ -27,8 +27,7 @@ SOFTWARE.
 
 MJZ_EXPORT
 //
-namespace mjz::opt_ns {
-namespace edge_ns {
+namespace mjz::graph_ns::opt_ns {
 
 // ---------------------------------------------------------------------------
 // edge_ns: the per-edge state query over a solved abstract domain
@@ -48,7 +47,7 @@ namespace edge_ns {
 //      touch keep their exit state.
 // refine_fn(edge_state_t&) sees the WHOLE state and edits in place
 // -- the caller's comparison reaches exactly its two operands, the
-// same shapes as ai_ns::solve_forward's own refine_edge, so ONE
+// same shapes as solve_forward's own refine_edge, so ONE
 // callback serves both the solver and the query (jthread's v1
 // hand-rolled iv_refine call becomes the shared one).
 // THE ISOLATION RULE. ids the client cannot resolve on the edge
@@ -129,6 +128,5 @@ calculate_edge_readable(uintlen_t nv, const auto &def_site, uintlen_t window_lo,
   return mask;
 }
 
-}; // namespace edge_ns
-} // namespace mjz::opt_ns
+} // namespace mjz::graph_ns::opt_ns
 #endif // MJZ_SRC_OPT_edge_FILE_

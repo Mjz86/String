@@ -23,25 +23,25 @@ SOFTWARE.
 
 #ifndef MJZ_SRC_OPT_hoist_FILE_
 #define MJZ_SRC_OPT_hoist_FILE_
+#include "../search.hpp"
 #include "base.hpp"
 #include "fix.hpp"
 #include "inv.hpp"
 
 MJZ_EXPORT
 //
-namespace mjz::opt_ns {
-namespace hoist_ns {
+namespace mjz::graph_ns::opt_ns {
 
 // ---------------------------------------------------------------------------
-// hoist_ns: the loop-invariant code motion plan
+// the loop-invariant code motion plan
 // ---------------------------------------------------------------------------
-// THE CONTRACT. LICM's engine is inv_ns (the FIRST invariant site
-// under the scan discipline); this header states the PASS shape
-// around it, as pure data, once:
+// THE CONTRACT. LICM's engine is the first-invariant-site kernel (inv.hpp
+// -- the FIRST invariant site under the scan discipline); this header
+// states the PASS shape around it, as pure data, once:
 //   * calculate_hoist_plan -- every invariant site in the round, in
 //     scan order (header FIRST -- an invariant header test is the
 //     classic unswitch enabler -- then the member row), with its
-//     const-dup list: an operand that is a Const DEFINED INSIDE the
+//     const-dup row: an operand that is a Const DEFINED INSIDE the
 //     loop is not invariant-available at the preheader, so the plan
 //     duplicates it (the client mints the clone Const; the original
 //     would not dominate the hoist point).
@@ -50,6 +50,11 @@ namespace hoist_ns {
 //     hoist removes a def from the loop, which can make more
 //     operands invariant); the rounds stop at the cap (the minijzc
 //     pass's own 10) or the quiet round.
+// THE CSR CANON: the block->sites and the site->args relations are the
+// lib's own row shape (basic_forest_t) -- the same face the scan
+// family, the census and the route plan speak; the plan's dup row is
+// a CSR too (one nodes_index + one edges array, the count-prefix-fill
+// build), not a per-site vector.
 // THE ELIGIBILITY MASK stays client policy (purity, the trap
 // discipline: a Div/Mod needs a constant divisor outside {0,-1}
 // because nt proofs are control-flow-sensitive -- hoisting out of
@@ -59,36 +64,39 @@ namespace hoist_ns {
 // before the loop, even when the body would have run it zero times
 // -- sound only for PURE sites with every operand invariant (absent,
 // const, or defined outside by a def DOMINATING the preheader --
-// inv_ns's own test). The one-site-at-a-time discipline the pass
-// used is the incremental fixpoint; the plan is the SAME fixpoint
-// with the batch stated at once: a round's plan is exactly the set
-// the pass would have found by rescanning after each single hoist,
-// BECAUSE removing site s from the loop only un-blocks sites whose
-// operands transit through s (invariant monotonicity -- the plan
-// order is the apply order, dominance never regresses).
+// the invariant test's own). The one-site-at-a-time discipline the
+// pass used is the incremental fixpoint; the plan is the SAME
+// fixpoint with the batch stated at once: a round's plan is exactly
+// the set the pass would have found by rescanning after each single
+// hoist, BECAUSE removing site s from the loop only un-blocks sites
+// whose operands transit through s (invariant monotonicity -- the
+// plan order is the apply order, dominance never regresses).
 struct hoist_plan_t {
   // the sites to hoist, in scan order: (block, site)
   std::vector<std::pair<uintlen_t, uintlen_t>> sites{};
-  // per planned site: the operand ids that must be const-DUPED
-  // (a Const defined INSIDE the loop -- the preheader clone)
-  std::vector<std::vector<uintlen_t>> dup_args{};
+  // the per-planned-site const-dup rows ( a Const defined INSIDE the
+  // loop -- the preheader clone ) : dup row i = the CSR row of
+  // planned site i ( one allocation , the count-prefix-fill build )
+  treversal_result_t<version_t{}> dup_args{};
 };
 
-template <version_t version_v>
+template <version_t version_v, class Rsi = std::span<const uintlen_t>,
+          class Rar = std::span<const uintlen_t>>
 MJZ_CX_FN hoist_plan_t calculate_hoist_plan(
     const auto &loop_row, uintlen_t header, uintlen_t preheader,
     const auto &in_loop, const auto &def_block_of_var, const auto &const_mask,
-    const auto &dom_begin, const auto &dom_end, const auto &sites_of_block,
-    const auto &args_of_site, const auto &eligible) noexcept {
+    const auto &dom_begin, const auto &dom_end,
+    const basic_forest_t<version_v, Rsi> &sites_of_block,
+    const basic_forest_t<version_v, Rar> &args_of_site,
+    const auto &eligible) noexcept {
   hoist_plan_t P{};
   const uintlen_t n_vars = uintlen_t(def_block_of_var.size());
   const uintlen_t n_blocks = uintlen_t(in_loop.size());
+  // the bounds face rides the factory 's zero-guard + the kernel 's
+  // own block-range test ( the inv kernel 's own discipline )
+  auto superset = is_superset_interval_of_fn<version_v>(dom_begin, dom_end);
   auto dominates = [&](uintlen_t d, uintlen_t s) noexcept {
-    if (d >= n_blocks || s >= n_blocks)
-      return false;
-    if (dom_begin[d] == 0 || dom_begin[s] == 0)
-      return false;
-    return dom_begin[d] <= dom_begin[s] && dom_end[d] >= dom_end[s];
+    return d < n_blocks && s < n_blocks && superset(d, s);
   };
   auto invariant = [&](uintlen_t v) noexcept {
     if (v == none_v)
@@ -104,7 +112,14 @@ MJZ_CX_FN hoist_plan_t calculate_hoist_plan(
       return false; // defined inside: not invariant
     return dominates(d, preheader);
   };
+  auto site_rows = sites_of_block.range();
+  auto arg_rows = args_of_site.range();
   const uintlen_t row_len = uintlen_t(std::ranges::size(loop_row));
+  // THE DUP PACK ( the CSR build ): the scan records each planned
+  // site's dups into ONE flat ( ordinal , var ) stream , then the
+  // count-prefix-fill builds the row shape in one exact allocation --
+  // no per-site little vectors anywhere .
+  std::vector<std::pair<uintlen_t, uintlen_t>> dup_stream{};
   for (uintlen_t bi = 0; bi <= row_len; ++bi) {
     const uintlen_t B = (bi == 0) ? header : uintlen_t(loop_row[bi - 1]);
     if (bi > 0 && B == header)
@@ -116,13 +131,13 @@ MJZ_CX_FN hoist_plan_t calculate_hoist_plan(
                 // after the first apply)
     if (B >= n_blocks)
       continue;
-    for (const auto &ss : sites_of_block[B]) {
+    for (const auto &ss : site_rows[B]) {
       const uintlen_t s = uintlen_t(ss);
       if (!eligible[s])
         continue;
       bool ok = true;
       std::vector<uintlen_t> dups{};
-      for (const auto &vv : args_of_site[s]) {
+      for (const auto &vv : arg_rows[s]) {
         const uintlen_t v = uintlen_t(vv);
         ok &= invariant(v);
         if (!ok)
@@ -133,11 +148,29 @@ MJZ_CX_FN hoist_plan_t calculate_hoist_plan(
             in_loop[uintlen_t(def_block_of_var[v])])
           dups.push_back(v);
       }
-      if (ok) {
+      if (ok) { // the dups ride the SUCCESS only ( a failed site owns
+        // no row -- its ordinal never materializes )
+        const uintlen_t ordinal = uintlen_t(P.sites.size());
+        for (const uintlen_t v : dups)
+          dup_stream.push_back({ordinal, v});
         P.sites.push_back({B, s});
-        P.dup_args.push_back(std::move(dups));
       }
     }
+  }
+  { // the count-prefix-fill over the flat dup stream ( the lib 's own
+    // discipline : BEGIN offsets only -- the trailing total pops back ,
+    // the last row 's end IS the edges count )
+    P.dup_args.nodes_index.assign(P.sites.size() + 1, 0);
+    for (const auto &dv : dup_stream)
+      ++P.dup_args.nodes_index[dv.first + 1];
+    for (uintlen_t i = 0; i < P.sites.size(); ++i)
+      P.dup_args.nodes_index[i + 1] += P.dup_args.nodes_index[i];
+    P.dup_args.edges.assign(dup_stream.size(), 0);
+    std::vector<uintlen_t> fill(P.dup_args.nodes_index.begin(),
+                                P.dup_args.nodes_index.end() - 1);
+    for (const auto &dv : dup_stream)
+      P.dup_args.edges[fill[dv.first]++] = dv.second;
+    P.dup_args.nodes_index.pop_back();
   }
   return P;
 }
@@ -150,7 +183,7 @@ MJZ_CX_FN hoist_plan_t calculate_hoist_plan(
 // the const mask, one scan), computes the plan over them, and the
 // apply_fn commits it (the client's surgery). Rounds repeat while
 // the plan is non-empty and the cap holds. The return mirrors
-// fix_ns's discipline (rounds that moved something; a quiet first
+// the fixpoint discipline (rounds that moved something; a quiet first
 // round is zero rounds).
 // THEORY. Each applied plan is one stratum of the invariant
 // closure: after it commits, the defs it removed from the loop can
@@ -165,12 +198,15 @@ struct hoist_result_t {
 // the client packing: build_fn returns BOTH tables from one scan
 // (the def table and the const mask ride one pass over the instrs
 // -- the minijzc pass's own discipline).
-template <version_t version_v, class Build_fn, class Apply_fn>
+template <version_t version_v, class Build_fn, class Apply_fn,
+          class Rsi = std::span<const uintlen_t>,
+          class Rar = std::span<const uintlen_t>>
 MJZ_CX_FN hoist_result_t run_hoist_rounds(
     const auto &loop_row, uintlen_t header, uintlen_t preheader,
     const auto &in_loop, const Build_fn &build_fn, const Apply_fn &apply_fn,
     uintlen_t max_rounds, const auto &dom_begin, const auto &dom_end,
-    const auto &sites_of_block, const auto &args_of_site,
+    const basic_forest_t<version_v, Rsi> &sites_of_block,
+    const basic_forest_t<version_v, Rar> &args_of_site,
     const auto &eligible) noexcept {
   hoist_result_t R{};
   for (uintlen_t r = 0; r < max_rounds; ++r) {
@@ -187,6 +223,5 @@ MJZ_CX_FN hoist_result_t run_hoist_rounds(
   return R;
 }
 
-}; // namespace hoist_ns
-} // namespace mjz::opt_ns
+};     // namespace mjz::graph_ns::opt_ns
 #endif // MJZ_SRC_OPT_hoist_FILE_

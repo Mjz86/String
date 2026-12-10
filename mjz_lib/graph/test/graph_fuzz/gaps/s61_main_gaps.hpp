@@ -974,15 +974,35 @@ static void s61_main_gaps(fuzz_state_t &st) {
   g_checks++;
 }
 
-// ---- ssa_rename : the empty block set ( the kernel answers the
-// identity renaming of nothing )
+// ---- the rename engine : the empty block set ( the kernel walks
+// nothing and fires no callback -- the degenerate face the adapter
+// shape rides )
 {
-  const auto rr = ssa_ns::rename_ssa<pi_version_v>(
-      0, 0, std::vector<uintlen_t>{},
-      make_basic_forest<pi_version_v>(std::vector<std::vector<uintlen_t>>{}),
-      make_basic_forest<pi_version_v>(std::vector<std::vector<uintlen_t>>{}),
-      std::vector<std::vector<ssa_ns::ssa_event_t>>{});
-  (void)rr;
+  struct s61_event_stub_t {
+    uintlen_t source_index;
+    uintlen_t var_index;
+    bool reads;
+    bool writes;
+  };
+  std::vector<uintlen_t> scratch{};
+  uintlen_t fired = 0;
+  const auto empty_f =
+      make_basic_forest<pi_version_v>(std::vector<std::vector<uintlen_t>>{});
+  rename_ssa<pi_version_v>(
+      scratch, 0, 0, 0, std::span<const uintlen_t>{}, empty_f, empty_f, empty_f,
+      std::span<const uintlen_t>{}, empty_f,
+      std::vector<std::vector<s61_event_stub_t>>{},
+      [&](auto &&...) noexcept { ++fired; },
+      [&](auto &&...) noexcept { ++fired; },
+      [&](auto &&...) noexcept { ++fired; },
+      [&](auto &&...) noexcept { ++fired; },
+      [&](auto &&...) noexcept { ++fired; },
+      [&](auto &&...) noexcept { ++fired; },
+      [&](auto &&...) noexcept { ++fired; },
+      [&](auto &&...) noexcept { ++fired; },
+      [&](auto &&...) noexcept { ++fired; });
+  if (fired)
+    fail("rename-empty-fires", seed);
   g_checks++;
 }
 } // namespace fuzz_ns

@@ -28,8 +28,7 @@ SOFTWARE.
 
 MJZ_EXPORT
 //
-namespace mjz::opt_ns {
-namespace split_ns {
+namespace mjz::graph_ns::opt_ns {
 
 // ---------------------------------------------------------------------------
 // split_ns: the versioned-region split plan (loop unswitching's data)
@@ -39,7 +38,7 @@ namespace split_ns {
 // target on the zero-iteration edge) and states the whole rewrite as
 // pure data:
 //   * the FALSE REGION F -- blocks reachable from X without crossing
-//     the region (region_ns::calculate_skip_region: skip = in_mask,
+//     the region (calculate_skip_region: skip = in_mask,
 //     the after-loop set a header-phi read there must see its
 //     preheader value in),
 //   * the REGION-DEF mask -- ids defined inside the region (a def
@@ -81,7 +80,7 @@ MJZ_CX_FN split_plan_t calculate_split_plan(const auto &succs_rows,
   const uintlen_t nb = uintlen_t(succs_rows.size());
   split_plan_t P{};
   // ---- F: the false-path region (skip = the region itself) ----------
-  P.f_region = region_ns::calculate_skip_region<version_v>(
+  P.f_region = calculate_skip_region<version_v>(
       succs_rows, std::vector<uintlen_t>{seed_x}, in_mask);
   // ---- the region-def mask ------------------------------------------
   P.region_def.assign(n_ids, 0);
@@ -190,6 +189,5 @@ check_split_uses(std::vector<char> &merge_mask,
   return ok;
 }
 
-}; // namespace split_ns
-} // namespace mjz::opt_ns
+} // namespace mjz::graph_ns::opt_ns
 #endif // MJZ_SRC_OPT_split_FILE_

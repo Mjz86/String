@@ -342,6 +342,7 @@ SOFTWARE.
 #include "graph_fuzz/csr/s45b_edge_lookups.hpp"
 #include "graph_fuzz/csr/s45c_inv_forest.hpp"
 #include "graph_fuzz/csr/s45d_callbacked_inv_forest.hpp"
+#include "graph_fuzz/csr/s45f_undirect_forest_from_directed.hpp"
 #include "graph_fuzz/cuts/s49_cut_family.hpp"
 #include "graph_fuzz/degenerate/s59_degenerate_family.hpp"
 #include "graph_fuzz/dependence/s17_gcd_distribution.hpp"
@@ -391,6 +392,15 @@ SOFTWARE.
 #include "graph_fuzz/opt/s73_escape_kernels.hpp"
 #include "graph_fuzz/opt/s74_ipa_route_kernels.hpp"
 #include "graph_fuzz/opt/s75_scoped_table_kernels.hpp"
+#if __has_include("graph_fuzz/opt/s77_gap_fill.hpp")
+#include "graph_fuzz/csr/s78_csr_invariant.hpp"
+#include "graph_fuzz/csr/s81_csr_faces.hpp"
+#include "graph_fuzz/csr/s82_leftovers.hpp"
+#include "graph_fuzz/csr/s83_events_twins.hpp"
+#include "graph_fuzz/opt/s77_gap_fill.hpp"
+#include "graph_fuzz/opt/s79_value_faces.hpp"
+#include "graph_fuzz/opt/s80_table_faces.hpp"
+#endif
 #include "graph_fuzz/optimize/s12c_degree_orderings.hpp"
 #include "graph_fuzz/optimize/s30a_edge_ordering.hpp"
 #include "graph_fuzz/optimize/s32d_transformer_ordering.hpp"
@@ -522,6 +532,7 @@ static void fuzz_iteration(std::mt19937_64 &rng, uint64_t seed) {
     s45b_edge_lookups(st, g);
     s45c_inv_forest(st, g);
     s45d_callbacked_inv_forest(st, g);
+    s45f_undirect_forest_from_directed(st, g);
     s45e_reorder_range(st);
   }
   { // the s46 round : one shared graph ( the stream is unchanged )
@@ -619,6 +630,41 @@ static void fuzz_iteration(std::mt19937_64 &rng, uint64_t seed) {
   s74_ipa_route_kernels(st);
   s75_scoped_table_kernels(st);
   s76_callbacked_idf_intervals(st);
+  s77_gap_fill(st);
+  // the csr invariant round ( s78 ) : the author 's dc7b7df ask --
+  // the constructive guarantee ( make_basic_forest output holds ) +
+  // the brute twin of the four checks against the mutation battery
+  // ( the empty arm , the row-0 begin , the tail bound , the
+  // sortedness ) . appended , the stream stays put .
+  std::printf("  [s78]\n");
+  s78_csr_invariant(st);
+  // the aaf57dd coverage ask ( s79-s80 ) : the opt family 's value
+  // faces ( the interval lattice , the linform scale/cost , sccp 's
+  // meet , vn 's mixed key , divcert 's certificate , ai 's fixpoint
+  // + edge query , alias 's fixpoint , constraints ' sentinel ) and
+  // the table faces ( liveness + interference , shape , layout ,
+  // structure , the cfg splice plan , inv 's outside pred ) -- the
+  // audit 's real gaps . appended , the stream stays put .
+  std::printf("  [s79]\n");
+  s79_opt_value_faces(st);
+  std::printf("  [s80]\n");
+  s80_opt_table_faces(st);
+  // the s81-s82 continuation : csr.hpp 's direct faces ( the bijection
+  // twins , the data map family , the row rekeys , the view plumbing )
+  // and the audit 's leftovers ( the ssa transpose family + the
+  // grouped forest , the eliminations , the thin scc faces , the
+  // classifier , bijective 's view , the word stack ) . appended .
+  std::printf("  [s81]\n");
+  s81_csr_faces(st);
+  std::printf("  [s82]\n");
+  s82_leftovers(st);
+  // the s83 round : the events twins -- every _events face of the
+  // combinatorics + walk families ( euler / mst x3 / flow x3 /
+  // matching x2 / biconnect x2 / cut x3 / rmas x2 / distances x3 ) ,
+  // the answer-equality differential vs the plain faces + the event
+  // stream closures . appended .
+  std::printf("  [s83]\n");
+  s83_events_twins(st);
 }
 
 } // namespace fuzz_ns

@@ -27,7 +27,7 @@ SOFTWARE.
 
 MJZ_EXPORT
 //
-namespace mjz::opt_ns {
+namespace mjz::graph_ns::opt_ns {
 
 // THE FAMILY. The optimization kernels, generic over index space --
 // the graph_ns treatment applied to the compiler's own components
@@ -101,5 +101,5 @@ MJZ_CX_FN void for_each_dom_scoped_block(const DomRows &dom_rows,
   }
 }
 
-};     // namespace mjz::opt_ns
+};     // namespace mjz::graph_ns::opt_ns
 #endif // MJZ_SRC_OPT_base_FILE_

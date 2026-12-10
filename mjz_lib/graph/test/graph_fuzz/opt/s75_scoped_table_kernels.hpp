@@ -22,12 +22,12 @@ namespace fuzz_ns {
 // the old frame stack engine verbatim ( the replaced walk , the
 // oracle -- identical visit order , so identical everything )
 template <version_t version_v>
-static mjz::opt_ns::vn_result_t<version_v>
+static mjz::graph_ns::opt_ns::vn_result_t<version_v>
 vn_ref_(uintlen_t n_vars, const auto &dominator_tree,
         const auto &sites_of_block, const auto &site_info,
         const auto &args_of_site, const auto &preds_of_site,
         const auto &const_mask, const auto &const_val) noexcept {
-  using namespace mjz::opt_ns;
+  using namespace mjz::graph_ns::opt_ns;
   vn_result_t<version_v> ret{};
   ret.ren.assign(n_vars, none_v);
   const uintlen_t nb = uintlen_t(std::ranges::size(dominator_tree.range()));
@@ -233,11 +233,11 @@ vn_ref_(uintlen_t n_vars, const auto &dominator_tree,
 
 // the old frame stack engine verbatim ( the oracle )
 template <version_t version_v, class MayKill>
-static std::vector<mjz::opt_ns::mem_hit_t>
+static std::vector<mjz::graph_ns::opt_ns::mem_hit_t>
 mem_ref_(const auto &dominator_tree, MJZ_UNUSED const auto &sites_of_block,
          const auto &drop_at, const auto &events_of_block,
          const MayKill &may_kill) noexcept {
-  using namespace mjz::opt_ns;
+  using namespace mjz::graph_ns::opt_ns;
   struct ent_t {
     uintlen_t group{}, key_tag{}, key_a{}, key_b{}, val{};
     bool from_store{};
@@ -346,7 +346,8 @@ static void s75a_value_number(fuzz_state_t &st) {
   // the site rows : per block a few site ids ( dense over the blocks
   // in order , junk sites out of range ride in the row too )
   std::vector<std::vector<uintlen_t>> sites_of_block(nb);
-  std::vector<mjz::opt_ns::vn_site_t<pi_version_v>> site_info(n_sites);
+  std::vector<mjz::graph_ns::opt_ns::vn_site_t<pi_version_v>> site_info(
+      n_sites);
   std::vector<std::vector<uintlen_t>> args_of_site(n_sites),
       preds_of_site(n_sites);
   std::vector<char> const_mask(n_vars, 0);
@@ -369,8 +370,8 @@ static void s75a_value_number(fuzz_state_t &st) {
                      : next_site;
       info.op = g_div.mod(rng(), 3, st.seed);
       info.c = int64_t(g_div.mod(rng(), 5, st.seed)) - 2;
-      info.flags =
-          uint8_t(g_div.mod(rng(), 2, st.seed) * mjz::opt_ns::vn_comm_v);
+      info.flags = uint8_t(g_div.mod(rng(), 2, st.seed) *
+                           mjz::graph_ns::opt_ns::vn_comm_v);
       const uintlen_t arity = g_div.mod(rng(), 4, st.seed);
       for (uintlen_t j = 0; j < arity; ++j) {
         args_of_site[next_site].push_back(
@@ -384,7 +385,7 @@ static void s75a_value_number(fuzz_state_t &st) {
     if (g_div.mod(rng(), 3, st.seed) == 0)
       sites_of_block[b].push_back(n_sites + g_div.mod(rng(), 3, st.seed));
   }
-  const auto got = mjz::opt_ns::value_number<pi_version_v>(
+  const auto got = mjz::graph_ns::opt_ns::value_number<pi_version_v>(
       n_vars, dom_tree, sites_of_block, site_info, args_of_site, preds_of_site,
       const_mask, const_val);
   const auto want =
@@ -411,12 +412,13 @@ static void s75b_dom_scoped_table(fuzz_state_t &st) {
   auto dom_tree = s75_random_dom_tree_(rng, st.seed, nb);
   std::vector<std::vector<uintlen_t>> sites_of_block(nb); // dead face dropped
   std::vector<char> drop_at(nb, 0);
-  std::vector<std::vector<mjz::opt_ns::mem_event_t>> events_of_block(nb);
+  std::vector<std::vector<mjz::graph_ns::opt_ns::mem_event_t>> events_of_block(
+      nb);
   for (uintlen_t b = 0; b < nb; ++b) {
     drop_at[b] = char(g_div.mod(rng(), 4, st.seed) == 0);
     const uintlen_t cnt = g_div.mod(rng(), 6, st.seed);
     for (uintlen_t k = 0; k < cnt; ++k) {
-      mjz::opt_ns::mem_event_t ev{};
+      mjz::graph_ns::opt_ns::mem_event_t ev{};
       ev.kind = g_div.mod(rng(), 6, st.seed); // store/load/clear + junk
       ev.group = g_div.mod(rng(), 3, st.seed);
       ev.key_tag = g_div.mod(rng(), 2, st.seed);
@@ -428,11 +430,11 @@ static void s75b_dom_scoped_table(fuzz_state_t &st) {
   }
   // the may kill policy : same group + same key slot answers kill
   auto may_kill = [](uintlen_t g, uintlen_t tag, uintlen_t a, uintlen_t b,
-                     const mjz::opt_ns::mem_event_t &ev) noexcept {
+                     const mjz::graph_ns::opt_ns::mem_event_t &ev) noexcept {
     return g == ev.group && tag == ev.key_tag &&
            (ev.key_tag ? b == ev.key_b : a == ev.key_a);
   };
-  const auto got = mjz::opt_ns::run_dom_scoped_table<pi_version_v>(
+  const auto got = mjz::graph_ns::opt_ns::run_dom_scoped_table<pi_version_v>(
       dom_tree, drop_at, events_of_block, may_kill);
   const auto want = mem_ref_<pi_version_v>(dom_tree, sites_of_block, drop_at,
                                            events_of_block, may_kill);

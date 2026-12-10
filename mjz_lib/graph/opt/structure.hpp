@@ -30,11 +30,7 @@ SOFTWARE.
 
 MJZ_EXPORT
 //
-namespace mjz::opt_ns {
-namespace structure_ns {
-// the lib's own graph namespace, aliased the way the whole lib
-// reaches across ( see region.hpp 's gns )
-namespace gns = ::mjz::graph_ns;
+namespace mjz::graph_ns::opt_ns {
 
 // ---------------------------------------------------------------------------
 // structure_ns: the CFG structure classification -- the SESE subgraph
@@ -252,7 +248,7 @@ struct loop_form_t {
 // test ( the row IS the loop ) .
 template <version_t version_v, class R = std::span<const uintlen_t>>
 MJZ_CX_FN loop_form_t calculate_loop_form(
-    const gns::basic_forest_t<version_v, R> &succs_of_node,
+    const graph_ns::basic_forest_t<version_v, R> &succs_of_node,
     const auto &natural_loop_row, const auto &layout_pos) noexcept {
   loop_form_t f{};
   const uintlen_t nb = succs_of_node.node_count();
@@ -391,7 +387,7 @@ struct if_form_t {
 // barrier node ; junk slots are not edges .
 template <version_t version_v, class R = std::span<const uintlen_t>>
 MJZ_CX_FN if_form_t
-calculate_if_form(const gns::basic_forest_t<version_v, R> &succs_of_node,
+calculate_if_form(const graph_ns::basic_forest_t<version_v, R> &succs_of_node,
                   uintlen_t guard, uintlen_t join, const auto &barrier,
                   auto &&uninit_arm0, auto &&uninit_arm1) noexcept {
   if_form_t f{};
@@ -535,7 +531,7 @@ template <version_t version_v> struct sese_structure_t {
   // THE CLEANED SESE GRAPH ( step 5 ) : the node set unchanged , the
   // valid slots minus the removed ids ; cleaned_edge_of [ clean id ]
   // traces back to the input slot id .
-  gns::treversal_result_t<version_v> cleaned{};
+  graph_ns::treversal_result_t<version_v> cleaned{};
   std::vector<uintlen_t> cleaned_edge_of{};
   // THE TABLES ( step 2 ) -- on the step-1-cleaned rows : dominance
   // intervals , immediate post-dominators ( none_v = reaches no exit )
@@ -545,36 +541,35 @@ template <version_t version_v> struct sese_structure_t {
   std::vector<uintlen_t> pdom_interval_begin{}, pdom_interval_end{};
   // THE LOOP STACK ( step 3 ) : the natural-loop rows ( dense , an
   // empty row = not a header ) plus the header nesting .
-  gns::treversal_result_t<version_v> loops{};
+  graph_ns::treversal_result_t<version_v> loops{};
   std::vector<uintlen_t> inner_loop_of_node{};
   std::vector<uintlen_t> outer_loop_of_loop{};
   std::vector<uintlen_t> nest_of_loop{};
   // THE FRONTIERS : the dominance frontiers and the post-dominance
   // frontiers of the step-1-cleaned graph ( the merge map -- the
   // structure source the author 's direction names ) .
-  gns::treversal_result_t<version_v> frontiers{};
-  gns::treversal_result_t<version_v> post_frontiers{};
+  graph_ns::treversal_result_t<version_v> frontiers{};
+  graph_ns::treversal_result_t<version_v> post_frontiers{};
   // THE SUBGRAPH STACK ( step 5 ) : the SESE regions , outermost
   // first ( the biggest member row at index 0 ) ; pop it back to front
   // for the innermost-first emission walk . The members ride the
   // region_members rows ( ascending ) .
   std::vector<sese_region_t> regions{};
-  gns::treversal_result_t<version_v> region_members{};
+  graph_ns::treversal_result_t<version_v> region_members{};
   MJZ_CX_FN bool dominates(uintlen_t dom, uintlen_t sub) const noexcept {
     if (dom >= interval_begin.size() || sub >= interval_end.size())
       return false;
-    if (!interval_begin[dom] || !interval_begin[sub])
-      return false; // unreachable-from-entry : no dominance claim
-    return interval_begin[dom] <= interval_begin[sub] &&
-           interval_end[sub] <= interval_end[dom];
+    // the superset-interval factory ( the graph lib 's one spelling of
+    // the interval containment test -- the zero-guard reads the
+    // unreachable marker itself )
+    return is_superset_interval_of_fn<version_v>(interval_begin,
+                                                 interval_end)(dom, sub);
   }
   MJZ_CX_FN bool post_dominates(uintlen_t dom, uintlen_t sub) const noexcept {
     if (dom >= pdom_interval_begin.size() || sub >= pdom_interval_end.size())
       return false;
-    if (!pdom_interval_begin[dom] || !pdom_interval_begin[sub])
-      return false; // reaches no exit : no post-dominance claim
-    return pdom_interval_begin[dom] <= pdom_interval_begin[sub] &&
-           pdom_interval_end[sub] <= pdom_interval_end[dom];
+    return is_superset_interval_of_fn<version_v>(pdom_interval_begin,
+                                                 pdom_interval_end)(dom, sub);
   }
   MJZ_CX_FN bool is_header(uintlen_t node) const noexcept {
     return node < uintlen_t(loops.node_count()) &&
@@ -583,9 +578,9 @@ template <version_t version_v> struct sese_structure_t {
 };
 
 template <version_t version_v, class R = std::span<const uintlen_t>>
-MJZ_CX_FN sese_structure_t<version_v>
-calculate_sese_structure(const gns::basic_forest_t<version_v, R> &succs_of_node,
-                         uintlen_t entry_node) noexcept {
+MJZ_CX_FN sese_structure_t<version_v> calculate_sese_structure(
+    const graph_ns::basic_forest_t<version_v, R> &succs_of_node,
+    uintlen_t entry_node) noexcept {
   sese_structure_t<version_v> sese{};
   const uintlen_t nb = succs_of_node.node_count();
   if (!nb || entry_node >= nb)
@@ -594,7 +589,7 @@ calculate_sese_structure(const gns::basic_forest_t<version_v, R> &succs_of_node,
   auto in_eids = succs_of_node.edge_range();
   // ---- the step-0 pack : the clean CSR over the VALID slots with the
   // id trace ( succs1 , edge1_of [ succs1 id ] = the input slot id )
-  gns::treversal_result_t<version_v> succs1{};
+  graph_ns::treversal_result_t<version_v> succs1{};
   std::vector<uintlen_t> edge1_of{};
   {
     succs1.nodes_index.assign(nb, 0);
@@ -650,10 +645,10 @@ calculate_sese_structure(const gns::basic_forest_t<version_v, R> &succs_of_node,
   std::vector<char> removed1(succs1.edge_count(), 0);
   {
     const auto preds1 = succs1.make_inv(nb);
-    const auto idom1 = gns::calculate_dominators_from_entry<version_v>(
+    const auto idom1 = graph_ns::calculate_dominators_from_entry<version_v>(
         entry_node, succs1, preds1);
     const auto forest1 =
-        gns::make_dominator_forest_given_dominators<version_v>(idom1);
+        graph_ns::make_dominator_forest_given_dominators<version_v>(idom1);
     const auto pd1 = [&]() noexcept {
       std::vector<uintlen_t> exits{};
       for (uintlen_t b = 0; b < nb; ++b)
@@ -662,7 +657,7 @@ calculate_sese_structure(const gns::basic_forest_t<version_v, R> &succs_of_node,
       std::vector<uintlen_t> pd(nb, none_v);
       if (!exits.empty()) {
         const auto raw_pd =
-            gns::calculate_post_dominators_from_exits<version_v>(
+            graph_ns::calculate_post_dominators_from_exits<version_v>(
                 std::span<const uintlen_t>(exits), succs1);
         for (uintlen_t b = 0; b < nb && b < uintlen_t(raw_pd.size()); ++b)
           pd[b] = raw_pd[b] < nb ? raw_pd[b] : none_v;
@@ -670,40 +665,41 @@ calculate_sese_structure(const gns::basic_forest_t<version_v, R> &succs_of_node,
       return pd;
     }();
     const auto pforest1 =
-        gns::make_dominator_forest_given_dominators<version_v>(pd1);
+        graph_ns::make_dominator_forest_given_dominators<version_v>(pd1);
     std::vector<uintlen_t> interval_scratch(size_t(4) * size_t(nb), 0);
     auto dom_begin = std::span(interval_scratch).subspan(0, nb);
     auto dom_end = std::span(interval_scratch).subspan(nb, nb);
     auto pdom_begin = std::span(interval_scratch).subspan(2 * size_t(nb), nb);
     auto pdom_end = std::span(interval_scratch).subspan(3 * size_t(nb), nb);
     std::ignore =
-        gns::calculate_dominance_intervals_given_dominators_and_forest<
+        graph_ns::calculate_dominance_intervals_given_dominators_and_forest<
             version_v>(dom_begin, dom_end, forest1, idom1,
                        std::views::iota(uintlen_t(), nb));
     std::ignore =
-        gns::calculate_dominance_intervals_given_dominators_and_forest<
+        graph_ns::calculate_dominance_intervals_given_dominators_and_forest<
             version_v>(pdom_begin, pdom_end, pforest1, pd1,
                        std::views::iota(uintlen_t(), nb));
-    std::ignore =
-        gns::calculate_depth_first_intervals_given_both_dominance_intervals<
+    std::ignore = graph_ns::
+        calculate_depth_first_intervals_given_both_dominance_intervals<
             version_v>(
             dom_begin, dom_end, pdom_begin, pdom_end, walk_begin, walk_end,
             walk_parent, succs1, std::span<const uintlen_t>(order),
-            [](auto &&...) noexcept {}, // entry
-            [](auto &&...) noexcept {}, // tree : not step 1 's
-            [&](gns::edge_id_t<version_v> edge_id, bool structured) noexcept {
+            dummy_lambda_t{}, // entry
+            dummy_lambda_t{}, // tree : not step 1 's
+            [&](graph_ns::edge_id_t<version_v> edge_id,
+                bool structured) noexcept {
               if (!structured)
                 removed1[edge_id.index] =
                     1; // the irreducible back edge : a goto
             },
-            [](auto &&...) noexcept {},  // cross : not step 1 's
-            [](auto &&...) noexcept {},  // forward : not step 1 's
-            [](auto &&...) noexcept {}); // exit
+            dummy_lambda_t{},  // cross : not step 1 's
+            dummy_lambda_t{},  // forward : not step 1 's
+            dummy_lambda_t{}); // exit
   }
   // ---- the step-1-cleaned graph ( succs2 , edge2_of traces to the
   // input ids ) -- packed BY ROWS : the row owns its `from` for
   // free , no get_edge_from binary search walks , the CSR discipline .
-  gns::treversal_result_t<version_v> succs2{};
+  graph_ns::treversal_result_t<version_v> succs2{};
   std::vector<uintlen_t> edge2_of{};
   {
     auto eids1 = succs1.edge_range();
@@ -736,13 +732,14 @@ calculate_sese_structure(const gns::basic_forest_t<version_v, R> &succs_of_node,
   const auto preds2 = succs2.make_inv(nb);
   // ---- step 2 : identify dominance and post-dominance ( on the
   // step-1-cleaned rows )
-  const auto idom2 = gns::calculate_dominators_from_entry<version_v>(
+  const auto idom2 = graph_ns::calculate_dominators_from_entry<version_v>(
       entry_node, succs2, preds2);
   const auto forest2 =
-      gns::make_dominator_forest_given_dominators<version_v>(idom2);
+      graph_ns::make_dominator_forest_given_dominators<version_v>(idom2);
   {
-    auto iv = gns::calculate_dominance_intervals_given_dominators_and_forest<
-        version_v>(forest2, idom2);
+    auto iv =
+        graph_ns::calculate_dominance_intervals_given_dominators_and_forest<
+            version_v>(forest2, idom2);
     sese.interval_begin = std::move(iv.first);
     sese.interval_end = std::move(iv.second);
   }
@@ -754,35 +751,36 @@ calculate_sese_structure(const gns::basic_forest_t<version_v, R> &succs_of_node,
         exits.push_back(b);
     sese.pdom.assign(nb, none_v);
     if (!exits.empty()) {
-      const auto pd = gns::calculate_post_dominators_from_exits<version_v>(
+      const auto pd = graph_ns::calculate_post_dominators_from_exits<version_v>(
           std::span<const uintlen_t>(exits), succs2);
       for (uintlen_t b = 0; b < nb && b < uintlen_t(pd.size()); ++b)
         sese.pdom[b] = pd[b] < nb ? pd[b] : none_v;
     }
     const auto pforest =
-        gns::make_dominator_forest_given_dominators<version_v>(sese.pdom);
-    auto piv = gns::calculate_dominance_intervals_given_dominators_and_forest<
-        version_v>(pforest, sese.pdom);
+        graph_ns::make_dominator_forest_given_dominators<version_v>(sese.pdom);
+    auto piv =
+        graph_ns::calculate_dominance_intervals_given_dominators_and_forest<
+            version_v>(pforest, sese.pdom);
     sese.pdom_interval_begin = std::move(piv.first);
     sese.pdom_interval_end = std::move(piv.second);
   }
   // ---- step 3 : identify the natural loops -- the loop stack
   sese.loops =
-      gns::calculate_natural_loops_with_header_given_dominance_intervals<
+      graph_ns::calculate_natural_loops_with_header_given_dominance_intervals<
           version_v>(sese.interval_begin, sese.interval_end, preds2, true);
   sese.inner_loop_of_node.assign(nb, none_v);
   sese.outer_loop_of_loop.assign(nb, none_v);
   sese.nest_of_loop.assign(nb, 0);
-  gns::calculate_nesting_of_natural_loop_headers<version_v>(
+  graph_ns::calculate_nesting_of_natural_loop_headers<version_v>(
       sese.loops, sese.inner_loop_of_node, sese.outer_loop_of_loop,
       sese.nest_of_loop);
   // the frontiers ( the merge map ) on the same cleaned graph
   sese.frontiers =
-      gns::calculate_dominance_frontiers_given_dominators<version_v>(idom2,
-                                                                     preds2);
+      graph_ns::calculate_dominance_frontiers_given_dominators<version_v>(
+          idom2, preds2);
   sese.post_frontiers =
-      gns::calculate_post_dominance_frontiers_given_post_dominators<version_v>(
-          sese.pdom, succs2);
+      graph_ns::calculate_post_dominance_frontiers_given_post_dominators<
+          version_v>(sese.pdom, succs2);
   // ---- step 4 : remove and log all edges that violate the SESE
   // condition -- the CROSS edges . THE KERNEL ROUND : the same walk
   // re-run over the CLEANED rows with the step-2 tables ( the
@@ -795,23 +793,22 @@ calculate_sese_structure(const gns::basic_forest_t<version_v, R> &succs_of_node,
   std::vector<char> removed4(succs2.edge_count(), 0);
   {
     zero_walk();
-    const auto mark_cross = [&](gns::edge_id_t<version_v> edge_id,
+    const auto mark_cross = [&](graph_ns::edge_id_t<version_v> edge_id,
                                 bool structured) noexcept {
       if (!structured)
         removed4[edge_id.index] = 1; // the cross edge : a goto
     };
-    std::ignore =
-        gns::calculate_depth_first_intervals_given_both_dominance_intervals<
+    std::ignore = graph_ns::
+        calculate_depth_first_intervals_given_both_dominance_intervals<
             version_v>(
             sese.interval_begin, sese.interval_end, sese.pdom_interval_begin,
             sese.pdom_interval_end, walk_begin, walk_end, walk_parent, succs2,
-            std::span<const uintlen_t>(order),
-            [](auto &&...) noexcept {},  // entry
-            mark_cross,                  // tree
-            mark_cross,                  // back
-            mark_cross,                  // cross
-            mark_cross,                  // forward
-            [](auto &&...) noexcept {}); // exit
+            std::span<const uintlen_t>(order), dummy_lambda_t{}, // entry
+            mark_cross,                                          // tree
+            mark_cross,                                          // back
+            mark_cross,                                          // cross
+            mark_cross,                                          // forward
+            dummy_lambda_t{});                                   // exit
   }
   // ---- the sorted removed list ( the input ids , ascending , with
   // the reason row ) -- the two masks walked in ROW order ( = the
@@ -1047,51 +1044,46 @@ calculate_sese_structure(const gns::basic_forest_t<version_v, R> &succs_of_node,
 // the if forms over the RAW two-arm guards with the SESE join table
 // ( the step-2 pdom ) and the SESE loop rows as the barrier , the
 // irreducible mask over the removed irreducible edges . NOTE the
-// semantic shift : plan.interval_* is now the CLEANED graph 's
+// semantic shift : sese.interval_* is now the CLEANED graph 's
 // dominance ( identical on reducible graphs , the SESE truth on the
 // partial ones ) . layout_order is the client 's emission order ( the
 // blocks in the order they will be written ) ; unlisted blocks answer
 // unplaced and the position-needing forms fall to catch_all .
+// THE PLAN FACE : the tables live ONCE , in the sese answer ( the
+// interval rows , the loop stack , the pdom row -- zero copies ,
+// zero extra allocations ) ; the plan adds only what the sese pass
+// does not own ( the layout positions , the per-header forms , the
+// irreducible mask ) . dominates / is_header read straight through
+// to the sese tables .
 template <version_t version_v> struct structure_plan_t {
   sese_structure_t<version_v> sese{};
-  std::vector<uintlen_t> interval_begin{}, interval_end{};
-  gns::treversal_result_t<version_v> loops{};
-  std::vector<uintlen_t> pdom{};
   std::vector<uintlen_t> layout_pos{};
   std::vector<loop_form_t> loop_form_of{};
   std::vector<if_form_t> if_form_of{};
   std::vector<char> irreducible{};
   MJZ_CX_FN bool dominates(uintlen_t dom, uintlen_t sub) const noexcept {
-    if (dom >= interval_begin.size() || sub >= interval_end.size())
-      return false;
-    if (!interval_begin[dom] || !interval_begin[sub])
-      return false; // unreachable-from-entry : no dominance claim
-    return interval_begin[dom] <= interval_begin[sub] &&
-           interval_end[sub] <= interval_end[dom];
+    return sese.dominates(dom, sub);
   }
   MJZ_CX_FN bool is_header(uintlen_t node) const noexcept {
-    return node < uintlen_t(loops.node_count()) &&
-           !std::ranges::empty(loops.range()[node]);
+    return sese.is_header(node);
   }
 };
 
 template <version_t version_v, class R = std::span<const uintlen_t>>
-MJZ_CX_FN structure_plan_t<version_v>
-calculate_structure_plan(const gns::basic_forest_t<version_v, R> &succs_of_node,
-                         uintlen_t entry_node,
-                         const auto &layout_order) noexcept {
+MJZ_CX_FN structure_plan_t<version_v> calculate_structure_plan(
+    const graph_ns::basic_forest_t<version_v, R> &succs_of_node,
+    uintlen_t entry_node, const auto &layout_order) noexcept {
   structure_plan_t<version_v> plan{};
   const uintlen_t nb = succs_of_node.node_count();
   if (!nb)
     return plan;
   auto raw_rows = succs_of_node.range();
   // the SESE plan first -- the fix ( the structure from the
-  // post-dominance and the dominance frontiers )
+  // post-dominance and the dominance frontiers ) , moved in whole :
+  // the tables live once in the answer ( no copies )
   plan.sese = calculate_sese_structure<version_v>(succs_of_node, entry_node);
-  plan.interval_begin = plan.sese.interval_begin;
-  plan.interval_end = plan.sese.interval_end;
-  plan.loops = plan.sese.loops;
-  plan.pdom = plan.sese.pdom;
+  const auto &loops = plan.sese.loops;
+  const auto &pdom = plan.sese.pdom;
   // the layout positions ( the emission order , none_v = unplaced )
   plan.layout_pos.assign(nb, none_v);
   {
@@ -1107,7 +1099,7 @@ calculate_structure_plan(const gns::basic_forest_t<version_v, R> &succs_of_node,
   // census reading the RAW rows )
   plan.loop_form_of.assign(nb, loop_form_t{});
   {
-    auto loop_rows = plan.loops.range();
+    auto loop_rows = loops.range();
     for (uintlen_t h = 0; h < nb; ++h)
       if (!std::ranges::empty(loop_rows[h]))
         plan.loop_form_of[h] = calculate_loop_form<version_v>(
@@ -1117,10 +1109,10 @@ calculate_structure_plan(const gns::basic_forest_t<version_v, R> &succs_of_node,
   // join table , the barrier = the enclosing loop headers
   plan.if_form_of.assign(nb, if_form_t{});
   {
-    gns::treversal_result_t<version_v> enclosing{}; // block -> headers
+    graph_ns::treversal_result_t<version_v> enclosing{}; // block -> headers
     enclosing.nodes_index.assign(nb + 1, 0);
     {
-      auto loop_rows = plan.loops.range();
+      auto loop_rows = loops.range();
       for (uintlen_t h = 0; h < nb; ++h)
         for (const auto &member : loop_rows[h])
           if (uintlen_t(member) < nb)
@@ -1144,7 +1136,7 @@ calculate_structure_plan(const gns::basic_forest_t<version_v, R> &succs_of_node,
         if (h < nb)
           barrier[h] = 1;
       plan.if_form_of[b] = calculate_if_form<version_v>(
-          succs_of_node, b, plan.pdom[b], barrier, arm0, arm1);
+          succs_of_node, b, pdom[b], barrier, arm0, arm1);
       for (uintlen_t h : enclosing_rows[b])
         if (h < nb)
           barrier[h] = 0; // reset for the next guard
@@ -1176,6 +1168,5 @@ calculate_structure_plan(const gns::basic_forest_t<version_v, R> &succs_of_node,
   return plan;
 }
 
-}; // namespace structure_ns
-} // namespace mjz::opt_ns
+} // namespace mjz::graph_ns::opt_ns
 #endif // MJZ_SRC_OPT_structure_FILE_

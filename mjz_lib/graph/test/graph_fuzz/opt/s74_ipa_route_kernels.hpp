@@ -34,7 +34,8 @@ static void s74a_ipa_live_params(fuzz_state_t &st) {
   for (uintlen_t g = 0; g < n_fns; ++g)
     n_params[g] = g_div.mod(rng(), 5, st.seed);
   std::vector<char> eligible(n_fns); // bool per FN ( the kernel 's face )
-  std::vector<std::vector<std::vector<mjz::opt_ns::soft_edge_t>>> softs(n_fns);
+  std::vector<std::vector<std::vector<mjz::graph_ns::opt_ns::soft_edge_t>>>
+      softs(n_fns);
   std::vector<std::vector<char>> alive_a, alive_b;
   for (uintlen_t g = 0; g < n_fns; ++g) {
     eligible[g] = char(g_div.mod(rng(), 4, st.seed) != 0);
@@ -57,7 +58,8 @@ static void s74a_ipa_live_params(fuzz_state_t &st) {
     }
   }
   // the new face
-  mjz::opt_ns::calculate_live_params<pi_version_v>(eligible, softs, alive_a);
+  mjz::graph_ns::opt_ns::calculate_live_params<pi_version_v>(eligible, softs,
+                                                             alive_a);
   // the old round robin verbatim ( the replaced engine , the oracle )
   {
     const uintlen_t n = uintlen_t(eligible.size());
@@ -92,14 +94,14 @@ static void s74a_ipa_live_params(fuzz_state_t &st) {
   {
     const uintlen_t chain = 2 + uintlen_t(g_div.mod(rng(), 8, st.seed));
     std::vector<char> el(chain, 1); // bool per fn
-    std::vector<std::vector<std::vector<mjz::opt_ns::soft_edge_t>>> so(
-        chain, std::vector<std::vector<mjz::opt_ns::soft_edge_t>>{
-                   std::vector<mjz::opt_ns::soft_edge_t>{}});
+    std::vector<std::vector<std::vector<mjz::graph_ns::opt_ns::soft_edge_t>>>
+        so(chain, std::vector<std::vector<mjz::graph_ns::opt_ns::soft_edge_t>>{
+                      std::vector<mjz::graph_ns::opt_ns::soft_edge_t>{}});
     std::vector<std::vector<char>> av(chain, std::vector<char>{0});
     for (uintlen_t g = 0; g + 1 < chain; ++g)
       so[g][0].push_back({g + 1, 0});
     av[chain - 1][0] = 1; // the deepest callee 's param is a root
-    mjz::opt_ns::calculate_live_params<pi_version_v>(el, so, av);
+    mjz::graph_ns::opt_ns::calculate_live_params<pi_version_v>(el, so, av);
     for (uintlen_t g = 0; g < chain; ++g)
       if (!av[g][0])
         fail("s74a-chain-flip", st.seed);
@@ -129,8 +131,9 @@ static void s74b_supplier_routes(fuzz_state_t &st) {
     dom1[b] = char(g_div.mod(rng(), 3, st.seed) == 0);
   }
   const uintlen_t max_arity = 1 + uintlen_t(g_div.mod(rng(), 3, st.seed));
-  const auto got = mjz::opt_ns::calculate_supplier_routes<pi_version_v>(
-      preds, dead_blocks, dom0, dom1, max_arity);
+  const auto got =
+      mjz::graph_ns::opt_ns::calculate_supplier_routes<pi_version_v>(
+          preds, dead_blocks, dom0, dom1, max_arity);
   // the old round robin verbatim ( the replaced engine , the oracle )
   const uintlen_t route_pending_v = uintlen_t(-2);
   const uintlen_t route_dead_v = uintlen_t(-1);
@@ -328,7 +331,7 @@ static void s74c_route_needs(fuzz_state_t &st) {
       site_preds[k].push_back(pick);
     }
   }
-  mjz::opt_ns::route_plan_t<pi_version_v> plan{};
+  mjz::graph_ns::opt_ns::route_plan_t<pi_version_v> plan{};
   plan.route.assign(2 + n_sites, uintlen_t(-1));
   for (uintlen_t k = 0; k < n_sites; ++k) {
     plan.site_block.push_back(k);
@@ -347,9 +350,10 @@ static void s74c_route_needs(fuzz_state_t &st) {
     reads.emplace_back(r, v);
   }
   std::vector<std::vector<char>> need{};
-  std::vector<std::vector<uintlen_t>> bvals{};
-  mjz::opt_ns::calculate_route_needs<pi_version_v>(2, n_vals, plan, reads, need,
-                                                   bvals);
+  treversal_result_t<pi_version_v> bvals{};
+  mjz::graph_ns::opt_ns::calculate_route_needs<pi_version_v>(
+      2, n_vals, plan, reads, need, bvals);
+  auto bval_rows = bvals.range();
   // the reference : the same walk , spelled as a plain recursion
   // ( the stack discipline the kernel iterates )
   std::vector<std::vector<char>> rneed(2, std::vector<char>(n_vals, 0));
@@ -383,11 +387,14 @@ static void s74c_route_needs(fuzz_state_t &st) {
       if (bool(need[s][v]) != bool(rneed[s][v]))
         fail("s74c-need-diff", st.seed);
   for (uintlen_t k = 0; k < n_sites; ++k) {
-    if (bvals[k].size() != rbvals[k].size())
+    if (std::ranges::size(bval_rows[k]) != rbvals[k].size())
       fail("s74c-bvals-size", st.seed);
-    for (uintlen_t i = 0; i < bvals[k].size(); ++i)
-      if (bvals[k][i] != rbvals[k][i])
+    uintlen_t i = 0;
+    for (const auto &bv : bval_rows[k]) {
+      if (uintlen_t(bv) != rbvals[k][i])
         fail("s74c-bvals-order", st.seed);
+      ++i;
+    }
   }
 }
 

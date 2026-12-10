@@ -27,7 +27,7 @@ SOFTWARE.
 
 MJZ_EXPORT
 //
-namespace mjz::opt_ns {
+namespace mjz::graph_ns::opt_ns {
 
 // ---------------------------------------------------------------------------
 // liveness_ns: backward block liveness + the interference rows
@@ -115,22 +115,29 @@ MJZ_CX_FN block_liveness_t calculate_block_liveness(
   return liv;
 }
 
+// THE CSR CANON : the interference rows are the lib 's own row shape
+// ( a treversal_result_t -- one nodes_index + one edges array ) , not
+// a per-var little-vector family the consumer has to re-pack ( the
+// regalloc caller built a forest out of the old shape every call ) .
+// THE BUILD : one flat ( a , b ) pair stream ( both directions ) ,
+// sort + unique ( the rows come out duplicate-free AND ascending --
+// the CSR discipline ) , then the count-prefix-fill -- O ( E log E )
+// time ( the old per-insert linear dedup paid O ( E x avg-degree ) ,
+// cubic on dense graphs ) , O ( V + E ) memory , ONE exact allocation .
 template <version_t version_v>
-MJZ_CX_FN std::vector<std::vector<uintlen_t>>
+MJZ_CX_FN treversal_result_t<version_v>
 calculate_interference_rows(const auto &block_sites, const auto &args_of_site,
                             const auto &def_of_site, const auto &skip_site,
                             const block_liveness_t &liv, uintlen_t n_vars,
                             uintlen_t entry, const auto &entry_defs) noexcept {
   const uintlen_t nb = uintlen_t(liv.live_out.size());
-  std::vector<std::vector<uintlen_t>> adj(n_vars);
+  treversal_result_t<version_v> adj{};
+  std::vector<std::pair<uintlen_t, uintlen_t>> pairs{};
   auto edge = [&](uintlen_t a, uintlen_t b) noexcept {
     if (a == b || a >= n_vars || b >= n_vars)
       return;
-    for (uintlen_t x : adj[a])
-      if (x == b)
-        return; // rows stay duplicate-free
-    adj[a].push_back(b);
-    adj[b].push_back(a);
+    pairs.push_back({a, b});
+    pairs.push_back({b, a});
   };
   if (nb && entry < nb) { // the entry defs: defined before the first site
     std::vector<char> still(liv.live_in[entry]);
@@ -173,8 +180,25 @@ calculate_interference_rows(const auto &block_sites, const auto &args_of_site,
       }
     }
   }
+  // the pack : sort + unique ( duplicate-free ascending rows ) , then
+  // the count-prefix-fill ( ONE exact allocation )
+  std::sort(pairs.begin(), pairs.end());
+  pairs.erase(std::unique(pairs.begin(), pairs.end()), pairs.end());
+  adj.nodes_index.assign(n_vars + 1, 0);
+  for (const auto &ab : pairs)
+    ++adj.nodes_index[ab.first + 1];
+  for (uintlen_t v = 0; v < n_vars; ++v)
+    adj.nodes_index[v + 1] += adj.nodes_index[v];
+  adj.edges.assign(pairs.size(), 0);
+  {
+    std::vector<uintlen_t> fill(adj.nodes_index.begin(),
+                                adj.nodes_index.end() - 1);
+    for (const auto &ab : pairs)
+      adj.edges[fill[ab.first]++] = ab.second;
+  }
+  adj.nodes_index.pop_back(); // the lib 's own BEGIN-only discipline
   return adj;
 }
 
-};     // namespace mjz::opt_ns
+};     // namespace mjz::graph_ns::opt_ns
 #endif // MJZ_SRC_OPT_liveness_FILE_

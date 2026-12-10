@@ -27,7 +27,7 @@ SOFTWARE.
 
 MJZ_EXPORT
 //
-namespace mjz::opt_ns {
+namespace mjz::graph_ns::opt_ns {
 
 // ---------------------------------------------------------------------------
 // iv_ns: the interval lattice ( range analysis 's math ) -- the
@@ -39,7 +39,7 @@ namespace mjz::opt_ns {
 // narrowing meet, and the trap-safety predicates. The TRANSFERS
 // (what Add does to intervals, what a taken comparison refines)
 // stay with the client -- they speak the compiler's op ids.
-// THE DRIVER is ai_ns::solve_forward ( ai.hpp ): plain rounds growing up
+// THE DRIVER is solve_forward ( ai.hpp ): plain rounds growing up
 // from bottom, then WIDENING at the client's chosen points only
 // (the Cousot discipline -- widening everywhere re-inflates
 // refined states), then NARROWING rounds intersecting back down;
@@ -54,7 +54,6 @@ namespace mjz::opt_ns {
 // capped by the client's patience) is the driver's; the states
 // are a pure function of that order, which is what keeps the
 // rewrite byte-identical when the driver moves into the kernel.
-namespace iv_ns {
 struct iv_t {
   int64_t lo{INT64_MIN}, hi{INT64_MAX};
   bool bot{}; // empty: unreachable program point
@@ -91,7 +90,6 @@ MJZ_CX_FN bool iv_excludes_minus1(const iv_t &i) noexcept {
 MJZ_CX_FN bool iv_excludes_min(const iv_t &i) noexcept {
   return i.bot || i.lo > INT64_MIN;
 }
-} // namespace iv_ns
 
-};     // namespace mjz::opt_ns
+};     // namespace mjz::graph_ns::opt_ns
 #endif // MJZ_SRC_OPT_interval_FILE_

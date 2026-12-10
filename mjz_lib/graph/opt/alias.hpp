@@ -27,7 +27,7 @@ SOFTWARE.
 
 MJZ_EXPORT
 //
-namespace mjz::opt_ns {
+namespace mjz::graph_ns::opt_ns {
 
 // ---------------------------------------------------------------------------
 // alias_ns: allocation-identity resolution (the copy/phi fixpoint)
@@ -94,5 +94,5 @@ MJZ_CX_FN void resolve_single_ids(const std::vector<alias_def_t> &defs,
   }
 }
 
-};     // namespace mjz::opt_ns
+};     // namespace mjz::graph_ns::opt_ns
 #endif // MJZ_SRC_OPT_alias_FILE_

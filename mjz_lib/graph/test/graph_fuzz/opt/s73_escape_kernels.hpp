@@ -41,7 +41,7 @@ static void s73a_copy_closure(fuzz_state_t &st) {
     if (k && g_div.mod(rng(), 4, st.seed) == 0)
       seeds[k] = seeds[0]; // a duplicate seed enters once
   }
-  const auto got = mjz::opt_ns::calculate_copy_closure<pi_version_v>(
+  const auto got = mjz::graph_ns::opt_ns::calculate_copy_closure<pi_version_v>(
       src, dst, seeds, n_vars);
   // the reference : the rescan fixpoint verbatim ( the replaced
   // engine -- the least fixpoint containing the seeds )
@@ -76,8 +76,9 @@ static void s73a_copy_closure(fuzz_state_t &st) {
       csrc[i] = i;
       cdst[i] = i + 1;
     }
-    const auto chain = mjz::opt_ns::calculate_copy_closure<pi_version_v>(
-        csrc, cdst, std::vector<uintlen_t>{0}, chain_len + 1);
+    const auto chain =
+        mjz::graph_ns::opt_ns::calculate_copy_closure<pi_version_v>(
+            csrc, cdst, std::vector<uintlen_t>{0}, chain_len + 1);
     if (chain.size() != chain_len + 1)
       fail("s73a-chain-size", st.seed);
     for (uintlen_t v = 0; v <= chain_len; ++v)
@@ -86,19 +87,22 @@ static void s73a_copy_closure(fuzz_state_t &st) {
   }
   // the degenerates : no copies , no seeds , junk-only copies
   {
-    const auto empty_g = mjz::opt_ns::calculate_copy_closure<pi_version_v>(
-        std::vector<uintlen_t>{}, std::vector<uintlen_t>{},
-        std::vector<uintlen_t>{}, 4);
+    const auto empty_g =
+        mjz::graph_ns::opt_ns::calculate_copy_closure<pi_version_v>(
+            std::vector<uintlen_t>{}, std::vector<uintlen_t>{},
+            std::vector<uintlen_t>{}, 4);
     if (empty_g.size() != 4 || empty_g[0])
       fail("s73a-empty", st.seed);
-    const auto seed_only = mjz::opt_ns::calculate_copy_closure<pi_version_v>(
-        std::vector<uintlen_t>{}, std::vector<uintlen_t>{},
-        std::vector<uintlen_t>{3}, 4);
+    const auto seed_only =
+        mjz::graph_ns::opt_ns::calculate_copy_closure<pi_version_v>(
+            std::vector<uintlen_t>{}, std::vector<uintlen_t>{},
+            std::vector<uintlen_t>{3}, 4);
     if (!seed_only[3] || seed_only[0])
       fail("s73a-seed-only", st.seed);
-    const auto junk = mjz::opt_ns::calculate_copy_closure<pi_version_v>(
-        std::vector<uintlen_t>{0}, std::vector<uintlen_t>{9},
-        std::vector<uintlen_t>{0}, 4);
+    const auto junk =
+        mjz::graph_ns::opt_ns::calculate_copy_closure<pi_version_v>(
+            std::vector<uintlen_t>{0}, std::vector<uintlen_t>{9},
+            std::vector<uintlen_t>{0}, 4);
     // the junk COPY is dropped ( 9 >= n_vars ) , but the seed var is a
     // member regardless : ali [ 0 ] == 1 , everything else stays 0
     if (!junk[0] || junk[1] || junk[2] || junk[3] || junk.size() != 4)
@@ -130,7 +134,8 @@ static void s73b_position_escapes(fuzz_state_t &st) {
   std::vector<char> alias(n_vars, 0);
   for (uintlen_t v = 0; v < n_vars; ++v)
     alias[v] = char(g_div.mod(rng(), 2, st.seed) != 0);
-  const bool got = mjz::opt_ns::scan_position_escapes(args, safe, alias);
+  const bool got =
+      mjz::graph_ns::opt_ns::scan_position_escapes(args, safe, alias);
   bool want = false;
   for (uintlen_t s = 0; s < n_sites && !want; ++s)
     for (uintlen_t j = 0; j < args[s].size(); ++j) {
@@ -154,7 +159,7 @@ static void s73c_live_sites(fuzz_state_t &st) {
   std::mt19937_64 rng(st.seed * 41 + 75);
   const uintlen_t n_vars = uintlen_t(g_div.mod(rng(), 14, st.seed));
   const uintlen_t n_sites = 1 + uintlen_t(g_div.mod(rng(), 12, st.seed));
-  std::vector<uintlen_t> def_of_var(n_vars, mjz::opt_ns::none_v);
+  std::vector<uintlen_t> def_of_var(n_vars, mjz::graph_ns::opt_ns::none_v);
   for (uintlen_t v = 0; v < n_vars; ++v)
     if (g_div.mod(rng(), 3, st.seed) == 0)
       def_of_var[v] =
@@ -173,8 +178,8 @@ static void s73c_live_sites(fuzz_state_t &st) {
     if (k && g_div.mod(rng(), 3, st.seed) == 0)
       roots[k] = roots[0]; // a duplicate root enters once
   }
-  const auto got =
-      mjz::opt_ns::calculate_live_sites<pi_version_v>(def_of_var, args, roots);
+  const auto got = mjz::graph_ns::opt_ns::calculate_live_sites<pi_version_v>(
+      def_of_var, args, roots);
   // the reference : the definitional mark-sweep ( a plain stack ,
   // the mask set at push -- independent of the worklist 's ring )
   std::vector<char> want(n_sites, 0);
@@ -194,7 +199,7 @@ static void s73c_live_sites(fuzz_state_t &st) {
       if (v >= n_vars)
         continue;
       const uintlen_t d = uintlen_t(def_of_var[v]);
-      if (d != mjz::opt_ns::none_v && d < n_sites && !want[d]) {
+      if (d != mjz::graph_ns::opt_ns::none_v && d < n_sites && !want[d]) {
         want[d] = 1;
         stk.push_back(d);
       }

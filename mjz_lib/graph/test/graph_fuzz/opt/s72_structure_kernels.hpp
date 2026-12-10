@@ -48,7 +48,6 @@ namespace fuzz_ns {
 
 using namespace pi_ns;
 using namespace mjz::graph_ns;
-namespace structure_ns = mjz::opt_ns::structure_ns;
 
 // ---------------------------------------------------------------------------
 // the shared brute helpers ( no structure.hpp code ) -- the reach
@@ -372,32 +371,32 @@ s72_if_form_oracle(const std::vector<std::vector<uintlen_t>> &rows, uintlen_t n,
   return f;
 }
 
-static int s72_kind_of(structure_ns::loop_form_e k) noexcept {
+static int s72_kind_of(opt_ns::loop_form_e k) noexcept {
   switch (k) {
-  case structure_ns::loop_form_e::none_v:
+  case opt_ns::loop_form_e::none_v:
     return 0;
-  case structure_ns::loop_form_e::rotated_do_v:
+  case opt_ns::loop_form_e::rotated_do_v:
     return 1;
-  case structure_ns::loop_form_e::bottom_tested_do_v:
+  case opt_ns::loop_form_e::bottom_tested_do_v:
     return 2;
-  case structure_ns::loop_form_e::guarded_v:
+  case opt_ns::loop_form_e::guarded_v:
     return 3;
   default:
     return 4;
   }
 }
 
-static int s72_kind_of(structure_ns::if_form_e k) noexcept {
+static int s72_kind_of(opt_ns::if_form_e k) noexcept {
   switch (k) {
-  case structure_ns::if_form_e::none_v:
+  case opt_ns::if_form_e::none_v:
     return 0;
-  case structure_ns::if_form_e::diamond_v:
+  case opt_ns::if_form_e::diamond_v:
     return 1;
-  case structure_ns::if_form_e::then_only_v:
+  case opt_ns::if_form_e::then_only_v:
     return 2;
-  case structure_ns::if_form_e::else_only_v:
+  case opt_ns::if_form_e::else_only_v:
     return 3;
-  case structure_ns::if_form_e::terminal_then_v:
+  case opt_ns::if_form_e::terminal_then_v:
     return 4;
   default:
     return 5;
@@ -442,14 +441,14 @@ static void s72a_loop_form(const fuzz_state_t &st) {
     for (uintlen_t h = 0; h < n; ++h) {
       const std::vector<uintlen_t> row = s72_brute_loop(clean, n, h, ref);
       const s72_loop_form_t want = s72_loop_form_oracle(raw, n, row, pos);
-      const structure_ns::loop_form_t got =
-          structure_ns::calculate_loop_form<pi_version_v>(g, row, pos);
+      const opt_ns::loop_form_t got =
+          opt_ns::calculate_loop_form<pi_version_v>(g, row, pos);
       const int wk = want.kind, gk = s72_kind_of(got.kind);
       if (gk != wk || got.nback != want.nback || got.latch != want.latch ||
           got.stay != want.stay || got.exit_arm != want.exit_arm)
         fail("s72a-loop-form", st.seed);
       // the invariants
-      if (got.kind != structure_ns::loop_form_e::none_v) {
+      if (got.kind != opt_ns::loop_form_e::none_v) {
         if (row.empty() || row[0] != h)
           fail("s72a-row-trust", st.seed);
         // a row with MEMBERS beyond the header implies a non-self
@@ -460,12 +459,12 @@ static void s72a_loop_form(const fuzz_state_t &st) {
       if (gk == 1 || gk == 2)
         if (got.nback != 1)
           fail("s72a-nback", st.seed);
-      if (got.exit_arm != mjz::opt_ns::none_v) {
+      if (got.exit_arm != mjz::graph_ns::opt_ns::none_v) {
         if (got.exit_arm >= n ||
             std::find(row.begin(), row.end(), got.exit_arm) != row.end())
           fail("s72a-exit-inside", st.seed);
       }
-      if (got.stay != mjz::opt_ns::none_v)
+      if (got.stay != mjz::graph_ns::opt_ns::none_v)
         if (got.stay >= n ||
             std::find(row.begin(), row.end(), got.stay) == row.end())
           fail("s72a-stay-outside", st.seed);
@@ -496,8 +495,8 @@ static void s72a_loop_form(const fuzz_state_t &st) {
       for (uintlen_t i = 0; i < n; ++i)
         pos[i] = i;
       const auto g = make_basic_forest<pi_version_v>(pin.succs);
-      const structure_ns::loop_form_t got =
-          structure_ns::calculate_loop_form<pi_version_v>(g, pin.row, pos);
+      const opt_ns::loop_form_t got =
+          opt_ns::calculate_loop_form<pi_version_v>(g, pin.row, pos);
       if (s72_kind_of(got.kind) != pin.want) {
         std::printf("s72a pin %s : kind %d want %d\n", pin.tag,
                     s72_kind_of(got.kind), pin.want);
@@ -551,18 +550,18 @@ static void s72b_if_form(const fuzz_state_t &st) {
           true_bar[hh] = 1;
       }
       barriers[2] = true_bar;
-      const uintlen_t join = pd[guard] < n ? pd[guard] : mjz::opt_ns::none_v;
+      const uintlen_t join =
+          pd[guard] < n ? pd[guard] : mjz::graph_ns::opt_ns::none_v;
       for (const std::vector<char> &bar : barriers) {
         const s72_if_form_t want = s72_if_form_oracle(raw, n, guard, join, bar);
-        const structure_ns::if_form_t got =
-            structure_ns::calculate_if_form<pi_version_v>(g, guard, join, bar,
-                                                          got0, got1);
+        const opt_ns::if_form_t got = opt_ns::calculate_if_form<pi_version_v>(
+            g, guard, join, bar, got0, got1);
         const int wk = want.kind, gk = s72_kind_of(got.kind);
         if (gk != wk || got.n_arm0 != want.n0 || got.n_arm1 != want.n1 ||
             got.arm0_terminal != want.t0 || got.arm1_terminal != want.t1 ||
             got.arm0_single != want.s0 || got.arm1_single != want.s1)
           fail("s72b-if-form", st.seed);
-        if (got.kind == structure_ns::if_form_e::none_v) {
+        if (got.kind == opt_ns::if_form_e::none_v) {
           // the degenerate answers carry empty masks -- or the arm
           // floods' own leftovers ( the contract : cleared first )
           if (want.n0 || want.n1) {
@@ -603,9 +602,8 @@ static void s72b_if_form(const fuzz_state_t &st) {
       std::vector<char> bar(n, 0);
       for (uintlen_t x = 0; x < n && x < pin.barrier.size(); ++x)
         bar[x] = pin.barrier[x];
-      const structure_ns::if_form_t got =
-          structure_ns::calculate_if_form<pi_version_v>(g, pin.guard, pin.join,
-                                                        bar, a0, a1);
+      const opt_ns::if_form_t got = opt_ns::calculate_if_form<pi_version_v>(
+          g, pin.guard, pin.join, bar, a0, a1);
       if (s72_kind_of(got.kind) != pin.want) {
         std::printf("s72b pin %s : kind %d want %d\n", pin.tag,
                     s72_kind_of(got.kind), pin.want);
@@ -784,8 +782,8 @@ static void s72c_plan(const fuzz_state_t &st) {
     }
     const auto g = make_basic_forest<pi_version_v>(raw);
     const auto plan =
-        structure_ns::calculate_structure_plan<pi_version_v>(g, 0, order);
-    if (plan.interval_begin.size() != n || plan.pdom.size() != n ||
+        opt_ns::calculate_structure_plan<pi_version_v>(g, 0, order);
+    if (plan.sese.interval_begin.size() != n || plan.sese.pdom.size() != n ||
         plan.loop_form_of.size() != n || plan.if_form_of.size() != n ||
         plan.irreducible.size() != n || plan.layout_pos.size() != n)
       fail("s72c-plan-sizes", st.seed);
@@ -835,7 +833,7 @@ static void s72c_plan(const fuzz_state_t &st) {
     g_checks++;
     // ---- the loop rows vs the brute rows of clean2 ( as sets )
     {
-      auto rows = plan.loops.range();
+      auto rows = plan.sese.loops.range();
       for (uintlen_t h = 0; h < n; ++h) {
         const std::vector<uintlen_t> want = s72_brute_loop(clean2, n, h, ref2);
         std::vector<uintlen_t> got(rows[h].begin(), rows[h].end());
@@ -851,17 +849,18 @@ static void s72c_plan(const fuzz_state_t &st) {
     }
     // ---- the post-dominators ( the cleaned exits )
     for (uintlen_t b = 0; b < n; ++b) {
-      const uintlen_t want = pd2[b] < n ? pd2[b] : mjz::opt_ns::none_v;
-      if (plan.pdom[b] != want)
+      const uintlen_t want =
+          pd2[b] < n ? pd2[b] : mjz::graph_ns::opt_ns::none_v;
+      if (plan.sese.pdom[b] != want)
         fail("s72c-pdom", st.seed);
     }
     g_checks++;
     // ---- the layout positions
     {
-      std::vector<uintlen_t> want(n, mjz::opt_ns::none_v);
+      std::vector<uintlen_t> want(n, mjz::graph_ns::opt_ns::none_v);
       uintlen_t at = 0;
       for (uintlen_t b : order)
-        if (b < n && want[b] == mjz::opt_ns::none_v)
+        if (b < n && want[b] == mjz::graph_ns::opt_ns::none_v)
           want[b] = at++;
       if (plan.layout_pos != want)
         fail("s72c-layout-pos", st.seed);
@@ -874,7 +873,7 @@ static void s72c_plan(const fuzz_state_t &st) {
         const std::vector<uintlen_t> row = s72_brute_loop(clean2, n, h, ref2);
         const s72_loop_form_t want =
             s72_loop_form_oracle(raw, n, row, plan.layout_pos);
-        const structure_ns::loop_form_t &got = plan.loop_form_of[h];
+        const opt_ns::loop_form_t &got = plan.loop_form_of[h];
         if (s72_kind_of(got.kind) != want.kind || got.nback != want.nback ||
             got.latch != want.latch || got.stay != want.stay ||
             got.exit_arm != want.exit_arm)
@@ -895,9 +894,10 @@ static void s72c_plan(const fuzz_state_t &st) {
         if (std::find(row.begin(), row.end(), guard) != row.end())
           bar[hh] = 1;
       }
-      const uintlen_t join = pd2[guard] < n ? pd2[guard] : mjz::opt_ns::none_v;
+      const uintlen_t join =
+          pd2[guard] < n ? pd2[guard] : mjz::graph_ns::opt_ns::none_v;
       const s72_if_form_t want = s72_if_form_oracle(raw, n, guard, join, bar);
-      const structure_ns::if_form_t &got = plan.if_form_of[guard];
+      const opt_ns::if_form_t &got = plan.if_form_of[guard];
       if (s72_kind_of(got.kind) != want.kind || got.n_arm0 != want.n0 ||
           got.n_arm1 != want.n1 || got.arm0_terminal != want.t0 ||
           got.arm1_terminal != want.t1 || got.arm0_single != want.s0 ||
@@ -928,8 +928,9 @@ static void s72c_plan(const fuzz_state_t &st) {
       // with b pdom a and b != a answers pd2 [ a ] == b )
       std::vector<std::array<uintlen_t, 2>> want_pairs{};
       for (uintlen_t a = 0; a < n; ++a) {
-        const uintlen_t b = pd2[a] < n ? pd2[a] : mjz::opt_ns::none_v;
-        if (b == mjz::opt_ns::none_v || b == a || !ref2.dominates(a, b))
+        const uintlen_t b = pd2[a] < n ? pd2[a] : mjz::graph_ns::opt_ns::none_v;
+        if (b == mjz::graph_ns::opt_ns::none_v || b == a ||
+            !ref2.dominates(a, b))
           continue;
         want_pairs.push_back({a, b});
       }
@@ -969,7 +970,7 @@ static void s72c_plan(const fuzz_state_t &st) {
           r.kind = 3; // the entry IS a loop header : the while region
         else {
           uintlen_t distinct = 0;
-          uintlen_t first = mjz::opt_ns::none_v;
+          uintlen_t first = mjz::graph_ns::opt_ns::none_v;
           for (uintlen_t slot : raw[a]) {
             if (slot >= n)
               continue;
@@ -1008,7 +1009,7 @@ static void s72c_plan(const fuzz_state_t &st) {
         continue;
       }
       for (uintlen_t i = 0; i < want_regions.size(); ++i) {
-        const structure_ns::sese_region_t &got = plan.sese.regions[i];
+        const opt_ns::sese_region_t &got = plan.sese.regions[i];
         const want_region_t &want = want_regions[i];
         if (got.entry != want.entry || got.exit != want.exit_ ||
             got.n_members != want.n || int(got.kind) != want.kind) {
@@ -1025,7 +1026,7 @@ static void s72c_plan(const fuzz_state_t &st) {
         if (got_m != want.members)
           fail("s72c-region-members", st.seed);
         // the parent : the first strictly-containing region
-        uintlen_t want_parent = mjz::opt_ns::none_v;
+        uintlen_t want_parent = mjz::graph_ns::opt_ns::none_v;
         for (uintlen_t j = 0; j < i; ++j) {
           if (want_regions[j].n <= want.n)
             continue;
@@ -1056,14 +1057,14 @@ static void s72c_plan(const fuzz_state_t &st) {
   {
     std::vector<std::vector<uintlen_t>> succs{{1, 5}, {2, 4}, {1}, {}, {}, {4}};
     const auto g = make_basic_forest<pi_version_v>(succs);
-    const auto plan = structure_ns::calculate_structure_plan<pi_version_v>(
+    const auto plan = opt_ns::calculate_structure_plan<pi_version_v>(
         g, 0, std::vector<uintlen_t>{0, 1, 2, 3, 4, 5});
     if (!plan.is_header(1) || plan.is_header(0) || plan.is_header(2))
       fail("s72c-aa13-headers", st.seed);
-    if (plan.loop_form_of[1].kind != structure_ns::loop_form_e::rotated_do_v)
+    if (plan.loop_form_of[1].kind != opt_ns::loop_form_e::rotated_do_v)
       fail("s72c-aa13-rotated", st.seed);
-    if (plan.if_form_of[0].kind != structure_ns::if_form_e::diamond_v ||
-        plan.pdom[0] != 4)
+    if (plan.if_form_of[0].kind != opt_ns::if_form_e::diamond_v ||
+        plan.sese.pdom[0] != 4)
       fail("s72c-aa13-diamond", st.seed);
     for (uintlen_t b = 0; b < 6; ++b)
       if (plan.irreducible[b])
@@ -1076,7 +1077,7 @@ static void s72c_plan(const fuzz_state_t &st) {
     // ( if_v , the loop nested deeper does not claim it )
     if (plan.sese.regions.size() != 1 || plan.sese.regions[0].entry != 0 ||
         plan.sese.regions[0].exit != 4 ||
-        plan.sese.regions[0].kind != structure_ns::region_kind_e::if_v ||
+        plan.sese.regions[0].kind != opt_ns::region_kind_e::if_v ||
         plan.sese.regions[0].n_members != 5)
       fail("s72c-aa13-regions", st.seed);
     else {
@@ -1093,7 +1094,7 @@ static void s72c_plan(const fuzz_state_t &st) {
   {
     std::vector<std::vector<uintlen_t>> succs{{1, 2}, {2}, {1}};
     const auto g = make_basic_forest<pi_version_v>(succs);
-    const auto plan = structure_ns::calculate_structure_plan<pi_version_v>(
+    const auto plan = opt_ns::calculate_structure_plan<pi_version_v>(
         g, 0, std::vector<uintlen_t>{0, 1, 2});
     if (!plan.irreducible[1] || !plan.irreducible[2])
       fail("s72c-two-entry-mask", st.seed);
@@ -1116,7 +1117,7 @@ static void s72c_plan(const fuzz_state_t &st) {
     // entry and the h -> 2 exit arm both stay ( the construct 's )
     std::vector<std::vector<uintlen_t>> succs{{1, 2}, {0}, {}, {0}};
     const auto g = make_basic_forest<pi_version_v>(succs);
-    const auto plan = structure_ns::calculate_structure_plan<pi_version_v>(
+    const auto plan = opt_ns::calculate_structure_plan<pi_version_v>(
         g, 0, std::vector<uintlen_t>{3, 0, 1, 2});
     if (!plan.is_header(0))
       fail("s72c-while-rows", st.seed);
@@ -1125,7 +1126,7 @@ static void s72c_plan(const fuzz_state_t &st) {
     bool found = false;
     for (const auto &r : plan.sese.regions)
       if (r.entry == 0 && r.exit == 2 &&
-          r.kind == structure_ns::region_kind_e::loop_v && r.n_members == 3)
+          r.kind == opt_ns::region_kind_e::loop_v && r.n_members == 3)
         found = true;
     if (!found)
       fail("s72c-while-region", st.seed);
@@ -1136,20 +1137,20 @@ static void s72c_plan(const fuzz_state_t &st) {
     {
       std::vector<std::vector<uintlen_t>> succs{};
       const auto g = make_basic_forest<pi_version_v>(succs);
-      const auto plan = structure_ns::calculate_structure_plan<pi_version_v>(
+      const auto plan = opt_ns::calculate_structure_plan<pi_version_v>(
           g, 0, std::vector<uintlen_t>{});
-      if (plan.loop_form_of.size() || plan.pdom.size() ||
+      if (plan.loop_form_of.size() || plan.sese.pdom.size() ||
           plan.sese.regions.size())
         fail("s72c-empty", st.seed);
     }
     {
       std::vector<std::vector<uintlen_t>> succs{{}};
       const auto g = make_basic_forest<pi_version_v>(succs);
-      const auto plan = structure_ns::calculate_structure_plan<pi_version_v>(
+      const auto plan = opt_ns::calculate_structure_plan<pi_version_v>(
           g, 0, std::vector<uintlen_t>{0});
       if (plan.loop_form_of.size() != 1 ||
-          plan.loop_form_of[0].kind != structure_ns::loop_form_e::none_v ||
-          plan.if_form_of[0].kind != structure_ns::if_form_e::none_v ||
+          plan.loop_form_of[0].kind != opt_ns::loop_form_e::none_v ||
+          plan.if_form_of[0].kind != opt_ns::if_form_e::none_v ||
           plan.sese.regions.size())
         fail("s72c-lone", st.seed);
     }

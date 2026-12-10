@@ -27,7 +27,7 @@ SOFTWARE.
 
 MJZ_EXPORT
 //
-namespace mjz::opt_ns {
+namespace mjz::graph_ns::opt_ns {
 
 // ---------------------------------------------------------------------------
 // escape_ns: the copy alias closure + the positional escape scan
@@ -60,7 +60,6 @@ namespace mjz::opt_ns {
 // client (a different backend with different handle positions passes
 // different flags, not a different kernel). none_v and junk operands
 // are invisible: they are never members of a well-formed closure.
-namespace gns = ::mjz::graph_ns;
 
 template <version_t version_v>
 MJZ_CX_FN std::vector<char>
@@ -68,17 +67,17 @@ calculate_copy_closure(const auto &copy_src, const auto &copy_dst,
                        const auto &seeds, uintlen_t n_vars) noexcept {
   std::vector<char> ali(n_vars, 0);
   const uintlen_t n_copies = uintlen_t(copy_src.size());
-  const gns::graph_from_named_edges_t<version_v> copy_graph(
+  const graph_ns::graph_from_named_edges_t<version_v> copy_graph(
       std::views::iota(uintlen_t(), n_copies) |
           std::views::transform([&](uintlen_t i) noexcept {
-            return gns::edge_id_t<version_v>{+i, +uintlen_t(copy_src[i]),
-                                             +uintlen_t(copy_dst[i])};
+            return graph_ns::edge_id_t<version_v>{+i, +uintlen_t(copy_src[i]),
+                                                  +uintlen_t(copy_dst[i])};
           }),
-      [n_vars](gns::edge_id_t<version_v> edge_id) noexcept {
+      [n_vars](graph_ns::edge_id_t<version_v> edge_id) noexcept {
         // junk ordinals never enter the closure space
         return edge_id.from < n_vars && edge_id.to < n_vars;
       },
-      [](auto &&...) noexcept {}, [](auto &&...) noexcept {});
+      dummy_lambda_t{}, dummy_lambda_t{});
   const uintlen_t n_nodes = copy_graph.graph.node_count();
   std::vector<uintlen_t> level(n_nodes, 0), order(n_nodes, 0), entries{};
   for (const auto &ss : seeds) {
@@ -92,11 +91,11 @@ calculate_copy_closure(const auto &copy_src, const auto &copy_dst,
   }
   if (entries.empty())
     return ali;
-  std::ignore = gns::calculate_breadth_first_levels_no_parent<version_v>(
+  std::ignore = graph_ns::calculate_breadth_first_levels_no_parent<version_v>(
       level, order, copy_graph.graph, entries,
       [](uintlen_t, uintlen_t) noexcept {},
-      [](gns::edge_id_t<version_v>) noexcept {},
-      [](gns::edge_id_t<version_v>) noexcept {});
+      [](graph_ns::edge_id_t<version_v>) noexcept {},
+      [](graph_ns::edge_id_t<version_v>) noexcept {});
   for (uintlen_t b = 0; b < n_nodes; ++b)
     if (level[b])
       ali[copy_graph.get_var_of(b)] = 1;
@@ -124,5 +123,5 @@ MJZ_CX_FN bool scan_position_escapes(const auto &args_of_site,
   return false;
 }
 
-};     // namespace mjz::opt_ns
+};     // namespace mjz::graph_ns::opt_ns
 #endif // MJZ_SRC_OPT_escape_FILE_

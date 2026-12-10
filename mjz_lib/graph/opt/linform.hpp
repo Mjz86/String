@@ -27,8 +27,7 @@ SOFTWARE.
 
 MJZ_EXPORT
 //
-namespace mjz::opt_ns {
-namespace linform_ns {
+namespace mjz::graph_ns::opt_ns {
 
 // ---------------------------------------------------------------------------
 // linform_ns: the linear form, canonically collected
@@ -193,6 +192,5 @@ MJZ_CX_FN uintlen_t lin_cost(const lin_form_t &L) noexcept {
   return n ? n : 1; // a single +x term: one Copy
 }
 
-}; // namespace linform_ns
-} // namespace mjz::opt_ns
+} // namespace mjz::graph_ns::opt_ns
 #endif // MJZ_SRC_OPT_linform_FILE_

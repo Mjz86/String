@@ -327,10 +327,8 @@ template <version_t version_v> struct reachability_checker_t {
   };
 
   MJZ_CX_FN bool is_dominator_impl_(uintlen_t u, uintlen_t v) noexcept {
-    return dominance_interval_begin[u] != 0 &&
-           dominance_interval_begin[v] != 0 &&
-           dominance_interval_begin[u] <= dominance_interval_begin[v] &&
-           dominance_interval_end[u] >= dominance_interval_end[v];
+    return is_superset_interval_of_fn<version_v>(dominance_interval_begin,
+                                                 dominance_interval_end)(u, v);
   }
 
   MJZ_CX_FN may_bool_t structured_may_reach(uintlen_t u, uintlen_t v) noexcept {
@@ -350,14 +348,9 @@ template <version_t version_v> struct reachability_checker_t {
     if (is_dominator_impl_(u, v))
       return may_bool_t::yes;
 
-    const bool df_u_valid = depth_first_interval_begin[u] != 0;
-    const bool df_v_valid = depth_first_interval_begin[v] != 0;
-
-    if (df_u_valid && df_v_valid) {
-      if (depth_first_interval_begin[u] <= depth_first_interval_begin[v] &&
-          depth_first_interval_end[u] >= depth_first_interval_end[v])
-        return may_bool_t::yes;
-    }
+    if (is_superset_interval_of_fn<version_v>(depth_first_interval_begin,
+                                              depth_first_interval_end)(u, v))
+      return may_bool_t::yes;
 
     const mjz_uint128_t_ tighest_u = hyper_log_log[u];
     const mjz_uint128_t_ tighest_v = hyper_log_log[v];

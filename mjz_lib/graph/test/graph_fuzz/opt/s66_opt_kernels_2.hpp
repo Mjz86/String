@@ -55,7 +55,7 @@ static void s66a_dom_scoped_memo(const fuzz_state_t &st) {
   // args drawn from a tiny var pool ( the arity is part of the key )
   const uintlen_t n_keys = 1 + uintlen_t(g_div.mod(rng(), 4, st.seed));
   const uintlen_t n_vals = 1 + uintlen_t(g_div.mod(rng(), 6, st.seed));
-  std::vector<mjz::opt_ns::cse_query_t> queries(n_sites);
+  std::vector<mjz::graph_ns::opt_ns::cse_query_t> queries(n_sites);
   std::vector<std::vector<uintlen_t>> args_of_site(n_sites);
   for (uintlen_t s = 0; s < n_sites; ++s) {
     queries[s].key_a = uintlen_t(g_div.mod(rng(), n_keys, st.seed));
@@ -67,7 +67,7 @@ static void s66a_dom_scoped_memo(const fuzz_state_t &st) {
       args_of_site[s].push_back(uintlen_t(g_div.mod(rng(), 4, st.seed)));
   }
   const auto hits =
-      mjz::opt_ns::calculate_dominator_scoped_memo_hits<pi_version_v>(
+      mjz::graph_ns::opt_ns::calculate_dominator_scoped_memo_hits<pi_version_v>(
           dom_forest, sites_of_block, args_of_site, queries);
   if (hits.size() != n_sites)
     fail("s66a-memo-count", st.seed);
@@ -80,7 +80,7 @@ static void s66a_dom_scoped_memo(const fuzz_state_t &st) {
       std::vector<uintlen_t> args{};
     };
     std::vector<ref_ent_t> table{};
-    std::vector<mjz::opt_ns::cse_hit_t> ref(n_sites);
+    std::vector<mjz::graph_ns::opt_ns::cse_hit_t> ref(n_sites);
     auto rows = dom_forest.range();
     struct fr_t {
       uintlen_t b, ci, mark;
@@ -160,12 +160,13 @@ static void s66b_fixpoint_rounds(const fuzz_state_t &st) {
       uintlen_t(g_div.mod(rng(), 5, st.seed)); // rounds that change
   const uintlen_t cap = 1 + uintlen_t(g_div.mod(rng(), 12, st.seed));
   uintlen_t calls = 0;
-  uintlen_t ran = mjz::opt_ns::calculate_fixpoint_rounds<pi_version_v>(
-      [&](uintlen_t) noexcept {
-        ++calls;
-        return uintlen_t(calls) <= noisy; // quiet after `noisy` rounds
-      },
-      cap);
+  uintlen_t ran =
+      mjz::graph_ns::opt_ns::calculate_fixpoint_rounds<pi_version_v>(
+          [&](uintlen_t) noexcept {
+            ++calls;
+            return uintlen_t(calls) <= noisy; // quiet after `noisy` rounds
+          },
+          cap);
   // the expected rounds : min ( noisy , cap ) ran rounds ( a
   // quiet round runs but is not counted as a round that ran ) ,
   // and the calls are ran + 1 when a quiet round fired inside the
@@ -208,7 +209,7 @@ static void s66c_skip_region(const fuzz_state_t &st) {
     if (!seeds.empty())
       seeds.push_back(seeds[0]); // a duplicate seed
   }
-  const auto mask = mjz::opt_ns::region_ns::calculate_skip_region<pi_version_v>(
+  const auto mask = mjz::graph_ns::opt_ns::calculate_skip_region<pi_version_v>(
       succs, seeds, skip);
   // the reference : the same closure by definition
   {
@@ -258,7 +259,7 @@ static void s66d_flags_and_remap(const fuzz_state_t &st) {
       row.push_back(uintlen_t(g_div.mod(rng(), nb + 2, st.seed))); // junk too
   }
   const auto in_loop =
-      mjz::opt_ns::region_ns::calculate_loop_member_flags<pi_version_v>(
+      mjz::graph_ns::opt_ns::calculate_loop_member_flags<pi_version_v>(
           nb, header, row);
   if (in_loop.size() != nb)
     fail("s66d-flags-size", st.seed);
@@ -276,7 +277,7 @@ static void s66d_flags_and_remap(const fuzz_state_t &st) {
   for (uintlen_t b = 0; b < nb; ++b)
     survivor[b] = char(g_div.mod(rng(), 2, st.seed));
   const auto [remap, count] =
-      mjz::opt_ns::region_ns::calculate_dead_node_remap<pi_version_v>(survivor);
+      mjz::graph_ns::opt_ns::calculate_dead_node_remap<pi_version_v>(survivor);
   {
     uintlen_t next = 0;
     for (uintlen_t b = 0; b < nb; ++b) {
@@ -284,7 +285,7 @@ static void s66d_flags_and_remap(const fuzz_state_t &st) {
         if (remap[b] != next)
           fail("s66d-remap-dense", st.seed);
         ++next;
-      } else if (remap[b] != mjz::opt_ns::none_v) {
+      } else if (remap[b] != mjz::graph_ns::opt_ns::none_v) {
         fail("s66d-remap-dead", st.seed);
       }
     }

@@ -83,7 +83,7 @@ static void s71a_exit_edges(const fuzz_state_t &st) {
     const auto g = make_basic_forest<pi_version_v>(succs);
     // the parameters : the primary edge ( none_v = skip nothing ) and
     // the forbidden targets ( none_v = none )
-    uintlen_t skip_edge = mjz::opt_ns::none_v;
+    uintlen_t skip_edge = mjz::graph_ns::opt_ns::none_v;
     {
       const uintlen_t b0 = uintlen_t(g_div.mod(rng(), uint64_t(n), st.seed));
       if (!succs[b0].empty()) {
@@ -101,15 +101,15 @@ static void s71a_exit_edges(const fuzz_state_t &st) {
     }
     const uintlen_t forbid0 =
         g_div.mod(rng(), 2, st.seed)
-            ? mjz::opt_ns::none_v
+            ? mjz::graph_ns::opt_ns::none_v
             : uintlen_t(g_div.mod(rng(), uint64_t(n), st.seed));
     const uintlen_t forbid1 =
         g_div.mod(rng(), 2, st.seed)
-            ? mjz::opt_ns::none_v
+            ? mjz::graph_ns::opt_ns::none_v
             : uintlen_t(g_div.mod(rng(), uint64_t(n), st.seed));
     // the kernel walk : the emitted full edge ids
     std::vector<edge_id_t<pi_version_v>> got{};
-    const bool ok = mjz::opt_ns::for_each_exit_edge<pi_version_v>(
+    const bool ok = mjz::graph_ns::opt_ns::for_each_exit_edge<pi_version_v>(
         g, in_loop, skip_edge, forbid0, forbid1,
         [&](edge_id_t<pi_version_v> edge_id) noexcept {
           got.push_back(edge_id);
@@ -128,12 +128,12 @@ static void s71a_exit_edges(const fuzz_state_t &st) {
         if (!in_l(b))
           continue;
         uintlen_t valid = 0, distinct = 0;
-        uintlen_t first = mjz::opt_ns::none_v;
+        uintlen_t first = mjz::graph_ns::opt_ns::none_v;
         for (uintlen_t s : succs[b]) {
           if (s == uintlen_t(-1) || s >= n)
             continue;
           ++valid;
-          if (first == mjz::opt_ns::none_v) {
+          if (first == mjz::graph_ns::opt_ns::none_v) {
             first = s;
             distinct = 1;
           } else if (s != first)
@@ -180,9 +180,10 @@ static void s71a_exit_edges(const fuzz_state_t &st) {
     std::vector<char> in_loop{0, 1, 0, 0}; // node 1 in the loop
     const auto g = make_basic_forest<pi_version_v>(succs);
     std::vector<edge_id_t<pi_version_v>> got{};
-    const bool ok = mjz::opt_ns::for_each_exit_edge<pi_version_v>(
-        g, in_loop, mjz::opt_ns::none_v, mjz::opt_ns::none_v,
-        mjz::opt_ns::none_v, [&](edge_id_t<pi_version_v> edge_id) noexcept {
+    const bool ok = mjz::graph_ns::opt_ns::for_each_exit_edge<pi_version_v>(
+        g, in_loop, mjz::graph_ns::opt_ns::none_v,
+        mjz::graph_ns::opt_ns::none_v, mjz::graph_ns::opt_ns::none_v,
+        [&](edge_id_t<pi_version_v> edge_id) noexcept {
           got.push_back(edge_id);
         });
     if (!ok || got.size() != 3)
@@ -249,7 +250,7 @@ static void s71b_refine_by_keys(const fuzz_state_t &st) {
     for (auto &&r : rep1)
       r = uintlen_t(g_div.mod(rng(), uint64_t(n + 2), st.seed));
     std::vector<uintlen_t> rep2 = rep1;
-    const bool ch1 = mjz::opt_ns::refine_by_keys<pi_version_v>(
+    const bool ch1 = mjz::graph_ns::opt_ns::refine_by_keys<pi_version_v>(
         std::span<const uint64_t>(keys), cand, rep1);
     const bool ch2 = s71b_oracle_(std::span<const uint64_t>(keys), cand, rep2);
     if (ch1 != ch2 || rep1 != rep2)
@@ -257,7 +258,7 @@ static void s71b_refine_by_keys(const fuzz_state_t &st) {
     g_checks++;
     // idempotence : the fresh map is a fixpoint of its own round
     std::vector<uintlen_t> rep3 = rep1;
-    const bool ch3 = mjz::opt_ns::refine_by_keys<pi_version_v>(
+    const bool ch3 = mjz::graph_ns::opt_ns::refine_by_keys<pi_version_v>(
         std::span<const uint64_t>(keys), cand, rep3);
     if (ch3 || rep3 != rep1)
       fail("s71b-not-idempotent", st.seed);

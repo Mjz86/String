@@ -21,20 +21,22 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 */
 
-// the s56 round of the graph fuzz campaign : the table-driven SSA
-// family ( ssa_ns , the table face of the ssa family ) -- the
-// Cytron walk over a RANDOM dominator
-// forest ( arbitrary parent arrays : multi-root , idom-NONE leaves ,
-// deep chains -- the walk 's own contract ) with random phi rows and
-// random use/def streams , against a fully independent recursive
-// reference : every reaching-def , every def ordinal , every phi
-// entry ( pred + def , the edge-ownership via my own positional pred
-// rows ) , the phi enumeration facts , and the visit order contract
-// ( roots ascending , children descending , the preorder ) .
-// the reflow plan ( the layout replay , the partition and the order
-// contracts ) and the merge chain plan ( the binary chain rebuilt
-// and walked , every pred still reaching the join ) ride along --
-// every face of the family carries its own rounds .
+// the s56 round of the graph fuzz campaign : the ENGINE-anchored table
+// differential -- the callback-driven rename engine ( graph_ns::
+// rename_ssa , ssa.hpp ) driving a table-collecting adapter ( the
+// same adapter face the consumer tree carries since the table half
+// moved out of the lib : the Cytron walk as pure data is CLIENT
+// bureaucracy now ) over a RANDOM dominator forest ( arbitrary
+// parent arrays : multi-root , idom-NONE leaves , deep chains -- the
+// walk 's own contract ) with random phi rows and random use/def
+// streams , against a fully independent recursive reference : every
+// reaching-def , every def ordinal , every phi entry ( pred + def ,
+// the edge-ownership via the walk 's own positional pred rows ) , the
+// phi enumeration facts , and the visit order contract ( roots
+// ascending , children descending , the preorder ) .
+// ( the reflow plan and the merge chain plan rounds retired with the
+// table face itself -- the pure index-math halves moved to the
+// consumer tree and ride ITS gates now . )
 #ifndef MJZ_SRC_GRAPH_TEST_graph_fuzz_ssa_s56_rename_tables_FILE_
 #define MJZ_SRC_GRAPH_TEST_graph_fuzz_ssa_s56_rename_tables_FILE_
 
@@ -54,6 +56,131 @@ namespace fuzz_ns {
 
 using namespace pi_ns;
 using namespace mjz::graph_ns;
+
+// the ssa_ns event face the adapter reads ( the kind face the
+// consumer 's own streams carry -- the table half 's vocabulary )
+struct s56_event_t {
+  uintlen_t kind{}; // 0 = use , 1 = def
+  uintlen_t var{};
+  uintlen_t site{};
+};
+struct s56_tables_t {
+  std::vector<uintlen_t> visit_order{};
+  std::vector<uintlen_t> reaching_def{};
+  std::vector<uintlen_t> def_ordinal{};
+  std::vector<uintlen_t> phi_block{}, phi_var{}, phi_def_site{};
+  std::vector<uintlen_t> phi_entry_begin{};
+  std::vector<uintlen_t> phi_entry_pred{};
+  std::vector<uintlen_t> phi_entry_def{};
+};
+
+// THE ADAPTER : one call over the callback engine , the tables
+// collected through the callbacks ( the exact adapter shape the
+// consumer tree owns since the lib 's table face moved out -- the
+// walk exists ONCE in the engine , the tables are one face ) .
+static s56_tables_t s56_rename_tables_of(uintlen_t var_count,
+                                         uintlen_t site_count,
+                                         const auto &idom_of_block,
+                                         const auto &succs_of_block,
+                                         const auto &phis_of_block,
+                                         const auto &events_of_block) noexcept {
+  constexpr version_t V = pi_version_v;
+  s56_tables_t ret{};
+  const uintlen_t nb = uintlen_t(std::ranges::size(idom_of_block));
+  if (!nb)
+    return ret;
+  const basic_forest_t<V, std::vector<uintlen_t>> dom_forest =
+      make_dominator_forest_given_dominators<V>(idom_of_block);
+  // the positional pred rows + the succ-edge-to-pred-edge bijection
+  // ( make_inv_bij 's forward-fill discipline : sources ascending ,
+  // slot order within a source -- a phi entry 's index in its row
+  // keeps its edge-identity meaning )
+  const auto [preds_inv, bij] = succs_of_block.make_inv_bij(nb, false);
+  auto pred_rows = preds_inv.range();
+  // phi records : ( block ascending , row order ) , entries per pred row
+  uintlen_t n_phis = 0, n_entries = 0;
+  auto phi_rows = phis_of_block.range();
+  for (uintlen_t b = 0; b < nb; ++b) {
+    n_phis += uintlen_t(std::ranges::size(phi_rows[b]));
+    n_entries += uintlen_t(std::ranges::size(phi_rows[b])) *
+                 uintlen_t(std::ranges::size(pred_rows[b]));
+  }
+  ret.phi_block.reserve(n_phis);
+  ret.phi_var.reserve(n_phis);
+  ret.phi_def_site.reserve(n_phis);
+  ret.phi_entry_begin.reserve(n_phis + 1);
+  ret.phi_entry_pred.assign(n_entries, uintlen_t(-1));
+  ret.phi_entry_def.assign(n_entries, uintlen_t(-1));
+  {
+    uintlen_t ord = 0, ent = 0;
+    for (uintlen_t b = 0; b < nb; ++b)
+      for (uintlen_t v : phi_rows[b]) {
+        ret.phi_block.push_back(b);
+        ret.phi_var.push_back(v);
+        ret.phi_def_site.push_back(site_count + ord++);
+        ret.phi_entry_begin.push_back(ent);
+        ent += uintlen_t(std::ranges::size(pred_rows[b]));
+      }
+    ret.phi_entry_begin.push_back(ent);
+  }
+  ret.reaching_def.assign(site_count + n_phis, uintlen_t(-1));
+  ret.def_ordinal.assign(site_count + n_phis, uintlen_t(-1));
+  ret.visit_order.reserve(nb);
+  // the write budget ( the engine 's arena sizing ) : the def events
+  // only ( the engine adds the phi defs itself )
+  uintlen_t write_count = 0;
+  for (uintlen_t b = 0; b < nb; ++b)
+    for (const s56_event_t &ev : events_of_block[b])
+      write_count += uintlen_t(ev.kind == 1);
+  // the event face : the engine reads { source , var , reads , writes }
+  struct event_face_t {
+    uintlen_t source_index;
+    uintlen_t var_index;
+    bool reads;
+    bool writes;
+  };
+  auto events_face =
+      events_of_block | std::views::transform([](auto &&events_row) noexcept {
+        return std::forward<decltype(events_row)>(events_row) |
+               std::views::transform([](const s56_event_t &ev) noexcept {
+                 return event_face_t{ev.site, ev.var, ev.kind == 0,
+                                     ev.kind == 1};
+               });
+      });
+  // the ordinals from the engine 's own push / pop log ( the live
+  // depth BEFORE the push is the version number )
+  std::vector<uintlen_t> depth(var_count, 0);
+  std::vector<uintlen_t> scratch{};
+  rename_ssa<V>(
+      scratch, var_count, site_count, write_count, idom_of_block, dom_forest,
+      succs_of_block, preds_inv, bij, phis_of_block, events_face,
+      /*set_phi_source : a phi def site 's reaching_def stays none*/
+      [](uintlen_t, uintlen_t, uintlen_t, uintlen_t, uintlen_t) noexcept {},
+      /*set_phi_slot : the pred 's end-of-block stack top lands in the
+        slot 's OWN entry ( pred identity + reaching def )*/
+      [&](uintlen_t phi, uintlen_t slot, uintlen_t, uintlen_t, uintlen_t from,
+          uintlen_t, uintlen_t reach, uintlen_t) noexcept {
+        const uintlen_t at = ret.phi_entry_begin[phi] + slot;
+        ret.phi_entry_pred[at] = from;
+        ret.phi_entry_def[at] = reach;
+      },
+      /*set_read_source*/
+      [&](uintlen_t source, uintlen_t, uintlen_t, uintlen_t reach,
+          uintlen_t) noexcept { ret.reaching_def[source] = reach; },
+      /*set_write_source*/
+      [](uintlen_t, uintlen_t, uintlen_t, uintlen_t) noexcept {},
+      /*start_block*/
+      [&](uintlen_t block) noexcept { ret.visit_order.push_back(block); },
+      /*children_block*/ [](uintlen_t) noexcept {},
+      /*end_block*/ [](uintlen_t) noexcept {},
+      /*push_log : the live depth BEFORE this push is the ordinal*/
+      [&](uintlen_t var, uintlen_t new_source, uintlen_t) noexcept {
+        ret.def_ordinal[new_source] = depth[var]++;
+      },
+      /*pop_log*/
+      [&](uintlen_t var, uintlen_t, uintlen_t) noexcept { depth[var]--; });
+  return ret;
+}
 
 static void s56_rename_tables(fuzz_state_t &st) {
   [[maybe_unused]] auto &rng = st.rng;
@@ -91,14 +218,13 @@ static void s56_rename_tables(fuzz_state_t &st) {
     }
     // random use/def streams : the site ids unique , ascending
     // globally ( the client 's occurrence vocabulary )
-    std::vector<std::vector<mjz::ssa_ns::ssa_event_t>> evs(n);
+    std::vector<std::vector<s56_event_t>> evs(n);
     uintlen_t site_count = 0;
     for (uintlen_t b = 0; b < n; ++b) {
       const uintlen_t cnt = uintlen_t(g_div.mod(rng(), 5, seed));
       for (uintlen_t k = 0; k < cnt; ++k) {
-        mjz::ssa_ns::ssa_event_t e{};
-        e.kind = g_div.mod(rng(), 2, seed) ? mjz::ssa_ns::ssa_def_v
-                                           : mjz::ssa_ns::ssa_use_v;
+        s56_event_t e{};
+        e.kind = g_div.mod(rng(), 2, seed) ? 1 : 0;
         e.var = uintlen_t(g_div.mod(rng(), var_count, seed));
         e.site = site_count++;
         evs[b].push_back(e);
@@ -106,8 +232,8 @@ static void s56_rename_tables(fuzz_state_t &st) {
     }
     const auto succs_f = make_basic_forest<pi_version_v>(succs);
     const auto phis_f = make_basic_forest<pi_version_v>(phi_rows);
-    const auto got = mjz::ssa_ns::rename_ssa<pi_version_v>(
-        var_count, site_count, idom, succs_f, phis_f, evs);
+    const auto got =
+        s56_rename_tables_of(var_count, site_count, idom, succs_f, phis_f, evs);
     // ---- my own positional pred rows : sources ascending , slot
     // order within a source ( the forward-fill inverse discipline ) ,
     // as the global edge ids per target
@@ -174,7 +300,7 @@ static void s56_rename_tables(fuzz_state_t &st) {
         stack[v].push_back(phi_def_site[p]);
       }
       for (const auto &ev : evs[b]) {
-        if (ev.kind == mjz::ssa_ns::ssa_use_v) {
+        if (ev.kind == 0) {
           reach[ev.site] =
               stack[ev.var].empty() ? none_v : stack[ev.var].back();
         } else {
@@ -204,7 +330,7 @@ static void s56_rename_tables(fuzz_state_t &st) {
       // unwind : the block 's pushes , reverse order ( defs then phis )
       for (uintlen_t k = uintlen_t(evs[b].size()); k-- > 0;) {
         const auto &ev = evs[b][k];
-        if (ev.kind == mjz::ssa_ns::ssa_def_v)
+        if (ev.kind == 1)
           stack[ev.var].pop_back();
       }
       for (uintlen_t p : phi_span.iota())
@@ -225,164 +351,6 @@ static void s56_rename_tables(fuzz_state_t &st) {
     if (got.visit_order != want_order)
       fail("rename-visit-order", seed);
     g_checks++;
-  }
-
-  // ---- 56b. the reflow plan ( the table face ) : random block ranges
-  // , keep bits , head and after counts -- the layout replayed by an
-  // independent client walk , then the structural contract ( the new
-  // ranges partition [ 0 , total ) , every kept slot lands inside its
-  // own block , the order survives , the dropped slots ride the none )
-  // .
-  for (uintlen_t round = 0; round < 40; round++) {
-    const uintlen_t nb = uintlen_t(1 + g_div.mod(rng(), 8, seed));
-    std::vector<uintlen_t> sizes(nb);
-    for (uintlen_t &s : sizes)
-      s = uintlen_t(g_div.mod(rng(), 5, seed));
-    std::vector<uintlen_t> old_begin(nb), old_end(nb);
-    uintlen_t total = 0;
-    for (uintlen_t b = 0; b < nb; b++) {
-      old_begin[b] = total;
-      total += sizes[b];
-      old_end[b] = total;
-    }
-    std::vector<uint8_t> keep(total);
-    std::vector<uintlen_t> after_count(total);
-    for (uintlen_t i = 0; i < total; i++) {
-      keep[i] = uint8_t(g_div.mod(rng(), 100, seed) < 55);
-      after_count[i] = uintlen_t(g_div.mod(rng(), 3, seed));
-    }
-    std::vector<uintlen_t> head_count(nb);
-    for (uintlen_t &h : head_count)
-      h = uintlen_t(g_div.mod(rng(), 4, seed));
-    const auto plan = mjz::ssa_ns::calculate_reflow_plan<pi_version_v>(
-        old_begin, old_end, keep, head_count, after_count);
-    // the independent client walk : the heads first , then every kept
-    // slot at the next free position with its after-gap behind it .
-    std::vector<uintlen_t> want_o2n(total, uintlen_t(-1));
-    std::vector<uintlen_t> want_begin(nb), want_end(nb);
-    uintlen_t w = 0;
-    for (uintlen_t b = 0; b < nb; b++) {
-      want_begin[b] = w;
-      w += head_count[b];
-      for (uintlen_t i = old_begin[b]; i < old_end[b]; i++) {
-        if (!keep[i])
-          continue;
-        want_o2n[i] = w;
-        w += 1 + after_count[i];
-      }
-      want_end[b] = w;
-    }
-    if (plan.total != w || plan.old_to_new != want_o2n ||
-        plan.new_begin != want_begin || plan.new_end != want_end)
-      fail("reflow-plan-tables", seed);
-    // the partition : no holes , no overlaps , the exact span .
-    for (uintlen_t b = 0; b < nb; b++) {
-      if (plan.new_begin[b] > plan.new_end[b] ||
-          (b + 1 < nb && plan.new_end[b] != plan.new_begin[b + 1]))
-        fail("reflow-partition", seed);
-      for (uintlen_t i = old_begin[b]; i < old_end[b]; i++)
-        if (keep[i] && (plan.old_to_new[i] < plan.new_begin[b] ||
-                        plan.old_to_new[i] >= plan.new_end[b]))
-          fail("reflow-block-own", seed);
-    }
-    if (plan.new_begin[0] != 0 || plan.new_end[nb - 1] != plan.total)
-      fail("reflow-span", seed);
-    // the monotone order : the kept slots of a block keep their order .
-    for (uintlen_t b = 0; b < nb; b++) {
-      uintlen_t prev = 0;
-      bool first = true;
-      for (uintlen_t i = old_begin[b]; i < old_end[b]; i++)
-        if (keep[i]) {
-          if (!first && plan.old_to_new[i] <= prev)
-            fail("reflow-order", seed);
-          prev = plan.old_to_new[i];
-          first = false;
-        }
-    }
-    g_checks += uintlen_t(total + nb + 6);
-  }
-
-  // ---- 56c. the merge chain plan : random pred rows ( duplicates
-  // included -- a switch with two arms on one pred is a legal row ) ,
-  // the right-leaning binary chain rebuilt edge by edge and walked :
-  // every pred still reaches the join , the chain blocks stay binary ,
-  // the join keeps exactly two in-edges once the chain exists .
-  for (uintlen_t round = 0; round < 40; round++) {
-    const uintlen_t k = uintlen_t(g_div.mod(rng(), 10, seed));
-    const uintlen_t block = uintlen_t(g_div.mod(rng(), 8, seed));
-    std::vector<uintlen_t> preds(k);
-    for (uintlen_t &p : preds)
-      p = uintlen_t(g_div.mod(rng(), 12, seed));
-    const auto plan =
-        mjz::ssa_ns::calculate_merge_chain_plan<pi_version_v>(block, preds);
-    const uintlen_t want_cc = k >= 2 ? k - 2 : 0;
-    if (plan.block != block || plan.chain_count != want_cc)
-      fail("chain-shape", seed);
-    if (k <= 2) {
-      // the no-rewrite contract : a binary ( or empty ) join is its
-      // own merge chain , the redirect rows stay empty .
-      if (!plan.redirect_pred.empty() || !plan.redirect_chain.empty())
-        fail("chain-no-rewrite", seed);
-      g_checks += 3;
-      continue;
-    }
-    if (plan.redirect_pred.size() != k - 1 ||
-        plan.redirect_chain.size() != k - 1)
-      fail("chain-row-size", seed);
-    for (uintlen_t m = 0; m + 1 < k; m++) {
-      const uintlen_t j = m + 1;
-      if (plan.redirect_pred[m] != preds[j] ||
-          plan.redirect_chain[m] != (j <= 2 ? uintlen_t(0) : j - 2))
-        fail("chain-rows", seed);
-    }
-    // the semantic replay : rebuild the rewritten CFG and walk it .
-    const uintlen_t chain_base = 100; // the fresh ids the client mints
-    std::vector<pair_t<uintlen_t, uintlen_t>> edges{};
-    edges.push_back(pair_t<uintlen_t, uintlen_t>{preds[0], block});
-    for (uintlen_t m = 0; m + 1 < k; m++)
-      edges.push_back(pair_t<uintlen_t, uintlen_t>{
-          plan.redirect_pred[m], chain_base + plan.redirect_chain[m]});
-    for (uintlen_t c = 0; c < plan.chain_count; c++)
-      edges.push_back(pair_t<uintlen_t, uintlen_t>{
-          chain_base + c,
-          c + 1 == plan.chain_count ? block : chain_base + c + 1});
-    const auto reaches = [&](uintlen_t from, uintlen_t to) noexcept {
-      std::vector<uintlen_t> stack{from};
-      std::vector<uint8_t> seen(chain_base + plan.chain_count + 1, 0);
-      if (from < seen.size())
-        seen[from] = 1;
-      while (!stack.empty()) {
-        const uintlen_t u = stack.back();
-        stack.pop_back();
-        for (const auto &e : edges)
-          if (e.first == u && e.second == to)
-            return true;
-        for (const auto &e : edges)
-          if (e.first == u && e.second < seen.size() && !seen[e.second]) {
-            seen[e.second] = 1;
-            stack.push_back(e.second);
-          }
-      }
-      return false;
-    };
-    // every pred ( but p0 , already direct ) walks to the join through
-    // the chain ; the chain blocks are binary ; the join ends with
-    // exactly the two in-edges ( p0 and the chain 's tail ) .
-    for (uintlen_t j = 1; j < k; j++)
-      if (!reaches(preds[j], block))
-        fail("chain-reach", seed);
-    std::vector<uintlen_t> in_deg(chain_base + plan.chain_count + 1, 0);
-    for (const auto &e : edges)
-      if (e.second < in_deg.size())
-        in_deg[e.second]++;
-    for (uintlen_t c = 0; c < plan.chain_count; c++)
-      if (in_deg[chain_base + c] != 2)
-        fail("chain-binary", seed);
-    if (in_deg[block] != 2)
-      fail("chain-join-in", seed);
-    if (edges.size() != 1 + (k - 1) + plan.chain_count)
-      fail("chain-edge-count", seed);
-    g_checks += uintlen_t(k + plan.chain_count + 6);
   }
 }
 

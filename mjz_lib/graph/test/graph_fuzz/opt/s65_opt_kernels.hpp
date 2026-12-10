@@ -41,7 +41,7 @@ static void s65a_live_sites(const fuzz_state_t &st) {
   for (uintlen_t s = 0; s < n_sites; ++s)
     if (g_div.mod(rng(), 4, st.seed) == 0)
       roots.push_back(s);
-  const auto live = mjz::opt_ns::calculate_live_sites<pi_version_v>(
+  const auto live = mjz::graph_ns::opt_ns::calculate_live_sites<pi_version_v>(
       def_of_var, args_of_site, roots);
   std::vector<char> ref(n_sites, 0);
   std::vector<uintlen_t> wl(roots);
@@ -76,18 +76,18 @@ static void s65b_copy_rename(const fuzz_state_t &st) {
   for (uintlen_t i = 0; i < n_pairs; ++i)
     pairs.push_back({uintlen_t(g_div.mod(rng(), n_vars, st.seed)),
                      uintlen_t(g_div.mod(rng(), n_vars, st.seed))});
-  const auto ren = mjz::opt_ns::build_copy_rename(n_vars, pairs);
+  const auto ren = mjz::graph_ns::opt_ns::build_copy_rename(n_vars, pairs);
   // the contract : every recorded ren entry is a var id or none ,
   // and resolve_capped 's walk lands on a none tail ( or is a
   // self-loop-free chain end ) within n_vars steps .
   for (uintlen_t v = 0; v < n_vars; ++v) {
-    if (ren[v] != mjz::opt_ns::none_v && ren[v] >= n_vars)
+    if (ren[v] != mjz::graph_ns::opt_ns::none_v && ren[v] >= n_vars)
       fail("s65b-copy-rename-range", st.seed);
     uintlen_t steps = 0;
-    uintlen_t x = mjz::opt_ns::resolve_capped(ren, v);
-    while (x != mjz::opt_ns::none_v && x < n_vars &&
-           ren[x] != mjz::opt_ns::none_v) {
-      x = mjz::opt_ns::resolve_capped(ren, x);
+    uintlen_t x = mjz::graph_ns::opt_ns::resolve_capped(ren, v);
+    while (x != mjz::graph_ns::opt_ns::none_v && x < n_vars &&
+           ren[x] != mjz::graph_ns::opt_ns::none_v) {
+      x = mjz::graph_ns::opt_ns::resolve_capped(ren, x);
       if (++steps > n_vars)
         break;
     }

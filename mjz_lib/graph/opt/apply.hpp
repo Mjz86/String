@@ -27,8 +27,7 @@ SOFTWARE.
 
 MJZ_EXPORT
 //
-namespace mjz::opt_ns {
-namespace apply_ns {
+namespace mjz::graph_ns::opt_ns {
 
 // ---------------------------------------------------------------------------
 // apply_ns: the rewrite-commit spine (the loop passes' shared surgery)
@@ -176,6 +175,5 @@ MJZ_CX_FN auto calculate_row_shifts(const auto &rows, uintlen_t at,
   return calculate_row_shifts(rows, at, removed, added);
 }
 
-}; // namespace apply_ns
-} // namespace mjz::opt_ns
+} // namespace mjz::graph_ns::opt_ns
 #endif // MJZ_SRC_OPT_apply_FILE_
