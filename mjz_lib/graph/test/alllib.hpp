@@ -12,6 +12,10 @@
 // gates ) :
 //   mjz::graph_ns::test_ns::run_graph_fuzz ( iters , seed , quiet , seconds )
 //     -- the 30-section fuzz harness ( also takes argc / argv verbatim ) ;
+//   mjz::graph_ns::test_ns::run_aes_test ( iters , seed , quiet , seconds )
+//     -- the standalone AES-256 KAT + OpenSSL differential ( also argc /
+//        argv ) ; its own TU ( scripts/aes_runner.cpp , -lcrypto ) , never
+//        part of this battery : the aggregate stays OpenSSL-free ;
 //   mjz::graph_ns::test_ns::run_string_playground ( )
 //     -- the heavy byte_str formatting benchmark playground .
 //

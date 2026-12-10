@@ -1,4 +1,4 @@
-# CONTINUE -- next-session state ( fix branch , the canonicalization round )
+# CONTINUE -- next-session state ( fix branch , the AES round )
 
 read this first , then ` git log --oneline -8 ` to see where we are .
 
@@ -6,7 +6,7 @@ read this first , then ` git log --oneline -8 ` to see where we are .
 
 - repo : https://github.com/Mjz86/String , branch fix
 - local fix is AHEAD of origin/fix ( not pushed , no credentials ) :
-  SEVEN commits on top of 7cfc78b -- the canonicalization round ( the
+  NINE commits on top of 7cfc78b -- the canonicalization round ( the
   namespace flip , the inverse retirement , the ssa_ns table-face
   move , the structure return-value fix , the CSR sweep , the s77
   fuzz round , the ALGO re-face ) , the 51b4242/0f4fd3a round ( the
@@ -28,10 +28,19 @@ read this first , then ` git log --oneline -8 ` to see where we are .
   s36a / s59 / s63 , each degenerate face now rides ONE hoisted
   closure set over BOTH the empty AND a live shape -- 92.77 % ->
   95.21 % , -520 dark lines , 23 files at 100 % , the COVERAGE.md +
-  download reports refreshed ) . origin/fix at session close :
-  7e0b5e1 ( the ten mid-session upstream commits absorbed : 0f4fd3a
-  , 51b4242 , 4f729ed , 9371a89 , dc7b7df , 98b73ba , aaf57dd ,
-  7cfc78b the asks , 7e0b5e1 the format-pass apply -- ALL DONE , see
+  download reports refreshed ) , then the e22497a ABSORPTION + the
+  constexpr AES-256 round ( his tree = our 3bb0282 state behind a
+  pure clang-format pass , the fifteen rewrapped files , -X theirs
+  keeps his format as the base , the post-merge diff over mjz_lib/
+  EMPTY ; then opt/aes.hpp + graph/test/aes_test.hpp : the FIPS-197
+  constexpr single-block pair over uintN_t<version_v,256> , its own
+  OpenSSL-linked TU separate from the graph fuzzing , the compile
+  time + runtime KAT battery , the two word orders , the live EVP
+  differential , the carry contracts , the roundtrip ) . origin/fix
+  at session close : e22497a ( the eleven mid-session upstream
+  commits absorbed : 0f4fd3a , 51b4242 , 4f729ed , 9371a89 ,
+  dc7b7df , 98b73ba , aaf57dd , 7cfc78b the asks , 7e0b5e1 +
+  e22497a the format-pass applies -- ALL DONE , see
   SESSION_SUMMARY ) .
 - THE MINIJZC SIDE : https://github.com/Mjz86/minijzc , main , ONE
   local commit ( the consumer ports + the ssa_ns table face + the
@@ -60,138 +69,44 @@ read this first , then ` git log --oneline -8 ` to see where we are .
 
 ## what this session shipped ( see SESSION_SUMMARY.md for the record )
 
-- THE NAMESPACE FLIP ( 3d92d24 ) : all non-test lib code in
-  graph_ns / graph_ns::opt_ns ; the twelve feature sub-namespaces
-  flattened ; every gns alias deleted .
-- THE BACKWARD INVERSION RETIRED : inverse.hpp EMPTY ( nothing
-  called it ; csr.hpp 's members are the canonical transpose ) .
-- THE TABLE FACE MOVED ( 47168d7 ) : ssa_rename.hpp EMPTY , the
-  ssa_ns tables + reflow + merge-chain plans in minijzc 's own
-  ir/ssa_tables.hpp ; the String s56 fuzz re-anchored on the
-  callback engine ( a test-local adapter -- the same shape the
-  consumer carries ) .
-- THE STRUCTURE RETURN VALUES ( ab0eabc ) : structure_plan_t 's
-  four duplicated tables died ( the sese answer held whole ,
-  dominates/is_header read through ) .
-- THE CSR SWEEP : hoist ( forest rows + the CSR dup_args ) ,
-  inv.hpp 's first-invariant-site ( the same rows ) , liveness (
-  the interference CSR + sort/unique vs the per-insert dedup ) ,
-  route ( the bitmatrix-dedup bvals CSR ) , ipa ( the census CSRs )
-  , sccp ( the packed engine fields ) , cfg ( the flat-mutation
-  preds face ) .
-- THE ALGO COMPLEXITY DISCIPLINE : the touched entries state
-  typical/worst/amortized/best ; the user-pinned idf entry fixed .
-- THE DCRX ROUND ( 4f729ed + 9371a89 ) : the factory moved to
-  base.hpp ( the substrate floor ) ; reach.hpp 's TWO hand-rolled
-  bracket tests died ( is_dominator_impl_ + the DFS-ancestor arm )
-  -- the factory is now THE only interval-bracket spelling in the
-  lib ; the s45f undirect-forest fuzz entry ( the whole contract :
-  pram pair , size walk , row multisets , the three-slot edge map ,
-  the wrapper faces ) ; the ALGO re-anchor ( the undirect family
-  catalogued + every csr/search/base/reach citation true to the
-  current files ) .
-- THE ECX ROUND ( dc7b7df + 98b73ba ) : the s78 csr invariant fuzz
-  ( the constructive guarantee + the brute twin vs the mutation
-  battery , the stream-appended discipline ) ; the original
-  IMPORTANT.md contract re-checked item by item ( the session-end
-  zip + the final loop-context check the closing move ) .
-- THE FCX ROUND ( aaf57dd , the 100 % coverage ask ) : the audit
-  ( 549 entries vs the corpus by name ) + SIX new rounds -- s78
-  ( the invariant ) , s79 ( the opt value faces : the interval
-  lattice , linform , sccp_meet , the mixed key , divcert , ai ,
-  alias , the sentinel ) , s80 ( the opt table faces : liveness +
-  interference , shape , layout , structure , cfg splice , the
-  outside pred ) , s81 ( the csr faces : the bijection twins , the
-  data maps , the rekeys , the view plumbing ) , s82 ( the leftovers
-  : the ssa transposes , the eliminations , the scc thin faces ,
-  the classifier , the word stack ) , s83 ( the events twins : the
-  answer-equality differentials + the stream closures across
-  euler/mst/flow/matching/biconnect/cut/rmas/distances ) ; the
-  coverage RULING in ALGO ( the indirect rides , the printers , the
-  deprecated face ) ; the four new input-contract pitfalls in
-  IMPORTANT .
-- THE S77 FUZZ ROUND : the dead-store scan vs the observability
-  replay + the region leak vs the set reference ( both were
-  unfuzzed ) .
+- THE e22497a ABSORPTION : the author 's tree was our delivered
+  state behind a pure clang-format pass ( the fifteen rewrapped
+  files , no content delta -- verified tree-vs-tree BEFORE the
+  merge ) ; the -X theirs merge keeps his format as the base , the
+  post-merge diff over mjz_lib/ is EMPTY .
+- THE CONSTEXPR AES-256 ( opt/aes.hpp ) : aes256_encrypt_block /
+  aes256_decrypt_block , both 2 x uintN_t<version_v,256> -> u256 ,
+  FIPS-197 exactly ; the key = the u256 's 32 LE bytes , the block
+  = the low 128 bits ( high ignored + answer zero-extended -- both
+  stated at the face AND fuzzed ) ; the tables COMPUTED by
+  constexpr factories ( the GF ( 2^8 ) a^254 inverse + the affine
+  map -- no hand-copied byte ) ; ALGO carries the full entry set .
+- THE STANDALONE TEST ( graph/test/aes_test.hpp + scripts/
+  aes_runner.cpp , -lcrypto ) : NEVER part of run_all_graph_tests
+  ( the battery stays OpenSSL-free -- the alllib.hpp NOT-part block
+  documents it ) ; the FIPS-197 C.3 KAT + six pinned vectors (
+  generated + verified against an OpenSSL-backed python ) , at
+  COMPILE time ( static_assert , both directions ) and at runtime ;
+  the default + the BE-words version flavors ( the uintN_t storage
+  face 's first-ever instantiation ) ; the live OpenSSL EVP
+  differential ( --iters / --seconds / --seed / --quiet via the
+  fuzz 's own cmdline.hpp typed spec ) ; the carry contracts + the
+  roundtrip . 12 checks a draw , ~0.1 s per 1000 iters .
+- THE DEBUG ARC + TWO NEW IMPORTANT PITFALLS : the typed-from-memory
+  inv_mix_columns rows ( the wrong-matrix symptom : encrypt right ,
+  decrypt wrong , compile-time agreeing with runtime on the wrong
+  answer -- a constexpr-vs-runtime divergence ruled OUT by the
+  constexpr-variable dump ) and the lying-python-reference trap (
+  pow ( a , 254 , 256 ) is integer modpow , not GF exponentiation --
+  pin every reference against a PUBLISHED table first ) ; the
+  BE-words / int-literal nth_word -Wsign-conversion find .
+- THE GATES : the AES TU ( seed 1 x 1000 : 12,028 checks ; seeds
+  2/3/4 x 20,000 : 720,084 checks -- 0 fails everywhere ; ASAN+
+  UBSAN 2,000 iters clean ; strict -W face clean on gcc ) ;
+  battery 12/0 ( the aes.hpp include chain now rides the aggregate
+  ) ; graph fuzz 60 iters 0 fails ( the post-absorption smoke ) ;
+  the minijzc side re-synced + its gates re-run ( see below ) .
 
-## the lessons ( for the next differential anyone writes )
-
-- THE BEGIN-ONLY nodes_index CANON : make_basic_forest builds NB
-  BEGINs ( the last row 's end IS the edges count ) . A hand-rolled
-  CSR pack counts into [id+1] , prefixes , fills , then POP_BACKs
-  the trailing total ( make_basic_inv_forest_callbacked 's own
-  closing move ) . An n+1-sized array left standing is a phantom
-  row ( node_count ( ) miscounts ) and any [t+1] read at the last
-  row is OOB .
-- THE REFRESH CHANNEL : when a driver 's contract says " build_fn
-  recomputes the tables , the kernel reads them AFTER build_fn ran
-  " , a snapshot pack outside the driver captures the EMPTY rows --
-  the pack must live INSIDE build_fn ( its output , rebuilt per
-  round ) .
-- THE FLAT DUP STREAM must ride the SUCCESS only : dups recorded
-  for a site that then fails the scan keep an ordinal that never
-  materializes -- the count pass writes past the array .
-- the dead-stores output is NOT sorted by construction ( same_v
-  answers the NEW site , a following overwrite answers the OLD
-  remembered one ) -- never pin an order the kernel never promised .
-
-## the author 's house rules ( unchanged )
-
-- commit before verification is allowed , amend later .
-- NO long ( >5 min ) fuzz unless needed/told -- the 60-iter rounds
-  are the standard gate ; the 200-seed selftest needs the ~7-minute
-  window , run it in the background while the docs write .
-- write fuzz for every graph component found unfuzzed ( s77 closed
-  the dse + region_uses_escape gaps ; the unfuzzed census is now
-  empty for the opt family -- check the graph-level files the same
-  way next session ) .
-
-## open threads ( pick up here )
-
-1. structure.hpp 's deeper debts : the if-form flood should ride
-   region.hpp 's calculate_skip_region ( the hand-rolled
-   work-stack disease ) ; the per-guard O(nb) barrier rebuild .
-2. the older ledger ( unchanged ) : rmas ' member_id_of + the
-   O(depth) dominates ( ) ; regalloc 's O(T^2) sweep ; route_needs '
-   cross-read closure memoization ; vn 's linear scans + taint
-   rescan + the mixed sort key ; euler + biconnect 's twin rescans
-   ( tier-B #4 's last member ) ; ssa_rename 's arena packing notes
-   MOVED WITH the table face to minijzc 's own gates .
-3. THE ALGO COMPLEXITY SWEEP : the touched entries carry the O
-   faces ; the untouched older entries still state single-O claims
-   -- sweep them per-file as the rounds touch them ( the user 's
-   standing format : average / worst / amortized / typical / best ,
-   together when similar , and the MEMORY claims audited ) .
-4. THE MAIN-SIDE RECONCILIATION WATCH : origin/main 's pre-canonical
-   triplet callbacks in search.hpp vs our edge_id_t faces -- the
-   next re-land meets both .
-5. THE ORIGINS TABLE : the fix/main file lists in ALGO.md 's tail
-   ( the 68e71a0 note ) need the two retired files struck ( they
-   are now empty carriers ) .
-
-## the coverage next-steps ( the increase round 's refreshed ranked list )
-
-the baseline moved 92.77 % -> 95.21 % ( -520 dark lines ; the
-empty-dead instantiations fixed by the hoisted-closure pattern ,
-the seven edits in SESSION_SUMMARY ) . the tail :
-
-- sequence 's s61 armed family : the five armed-exit blocks light
-  only their own callback 's break -- the s34-style k-sweep
-  conversion , one per block ( ~80 lines , the cheapest big chunk ) .
-- deps ' failure schedules : s27 round 2 with deliberate failures (
-  the refresh failure arms , the unrecoverable fallbacks , the
-  uncalled state-space members -- ~114 ) .
-- ssa_opt + ssa : the dead-elimination force-keep arms , the
-  trivial-phi corners , the rename recovery arms ( ~145 ) .
-- rmas ' reducible degenerate arms ( ~83 ) .
-- matching 's blossom-contraction shapes + the printers ( ~75 ) .
-- lcm 's occurrence-less hoist arms + the speculative fallbacks
-  ( ~58 ) .
-- the structural residue ( never fixable through the public faces )
-  : the dummy-callback wrappers ' break arms , the empty-forest-only
-  closures -- the coverage RULING in COVERAGE.md documents them .
-( the full per-file table + the missed-line texts : COVERAGE.md +
-graph_lib_missed_lines_detail.txt in the download )
 ## the standing protocol ( unchanged )
 
 - fetch origin on both repos ; if upstream moved , check the diff ,
@@ -201,7 +116,12 @@ graph_lib_missed_lines_detail.txt in the download )
   the String battery rides the one-TU runner ( g++ -std=c++2a -O0 -w
   -I String , include graph/test/alllib.hpp + call run_all_graph_tests )
   ; the fuzz TU includes graph/test/graph_fuzz.hpp with a plain
-  argv main ; the strict face is -O2 -fsyntax-only with the flag set
+  argv main ; the AES TU ( its own gate , SEPARATE from the fuzzing
+  of graph by contract ) : g++ -std=c++2a -O2 -w -I String
+  scripts/aes_runner.cpp -o aes_runner -lcrypto , then
+  ` ./aes_runner [--iters N] [--seconds T] [--seed S] [--quiet] `
+  ( the -lcrypto link is exactly why it never joins the battery ) ;
+  the strict face is -O2 -fsyntax-only with the flag set
   ; ASAN on the focused TU ( the minijzc unit_tests TU fits the box )
   -- it caught both this session 's landmines .
 - the zip protocol : the repo zip incl .git rides download/ EVERY

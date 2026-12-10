@@ -207,3 +207,29 @@ THE MAKEFILE TABS ( the minijzc round ) : the hand-rolled
   spaces ) . the touch target exists BECAUSE make tracks no header
   deps -- a vendor swap with unchanged .cpp files answers " nothing
   to be done " with STALE .o files .
+THE TYPED-FROM-MEMORY CONSTANTS TRAP ( the aes round ) : two ways a
+  " reference " lies . one : constants typed from MEMORY ( the
+  inv_mix_columns rows were typed 11 14 9 13 / 9 13 11 14
+  -- the FIPS inverse circulant is 9 14 11 13 / 11 13 9 14 ) ;
+  every nontrivial constant MUST come from a generated or published
+  source , and the published one wins ties . two : the reference
+  ITSELF must be verified first -- python 's pow ( a , 254 , 256 )
+  is INTEGER modpow , NOT GF ( 2^8 ) exponentiation , and the
+  sbox it " derived " had every even entry 0x63 ( a plausible-looking
+  wrong table -- row 0 read 63 7c 63 96 63 67 ... ) . pin the
+  reference against a PUBLISHED table ( the FIPS sbox row , the
+  C.3 ciphertext ) before trusting anything downstream of it . the
+  localization pattern that paid : the named-step debug probe (
+  schedule / ark0 / rd1 / rd2 / output each dumped + compared
+  against a second , now-verified reference ) -- and a
+  constexpr-variable dump tells compile-time and runtime answers
+  apart in one run .
+THE BE-WORDS FIRST INSTANTIATION ( the aes round ) : nothing in the
+  repo had ever instantiated uintN_t under a big-endian-words
+  version before the AES test did -- and the strict warning face
+  fired -Wsign-conversion INSIDE uintN.hpp 's own BE branch (
+  `(word_count - 1) - i` under an INT argument ) . the trigger is
+  the int-literal nth_word call ( nth_word ( 0 ) / nth_word ( 2 ) )
+  -- always pass uintlen_t into nth_word ; the lib 's own
+  internals stay clean ( they spell uintlen_t ) , and the warning
+  dies at the call site without touching uintN.hpp .

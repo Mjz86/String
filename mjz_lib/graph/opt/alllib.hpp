@@ -2,6 +2,9 @@
 #if __has_include("base.hpp")
 #include "base.hpp"
 #endif
+#if __has_include("aes.hpp")
+#include "aes.hpp"
+#endif
 #if __has_include("mark.hpp")
 #include "mark.hpp"
 #endif

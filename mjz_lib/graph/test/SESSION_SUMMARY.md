@@ -1,4 +1,92 @@
-# the session summary ( fix branch , 2026-12-11 , the 7e0b5e1 absorption + the coverage increase )
+# the session summary ( fix branch , 2026-12-11 , the e22497a absorption + the constexpr AES-256 round )
+
+## the ask
+
+" write a constexpr AES256 algo ( one encrypt one dycrypt , both
+taking 2 u256 and outputing one u256 ) compile ans test it seperately
+( the file in grapg/opt and graph.test) from the fuzzing of graph ,
+the u256 should use the existing lib big ints , and the fuzz should
+compare the result to the real deal " -- riding the standing
+protocol ( the upstream loop at open / per-commit / close , the four
+docs , the zip with .git for BOTH repos , one last loop check ) .
+
+## where the round stood at open
+
+- upstream at open : origin/fix @ e22497a -- the author re-landed
+  our delivered 3bb0282 state behind a clang-format pass ( the
+  fifteen rewrapped files , the diff line-wrapping ONLY -- verified
+  tree-vs-tree before judging ) ; no new task rode the commit ( the
+  message is the empty dot ) .
+- the baseline on our side : eight commits ahead , battery 12/0 ,
+  the 95.21 % coverage numbers standing .
+
+## what shipped
+
+- THE ABSORPTION ( 1140025 ) : ` git merge -X theirs e22497a ` --
+  his format pass becomes the base ; the post-merge diff vs
+  upstream over mjz_lib/ is EMPTY ( the whole lib byte-identical to
+  his tree ) .
+- THE CIPHER ( opt/aes.hpp ) : the constexpr AES-256 single-block
+  pair , FIPS-197 exactly -- aes256_encrypt_block<version_v> ( key ,
+  block ) / aes256_decrypt_block<version_v> ( key , block ) , both
+  uintN_t<version_v,256> in and out over the lib 's own fixed big
+  ints . the byte contract : the key IS the full u256 ( its 32
+  little-endian bytes = the FIPS key bytes ) , the block rides the
+  LOW 128 bits ( high half ignored , stated at the face + fuzzed ) ,
+  the answer zero-extended the same way -- every byte view spelled
+  through nth_word so the version 's word storage order never leaks .
+  the tables are COMPUTED by their constexpr factories ( the GF ( 2^8
+  ) inverse by a^254 squaring + the affine map -- no hand-copied byte
+  in the lib ) , the 240-byte schedule + the 14 rounds run equally
+  at compile time and at runtime .
+- THE STANDALONE TEST ( graph/test/aes_test.hpp + scripts/
+  aes_runner.cpp , linked -lcrypto , NEVER part of
+  run_all_graph_tests -- the battery stays OpenSSL-free , the
+  alllib.hpp NOT-part block documents it ) : the known-answer
+  battery ( the FIPS-197 appendix C.3 vector + six pinned vectors ,
+  generated + verified against an independent OpenSSL-backed python )
+  at COMPILE time ( static_assert , both directions ) and again at
+  runtime ; the two word orders ( the default version AND a
+  big-endian-words flavor -- the uintN_t storage face no lib
+  consumer had ever instantiated ) ; THE REAL DEAL differential (
+  the fuzz draws random full-width keys + blocks and compares both
+  faces byte-for-byte against OpenSSL 's own AES-256-ECB single
+  block , EVP , padding off ) ; the carry contracts ( junk in the
+  block 's high 128 bits ignored , the answer 's high 128 bits zero
+  ) ; the roundtrip . the CLI is the fuzz 's own typed-spec route (
+  --iters / --seconds / --seed / --quiet , the same cmdline.hpp
+  machinery ) .
+- THE DEBUG ARC ( the pitfall pair , see IMPORTANT.md ) : the KAT
+  failed on the FIRST clean build -- the inv_mix_columns matrix rode
+  two wrong rows ( 11 14 9 13 / 9 13 11 14 where the FIPS inverse
+  circulant wants 9 14 11 13 / 11 13 9 14 -- typed from memory ) ,
+  and the first python " reference " itself lied ( pow ( a , 254 ,
+  256 ) is INTEGER modpow , not GF ( 2^8 ) exponentiation -- the
+  sbox it built had every even entry 0x63 ) . the round-by-round
+  probe ( the named step functions made it cheap : schedule ,
+  ark0 , rd1 , rd2 , output each dumped + compared ) localized it
+  in minutes : encrypt was right everywhere , decrypt wrong
+  everywhere , compile-time and runtime agreeing on the wrong
+  answer ( a real constexpr-vs-runtime divergence was ruled OUT by
+  the constexpr-variable dump probe ) .
+- THE STRICT-FACE FIND ( the BE-first-instantiation ) : the AES
+  test is the FIRST consumer ever to instantiate uintN_t under a
+  big-endian-words version -- and the strict warning face fired
+  -Wsign-conversion INSIDE uintN.hpp 's own internals ( the
+  `(word_count - 1) - i` BE branch of nth_word under int-literal
+  calls ) . the call sites now ride uintlen_t ( the repo rule :
+  never int literals into nth_word ) ; the uintN.hpp internals
+  themselves stay untouched ( the warning only exists under the
+  int-arg spelling , which nothing in the lib spells ) .
+- THE GATES : the AES test itself ( seed 1 : 12,028 checks 0 fails
+  ; seeds 2/3/4 x 20,000 iters each : 720,084 checks 0 fails
+  total ; ASAN+UBSAN 2,000 iters clean ; strict face clean under
+  the full -W set on gcc -- no clang on this box ) ; battery 12/0
+  ( the aes.hpp include chain rides the aggregate now ) ; graph
+  fuzz 60 iters 346,784 + 1,280,316 div-magic checks 0 fails (
+  the post-absorption smoke ) .
+
+## the prior round ( 2026-12-11 , the 7e0b5e1 absorption + the coverage increase )
 
 ## the ask
 
