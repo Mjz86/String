@@ -69,13 +69,21 @@ MJZ_CX_FN uintlen_t for_each_phi_block_of_var(
   noexcept;
 }
 {
-  return for_each_phi_blocks_of_var(
-      dominance_frontiers, write_blocks_of_var,
-      [&](uintlen_t var_index, std::span<uintlen_t> block_indexies) noexcept {
-        for (uintlen_t block_index : block_indexies) {
-          phi_block_callback(+var_index, +block_index);
-        }
-      });
+
+  std::vector<uintlen_t> buf =
+      std::vector<uintlen_t>(dominance_frontiers.node_count());
+  uintlen_t total_pair_count{};
+  uintlen_t var_index{};
+  for (const auto &write_row : write_blocks_of_var.range()) {
+    total_pair_count +=
+        calculate_iterated_dominance_frontiers_given_dominance_frontiers_callbacked<
+            version_v>(buf, dominance_frontiers, write_row,
+                       [&](uintlen_t block_index, uintlen_t) noexcept {
+                         phi_block_callback(+var_index, +block_index);
+                       });
+    var_index++;
+  }
+  return total_pair_count;
 }
 
 template <version_t version_v, class Rdf = std::span<const uintlen_t>,
@@ -87,13 +95,18 @@ MJZ_CX_FN treversal_result_t<version_v> calculate_blocks_of_phis(
   treversal_result_t<version_v> inv_ret{};
   inv_ret.nodes_index.reserve(write_blocks_of_var.node_count());
   inv_ret.edges.reserve(total_node_count + dominance_frontiers.edges.size());
-  for_each_phi_blocks_of_var<version_v>(
-      dominance_frontiers, write_blocks_of_var,
-      [&](uintlen_t, std::span<uintlen_t> block_indexies) noexcept {
-        inv_ret.nodes_index.push_back(inv_ret.edges.size());
-        inv_ret.edges.insert(inv_ret.edges.end(), block_indexies.begin(),
-                             block_indexies.end());
-      });
+  std::vector<uintlen_t> buf =
+      std::vector<uintlen_t>(dominance_frontiers.node_count());
+  uintlen_t total_pair_count{};
+  for (const auto &write_row : write_blocks_of_var.range()) {
+    inv_ret.nodes_index.push_back(inv_ret.edges.size());
+    total_pair_count +=
+        calculate_iterated_dominance_frontiers_given_dominance_frontiers_callbacked<
+            version_v>(buf, dominance_frontiers, write_row,
+                       [&](uintlen_t block_index, uintlen_t) noexcept {
+                         inv_ret.edges.push_back(block_index);
+                       });
+  }
   return inv_ret;
 }
 
@@ -276,17 +289,9 @@ MJZ_CX_FN void rename_ssa_callbacks(
   word_call_stack_t call_stack{std::ranges::begin(scratch_buffer)};
   auto dominated_childs = dom_forest.range();
   auto phi_index_range = phis_of_block.index_range();
-  auto succ_index_range = succs_of_block.index_range();
 
   auto frame = [&]() noexcept {
     return call_stack.template object<frame_members_t>();
-  };
-
-  auto pop_def = [&]() noexcept {
-    write_log_t def = call_stack.template pop_object<write_log_t>();
-    uintlen_t pop_top = ~std::exchange(variable_top_compl[def.variable_index],
-                                       ~def.source_index);
-    pop_log(+def.variable_index, +pop_top, +def.source_index);
   };
 
   auto var_top = [&](uintlen_t var_index) noexcept {
@@ -299,41 +304,6 @@ MJZ_CX_FN void rename_ssa_callbacks(
     variable_top_compl[var_index] = ~source_index;
     push_log(+def.variable_index, +source_index, +def.source_index);
   };
-  auto process_block = [&](uintlen_t block_index) noexcept {
-    for (const uintlen_t phi : phi_index_range[block_index]) {
-      const uintlen_t phi_var_index = phis_of_block.edges[phi];
-      set_phi_source(source_count + phi, +phi, +block_index,
-                     +var_top(phi_var_index), +phi_var_index);
-      push_def(source_count + phi, phi_var_index);
-    }
-    uintlen_t event_idx{};
-    for (auto &&[source_index, var_index, reads, writes] :
-         *(std::ranges::begin(events_of_block) + intlen_t(block_index))) {
-      if (reads) {
-        set_read_source(+source_index, +event_idx, +block_index,
-                        +var_top(var_index), var_index);
-      }
-      if (writes) {
-        set_write_source(+source_index, +event_idx, +block_index, +var_index);
-        push_def(source_index, var_index);
-      }
-      event_idx++;
-    }
-    for (uintlen_t index_suc_edge : succ_index_range[block_index]) {
-      const uintlen_t succ_block_index = succs_of_block.edges[index_suc_edge];
-      uintlen_t index_prd_edge =
-          succ_edge_to_pred_bijective_map[index_suc_edge];
-      const uintlen_t pred_slot =
-          index_prd_edge - preds_of_block.nodes_index[succ_block_index];
-      for (const uintlen_t phi : phi_index_range[succ_block_index]) {
-        const uintlen_t phi_var_index = phis_of_block.edges[phi];
-        set_phi_slot(+phi, +pred_slot, +index_suc_edge, +index_prd_edge,
-                     +block_index, +succ_block_index, +var_top(phi_var_index),
-                     +phi_var_index);
-      }
-    }
-  };
-  //
 
   uintlen_t current_block_index = uintlen_t(-1);
   auto push_block_frame = [&](uintlen_t block_index) noexcept {
@@ -342,33 +312,72 @@ MJZ_CX_FN void rename_ssa_callbacks(
     f.child_idx = uintlen_t(-1);
   };
 
-  auto run_block_frame = [&]() noexcept {
-    const uintlen_t block_index = current_block_index;
-    if (frame().child_idx == uintlen_t(-1)) {
-      start_block(+block_index);
-      process_block(block_index);
-      children_block(+block_index);
-      frame().child_idx++;
-    }
-    auto &&dominated_row_ = dominated_childs[block_index];
-    if (frame().child_idx != uintlen_t(std::ranges::size(dominated_row_))) {
-      return push_block_frame(*(std::ranges::begin(dominated_row_) +
-                                intlen_t(frame().child_idx++)));
-    }
-    while (call_stack.template remain_frame_size<frame_members_t>())
-      pop_def();
-
-    end_block(+block_index);
-    call_stack.pop_frame();
-    current_block_index = idom_of_block[current_block_index];
-  };
   for (uintlen_t root_block_index :
        std::views::iota(uintlen_t(), succs_of_block.node_count())) {
     if (idom_of_block[root_block_index] != root_block_index)
       continue;
     push_block_frame(root_block_index);
-    while (call_stack.has_frame())
-      run_block_frame();
+    while (true) {
+      const uintlen_t block_index = current_block_index;
+      if (frame().child_idx != uintlen_t(-1)) {
+        auto &&dominated_row_ = dominated_childs[block_index];
+        if (frame().child_idx != uintlen_t(std::ranges::size(dominated_row_))) {
+          push_block_frame(*(std::ranges::begin(dominated_row_) +
+                             intlen_t(frame().child_idx++)));
+          continue;
+        }
+        while (call_stack.template remain_frame_size<frame_members_t>()) {
+          write_log_t def = call_stack.template pop_object<write_log_t>();
+          uintlen_t pop_top = ~std::exchange(
+              variable_top_compl[def.variable_index], ~def.source_index);
+          pop_log(+def.variable_index, +pop_top, +def.source_index);
+        }
+
+        end_block(+block_index);
+        call_stack.pop_frame();
+        current_block_index = idom_of_block[current_block_index];
+        if (call_stack.has_frame())
+          continue;
+        break;
+      }
+      start_block(+block_index);
+
+      for (const uintlen_t phi : phi_index_range[block_index]) {
+        const uintlen_t phi_var_index = phis_of_block.edges[phi];
+        set_phi_source(source_count + phi, +phi, +block_index,
+                       +var_top(phi_var_index), +phi_var_index);
+        push_def(source_count + phi, phi_var_index);
+      }
+      uintlen_t event_idx{};
+      for (auto &&[source_index, var_index, reads, writes] :
+           *(std::ranges::begin(events_of_block) + intlen_t(block_index))) {
+        if (reads) {
+          set_read_source(+source_index, +event_idx, +block_index,
+                          +var_top(var_index), var_index);
+        }
+        if (writes) {
+          set_write_source(+source_index, +event_idx, +block_index, +var_index);
+          push_def(source_index, var_index);
+        }
+        event_idx++;
+      }
+      for (auto succ_eid : succs_of_block.edge_range()[block_index]) {
+        const uintlen_t succ_block_index = succ_eid.to;
+        uintlen_t index_prd_edge =
+            succ_edge_to_pred_bijective_map[succ_eid.index];
+        const uintlen_t pred_slot =
+            index_prd_edge - preds_of_block.nodes_index[succ_block_index];
+        for (const uintlen_t phi : phi_index_range[succ_block_index]) {
+          const uintlen_t phi_var_index = phis_of_block.edges[phi];
+          set_phi_slot(+phi, +pred_slot, +succ_eid.index, +index_prd_edge,
+                       +block_index, +succ_block_index, +var_top(phi_var_index),
+                       +phi_var_index);
+        }
+      }
+
+      children_block(+block_index);
+      frame().child_idx++;
+    }
     current_block_index = uintlen_t(-1);
   }
 }
@@ -650,7 +659,12 @@ template <version_t version_v> struct edge_class_grouped_t {
 template <version_t version_v, class Rpr = std::span<const uintlen_t>>
 MJZ_CX_FN edge_class_grouped_t<version_v> make_edge_class_grouped_forest(
     const basic_forest_t<version_v, Rpr> &succ_of_block, auto &&edge_class,
-    uintlen_t class_count_) noexcept {
+    uintlen_t class_count_) noexcept requires
+    requires(edge_id_t<version_v> edge_id) {
+  { edge_class(+edge_id) }
+  noexcept->std::same_as<uintlen_t>;
+}
+{
   edge_class_grouped_t<version_v> ret{};
   ret.class_count = class_count_;
   const uintlen_t node_count = succ_of_block.node_count();
@@ -661,12 +675,11 @@ MJZ_CX_FN edge_class_grouped_t<version_v> make_edge_class_grouped_forest(
       std::span(ret.class_start).subspan(node_count * class_count_);
   ret.result.edges = std::vector<uintlen_t>(edge_count, uintlen_t(-1));
   ret.result.nodes_index = std::vector<uintlen_t>(node_count);
-  auto edge_range = succ_of_block.index_range();
+  auto eids = succ_of_block.edge_range();
   auto node_range = succ_of_block.node_index_range();
   for (uintlen_t block : node_range) {
-    for (uintlen_t edge : edge_range[block]) {
-      const uintlen_t from_node = succ_of_block.edges[edge];
-      const uintlen_t cls = edge_class(+edge, +from_node, +block);
+    for (auto e : eids[block]) {
+      const uintlen_t cls = edge_class(+e);
       asserts(asserts.assume_rn, cls < class_count_);
       ret.class_start[block * class_count_ + cls]++;
     }
@@ -681,18 +694,16 @@ MJZ_CX_FN edge_class_grouped_t<version_v> make_edge_class_grouped_forest(
   }
   for (uintlen_t block : node_range) {
     ret.result.nodes_index[block] = ret.class_start[block * class_count_];
-    for (uintlen_t edge : edge_range[block]) {
-      const uintlen_t from_node = succ_of_block.edges[edge];
-      const uintlen_t cls = edge_class(+edge, +from_node, +block);
+    for (auto e : eids[block]) {
+      const uintlen_t cls = edge_class(+e);
       const uintlen_t slot = next_free_slot[block * class_count_ + cls]++;
-      ret.result.edges[slot] = from_node;
-      ret.old_edge_to_new[edge] = slot;
+      ret.result.edges[slot] = e.to;
+      ret.old_edge_to_new[e.index] = slot;
     }
   }
   ret.class_start.resize(next_free_slot.size());
   return ret;
 }
-
 }; // namespace mjz::graph_ns
 
 #endif // MJZ_SRC_GRAPH_ssa_FILE_

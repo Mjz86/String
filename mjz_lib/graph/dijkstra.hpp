@@ -55,10 +55,15 @@ MJZ_CX_AL_FN void calculate_shortest_positive_path_entry_edge_distance_events(
     auto &&edge_drop_event, auto &&edge_select_event,
 
     auto &&edge_stale_event, auto &&edge_hit_event) noexcept requires
-    requires(uintlen_t node_index, uintlen_t edge_index, uintlen_t from_index,
-             uintlen_t to_index, bool early_exit) {
+    requires(uintlen_t node_index, uintlen_t edge_index,
+             edge_id_t<version_v> edge_id,
+             weighted_edge_id_t<version_v,
+                                std::remove_cvref_t<decltype(weight_of_edge(
+                                    edge_id_t<version_v>{}))>>
+                 weighted_edge,
+             bool early_exit) {
   //
-  { weight_of_edge(+edge_index, +from_index, +to_index) }
+  { weight_of_edge(+edge_id) }
   noexcept;
   //
   { early_exit == bool(node_entry_event(+node_index)) }
@@ -66,9 +71,9 @@ MJZ_CX_AL_FN void calculate_shortest_positive_path_entry_edge_distance_events(
   { early_exit == bool(node_exit_event(+node_index, bool(early_exit))) }
   noexcept;
   //
-  { early_exit == bool(edge_drop_event(+edge_index, +from_index, +to_index)) }
+  { early_exit == bool(edge_drop_event(+weighted_edge)) }
   noexcept;
-  { early_exit == bool(edge_select_event(+edge_index, +from_index, +to_index)) }
+  { early_exit == bool(edge_select_event(+weighted_edge)) }
   noexcept;
   requires(
       requires() {
@@ -78,29 +83,19 @@ MJZ_CX_AL_FN void calculate_shortest_positive_path_entry_edge_distance_events(
         noexcept;
       } ||
       requires() {
-        {
-          early_exit ==
-              bool(edge_stale_event(+edge_index, +from_index, +to_index))
-        }
+        { early_exit == bool(edge_stale_event(+edge_id)) }
         noexcept;
-        {
-          early_exit ==
-              bool(edge_hit_event(+edge_index, +from_index, +to_index))
-        }
+        { early_exit == bool(edge_hit_event(+edge_id)) }
         noexcept;
       });
 }
 {
   uintlen_t esz = graph.edge_count();
   uintlen_t nsz = graph.node_count();
-  auto it_edge_node = std::ranges::begin(graph.edges);
-  auto edge_indexies = graph.index_range();
+  auto eids = graph.edge_range();
 
-  auto edge_node = [&](uintlen_t edge_i) noexcept {
-    return *(it_edge_node + intlen_t(edge_i));
-  };
-  using dist_t = std::remove_cvref_t<decltype(weight_of_edge(
-      uintlen_t(), uintlen_t(), uintlen_t()))>;
+  using dist_t =
+      std::remove_cvref_t<decltype(weight_of_edge(edge_id_t<version_v>{}))>;
   auto dv_ = std::views::transform(
       [iidrit = std::ranges::begin(inf_initilized_distance_range)](
           uintlen_t i) noexcept -> decltype(auto) {
@@ -128,12 +123,11 @@ MJZ_CX_AL_FN void calculate_shortest_positive_path_entry_edge_distance_events(
     early_exit = bool(node_entry_event(+node_i));
     if (early_exit)
       break;
-    for (uintlen_t edge_i : edge_indexies[node_i]) {
-      uintlen_t target_node = edge_node(edge_i);
-      const dist_t edge_weight_ =
-          weight_of_edge(+edge_i, +node_i, +target_node);
+    for (auto edge_id : eids[node_i]) {
+      uintlen_t target_node = edge_id.to;
+      const dist_t edge_weight_ = weight_of_edge(+edge_id);
       const dist_t edge_dist = dist_t(edge_weight_ + +node_distance[node_i]);
-      edge_distance[edge_i] = edge_dist;
+      edge_distance[edge_id.index] = edge_dist;
       if constexpr (std::floating_point<dist_t>) {
         asserts(dist_t() <= edge_weight_, "no negative / NAN weight ");
       } else {
@@ -141,17 +135,17 @@ MJZ_CX_AL_FN void calculate_shortest_positive_path_entry_edge_distance_events(
                 "no overflow , use bigger uints if this happens");
       }
       if (+node_distance[target_node] <= edge_dist) {
-        early_exit = bool(edge_drop_event(+edge_i, +node_i, +target_node));
+        early_exit = bool(edge_drop_event(edge_id.with_weight(edge_weight_)));
         if (early_exit)
           break;
         continue;
       } else {
-        early_exit = bool(edge_select_event(+edge_i, +node_i, +target_node));
+        early_exit = bool(edge_select_event(edge_id.with_weight(edge_weight_)));
         if (early_exit)
           break;
       }
       node_distance[target_node] = edge_dist;
-      heap_strotage[heap_count++] = edge_i;
+      heap_strotage[heap_count++] = edge_id.index;
       std::ranges::push_heap(std::span(heap_strotage, heap_count), comp);
     }
     early_exit = bool(node_exit_event(+node_i, bool(early_exit)));
@@ -165,13 +159,13 @@ MJZ_CX_AL_FN void calculate_shortest_positive_path_entry_edge_distance_events(
     do {
       std::ranges::pop_heap(std::span(heap_strotage, heap_count), comp);
       edge_i = heap_strotage[--heap_count];
-      node_i = edge_node(edge_i);
+      node_i = graph.get_edge_to(edge_i);
       stale = make_bitcast(+edge_distance[edge_i]) !=
               make_bitcast(+node_distance[node_i]);
-      if constexpr (requires() {
-                      { early_exit == bool(edge_stale_event(+edge_i)) }
+      if constexpr (requires(uintlen_t edge_index) {
+                      { early_exit == bool(edge_stale_event(+edge_index)) }
                       noexcept;
-                      { early_exit == bool(edge_hit_event(+edge_i)) }
+                      { early_exit == bool(edge_hit_event(+edge_index)) }
                       noexcept;
                     }) {
         if (stale) {
@@ -180,11 +174,12 @@ MJZ_CX_AL_FN void calculate_shortest_positive_path_entry_edge_distance_events(
           early_exit = bool(edge_hit_event(+edge_i));
         }
       } else {
-        auto [from_index, to_index] = graph.get_edge_from_to(+edge_i);
+        const auto [from_index, to_index] = graph.get_edge_from_to(+edge_i);
+        const edge_id_t<version_v> edge_id{edge_i, from_index, to_index};
         if (stale) {
-          early_exit = bool(edge_stale_event(+edge_i, +from_index, +to_index));
+          early_exit = bool(edge_stale_event(+edge_id));
         } else {
-          early_exit = bool(edge_hit_event(+edge_i, +from_index, +to_index));
+          early_exit = bool(edge_hit_event(+edge_id));
         }
       }
       if (early_exit)
@@ -205,9 +200,13 @@ MJZ_CX_FN
         uintlen_t entry_index, const basic_forest_t<version_v, T> &graph,
         edge_wights_t &&weight_of_adjust,
         auto &&edge_select_event) noexcept requires
-    requires(uintlen_t edge_index, uintlen_t from_index, uintlen_t to_index,
+    requires(edge_id_t<version_v> edge_id,
+             weighted_edge_id_t<
+                 version_v,
+                 std::remove_cvref_t<std::ranges::range_value_t<edge_wights_t>>>
+                 weighted_edge,
              bool early_exit) {
-  { early_exit == bool(edge_select_event(+edge_index, +from_index, +to_index)) }
+  { early_exit == bool(edge_select_event(+weighted_edge)) }
   noexcept;
 }
 {
@@ -218,8 +217,8 @@ MJZ_CX_FN
   calculate_shortest_positive_path_entry_edge_distance_events(
       distance_metic_, entry_index, graph,
       [it_weights = std::ranges::begin(weight_of_adjust)](
-          uintlen_t edge_index, uintlen_t, uintlen_t) noexcept {
-        return *(it_weights + intlen_t(edge_index));
+          edge_id_t<version_v> edge_id) noexcept {
+        return *(it_weights + intlen_t(edge_id.index));
       },
       dummy, dummy, dummy, edge_select_event, dummy, dummy);
 
@@ -249,8 +248,11 @@ calculate_shortest_positive_path_distanced(
   auto node_parents = std::vector<uintlen_t>(graph.node_count(), uintlen_t(-1));
   auto distance_metic_ = calculate_shortest_positive_path_distanced_impl_(
       entry_index, graph, weight_of_adjust,
-      [&](uintlen_t, uintlen_t from_index, uintlen_t to_index) noexcept {
-        node_parents[to_index] = from_index;
+      [&](weighted_edge_id_t<
+          version_v,
+          std::remove_cvref_t<std::ranges::range_value_t<edge_wights_t>>>
+              weighted_edge) noexcept {
+        node_parents[weighted_edge.to] = weighted_edge.from;
         return false;
       });
   return {std::move(node_parents), std::move(distance_metic_)};
@@ -280,33 +282,33 @@ MJZ_CX_FN void calculate_shortest_positive_path_entry_edge_distance_reweight(
     auto &&edge_drop_event, auto &&edge_select_event,
 
     auto &&edge_stale_event, auto &&edge_hit_event) noexcept requires
-    requires(uintlen_t node_index, uintlen_t edge_index, uintlen_t from_index,
-             uintlen_t to_index, bool early_exit) {
+    requires(uintlen_t node_index, edge_id_t<version_v> edge_id,
+             bool early_exit) {
   { early_exit == bool(node_entry_event(+node_index)) }
   noexcept;
   { early_exit == bool(node_exit_event(+node_index, bool(early_exit))) }
   noexcept;
-  { early_exit == bool(edge_drop_event(+edge_index, +from_index, +to_index)) }
-  noexcept;
-  { early_exit == bool(edge_select_event(+edge_index, +from_index, +to_index)) }
-  noexcept;
   requires(
-      requires() {
+      requires(weighted_edge_id_t<
+               version_v,
+               std::remove_cvref_t<std::ranges::range_value_t<edge_wights_t>>>
+                   weighted_edge) {
+        { early_exit == bool(edge_drop_event(+weighted_edge)) }
+        noexcept;
+        { early_exit == bool(edge_select_event(+weighted_edge)) }
+        noexcept;
+      });
+  requires(
+      requires(uintlen_t edge_index) {
         { early_exit == bool(edge_stale_event(+edge_index)) }
         noexcept;
         { early_exit == bool(edge_hit_event(+edge_index)) }
         noexcept;
       } ||
       requires() {
-        {
-          early_exit ==
-              bool(edge_stale_event(+edge_index, +from_index, +to_index))
-        }
+        { early_exit == bool(edge_stale_event(+edge_id)) }
         noexcept;
-        {
-          early_exit ==
-              bool(edge_hit_event(+edge_index, +from_index, +to_index))
-        }
+        { early_exit == bool(edge_hit_event(+edge_id)) }
         noexcept;
       });
 }
@@ -315,11 +317,10 @@ MJZ_CX_FN void calculate_shortest_positive_path_entry_edge_distance_reweight(
   auto it_potential = std::ranges::begin(potential_nodes);
   return calculate_shortest_positive_path_entry_edge_distance_events(
       inf_initilized_distance_range, entry_index, graph,
-      [&](uintlen_t edge_index, uintlen_t from_index,
-          uintlen_t to_index) noexcept {
-        return *(it_weights + intlen_t(edge_index)) +
-               *(it_potential + intlen_t(to_index)) -
-               *(it_potential + intlen_t(from_index));
+      [&](edge_id_t<version_v> edge_id) noexcept {
+        return *(it_weights + intlen_t(edge_id.index)) +
+               *(it_potential + intlen_t(edge_id.to)) -
+               *(it_potential + intlen_t(edge_id.from));
       },
       node_entry_event, node_exit_event, edge_drop_event, edge_select_event,
       edge_stale_event, edge_hit_event);
@@ -420,20 +421,19 @@ calculate_A_start_path(uintlen_t entry_index, uintlen_t exit_index,
     hit_exit |= i == exit_index;
     return hit_exit;
   };
-  auto edge_select_event = [&](uintlen_t edge_index, uintlen_t from_index,
-                               uintlen_t to_index) noexcept {
-    std::construct_at(path_ptr + to_index, edge_index, from_index);
+  auto edge_select_event = [&](auto &&weighted_edge) noexcept {
+    std::construct_at(path_ptr + weighted_edge.to, weighted_edge.index,
+                      weighted_edge.from);
     return false;
   };
   auto dum = [](auto &&...) noexcept { return false; };
 
   calculate_shortest_positive_path_entry_edge_distance_events(
       inf_initilized_distance_range, entry_index, graph,
-      [&](uintlen_t edge_index, uintlen_t from_index,
-          uintlen_t to_index) noexcept {
-        return *(it_weights + intlen_t(edge_index)) +
-               *(it_potential + intlen_t(to_index)) -
-               *(it_potential + intlen_t(from_index));
+      [&](edge_id_t<version_v> edge_id) noexcept {
+        return *(it_weights + intlen_t(edge_id.index)) +
+               *(it_potential + intlen_t(edge_id.to)) -
+               *(it_potential + intlen_t(edge_id.from));
       },
       node_entry_event, dum, dum, edge_select_event, dum, dum);
   if (!hit_exit)

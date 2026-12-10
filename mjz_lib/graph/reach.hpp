@@ -514,9 +514,8 @@ template <version_t version_v> struct reachability_checker_t {
 
     begin_temp.assign(node_count, 0);
     end_temp.assign(node_count, 0);
-    auto edge_cache_fn = [&](uintlen_t u_node, uintlen_t,
-                             uintlen_t v_node) noexcept {
-      cache_reach(u_node, v_node);
+    auto edge_cache_fn = [&](edge_id_t<version_v> edge_id) noexcept {
+      cache_reach(edge_id.from, edge_id.to);
     };
 
     calculate_depth_first_intervals<version_v>(
@@ -529,9 +528,8 @@ template <version_t version_v> struct reachability_checker_t {
           cache_reach(root, u_node);
         });
 
-    auto inv_edge_cache_fn = [&](uintlen_t u_node, uintlen_t,
-                                 uintlen_t v_node) noexcept {
-      cache_reach(v_node, u_node);
+    auto inv_edge_cache_fn = [&](edge_id_t<version_v> edge_id) noexcept {
+      cache_reach(edge_id.to, edge_id.from);
     };
     begin_temp.assign(node_count, 0);
     end_temp.assign(node_count, 0);
