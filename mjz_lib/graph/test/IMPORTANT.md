@@ -1,0 +1,117 @@
+# IMPORTANT.md:
+
+
+
+## note( DO NOT REMOVE):
+pull the https://github.com/Mjz86/String , we work on the fix branch , after each session you: commit  , step-loop: and if theere is somthing in upstream , inspect that and then after the correction , redo the step-loop until no upstream changes  come after corrections,  finish session with, write a summary and continue file markdown , and zip everything in the repo including .git and zend zip  , after ziping do one last check of loop
+context is in String/mjz_lib/graph/test/CONTINUE.md , IMPORTANT.md , SESSION_SUMMARY.md, ALGO.md
+
+ - ALGO.md: 
+ NOT SESSION NOTES NOT TODO LISTS, 
+ IS FOR FUNCTION DESCRIPTION AND DOC,
+ USE THE DIFFS TO UPDATE MUST KEEP UP TO DATE
+ UPDATE PER CHANGE , DO NOT MENTION PAST HISTORY OR DIFF NAMES
+ - SESSION_SUMMARY.md:
+ self descriptive
+ - IMPORTANT.md:
+  important context , u must follow , u may add entiers to pitfals.
+ - CONTINUE.md: 
+  things to do/adress next session, and general notes for future.
+
+
+
+
+
+ u have permission to change the structs, API and ABI in the fix branch ( the structs that originate outside the fix branch no)
+
+ write the code in repositories own style  , modern , generic , version_v, callback driven, index , allocation optimization , constexpr ,c++20 ranges and views , ect ,
+ also , when wanting to write a CSR use the existing one!
+
+any change that is commited by you or author must be acconyed for in algo.md
+
+a rutine  task is , revieing the non-test files and writing fuzzing covrage for 100% meaningful covrage of fuzz testing , in the graph file. and improve the quality of the code to match the authors style , the author style is the files from main branch ,
+to effectively do this , first catalog ALL non test functions in graph lib  and put it in a ALGO.md file in the graph/test folder, write a descrptive summary , the time complexity , weaknesses and strenghth and author stule alignment , ( not all autjor written files are 100% alugned , somthimes they r just low levl)   and for the non test branch ones , things to do as improvment , such as style , time/memory complexity , using canonical CSR or stack or que and extracting sub algorithms or using existing ones
+
+
+ when removing existing unreachable code files , replace the content with empty, do not remove the file itself
+
+YOU MUST CHECK UPSTREAM LOOP AT:
+ - session start
+ - session end
+ - each commit
+ - optionally , when confused u can ask me somthing and go on your work.
+ 
+ * i may respond with an empty commit with the diff massage as prompt
+
+ * you may commit before vrification then ammend later
+
+ * do extra stuff when doing long fuzz checks , and try to not do long(+5min) fuzz unless needed/told
+
+ * write fuzz for every graph component u found not fuzzed
+# commands:
+
+
+ find mjz_lib -iname '*.hpp' -o -iname '*.cpp' | xargs clang-format -i  --style=LLVM
+
+clang++ -std=c++2a -O3   -g   -fconstexpr-steps=55555555 -fexperimental-library  -march=native   -Wall -Wextra  -Walloca -Wcast-align -Wcast-qual -Wctor-dtor-privacy -Wdeprecated-copy-dtor -Wdouble-promotion -Wenum-conversion -Wfloat-equal -Wformat-signedness -Wformat=2 -Wmismatched-tags  -Wmultichar -Wnon-virtual-dtor -Woverloaded-virtual -Wpointer-arith -Wrange-loop-construct -Wshadow -Wuninitialized -Wvla -Wwrite-strings -Wsign-conversion -Wdelete-non-virtual-dtor  -ferror-limit=30       -lstdc++
+
+## common pitfalls ( DO NOT REMOVE)( MAY ADD ENTRIES):
+GCC ASAN+UBSAN make the constexpr path pointer math not work
+MSVC RARELY MISCOMPILES with BIG binaries
+the square braket is not rendered in ANSI display ( <- MUST READ ,
+  confirmed AGAIN by the 16a2fed round : the phantom ` in] = 1; ` --
+  od the bytes before believing a syntax break -- and AGAIN by this
+  session , TWICE : census.hpp 's ` inner[h] ` / ` nest[headers[j]] `
+  ate their brackets in every non-od face -- the display eats them
+  INTERMITTENTLY , python repr included ; every patch this session
+  went through exact-byte python with loud misses )
+the fetch line names only the TIP -- a multi-commit move hides
+  behind it ( the ed3b6c3 round : 2d1f48d rode in unseen ) -- always
+  list ` git log old..origin/fix ` before judging
+the author 's re-takes : the docs stay blob-identical ( seven rounds
+  now ) , but the CODE re-take broke THREE times ( the insert probe +
+  the transform_view operator[] + the MJZ_AL_LM keyword ) -- build his
+  exact tree BEFORE choosing , every time . round NINE ( this session )
+  : the re-take MOVED the opt family to graph/opt/ without fixing the
+  hook or base.hpp 's include -- the family was silently
+  unreachable ; probe the include chain compiles before anything
+  else , every time . round TEN : the WHOLE HISTORY was rebuilt
+  ( 4f11852 ) -- ` git merge-base --is-ancestor <old-tip> origin/fix `
+  answers NO on a rebuild ; classify by CONTENT ( the port sites )
+  , not by hashes
+THE GCOV -T CWD TRAP : the gcov source paths are relative -- a parse
+  run from the wrong cwd answers VACUOUS EMPTY reports . the gcov_lib
+  parser also hardcodes the build at /home/z/cov -- keep cov_report.sh 's
+  default outdir .
+the 4GB box OOM trap : a full strict -O1 build of the whole test
+  tree in one TU gets cc1plus KILLED -- build the runnable battery
+  at -O0 -w , and do the strict warning face as -fsyntax-only . the
+  ASAN face on the full TU OOMs the same way -- a focused standalone
+  probe TU ( include graph_fuzz.hpp , call the one section with the
+  failing seed ) is the sanitizer pattern that fits the box
+a TEMPLATED half-port only breaks at INSTANTIATION : the 883c987
+  re-take left inverse.hpp 's inv_forest_fill_ firing the 2-arg
+  edge-id place while 12 of its own riders kept the stale 3-arg
+  spelling -- the String battery instantiates less than minijzc
+  does , so the break surfaced only in the consumer 's build (
+  two sessions of green gates between ) . keep the minijzc build
+  green as a second instantiation oracle , and probe deep
+  instantiation ( instantiate_check.hpp ) when a re-take touches
+  templated callback families .
+the reference-walk filter lesson ( the s76c round ) : a
+  differential 's independent walk must start from the KERNEL 's
+  own root filter ( idom == self || idom == -1 here ) , never a
+  walk-every-node face -- the first draft mis-pinned both the
+  intervals and the depths , and the standalone focused-TU probe
+  settled it in minutes ( the OOM-safe pattern again )
+a "." COMMIT MAY CARRY REAL CONTENT : f81c50a 's message was the
+  empty dot but the diff was the whole re-take ( s54 's dcount line
+  died in the re-format , the build broke ) -- " the empty commit is
+  a prompt " means read the DIFF , never assume the tree is unchanged
+the born-ness trap ( the s74b round ) : a route VALUE cannot tell a
+  born block from an inherited one ( both engines inherit born ids
+  into the same 2+k space ) -- the identity of a routing answer is
+  its recursive birth tuple , and a seen-row indexed by block must
+  be SIZED by the block count ( the site-count-sized row OOB 'd and
+  poisoned the sibling checks -- two hours of segfault bisecting
+  before the classification rethink )
