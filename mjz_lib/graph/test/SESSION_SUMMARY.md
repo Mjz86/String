@@ -1,6 +1,77 @@
-# the session summary ( fix branch , 2026-12-10 , the canonicalization round + the namespace flip )
+# the session summary ( fix branch , 2026-12-11 , the 7e0b5e1 absorption + the coverage increase )
 
 ## the ask
+
+" also give the minijzc side if u changed it and try to increse ur
+covrage " -- riding the standing protocol ( the upstream loop at
+open / per-commit / close , the four docs , the zip with .git for
+BOTH repos now , one last loop check ) .
+
+## where the round stood at open
+
+- upstream at open : origin/fix @ 7e0b5e1 -- the author applied our
+  delivered state behind a CLANG-FORMAT pass ( the four docs +
+  ALGO byte-identical to our tip fe37e26 , the lib + test edits all
+  in ) , BUT the apply was a git add -u shape : the NINE untracked
+  NEW files rode past it ( COVERAGE.md , s45f , s77 , s78 , s79-s83 )
+  -- and graph_fuzz.hpp still carried their __has_include-guarded
+  includes , so his tree compiled clean without them .
+- the baseline on our side : six commits ahead , battery 12/0 , fuzz
+  40 iters 0 fails , the 7cfc78b coverage numbers standing ( 92.77 %
+  by line-instance , 1,571 dark ) .
+
+## what shipped
+
+- THE ABSORPTION ( b32b8b4 ) : ` git merge -X theirs origin/fix ` --
+  his format pass becomes the base , the nine files restored whole ;
+  one merge artifact ( loop.hpp 's doubled ` #include "search.hpp" `
+  ) fixed in the amend ; the delta vs upstream after the merge =
+  exactly the nine A-files .
+- THE COVERAGE INCREASE ( the seven corpus edits , no lib changes ) :
+  the discovery -- the " experimental arms " story was wrong ; the
+  big dark blocks were EMPTY-DEAD INSTANTIATIONS ( degenerate faces
+  riding their own inline lambdas whose kernel instantiation can
+  never see a live input ) . the fix pattern : hoist ONE closure set
+  , feed the same instantiation BOTH the empty and a live shape :
+  s18 ( schedule 's zero-node faces + a live chain / a live self
+  loop : 253 -> 28 ) , s19 ( the empty-face closure + a live
+  zero-weight system : 82 -> 45 ) , s63 ( the two walk closures
+  merged to ONE + the balanced triangle through the path face 's
+  circuit fallback + the two-starts bail : 95 -> 12 ) , s59 ( the
+  empty-board bipartite closures + a live 2x2 board ; the junk-entry
+  dag closures + a live clean chain : matching 113 -> 75 ,
+  distances 31 -> 9 ) , s26 ( the always-true entry closure now
+  reads a live flag , the same instantiation walks the full pass :
+  92 -> 57 ) , s36a ( ONE one-shot dataflow closure over empty +
+  live chain ; the zero-range scan / greedy / bucket closures over
+  live ranges : lcm 71 -> 58 , regalloc+color+optimize 82 -> 30 )
+  , s34 ( the k-sweep widened past its k<9 bound -- the wave-phase
+  arms of the scc events kernel ) . one landmine on the way : the
+  live dag call with junk targets segfaulted ( the kahn face 's
+  clean-rows contract , the pitfall logged ) .
+- THE NUMBERS : 92.77 % -> 95.21 % ( 21,928 line-instances , 1,051
+  missed , -520 dark lines ) ; 23 files at 100 % ( was 16 ) ; the
+  metric stated exactly this time ( the gcov -f -b per-instantiation
+  ##### count , 73 counter-carrying graph files ) .
+- THE REPORTS : COVERAGE.md re-faced in the test tree ;
+  graph_lib_coverage_analysis.md + graph_lib_missed_lines_detail.txt
+  refreshed in the download ; the ranked next-step list re-cut ( the
+  s61 armed family first , then deps ' failure schedules , the
+  ssa_opt+ssa arms , rmas , the matching blossoms , the lcm tails ) .
+- THE MINIJZC SIDE : the vendored mjz_lib/ ( gitignored , rides the
+  zip ) synced to the String tip ( the format pass + the factory
+  move + the nine test files + COVERAGE.md ) ; the hand-rolled
+  build/Makefile repaired ( spaces-for-tabs ) and re-run -- units
+  6495/0 , demo OK on the new vendor ; the minijzc zip joins the
+  delivery per the ask .
+- THE GATES : battery 12/0 ( post-merge ) ; fuzz 2x200 seeds
+  2,297,590 checks 0 fails ( -O1 gate ) + the same pair on the
+  instrumented -O0 build ; ASAN+UBSAN 25 iters clean ; minijzc
+  units 6495/0 + demo OK .
+
+## the prior round ( 2026-12-10 , the canonicalization round + the namespace flip )
+
+### the ask
 
 " now ur session is about caconicolizing and stuff " -- the user 's
 examples : the need for inverse.hpp ( unclear ) , run_hoist_rounds
@@ -18,7 +89,7 @@ own ) -- the standing protocol riding along ( upstream loop at open /
 per-commit / close , commit , summary + continue files , the zip with
 .git , one last loop check ) .
 
-## where the round stood at open
+### where the round stood at open
 
 - upstream at open : origin/fix @ 3d92d24 -- the author 's re-land
   ( 22f4606 " fix " , the WHOLE HISTORY rebuilt : 179 files , 51221
@@ -29,7 +100,7 @@ per-commit / close , commit , summary + continue files , the zip with
 - baseline on the author 's tree : battery 12 suites 0 failed , fuzz
   30 iters 0 fails .
 
-## what shipped ( the canonicalization round )
+### what shipped ( the canonicalization round )
 
 - THE NAMESPACE FLIP ( 3d92d24 ) : every opt-family file now opens
   `namespace mjz::graph_ns::opt_ns {` -- all non-test lib code in
@@ -130,7 +201,7 @@ per-commit / close , commit , summary + continue files , the zip with
   ssa_ns table face in its own tree , the vendored clone at the new
   tip .
 
-## the two landmines this round ( both caught by the ASAN probe ,
+### the two landmines this round ( both caught by the ASAN probe ,
 the OOM-safe pattern again )
 
 - THE BEGIN-ONLY nodes_index DISCIPLINE : make_basic_forest builds
@@ -154,7 +225,7 @@ the OOM-safe pattern again )
   ASAN heap-buffer-overflow ) . The dups buffer per site , flush to
   the stream only when ok .
 
-## the verification
+### the verification
 
 - String battery : 12 suites , 0 failed ( after every phase ) .
   Fuzz : 3 fresh 60-iter windows ( seeds 90210 / 777333 / 4242 ) 0
@@ -172,7 +243,7 @@ the OOM-safe pattern again )
 - ALGO.md re-faced per change ( the eight kernel entries + the two
   retirement notes + the group headers ) .
 
-## the crx round ( the loop ran TWICE )
+### the crx round ( the loop ran TWICE )
 
 - the FIRST post-commit fetch on the String side answered TWO NEW
   upstream commits ( the fetch line names only the tip -- the
@@ -208,7 +279,7 @@ the OOM-safe pattern again )
   ( origin/fix at 51b4242 under the two local commits , minijzc 's
   origin/main at 1bc656e under the one ) . The loop converged .
 
-## the dcrx round ( the loop ran a THIRD time -- the 4f729ed + 9371a89 pair )
+### the dcrx round ( the loop ran a THIRD time -- the 4f729ed + 9371a89 pair )
 
 - the resumed session 's fetch answered TWO MORE prompt commits ( both
   .gitignore-noise commits , the tasks live in the messages ) :
@@ -249,7 +320,7 @@ the OOM-safe pattern again )
   wants ` --demo ` -- the typo predates this session and only showed
   once runtests actually ran ) , selftest 208/0 .
 
-## the ecx round ( the loop ran a FOURTH time -- dc7b7df + 98b73ba )
+### the ecx round ( the loop ran a FOURTH time -- dc7b7df + 98b73ba )
 
 - the post-commit fetch answered TWO MORE prompt commits :
   - dc7b7df " did u write an entry/fuzz for csr::invariant " -- the
@@ -280,7 +351,7 @@ the OOM-safe pattern again )
 - gates : battery 12/0 , fuzz 3x200 iterations 0 fails ( s78 live
   in every run ) .
 
-## the fcx round ( the loop ran a FIFTH time -- aaf57dd , the 100 % coverage ask )
+### the fcx round ( the loop ran a FIFTH time -- aaf57dd , the 100 % coverage ask )
 
 - the ask : " i asked u to make fuzz covrage 100% in a meaningfull
   way across non test graph lib tho " -- THE AUDIT ran ( the
@@ -351,7 +422,7 @@ the OOM-safe pattern again )
   bugs found ( the prim "divergence" was my own contract violation ,
   the standalone probes cleared it ) .
 
-## the gcx round ( the loop ran a SIXTH time -- 7cfc78b , the coverage analysis )
+### the gcx round ( the loop ran a SIXTH time -- 7cfc78b , the coverage analysis )
 
 - the ask : " give the line/code covrage analisis in the download ,
   every non-consteval line should run prefarably " -- THE ANALYSIS
@@ -372,7 +443,7 @@ the OOM-safe pattern again )
   blossom contractions ~110 , schedule 's soft-constraint fallbacks
   ~250 ) rides CONTINUE.md .
 
-## what stays open ( the ledger after this round )
+### what stays open ( the ledger after this round )
 
 - structure.hpp 's deeper debts : the if-form flood should ride
   region.hpp 's calculate_skip_region ( the hand-rolled work-stack

@@ -236,25 +236,58 @@ static void s18_critical_path_mii(fuzz_state_t &st) {
         g_checks++;
       }
       // the degenerate domain : the zero node count answers of both
-      // schedule faces ( the empty graph ) .
+      // schedule faces ( the empty graph ) . the callbacks ride one
+      // named set per kernel and answer BOTH faces -- the empty graph
+      // AND a live two-node chain -- so the same closure instantiation
+      // covers its own early return AND its body ( the empty-only
+      // instantiation keeps its whole body dark , gcov counts every
+      // closure separately ) .
       {
         std::vector<std::vector<uintlen_t>> no_rows{};
         uintlen_t sched_events = 0, sched_nodes = 0;
         auto nf = make_basic_forest<pi_version_v>(no_rows);
+        auto lat1 = [](uintlen_t) noexcept { return uintlen_t(1); };
+        auto use0 = [](uintlen_t, uintlen_t) noexcept { return uintlen_t(0); };
+        auto cap1 = [](uintlen_t) noexcept { return uintlen_t(1); };
+        auto on_sched = [&](uintlen_t, uintlen_t) noexcept { sched_events++; };
+        auto on_unsched = [&](uintlen_t) noexcept { sched_nodes++; };
         auto [o2, s2, mk2] =
             calculate_critical_path_list_schedule<pi_version_v>(
-                nf, [](uintlen_t) noexcept { return uintlen_t(1); }, 1,
-                [](uintlen_t, uintlen_t) noexcept { return uintlen_t(0); },
-                [](uintlen_t) noexcept { return uintlen_t(1); },
-                [&](uintlen_t, uintlen_t) noexcept { sched_events++; },
-                [&](uintlen_t) noexcept { sched_nodes++; });
+                nf, lat1, 1, use0, cap1, on_sched, on_unsched);
         // the empty schedule streams nothing back
         if (!(o2.empty() && mk2 == 0) || sched_events || sched_nodes)
           fail("schedule-zero-nodes", seed);
-        if (calculate_recurrence_mii<pi_version_v>(
-                nf, [](uintlen_t) noexcept { return uintlen_t(1); },
-                [](uintlen_t) noexcept { return uintlen_t(1); }))
+        // the same closures over a live chain : the empty face 's own
+        // instantiation walks its full body ( two nodes , one dep ,
+        // both scheduled in latency order ) .
+        {
+          std::vector<std::vector<uintlen_t>> rows2{{}, {0}};
+          auto chain = make_basic_forest<pi_version_v>(rows2);
+          auto [o3, s3, mk3] =
+              calculate_critical_path_list_schedule<pi_version_v>(
+                  chain, lat1, 1, use0, cap1, on_sched, on_unsched);
+          if (o3.size() != 2 || mk3 != 2 || s3.size() != 2 ||
+              sched_events != 2 || sched_nodes)
+            fail("schedule-live-chain", seed);
+          if (s3[o3[0]] + 1 > s3[o3[1]] || s3[o3[1]] + 1 < mk3)
+            fail("schedule-live-chain-times", seed);
+          g_checks++;
+        }
+        const auto mii_empty =
+            calculate_recurrence_mii<pi_version_v>(nf, lat1, lat1);
+        if (mii_empty)
           fail("mii-zero-nodes", seed);
+        // the same closures over a live self loop : RecMII = the
+        // latency ( one edge , distance one ) .
+        {
+          std::vector<std::vector<uintlen_t>> rows3{{0}};
+          auto loop = make_basic_forest<pi_version_v>(rows3);
+          const auto mii_loop =
+              calculate_recurrence_mii<pi_version_v>(loop, lat1, lat1);
+          if (mii_loop != 1)
+            fail("mii-live-self-loop", seed);
+          g_checks++;
+        }
         g_checks++;
       }
     }

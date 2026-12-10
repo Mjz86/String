@@ -68,27 +68,82 @@ static void s36a_zero_count_faces(fuzz_state_t &st) {
       calculate_dominators_from_entry<pi_version_v>(dom_ret, 0, empty, empty);
       if (!dom_ret.empty())
         fail("dom-zero-nodes", seed);
-      run_monotone_block_dataflow<pi_version_v>(
-          empty, empty, false, [](uintlen_t) noexcept { return false; });
+      // the ONE closure for the dataflow engine : silent on the empty
+      // system , the one-shot chain on the live one ( every block
+      // moves once then quiets -- the seed arms AND the re queue arms
+      // fire in the same instantiation ) .
+      {
+        uintlen_t runs[3] = {0, 0, 0};
+        auto one_shot = [&](uintlen_t b) noexcept {
+          return b < 3 && ++runs[b] == 1; // moves exactly once
+        };
+        run_monotone_block_dataflow<pi_version_v>(empty, empty, false,
+                                                  one_shot);
+        std::vector<std::vector<uintlen_t>> l_rows(3);
+        l_rows[0] = {1};
+        l_rows[1] = {2};
+        const auto l_succ = make_basic_forest<pi_version_v>(l_rows);
+        std::vector<std::vector<uintlen_t>> p_rows(3);
+        p_rows[1] = {0};
+        p_rows[2] = {1};
+        const auto l_pred = make_basic_forest<pi_version_v>(p_rows);
+        runs[0] = runs[1] = runs[2] = 0;
+        run_monotone_block_dataflow<pi_version_v>(l_succ, l_pred, false,
+                                                  one_shot);
+        if (!runs[0] || !runs[1] || !runs[2] || runs[0] > 3 || runs[1] > 3 ||
+            runs[2] > 3)
+          fail("dataflow-live-chain", seed);
+        g_checks++;
+      }
       // the empty-input callback faces ( the round-8 extension ) :
       // zero ranges mean zero reports -- the callbacks record and the
-      // counts must stay zero .
+      // counts must stay zero . the closures are HOISTED : the SAME
+      // instantiations also walk live ranges below ( the empty-only
+      // faces keep the kernels ' whole bodies dark ) .
       uintlen_t scan_calls = 0, greedy_calls = 0;
+      auto on_scan = [&](uintlen_t, uintlen_t, uintlen_t, bool,
+                         uintlen_t) noexcept { ++scan_calls; };
+      auto on_greedy = [&](uintlen_t, uintlen_t, uintlen_t, bool,
+                           uintlen_t) noexcept { ++greedy_calls; };
       auto scan = assign_locations_linear_scan_compact<pi_version_v>(
-          std::vector<std::array<uintlen_t, 3>>{}, 2,
-          [&](uintlen_t, uintlen_t, uintlen_t, bool, uintlen_t) noexcept {
-            ++scan_calls;
-          });
+          std::vector<std::array<uintlen_t, 3>>{}, 2, on_scan);
       if (scan.first || scan.second || scan_calls)
         fail("scan-zero-ranges", seed);
       auto greedy = assign_locations_greedy_coloring<pi_version_v>(
-          std::vector<std::array<uintlen_t, 3>>{}, 2,
-          [&](uintlen_t, uintlen_t, uintlen_t, bool, uintlen_t) noexcept {
-            ++greedy_calls;
-          });
+          std::vector<std::array<uintlen_t, 3>>{}, 2, on_greedy);
       if (greedy.first || greedy.second || greedy_calls)
         fail("greedy-zero-ranges", seed);
       g_checks += 2;
+      // the same closures over LIVE overlapping pairs : [ 0 , 4 )
+      // and [ 2 , 5 ) interfere -- two colors ; two registers fit
+      // both , one register spills exactly one .
+      {
+        const std::vector<std::array<uintlen_t, 3>> pair_ranges{{0, 0, 4},
+                                                                {1, 2, 3}};
+        scan_calls = 0;
+        const auto scan2 = assign_locations_linear_scan_compact<pi_version_v>(
+            pair_ranges, 2, on_scan);
+        if (scan_calls != 2 || scan2.first != 2 || scan2.second)
+          fail("scan-live-pair-fits", seed);
+        scan_calls = 0;
+        const auto scan1 = assign_locations_linear_scan_compact<pi_version_v>(
+            pair_ranges, 1, on_scan);
+        if (scan_calls != 2 || scan1.first != 1 || scan1.second != 1)
+          fail("scan-live-pair-spills", seed);
+        g_checks++;
+        greedy_calls = 0;
+        const auto greedy2 = assign_locations_greedy_coloring<pi_version_v>(
+            pair_ranges, 2, on_greedy);
+        if (greedy_calls != 2 || greedy2.first != 2 || greedy2.second)
+          fail("greedy-live-pair-fits", seed);
+        greedy_calls = 0;
+        const auto greedy1 = assign_locations_greedy_coloring<pi_version_v>(
+            pair_ranges, 1, on_greedy);
+        if (greedy_calls != 2 || greedy1.first != 1 || greedy1.second != 1)
+          fail("greedy-live-pair-spills", seed);
+        g_checks++;
+      }
+      g_checks++;
       auto o =
           optimize_maximum_cardinality_search_ordering<pi_version_v>(empty);
       if (!o.empty())
@@ -115,12 +170,34 @@ static void s36a_zero_count_faces(fuzz_state_t &st) {
         if (ob.size() != 4)
           fail("bucket-self-loop-size", seed);
       }
-      auto b = optimize_maximum_bucket_ordering<pi_version_v>(
-          empty, std::views::iota(uintlen_t(), uintlen_t()),
-          [](uintlen_t) noexcept { return uintlen_t(0); }, 4);
-      // the zero answer is the padded layout : 1 + bucket_max cells .
-      if (b.size() != uintlen_t(1) + 4)
-        fail("bucket-zero-nodes", seed);
+      // the bucket closure set : the empty system AND a live chain
+      // ride the SAME instantiation ( the empty-only face keeps the
+      // whole priority-list walk dark ) .
+      {
+        auto zero_bucket = [](uintlen_t) noexcept { return uintlen_t(0); };
+        auto b = optimize_maximum_bucket_ordering<pi_version_v>(
+            empty, std::views::iota(uintlen_t(), uintlen_t()), zero_bucket,
+            uintlen_t(4));
+        // the zero answer is the padded layout : 1 + bucket_max cells .
+        if (b.size() != uintlen_t(1) + 4)
+          fail("bucket-zero-nodes", seed);
+        std::vector<std::vector<uintlen_t>> b_rows(3);
+        b_rows[0] = {1};
+        b_rows[1] = {0, 2};
+        const auto b_g = make_basic_forest<pi_version_v>(b_rows);
+        const auto bl = optimize_maximum_bucket_ordering<pi_version_v>(
+            b_g, std::views::iota(uintlen_t(), uintlen_t(3)), zero_bucket,
+            uintlen_t(4));
+        if (bl.size() != 3)
+          fail("bucket-live-size", seed);
+        std::vector<char> seen(3, 0);
+        for (uintlen_t v : bl) {
+          if (v >= 3 || seen[v])
+            fail("bucket-live-perm", seed);
+          seen[v] = 1;
+        }
+        g_checks++;
+      }
       g_checks++;
     }
   }

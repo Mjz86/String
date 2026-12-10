@@ -69,19 +69,23 @@ static void s63_resolved_faces(fuzz_state_t &st) {
     // ends first : node 0 is the second END -- the two-ends bail
     // fires before any start is ever seen
     {
+      // the ONE walked-stream closure : every shape below rides it (
+      // the walk 's instantiation is per-closure -- separate inline
+      // lambdas would keep their own dark copies ) .
+      uintlen_t walked_count = 0;
+      uint64_t walked_sum = 0;
+      auto on_walk = [&](uintlen_t e) noexcept {
+        ++walked_count;
+        walked_sum += e;
+      };
       std::vector<std::vector<uintlen_t>> t_rows(6);
       t_rows[2] = {4};
       t_rows[4] = {1};
       t_rows[3] = {5};
       t_rows[5] = {0};
       const auto t_g = make_basic_forest<pi_version_v>(t_rows);
-      uintlen_t walked_count = 0;
-      uint64_t walked_sum = 0;
-      const auto bail = calculate_eulerian_path_directed_events<pi_version_v>(
-          t_g, [&](uintlen_t e) noexcept {
-            ++walked_count;
-            walked_sum += e;
-          });
+      const auto bail =
+          calculate_eulerian_path_directed_events<pi_version_v>(t_g, on_walk);
       if (bail.ok || !bail.edges.empty() || walked_count)
         fail("euler-two-ends-bail", seed);
       g_checks++;
@@ -93,14 +97,43 @@ static void s63_resolved_faces(fuzz_state_t &st) {
       const auto c_g = make_basic_forest<pi_version_v>(c_rows);
       walked_count = 0;
       walked_sum = 0;
-      const auto ok = calculate_eulerian_path_directed_events<pi_version_v>(
-          c_g, [&](uintlen_t e) noexcept {
-            ++walked_count;
-            walked_sum += e;
-          });
+      const auto ok =
+          calculate_eulerian_path_directed_events<pi_version_v>(c_g, on_walk);
       if (!ok.ok || ok.edges.size() != 2 || walked_count != 2 ||
           walked_sum != 0 + 1 || ok.first_node != 0)
         fail("euler-path-control", seed);
+      g_checks++;
+      // the balanced control : a directed triangle degenerates to the
+      // circuit ( the path face 's own fallback rides the SAME
+      // closure -- without a balanced shape the fallback 's circuit
+      // call stays dark ) and the walked stream mirrors the tour .
+      std::vector<std::vector<uintlen_t>> b_rows(3);
+      b_rows[0] = {1};
+      b_rows[1] = {2};
+      b_rows[2] = {0};
+      const auto b_g = make_basic_forest<pi_version_v>(b_rows);
+      walked_count = 0;
+      walked_sum = 0;
+      const auto bal =
+          calculate_eulerian_path_directed_events<pi_version_v>(b_g, on_walk);
+      if (!bal.ok || bal.edges.size() != 3 || walked_count != 3 ||
+          walked_sum != 0 + 1 + 2 || bal.first_node != 0)
+        fail("euler-balanced-fallback", seed);
+      g_checks++;
+      // the two-STARTS bail : two disjoint paths , both STARTS at
+      // the low indices ( the odd scan meets the second start before
+      // any end -- the start != -1 guard fires ) .
+      std::vector<std::vector<uintlen_t>> s_rows(6);
+      s_rows[0] = {4};
+      s_rows[1] = {5};
+      s_rows[4] = {2};
+      s_rows[5] = {3};
+      const auto s_g = make_basic_forest<pi_version_v>(s_rows);
+      walked_count = 0;
+      const auto two_starts =
+          calculate_eulerian_path_directed_events<pi_version_v>(s_g, on_walk);
+      if (two_starts.ok || !two_starts.edges.empty() || walked_count)
+        fail("euler-two-starts-bail", seed);
       g_checks++;
     }
 

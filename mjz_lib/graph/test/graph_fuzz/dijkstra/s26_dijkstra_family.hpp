@@ -200,28 +200,42 @@ static void s26_dijkstra_family(fuzz_state_t &st) {
           g_checks++;
         }
         // the early exit at the first entry event : nothing settles but the
-        // entry itself stays at zero
+        // entry itself stays at zero . the closures are HOISTED : the
+        // SAME instantiation also walks a full pass below ( the
+        // always-true entry alone keeps the kernel 's whole loop
+        // dark ) -- the entry closure reads the flag live .
         {
           std::vector<uint64_t> buf2(ec + nc, inf);
           uintlen_t entries_ev = 0;
+          bool stop_now = true;
+          auto w_get = [&](edge_id_t<pi_version_v> e) noexcept {
+            return w[e.index];
+          };
+          auto entry_gate = [&](uintlen_t) noexcept {
+            entries_ev++;
+            return stop_now;
+          };
+          auto go_on = [](auto &&...) noexcept { return false; };
           calculate_shortest_positive_path_entry_edge_distance_events<
-              pi_version_v>(
-              std::span<uint64_t>(buf2), entry, g.succs_f,
-              [&](edge_id_t<pi_version_v> e) noexcept { return w[e.index]; },
-              [&](uintlen_t) noexcept {
-                entries_ev++;
-                return true;
-              },
-              [](auto &&...) noexcept { return false; },
-              [](auto &&...) noexcept { return false; },
-              [](auto &&...) noexcept { return false; },
-              [](auto &&...) noexcept { return false; },
-              [](auto &&...) noexcept { return false; });
+              pi_version_v>(std::span<uint64_t>(buf2), entry, g.succs_f, w_get,
+                            entry_gate, go_on, go_on, go_on, go_on, go_on);
           if (entries_ev != 1 || buf2[entry] != 0)
             fail("dijkstra-early-exit-first", seed);
           for (uintlen_t v = 0; v < nc; ++v)
             if (v != entry && buf2[v] != inf)
               fail("dijkstra-early-exit-untouched", seed);
+          g_checks++;
+          // the same closures over the full walk : the gate opens (
+          // the flag flipped live ) , every reachable node settles at
+          // its distance .
+          stop_now = false;
+          std::vector<uint64_t> buf3(ec + nc, inf);
+          calculate_shortest_positive_path_entry_edge_distance_events<
+              pi_version_v>(std::span<uint64_t>(buf3), entry, g.succs_f, w_get,
+                            entry_gate, go_on, go_on, go_on, go_on, go_on);
+          for (uintlen_t v = 0; v < nc; ++v)
+            if (dist[v] != inf && buf3[v] != dist[v])
+              fail("dijkstra-full-walk-distances", seed);
           g_checks++;
         }
       }

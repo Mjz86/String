@@ -206,12 +206,35 @@ static void s59_degenerate_family(fuzz_state_t &st) {
     // ( every guard skips them , the real chain answers )
     {
       uintlen_t settles = 0;
-      calculate_dag_shortest_paths_events<pi_version_v>(
-          4, junk_g,
-          [](edge_id_t<pi_version_v>) noexcept { return int64_t(1); },
-          [&](uintlen_t, int64_t) noexcept { settles++; });
+      // the callbacks ride named closures : the SAME instantiation
+      // walks the junk face AND a live entry ( the junk-only face
+      // keeps the kernel 's whole relax walk dark ) .
+      auto unit_w = [](edge_id_t<pi_version_v>) noexcept { return int64_t(1); };
+      auto on_settle = [&](uintlen_t, int64_t) noexcept { settles++; };
+      calculate_dag_shortest_paths_events<pi_version_v>(4, junk_g, unit_w,
+                                                        on_settle);
       if (settles != 4)
         fail("distances-junk-entry-settles-all", seed);
+      // the live chain on the same closures : every node settles at
+      // its chain distance ( the relax arms of this instantiation ;
+      // the rows stay CLEAN -- the dag kernel 's kahn face holds the
+      // clean-rows contract , the junk targets ride the other
+      // distances faces below ) .
+      {
+        std::vector<std::vector<uintlen_t>> r_rows(4);
+        r_rows[0] = {1};
+        r_rows[1] = {2};
+        r_rows[2] = {3};
+        r_rows[3] = {};
+        const auto r_g = make_basic_forest<pi_version_v>(r_rows);
+        settles = 0;
+        const auto rdd = calculate_dag_shortest_paths_events<pi_version_v>(
+            0, r_g, unit_w, on_settle);
+        if (rdd.size() != 4 || rdd[1] != 1 || rdd[2] != 2 || rdd[3] != 3 ||
+            settles != 4)
+          fail("distances-dag-live-relax", seed);
+        g_checks++;
+      }
       std::vector<std::vector<uintlen_t>> d_rows(4);
       d_rows[0] = {1, 4};
       d_rows[1] = {2, 9};
@@ -444,20 +467,39 @@ static void s59_degenerate_family(fuzz_state_t &st) {
     // instantiate gate is consteval and counts for nothing here )
     {
       uintlen_t aug_fired = 0;
+      // the named closures : the empty spaces AND a live 2x2 board
+      // ride ONE instantiation ( the empty-only faces keep the whole
+      // augmenting walk dark ) .
+      auto no_edge = [](uintlen_t, uintlen_t) noexcept { return uintlen_t(0); };
+      auto no_cap = [](uintlen_t) noexcept { return uintlen_t(0); };
+      auto on_aug = [&](uintlen_t, uintlen_t) noexcept { aug_fired++; };
       if (calculate_maximum_bipartite_matching_events<pi_version_v>(
-              0, 3, [](uintlen_t, uintlen_t) noexcept { return uintlen_t(0); },
-              [](uintlen_t) noexcept { return uintlen_t(0); },
-              [&](uintlen_t, uintlen_t) noexcept { aug_fired++; })
+              0, 3, no_edge, no_cap, on_aug)
               .size ||
           calculate_maximum_bipartite_matching_events<pi_version_v>(
-              3, 0, [](uintlen_t, uintlen_t) noexcept { return uintlen_t(0); },
-              [](uintlen_t) noexcept { return uintlen_t(0); },
-              [&](uintlen_t, uintlen_t) noexcept { aug_fired++; })
+              3, 0, no_edge, no_cap, on_aug)
               .size)
         fail("bipartite-empty", seed);
       // the empty spaces never augment : the stream must stay silent
       if (aug_fired)
         fail("bipartite-empty-silent-augment", seed);
+      {
+        // the live board on the same closures : left 0 's slot 0 ->
+        // right 0 , left 1 's slot 0 -> right 1 -- two augmenting
+        // walks , both matched .
+        auto slot_to = [](uintlen_t l, uintlen_t) noexcept -> uintlen_t {
+          return l;
+        };
+        auto one_slot = [](uintlen_t) noexcept { return uintlen_t(1); };
+        const auto live =
+            calculate_maximum_bipartite_matching_events<pi_version_v>(
+                2, 2, slot_to, one_slot, on_aug);
+        if (live.size != 2 || aug_fired != 2)
+          fail("bipartite-live-augments", seed);
+        if (live.right_of_left[0] != 0 || live.right_of_left[1] != 1)
+          fail("bipartite-live-pairs", seed);
+        g_checks++;
+      }
       if (calculate_maximum_matching<pi_version_v>(empty_g).size != 0 ||
           calculate_maximum_matching<pi_version_v>(empty_g).mate.size() != 0)
         fail("general-matching-empty", seed);

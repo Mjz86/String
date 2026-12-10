@@ -1,0 +1,73 @@
+# the line/code coverage analysis ( the 7cfc78b ask , the increase round )
+
+the ask : " give the line/code covrage analisis in the download ,
+every non-consteval line should run prefarably " -- then : " try to
+increse ur covrage " . this report is the fuzz corpus ' line
+coverage of the graph lib ( gcov counters , ` --coverage ` at -O0 ,
+the instrumented fuzz TU , TWO 200-iteration runs , seeds 424242 +
+31337 -- 1,155,094 + 1,142,496 checks , 0 fails ) .
+
+## the headline
+
+- 73 graph-lib files carry gcov counters , **21,928 line-instances**
+  ( a line-instance is one ( function-instantiation , source line )
+  pair -- every closure shape counts separately , the gcov -f -b
+  text form ) .
+- **95.21 % ran under the fuzz corpus** ( was 92.77 % / 1,571 missed
+  at the 7cfc78b baseline ) : -520 dark lines , +2.44 points ; 23
+  files at 100 % ( was 16 ) .
+- 0 never-invoked FUNCTIONS in the catalogued lib ( the 7cfc78b
+  finding stands ) . the missed lines are ARMS inside invoked
+  functions -- error paths , early-exit callback arms , defensive
+  fallbacks , and the structural residue ( the dummy-callback
+  wrappers whose break arms are unraisable by design ) .
+- the battery TU ( all 12 test suites ) still cannot be
+  instrumented on this box ( cc1plus OOMs past 3.6 GB at -O0
+  --coverage ) : the numbers are the fuzz corpus ALONE , the floor .
+
+## what the increase round did ( the seven edits )
+
+the discovered disease : **the empty-dead instantiation** -- a fuzz
+round 's degenerate face ( empty graph , zero ranges , empty board )
+rides its own inline lambdas ; that closure set 's kernel
+instantiation only ever sees the early return and its whole body
+sits dark . the fix : hoist the closures , feed the SAME
+instantiation a live shape .
+
+- schedule 253 -> 28 ( s18 's zero-node faces now also walk a live
+  chain + a live self loop ) ; euler 95 -> 12 ( s63 's two walk
+  closures merged to one + the balanced triangle rides the circuit
+  fallback + the two-starts bail ) ; constraints 82 -> 45 ( s19 's
+  empty-face closure walks a live system ) ; matching 113 -> 75 (
+  s59 's empty boards walk a live 2x2 board ) ; dijkstra 92 -> 57 (
+  s26 's always-true entry closure reads a live flag , the full pass
+  runs on the same instantiation ) ; lcm 71 -> 58 ( s36a 's dataflow
+  closure walks the empty system AND a live chain ) ;
+  regalloc+color+optimize+distances 113 -> 24 combined ( s36a 's /
+  s59 's zero-range closure sets walk live inputs ) .
+
+the per-file table and the full missed-line texts :
+graph_lib_coverage_analysis.md + graph_lib_missed_lines_detail.txt
+in the download .
+
+## the ranked next-step list
+
+1. sequence 's s61 armed family : five s34-style k-sweep conversions
+   ( ~80 , the cheapest big chunk ) .
+2. deps ' failure schedules : s27 round 2 with deliberate failures
+   ( ~90 ) .
+3. ssa_opt + ssa : the force-keep / recovery arms ( ~145 ) .
+4. rmas ' reducible degenerate arms ( ~80 ) .
+5. matching 's blossom-contraction shapes ( ~75 ) .
+6. lcm 's occurrence-less hoist arms ( ~58 ) .
+
+## the consteval ruling ( unchanged )
+
+- the CONSTEVAL face ( MJZ_CX_AL_FN consteval , the compile-time
+  probes ) leaves NO runtime counters -- gcov already excludes it .
+  no consteval line is counted as missed .
+- the -O0 counters attribute INLINED header code to its true file ;
+  the numbers are per-source-line as written .
+- the debug printers and the deprecated dom face are counted in the
+  missed lines -- the coverage RULING ( ALGO.md 's file map )
+  excludes them from the fuzz bar by design .

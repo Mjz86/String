@@ -6,26 +6,32 @@ read this first , then ` git log --oneline -8 ` to see where we are .
 
 - repo : https://github.com/Mjz86/String , branch fix
 - local fix is AHEAD of origin/fix ( not pushed , no credentials ) :
-  SIX commits on top of 7cfc78b -- the canonicalization round ( the
+  SEVEN commits on top of 7cfc78b -- the canonicalization round ( the
   namespace flip , the inverse retirement , the ssa_ns table-face
   move , the structure return-value fix , the CSR sweep , the s77
-  fuzz round , the ALGO re-face ) , the 51b4242/0f4fd3a round (
-  the interval-check factory sweep + the dummy_lambda_t sweep ) , the
+  fuzz round , the ALGO re-face ) , the 51b4242/0f4fd3a round ( the
+  interval-check factory sweep + the dummy_lambda_t sweep ) , the
   4f729ed/9371a89 round ( the factory 's base.hpp move + reach.hpp
   's two bracket sites + the s45f undirect-forest fuzz + the ALGO
   re-anchor ) , the dc7b7df/98b73ba round ( the s78 csr invariant
-  fuzz + the original-contract check ) , and the aaf57dd round ( THE
+  fuzz + the original-contract check ) , the aaf57dd round ( THE
   100 % COVERAGE ASK -- the audit + the six new rounds s78-s83 ,
-  every real gap closed + the coverage ruling in ALGO ) , and the
-  7cfc78b round ( the line/code coverage analysis -- COVERAGE.md ,
-  the download copy + the missed-line detail , the ranked next-step
-  list ) . origin/fix at session close : 7cfc78b ( the eight
-  mid-session upstream commits
-  absorbed : 0f4fd3a the undirect kernel + the hint , 51b4242 the
-  factory/dummy directive , 4f729ed the base.hpp move + reach site ,
-  9371a89 the undirect fuzz ask , dc7b7df the invariant fuzz ask ,
-  98b73ba the original-contract check , aaf57dd the 100 % coverage
-  ask , 7cfc78b the line/code coverage analysis -- ALL DONE , see
+  every real gap closed + the coverage ruling in ALGO ) , the 7cfc78b
+  round ( the line/code coverage analysis -- COVERAGE.md , the
+  download copy + the missed-line detail ) , and the 7e0b5e1
+  ABSORPTION + the coverage-increase round ( the author 's tree =
+  the delivered state behind a clang-format pass , but the NINE
+  untracked-new files rode past a git add -u apply -- COVERAGE.md ,
+  s45f , s77 , s78 , s79-s83 restored whole , his format pass kept
+  as the base ; then the increase ask : the empty-dead instantiation
+  discovery + the seven corpus edits -- s18 / s19 / s26 / s34 /
+  s36a / s59 / s63 , each degenerate face now rides ONE hoisted
+  closure set over BOTH the empty AND a live shape -- 92.77 % ->
+  95.21 % , -520 dark lines , 23 files at 100 % , the COVERAGE.md +
+  download reports refreshed ) . origin/fix at session close :
+  7e0b5e1 ( the ten mid-session upstream commits absorbed : 0f4fd3a
+  , 51b4242 , 4f729ed , 9371a89 , dc7b7df , 98b73ba , aaf57dd ,
+  7cfc78b the asks , 7e0b5e1 the format-pass apply -- ALL DONE , see
   SESSION_SUMMARY ) .
 - THE MINIJZC SIDE : https://github.com/Mjz86/minijzc , main , ONE
   local commit ( the consumer ports + the ssa_ns table face + the
@@ -163,23 +169,29 @@ read this first , then ` git log --oneline -8 ` to see where we are .
    ( the 68e71a0 note ) need the two retired files struck ( they
    are now empty carriers ) .
 
-## the coverage next-steps ( the 7cfc78b analysis 's ranked list )
+## the coverage next-steps ( the increase round 's refreshed ranked list )
 
-- sequence.hpp 's early-exit arms ( ~150 lines , the cheapest ) : a
-  s34-style round with stop-answering callbacks .
-- constraints.hpp 's negative-cycle witness path ( ~80 ) : plant live
-  negative cycles in s19 's generator .
-- euler.hpp 's twin-consumption corners ( ~90 ) : parallel-arc twins
-  at row ends in s53 's corpus .
-- deps.hpp 's failure schedules ( ~110 ) : s27 round 2 with
-  deliberate failures ( the unrecoverable + refresh arms ) .
-- matching.hpp 's blossom contraction arms ( ~110 ) : non-bipartite
-  dense shapes .
-- schedule.hpp 's soft-constraint fallbacks ( ~250 , the big one ) :
-  the s18 round 's own experimental faces .
-( the full per-file table + the missed-line texts :
-COVERAGE.md + graph_lib_missed_lines_detail.txt in the download )
+the baseline moved 92.77 % -> 95.21 % ( -520 dark lines ; the
+empty-dead instantiations fixed by the hoisted-closure pattern ,
+the seven edits in SESSION_SUMMARY ) . the tail :
 
+- sequence 's s61 armed family : the five armed-exit blocks light
+  only their own callback 's break -- the s34-style k-sweep
+  conversion , one per block ( ~80 lines , the cheapest big chunk ) .
+- deps ' failure schedules : s27 round 2 with deliberate failures (
+  the refresh failure arms , the unrecoverable fallbacks , the
+  uncalled state-space members -- ~114 ) .
+- ssa_opt + ssa : the dead-elimination force-keep arms , the
+  trivial-phi corners , the rename recovery arms ( ~145 ) .
+- rmas ' reducible degenerate arms ( ~83 ) .
+- matching 's blossom-contraction shapes + the printers ( ~75 ) .
+- lcm 's occurrence-less hoist arms + the speculative fallbacks
+  ( ~58 ) .
+- the structural residue ( never fixable through the public faces )
+  : the dummy-callback wrappers ' break arms , the empty-forest-only
+  closures -- the coverage RULING in COVERAGE.md documents them .
+( the full per-file table + the missed-line texts : COVERAGE.md +
+graph_lib_missed_lines_detail.txt in the download )
 ## the standing protocol ( unchanged )
 
 - fetch origin on both repos ; if upstream moved , check the diff ,

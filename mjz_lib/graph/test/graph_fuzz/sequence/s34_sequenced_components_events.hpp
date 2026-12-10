@@ -176,9 +176,13 @@ static void s34_sequenced_components_events(fuzz_state_t &st) {
       }
       g_checks++;
       // the early exit : stop at the k - th event , the total must freeze
-      // at k ( every event kind shares the counter ) .
-      for (uint32_t k = 1; uint32_t(k) < total_events && k < 9;
-           k += uint32_t(1 + total_events / 16)) {
+      // at k ( every event kind shares the counter ) . the sweep walks
+      // the FIRST 64 positions densely ( every discovery arm at its
+      // own k ) then strides the whole rest of the stream ( the wave
+      // phase arms -- node entry , the remove family , the exits --
+      // each own a k ; the old k < 9 sweep starved them all ) .
+      for (uint32_t k = 1; uint32_t(k) <= total_events;
+           k = k < 64 ? k + 1 : k + uint32_t(1 + total_events / 48)) {
         uint32_t count = 0;
         auto ev = [&](auto &&...) noexcept -> bool { return ++count == k; };
         // the wave exit event 's return is informational — the kernel

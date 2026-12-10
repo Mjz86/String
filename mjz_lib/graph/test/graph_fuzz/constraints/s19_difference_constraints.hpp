@@ -141,7 +141,10 @@ static void s19_difference_constraints(fuzz_state_t &st) {
       }
       // the checked face + the degenerate empty forest : the wrapper
       // carries the same bounds and the same witness out through the
-      // pointer , and the empty system answers empty .
+      // pointer , and the empty system answers empty . the zero
+      // callback rides one named closure over BOTH the empty face and
+      // a live system ( the empty-only instantiation keeps its whole
+      // body dark -- gcov counts every closure separately ) .
       {
         std::vector<uintlen_t> w2{};
         const auto b2 =
@@ -150,13 +153,23 @@ static void s19_difference_constraints(fuzz_state_t &st) {
                 g.succs_f, [&](uintlen_t e) noexcept { return w[e]; }, &w2);
         if (b2 != bounds || w2 != witness)
           fail("constraints-checked-face", seed);
-        const auto b3 =
-            calculate_difference_constraint_bounds_checked<pi_version_v,
-                                                           int64_t>(
-                treversal_result_t<pi_version_v>{},
-                [&](uintlen_t) noexcept { return int64_t(0); });
+        auto zero_w = [](uintlen_t) noexcept { return int64_t(0); };
+        const auto b3 = calculate_difference_constraint_bounds_checked<
+            pi_version_v, int64_t>(treversal_result_t<pi_version_v>{}, zero_w);
         if (!b3.empty())
           fail("constraints-zero-vars", seed);
+        {
+          // the same closure over a live two-node system : every
+          // weight zero -- feasible , every bound 0 , no witness .
+          std::vector<std::vector<uintlen_t>> rows2{{1}, {}};
+          auto two = make_basic_forest<pi_version_v>(rows2);
+          std::vector<uintlen_t> w3{};
+          const auto b4 = calculate_difference_constraint_bounds_checked<
+              pi_version_v, int64_t>(two, zero_w, &w3);
+          if (b4.size() != 2 || b4[0] || b4[1] || !w3.empty())
+            fail("constraints-zero-weight-live", seed);
+          g_checks++;
+        }
         g_checks++;
       }
       g_checks++;

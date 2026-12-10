@@ -175,3 +175,35 @@ THE BUFFERED-OUTPUT TRAP ( the fcx round ) : a piped fuzz run is
   nothing ) . judge hangs with stdbuf -oL + per-section markers ,
   and check the CLI arg meaning first ( ` runner 1 5 ` is NOT
   1 iteration -- the flags are --seed / --seconds ) .
+THE EMPTY-DEAD INSTANTIATION ( the coverage-increase round ) : a fuzz
+  round 's degenerate face ( the empty graph , the zero ranges , the
+  empty board ) rides its OWN inline lambdas -- that closure set 's
+  kernel instantiation only ever sees the early return and its whole
+  body sits dark forever ( the 7cfc78b report mis-read this as
+  " experimental arms that never fire " -- schedule 's 253 dark
+  lines were two EMPTY-FOREST instantiations , not dead code ) . the
+  fix : HOIST the closures to named locals and feed the SAME
+  instantiation BOTH the degenerate and a live shape ( s18 / s19 /
+  s26 / s34 / s36a / s59 / s63 all carry the pattern now ) . a NEW
+  lambda at a new source line is a NEW closure type -- a fresh
+  " live " call with fresh lambdas lights nothing .
+THE GCOV FILE FORMS ( the coverage-increase round ) : ` gcov -t `
+  prints to stdout and writes PLAIN .gcov files ( no function
+  sections ) -- the per-instantiation analysis needs ` gcov -f -b `
+  . and a one-step ` g++ --coverage x.cpp -o x ` loses the named
+  .gcno ( temp-object naming ) -- compile to a NAMED .o in the run
+  directory , then link , or the gcda answer is "stamp mismatch" .
+THE CLEAN-ROWS CONTRACT , THE HARD WAY ( the coverage-increase round
+  ) : the dag-shortest-paths kernel rides the shared kahn face whose
+  contract is CLEAN rows -- a "live entry" call with junk targets (
+  4 , 9 >= n ) walks the in_degree row OOB and SEGFAULTS ( the
+  degenerate round 's junk-g face was only ever safe behind the junk
+  ENTRY that settles everything unreached BEFORE the rows are
+  touched ) . the junk targets ride the OTHER distances faces only .
+THE MAKEFILE TABS ( the minijzc round ) : the hand-rolled
+  build/Makefile is UNTRACKED ( build/ is gitignored -- it rides the
+  zip ) ; a spaces-for-tabs corruption dies at "missing separator"
+  with NO line number that helps ( sed -n 18p | cat -A shows the 8
+  spaces ) . the touch target exists BECAUSE make tracks no header
+  deps -- a vendor swap with unchanged .cpp files answers " nothing
+  to be done " with STALE .o files .
