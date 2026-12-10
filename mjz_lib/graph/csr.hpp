@@ -649,6 +649,21 @@ make_basic_undirect_forest_from_directed(const auto &range_of_range,
 
 template <version_t version_v>
 MJZ_CX_FN basic_forest_t<version_v, std::vector<uintlen_t>>
+make_basic_undirect_forest_from_directed(const auto &range_of_range,
+                                         const uintlen_t node_count) noexcept {
+  auto dum = [](auto &&...) noexcept {};
+  return make_basic_undirect_forest_from_directed<version_v>(
+      range_of_range, node_count, dum, dum, dum);
+}
+
+template <version_t version_v>
+MJZ_CX_FN basic_forest_t<version_v, std::vector<uintlen_t>>
+make_basic_undirect_forest_from_directed(const auto &range_of_range) noexcept {
+  return make_basic_undirect_forest_from_directed<version_v>(
+      range_of_range, uintlen_t(std::ranges::size(range_of_range)));
+}
+template <version_t version_v>
+MJZ_CX_FN basic_forest_t<version_v, std::vector<uintlen_t>>
 make_basic_inv_forest(const auto &range_of_range,
                       const uintlen_t node_count) noexcept {
   auto dum = [](auto &&...) noexcept {};

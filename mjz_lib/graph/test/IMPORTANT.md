@@ -115,3 +115,7 @@ the born-ness trap ( the s74b round ) : a route VALUE cannot tell a
   be SIZED by the block count ( the site-count-sized row OOB 'd and
   poisoned the sibling checks -- two hours of segfault bisecting
   before the classification rethink )
+  --(minijzc side) ` make -f build/Makefile touch ` after any header edit , the
+  stale .o lesson is now the box 's own . the unit-tests TU is
+  HEADER-ONLY ( no MJZ_MULTI_CPP there -- the umbrella defines
+  everything inline , exactly the cmake face ) .
