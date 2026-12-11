@@ -21,7 +21,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 */
 
-// the standalone AES-256 test ( opt/aes.hpp 's two faces ) -- its own
+// the standalone AES-256 test ( mjz_lib/aes.hpp 's struct faces ) -- its own
 // TU , its own binary , SEPARATE from the graph fuzzing :
 //
 //   - the known-answer battery : the FIPS-197 appendix C.3 vector ( the
@@ -31,13 +31,16 @@ SOFTWARE.
 //     checked ENCRYPT and DECRYPT , at COMPILE time ( static_assert ,
 //     the " run both in compiler and runtime to check UB " discipline )
 //     and again at runtime ;
-//   - the two word orders : every check runs on the default version
-//     AND on a big-endian-words version ( the uintN_t storage face --
-//     nth_word 's reversed indexing must answer identically ) , on the
-//     u256 KEY face and the u128 BLOCK face alike ;
+//   - both version instantiations : every check runs on the default
+//     version AND on a big-endian-words version ( the version_t
+//     template face -- the struct must answer identically whatever the
+//     version 's storage flavor is ) ;
 //   - THE REAL DEAL differential : the fuzz draws random keys and
-//     blocks and compares both faces against OpenSSL 's own AES-256-ECB
-//     single block ( EVP , padding off , -lcrypto ) , byte for byte ;
+//     blocks and compares the cipher against OpenSSL 's own
+//     AES-256-ECB single block ( EVP , padding off , -lcrypto ) ,
+//     byte for byte -- THREE blocks per key on ONE cipher object ,
+//     pinning the schedule-reuse contract ( the ctor expands the
+//     schedule once ; the block faces ride it ) ;
 //   - the roundtrip : decrypt ( encrypt ( k , b ) ) == b on every draw .
 //
 // run : aes_test [--iters N] [--seconds T] [--seed S] [--quiet]
@@ -48,7 +51,7 @@ SOFTWARE.
 #ifndef MJZ_SRC_GRAPH_TEST_aes_test_FILE_
 #define MJZ_SRC_GRAPH_TEST_aes_test_FILE_
 
-#include "../opt/aes.hpp"
+#include "../../aes.hpp"
 #include "cmdline.hpp"
 #include <chrono>
 #include <cstdint>
@@ -61,14 +64,10 @@ namespace mjz::graph_ns::test_ns {
 namespace aes_test_detail_ns {
 
 using namespace mjz;
-using namespace mjz::graph_ns;
-using opt_ns::aes256_decrypt_block;
-using opt_ns::aes256_encrypt_block;
-using opt_ns::aes_ns::le_byte_of;
 
-// the two word orders : the default version and a big-endian-words
-// flavor ( the uintN_t storage face -- only the words[] layout flips ,
-// nth_word keeps its logical low-to-high meaning ) .
+// both version instantiations : the default version and a
+// big-endian-words flavor ( the version_t template face -- the
+// struct 's answers must not depend on the version 's storage ) .
 inline constexpr version_t aes_le_version_v{};
 inline constexpr version_t aes_be_version_v = [] {
   version_t v{};
@@ -79,13 +78,25 @@ inline constexpr version_t aes_be_version_v = [] {
   return r;
 }();
 
+// the byte faces : the key is 32 bytes , the block 16 -- the FIPS
+// byte order is the array 's own index order . the table stores the
+// four u64 limbs of each key and the two limbs of each block/answer ,
+// LOW word first ; the builders spell the little-endian byte view (
+// key byte j = LE byte j of the key 's limbs ) .
+template <uintlen_t n_bytes, uintlen_t n_limbs>
+MJZ_CX_FN void le_bytes_of(const uint64_t (&words)[n_limbs],
+                           std::array<uint8_t, n_bytes> &bytes) noexcept {
+  static_assert(n_bytes <= n_limbs * 8);
+  for (uintlen_t j{}; j < n_bytes; ++j)
+    bytes[j] = uint8_t(words[j >> 3] >> ((j & 7) * 8));
+}
+
 // the known-answer table : the four u64 limbs of each u256 key and the
-// two limbs of each u128 block/answer , LOW word first ( the uintN_t
-// ctor 's own " low to high " order ) . the FIPS C.3 key 000102..1f /
-// block 00112233..ff ride the LE-byte contract : key byte j = LE byte
-// j of the key u256 , block byte j = LE byte j of the block u128 .
-// the x0..x5 vectors were generated with python 's cryptography
-// ( OpenSSL-backed ) over full-width keys .
+// two limbs of each u128 block/answer , LOW word first . the FIPS
+// C.3 key 000102..1f / block 00112233..ff ride the LE-byte contract :
+// key byte j = LE byte j of the key limbs , block byte j = LE byte j
+// of the block limbs . the x0..x5 vectors were generated with
+// python 's cryptography ( OpenSSL-backed ) over full-width keys .
 struct kat_t {
   uint64_t key[4];
   uint64_t pt[2];
@@ -129,36 +140,37 @@ inline constexpr kat_t kats_v[] = {
      {0xfbf77770db86f728ull, 0x57547861a56678eeull}},
 };
 
-// the u256 from its four low-to-high limbs ( the explicit ctor ) .
-template <version_t version_v>
-MJZ_CX_FN uintN_t<version_v, 256> u256_limbs(const uint64_t (&w)[4]) noexcept {
-  return uintN_t<version_v, 256>(w[0], w[1], w[2], w[3]);
-}
-// the u128 from its two low-to-high limbs .
-template <version_t version_v>
-MJZ_CX_FN uintN_t<version_v, 128> u128_limbs(const uint64_t (&w)[2]) noexcept {
-  return uintN_t<version_v, 128>(w[0], w[1]);
+// the byte view of one KAT row ( the low-to-high limbs in , the FIPS
+// byte order out ) .
+MJZ_CX_FN void kat_bytes_of(const kat_t &v, std::array<uint8_t, 32> &kb,
+                            std::array<uint8_t, 16> &pt,
+                            std::array<uint8_t, 16> &ct) noexcept {
+  le_bytes_of<32>(v.key, kb);
+  le_bytes_of<16>(v.pt, pt);
+  le_bytes_of<16>(v.ct, ct);
 }
 
 // the whole known-answer battery under constexpr : both directions ,
-// every vector . a FALSE answer here is a compile error , so the TU
-// itself refuses to build on a broken cipher .
+// every vector , both version instantiations . a FALSE answer here is
+// a compile error , so the TU itself refuses to build on a broken
+// cipher .
 template <version_t version_v> MJZ_CX_FN bool kats_pass_impl() noexcept {
   for (const kat_t &v : kats_v) {
-    const uintN_t<version_v, 256> key = u256_limbs<version_v>(v.key);
-    const uintN_t<version_v, 128> pt = u128_limbs<version_v>(v.pt);
-    const uintN_t<version_v, 128> ct = u128_limbs<version_v>(v.ct);
-    if (!(aes256_encrypt_block<version_v>(key, pt) == ct))
+    std::array<uint8_t, 32> kb{};
+    std::array<uint8_t, 16> pt{}, ct{};
+    kat_bytes_of(v, kb, pt, ct);
+    const aes_state_t<version_v> cipher(kb);
+    if (!(cipher.encrypt_block(pt) == ct))
       return false;
-    if (!(aes256_decrypt_block<version_v>(key, ct) == pt))
+    if (!(cipher.decrypt_block(ct) == pt))
       return false;
   }
   return true;
 }
 static_assert(kats_pass_impl<aes_le_version_v>(),
-              "AES-256 constexpr known-answer battery ( LE words ) failed");
+              "AES-256 constexpr known-answer battery ( LE version ) failed");
 static_assert(kats_pass_impl<aes_be_version_v>(),
-              "AES-256 constexpr known-answer battery ( BE words ) failed");
+              "AES-256 constexpr known-answer battery ( BE version ) failed");
 
 // ---------- the runtime faces ----------
 static uint64_t g_checks = 0;
@@ -170,27 +182,19 @@ static void fail(const char *what, uint64_t seed) {
   std::printf("AES FAIL [%s] seed %llu\n", what, (unsigned long long)seed);
 }
 
-// the four logical limbs of a u256 , LOW word first ( nth_word 's own
-// order , whatever the storage face ) , printed high-to-low .
-static void dump_u256(const char *tag, const uint64_t *w_low_first) {
-  std::printf(
-      "    %-14s = %016llx %016llx %016llx %016llx\n", tag,
-      (unsigned long long)w_low_first[3], (unsigned long long)w_low_first[2],
-      (unsigned long long)w_low_first[1], (unsigned long long)w_low_first[0]);
+// the byte rows , printed in array order ( the FIPS order ) , 16 per
+// line .
+static void dump_key(const char *tag, const std::array<uint8_t, 32> &kb) {
+  std::printf("    %-14s = ", tag);
+  for (uintlen_t i{}; i < kb.size(); ++i)
+    std::printf("%02x", kb[i]);
+  std::printf("\n");
 }
-template <version_t version_v>
-static void dump_answer(const char *tag, const uintN_t<version_v, 256> &v) {
-  uint64_t w[4]{};
-  for (uintlen_t i{}; i < 4; ++i)
-    w[i] = v.nth_word(i);
-  dump_u256(tag, w);
-}
-// the two logical limbs of a u128 answer , the same order discipline .
-template <version_t version_v>
-static void dump_answer128(const char *tag, const uintN_t<version_v, 128> &v) {
-  std::printf("    %-14s = %016llx %016llx\n", tag,
-              (unsigned long long)v.nth_word(uintlen_t(1)),
-              (unsigned long long)v.nth_word(uintlen_t(0)));
+static void dump_block(const char *tag, const std::array<uint8_t, 16> &b) {
+  std::printf("    %-14s = ", tag);
+  for (uintlen_t i{}; i < b.size(); ++i)
+    std::printf("%02x", b[i]);
+  std::printf("\n");
 }
 
 // THE REAL DEAL : OpenSSL 's own AES-256-ECB over exactly one block
@@ -211,98 +215,85 @@ static bool evp_aes256_block(bool encrypt, const uint8_t *key,
   return ok;
 }
 
-// the LE-byte views of a u256 ( the aes.hpp contract spelled again at
-// the differential , so a convention drift fails loud ) .
-template <version_t version_v>
-static void key_bytes_of(const uintN_t<version_v, 256> &key,
-                         uint8_t (&kb)[32]) noexcept {
-  for (uintlen_t j{}; j < 32; ++j)
-    kb[j] = le_byte_of(key, j);
-}
-template <version_t version_v>
-static void block_bytes_of(const uintN_t<version_v, 128> &block,
-                           uint8_t (&bb)[16]) noexcept {
-  for (uintlen_t j{}; j < 16; ++j)
-    bb[j] = le_byte_of(block, j);
-}
-static bool bytes_agree(const uint8_t *a, const uint8_t *b) noexcept {
-  for (uintlen_t i{}; i < 16; ++i)
-    if (a[i] != b[i])
-      return false;
-  return true;
-}
-
 template <version_t version_v> static void kat_runtime_round(uint64_t seed) {
   for (const kat_t &v : kats_v) {
-    const uintN_t<version_v, 256> key = u256_limbs<version_v>(v.key);
-    const uintN_t<version_v, 128> pt = u128_limbs<version_v>(v.pt);
-    const uintN_t<version_v, 128> ct = u128_limbs<version_v>(v.ct);
-    const uintN_t<version_v, 128> e = aes256_encrypt_block<version_v>(key, pt);
-    const uintN_t<version_v, 128> d = aes256_decrypt_block<version_v>(key, ct);
+    std::array<uint8_t, 32> kb{};
+    std::array<uint8_t, 16> pt{}, ct{};
+    kat_bytes_of(v, kb, pt, ct);
+    const aes_state_t<version_v> cipher(kb);
+    const std::array<uint8_t, 16> e = cipher.encrypt_block(pt);
+    const std::array<uint8_t, 16> d = cipher.decrypt_block(ct);
     g_checks += 2;
     if (!(e == ct)) {
       fail("kat-encrypt", seed);
-      dump_u256("key", v.key);
-      dump_answer128("want", ct);
-      dump_answer128("got", e);
+      dump_key("key", kb);
+      dump_block("want", ct);
+      dump_block("got", e);
     }
     if (!(d == pt)) {
       fail("kat-decrypt", seed);
-      dump_u256("key", v.key);
-      dump_answer128("want", pt);
-      dump_answer128("got", d);
+      dump_key("key", kb);
+      dump_block("want", pt);
+      dump_block("got", d);
     }
   }
 }
 
-// one fuzz round over ONE word order : the OpenSSL answers and the
-// three contracts ( enc / dec vs the real deal , the roundtrip ) . the
-// key limbs come in LOW-word first ; the block is the u128 face .
+// one fuzz round over ONE version instantiation : the OpenSSL answers
+// and the three contracts ( enc / dec vs the real deal , the roundtrip )
+// on THREE blocks through ONE cipher object -- the schedule-reuse
+// contract ( the ctor expanded it once ) . the key limbs come in
+// LOW-word first ; the byte builders spell the FIPS order .
 template <version_t version_v>
-static void fuzz_round_of(const uint64_t (&kw)[4], const uint64_t (&bw)[2],
+static void fuzz_round_of(const uint64_t (&kw)[4], const uint64_t (&bw)[3][2],
                           uint64_t seed) {
-  uint8_t kb[32]{}, in[16]{}, enc_ref[16]{}, dec_ref[16]{}, got[16]{};
-  const uintN_t<version_v, 256> key = u256_limbs<version_v>(kw);
-  const uintN_t<version_v, 128> block = u128_limbs<version_v>(bw);
-  key_bytes_of<version_v>(key, kb);
-  block_bytes_of<version_v>(block, in);
+  std::array<uint8_t, 32> kb{};
+  std::array<uint8_t, 16> blocks[3]{}, enc_ref[3]{}, dec_ref[3]{};
+  le_bytes_of<32>(kw, kb);
+  for (uintlen_t b{}; b < 3; ++b)
+    le_bytes_of<16>(bw[b], blocks[b]);
   // the real deal : OpenSSL 's own single-block AES-256-ECB answers .
-  if (!evp_aes256_block(true, kb, in, enc_ref) ||
-      !evp_aes256_block(false, kb, enc_ref, dec_ref)) {
-    fail("openssl-evp", seed);
-    return;
+  for (uintlen_t b{}; b < 3; ++b) {
+    if (!evp_aes256_block(true, kb.data(), blocks[b].data(),
+                          enc_ref[b].data()) ||
+        !evp_aes256_block(false, kb.data(), enc_ref[b].data(),
+                          dec_ref[b].data())) {
+      fail("openssl-evp", seed);
+      return;
+    }
   }
-  const uintN_t<version_v, 128> ct =
-      aes256_encrypt_block<version_v>(key, block);
-  const uintN_t<version_v, 128> pt = aes256_decrypt_block<version_v>(key, ct);
-  block_bytes_of<version_v>(ct, got);
-  g_checks += 3;
-  if (!bytes_agree(got, enc_ref)) {
-    fail("enc-vs-openssl", seed);
-    dump_u256("key", kw);
-    dump_answer128("block", block);
-  }
-  block_bytes_of<version_v>(pt, got);
-  if (!bytes_agree(got, dec_ref)) {
-    fail("dec-vs-openssl", seed);
-    dump_u256("key", kw);
-    dump_answer128("ct", ct);
-  }
-  if (!(pt == block)) {
-    fail("roundtrip", seed);
-    dump_u256("key", kw);
-    dump_answer128("block", block);
+  const aes_state_t<version_v> cipher(kb);
+  for (uintlen_t b{}; b < 3; ++b) {
+    const std::array<uint8_t, 16> ct = cipher.encrypt_block(blocks[b]);
+    const std::array<uint8_t, 16> pt = cipher.decrypt_block(ct);
+    g_checks += 3;
+    if (!(ct == enc_ref[b])) {
+      fail("enc-vs-openssl", seed);
+      dump_key("key", kb);
+      dump_block("block", blocks[b]);
+    }
+    if (!(pt == dec_ref[b])) {
+      fail("dec-vs-openssl", seed);
+      dump_key("key", kb);
+      dump_block("ct", ct);
+    }
+    if (!(pt == blocks[b])) {
+      fail("roundtrip", seed);
+      dump_key("key", kb);
+      dump_block("block", blocks[b]);
+    }
   }
 }
 
-// the draw : the key is a full-width random u256 , the block a random
-// u128 ( the cipher 's own face ) , both word orders answer .
+// the draw : the key is a full-width random u256 , the three blocks
+// random u128s , both version instantiations answer .
 static void fuzz_round(std::mt19937_64 &rng, uint64_t seed) {
-  uint64_t kw[4]{}, bw[2]{};
+  uint64_t kw[4]{}, bw[3][2]{};
   for (uint64_t &w : kw)
     w = rng();
-  for (uint64_t &w : bw)
-    w = rng();
+  for (uint64_t(&b)[2] : bw)
+    for (uint64_t &w : b)
+      w = rng();
   fuzz_round_of<aes_le_version_v>(kw, bw, seed);
   fuzz_round_of<aes_be_version_v>(kw, bw, seed);
 }

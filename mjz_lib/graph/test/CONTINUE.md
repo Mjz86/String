@@ -1,89 +1,95 @@
-# CONTINUE -- next-session state ( fix branch , the u128 block&ret round )
+# CONTINUE -- next-session state ( fix branch , the cipher 's root-home round )
 
 read this first , then ` git log --oneline -8 ` to see where we are .
 
 ## where the work stands
 
 - repo : https://github.com/Mjz86/String , branch fix
-- origin/fix @ 8d76c6f ( TWO landings this session : 99bcd55 the
-  doc-only dot re-land , then mid-loop 22d1969 the author 's OWN
-  completion -- his opt/aes.hpp + test/aes_test.hpp , the
-  ORIGINALS with the original six pinned vectors -- plus 8d76c6f
-  the .gitignore-only task commit " make the algo use 128 uint
-  block&ret " ) . local fix carries THREE commits over it : the
-  RE-RESTORE ( f55cfae -- the three dropped files rebuilt from the
-  ALGO contract + the OpenSSL oracle ; retired UNMERGED when the
-  author 's originals landed -- published-beats-regenerated , the
-  contingency this file carried ) , the merge ( --theirs on both
-  files ) , and the TASK : the two cipher faces now take the
-  block as uintN_t<version_v,128> and answer a u128 ( the key
-  stays the full u256 ) -- u256_from_le_bytes generalized to
-  u_from_le_bytes<version_v, n_bits, n_bytes> , the test rewired
-  ( the KAT rows ' zero high limbs dropped , the u128_limbs
-  builder , the u128 fuzz draw , the u256 carry contracts retired
-  with the wider carrier ) , ALGO re-anchored to the refaced
-  file . every gate green on the u128 face ( seed 1 x 2000 =
-  12,028 + 3 x 120,028 checks 0 fails , ASAN , strict , battery
-  12/0 , fuzz smoke 60 iters 0 ) .
-- THE MINIJZC SIDE : https://github.com/Mjz86/minijzc , main , ONE
-  local commit ( the silent-arm round , the fz3.c ask : try_if 's
-  dead-diamond collapse , the implicit-arm gate unification , the
-  label sweep ; bugrepro/empty_if.mjz the repro ) ahead of
-  origin/main @ 7f42bec -- d53baa0 , all its gates green at commit
-  time . THE OPEN THREAD added this round : try_if 's terminal-arm
-  ladder ( emit_c_impl.hpp ~964 ) sits BEHIND the j == NONE bail (
-  ~856 ) -- a branch whose arms BOTH return ( the taildup 'd guard
-  shape , fz3 's L73 / the sc7 repro ) can never take the terminal
-  then-only form even when it exists ; the fix would check the
-  terminal arms BEFORE the join requirement . AND the verified
-  theory for the next round 's context : the && lowering is a
-  double test with a shared false-merge ( the arm-overlap refusal
-  + the b1->b3 cross edge ) -- a structured-condition recovery
-  pass ( the No-More-Gotos lineage : re-synthesize ` if (A && B) `
-  from the two-guard pattern ) is the textbook answer if the
-  author ever asks for fewer corpus gotos .
-  the vendored mjz_lib/ ( gitignored ) still rides the
-  canonicalization-round vendor -- a re-sync to the restored tree
-  is a next-session item if minijzc 's build wants the cipher .
-  THE HAND-ROLLED build/Makefile is a LOCAL artifact : -j1 ,
-  -DMJZ_MULTI_CPP , NO HEADER DEPS -- ` make -f build/Makefile
-  touch ` after any header edit ( the stale .o lesson -- touch
-  FIRST , always ) .
+- origin/fix @ 6287a17 " updated algo " ( the SECOND mid-loop landing
+  of the session : his const-face refinement of the cipher , all
+  MJZ_CX_AL_FN , the public encrypt/decrypt now CONST wrappers over
+  the private *_impl pair -- one typo on his side , decrypt_block
+  passing the encrypt parameter , fixed in the merge commit ) . over
+  it : the 138210a root-home restore ( retired as the base by the
+  first merge ) , the 576d206 + 152191b merges ( --theirs / clean ) ,
+  the b01fa85 rewire ( aes_test.hpp on the struct faces , both
+  version instantiations , three blocks per key on one cipher object
+  , the OpenSSL differential + roundtrips , the cipher locals CONST
+  since the faces are ) , ALGO rewritten for the struct design ( the
+  impl pair , the const faces , the copy-per-call weakness ) . the
+  author 's OWN root redesign : ` mjz::aes_state_t<version_v> ` , the
+  ctor expands the 240-byte schedule once ( the schedule-reuse
+  contract ) , encrypt_block / decrypt_block over the 16-byte arrays ,
+  the C++20 ranges voice , namespace mjz . local fix carries over it
+  : the 138210a root-home restore ( retired as the base by the merge
+  -- published-beats-regenerated ) , the 576d206 merge ( --theirs on
+  his file ) , and the REWIRE : aes_test.hpp on the struct faces ( the
+  KAT table kept , le_bytes_of builders , both version
+  instantiations , three blocks per key on one cipher object , the
+  OpenSSL differential + roundtrips ) , ALGO 's aes section rewritten
+  for the struct design ( nine entries ) , the docs . every gate
+  green on his faces ( compile-time KATs both instantiations ; seed 1
+  x 2000 = 36,028 + 3 x 360,028 checks 0 fails ; ASAN+UBSAN ; strict ;
+  battery 12/0 ; fuzz smoke 0 fails ) .
+- THE MINIJZC SIDE : https://github.com/Mjz86/minijzc , main @
+  26ab350 == origin/main ( the author 's own vendor-sync note ; the
+  0a90f1d anchor it cites is a rebuilt-history hash , classify by
+  CONTENT -- the u128 face , which is what we vendored ) . the
+  gitignored vendored mjz_lib/ rides the zip -- rebuilt this
+  session as the byte-mirror of the restored String tree , full
+  cmake build green ( pip-installed cmake -- the box had none ) ,
+  gates re-run on the vendor : units 6495/0 , selftest 208/0 ,
+  demo 206/0 , --fuzz=100 window 0 mismatches , --fuzz-kernels=8000
+  clean ; the AES battery re-run against the VENDORED copy too .
+  THE OPEN THREAD from the silent-arm round ( the author landed
+  d53baa0 himself , see minijzc 's own CONTINUE ) : try_if 's
+  terminal-arm ladder ( emit_c_impl.hpp ~964 ) sits BEHIND the
+  j == NONE bail ( ~856 ) -- a branch whose arms BOTH return ( the
+  taildup 'd guard shape , fz3 's L73 / the sc7 repro ) can never
+  take the terminal then-only form even when it exists ; the fix
+  would check the terminal arms BEFORE the join requirement . AND
+  the verified theory : the && lowering is a double test with a
+  shared false-merge -- a structured-condition recovery pass ( the
+  No-More-Gotos lineage : re-synthesize ` if (A && B) ` from the
+  two-guard pattern ) is the textbook answer if the author ever
+  asks for fewer corpus gotos .
+- THE BUILD ON THE BOX : cmake now rides the pip venv ( pip install
+  cmake ) -- minijzc configures + builds with ` cmake -S . -B build
+  -DCMAKE_CXX_COMPILER=g++ ` then ` cmake --build build ` ; the
+  String battery / fuzz / AES TUs are plain g++ one-TU builds ( see
+  the standing protocol below ) .
 
 ## what this session shipped ( see SESSION_SUMMARY.md for the record )
 
-- THE u128 BLOCK&RET TASK ( 8d76c6f 's ask ) : the cipher faces '
-  block parameter and return are uintN_t<version_v,128> -- the
-  byte builder generalized ( u_from_le_bytes ) , the banner
-  contract restated ( the block IS the full u128 , nothing rides
-  a wider carrier ) , the test's u256 carry contracts ( ignore
-  high / zero-extend ) retired with the wider carrier , the
-  OpenSSL differential + the KAT battery + both word orders kept
-  on the new face .
-- THE ANSWERS ( no code ) : the fz3.c empty-else/goto anatomy ( NOT
-  structure.hpp 's doing -- the emitter 's routed fallback ; the
-  double-test && lowering , the arm-overlap refusal , the b1->b3
-  cross edge , the taildup join-deletion ) and the theory answer (
-  a short circuit IS a structured program -- the Boehm-Jacopini
-  selection ; the fz3.c artifacts are its boundary , not the
-  counterexample ) .
-- THE RE-RESTORE : the three dropped files rebuilt + gated ; ALGO
-  's aes.hpp section re-anchored to the rebuilt file ( 64 / 74 /
-  86-119 / 133-157 / 164 / 193-244 / 268 / 302 ) with the
-  verified-by lines restated for the regenerated battery .
-- TWO LANDMINES re-confirmed the hard way : the display-split pin
-  typing ( 1a5da4c1 read as 1a a5 da 4c -- the mechanical python
-  diff caught it , byte 25 ) and the ALGO complexity line AS
-  CONTRACT ( the 15-mul gf_inv square-and-multiply loop rewritten
-  to the pinned 13-mul chain : a^127 by 6 squarings + 6 muls ,
-  then the final square ) .
+- THE ROOT-HOME RE-RESTORE : mjz_lib/aes.hpp rebuilt at the home the
+  author 's umbrella edit names ( his 8d76c6f base + the 12
+  exact-byte u128 reface replacements , each refusing a zero-match )
+  , the test include repointed , the runner TU recreated , ALGO
+  re-anchored ( the section retitled " aes.hpp ( the mjz_lib root ) "
+  , citations 62 / 71 / 88-102-114 / 128-135-143-151-153 / 165 /
+  196..236 / 262 / 287 ) .
+- THE AES GATES ( " also test the new AES " ) : the compile-time KAT
+  battery ( both word orders ) fires in the runner build ; the
+  runtime KAT + live OpenSSL differential : seed 1 x 2000 , seeds
+  2/3/4 x 20,000 each , the vendored copy seed 42 x 3,000 -- 0
+  fails on every face ; ASAN+UBSAN clean ; the strict warning face
+  clean ; the root umbrella proven by a live-call TU .
+- THE MINIJZC VENDOR RE-SYNC : the vendor rebuilt as the
+  byte-mirror of the restored tree , the full build + the gate set
+  green on it ( units / selftest / demo / the fuzz window / the
+  kernel fuzz ) ; the minijzc CONTINUE/SUMMARY carry the note .
+- ONE NEW PITFALL logged in IMPORTANT.md : THE MOVED-FILE RE-LAND
+  ( the fourth drop , the first that was a move ) + the vendor
+  corollary ( a fresh clone carries no mjz_lib ; re-vendor first ,
+  and re-run the AES battery against the VENDORED copy ) .
 
 ## the standing protocol ( unchanged )
 
 - fetch origin on both repos ; if upstream moved , check the diff ,
   fix , redo the batteries , RE-FETCH -- the loop only ends when a
   post-correction fetch answers nothing .
-- the build on this box ( gcc-only , no cmake / clang-format ) :
+- the build on this box ( cmake now rides the pip venv for the
+  minijzc side ; the String side stays plain g++ ) :
   the String battery rides the one-TU runner ( g++ -std=c++2a -O0 -w
   -I String , include graph/test/alllib.hpp + call run_all_graph_tests )
   ; the fuzz TU includes graph/test/graph_fuzz.hpp with a plain
@@ -93,6 +99,7 @@ read this first , then ` git log --oneline -8 ` to see where we are .
   ` ./aes_runner [--iters N] [--seconds T] [--seed S] [--quiet] `
   ( the -lcrypto link is exactly why it never joins the battery ) ;
   the strict face is -O2 -fsyntax-only with the flag set
+  ( gcc spelling : -fmax-errors , no -fconstexpr-steps )
   ; ASAN on the focused TU ( the minijzc unit_tests TU fits the box )
   -- it caught both this session 's landmines .
 - the zip protocol : the repo zip incl .git rides download/ EVERY

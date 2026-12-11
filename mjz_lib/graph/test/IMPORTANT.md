@@ -247,3 +247,23 @@ THE GREEN-BUILD LYING-DOCS TRAP ( the 99bcd55 round ) : a re-land
   source -- the display-split pin typing ( 1a5da4c1 mis-split as
   1a a5 da 4c ) is caught only by a MECHANICAL diff against the
   oracle 's bytes , never by eyeballing .
+THE MOVED-FILE RE-LAND ( the 635b3d6 round , the FOURTH drop ) : a
+  re-land can DELETE a file from its old home while its companion
+  umbrella edit names a NEW home the commit never adds -- the
+  deletion rides git-add-u , the new path needs a fresh git-add and
+  dies . the signature : an include REMOVED from one umbrella and
+  ADDED ( same spelling , __has_include-guarded ) to another , plus
+  an all-minus file deletion in the stat . the remedy : restore at
+  the home the UMBRELLA names ( not the old one -- restoring at the
+  old home quietly reverts the author 's own move and leaves his
+  edit dark ) , repoint the direct includers , re-anchor the docs .
+  AND the mid-loop payoff : the author may land his OWN new-home file
+  minutes later -- possibly a full REDESIGN , not the restore 's
+  content ; merge it in ( --theirs ) and rewire the companions to HIS
+  faces ( published-beats-regenerated ) . the restore 's value is
+  holding the home + the gates , never the bytes .
+  and the vendor corollary : a fresh minijzc clone carries NO
+  mjz_lib ( it is gitignored , it rides the zip ) -- the re-vendor
+  from the restored tree is always the first minijzc task , and the
+  AES battery must be re-run against the VENDORED copy too ( the
+  vendor is the face minijzc compiles , not the String tree ) .

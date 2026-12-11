@@ -3488,72 +3488,80 @@ The family banner + THE SHARED SCOPED DOMINATOR PREORDER. The banner includes `.
 - weaknesses: the root is hardcoded block 0 (the single-entry dominator-tree contract both clients assumed anyway -- a multi-root forest would need a seed loop at the caller); the enter callback cannot early-exit (the two clients never needed it).
 - style: canon.
 
-### opt/aes.hpp -- origin: fix
-The constexpr AES-256 single-block cipher, FIPS-197 exactly (Nk=8, Nb=4, Nr=14): two pure faces `aes256_encrypt_block<version_v>(key, block)` / `aes256_decrypt_block<version_v>(key, block)` -- the KEY is the full `uintN_t<version_v,256>` (its 32 little-endian bytes the FIPS key bytes) , the BLOCK and the ANSWER are `uintN_t<version_v,128>` (the block's 16 LE bytes are the block bytes in FIPS input order -- nothing rides a wider carrier; the answer is a u128 the same way -- the byte view spelled through `nth_word`, so the version's word storage order never leaks). The whole cipher is constexpr: the S-box / inverse S-box / Rcon tables are COMPUTED by their constexpr factories (the GF(2^8) inverse by a^254 squaring + the affine map -- nothing hand-copied), the 240-byte schedule + 14 rounds run equally at compile time and at runtime. Tested by its own standalone TU (graph/test/aes_test.hpp + scripts/aes_runner.cpp, linked -lcrypto -- NOT part of run_all_graph_tests: the battery stays OpenSSL-free), separate from the graph fuzzing by contract.
+### aes.hpp ( the mjz_lib root ) -- origin: fix
+The constexpr AES-256 single-block cipher, FIPS-197 exactly (Nk=8, Nb=4, Nr=14), as the author's own struct-driven redesign: `aes_state_t<version_v>` -- the explicit ctor takes the 32-byte `key_t` and expands the 240-byte schedule ONCE (the schedule-reuse contract the free-function faces never had), then the CONST public faces `encrypt_block` / `decrypt_block` take and return the 16-byte `state_t` byte arrays (the FIPS byte order IS the array index order -- no endianness, no wide integer carrier, anywhere), each delegating to its private mutating `*_impl` twin over a copy of the struct. The whole cipher is constexpr (the `MJZ_CX_AL_FN` always-inline flavor throughout) and spelled in the C++20 ranges voice (`std::views::iota` index walks, `std::ranges::transform` / `for_each` / `rotate` / `copy_n`); the S-box / inverse S-box / Rcon / column-mixing tables are COMPUTED by their constexpr factories -- nothing hand-copied. The file rides the mjz_lib root umbrella (`mjz_lib/alllib.hpp` -- the cipher is a byte-array consumer, not a graph kernel) and lives in plain `mjz`. Tested by its own standalone TU (graph/test/aes_test.hpp + scripts/aes_runner.cpp, linked -lcrypto -- NOT part of run_all_graph_tests: the battery stays OpenSSL-free), separate from the graph fuzzing by contract.
 
-#### `le_byte_of<version_v, n_bits>(v, j)` -- line 60
-- summary: the little-endian byte face of a fixed big int: byte j = bits [8j, 8j+8) of the value, spelled `nth_word(j >> 3) >> ((j & 7) * 8)` -- endian-of-the-machine-proof.
-- complexity: O(1) time and space.
-- strengths: the one byte convention every aes.hpp face and the test's OpenSSL differential speak; works for every 64-multiple width.
+#### `aes_state_t<version_v>` (the shape constants + the five aliases) -- line 30
+- summary: the cipher struct: the fixed shape constants (block 16 bytes, key 32, 14 rounds, 4-byte words, 8 key words, 60 expanded words = 240 bytes) and the type aliases that name every face the family speaks (state_t / key_t / schedule_t / word_t / matrix_t); the private members are the 16-byte state scratch and the 240-byte schedule, plus four `views::iota` index ranges the walks ride.
+- complexity: O(1) everything (fixed sizes); the struct itself is 256 bytes of state (16 state + 240 schedule).
+- strengths: every magic number the cipher speaks is named once at the top; the aliases keep every later signature in the file's own vocabulary.
+- weaknesses: the `version_v` template parameter is currently unused inside (the faces are byte arrays -- no word-order plumbing).
+- style: canon (the author's own file).
+- verified: the AES test (every face + every constant through the KAT chain).
+
+#### `multiply_by_x_in_gf256(v)` / `multiply_in_galois_field(a, b)` / `multiplicative_inverse_in_gf256(v)` / `rotate_byte_left_by_bits(v, n)` / `substitute_byte_with_s_box(v)` -- lines 59 / 63 / 76 / 91 / 95
+- summary: the GF(2^8) arithmetic: the xtime step (the modulus x^8+x^4+x^3+x+1 folded into the carry xor), the bit-serial product over the 8 multiplier bits, the multiplicative inverse as the left-to-right square-and-multiply walk over the exponent 0xfe bits (0 maps to 0), the byte rotation, and the S-box entry as the inverse followed by the affine map in its rotation form (inv ^ rol1 ^ rol2 ^ rol3 ^ rol4 ^ 0x63).
+- complexity: each O(8) fixed loops -- O(1), typical == worst == best (the inverse is 8 squarings + 7 muls, ~15 gf-mul steps, all at compile time for the tables).
+- strengths: the entire table construction is derived from the FIPS definition -- a typo anywhere in the tables is impossible by construction; the rotation-form affine map is the textbook identity, verified by the KAT; the KAT + the live OpenSSL differential pin it end to end.
+- weaknesses: the bit-serial product is the per-byte chain -- a T-table (or the log/antilog pair) would be faster per byte at the cost of two 256-entry tables (irrelevant at the current consumers: compile-time table builds and the test fuzz).
+- style: canon.
+- verified: the AES test (the FIPS C.3 KAT chain + every block).
+
+#### `generate_forward_substitution_table()` / `generate_inverse_substitution_table(forward)` + `forward_substitution_table_v` / `inverse_substitution_table_v` / `round_constants_v` / `forward_column_mixing_matrix_v` / `inverse_column_mixing_matrix_v` -- lines 103 / 112 / 123-127 / 128 / 140 / 144
+- summary: the compile-time table factories and their `MJZ_MCONSTANT` tables: the S-box over all 256 inputs, the inverse S-box as the inverse permutation, the Rcon doublings (an 8-slot table, rcon[i] = x^(i-1), indices 1..7 read by the AES-256 schedule), and the two column-mixing matrices spelled as `matrix_t` (the [2 3 1 1] forward circulant and the [14 11 13 9] inverse) -- constant-initialized, .rodata at runtime.
+- complexity: O(256 x ~15 gf steps) build, each O(1) read -- zero runtime cost.
+- strengths: no hand-copied byte anywhere in the lib; the matrices-as-data make apply_column_mixing one generic matrix walk instead of two hand-unrolled circulants.
+- weaknesses: round_constants_v slot 0 is dead (the doubling chain seeds at 1) -- harmless, one byte of .rodata.
+- style: canon.
+- verified: the AES test (the published-table pins + the KAT chain + the differential).
+
+#### `substitute_word_bytes(word)` / `rotate_word_left_by_one_byte(word)` / `substitute_state_bytes(table)` / `apply_round_key(round)` / `apply_row_shifts(inverse)` / `apply_column_mixing(matrix)` -- lines 148 / 156 / 159 / 166 / 175 / 196
+- summary: the six round primitives: the word faces the schedule rides (SubWord, RotWord), the whole-state substitution through either table, the positional key XOR at `key_schedule + 16*round` (a `ranges::transform` over three iterators), the row shifts in both directions (row r rotates left/right by r -- ONE member, the direction is a bool), and the column mix as the generic matrix-vector product over `matrix_t`.
+- complexity: each O(16) or O(16 x 4 gf-mul) fixed -- typical == worst.
+- strengths: the both-directions row shift and the both-matrices column mix are ONE member each (the old design spelled four separate functions); every walk is a named range algorithm; the FIPS flat state order (byte i = state position i) is preserved.
 - weaknesses: none.
 - style: canon.
-- verified: the AES test ( every key/block extraction on both word orders ).
+- verified: the AES test ( every round of every KAT + the differential ) .
 
-#### `u_from_le_bytes<version_v, n_bits, n_bytes>(bytes)` -- line 68
-- summary: the inverse byte face: builds a `uintN_t<version_v, n_bits>` from its first `n_bytes` LE bytes (the rest zero) -- the u128 answer state of both cipher faces (the generic width replaced the old u256-only builder when the block face went 128-bit).
-- complexity: O(n_bytes) time, O(1) space.
-- strengths: `static_assert(n_bytes <= n_bits / 8)` at the face; one builder for every width the cipher speaks.
+#### `expand_key_schedule(cipher_key)` -- line 216
+- summary: the 240-byte AES-256 key schedule (the 60 four-byte words, flat, FIPS order: word w's byte j at [4w+j], the master key's 32 bytes ARE words 0..7 positionally) with the AES-256 extra SubWord at word % 8 == 4 and the RotWord+SubWord+Rcon at word % 8 == 0; the per-word fold is a three-iterator `ranges::transform` writing the new word over the word 8 back.
+- complexity: O(52) word steps, each O(4) -- fixed O(1) (typical == worst); O(240 bytes) space, expanded ONCE per struct.
+- strengths: byte-serial (no 32-bit endianness anywhere -- the schedule bytes compare positionally against any reference); the once-per-key expansion is the struct's whole reason (the block faces ride it).
+- weaknesses: none (the schedule-reuse contract answers the old design's per-call schedule note).
+- style: canon.
+- verified: the AES test ( the FIPS C.3 KAT chain + every fuzz key ) .
+
+#### `encrypt_block_impl(plaintext)` / `decrypt_block_impl(ciphertext)` (the private mutating pair) -- lines 246 / 263
+- summary: the round drivers over the struct's own state scratch: AddRoundKey(0), 13 x (SubBytes, ShiftRows, MixColumns, AddRoundKey), the final (SubBytes, ShiftRows, AddRoundKey(14)) -- and the InvCipher mirror (AddRoundKey(14), rounds 13..1 x (InvShiftRows, InvSubBytes, AddRoundKey, InvMixColumns), the final (InvShiftRows, InvSubBytes, AddRoundKey(0))); the answer is the exchanged-out scratch.
+- complexity: O(1) fixed each (14 rounds x 16 bytes x O(1) primitives, no schedule work); O(1) scratch -- typical == worst.
+- strengths: the exact FIPS round order both ways (the equivalent-inverse-cipher reordering is NOT taken); constexpr + noexcept end to end; the schedule rides the struct.
+- weaknesses: they MUTATE the state scratch -- private by design, the const wrappers are the public contract.
+- style: canon.
+- verified: the AES test ( every KAT + the differential , through the public faces ) .
+
+#### `aes_state_t<version_v>(key_t)` (the explicit ctor) -- line 281
+- summary: constructs the cipher for one key: the 240-byte schedule expansion, nothing else -- the block faces then reuse it for the object's lifetime.
+- complexity: O(1) fixed (52 word steps); the struct is 256 bytes.
+- strengths: the schedule cost is paid once per key, not per block -- the multi-block consumer contract.
 - weaknesses: none.
 - style: canon.
-- verified: the AES test ( every cipher answer rides it out ).
+- verified: the AES test ( the three-blocks-per-key fuzz rounds -- the reuse is pinned by construction ) .
 
-#### `aes_detail_ns::gf_mul(a, b)` / `gf_inv(a)` / `sbox_byte(a)` -- lines 86 / 100 / 112
-- summary: the GF(2^8) arithmetic: the xtime carry-chain product (modulus x^8+x^4+x^3+x+1), the multiplicative inverse as a^254 by repeated squaring (6 squarings, 0 = 0), and the S-box entry as the inverse followed by the affine map (b'_i = b_i + b_(i+4) + b_(i+5) + b_(i+6) + b_(i+7) + c_i, c = 0x63).
-- complexity: gf_mul O(8) fixed; gf_inv O(13 gf_mul) fixed; sbox_byte O(1 gf_inv + 8) fixed -- all O(1), typical == worst (no input-dependent branches).
-- strengths: the entire table construction is derived from the FIPS definition -- a typo anywhere in the tables is impossible by construction; the KAT + the live OpenSSL differential pin it end to end.
-- weaknesses: the per-byte gf_mul is the bit-serial chain -- a T-table (or the log/antilog pair) would be 4x faster per byte at the cost of two 256-entry tables (irrelevant at the current consumers: compile-time KATs and the test fuzz).
+#### `encrypt_block(plaintext)` / `decrypt_block(ciphertext)` (the const public faces) -- lines 284 / 287
+- summary: the public contract: each copies the struct and runs its `*_impl` twin over the copy -- `encrypt_block` / `decrypt_block` are CONST and pure from the caller's view (two threads may share one cipher object; the answer is a fresh `state_t`).
+- complexity: O(1) fixed (the impl pair + one 256-byte struct copy per call); O(1) space.
+- strengths: const + noexcept + constexpr end to end (the static_assert KAT battery runs the const faces in the compiler); the schedule-reuse contract keeps its once-per-key cost while the faces stay shareable.
+- weaknesses: the copy-per-call (256 bytes) is the price of the const face -- in-place callers have the private impl pair; no key-schedule exposure for consumers wanting raw round keys.
 - style: canon.
-- verified: the AES test ( sbox[0..15] + rcon[1..8] against the published FIPS tables + every block ).
+- verified: the AES test ( FIPS-197 C.3 + 6 pinned vectors, compile time AND runtime, both version instantiations, three-blocks-per-key OpenSSL differentials + roundtrips ).
 
-#### `aes_detail_ns::make_sbox()` / `make_inv_sbox()` / `make_rcon()` + the three MJZ_MCONSTANT tables (aes_sbox_v / aes_inv_sbox_v / aes_rcon_v) -- lines 126 / 133 / 141 / 149-151
-- summary: the compile-time table factories: the S-box over all 256 inputs, the inverse S-box as the inverse permutation, the Rcon doublings (rcon[i] = x^(i-1)); all three land as `MJZ_MCONSTANT(auto)` constant-initialized tables (computed at compile time, .rodata at runtime).
-- complexity: O(256 x 13 gf_mul) build, each O(1) read -- zero runtime cost.
-- strengths: no hand-copied byte anywhere in the lib.
-- weaknesses: none.
+#### `decrypt_block(ciphertext)` -- line 287
+- summary: the InvCipher over one block through the same const face (the decrypt mirror of the entry above).
+- complexity: O(1) fixed (same shape as the encrypt face -- the inverse matrix walk is equally 16 gf-muls a round); O(1) space.
+- strengths: the exact FIPS round order (the equivalent-inverse-cipher reordering is NOT taken -- the plain InvCipher keeps the audit trail straight); constexpr + const; decrypt(encrypt(k, b)) == b proven by the fuzz roundtrips.
+- weaknesses: same copy-per-call note.
 - style: canon.
-- verified: the AES test ( the published-table match + the KAT chain ).
-
-#### `aes_detail_ns::make_schedule256(key)` -- line 162
-- summary: the 240-byte AES-256 key schedule (the 60 four-byte words, flat, FIPS order: word w's byte j at [4w+j], the master key's 32 bytes ARE words 0..7 positionally) with the AES-256 extra SubWord at w % 8 == 4 and the RotWord+SubWord+Rcon at w % 8 == 0.
-- complexity: O(52) word steps, each O(4) -- fixed O(1) (typical == worst); O(240 bytes) space.
-- strengths: byte-serial (no 32-bit endianness anywhere -- the schedule bytes compare positionally against any reference); the flat layout makes AddRoundKey a positional XOR (st[i] ^= w[16*round + i]).
-- weaknesses: recomputed per call -- the two public faces are stateless by contract (a schedule-hoisting face would be the obvious extension if a multi-block consumer ever appears).
-- style: canon.
-- verified: the AES test ( the schedule bytes 32..63 against the independent python reference + the KAT chain ).
-
-#### `aes_detail_ns::add_round_key / sub_bytes / inv_sub_bytes / shift_rows / inv_shift_rows / mix_columns / inv_mix_columns` (the aes_state_t primitives) -- lines 194 / 200 / 204 / 210 / 217 / 224 / 234
-- summary: the seven round primitives over the FIPS flat state (st[r + 4c] = s[r][c], i.e. byte i of the block IS state position i): the positional key XOR, the table substitutions, the row rotations (left-r encrypt, right-r decrypt), and the two column mixes (the [2 3 1 1] forward circulant and the [14 11 13 9] inverse).
-- complexity: each O(16) fixed (mix_columns: O(16 gf_mul)) -- typical == worst.
-- strengths: each is a named constexpr step (a debug probe can walk them round by round against a reference); the inverse pair is spelled symmetrically (the inv_shift_rows mod arithmetic (c + 4 - r) & 3 avoids the negative-mod trap).
-- weaknesses: none.
-- style: canon.
-- verified: the AES test ( the C.3 schedule row against the independent python + the KAT chain + the full differential ).
-
-#### `aes256_encrypt_block<version_v>(key, block)` -- line 258
-- summary: one FIPS-197 AES-256 block: AddRoundKey(0), 13 x (SubBytes, ShiftRows, MixColumns, AddRoundKey), then the final (SubBytes, ShiftRows, AddRoundKey(14)); key = the u256's 32 LE bytes, block = the u128's 16 LE bytes, answer a u128.
-- complexity: O(1) fixed (one 240-byte schedule + 14 rounds x 16 bytes x O(1) primitives); O(1) stack space -- typical == worst.
-- strengths: pure + noexcept + constexpr end to end (the static_assert KAT battery runs it in the compiler); the key-u256 / block-u128 split is stated at the face and pinned by the OpenSSL differential.
-- weaknesses: per-call schedule (see make_schedule256); no key-schedule reuse face yet.
-- style: canon.
-- verified: the AES test ( FIPS-197 C.3 + 6 pinned vectors, compile time AND runtime, both word orders ( the u256 key face and the u128 block face ) , 60k+ live OpenSSL encrypt differentials ).
-
-#### `aes256_decrypt_block<version_v>(key, block)` -- line 283
-- summary: the FIPS-197 InvCipher over one block: AddRoundKey(14), rounds 13..1 x (InvShiftRows, InvSubBytes, AddRoundKey, InvMixColumns), the final (InvShiftRows, InvSubBytes, AddRoundKey(0)) -- the same flat state, the same schedule, the u128 block face.
-- complexity: O(1) fixed (same shape as the encrypt face -- the InvMixColumns gf_mul chain is equally 16 muls a round); O(1) stack space.
-- strengths: the exact FIPS round order (the equivalent-inverse-cipher reordering is NOT taken -- the plain InvCipher keeps the audit trail straight); constexpr + pure; decrypt(encrypt(k, b)) == b proven by the fuzz roundtrips.
-- weaknesses: same per-call schedule note.
-- style: canon.
-- verified: the AES test ( every KAT + 10000+ live OpenSSL decrypt differentials + roundtrips, both word orders ).
+- verified: the AES test ( every KAT + the live OpenSSL decrypt differentials + roundtrips, both version instantiations ).
 
 ### opt/ai.hpp -- origin: fix
 Interval abstract-interpretation driver over iv_ns (interval.hpp carries the real doc banner): chaotic round-robin solve with client-chosen widening points, a patience cap, and post-fixpoint narrowing. Verdict: algorithmically sound and the callback policy split is exemplary; the driver mechanics are where the canon's worklist discipline is skipped.

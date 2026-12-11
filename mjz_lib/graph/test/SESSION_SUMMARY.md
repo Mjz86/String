@@ -1,4 +1,184 @@
-# the session summary ( fix branch , 2026-12-11 , the 99bcd55+22d1969 absorptions : the AES file re-restore then the u128 block&ret task + the short-circuit theory round )
+# the session summary ( fix branch , 2026-12-11 , the 635b3d6 absorption : the cipher 's root-home re-restore + the AES gate + the minijzc vendor re-sync )
+
+## the ask
+
+one turn , riding the standing protocol ( the upstream loop at open /
+per-commit / close , the four docs , the zip with .git for BOTH repos ,
+one last loop check ) : the session-start nudge carried the minijz
+collatz audit terminal ( --print-ir --emit=c on
+examples/audit/aa11_collatz.mjz , oracle 118 9232 305643 == compiled ,
+the SSA/destroy dumps green ) plus " also pull
+https://github.com/Mjz86/minijzc " and " also test the new AES " .
+
+## where the round stood at open
+
+- upstream at open : origin/fix @ 635b3d6 " updated algo " -- the
+  author 's re-land of the u128 round . the commit absorbed the whole
+  doc+test payload ( ALGO re-anchored to the u128 face , aes_test.hpp
+  u128-rewired , SESSION_SUMMARY/CONTINUE/IMPORTANT reshaped ) but the
+  aes.hpp FILE ITSELF was dropped : graph/opt/aes.hpp deleted ( -317 )
+  , its opt/alllib.hpp guard removed , and a NEW ` #if
+  __has_include("aes.hpp") ` include added to the ROOT
+  mjz_lib/alllib.hpp -- a MOVE whose new-home file never landed ( the
+  git-add-u shape , the FOURTH drop , and the first that was a move )
+  . the tree built green ( the guards hide the absence ) while
+  aes_test.hpp 's ` #include "../opt/aes.hpp" ` pointed at nothing and
+  ALGO documented a file the tree did not carry .
+- the minijzc side : main @ 26ab350 ( the author 's own vendor re-sync
+  note -- the vendored mjz_lib " mirrors the String fix branch @
+  0a90f1d " , a hash our rebuilt history does not carry ; content is
+  the u128 face , so classify by CONTENT per the round-TEN pitfall )
+  . the vendor itself is gitignored and rides the zip -- a fresh clone
+  has NO mjz_lib , so the re-vendor is always the first minijzc task .
+
+## what shipped
+
+- THE ROOT-HOME RE-RESTORE ( the absorption debt ) : mjz_lib/aes.hpp
+  rebuilt at the home the author 's umbrella edit names -- his own
+  8d76c6f text ( blob 43b50cc , the u256 face ) as the base , the
+  u128 reface re-applied exactly per the ALGO contract ( the 12
+  exact-byte replacements , each refusing a zero-match ) : the two
+  faces take the block as uintN_t<version_v,128> and answer a u128
+  ( the key stays the full u256 ) , u256_from_le_bytes generalized to
+  u_from_le_bytes<version_v, n_bits, n_bytes> ( static_assert
+  n_bytes <= n_bits/8 ) , the banner restated ( nothing rides a wider
+  carrier ) , the include + guard re-homed ( "uintN.hpp" ,
+  MJZ_SRC_aes_FILE_ ) . the namespace STAYS graph_ns::opt_ns ( the
+  author kept aes_test.hpp 's ` using opt_ns::... ` spellings in his
+  re-land , and the all-non-test-in-graph_ns ruling stands -- the
+  FILE moved , the namespace did not ) .
+- the two companions : aes_test.hpp 's include repointed ( ../opt/
+  aes.hpp -> ../../aes.hpp , the banner line updated ) and
+  scripts/aes_runner.cpp recreated ( the -lcrypto TU the docs claim
+  -- it was lost with the never-pushed trio ; the doc-claims-vs-tree
+  check caught both ) .
+- ALGO 's aes section re-anchored to the re-homed file : the section
+  retitled " aes.hpp ( the mjz_lib root ) " , the family banner names
+  the root-umbrella ride , every line citation re-anchored ( 62 / 71 /
+  88-102-114 / 128-135-143-151-153 / 165 / 196..236 / 262 / 287 -- the
+  rebuilt file drifted +2/+3 from the banner reface , the re-anchor
+  rule applied ) .
+- THE AES GATES ( " also test the new AES " ) : the compile-time KAT
+  battery fires in the runner build itself ( both word orders ) ;
+  runtime seed 1 x 2,000 = 12,028 checks 0 fails ; seeds 2/3/4 x
+  20,000 = 3 x 120,028 checks 0 fails ; ASAN+UBSAN 2,000 iters clean
+  ; the strict warning face clean on gcc ( the full -W set ,
+  -fsyntax-only ) ; the root-umbrella face proven by a live-call TU
+  through mjz_lib/alllib.hpp ( the include the author added now finds
+  its file ) ; AND the same battery against the VENDORED copy ( the
+  minijzc-side mjz_lib , seed 42 x 3,000 = 18,028 checks 0 fails --
+  the vendor is the tested face , not a copy of faith ) .
+- THE MINIJZC VENDOR RE-SYNC : the vendored mjz_lib rebuilt as the
+  byte-mirror of the restored String tree , cmake obtained ( pip
+  wheel -- the box had none ) , the FULL build green on the vendor
+  ( minijz + minijz_unit_tests , the header-only TU = the second
+  instantiation oracle ) , and the gates re-run : units 6495/0 ,
+  selftest 208/0 , demo 206/0 , --fuzz=100 window 0 mismatches ,
+  --fuzz-kernels=8000 clean . no consumer-code changes ( the vendor
+  is gitignored -- it rides the zip , exactly the author 's 26ab350
+  shape ) ; the minijzc CONTINUE/SUMMARY carry the vendor-re-sync
+  note .
+- the graph gates on the String side : battery 12/0 , graph fuzz
+  smoke 60 iters ( 344,386 + 1,261,658 div-magic checks , 0 fails ) .
+
+## the landmines
+
+- THE MOVED-FILE RE-LAND ( the new pitfall , logged in IMPORTANT ) :
+  an umbrella include edit that names a NEW home is the signature of a
+  move the re-land dropped -- restore at the NEW home ( the umbrella
+  names it ) , repoint the direct includers , and re-anchor the docs ;
+  restoring at the OLD home leaves the author 's own edit dark and
+  quietly reverts his move . AND THE MID-LOOP PAYOFF : the author
+  landed his own root file TWENTY MINUTES after his re-land ( 41766ef
+  " Create aes.hpp " ) -- a full REDESIGN ( the struct faces ) , not
+  the restore 's content . published-beats-regenerated again : the
+  merge took his file ( --theirs ) , the restore retired as the base
+  , and the rewire rode his faces . the restore 's value was holding
+  the home + the gates , never the bytes .
+- the aes.hpp line drift after the reface is NON-UNIFORM ( +2 before
+  the byte faces , +3 past the u_from_le_bytes insertion -- the
+  extra template param line ) -- the ALGO re-anchor rule exists for
+  exactly this and was applied rather than trusted .
+
+## the mid-loop landing ( 41766ef , absorbed the same session )
+
+- upstream moved MID-LOOP ( the post-commit fetch ) : origin/fix @
+  41766ef " Create aes.hpp " -- the author 's OWN root file , a
+  complete redesign : ` mjz::aes_state_t<version_v> ` , the explicit
+  ctor takes the 32-byte key and expands the 240-byte schedule ONCE
+  ( the schedule-reuse contract the free-function faces never had ) ,
+  ` encrypt_block ` / ` decrypt_block ` take and return the 16-byte
+  byte arrays , the whole thing in the C++20 ranges voice ( views::
+  iota index walks , ranges::transform/for_each/rotate/copy_n ) ,
+  namespace mjz , guard MJZ_SRC_OPT_aes_FILE_ kept . the merge took
+  his file over our restore ( --theirs , published-beats-
+  regenerated ) ; the probe against FIPS C.3 + OpenSSL PASSED on his
+  faces before any rewire ( the constexpr KAT fires in the compiler )
+  .
+- THE REWIRE : aes_test.hpp rewritten to the struct faces -- the KAT
+  table kept verbatim ( the same seven vectors ) , the byte builders
+  ( le_bytes_of ) replace the uintN_t limb faces , the two VERSION
+  instantiations replace the two word orders ( the struct is
+  version-templated ; the byte faces carry no word order ) , the
+  fuzz draws THREE blocks per key through ONE cipher object ( the
+  schedule-reuse contract pinned by construction ) , the OpenSSL
+  differential + the roundtrip kept . ONE API lesson : the block
+  faces are MUTATING members ( they write the state scratch ) -- the
+  cipher local is NOT const ( the first draft 's const cipher died
+  at the qualifier check ) .
+- ALGO 's aes section rewritten for the struct design ( the nine
+  entries : the struct + the GF five + the tables + the six
+  primitives + the schedule + the ctor + the two faces ) with the
+  honest complexity lines ( everything fixed-size , the once-per-key
+  schedule , the mutating-member note , the dead rcon slot 0 ) .
+- THE GATES on the author 's faces : compile-time KATs both version
+  instantiations ; seed 1 x 2,000 = 36,028 + seeds 2/3/4 x 20,000 =
+  3 x 360,028 checks 0 fails ; ASAN+UBSAN clean ; the strict warning
+  face clean ; battery 12/0 ; graph fuzz smoke 30 iters 177,631 +
+  652,474 div-magic checks 0 fails .
+- THE MINIJZC TASK COMMITS ( the same fetch ) : 5c3969b added the
+  emitted aa11_collatz.c then fb112e3 removed it with the task line
+  " the string upstream has tasks to do , such as AES , but this
+  upstream also has task of minimizing gotos in emitted C " -- the
+  collatz audit C is the reference target for the goto-minimization
+  round ( the open threads : try_if 's terminal-arm ladder behind the
+  j == NONE bail , the && double-test recovery ) .
+
+## the second mid-loop landing ( 6287a17 , absorbed the same session )
+
+- upstream moved AGAIN ( the post-commit fetch ) : 6287a17 " updated
+  algo " -- the author 's own refinement of his cipher : every member
+  moved to MJZ_CX_AL_FN ( the always-inline constexpr flavor ) , and
+  the public faces became CONST wrappers ( encrypt_block /
+  decrypt_block copy the struct and run the private mutating
+  encrypt_block_impl / decrypt_block_impl over the copy -- the
+  thread-safety note the ALGO section carried as a weakness , PAID by
+  the author himself ) . the merge was clean ; ONE compile stop on
+  his side : decrypt_block 's body passed ` plaintext ` ( the encrypt
+  parameter ) to decrypt_block_impl -- a copy-paste typo , the fix is
+  the one token ` ciphertext ` .
+- the gates re-run on the refined faces : the compile-time KAT battery
+  ( both version instantiations ) , seed 1 x 2,000 = 36,028 + seed 5
+  x 20,000 + seed 9 x 3,000 = 54,028 checks 0 fails , ASAN+UBSAN
+  clean , the strict warning face clean , battery 12/0 .
+- the test rode the new contract : the cipher locals are CONST now (
+  the faces are ) ; ALGO re-anchored again ( the impl pair entry , the
+  const-face entry , the retired mutating note , the copy-per-call
+  weakness stated ) .
+- THE MINIJZC TASKS ( the same fetch ) : 798e060 the Ghidra-O3 note (
+  " idk how gcc+ghidra O3 produced so much less gotoes " -- the O3
+  dump 's maxalt tests carry NO copy chains : the coalescing lever )
+  and 624b91c the CLI ask ( emit plain unstructured C + create and
+  fuzz-test the C emitter ) -- BOTH landed the same session on the
+  minijzc side : the goto-minimization round ( the short-circuit
+  recovery , the terminal-arm no-join form , the entry-first arm
+  walks , the label sweep 's brace pass , the size-gated
+  shared-suffix cut -- the collatz 34 -> 22 gotos , the corpus
+  159 -> 142 , every gate green incl the strong native gate ) and
+  the CLI round ( --emit=c-plain , --fuzz-c-emitter , the selftest
+  riding K=4 of it ) .
+
+## the prior round ( 2026-12-11 , the 99bcd55+22d1969 absorptions : the AES file re-restore then the u128 block&ret task + the short-circuit theory round )
 
 ## the ask
 

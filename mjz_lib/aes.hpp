@@ -57,7 +57,7 @@ private:
   state_t state_{};
   schedule_t key_schedule{};
   MJZ_CX_AL_FN static uint8_t multiply_by_x_in_gf256(uint8_t value) noexcept {
-    return uint8_t((value << 1) ^ ((value & 0x80u) ? 0x1bu : 0u));
+    return uint8_t(uint8_t(value << 1) ^ uint8_t((value & 0x80u) ? 0x1bu : 0u));
   }
   MJZ_CX_AL_FN static uint8_t
   multiply_in_galois_field(uint8_t multiplicand, uint8_t multiplier) noexcept {
@@ -285,7 +285,7 @@ public:
     return aes_state_t(*this).encrypt_block_impl(plaintext);
   }
   MJZ_CX_AL_FN state_t decrypt_block(state_t ciphertext) const noexcept {
-    return aes_state_t(*this).decrypt_block_impl(plaintext);
+    return aes_state_t(*this).decrypt_block_impl(ciphertext);
   }
 };
 };     // namespace mjz
