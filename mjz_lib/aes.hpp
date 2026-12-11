@@ -56,10 +56,10 @@ private:
       std::views::iota(key_size_words_v, expanded_key_size_words_v);
   state_t state_{};
   schedule_t key_schedule{};
-  MJZ_CX_FN static uint8_t multiply_by_x_in_gf256(uint8_t value) noexcept {
+  MJZ_CX_AL_FN static uint8_t multiply_by_x_in_gf256(uint8_t value) noexcept {
     return uint8_t((value << 1) ^ ((value & 0x80u) ? 0x1bu : 0u));
   }
-  MJZ_CX_FN static uint8_t
+  MJZ_CX_AL_FN static uint8_t
   multiply_in_galois_field(uint8_t multiplicand, uint8_t multiplier) noexcept {
     uint8_t product{};
     for (MJZ_UNUSED const uintlen_t bit_index :
@@ -72,7 +72,7 @@ private:
     }
     return product;
   }
-  MJZ_CX_FN static uint8_t
+  MJZ_CX_AL_FN static uint8_t
   multiplicative_inverse_in_gf256(uint8_t value) noexcept {
     if (value == 0) {
       return 0;
@@ -87,18 +87,19 @@ private:
     }
     return result;
   }
-  MJZ_CX_FN static uint8_t
+  MJZ_CX_AL_FN static uint8_t
   rotate_byte_left_by_bits(uint8_t value, uintlen_t bit_count) noexcept {
     return uint8_t((value << bit_count) | (value >> (8 - bit_count)));
   }
-  MJZ_CX_FN static uint8_t substitute_byte_with_s_box(uint8_t value) noexcept {
+  MJZ_CX_AL_FN static uint8_t
+  substitute_byte_with_s_box(uint8_t value) noexcept {
     const uint8_t inverse = multiplicative_inverse_in_gf256(value);
     return uint8_t(inverse ^ rotate_byte_left_by_bits(inverse, 1) ^
                    rotate_byte_left_by_bits(inverse, 2) ^
                    rotate_byte_left_by_bits(inverse, 3) ^
                    rotate_byte_left_by_bits(inverse, 4) ^ 0x63u);
   }
-  MJZ_CX_FN static std::array<uint8_t, 256>
+  MJZ_CX_AL_FN static std::array<uint8_t, 256>
   generate_forward_substitution_table() noexcept {
     std::array<uint8_t, 256> table{};
     std::ranges::transform(std::views::iota(uintlen_t{}, uintlen_t{256}),
@@ -107,7 +108,8 @@ private:
                            });
     return table;
   }
-  MJZ_CX_FN static std::array<uint8_t, 256> generate_inverse_substitution_table(
+  MJZ_CX_AL_FN static std::array<uint8_t, 256>
+  generate_inverse_substitution_table(
       const std::array<uint8_t, 256> &forward_table) noexcept {
     std::array<uint8_t, 256> inverse_table{};
     std::ranges::for_each(std::views::iota(uintlen_t{}, uintlen_t{256}),
@@ -142,7 +144,8 @@ private:
   inverse_column_mixing_matrix_v{
       {word_t{0x0e, 0x0b, 0x0d, 0x09}, word_t{0x09, 0x0e, 0x0b, 0x0d},
        word_t{0x0d, 0x09, 0x0e, 0x0b}, word_t{0x0b, 0x0d, 0x09, 0x0e}}};
-  MJZ_CX_FN static word_t substitute_word_bytes(const word_t &word) noexcept {
+  MJZ_CX_AL_FN static word_t
+  substitute_word_bytes(const word_t &word) noexcept {
     word_t substituted_word{};
     std::ranges::transform(word, substituted_word.begin(),
                            [](uint8_t value) noexcept {
@@ -150,17 +153,17 @@ private:
                            });
     return substituted_word;
   }
-  MJZ_CX_FN static void rotate_word_left_by_one_byte(word_t &word) noexcept {
+  MJZ_CX_AL_FN static void rotate_word_left_by_one_byte(word_t &word) noexcept {
     std::ranges::rotate(word, word.begin() + 1);
   }
-  MJZ_CX_FN void substitute_state_bytes(
+  MJZ_CX_AL_FN void substitute_state_bytes(
       const std::array<uint8_t, 256> &substitution_table) noexcept {
     std::ranges::transform(state_, state_.begin(),
                            [&substitution_table](uint8_t value) noexcept {
                              return substitution_table[value];
                            });
   }
-  MJZ_CX_FN void apply_round_key(uintlen_t round_index) noexcept {
+  MJZ_CX_AL_FN void apply_round_key(uintlen_t round_index) noexcept {
     const uintlen_t round_offset = round_index * block_size_bytes_v;
     std::ranges::transform(
         state_.begin(), state_.end(), key_schedule.begin() + round_offset,
@@ -169,7 +172,7 @@ private:
           return uint8_t(state_byte ^ key_byte);
         });
   }
-  MJZ_CX_FN void apply_row_shifts(bool inverse_direction = false) noexcept {
+  MJZ_CX_AL_FN void apply_row_shifts(bool inverse_direction = false) noexcept {
     std::ranges::for_each(
         state_row_indices_v | std::views::drop(1),
         [&](uintlen_t row_index) noexcept {
@@ -190,7 +193,7 @@ private:
               });
         });
   }
-  MJZ_CX_FN void apply_column_mixing(const matrix_t &coefficients) noexcept {
+  MJZ_CX_AL_FN void apply_column_mixing(const matrix_t &coefficients) noexcept {
     state_t mixed_state{};
     std::ranges::for_each(
         state_column_indices_v, [&](uintlen_t column_index) noexcept {
@@ -210,7 +213,7 @@ private:
         });
     state_ = mixed_state;
   }
-  MJZ_CX_FN void expand_key_schedule(const key_t &cipher_key) noexcept {
+  MJZ_CX_AL_FN void expand_key_schedule(const key_t &cipher_key) noexcept {
     std::ranges::copy(cipher_key, key_schedule.begin());
     std::ranges::for_each(
         expanded_key_word_indices_v, [&](uintlen_t word_index) noexcept {
@@ -240,12 +243,7 @@ private:
               });
         });
   }
-
-public:
-  MJZ_CX_FN explicit aes_state_t(key_t cipher_key) noexcept {
-    expand_key_schedule(cipher_key);
-  }
-  MJZ_CX_FN state_t encrypt_block(state_t plaintext) noexcept {
+  MJZ_CX_AL_FN state_t encrypt_block_impl(state_t plaintext) noexcept {
     state_ = plaintext;
     apply_round_key(0);
     std::ranges::for_each(std::views::iota(uintlen_t{1}, round_count_v),
@@ -261,7 +259,8 @@ public:
     apply_round_key(round_count_v);
     return std::exchange(state_, {});
   }
-  MJZ_CX_FN state_t decrypt_block(state_t ciphertext) noexcept {
+
+  MJZ_CX_AL_FN state_t decrypt_block_impl(state_t ciphertext) noexcept {
     state_ = ciphertext;
     apply_round_key(round_count_v);
     std::ranges::for_each(
@@ -276,6 +275,17 @@ public:
     substitute_state_bytes(inverse_substitution_table_v);
     apply_round_key(0);
     return std::exchange(state_, {});
+  }
+
+public:
+  MJZ_CX_AL_FN explicit aes_state_t(key_t cipher_key) noexcept {
+    expand_key_schedule(cipher_key);
+  }
+  MJZ_CX_AL_FN state_t encrypt_block(state_t plaintext) const noexcept {
+    return aes_state_t(*this).encrypt_block_impl(plaintext);
+  }
+  MJZ_CX_AL_FN state_t decrypt_block(state_t ciphertext) const noexcept {
+    return aes_state_t(*this).decrypt_block_impl(plaintext);
   }
 };
 };     // namespace mjz
