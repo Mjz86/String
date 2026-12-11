@@ -89,3 +89,6 @@
 #if __has_include("structure.hpp")
 #include "structure.hpp"
 #endif
+#if __has_include("semicolor.hpp")
+#include "semicolor.hpp"
+#endif

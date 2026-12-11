@@ -1,4 +1,129 @@
-# the session summary ( fix branch , 2026-12-11 , the 635b3d6 absorption : the cipher 's root-home re-restore + the AES gate + the minijzc vendor re-sync )
+# the session summary ( fix branch , 2026-12-11 , the semicolor round : the author 's KMS paste restyled + the exponential SDP relaxation + the hang hunt )
+
+## the ask
+
+one turn , riding the standing protocol ( the upstream loop at open /
+per-commit / close , the four docs , the zip with .git , one last loop
+check ) : " make the new color algorithm author style make it a header
+constexpr and more if possible try to improve its algorithmic complexity
+and such do fuzzing and coverage and doc for it " -- the new color
+algorithm being the 94731e8 paste ( opt/semicolor.hpp , the KMS SDP
+coloring , a non-repo-style 802-line C++20 TU with its own main ( ) ,
+no version_v , jagged vector-of-vector matrices , std::mt19937 + libm )
+-- PLUS the exponential-potential variant the message spec 'd in full :
+minimize sum_edges exp ( alpha < x_u , x_v > ) , alpha = 5 , the
+tangent-projected gradient on the unit sphere , k random centers ,
+local recoloring , the Gram-matrix SDP view .
+
+## where the round stood at open
+
+- upstream at open : origin/fix @ 94731e8 " make this work and author
+  style " -- the author 's own landing of the paste . the tree 's
+  semicolor.hpp was ( 1 ) SYNTACTICALLY BROKEN ( the destructured
+  binding at l.483 lost its bracket -- the display-eaten-bracket
+  pitfall , confirmed AGAIN , this time in the landed file ) , ( 2 )
+  not the repo 's style at all ( namespace kms , <random> , no
+  version_v , no CSR , a KMS_NO_MAIN-guarded main ) , ( 3 ) NOT
+  included anywhere ( the opt/alllib.hpp umbrella never got the guard
+  -- the silent-absence trap the __has_include family carries ) , and
+  ( 4 ) documented NOWHERE ( the ALGO catalog never heard of it ) .
+- the four docs carried the AES round 's state ( the cipher at the
+  mjz_lib root , the minijzc vendor re-synced ) -- nothing about the
+  coloring family .
+
+## what shipped
+
+- THE REWRITE ( opt/semicolor.hpp , 1160 lines , the whole family in
+  the repo 's own voice ) : every double SELF-COMPUTED ( cx_sqrt_ by
+  Newton off the exponent-halving bit seed with the parity rescale ,
+  cx_exp_ by the 2^k-reduced 18-term Taylor pair with the two-part
+  ln2 , cx_floor_ by mantissa masks -- no libm face anywhere , so the
+  pipeline is constexpr on every box and BIT-IDENTICAL across boxes )
+  ; the splitmix64 rng with the Irwin-Hall-12 normal stand-in ( one
+  stream threads the whole pipeline , the rng passes BY REFERENCE ) ;
+  the cyclic Jacobi eigensolver over TWO FLAT n*n arenas ; the POCS
+  kernel ( find_vector_coloring ) with the paper 's over-relaxation
+  and the best-iterate factoring ; the KMS engine ( kms_engine_t --
+  the Wigderson splits , the random-center capture , the Lemma-5.1
+  recursion ) ; THE EXPONENTIAL RELAXATION (
+  descend_exponential_potential -- the spec 's exact box : g_v =
+  alpha sum_u e^alpha<x_v,x_u> ( x_u - <x_v,x_u> x_v ) , the capped
+  sphere step x_v <- normalize ( x_v - eta g_v min ( 1 , 1/||g_v|| ) )
+  , the quiet-round exit , the report CARRYING the vectors ) ; the
+  shared rounding tail ( k random centers , argmax , the first-fit
+  repair , the compaction ) ; the six-phase on_progress events face +
+  the plain pair faces ( color_graph_sdp / color_graph_sdp_exponential
+  ) . wired into opt/alllib.hpp .
+- THE HANG HUNT ( the fuzz 's own find , three real bugs ) : ( 1 ) the
+  ONE-PASS degree init merged the mark pass into the count pass --
+  the not-yet-marked neighbors under-counted , the removal decrements
+  underflowed uintlen_t-huge , and the Wigderson loop never satisfied
+  its break ( 29 MILLION iterations , the s84 fuzz caught it at
+  iteration 2 -- the instrumented-loop hunt with per-iteration
+  counters , the SIGTERM phase tracker refused to build , the
+  input-dump probe finally pinned it ) ; fixed by the two-pass init .
+  ( 2 ) the PARALLEL-ARC Nv multiset -- a row with duplicate targets
+  put a vertex twice in the neighborhood , the per-arc decrement loop
+  double-decremented the hub degree to -2 ( the probe : n=3 , row 0 =
+  [ 2 , 2 ] , row 2 = [ 1 , 0 , 0 ] , |S|=1 , maxdeg=4294967294 )
+  ; fixed by the epoch-stamped DISTINCT-neighbor walks ( the
+  layout.hpp trick , now in the family ) . ( 3 ) the greedy-default
+  palette call read the junk rows RAW ( color.hpp 's greedy is
+  main-born and indexes colors [ j ] for raw targets -- the ASAN
+  heap-buffer-overflow on the fuzz 's junk-target face ) ; fixed by
+  computing the degree upper bound in-kernel ( max clean out-degree +
+  1 ) instead of calling the greedy at all . TWO MATH BUGS the
+  validation sweep caught before any of it landed : the log2e literal
+  0x1.71547652B82FEp+1 was the DOUBLED constant ( exp off by 6e-8 at
+  x=1 -- p+0 is the correct spelling ) and the ln2_hi mask literal
+  carried 17 hex digits ( silently truncated ) ; the floor 's
+  positive path also added a spurious mantissa increment ( every
+  positive non-integral floored UP one ) -- the 2-ulp validation
+  sweep vs libm over [ -60 , 60 ] x 120k points now reads sqrt 1 ulp
+  / exp ~ 12 ulp worst .
+- THE EXPONENTIAL VARIANT 's own bug : the fixed-eta first-round
+  overshoot could RAISE the potential ( the monotone gate failed at
+  seed 1000006 ) -- the capped step ( the per-vertex gradient rescaled
+  when its own norm exceeds one , the angular step stays <= eta
+  radians ) keeps the descent non-exploding while the small gradients
+  ride unscaled .
+- THE GATES : the battery ( graph_kernels_test.hpp 's new
+  semicolor_tests -- the 2-ulp math pins , the splitmix same-bits pin ,
+  the COMPILE-TIME KAT : both pipelines run INSIDE the constant
+  evaluation and the static_asserts pin legality + counts + tau +
+  the descent 's monotone verdict ( the transient-vector discipline
+  -- a constexpr vector VARIABLE cannot persist , the verdicts must
+  be scalars out of the evaluation ) , the runtime shapes C5 / K4 /
+  Petersen / K33 / K8 with the singleton-fallback pin and the
+  single-edge convergence pin ( 505 rounds to the 1e-6 tolerance ,
+  the potential under 0.01 near the e^-5 floor ) ) -- 12 suites / 0
+  failed . the s84 fuzz round ( ONE instantiation for the degenerate
+  and live shapes alike , the legality oracle , the count bounds , the
+  determinism gate , the events stream , the junk-target tolerance ,
+  the k / alpha / eta knob sweep , the kernel faces directly -- the
+  empty guard , the C5 tau contract ( NOT the clique : the 4-simplex
+  bound -1/3 is above the -1/2 + eps target , the SDP honestly
+  infeasible there -- the first fuzz draft failed exactly this ) ,
+  the broken-coloring repair oracle ) : 60 iterations x 4 seeds
+  ( 1 / 2 / 7 / 42 ) , 346k+ checks per run , 0 fails ; the named
+  shapes extended with K8 ( the unaccepted-capture singleton site )
+  , K16 and the 20-cycle ( the wide t_cap branch ) . ASAN+UBSAN on
+  the focused s84 TU : 40 seeds , 13k checks , 0 fails , and it
+  CAUGHT the greedy-OOB above . the strict warning face clean .
+  COVERAGE : 96.18 % lines / 99.32 % branches executed in the fuzz
+  TU alone ( the battery covers the convergence + empty-events +
+  singleton paths on top ) -- the residual dark is the defensive
+  guards ( nan / inf / denormal / the paranoia slot ) and the
+  probabilistic unaccepted-capture tail , documented as such .
+- THE DOCS : ALGO.md 's new semicolor section ( 11 entries , every
+  line citation anchored to the delivered file , the complexity lines
+  with the typical / worst / amortized split the ledger demands ) ;
+  IMPORTANT.md +6 pitfalls ( the one-pass underflow , the
+  parallel-arc set , the constexpr-vector KAT , the hex-literal
+  trap , the clique-is-not-vector-3-colorable , the greedy-reads-raw
+  ) ; the CONTINUE ledger carries the family 's open todos .
+
+## the prior round ( 2026-12-11 , the 635b3d6 absorption : the cipher 's root-home re-restore + the AES gate + the minijzc vendor re-sync )
 
 ## the ask
 

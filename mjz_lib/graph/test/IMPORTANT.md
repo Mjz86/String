@@ -56,6 +56,46 @@ YOU MUST CHECK UPSTREAM LOOP AT:
 clang++ -std=c++2a -O3   -g   -fconstexpr-steps=55555555 -fexperimental-library  -march=native   -Wall -Wextra  -Walloca -Wcast-align -Wcast-qual -Wctor-dtor-privacy -Wdeprecated-copy-dtor -Wdouble-promotion -Wenum-conversion -Wfloat-equal -Wformat-signedness -Wformat=2 -Wmismatched-tags  -Wmultichar -Wnon-virtual-dtor -Woverloaded-virtual -Wpointer-arith -Wrange-loop-construct -Wshadow -Wuninitialized -Wvla -Wwrite-strings -Wsign-conversion -Wdelete-non-virtual-dtor  -ferror-limit=30       -lstdc++
 
 ## common pitfalls ( DO NOT REMOVE)( MAY ADD ENTRIES):
+THE ONE-PASS DEGREE-INIT UNDERFLOW ( the semicolor round ) : merging
+  the two-pass subset init ( mark every member , THEN count the
+  degrees ) into one pass under-counts the not-yet-marked neighbors ,
+  the later per-arc removal decrements underflow past uintlen_t-huge ,
+  and the max-degree loop NEVER satisfies its break -- a silent
+  29-million-iteration hang the fuzz caught only at iteration 2 . the
+  two passes stay two passes ( or the epoch stamp below ) .
+THE PARALLEL-ARC NEIGHBOR SET ( the semicolor round ) : a CSR row with
+  DUPLICATE targets makes the neighborhood a MULTISET -- every
+  per-neighbor accounting ( the degree decrement , the parity DFS )
+  fires the duplicate twice and the bookkeeping goes negative . the
+  epoch-stamped walk ( hit [ x ] == epoch dedups inside the loop , the
+  counter++ per user ) is the family 's own answer ( layout.hpp 's
+  trick , now in semicolor.hpp too ) .
+THE CONSTEXPR-VECTOR KAT ( the semicolor round ) : a constexpr
+  VARIABLE of std::vector type cannot persist ( the constant
+  initializer 's operator new is the error ) -- run the whole
+  pipeline INSIDE a constexpr lambda and static_assert the SCALAR
+  verdicts out of the evaluation ( every vector dies inside it ,
+  the transient-allocation rule ) . the AES KATs return scalars for
+  exactly this reason .
+THE HEX-LITERAL CONSTANTS TRAP ( the semicolor round ) : two ways a
+  hex float lies . one : 0x1.71547652B82FEp+1 is the DOUBLED log2 ( e )
+  ( the correct spelling is p+0 ) and the exp built on it was off at
+  1e-7 . two : a mask literal with SEVENTEEN hex digits truncates
+  silently under -w ( the ln2_hi mask ) . every hex float constant
+  must be validated against a known decimal BEFORE the math that
+  rides it ( the published-wins rule , now for math constants too ) .
+THE CLIQUE-IS-NOT-VECTOR-3-COLORABLE ( the semicolor round ) : the
+  vector ( 3 + eps ) -coloring SDP feasibility contract only holds
+  for 3-colorable inputs -- a K4 's simplex bound is -1/3 , ABOVE the
+  -1/2 + eps target , and the tau check on a clique fails LEGITIMATELY
+  ( the first fuzz draft did exactly this with K4 ) . the tau gates
+  ride the 3-colorable shapes ( C5 , the bipartite family ) .
+THE GREEDY-READS-RAW-ROWS ( the semicolor round ) : color.hpp 's
+  greedy is MAIN-BORN and indexes colors [ j ] for the RAW row targets
+  -- junk targets OOB ( the ASAN catch ) . a fix-branch face that
+  wants a junk-tolerant palette bound computes the degree upper bound
+  in-kernel ( max clean out-degree + 1 ) instead of calling the
+  greedy at all .
 GCC ASAN+UBSAN make the constexpr path pointer math not work
 MSVC RARELY MISCOMPILES with BIG binaries
 the square braket is not rendered in ANSI display ( <- MUST READ ,

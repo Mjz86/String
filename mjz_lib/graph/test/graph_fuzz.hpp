@@ -139,6 +139,14 @@ SOFTWARE.
 //     see optimize.hpp ) , the timeline colorer ( the packed and the
 //     unpacked key forms answer identically , overlapping timelines
 //     never share a color , the count covers the max overlap ) ;
+//   - the semicolor round ( s84 ) : the SDP coloring family -- the KMS
+//     pipeline ( color_graph_sdp ) and the exponential relaxation (
+//     color_graph_sdp_exponential , the spec 's alpha = 5 potential )
+//     on the symmetric random graphs and the named shapes : legality (
+//     no monochromatic edge ) , the count bounds , the determinism gate
+//     ( the same seed answers the same bits -- the self-computed math ,
+//     no libm ) , the events phase stream , the junk-target tolerance ,
+//     the k / alpha knob sweep ;
 //   - the csr / bijective round ( s45 ) : make_forest_given_parents ( +
 //     the includes filter ) vs the brute children rows ( the rows come
 //     out in descending child order ) , the edge lookups (
@@ -333,6 +341,7 @@ SOFTWARE.
 #include "graph_fuzz/cd/s15_control_dependence_adce.hpp"
 #include "graph_fuzz/cd/s46d_post_dominance_frontiers.hpp"
 #include "graph_fuzz/color/s44_coloring_round.hpp"
+#include "graph_fuzz/color/s84_semicolor_round.hpp"
 #include "graph_fuzz/constraints/s19_difference_constraints.hpp"
 #include "graph_fuzz/csr/s11_compress_nodes.hpp"
 #include "graph_fuzz/csr/s31_named_edges.hpp"
@@ -525,6 +534,7 @@ static void fuzz_iteration(std::mt19937_64 &rng, uint64_t seed) {
   s42_use_lists(st);
   s43_debug_remap(st);
   s44_coloring_round(st);
+  s84_semicolor_round(st);
   { // the s45 round : the forest part draws its own shape
     std::printf("  [s45]\n");
     s45a_forest_given_parents(st);

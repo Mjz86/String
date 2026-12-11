@@ -706,6 +706,214 @@ static void color_tests() {
   }
 }
 
+// ---------- 7b . the SDP coloring family ( opt/semicolor.hpp ) ----------
+static void semicolor_tests() {
+  using opt_ns::semicolor_phase_e;
+  using opt_ns::splitmix_rng_t;
+  // the self-computed math : the pinned constants at the 2-ulp band (
+  // deterministic on every box -- no libm anywhere , the series ' own
+  // last-ulp wobble is the only slack ) .
+  {
+    using opt_ns::semicolor_detail_ns::cx_exp_;
+    using opt_ns::semicolor_detail_ns::cx_sqrt_;
+    const auto near2ulp = [](double got, double want) noexcept {
+      const double scale = want < 1.0 ? 1.0 : (want < 0.0 ? -want : want);
+      const double d = got - want;
+      return (d < 0.0 ? -d : d) <= 4e-16 * scale;
+    };
+    MJZ_TEST_KERNELS_CHECK(near2ulp(cx_sqrt_(2.0), 1.4142135623730951));
+    MJZ_TEST_KERNELS_CHECK(cx_sqrt_(0.0) == 0.0);
+    MJZ_TEST_KERNELS_CHECK(cx_sqrt_(9.0) == 3.0);
+    MJZ_TEST_KERNELS_CHECK(cx_sqrt_(1e-300) > 0.0);
+    // the spec 's own potential table : exp ( +-5 )
+    MJZ_TEST_KERNELS_CHECK(cx_exp_(0.0) == 1.0);
+    MJZ_TEST_KERNELS_CHECK(near2ulp(cx_exp_(5.0), 148.41315910257660));
+    MJZ_TEST_KERNELS_CHECK(near2ulp(cx_exp_(-5.0), 0.0067379469990854671));
+    MJZ_TEST_KERNELS_CHECK(near2ulp(cx_exp_(1.0), 2.7182818284590452));
+    MJZ_TEST_KERNELS_CHECK(near2ulp(cx_exp_(-1.0), 0.36787944117144233));
+  }
+  // the splitmix stream : same seed , same bits ( the cross-box
+  // determinism the family 's seed contract rides ) .
+  {
+    splitmix_rng_t a{42}, b{42};
+    bool same = true;
+    for (uintlen_t i{}; i < 64; ++i)
+      same = same && a.next() == b.next();
+    MJZ_TEST_KERNELS_CHECK(same);
+    splitmix_rng_t c{42}, d{43};
+    MJZ_TEST_KERNELS_CHECK(c.next() != d.next());
+  }
+  // the degenerate shapes : the empty graph , the isolated vertices .
+  {
+    auto empty = make_basic_forest<pv>(std::vector<std::vector<uintlen_t>>{});
+    auto [c0, n0] = opt_ns::color_graph_sdp<pv>(empty, 3);
+    auto [e0, en0] = opt_ns::color_graph_sdp_exponential<pv>(empty, 0, 3);
+    MJZ_TEST_KERNELS_CHECK(n0 == 0 && c0.empty());
+    MJZ_TEST_KERNELS_CHECK(en0 == 0 && e0.empty());
+    // the events faces on the empty graph ( the n==0 report paths )
+    dummy_lambda_t dum{};
+    auto rep0 = opt_ns::color_graph_sdp_events<pv>(empty, dum, 3);
+    auto erep0 =
+        opt_ns::color_graph_sdp_exponential_events<pv>(empty, 0, dum, 3);
+    MJZ_TEST_KERNELS_CHECK(rep0.count == 0 && rep0.colors.empty());
+    MJZ_TEST_KERNELS_CHECK(erep0.count == 0 && erep0.colors.empty());
+    std::vector<std::vector<uintlen_t>> isolated(4);
+    auto f = make_basic_forest<pv>(isolated);
+    auto [c1, n1] = opt_ns::color_graph_sdp<pv>(f, 3);
+    auto [e1, en1] = opt_ns::color_graph_sdp_exponential<pv>(f, 0, 3);
+    const std::vector<uintlen_t> all_zero(4, 0);
+    MJZ_TEST_KERNELS_CHECK(n1 == 1);
+    MJZ_TEST_KERNELS_CHECK(c1 == all_zero);
+    MJZ_TEST_KERNELS_CHECK(en1 == 1);
+    MJZ_TEST_KERNELS_CHECK(e1 == all_zero);
+  }
+  // the compile-time KAT : both pipelines run INSIDE the evaluation ( the
+  // transient vectors ) and the scalar verdicts land the static_asserts .
+  {
+    struct kat_t {
+      uintlen_t kms_count{}, exp_count{};
+      bool kms_legal{}, exp_legal{}, kms_conv{}, exp_conv{};
+      double kms_tau{}, exp_pot{}, exp_pot0{};
+    };
+    constexpr auto run = []() noexcept {
+      std::vector<std::vector<uintlen_t>> rows{{1, 2}, {0}, {0}};
+      auto f = make_basic_forest<pv>(rows);
+      dummy_lambda_t dum{};
+      auto [cols, cnt] = opt_ns::color_graph_sdp<pv>(f, 11);
+      auto [ecols, ecnt] = opt_ns::color_graph_sdp_exponential<pv>(f, 0, 11);
+      auto rep = opt_ns::color_graph_sdp_events<pv>(f, dum, 11);
+      auto erep = opt_ns::color_graph_sdp_exponential_events<pv>(f, 0, dum, 11);
+      return kat_t{cnt,
+                   ecnt,
+                   cols[0] != cols[1] && cols[0] != cols[2],
+                   ecols[0] != ecols[1] && ecols[0] != ecols[2],
+                   rep.sdp_converged,
+                   erep.converged,
+                   rep.sdp_tau,
+                   erep.potential,
+                   erep.initial_potential};
+    };
+    constexpr kat_t kat = run();
+    static_assert(kat.kms_count >= 2 && kat.kms_count <= 3, "kms count");
+    static_assert(kat.kms_legal, "kms legality");
+    static_assert(kat.kms_conv, "kms sdp converged");
+    static_assert(kat.kms_tau <= -0.5 + 0.01 + 1e-6, "kms tau");
+    static_assert(kat.exp_count >= 2 && kat.exp_count <= 3, "exp count");
+    static_assert(kat.exp_legal, "exp legality");
+    static_assert(kat.exp_pot < kat.exp_pot0, "exp descends");
+  }
+  // the live shapes : C5 , K4 , the Petersen , K33 -- legality + counts +
+  // determinism ( the same seed answers the same bits , both faces ) .
+  {
+    const std::vector<std::vector<uintlen_t>> shapes[4] = {
+        {// C5 : the odd cycle
+         {1, 4},
+         {0, 2},
+         {1, 3},
+         {2, 4},
+         {3, 0}},
+        {// K4
+         {1, 2, 3},
+         {0, 2, 3},
+         {0, 1, 3},
+         {0, 1, 2}},
+        {// the Petersen graph ( chi = 3 )
+         {1, 4, 5},
+         {0, 2, 6},
+         {1, 3, 7},
+         {2, 4, 8},
+         {3, 0, 9},
+         {0, 7, 8},
+         {1, 8, 9},
+         {2, 5, 9},
+         {3, 5, 6},
+         {4, 6, 7}},
+        {// K33 : the bipartite double cover
+         {3, 4, 5},
+         {3, 4, 5},
+         {3, 4, 5},
+         {0, 1, 2},
+         {0, 1, 2},
+         {0, 1, 2}},
+    };
+    const uintlen_t n_expected[4] = {5, 4, 10, 6};
+    for (uintlen_t s{}; s < 4; ++s) {
+      const auto &rows = shapes[s];
+      const uintlen_t n = n_expected[s];
+      auto f = make_basic_forest<pv>(rows);
+      auto [cols, cnt] = opt_ns::color_graph_sdp<pv>(f, 7);
+      auto [ecols, ecnt] = opt_ns::color_graph_sdp_exponential<pv>(f, 0, 7);
+      MJZ_TEST_KERNELS_CHECK(cnt >= 1 && cnt <= n);
+      MJZ_TEST_KERNELS_CHECK(ecnt >= 1 && ecnt <= n);
+      for (uintlen_t u{}; u < n; ++u)
+        for (uintlen_t v : rows[u]) {
+          MJZ_TEST_KERNELS_CHECK(cols[u] != cols[v]);
+          MJZ_TEST_KERNELS_CHECK(ecols[u] != ecols[v]);
+          MJZ_TEST_KERNELS_CHECK(cols[u] < cnt && ecols[u] < ecnt);
+        }
+      // the bipartite face separates ( the SDP feasibility with tau at
+      // the target ) and the exponential descent strictly descends .
+      if (s == 3) {
+        dummy_lambda_t dum{};
+        auto rep = opt_ns::color_graph_sdp_events<pv>(f, dum, 7);
+        auto erep =
+            opt_ns::color_graph_sdp_exponential_events<pv>(f, 0, dum, 7);
+        MJZ_TEST_KERNELS_CHECK(rep.sdp_converged);
+        // the factoring 's tau rides the PSD tolerance 's own accuracy
+        // class ( the eigensolver 's approximation , not the target )
+        MJZ_TEST_KERNELS_CHECK(rep.sdp_tau <= -0.5 + 0.01 + 1e-6);
+        MJZ_TEST_KERNELS_CHECK(erep.potential < erep.initial_potential);
+      }
+      // determinism : the same seed , the same answer bits .
+      auto [cols2, cnt2] = opt_ns::color_graph_sdp<pv>(f, 7);
+      auto [ecols2, ecnt2] = opt_ns::color_graph_sdp_exponential<pv>(f, 0, 7);
+      MJZ_TEST_KERNELS_CHECK(cols2 == cols && cnt2 == cnt);
+      MJZ_TEST_KERNELS_CHECK(ecols2 == ecols && ecnt2 == ecnt);
+    }
+  }
+  // the single edge : the exponential descent converges ( the antipodal
+  // optimum , the quiet round ends the sweep ) , and the K8 clique fires
+  // the unaccepted-capture singleton fallback ( the vectors cannot
+  // separate a clique at t = -1/2 + eps -- the paper 's own safety path ) .
+  {
+    std::vector<std::vector<uintlen_t>> rows{{1}, {0}};
+    auto f = make_basic_forest<pv>(rows);
+    dummy_lambda_t dum{};
+    auto rep = opt_ns::color_graph_sdp_exponential_events<pv>(f, 0, dum, 3, 5.0,
+                                                              0.05, 512, 1e-6);
+    MJZ_TEST_KERNELS_CHECK(rep.converged);
+    MJZ_TEST_KERNELS_CHECK(rep.potential < 0.01); // near the e^-5 floor
+    MJZ_TEST_KERNELS_CHECK(rep.count == 2);
+    const uintlen_t k8 = 8;
+    std::vector<std::vector<uintlen_t>> clique(k8);
+    for (uintlen_t a{}; a < k8; ++a)
+      for (uintlen_t b{}; b < k8; ++b)
+        if (a != b)
+          clique[a].push_back(b);
+    auto g = make_basic_forest<pv>(clique);
+    auto krep = opt_ns::color_graph_sdp_events<pv>(g, dum, 5);
+    MJZ_TEST_KERNELS_CHECK(krep.count == k8); // every vertex its own color
+    MJZ_TEST_KERNELS_CHECK(krep.singleton_fallbacks >= 1);
+  }
+  // the events face : the phase stream fires for both pipelines .
+  {
+    std::vector<std::vector<uintlen_t>> rows{{1}, {0, 2}, {1, 3}, {2}};
+    auto f = make_basic_forest<pv>(rows);
+    uintlen_t pocs_events{}, exp_events{};
+    auto on = [&](semicolor_phase_e ph, uintlen_t, double) noexcept {
+      if (ph == semicolor_phase_e::pocs_round_v)
+        ++pocs_events;
+      if (ph == semicolor_phase_e::exp_round_v)
+        ++exp_events;
+    };
+    auto rep = opt_ns::color_graph_sdp_events<pv>(f, on, 5);
+    auto erep = opt_ns::color_graph_sdp_exponential_events<pv>(f, 0, on, 5);
+    MJZ_TEST_KERNELS_CHECK(pocs_events >= 1);
+    MJZ_TEST_KERNELS_CHECK(exp_events >= 1);
+    MJZ_TEST_KERNELS_CHECK(rep.count >= 2 && erep.count >= 2);
+  }
+}
+
 // ---------- 8 . the ordering family ( optimize.hpp ) ----------
 static void ordering_tests() {
   // the maximum cardinality search on the 4 - path : a valid mcs is a
@@ -1077,6 +1285,7 @@ inline int run_graph_kernels_test_impl() {
   frontier_tests();
   loop_tests();
   color_tests();
+  semicolor_tests();
   ordering_tests();
   constraint_tests();
   sequence_tests();

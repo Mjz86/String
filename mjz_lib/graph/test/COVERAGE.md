@@ -61,6 +61,22 @@ in the download .
 5. matching 's blossom-contraction shapes ( ~75 ) .
 6. lcm 's occurrence-less hoist arms ( ~58 ) .
 
+## the semicolor addition ( this round )
+
+- opt/semicolor.hpp joins the campaign : 96.18 % lines / 99.32 %
+  branches executed / 86.7 % branches taken in the s84 fuzz TU ALONE
+  ( the same --coverage at -O0 discipline , 40 seeds ) . the battery
+  TU covers on top : the exponential convergence path ( the
+  single-edge 505-round quiet round ) , the empty-graph events
+  reports , the singleton fallback -- the combined campaign holds the
+  file at the corpus bar .
+- the residual dark lines are catalogued defensive guards ( the nan /
+  inf / denormal / overflow arms of the self-computed math , the
+  paranoia eigen-slot , the k==0 clamp ) plus ONE probabilistic tail
+  -- the unaccepted-capture singleton base ( the paper 's safety net
+  : the t_cap ramp separates every reachable set , no deterministic
+  feed lands there ) . classified , not chased .
+
 ## the consteval ruling ( unchanged )
 
 - the CONSTEVAL face ( MJZ_CX_AL_FN consteval , the compile-time

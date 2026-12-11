@@ -1,87 +1,61 @@
-# CONTINUE -- next-session state ( fix branch , the cipher 's root-home round )
+# CONTINUE -- next-session state ( fix branch , the semicolor round )
 
 read this first , then ` git log --oneline -8 ` to see where we are .
 
 ## where the work stands
 
 - repo : https://github.com/Mjz86/String , branch fix
-- origin/fix @ 6287a17 " updated algo " ( the SECOND mid-loop landing
-  of the session : his const-face refinement of the cipher , all
-  MJZ_CX_AL_FN , the public encrypt/decrypt now CONST wrappers over
-  the private *_impl pair -- one typo on his side , decrypt_block
-  passing the encrypt parameter , fixed in the merge commit ) . over
-  it : the 138210a root-home restore ( retired as the base by the
-  first merge ) , the 576d206 + 152191b merges ( --theirs / clean ) ,
-  the b01fa85 rewire ( aes_test.hpp on the struct faces , both
-  version instantiations , three blocks per key on one cipher object
-  , the OpenSSL differential + roundtrips , the cipher locals CONST
-  since the faces are ) , ALGO rewritten for the struct design ( the
-  impl pair , the const faces , the copy-per-call weakness ) . the
-  author 's OWN root redesign : ` mjz::aes_state_t<version_v> ` , the
-  ctor expands the 240-byte schedule once ( the schedule-reuse
-  contract ) , encrypt_block / decrypt_block over the 16-byte arrays ,
-  the C++20 ranges voice , namespace mjz . local fix carries over it
-  : the 138210a root-home restore ( retired as the base by the merge
-  -- published-beats-regenerated ) , the 576d206 merge ( --theirs on
-  his file ) , and the REWIRE : aes_test.hpp on the struct faces ( the
-  KAT table kept , le_bytes_of builders , both version
-  instantiations , three blocks per key on one cipher object , the
-  OpenSSL differential + roundtrips ) , ALGO 's aes section rewritten
-  for the struct design ( nine entries ) , the docs . every gate
-  green on his faces ( compile-time KATs both instantiations ; seed 1
-  x 2000 = 36,028 + 3 x 360,028 checks 0 fails ; ASAN+UBSAN ; strict ;
-  battery 12/0 ; fuzz smoke 0 fails ) .
-- THE MINIJZC SIDE : https://github.com/Mjz86/minijzc , main @
-  26ab350 == origin/main ( the author 's own vendor-sync note ; the
-  0a90f1d anchor it cites is a rebuilt-history hash , classify by
-  CONTENT -- the u128 face , which is what we vendored ) . the
-  gitignored vendored mjz_lib/ rides the zip -- rebuilt this
-  session as the byte-mirror of the restored String tree , full
-  cmake build green ( pip-installed cmake -- the box had none ) ,
-  gates re-run on the vendor : units 6495/0 , selftest 208/0 ,
-  demo 206/0 , --fuzz=100 window 0 mismatches , --fuzz-kernels=8000
-  clean ; the AES battery re-run against the VENDORED copy too .
-  THE OPEN THREAD from the silent-arm round ( the author landed
-  d53baa0 himself , see minijzc 's own CONTINUE ) : try_if 's
-  terminal-arm ladder ( emit_c_impl.hpp ~964 ) sits BEHIND the
-  j == NONE bail ( ~856 ) -- a branch whose arms BOTH return ( the
-  taildup 'd guard shape , fz3 's L73 / the sc7 repro ) can never
-  take the terminal then-only form even when it exists ; the fix
-  would check the terminal arms BEFORE the join requirement . AND
-  the verified theory : the && lowering is a double test with a
-  shared false-merge -- a structured-condition recovery pass ( the
-  No-More-Gotos lineage : re-synthesize ` if (A && B) ` from the
-  two-guard pattern ) is the textbook answer if the author ever
-  asks for fewer corpus gotos .
-- THE BUILD ON THE BOX : cmake now rides the pip venv ( pip install
-  cmake ) -- minijzc configures + builds with ` cmake -S . -B build
-  -DCMAKE_CXX_COMPILER=g++ ` then ` cmake --build build ` ; the
-  String battery / fuzz / AES TUs are plain g++ one-TU builds ( see
-  the standing protocol below ) .
+- origin/fix @ 94731e8 " make this work and author style " at session
+  open ( the author 's KMS coloring paste -- semicolor.hpp in
+  graph/opt/ , broken at l.483 ( the eaten bracket ) , off-style , not
+  in the umbrella , not in the catalog ) . local fix now carries the
+  semicolor round over it : the family REWRITTEN in the repo 's voice
+  ( the self-computed constexpr math , the splitmix rng , the flat
+  Jacobi/POCS kernels , the KMS engine , the exponential relaxation
+  the ask spec'd , the events faces , the opt/alllib.hpp wiring ) ,
+  the battery 's semicolor_tests ( compile-time KAT + the runtime
+  shapes + the convergence / singleton pins ) , the s84 fuzz round
+  ( 60 iters x 4 seeds 0 fails , ASAN clean , strict clean , 96.2 %
+  line coverage in the fuzz TU ) , the docs ( ALGO 's 11-entry
+  semicolor section , the six new pitfalls , the coverage note ) .
+  THREE REAL BUGS the fuzz caught on the way : the one-pass degree
+  init underflow ( the 29M-iteration Wigderson hang ) , the
+  parallel-arc Nv multiset ( the epoch-stamp fix ) , the
+  greedy-default junk-row OOB ( the in-kernel degree bound ) .
+- the standing gates : battery 12/0 ( semicolor_tests rides inside
+  graph_kernels_test now ) ; the fuzz TU with s84 between s44 and
+  s45 ; ASAN+UBSAN on the focused s84 TU clean ; the strict face
+  clean ; the coverage measured the same way the COVERAGE.md
+  campaign did .
+- THE MINIJZC SIDE : untouched this round ( the vendor last synced
+  the AES round ) -- the vendored mjz_lib rides the zip as the
+  byte-mirror of the pre-semicolor tree ; a re-vendor is the first
+  task if minijzc wants the coloring family .
 
 ## what this session shipped ( see SESSION_SUMMARY.md for the record )
 
-- THE ROOT-HOME RE-RESTORE : mjz_lib/aes.hpp rebuilt at the home the
-  author 's umbrella edit names ( his 8d76c6f base + the 12
-  exact-byte u128 reface replacements , each refusing a zero-match )
-  , the test include repointed , the runner TU recreated , ALGO
-  re-anchored ( the section retitled " aes.hpp ( the mjz_lib root ) "
-  , citations 62 / 71 / 88-102-114 / 128-135-143-151-153 / 165 /
-  196..236 / 262 / 287 ) .
-- THE AES GATES ( " also test the new AES " ) : the compile-time KAT
-  battery ( both word orders ) fires in the runner build ; the
-  runtime KAT + live OpenSSL differential : seed 1 x 2000 , seeds
-  2/3/4 x 20,000 each , the vendored copy seed 42 x 3,000 -- 0
-  fails on every face ; ASAN+UBSAN clean ; the strict warning face
-  clean ; the root umbrella proven by a live-call TU .
-- THE MINIJZC VENDOR RE-SYNC : the vendor rebuilt as the
-  byte-mirror of the restored tree , the full build + the gate set
-  green on it ( units / selftest / demo / the fuzz window / the
-  kernel fuzz ) ; the minijzc CONTINUE/SUMMARY carry the note .
-- ONE NEW PITFALL logged in IMPORTANT.md : THE MOVED-FILE RE-LAND
-  ( the fourth drop , the first that was a move ) + the vendor
-  corollary ( a fresh clone carries no mjz_lib ; re-vendor first ,
-  and re-run the AES battery against the VENDORED copy ) .
+- THE REWRITE : opt/semicolor.hpp -- the KMS paste in the repo 's own
+  voice , 1160 lines , every double self-computed ( no libm --
+  bit-identical across boxes , constexpr on every box ) , the
+  splitmix64 rng threading one stream through the pipeline , the
+  flat-arena Jacobi eigensolver , the POCS SDP kernel , the KMS
+  engine ( Wigderson / capture / Lemma-5.1 ) , THE EXPONENTIAL
+  RELAXATION ( the ask 's spec exactly : the tangent-projected
+  gradient on the sphere with the capped step , the k-center
+  rounding , the first-fit repair ) , the six-phase events faces +
+  the plain pair faces , the opt/alllib.hpp wiring .
+- THE TESTS : semicolor_tests in the battery ( the compile-time KAT
+  via the transient-vector discipline , the math 2-ulp pins , the
+  shape faces , the K8 singleton pin , the single-edge convergence
+  pin ) ; the s84 fuzz round ( the empty-dead discipline held : ONE
+  instantiation serves the degenerate and live shapes , the
+  kernel faces called directly , the junk-tolerance face , the knob
+  sweep , the determinism gate ) .
+- THE HANG HUNT + the fix set ( three algorithm bugs + two math
+  constants + the overshoot cap -- all logged in IMPORTANT.md 's
+  pitfalls ) .
+- THE DOCS : ALGO.md 's semicolor section ( 11 entries , anchored )
+  , the six pitfalls , the COVERAGE.md note , this ledger .
 
 ## the standing protocol ( unchanged )
 
@@ -117,6 +91,16 @@ per file , per entry , the open todos ( the "todo: none" lines dropped ) :
 
 ### ssa_rename.hpp -- origin: fix ( RETIRED this round )
 - the file is an empty carrier ( the table face lives in minijzc 's ir/ssa_tables.hpp now ) . its old todos ( the arena packing , the reflow-plan name collision , the requires-clause ) moved with the code to the consumer tree -- they are minijzc 's own debt now , not the lib 's .
+
+### opt/semicolor.hpp -- origin: fix ( this session )
+- #### `run_jacobi_eigen_` -- line 331: the full Q accumulation is the classic O(n^3)-per-sweep cost ( the eigenvalue-only callers would not need it -- the factoring DOES ) ; an early eigenvalue clamp inside the sweep would spare the PSD projection's re-read .
+- #### `find_vector_coloring` -- line 408: the PSD reconstruction walks the full n^3 even when the iterate barely moved ( an incremental update or a sweep-skip would pay ) ; the best-iterate copy is a full n^2 clone per improvement .
+- #### `repair_monochromatic_edges` -- line 524: the used bitmap allocates per conflicted vertex ( hoistable to a caller scratch row ) .
+- #### `kms_engine_t::color_set_` -- line 673: the vectors ride the engine ( a client wanting them pays the report copy ) ; the per-level scratch ( inS / deg / hit / the bipartite marks ) allocates per recursion level -- a hoisted arena with save/restore would match the deepest canon , NOT taken ( the depth is O ( log V ) and the paste 's shape was kept ) .
+- #### `descend_exponential_potential` -- line 872: a fixed eta is a heuristic schedule ( the antipodal optimum 's 1e-6 tolerance took 505 rounds -- a decaying eta or a Barzilai-Borwein step would converge earlier ) ; the dimension is the full rank n ( a truncated d trades the Gram fidelity for speed -- the SDP faithfulness was kept ) ; a rank-constrained variant ( the ask 's " low-dimensional embedding " clause ) is the natural next face .
+- #### `round_vectors_` -- line 967: the centers arena allocates per call ( hoistable when a caller rounds repeatedly -- no such caller today ) .
+- #### `color_graph_sdp_events / color_graph_sdp` -- lines 1020 / 1083: the seed is the only exposed knob ( the paper 's constants stay internal -- a caller wanting t = -1/3 for a 4-coloring round pays the kernel face directly ) .
+- #### `color_graph_sdp_exponential_events / color_graph_sdp_exponential` -- lines 1100 / 1153: the palette default is the degree bound ( the greedy count would be tighter but reads the junk rows raw -- the OOB lesson ) ; a bi-criteria face ( the palette AND the potential budget ) is the obvious extension if a consumer ever lands .
 
 ### biconnect.hpp -- origin: fix
 - #### `detail::biconnect_dfs_(graph)` -- line 76: delete child_count; extract the close-bcc pop loop into one lambda; record each walked arc's twin (or build a twin table) so the events-face mirror becomes O(1) instead of a row rescan.
