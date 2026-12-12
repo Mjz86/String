@@ -3268,6 +3268,7 @@ Block-frequency saturating fixpoint and greedy weighted chain layout. Verdict: t
 - strengths: the per-chain seed rescan (the old quadratic) is replaced by the precomputed sorted order with a monotone `next_seed` cursor -- clean linearization; deterministic; `order.reserve`.
 - weaknesses: **doc/code mismatch**: banner promises ties break by "the heaviest ( edge weight , target id ) edge", but the loop (lines 171-176) compares only edge weights -- an equal-weight tie is broken by succ-row (edge index) order, not lower target id; the result is still deterministic, but not by the documented rule.
 - style: canon.
+- resolved: -- the doc/code mismatch died with the banner fix ( the tier-C round restated the delivered rules : the seeds by lower id , the chain step by the earliest CSR slot -- an equal weight never displaces the earlier arc ) .
 
 ### mjz_lib/graph/lcm.hpp -- origin: fix
 The monotone block-dataflow worklist engine plus full Knoop/Rueping/Stffen lazy code motion on packed uint64 bit rows. Verdict: excellent -- the engine is exactly the reusable callback-driven kernel the canon wants, the LCM arena is the bump-allocator discipline done right; only minor extraction/hygiene items remain.
@@ -3399,6 +3400,7 @@ Minimum feedback arc sets (an exact exponential Held-Karp subset sweep + a polyn
 - strengths: correct Aho-Garey-Ullman incremental-merge formulation; sibling-sweep ordering makes parallel-arc collapse and determinism free; reuses the sequence kernel for the topo order; row sort of the condensed output rides the mutable span (l.1094-1100 comment explains the const-range trap).
 - weaknesses: NO junk-target guard -- `target(e)` may be >= n, and the row merge at l.1012 (`reach[v*words + w]`) reads row v for any kept junk arc, which is out of bounds for EVERY v >= n (v*words >= n*words); the `e < nedges` filter at l.998 is vacuous (arc ids are ids by construction); per-node `arcs` vector allocation (l.996) is churn; reach table is O(V^2/64) regardless of sparsity.
 - style: partial -- kernel reuse + determinism notes are canon; the missing junk guard breaks the contract every sibling kernel in this file honors.
+- resolved: -- the junk-target guard landed at the arcs collection ( the target lambda hoisted above it , `e < nedges && target ( e ) < n` -- the family 's v >= n discipline ; the row-merge OOB died with it ) .
 
 #### `calculate_minimum_equivalent_arc_set_events(graph, on_keep)` -- line 1033
 - summary: minimum equivalent graph: SCC condensation de-paralleled via an ncomp^2 seen table, condensation's transitive reduction mapped back to the FIRST input arc per kept condensed arc (binary search over the sorted kept-pairs table), plus inside each SCC an in-tree + out-tree around the lowest-id member (<= 2*(|S|-1) arcs, at most twice optimal, honestly labeled because the exact answer is NP-hard).
@@ -3406,6 +3408,7 @@ Minimum feedback arc sets (an exact exponential Held-Karp subset sweep + a polyn
 - strengths: exact/NP-hard split is documented and carried in the result struct (`approx_scc_arcs`); deterministic first-input-edge choice; the kept-pairs lookup carefully separates ARC IDS from TARGETS (l.1108-1110 comment flags the row/id trap).
 - weaknesses: NO junk-target guard in the condensation count and fill passes -- `comp_of[v]` at l.1061/1084 is an OOB read for any junk target v >= n (the guard exists later at l.1136 and l.1217, so the hole is internal inconsistency, not a policy); the C^2 seen arena is a memory cliff (a 100k-node DAG pays 10^10 bytes); per-SCC `index_of`/`index_of2` are fresh n-word allocations inside the loop (l.1165, 1206) and the out-tree rebuilds what the in-tree just built; the in-tree BFS is quadratic in members (reverse adjacency is never materialized, unlike the out-tree's forward walk).
 - style: partial -- reuse and honesty are canon; the junk hole, the quadratic arena, and the jagged per-SCC allocations are off the file's own discipline.
+- resolved: -- the junk-endpoint guard rides BOTH condensation passes now ( the `e.from >= n || e.to >= n` skip , the keep pass 's own spelling -- the internal inconsistency died ) .
 
 #### `calculate_minimum_feedback_arc_set(graph, weights)` -- line 1250
 - summary: range face: binds the weights iterator, dummies on_remove, forwards to the events kernel.
@@ -3459,6 +3462,7 @@ Two modulo-scheduling kernels: a resource-constrained critical-path LIST schedul
 - strengths: exact integer math (uint128 product comparisons, no floats, gcd-reduced ratios so the climb touches each ratio once); the core restriction means DAGs answer 0 without one dp cell; the domination/splice argument is written out and asserted (`asserts(value_positive(cyc_a, cyc_b))`); first-repeated-node cycle extraction with a stamping trick (one scan, one fresh stamp per extraction) instead of the classic splice loop; junk-free edge-id discipline via index_range (an edge IS its flat id here, canon).
 - weaknesses: junk targets unguarded (`is_core[target]` at l.369, and deps feed both `calculate_strongly_connected_components` and `deps[node]` reads raw); three parallel (n+1)*n tables (walk_latency/walk_distance/walk_edge) instead of one cell struct (locality + one allocation); the worst-case pass count is not pinned by the doc (each pass strictly climbs through distinct cycle ratios -- fine in practice per doc, but a pathological ratio ladder is conceivable; unbounded_answer only covers the zero-distance case); `core_count` pass builds an scc_id->size vector via a full component rescan rather than node_to_scc_map-style reuse.
 - style: partial -- the DP core, uint128 discipline and banner are exemplary; the missing junk guards are the contract break.
+- resolved: -- the junk-target guards landed in the core scan and the fill walk ( `target < node_count && is_core [ target ]` / the `target >= node_count || ! is_core [ target ]` skip -- the two is_core OOB reads died ) .
 
 ### ssa_debug.hpp -- origin: fix
 
@@ -3477,6 +3481,7 @@ Three small SSA bookkeeping kernels: debug-source-id compaction after deletions,
 - strengths: the row-index-passthrough is a nice client-ownership touch; consistent sentinel discipline (-1).
 - weaknesses: no bounds check that old_source < new_of_old.size() (contract-trusting; every sibling kernel asserts similar things).
 - style: canon.
+- resolved: -- the asserts landed ( `asserts ( old_source < uintlen_t ( std::ranges::size ( new_of_old ) ) )` , the house spelling ) .
 
 #### `for_each_source_live_range(succs_of_block, preds_of_block, succ_edge_to_pred_bijective_map, phis_of_block, events_of_block, source_count, reflow_plan, read/write_source_of_event, phi_operand_source_of, on_source_live_range)` -- line 131
 - summary: linear-scan live ranges over the reflow order: events define/use at their linear positions, a phi defines at its block's entry position and its operands are used at the END of the respective predecessor block (reflow_plan[from+1], the standard approximation); ranges reported as (first, span) via on_source_live_range, never-defined sources skipped, returns range count; sources and phis share one [0, source_count+phi_count) id space (rename_ssa's numbering).
@@ -3694,7 +3699,7 @@ The rewrite-commit spine shared by the five loop passes (mint/rekey/reflow) stat
 - style: canon.
 
 ### opt/census.hpp -- origin: fix
-The per-var def-site/const census + region masks + innermost-first header order, killing five documented re-rolls (licm build_fn, loop_scan, unroll UnrScan, rotate RotScan, shared readers). Verdict: two clean canon kernels and one quadratic sort with a wrong determinism claim.
+The per-var def-site/const census + region masks + innermost-first header order, killing five documented re-rolls (licm build_fn, loop_scan, unroll UnrScan, rotate RotScan, shared readers). Verdict: canon -- the header order is the stable ( depth desc , id asc ) sort now ( the retired exchange sort carried the wrong determinism claim , the s70c oracle re-strengthened ) .
 
 **struct census_t** (line 70): def_site/def_block/const_mask/const_value flat tables.
 
@@ -3768,6 +3773,7 @@ The Granlund-Montgomery magic-number exactness certificate split out of the mini
 - strengths: pure, allocation-free; version_v feeds uintN_t<version_v,128>; the bound argument and the lowering/certificate split are documented in-banner.
 - weaknesses: no guard on s >= 128 -- `u128(1) << s` is UB for junk s at this public raw face (check_candidate gates it, but the family contract tolerates junk at every face).
 - style: canon (one junk-tolerance gap).
+- resolved: -- the s >= 128 rejection landed ( `if ( s >= 128 ) return false ;` -- no certificate over an overflowing shift ) ; the D >= 2^63 rejection stays open on the checklist .
 - verified: s79e ( the aaf57dd coverage round : every certified ( m , s , D ) verified by the sampled boundary dividends ( the multiples +-1 ) in u128 math )
 
 #### `check_candidate(m, s, D)` -- line 86
@@ -3809,7 +3815,7 @@ Per-edge state query over the solved interval domain (the jthread shape test sta
 - style: canon.
 
 ### opt/equi.hpp -- origin: fix
-One class-refinement round for identical-code folding. Verdict: the only clearly off-canon file in the set -- quadratic core, pointer-to-container input with no junk guards, no version_v, off-verb name.
+One class-refinement round for identical-code folding. Verdict: canon -- the RE-FACED round ( version_v , spans , the stable-sort O(n log n) with rep-of-first-equal semantics ) retired the off-canon set ( the quadratic core , the pointer-to-container input , the missing junk guards ) .
 
 #### `refine_by_keys(keys, cand, rep)` -- line 44
 - summary: every candidate f joins the class of the FIRST earlier candidate g with an equal serialized key (vector equality); nrep built fresh, rep updated in place, changed returned; caller re-serializes with current representatives and repeats to fixpoint/cap.
@@ -4246,10 +4252,10 @@ The progress contract : the *_events kernels take on_progress ( phase , index , 
 - style: canon.
 
 ### opt/shape.hpp -- origin: fix
-Natural-loop shape as pure CFG math (header preds, the canonical test-first loop shape, exit-edge collection). The value kernels are fine; `collect_exit_edges` is THE flagged off-canon exemplar: edges as `exit_edge_t{from, to}` structs pushed into a `std::vector<exit_edge_t>&` out-param -- non-CSR edge identity (no slot, no flat index), plus it can push duplicate {from,to} pairs on arity >= 3 rows.
+Natural-loop shape as pure CFG math (header preds, the canonical test-first loop shape, exit-edge collection). The value kernels are fine; the exit-edge walk is the RE-FACED canon ( `for_each_exit_edge` -- the flat CSR edge id IS the identity , the callback emission face ; the retired `collect_exit_edges` out-param face was the flagged exemplar ) .
 **struct header_preds_t**: {pre, latch, n_in, n_out} (line 52).
 **struct loop_shape_t**: {pre, latch, body, X, ok} (line 71).
-**struct exit_edge_t**: {from, to} -- THE off-canon edge struct (line 99).
+**struct exit_edge_t**: RETIRED by the for_each_exit_edge re-face ( the flat edge id is the identity now ) .
 #### `calculate_header_preds(pred_row, in_loop)` -- line 56
 - summary: one sweep of the header's pred row against the loop mask: LAST in-pred is the latch candidate, LAST out-pred the preheader candidate, with counts (the exactly-one test stays client-side).
 - complexity: O(|pred_row|) time, O(1) space (derived).

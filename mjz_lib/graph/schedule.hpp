@@ -366,7 +366,7 @@ MJZ_CX_FN uintlen_t calculate_recurrence_mii(
       if (!is_core[node])
         continue;
       for (uintlen_t target : deps[node])
-        if (is_core[target])
+        if (target < node_count && is_core[target])
           core_row[new_of_old[node] + 1]++;
     }
     for (uintlen_t core = 0; core < core_size; core++)
@@ -386,7 +386,7 @@ MJZ_CX_FN uintlen_t calculate_recurrence_mii(
       uintlen_t i{};
       for (uintlen_t target : deps[node]) {
         const uintlen_t edge = edge_rows[node][i++];
-        if (!is_core[target])
+        if (target >= node_count || !is_core[target])
           continue;
         const uintlen_t slot = cursor[new_of_old[node]]++;
         core_target[slot] = new_of_old[target];

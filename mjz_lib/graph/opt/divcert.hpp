@@ -60,6 +60,8 @@ template <version_t version_v>
 MJZ_CX_FN bool check_exactness(uint64_t m, uint32_t s, uint64_t D) noexcept {
   if (D == 0)
     return false; // no certificate over a zero divisor
+  if (s >= 128)
+    return false; // no certificate over an overflowing shift
   using u128 = mjz::uintN_t<version_v, 128>;
   const u128 prod = u128(m) * u128(D);
   const u128 two_s = u128(1) << s;

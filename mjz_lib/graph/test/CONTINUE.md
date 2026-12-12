@@ -1,4 +1,4 @@
-# CONTINUE -- next-session state ( fix branch , the corrected pipeline round : the author 's re-read landed mid-session , the round re-targeted )
+# CONTINUE -- next-session state ( fix branch , the todo-hygiene round + the first guard tranche : the author 's 62a4d12 republication + the dd3c3ed ask started , the 8516cdd checklist made true to the only-not-done rule )
 
 read this first , then ` git log --oneline -8 ` to see where we are .
 the shape ( the 3071087 ask ) : the state first , the next steps , the
@@ -7,14 +7,21 @@ protocol , then the compact one-line ledger .
 ## where the work stands
 
 - repo : https://github.com/Mjz86/String , branch fix . origin/fix @
-  3ad56a5 -- the author 's SEVEN task commits ( empty bodies , the
-  messages are the brief : 158f1cc the pipeline re-read , 8954087 no
-  test files in algo , 3071087 the tests organization + the docs
-  readability , 3695ba4 / 49562b0 the IMPORTANT concision , 8a63759
-  the upstream scolding + his drafts may not compile , 3ad56a5
-  lessons.md ) -- under the THREE local unpushed rounds ( rebased ) :
-  the corrected pipeline round over the wrap-up ( 0b979db-rebased )
-  over the idfscc landing ( ecae51e-rebased ) .
+  62a4d12 -- the author REPUBLISHED our five unpushed rounds as his
+  four "." commits ( the archive 's .git rides the pattern he named --
+  git as the messenger ) -- the tree diff vs our tip was
+  FORMATTING-ONLY ( his clang-format touch-ups , 7 files , 87+/98- ) ,
+  the branch was RESET onto his tip and the gates re-run green .
+  under it : the local unpushed round ( the todo-list hygiene + the
+  first guard tranche , the dd3c3ed ask started ) .
+- THE AUTHOR 'S dd3c3ed DIRECTIVE ( verbatim ) : " try to do the todo
+  list and stay compiant to important.md , btw i upsadeted the minijzc
+  upsteam " -- the first tranche landed this round ( rmas 's two
+  junk-guard pairs , schedule 's mii guards , the ssa_debug asserts ,
+  the divcert s >= 128 rejection -- the record in SESSION_SUMMARY ) ;
+  the minijzc upstream answered a push-and-revert pair ( 63e9a4c +
+  60a9ca1 , net empty ) -- our 7de3373 round rebased onto it , the
+  stray mode bits silenced via core.fileMode .
 - THE AUTHOR 'S RE-READ ( 158f1cc , verbatim ) : " btw by pipeline in
   test i emant a testing of the graph lib , and idfscc should b added
   to algo , and use idfscc in the minijzc " -- the round was
@@ -55,12 +62,14 @@ protocol , then the compact one-line ledger .
   the upstream-check pitfall -- already the frequent entry ) ;
   982ac7d + 66209ff ( the upstream alert -- the periodic watcher set
   up via the scheduler , 5-minute polls , the fetch the RX ) .
-- the standing gates ( this round ) : the battery 12/0 ; the fuzz TU
-  60 iters x 4 seeds 0 fails ; the strict face clean on the new files
-  ( the five pre-existing s76 mut warnings stand ) ; ASAN+UBSAN clean
-  on the focused s88 TU ; analysis_pipeline.hpp 100.00 % of 42
-  line-instances in the fuzz TU ; the archive delivered AS 7Z (
-  String_fix_<tip>.7z + the minijzc side ) .
+- the standing gates ( this round ) : the one-call pipeline PASSED twice
+  ( on the author 's 62a4d12 tip after the reset , and again after the
+  guard tranche -- the battery + 4 fuzz windows x 60 iters , 351530
+  checks , 0 fails , the div-magic 1287088 riding the touched
+  check_exactness ) ; the strict face clean on the whole-lib include
+  ( the five pre-existing s76 mut warnings the only standers ) ; the
+  inherited gates stand as last measured ; the archive delivered AS 7Z
+  ( String_fix_<tip>.7z ) .
 
 ## the next steps
 

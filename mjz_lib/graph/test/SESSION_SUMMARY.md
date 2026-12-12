@@ -1,10 +1,82 @@
-# the session summary ( fix branch , 2026-12-12 , the corrected pipeline round + the third messenger wave : the testing pipeline + the tests organization + the docs concision + the idfscc-in-minijzc ride + the lox branch + the watcher , the archive as 7z )
+# the session summary ( fix branch , 2026-12-13 , the todo-hygiene round : the author 's 62a4d12 republication answered + the 8516cdd checklist made true to the only-not-done rule , 202 boxes -> 168 )
 
 the file 's shape : one record per session , NEWEST FIRST -- the ask ,
 where the round stood at open , what shipped , the gates , the docs ;
 the prior records follow unedited below ( their numbers are the facts
 as measured in their own rounds -- the CURRENT gates and the verdict
 the next session should inherit live in CONTINUE.md 's head ) .
+
+## the ask
+
+verbatim : " whats the todo list content give a summary , btw specify
+in important that only the non done items will stay in todo list ,
+..... for example what is [ the quoted search.hpp + ssa.hpp /
+ssa_rename.hpp ledger entries ] " . three parts : the summary (
+answered in the round 's reply ) , the rule ( IMPORTANT.md now
+carries it ) , and the two example entries explained ( the origin
+tags , the PAID / RETIRED markers , the one-line truncation ) .
+
+## where the round stood at open
+
+- the session-start fetch answered upstream movement : origin/fix
+  66209ff -> 62a4d12 -- the author REPUBLISHED our five unpushed
+  rounds as his four "." commits ( the archive 's .git rides the
+  messenger pattern he himself named ) . the tree diff vs our local
+  tip was FORMATTING-ONLY ( his clang-format touch-ups : the include
+  order , the line joining , the lambda-brace spelling -- 7 files ,
+  87+/98- ) ; the branch was RESET onto his tip , the one-call
+  pipeline re-run green ( PASSED , the battery + 4 fuzz windows x 60
+  iters , 351530 checks , 0 fails ) , the post-correction fetch
+  answered nothing .
+- the minijzc fetch answered nothing new ( our 7de3373 round simply
+  unpushed ; the stray .clang-format mode bit left untouched ) .
+
+## what shipped
+
+- THE RULE ( IMPORTANT.md , the TODO.md file-map bullet ) : ONLY
+  NOT-DONE ITEMS STAY -- a paid / fixed / retired todo LEAVES the
+  list ( the record lives in the round records + the ALGO entries )
+  ; a partially-paid item keeps ONLY its still-open remainder ; a
+  done-but-unmarked item gets checked against the code before the
+  list is trusted . the ledger 's own header carries the mirror .
+- THE HYGIENE PASS ( TODO.md , 202 boxes -> 168 ) : removed -- the
+  two RETIRED sections ( ssa_rename.hpp : the table face lives in
+  minijzc 's ir/ssa_tables.hpp now , the debt moved with the code ;
+  inverse.hpp : the 3d92d24 emptying ) ; the retired inv-forest
+  family block ( the RETIRED note + 16 stale checkboxes targeting
+  DELETED code -- only TODO.md still named those functions ) ; tier
+  C whole ( the six doc-vs-code mismatches , all resolved ) ; the
+  resolved-but-unmarked quartet the code-truth sweep found ( equi
+  refine_by_keys RE-FACED , shape collect_exit_edges ->
+  for_each_exit_edge with the flat edge id , census
+  innermost_first_headers on the stable sort , mst kruskal 's
+  v >= n guard ) ; tier B 's paid records ( sccp run FIXED , the
+  worklist family ALL RIDDEN , the duplicates ' three-of-four
+  CLOSED ) . trimmed to the still-open remainder -- the 8 PAID
+  lines ( semicolor repair , cfg splice , hoist x 2 , inv , ipa ,
+  liveness , route ) and mst kruskal 's guard clause . tier A
+  keeps ONE item ( the deps family 's divergent error policy ,
+  code-verified open : rdeps void vs udeps bool ) ; tier B keeps
+  TWO ( the euler + biconnect twin-rescan remainder , rmas ) .
+- THE FIRST GUARD TRANCHE ( the dd3c3ed ask started -- " try to do the todo list " ) : rmas.hpp 's transitive-reduction junk-target guard ( the target lambda hoisted , `e < nedges && target ( e ) < n` -- the row-merge OOB died ) + the min-equivalent junk-endpoint guards in BOTH condensation passes ( the keep pass 's own spelling ) ; schedule.hpp 's recurrence-mii junk-target guards in the core scan and the fill walk ; ssa_debug.hpp 's remap asserts ( the house spelling ) ; opt/divcert.hpp 's check_exactness s >= 128 rejection ; layout.hpp 's block_layout item resolved-by-banner noted ( the tier-C banner fix had already delivered it -- one more stale remnant ) . the landed clauses left the checklist , the remainders stay ( the arcs scratch , the C^2 seen table , the three-tables pack , the D >= 2^63 rejection , the critical-path guarded-transpose route ) .
+- THE ALGO CATCH-UP ( the group verdicts that had drifted against
+  the landed code ) : census ( canon -- the stable sort ) , equi (
+  canon -- the RE-FACED round ) , shape ( the re-faced exit-edge
+  walk , exit_edge_t RETIRED ) -- the per-function entries already
+  carried their resolved notes .
+- the gates : the one-call pipeline PASSED on the author 's tip
+  ( above ) re-run AFTER the tranche edits ( the battery + 4 fuzz
+  windows x 60 iters , 351530 checks , 0 fails , the div-magic
+  1287088 checks / 0 fails riding the touched check_exactness ) ; the
+  strict face clean on the whole-lib include ( the five pre-existing
+  s76 mut warnings the only standers ) ; the touched kernels ' fuzz
+  ( s55 rmas / s18 schedule / s43 remap / s24 div magic ) all inside
+  the green windows .
+- the docs : IMPORTANT ( the rule ) , TODO ( the hygiene + the
+  header mirror ) , ALGO ( the three verdicts ) , CONTINUE ( the
+  state re-anchored to 62a4d12 ) , this record .
+
+## the prior round ( 2026-12-12 , the corrected pipeline round + the third messenger wave : the testing pipeline + the tests organization + the docs concision + the idfscc-in-minijzc ride + the lox branch + the watcher , the archive as 7z )
 
 ## the ask
 

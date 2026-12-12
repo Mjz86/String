@@ -5,7 +5,7 @@
 - [ ] THE LOX COMPILER ( the b8f2b92 ask , the 86e380d ruling -- NEXT SESSION ) : the fresh no-base branch in minijzc carries the empty initial commit ( the lox branch , created this session ) ; build the Lox compiler ( the crafting-interpreters thing ) USING SSA and in the mjz_lib style -- the String graph kernels are the substrate ( dominators / frontiers / phi placement / rename / destruct all live there ) .
 - [ ] the post-commit fetch loop on both repos -- the author lands task commits MID-SESSION ( the 8a63759 / 66209ff pattern : git as the messenger , the fetch is the RX ) .
 
-## the per-file ledger ( the open todos , one line each , as the checklist -- the full prose lives in the round records + the ALGO entries )
+## the per-file ledger ( the open todos , one line each , as the checklist -- the full prose lives in the round records + the ALGO entries ; the IMPORTANT rule : ONLY NOT-DONE ITEMS STAY -- paid / fixed / retired items leave the list , a partially-paid item keeps only its still-open remainder )
 
 
 ### search.hpp + ssa.hpp -- origin: main ( the 883c987 faces )
@@ -13,13 +13,10 @@
 - [ ] calculate_dominance_intervals_and_depth_given_dominators_and_forest ( line 419 ) : the zero row doubles as the unreachable marker ( 0 = never entered ) -- say so at the signature ; the exit callback seat is empty ( a dummy rides ...
 - [ ] for_each_phi_block_of_var / calculate_blocks_of_phis : the in-row order is DISCOVERY ( the callbacked idf 's stream ) while the plural engine 's spans stay SORTED -- the two faces disagree on in-row ...
 
-### ssa_rename.hpp -- origin: fix ( RETIRED this round )
-- [ ] the file is an empty carrier ( the table face lives in minijzc 's ir/ssa_tables.hpp now ) . its old todos ( the arena packing , the reflow-plan name collision , the requires-clause ) moved with the code to the consumer tree -- they are minijzc 's own debt now , not the lib 's .
-
 ### opt/semicolor.hpp -- origin: fix ( the semicolor round , the seeded-ramp round over it )
 - [ ] run_jacobi_eigen_ ( line 440 ) : the full Q accumulation is the classic O(n^3)-per-sweep cost ( the eigenvalue-only callers would not need it -- the factoring DOES ) ; an early ...
 - [ ] find_vector_coloring ( line 517 ) : the PSD reconstruction walks the full n^3 even when the iterate barely moved ( an incremental update or a sweep-skip would pay ) ; the ...
-- [ ] repair_monochromatic_edges ( line 632 ) : PAID ( the epoch-stamped used row -- ONE allocation per call , the bumping counter 's epochs unique across the belt-and-braces rounds , the ...
+- [ ] repair_monochromatic_edges ( line 632 ) : the scratch allocates inside the kernel ( a client zero_init storage face would match the main-branch canon -- no such caller today ) .
 - [ ] kms_engine_t::color_set_ ( line 780 ) : the vectors ride the engine ( a client wanting them pays the report copy ) ; the per-level scratch ( inS / deg / hit / the bipartite marks ) ...
 - [ ] greedy_saturation_color_ ( line 219 ) : ( the seeded-ramp round ) : the pick scan is O ( n ) per pick ( a ( sat , deg , id ) heap with lazy deletion answers O ( n log n + E ) -- the ...
 - [ ] descend_exponential_potential ( line 994 ) : a fixed eta is a heuristic schedule ( the antipodal optimum 's 1e-6 tolerance took 505 rounds -- a decaying eta or a Barzilai-Borwein step would ...
@@ -90,7 +87,7 @@
 - [ ] calculate_maximum_matching ( line 599 ) : none beyond the solver's.
 
 ### mst.hpp -- origin: fix
-- [ ] calculate_minimum_spanning_forest_kruskal_events ( line 71 ) : ( the weighted face , this session ): add `if (v >= n) continue;` (one line, matches the siblings); extract make_from_of_edge shared with boruvka; ...
+- [ ] calculate_minimum_spanning_forest_kruskal_events ( line 71 ) : ( the weighted face ) : extract make_from_of_edge shared with boruvka; junk edges still enter the sort (harmless, but worth a comment).
 - [ ] calculate_minimum_spanning_forest_prim_events ( line 118 ) : ( the weighted face , this session ): make the seed tiebreak explicit for symmetry (or comment the rows-are-ascending argument where it is relied on).
 - [ ] calculate_minimum_spanning_forest_boruvka_events ( line 188 ) : ( the weighted face , this session ): cache the weights once (one table, or sort (w,id) pairs up front like kruskal); share make_from_of_edge with ...
 - [ ] calculate_minimum_spanning_forest_kruskal ( line 270 ) : none beyond the kernel's (the junk guard).
@@ -120,30 +117,8 @@
 - [ ] calculate_blocks_of_phis_scc_condenced ( line 83 ) : the `total_pair_count` accumulator counts component emissions then dies unused ( the plain family 's own vestige -- drop it or count the expanded ...
 - [ ] calculate_phis_of_block_scc_condenced ( line 112 ) : none beyond the driver 's ( the inversion rides the canonical make_inv ) .
 
-### mjz_lib/graph/inverse.hpp -- origin: fix ( RETIRED )
-- [ ] the file is an empty carrier ( the 3d92d24 round : nothing called it , the canonical transpose members are csr.hpp 's own ) . any future bipartite / payload-transpose need extends csr.hpp 's make_basic_inv_forest_callbacked , not this family .
-
-### `detail::inv_forest_open_<version_v, forward_fill_v>(range_of_range, node_count, fill_cursors)` -- line 102: hoist the constraint to `requires std::ranges::input_range<decltype(...)> && sized` on the template; state the junk-target policy once in the family banner.
-- [ ] detail::inv_forest_fill_<version_v, forward_fill_v, Place_fn> ( line 141 ) : constrain Place_fn with a requires clause `{ place(+rindex, +node_index, +edge_index) } noexcept;` to match the callback-contract canon.
-- [ ] detail::flatten_edge_datas_<T> ( line 165 ) : document that the copy is per-call, not cached; optionally offer a flat-payload overload for clients who already hold payloads in walk order (the ...
-- [ ] map_make_basic_inv_forest_edges_data_forward<T> ( line 199 ) : see family todo below (payload-policy collapse).
-- [ ] map_make_basic_inv_forest_edges_bijection_forward ( line 219 ) : family collapse (below).
-- [ ] map_make_basic_inv_forest_edges_data_bijection<T> ( line 238 ) : family collapse (below).
-- [ ] map_make_basic_inv_forest_edges_data_bijection_forward<T> ( line 262 ) : family collapse (below).
-- [ ] make_basic_inv_forest_universe_backward ( line 300 ) : family collapse.
-- [ ] map_make_basic_inv_forest_edges_data_universe<T> ( line 314 ) : family collapse.
-- [ ] map_make_basic_inv_forest_edges_data_universe_backward<T> ( line 334 ) : family collapse.
-- [ ] map_make_basic_inv_forest_edges_bijection_universe ( line 355 ) : family collapse.
-- [ ] map_make_basic_inv_forest_edges_bijection_universe_backward ( line 372 ) : family collapse.
-- [ ] map_make_basic_inv_forest_edges_data_bijection_universe<T> ( line 391 ) : family collapse.
-- [ ] map_make_basic_inv_forest_edges_data_bijection_universe_backward<T> ( line 414 ) : FAMILY COLLAPSE: 13 public members differ only by (universe?, forward?, payload in {plain,data,bij,both}). One `template <bool forward_v, ...
-- [ ] make_inv_edges_bijection ( line 473 ) : rename or add `_edge_indexed`/`_slot_indexed` suffixes (or a bool mirror of csr.hpp's `inverse_to_normal`) so the map orientation is in the name, ...
-- [ ] make_finv_edges_bijection ( line 485 ) : after a forward core lands in csr.hpp, make this a delegation too; fix the naming asymmetry above.
-- [ ] make_finv_edges_data_bijection ( line 524 ) : family collapse.
-
 ### mjz_lib/graph/layout.hpp -- origin: fix
 - [ ] calculate_block_frequencies ( line 45 ) : state the (pseudo-polynomial worst case / near-linear typical) complexity in the banner; if cap is small, consider iterating in rounds with an ...
-- [ ] calculate_block_layout ( line 126 ) : add the `target < best_target` tie-break to match the banner (one line), or fix the banner to say "lowest edge index"; none of the sort ...
 
 ### mjz_lib/graph/lcm.hpp -- origin: fix
 - [ ] run_monotone_block_dataflow ( line 51 ) : none needed; optionally expose a `seed_subset` parameter so callers with known-hot roots can skip full seeding (lcm's four systems all seed ...
@@ -168,15 +143,14 @@
 - [ ] calculate_minimum_feedback_arc_set_reducible_given_dominators_events ( line 367 ) : (1) extract build_network/net_paths into detail kernels (or a loop-network layer) with a hoisted reusable member_id scratch filled only for region ...
 - [ ] calculate_minimum_feedback_arc_set_reducible_events ( line 905 ) : pass the already-built preds through (or an optional preds param) to kill the double transpose; consider matching the other range faces' ...
 - [ ] calculate_cycle_nodes ( line 931 ) : none beyond maybe folding into scc.hpp's family.
-- [ ] calculate_transitive_reduction_dag_events ( line 955 ) : (1) add the `v >= n` junk guard (correctness, not style); (2) hoist one reusable `arcs` scratch instead of per-node vectors; (3) consider skipping ...
-- [ ] calculate_minimum_equivalent_arc_set_events ( line 1033 ) : (1) add the `v >= n` guard to both condensation passes (correctness); (2) replace the C^2 seen table with sort-dedup or a reusable hash/dedup ...
+- [ ] calculate_transitive_reduction_dag_events ( line 955 ) : hoist one reusable `arcs` scratch instead of per-node vectors; consider skipping ...
+- [ ] calculate_minimum_equivalent_arc_set_events ( line 1033 ) : replace the C^2 seen table with sort-dedup or a reusable hash/dedup ...
 
 ### schedule.hpp -- origin: fix
 - [ ] calculate_critical_path_list_schedule ( line 52 ) : (1) guard junk deps (or route through a guarded transpose like rmas.hpp's make_guarded_preds_) per the junk-tolerance contract; (2) extract the ...
-- [ ] calculate_recurrence_mii ( line 294 ) : (1) junk-target guards (v >= n skips) in the core scan and component walk; (2) pack the three layer tables into one (n+1)*n cell array ({latency, ...
+- [ ] calculate_recurrence_mii ( line 294 ) : pack the three layer tables into one (n+1)*n cell array ({latency, ...
 
 ### ssa_debug.hpp -- origin: fix
-- [ ] remap_debug_source_refs ( line 74 ) : an `asserts(old_source < size)` would match house style.
 - [ ] for_each_source_live_range ( line 131 ) : spell the reflow_plan layout as a named concept/assert at the top (first_section + global_event indexing is easy to get wrong); if a client runs ...
 
 ### ssa_opt.hpp -- origin: fix
@@ -205,17 +179,16 @@
 ### opt/census.hpp -- origin: fix
 - [ ] calculate_census_tables ( line 77 ) : hoist the three sizes before the site loop (or require equal-length rows, checked once); write const_value only when the const mask is set.
 - [ ] calculate_defs_in_region_mask ( line 109 ) : nothing beyond the family-wide requires-clause contract.
-- [ ] calculate_innermost_first_headers ( line 132 ) : replace the double loop with a stable sort on a (-depth, id) key (or counting sort over depths) -- fixes the complexity AND delivers the ...
 
 ### opt/cfg.hpp -- origin: fix
-- [ ] calculate_splice_plan<version_v> ( line 61 ) : PAID this round ( version_v + the basic_forest_t rows + the ONE flat mutated edges buffer ) ; still open : decide "entered only from b" via ...
+- [ ] calculate_splice_plan<version_v> ( line 61 ) : decide "entered only from b" via absorbed_of chains or a small graph/dsu.hpp union-find instead of mutating the copied buffer at all .
 - [ ] region_uses_escape ( line 118 ) : version_v; optionally a for_each_-style callback face so callers can compose policies.
 
 ### opt/cse.hpp -- origin: fix
 - [ ] calculate_dominator_scoped_memo_hits ( line 72 ) : drop ent_t::args -- memo stores (site, key_a, key_b, val) and compares args through key_args_of_site[e.site]: zero allocations per miss; consider ...
 
 ### opt/divcert.hpp -- origin: fix
-- [ ] check_exactness ( line 61 ) : clamp or reject s >= 128 (and ideally D >= 2^63) in check_exactness itself.
+- [ ] check_exactness ( line 61 ) : the D >= 2^63 rejection ( the s >= 128 clamp landed ) .
 
 ### opt/dse.hpp -- origin: fix
 - [ ] calculate_dead_stores ( line 95 ) : pack (group,key) into one 128-bit (or client-supplied) key for single-compare scans, or keep the window sorted/hashed; ignore unknown kinds ...
@@ -223,9 +196,6 @@
 ### opt/edge.hpp -- origin: fix
 - [ ] calculate_edge_state ( line 80 ) : unify on iv_ns::iv_t rows (or one packed SoA) shared with ai_result_t; build out directly from exit_st in one pass (no zero-fill); fix the ...
 - [ ] calculate_edge_readable ( line 116 ) : nothing beyond the family-wide requires-clause convention.
-
-### opt/equi.hpp -- origin: fix
-- [ ] refine_by_keys ( line 44 ) : take keys as a const reference/CSR span and guard null/size; add version_v; rename (calculate_key_refinement / run_refine_round); replace the ...
 
 ### opt/escape.hpp -- origin: fix
 - [ ] scan_position_escapes ( line 85 ) : version_v; optionally a for_each_position callback face for composability.
@@ -235,19 +205,19 @@
 - [ ] run_fixpoint_rebuild ( line 89 ) : consider expressing via run_fixpoint + a compose helper (or share the loop body through a detail ns helper); add requires-clauses for both callbacks.
 
 ### opt/hoist.hpp -- origin: fix
-- [ ] calculate_hoist_plan<version_v> ( line 82 ) : PAID this round ( the basic_forest_t rows + the CSR dup_args ) ; still open : bundle the loop/dom/table views into a query struct; bounds-check ...
-- [ ] run_hoist_rounds<version_v> ( line 191 ) : PAID ( the forest rows ) ; still open : express as run_fixpoint_rebuild + a step callback that returns "plan non-empty"; bundle the view ...
+- [ ] calculate_hoist_plan<version_v> ( line 82 ) : bundle the loop/dom/table views into a query struct; bounds-check (or require) the eligible row; reuse the dom.hpp dominance query instead of the hand-rolled bracket test.
+- [ ] run_hoist_rounds<version_v> ( line 191 ) : express as run_fixpoint_rebuild + a step callback that returns "plan non-empty"; bundle the view parameters; state Build_fn as a requires-clause ( { fn() } -> (defs, mask) ).
 
 ### opt/interval.hpp -- origin: fix
 - [ ] iv_equal ( line 62 ) : none beyond the banner: move the ai_ns::solve_forward doc to ai.hpp (or add a one-line "driver lives in ai.hpp" pointer) so the file's banner ...
 
 ### opt/inv.hpp -- origin: fix
 - [ ] find_unique_outside_pred ( line 49 ) : cross-reference the last-wins rule with shape.hpp::calculate_header_preds (same discipline, two spellings -- one shared doc line or one shared ...
-- [ ] calculate_first_invariant_site<version_v> ( line 63 ) : PAID ( the forest rows , matching the hoist plan 's face ) ; still open : early-break on first failing arg; consider a `for_each_loop_block` ...
+- [ ] calculate_first_invariant_site<version_v> ( line 63 ) : early-break on first failing arg; consider a `for_each_loop_block` helper ( header-then-row is also shape.hpp 's vocabulary ) so the idiom is spelled once .
 
 ### opt/ipa.hpp -- origin: fix
 - [ ] calculate_live_params<version_v> ( line 56 ) : none on the driver; the census's own row families below are the file's remaining flat-CSR reface.
-- [ ] calculate_call_site_census<version_v> ( line 146 ) : PAID this round ( both row families ARE treversal_result_t CSRs , the count-prefix-fill ) ; still open : reuse site_rows in place instead of the ...
+- [ ] calculate_call_site_census<version_v> ( line 146 ) : reuse site_rows in place instead of the sites copy ( or make it a view ) .
 
 ### opt/layout.hpp -- origin: fix
 - [ ] calculate_reverse_postorder ( line 59 ) : either derive RPO from search.hpp's DFS intervals (post numbering is already there) or extract this stack discipline as a shared for_each_dfs ...
@@ -255,7 +225,7 @@
 
 ### opt/liveness.hpp -- origin: fix
 - [ ] calculate_block_liveness<version_v> ( line 67 ) : flatten to one `std::vector<char>`/bit-packed arena of nb x n_vars (or uint64 words), OR/compare word-wise; switch to a reverse-CFG worklist ...
-- [ ] calculate_interference_rows<version_v> ( line 119 ) : PAID this round ( the CSR return + the sort+unique pack -- ascending duplicate-free rows , ONE allocation ) ; still open : word-wise live sets ...
+- [ ] calculate_interference_rows<version_v> ( line 119 ) : word-wise live sets shared with the liveness kernel ( extract the backward scan as one for_each_site_backward helper used by both functions -- they are the same walk twice ) .
 
 ### opt/linform.hpp -- origin: fix
 - [ ] lin_term ( line 72 ) : optional: std::ranges::lower_bound for the find/insert point (one search instead of find-then-insert).
@@ -274,7 +244,7 @@
 
 ### opt/route.hpp -- origin: fix
 - [ ] calculate_supplier_routes<version_v> ( line 70 ) : none on the driver.
-- [ ] calculate_route_needs<version_v> ( line 182 ) : PAID ( the CSR bvals + the seen-bitmatrix dedup ) ; still open : per-route closure cache (or a single settled bitset per (site,val) pair -- the ...
+- [ ] calculate_route_needs<version_v> ( line 182 ) : per-route closure cache ( or a single settled bitset per (site,val) pair -- the walk then becomes O(total closure edges) ) .
 
 ### opt/sccp.hpp -- origin: fix
 - [ ] sccp_engine_t::pred_exec_into ( line 132 ) : precompute per phi entry the owning edge ids once at run() start (or an inverted pred-slot CSR), making pred_exec_into O(#entries-for-that-pred); ...
@@ -285,7 +255,6 @@
 ### opt/shape.hpp -- origin: fix
 - [ ] calculate_header_preds ( line 56 ) : share the sweep with inv.hpp::find_unique_outside_pred (one kernel, two thin faces or one struct return).
 - [ ] calculate_loop_shape ( line 76 ) : accept the raw succ row + slot pair and do its own validity filtering (or document the pre-filtering contract at the signature).
-- [ ] collect_exit_edges ( line 106 ) : identify edges by flat index -- emit (from_block, slot) pairs (or flat ids into a CSR built once) so downstream rewrites can address the edge, and ...
 
 ### opt/split.hpp -- origin: fix
 - [ ] calculate_split_plan<version_v> ( line 75 ) : reconcile banner and code (materialize-and-say-so, or provide clone_of(v) as an O(1) arithmetic accessor over a positions prefix); take seeds as a ...
@@ -304,29 +273,15 @@
 - [ ] mixed_sort_key ( line 315 ) : make vn_op_t::sort_key call this (or vice versa) so the (1<<63)^val tag exists once.
 
 ### opt/alllib.hpp -- origin: fix
-- [ ] mixed_sort_key ( line 315 ) : the __has_include guards make the file self-configuring but silently partial -- a sibling include that fails to exist drops a kernel family with ...
+- [ ] the __has_include gates : the file is self-configuring but silently partial -- a sibling include that fails to exist drops a kernel family with no diagnostic; consider one canonical include path (the file sits next to them) with plain includes, or an MJZ_STATIC_ASSERT-style presence check for the core set (base/mark/vn/sccp at minimum).
 
 ## the improvement ledger ( cross-file , ranked )
 
 
 ### tier A -- correctness / contract consistency
-- [ ] 1. `opt/shape.hpp collect_exit_edges` -- non-canonical edge identity : `exit_edge_t{from,to}` with no CSR index , LOSSY on parallel arcs ( a row `[A,B,A]` pushes two indistinguishable ...
-- [ ] 2. `mst.hpp` kruskal -- the family 's junk tier is inconsistent : prim ( l.146 ) and boruvka ( l.222 ) carry `v >= n` guards , kruskal does not ; s51 never feeds junk so the gap is ...
-- [ ] 3. `opt/census.hpp calculate_innermost_first_headers` -- the banner promises stable ties ( " ids ascend within a depth " ) but the exchange sort performs non-adjacent swaps : ...
-- [ ] 4. the deps family 's divergent error policy : `rdeps::defuse_resolution` asserts-and-continues where `udeps` returns false -- release builds answer two different behaviors for the same ...
+- [ ] 1. the deps family 's divergent error policy : `rdeps::defuse_resolution` asserts-and-continues where `udeps` returns false -- release builds answer two different behaviors for the same contract break . OPEN ( main-born substrate ; needs the author 's ruling , both are his ) .
 
 ### tier B -- canonicity ( fix-born style alignment )
-- [ ] 1. `opt/equi.hpp refine_by_keys` -- the tree 's only `off` file : a raw `std::vector<uint64_t>*` keys parameter ( null / size unguarded ) , no `version_v` , an O(n^2) pairwise scan for ...
-- [ ] 2. `opt/sccp.hpp run()` -- the popped edge 's owning block recovered by a linear scan down `edge_base` per pop ( O(E x nb) worst ) . FIXED this session : the binary search ( ...
-- [ ] 3. the hand-rolled worklist family vs `dedup_worklist_t` -- ALL RIDDEN NOW : `constraints.hpp` 's SPFA trio , `opt/mark.hpp` ' s wl+flag ( the ever-marked guard -- the s65 lesson ) , ...
-- [ ] 4. the duplicate sub-algorithms : three of four CLOSED -- `sequence.hpp` 's five Kahn bodies are one kernel + four thin faces ( the events kernel owns the body , the plain / sequenced / ...
-- [ ] 5. `ssa_rename.hpp` -- ~13 vectors per call vs the single-arena discipline , the `calculate_reflow_plan` cross-namespace name collision ( different semantics in graph_ns ) . OPEN .
-- [ ] 6. `rmas.hpp` -- `loads_raw` jagged `vector<vector<pair>>` + the per-call `member_id_of` n-word allocations + the O(depth) `dominates()` walks against its own dom-interval table ; three ...
+- [ ] 1. the duplicate sub-algorithms ' remaining face : `euler.hpp` + `biconnect.hpp` 's O(E x delta) twin rescans -- `flow.hpp` 's 2i / 2i^1 arc pairing is the lib 's own answer ( the pairing IS static under row-order consumption -- the twin table or the paired renumbering needs its own equivalence argument + the s52/s53 pins ) .
+- [ ] 2. `rmas.hpp` -- `loads_raw` jagged `vector<vector<pair>>` + the per-call `member_id_of` n-word allocations + the O(depth) `dominates()` walks against its own dom-interval table ; three rebuilt split networks . OPEN .
 
-### tier C -- doc-vs-code mismatches ( all resolved )
-- [ ] 1. census.hpp 's stability banner -- FIXED ( with the sort ) .
-- [ ] 2. `opt/ai.hpp edge_state_at` -- FIXED : the junk arm 's comment now says the default rows are TOP ( full range , bot stays false ) .
-- [ ] 3. `opt/interval.hpp` 's banner -- FIXED : the header names the split ( iv_ns is the lattice HERE , the ai_ns driver lives in ai.hpp ) .
-- [ ] 4. `opt/cse.hpp` vs `opt/fix.hpp` -- FIXED : the quiet-round count has ONE definition ( the run_fixpoint ride , the cse banner restated to the delivered discipline ) .
-- [ ] 5. `layout.hpp` 's chain tie-break -- FIXED : the banner states the delivered rules ( the seeds by lower id , the chain step by the earliest CSR slot -- an equal weight never displaces ...
-- [ ] 6. `distances.hpp` 's DAG banner -- FIXED : O(V log V + E) stated ( the cyc check + the layered Kahn + the wave sort is the log factor ) .

@@ -86,6 +86,7 @@ MJZ_CX_FN uintlen_t remap_debug_source_refs(const auto &source_refs,
   uintlen_t dangling_count{};
   uintlen_t row = 0;
   for (const uintlen_t old_source : source_refs) {
+    asserts(old_source < uintlen_t(std::ranges::size(new_of_old)));
     const uintlen_t new_source = new_of_old[old_source];
     if (new_source == uintlen_t(-1)) {
       dangling_count++;

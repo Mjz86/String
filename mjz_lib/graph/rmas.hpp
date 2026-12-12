@@ -983,13 +983,13 @@ calculate_transitive_reduction_dag_events(
   for (uintlen_t u : order) {
     // the successors in ASCENDING wave order (a sibling that can
     // reach another sibling is swept first), ties by arc id
-    std::vector<uintlen_t> arcs{};
-    for (uintlen_t e : edge_ids[u])
-      if (e < nedges)
-        arcs.push_back(e);
     auto target = [&](uintlen_t e) noexcept {
       return uintlen_t(*(std::ranges::begin(graph.edges) + intlen_t(e)));
     };
+    std::vector<uintlen_t> arcs{};
+    for (uintlen_t e : edge_ids[u])
+      if (e < nedges && target(e) < n) // junk arc id / junk target
+        arcs.push_back(e);
     std::ranges::sort(arcs, std::ranges::less{}, [&](uintlen_t e) noexcept {
       return pair_t<uintlen_t, uintlen_t>{uintlen_t(waves[target(e)]), e};
     });
@@ -1047,6 +1047,8 @@ calculate_minimum_equivalent_arc_set_events(
     // ---- the count pass
     for (uintlen_t u = 0; u < n; ++u) {
       for (auto e : eids[u]) {
+        if (e.from >= n || e.to >= n)
+          continue; // junk endpoints ( the family 's v >= n guard )
         const uintlen_t cu = comp_of[e.from], cv = comp_of[e.to];
         if (cu == cv)
           continue;
@@ -1062,13 +1064,16 @@ calculate_minimum_equivalent_arc_set_events(
   treversal_result_t<version_v> condensed{};
   {
     // ---- the fill pass ( the dedup marks clear and re-mark -- the
-    // same guard walks both passes )
+    // same guard walks both passes : the junk-endpoint skip and the
+    // dedup mark )
     std::ranges::fill(seen, 0);
     condensed.nodes_index = cond_begin;
     condensed.edges.assign(cond_begin[ncomp], 0);
     std::vector<uintlen_t> fill(cond_begin.begin(), cond_begin.end() - 1);
     for (uintlen_t u = 0; u < n; ++u) {
       for (auto e : eids[u]) {
+        if (e.from >= n || e.to >= n)
+          continue; // junk endpoints ( the family 's v >= n guard )
         const uintlen_t cu = comp_of[e.from], cv = comp_of[e.to];
         if (cu == cv)
           continue;

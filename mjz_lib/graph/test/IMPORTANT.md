@@ -19,6 +19,7 @@ context is in String/mjz_lib/graph/test/CONTINUE.md , IMPORTANT.md , SESSION_SUM
   the next-session STATE + the protocol ( where the work stands , the gates , the standing rules ) .
  - TODO.md:
   the checklist of things to do ( the 8516cdd split -- the todo responsibility moved out of CONTINUE.md ) : the action items first , then the per-file ledger as checkboxes .
+  ONLY NOT-DONE ITEMS STAY : a paid / fixed / retired todo LEAVES the list ( the record lives in the round records + the ALGO entries ) ; a partially-paid item keeps ONLY its still-open remainder ; a done-but-unmarked item gets checked against the code before the list is trusted .
 
 
 
