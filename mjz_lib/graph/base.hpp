@@ -85,6 +85,20 @@ MJZ_CX_FN std::vector<uintlen_t> range_bijective_inv(R &&index_range) noexcept {
   return inverse_index_range;
 }
 
+template <version_t version_v, usable_index_range_c<version_v> interval_begin_t,
+          usable_index_range_c<version_v> interval_end_t>
+MJZ_CX_FN auto
+is_superset_interval_of_fn(interval_begin_t &interval_begin,
+                           interval_end_t &interval_end) noexcept {
+  return [&interval_begin, &interval_end](uintlen_t dom,
+                                          uintlen_t sub) noexcept -> bool {
+    if (interval_begin[dom] == 0 || interval_begin[sub] == 0)
+      return false;
+    return interval_begin[dom] <= interval_begin[sub] &&
+           interval_end[dom] >= interval_end[sub];
+  };
+};
+
 template <version_t version_v> struct basic_iota_forest_t {
   basic_index_range_t<version_v> edges_index{};
   basic_index_range_t<version_v> nodes_index_index{};

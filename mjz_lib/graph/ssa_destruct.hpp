@@ -73,8 +73,8 @@ MJZ_CX_FN uintlen_t resolve_parallel_copies(uintlen_t pair_count,
       [](edge_id_t<version_v> edge_id) noexcept {
         return edge_id.from != edge_id.to;
       },
-      /*edge_maping*/ [](auto &&...) noexcept {},
-      /*node_mapping*/ [](auto &&...) noexcept {});
+      /*edge_maping*/ dummy_lambda_t{},
+      /*node_mapping*/ dummy_lambda_t{});
   uintlen_t total_emit_count{};
   treversal_result_t<version_v> data_flow_sccs =
       calculate_strongly_connected_components<version_v>(

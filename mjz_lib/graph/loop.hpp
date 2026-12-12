@@ -26,6 +26,7 @@ SOFTWARE.
 #ifndef MJZ_SRC_GRAPH_loop_FILE_
 #define MJZ_SRC_GRAPH_loop_FILE_
 #include "csr.hpp"
+#include "search.hpp"
 
 MJZ_EXPORT
 //
@@ -46,12 +47,8 @@ calculate_natural_loops_with_header_given_dominance_intervals(
   ret.nodes_index.reserve(max_natual_loop_count);
   ret.edges.reserve(total_node_count + max_natual_loop_count);
 
-  auto dominates = [&](uintlen_t dom, uintlen_t sub) noexcept -> bool {
-    if (interval_begin[dom] == 0 || interval_begin[sub] == 0)
-      return false;
-    return interval_begin[dom] <= interval_begin[sub] &&
-           interval_end[dom] >= interval_end[sub];
-  };
+  auto dominates =
+      is_superset_interval_of_fn<version_v>(interval_begin, interval_end);
 
   auto work_stack = std::vector<uintlen_t>(total_node_count);
   uintlen_t work_stack_ptr{};

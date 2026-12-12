@@ -25,6 +25,7 @@ SOFTWARE.
 
 #ifndef MJZ_SRC_GRAPH_search_FILE_
 #define MJZ_SRC_GRAPH_search_FILE_
+#include "base.hpp"
 #include "csr.hpp"
 #include "dsu.hpp"
 MJZ_EXPORT
@@ -235,26 +236,12 @@ MJZ_CX_FN uintlen_t calculate_depth_first_intervals(
     uninit_dfs_parent_t &&uninit_dfs_parent,
     const basic_forest_t<version_v, R> &edge_of_node_,
     RIR_t &&visit_order) noexcept {
-  auto dummy_callback = [](auto &&...) noexcept {};
+  dummy_lambda_t dummy_callback{};
   return calculate_depth_first_intervals(
       zero_init_interval_begin, zero_init_interval_end, uninit_dfs_parent,
       edge_of_node_, visit_order, dummy_callback, dummy_callback,
       dummy_callback, dummy_callback, dummy_callback, dummy_callback);
 }
-
-template <version_t version_v, usable_index_range_c<version_v> interval_begin_t,
-          usable_index_range_c<version_v> interval_end_t>
-MJZ_CX_FN auto
-is_superset_interval_of_fn(interval_begin_t &interval_begin,
-                           interval_end_t &interval_end) noexcept {
-  return [&interval_begin, &interval_end](uintlen_t dom,
-                                          uintlen_t sub) noexcept -> bool {
-    if (interval_begin[dom] == 0 || interval_begin[sub] == 0)
-      return false;
-    return interval_begin[dom] <= interval_begin[sub] &&
-           interval_end[dom] >= interval_end[sub];
-  };
-};
 
 template <version_t version_v,
           usable_index_range_c<version_v> dominance_interval_begin_t,
@@ -404,8 +391,7 @@ MJZ_CX_FN uintlen_t calculate_dominance_intervals_given_dominators_and_forest(
     RIR_t &&visit_order) noexcept {
   return calculate_dominance_intervals_given_dominators_and_forest<version_v>(
       zero_init_interval_begin, zero_init_interval_end, dominator_forest,
-      immidiate_dominators, visit_order, [](auto &&...) noexcept {},
-      [](auto &&...) noexcept {});
+      immidiate_dominators, visit_order, dummy_lambda_t{}, dummy_lambda_t{});
 }
 
 template <version_t version_v,
@@ -429,7 +415,7 @@ calculate_dominance_intervals_and_depth_given_dominators_and_forest(
       [&](uintlen_t node, uintlen_t depth, uintlen_t) noexcept {
         zero_init_depth[node] = depth;
       },
-      [](auto &&...) noexcept {});
+      dummy_lambda_t{});
 }
 
 template <version_t version_v, class R = std::span<const uintlen_t>,
@@ -525,7 +511,7 @@ MJZ_CX_FN void union_unreducibles_given_depth_first_and_dominance_intervals(
       [&](edge_id_t<version_v> edge_id) noexcept {
         ret.find_and_unite_root(edge_id.to, edge_id.from);
       },
-      [](auto &&...) noexcept {});
+      dummy_lambda_t{});
 }
 
 template <version_t version_v,
@@ -545,7 +531,7 @@ MJZ_CX_FN uintlen_t count_unreducibles_given_dfs_and_dominance_intervals(
   return for_each_unreducibles_given_depth_first_and_dominance_intervals(
       dominance_interval_begin, dominance_interval_end,
       depth_first_interval_begin, depth_first_interval_end, edge_of_node_,
-      visit_range, [](auto &&...) noexcept {}, [](auto &&...) noexcept {});
+      visit_range, dummy_lambda_t{}, dummy_lambda_t{});
 }
 
 template <version_t version_v, class R = std::span<const uintlen_t>,
@@ -562,7 +548,7 @@ MJZ_CX_FN uintlen_t for_each_unreachable_block(
   std::vector<uintlen_t> scratch(node_count * 2, 0);
   auto level = std::span<uintlen_t>(scratch).subspan(0, node_count);
   auto order = std::span<uintlen_t>(scratch).subspan(node_count, node_count);
-  auto dummy_callback = [](auto &&...) noexcept {};
+  dummy_lambda_t dummy_callback{};
   std::ignore = calculate_breadth_first_levels_no_parent<version_v>(
       level, order, edge_of_node_, std::forward<Rt>(entries_range),
       dummy_callback, dummy_callback, dummy_callback);
