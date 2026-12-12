@@ -350,3 +350,19 @@ THE MOVED-FILE RE-LAND ( the 635b3d6 round , the FOURTH drop ) : a
   from the restored tree is always the first minijzc task , and the
   AES battery must be re-run against the VENDORED copy too ( the
   vendor is the face minijzc compiles , not the String tree ) .
+THE SILENT CONTRACT DRIFT ( the 2c586a8 round ) : an upstream push
+  can carry a SEMANTIC change in a kernel with no commit message to
+  say so ( the "." bodies ) -- the author 's canonicalize() refactor
+  also moved the mechanical condensation to the crossing-only contract
+  ( the intra-scc arcs now drop AT THE BUILD ) while every consumer
+  ( the battery 's KAT , the fuzz oracle , the ALGO entries ) still
+  spoke the retired self-loop-preserving contract . the signature :
+  the battery fails to COMPILE on a clean upstream state ( the KAT 's
+  static_asserts are the tripwire -- mech_edges 3 vs the code 's 1 ) ,
+  the fuzz fails checks on the FIRST seed . the remedy : the author 's
+  CODE is the newest authority ( the filter view is deliberate ) ,
+  migrate every consumer to the ruling , probe-verify any new KAT
+  numbers BEFORE writing the static_asserts , and re-state the ALGO
+  entries in the current-contract voice ( no history ) . the
+  step-loop 's " inspect that " means RUN the gates first -- a fetch
+  that answers " behind 1 " is not a no-op .

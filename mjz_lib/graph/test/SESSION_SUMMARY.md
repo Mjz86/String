@@ -1,6 +1,95 @@
-# the session summary ( fix branch , 2026-12-12 , the scc-analisis round : the author 's 76ba63e additions verified / fixed / fuzzed / documented )
+# the session summary ( fix branch , 2026-12-12 , the contract-migration round + the semicolor hoist : the author 's 2c586a8 rework examined , tested , the consumers migrated )
 
 ## the ask
+
+one turn , riding the standing protocol ( the upstream loop at open /
+per-commit / close , the four docs , the zip with .git , one last loop
+check ) : " examine the upstream , test it and more " . the fetch
+answered origin/fix moved 76ba63e -> 2c586a8 "." -- the author 's
+re-take of OUR scc-analisis round ( the reset to it was the first
+correction : the local 38c81aa was superseded , the mode-bit noise
+retired with core.fileMode false ) , and the " more " read against
+the ledger 's open threads ( the semicolor family 's allocation debt
+) .
+
+## where the round stood at open
+
+- upstream at open : origin/fix @ 2c586a8 -- the author 's rework
+  of the scc-analisis round : the compaction folded into the struct 's
+  own canonicalize() member , the condensation build re-spelled as the
+  transform / filter view pipeline ( the ( from-scc , to-scc ) pairs ,
+  the crossing filter ) , the verbose banners dropped .
+- the tree DID NOT PASS ITS OWN GATES : the rework silently moved the
+  mechanical condensation to the CROSSING-ONLY contract ( the intra-scc
+  arcs drop AT THE BUILD ) while every consumer still spoke the old
+  self-loop-preserving contract -- the battery TU did not COMPILE ( the
+  KAT 's static_assert mech_edges 3 vs the code 's 1 ) and the fuzz
+  failed 11 checks on the first 12-iteration seed-7 run .
+
+## what shipped
+
+- THE EXAMINE : the 2c586a8 diff audited in full ( scc.hpp 's -94/+43
+  the real change ; the test files pure clang-format alignment ) , the
+  local superseded commit retired via the reset to origin/fix .
+- THE MIGRATION ( the author 's code is the newest authority -- the
+  filter view is deliberate , the ruling : the crossing-only contract
+  is THE contract , the middle-face question with it ) :
+  - the battery 's mechanical block ( edge_count 3 -> 1 , row { 1 , 1 ,
+    0 } -> { 0 } , the banner re-stated to the crossing-only voice ) ;
+  - the all-intra shape ( 4 -> 0 : every arc intra , nothing enters
+    the dag ) ;
+  - the compile-time KAT RE-SHAPED ( {{ 1 , 2 , 2 } , { 0 , 3 } , { } ,
+    { } } -- the parallel pair keeps the two faces discriminated under
+    the new contract : mech 3 ( both crossings kept ) vs cacon 2 ( the
+    pair collapsed ) , scc_count 3 , scc_of = { 2 , 2 , 1 , 0 } -- the
+    numbers PROBE-VERIFIED before the static_asserts were written , the
+    13-line probe_kat_scc ) ;
+  - the s85 fuzz 's mechanical multiset oracle ( the crossing filter
+    added -- the oracle now appends per CROSSING edge ) ;
+  - the ALGO family entries ( all four re-stated in the
+    current-contract voice , the history and the landing-bug prose
+    retired , line numbers re-anchored 209 / 224 / 248 / 284 , the
+    canonicalize() member documented in the struct 's entry ) ;
+  - the ledger : the self-loop ruling CLOSED , the two-walks fold
+    resolved ( the author 's view pipeline ) , the unique+erase note
+    re-stated ( the self-loop concern is gone -- the build filters
+    them ) .
+- THE SEMICOLOR HOIST ( the " and more " , the ledger 's open
+  allocation debt on the KMS family ) : repair_monochromatic_edges 's
+  per-conflicted-vertex used bitmap ( O ( #conflicts ) allocations )
+  retired for ONE epoch-stamped scratch row per call -- stamp [ c ] ==
+  the bumping counter marks c taken by the in-flight vertex , the
+  epochs unique across the belt-and-braces rounds ( the equivalence to
+  the cleared bitmap verbatim -- the naive v + 1 stamp would collide
+  across the re-check rounds and could skip a live-free color , the
+  counter avoids it ) , the resize-only growth rides the palette 's own
+  growth . byte-identical by construction and by the gates .
+- THE GATES : the battery 12/0 post-migration ; the fuzz 60 iters x 4
+  seeds ( 424242 / 31337 / 7 / 7001 ) 0 fails , the CHECK COUNTS
+  BYTE-IDENTICAL to the pre-hoist runs ( 342,016 / 349,079 / 348,959 /
+  344,325 -- the hoist changed nothing observable ) ; ASAN+UBSAN on
+  the focused s85 TU ( 3 seeds x 40 iters ) AND the focused s84
+  semicolor TU ( 3 seeds x 40 iters ) clean ; the strict face 0
+  warnings on every file the round touched ; COVERAGE : scc.hpp 100.00
+  % of 516 line-instances / 100 % of 120 branches EXECUTED ( the
+  canonicalize member lit , the retired skip arms took the branch count
+  122 -> 120 with them ) ; semicolor.hpp holds its bar post-hoist (
+  96.43 % / 99.20 % branches executed on the focused s84 TU ) .
+- THE DOCS : the ALGO entries above + the repair entry 's hoist
+  re-statement ; the COVERAGE scc + semicolor notes ; the CONTINUE
+  head / ledger / shipped sections ; IMPORTANT.md +1 pitfall ( the
+  SILENT CONTRACT DRIFT -- a green-looking upstream push can carry a
+  contract change the battery still contradicts ; the first gate IS the
+  battery , the static_asserts are the tripwire ) .
+- THE SESSION 'S OWN LESSON : " examine the upstream " is not a fetch
+  and a log read -- the fetch that answers " behind 1 " carries a
+  rework that must be RUN ( the battery + a short fuzz FIRST ) before
+  any correction ; the author 's "." commits carry semantics , the KAT
+  static_asserts are the tripwire that names them .
+
+## the prior round ( 2026-12-12 , the scc-analisis round : the author 's 76ba63e additions verified / fixed / fuzzed / documented -- the record below )
+
+### the ask ( the scc-analisis round )
 
 one turn , riding the standing protocol ( the upstream loop at open /
 per-commit / close , the four docs , the zip with .git , one last loop
@@ -11,7 +100,7 @@ was already IN the lib -- the " newly added components in commits "
 read against the author 's 76ba63e "." : FOUR components he landed
 with ZERO tests , none of which had ever compiled .
 
-## where the round stood at open
+### where the round stood at open ( the scc-analisis round )
 
 - upstream at open : origin/fix @ 76ba63e "." -- the author 's re-take
   of the seeded-ramp round ( verified intact first thing : the battery
@@ -23,7 +112,7 @@ with ZERO tests , none of which had ever compiled .
   ret_;` against a declared `ret` fails the whole include chain -- the
   battery TU dies at the first template instantiation .
 
-## what shipped
+### what shipped ( the scc-analisis round )
 
 - THE VERIFICATION ORDER ( the round 's own lesson , now a pitfall ) :
   build FIRST , read the count / fill KEY AGREEMENT second . the

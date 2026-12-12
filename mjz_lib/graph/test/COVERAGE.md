@@ -71,6 +71,13 @@ in the download .
   single-edge 505-round quiet round ) , the empty-graph events
   reports , the singleton fallback -- the combined campaign holds the
   file at the corpus bar .
+- THE REPAIR HOIST RE-CHECK : repair_monochromatic_edges 's
+  epoch-stamped used row ( ONE allocation per call , the per-vertex
+  bitmap retired ) re-run on the focused s84 TU ( 3 seeds x 40 iters )
+  holds the bar : 96.43 % of 1711 line-instances / 99.20 % of 994
+  branches executed / 87.02 % taken -- the same residual class , no
+  darkening ( the resize-growth arm rides every fresh-color pick the
+  fuzz's bad-edge shapes make ) .
 - THE SEEDED-RAMP EXTENSION ( the low_to_high ask ) : the new code
   ( the DSATUR seed kernel + the one-hot / schedule / noise blocks )
   runs at 100 % line coverage in the fuzz TU -- zero dark lines . the
@@ -92,19 +99,22 @@ in the download .
 
 ## the scc analisis addition ( this round )
 
-- scc.hpp joins the 100 % club : the whole file ( kernel + the author 's
-  76ba63e additions + this round 's fixes ) runs at **100.00 % of 512
-  line-instances , 100 % of 122 branches executed** in the fuzz TU (
+- scc.hpp stays in the 100 % club after the canonicalize() reface :
+  the whole file ( kernel + the with_index / analisis / cacon family +
+  the struct 's own canonicalize member ) runs at **100.00 % of 516
+  line-instances , 100 % of 120 branches executed** in the fuzz TU (
   the same --coverage at -O0 discipline , one 60-iteration seed-1 run ,
   345,459 checks , 0 fails ) -- the s85 round 's degenerate rides ( the
   empty graph , the lone node through the SAME lambdas as the live draw
-  ) are what light the analisis family 's empty arms .
+  ) are what light the analisis family 's empty arms , and the
+  canonicalize member rides every cacon call the round makes .
 - the s85 round 's own components all sit at 100 % : the with_index map
-  fill , the mechanical count / prefix / fill , the cacon sort /
-  compaction ( every skip arm fed -- the self loops and the duplicates
-  both live in the random named pairs ) , the joined_edge_range flat
-  walk , the named-edge dedup knob ( BOTH arms : the plain face and the
-  dedup face ride one section ) .
+  fill , the mechanical count / prefix / fill ( now over the
+  crossing-only view -- every arm fed : the self-loop filter fires on
+  the random named pairs ' intra arcs , the duplicates live in the
+  parallel arcs ) , the cacon sort / compaction , the
+  joined_edge_range flat walk , the named-edge dedup knob ( BOTH arms :
+  the plain face and the dedup face ride one section ) .
 - the residual branch-taken misses ( 6.6 % of the scc.hpp branches )
   are the sortedness / early-exit arms the random shapes rarely flip --
   classified , not chased .

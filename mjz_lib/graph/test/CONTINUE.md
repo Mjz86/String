@@ -1,57 +1,76 @@
-# CONTINUE -- next-session state ( fix branch , the scc-analisis round )
+# CONTINUE -- next-session state ( fix branch , the contract-migration round )
 
 read this first , then ` git log --oneline -8 ` to see where we are .
 
 ## where the work stands
 
 - repo : https://github.com/Mjz86/String , branch fix
-- origin/fix @ 76ba63e "." -- the author 's re-take of the seeded-ramp
-  round PLUS four NEW untested components : scc.hpp 's
-  calculate_strongly_connected_components_with_index /
-  _analisis / _cacon_analisis family , csr.hpp 's joined_edge_range +
-  the graph_from_named_edges_t remove_duplicate_edges knob . NOTHING
-  upstream after it at open ( the fetch answered empty ) .
-- the tree carries , newest first : THE SCC-ANALISIS ROUND ( this
-  session ) -- the four 76ba63e additions verified / fixed / fuzzed /
-  documented ( THREE LANDING BUGS : the ret_ typo that broke the whole
-  include chain , the count-keyed-on-to vs fill-bucketed-by-from OOB ,
-  the missing return + discarded remove in the cacon face -- the
-  IMPORTANT.md pitfalls tell them ) , the battery 's scc_analisis_tests
-  block + the s85 fuzz round + the ALGO / COVERAGE / CONTINUE /
-  SESSION_SUMMARY docs . OVER IT : the seeded-ramp round ( the
-  semicolor.hpp knobs -- intact , the battery + the 4-seed fuzz
-  re-verified green on the re-landed tree this session ) .
-- the standing gates : battery 12/0 ( the new scc_analisis block rides
-  inside graph_kernels_test ) ; the fuzz TU with s85 appended after s83
-  ( 60 iters x 4 seeds 0 fails ) ; ASAN+UBSAN on the focused s85 TU
-  clean ( 3 seeds x 40 iters ) ; the strict face clean in every file
-  this round touched ; scc.hpp at 100 % lines / 100 % branches
-  EXECUTED in the fuzz TU .
+- origin/fix @ 2c586a8 "." -- the author 's re-take of the scc-analisis
+  round : the compaction folded into the struct 's own canonicalize()
+  member , the condensation build re-spelled as the transform / filter
+  view pipeline -- a SILENT CONTRACT CHANGE : the mechanical dag now
+  drops the intra-scc arcs AT THE BUILD ( the crossing-only contract )
+  while the battery 's KAT , the s85 mechanical multiset oracle and the
+  ALGO entries all still spoke the old self-loop-preserving contract --
+  the battery did not even COMPILE ( the KAT 's mech_edges 3 vs 1 ) and
+  the fuzz failed 11 checks on the first seed .
+- this round migrated every consumer to the author 's ruling : the
+  battery 's mechanical block ( edge_count 3 -> 1 , row { 1 , 1 , 0 } ->
+  { 0 } ) , the all-intra shape ( 4 -> 0 -- every arc intra , nothing
+  enters ) , the KAT re-shaped ( {{ 1 , 2 , 2 } , { 0 , 3 } , { } , { } } --
+  the parallel pair keeps the two faces discriminated : mech 3 vs cacon
+  2 , scc_of = { 2 , 2 , 1 , 0 } , numbers probe-verified before the
+  static_asserts were written ) , the s85 mechanical oracle 's crossing
+  filter , the ALGO family entries ( current-contract voice , line
+  numbers re-anchored : 209 / 224 / 248 / 284 ) .
+- the standing gates : battery 12/0 ; the fuzz TU 60 iters x 4 seeds
+  ( re-run green post-migration : 342,016 / 349,079 / 348,959 /
+  344,325 checks , 0 fails -- the byte-identical counts double as the
+  repair-hoist invariance proof ) ; ASAN+UBSAN clean on BOTH focused
+  TUs ( s85 3x40 , s84 3x40 ) ; the strict face 0 warnings ;
+  scc.hpp re-checked at 100.00 % of 516 line-instances / 100 % of 120
+  branches EXECUTED ( the canonicalize member lit ) ;
+  semicolor.hpp holds its bar post-hoist ( 96.43 % / 99.20 % ) .
 - THE MINIJZC SIDE : untouched this round ( the vendor last synced the
   AES round ) .
 
 ## what this session shipped ( see SESSION_SUMMARY.md for the record )
 
-- THE FIXES : the ret_ compile break , the analisis count re-keyed on
-  edge.from ( matching the fill -- the OOB died with it ) , the cacon
-  re-spelled as the clean in-place compaction ( the missing return +
-  the discarded ranges::remove + the -1 sentinel fill retired , the
-  self loops now DROP -- the canonical condensation ) .
-- THE TESTS : the battery 's scc_analisis_tests ( the with_index pair ,
-  the mechanical multiset rows , the canonical condensation , the
-  all-intra + parallel-arc + empty shapes , the compile-time KAT , the
-  joined_edge_range triples , the dedup knob 's kept-pair face ) ; the
-  s85 fuzz round ( the brute mutual-reachability partition oracle ,
-  the slot-for-slot mechanical multiset oracle , the
-  sorted-unique-selfloop-free set oracle + the down-the-rows pin , the
-  degenerate rides on the SAME lambdas , the flat-walk oracle , the
-  first-of-pair dedup oracle with BOTH knob arms ) .
-- THE DOCS : ALGO 's four new entries + the joined_edge_range + dedup
-  knob entries , the csr.hpp section re-anchored for the 76ba63e drift
-  ( the hunk map : +4 past 248 , +6 past 898 , +13 past 922 ) , the
-  COVERAGE note , the two new pitfalls .
+- THE MIGRATION : the author 's 2c586a8 rework re-spelled the
+  condensation build ( the transform / filter view pipeline ) and the
+  cacon compaction ( the struct 's canonicalize() member ) but left
+  the tree's consumers on the retired self-loop-preserving contract --
+  the battery failed to COMPILE ( the KAT 's mech_edges 3 vs the code 's
+  1 ) and the fuzz failed 11 checks on the first seed . this round
+  migrated every consumer to the crossing-only contract : the battery 's
+  mechanical block + the all-intra shape + the re-shaped KAT ( the
+  parallel pair keeps mech 3 vs cacon 2 discriminated , the numbers
+  probe-verified first ) , the s85 mechanical oracle 's crossing filter ,
+  the ALGO family entries ( current-contract voice ) , the ledger 's
+  self-loop ruling CLOSED .
+- THE SEMICOLOR HOIST : opt/semicolor.hpp 's repair_monochromatic_edges
+  -- the per-conflicted-vertex used bitmap ( O ( #conflicts )
+  allocations ) retired for ONE epoch-stamped scratch row per call (
+  stamp [ c ] == the bumping counter -- the epochs unique across the
+  belt-and-braces rounds so the equivalence to the cleared bitmap
+  holds verbatim ) , byte-identical by construction and by the gates :
+  the 4-seed fuzz counts UNCHANGED ( 342,016 / 349,079 / 348,959 /
+  344,325 ) , the focused s84 ASAN/UBSAN TU clean , semicolor.hpp 's
+  coverage holds the bar ( 96.43 % / 99.20 % ) , the strict face 0
+  warnings .
+- THE GATES : battery 12/0 post-migration ; the fuzz TU re-run
+  ( 60 iters x 4 seeds 0 fails ) ; the coverage re-check on scc.hpp
+  ( the canonicalize member is new code -- the re-run rides the same
+  --coverage at -O0 discipline ) .
+- THE DOCS : ALGO 's four scc entries re-written to the
+  crossing-only contract + the canonicalize member , line numbers
+  re-anchored ( 209 / 224 / 248 / 284 ) ; this file 's ledger + header ;
+  COVERAGE 's scc note re-stated ; the IMPORTANT.md pitfall -- the
+  SILENT CONTRACT DRIFT ( a green-looking upstream push can carry a
+  contract change the battery still contradicts : the first gate IS
+  the battery , the static_asserts are the tripwire ) .
 
-## the prior round 's record ( the seeded-ramp round , full text in SESSION_SUMMARY.md )
+## the prior round 's record ( the scc-analisis round , full text in SESSION_SUMMARY.md )
 
 - THE KNOBS : opt/semicolor.hpp 's exponential colorer grew the
   exp_init_e seed ( the random sphere OR the DSATUR one-hot at rank
@@ -102,7 +121,7 @@ per file , per entry , the open todos ( the "todo: none" lines dropped ) :
 ### opt/semicolor.hpp -- origin: fix ( the semicolor round , the seeded-ramp round over it )
 - #### `run_jacobi_eigen_` -- line 440: the full Q accumulation is the classic O(n^3)-per-sweep cost ( the eigenvalue-only callers would not need it -- the factoring DOES ) ; an early eigenvalue clamp inside the sweep would spare the PSD projection's re-read .
 - #### `find_vector_coloring` -- line 517: the PSD reconstruction walks the full n^3 even when the iterate barely moved ( an incremental update or a sweep-skip would pay ) ; the best-iterate copy is a full n^2 clone per improvement .
-- #### `repair_monochromatic_edges` -- line 632: the used bitmap allocates per conflicted vertex ( hoistable to a caller scratch row ) .
+- #### `repair_monochromatic_edges` -- line 632: PAID ( the epoch-stamped used row -- ONE allocation per call , the bumping counter 's epochs unique across the belt-and-braces rounds , the resize-only growth rides the palette 's own growth ) ; still open : the scratch allocates inside the kernel ( a client zero_init storage face would match the main-branch canon -- no such caller today ) .
 - #### `kms_engine_t::color_set_` -- line 780: the vectors ride the engine ( a client wanting them pays the report copy ) ; the per-level scratch ( inS / deg / hit / the bipartite marks ) allocates per recursion level -- a hoisted arena with save/restore would match the deepest canon , NOT taken ( the depth is O ( log V ) and the paste 's shape was kept ) .
 - #### `greedy_saturation_color_` -- line 219 ( the seeded-ramp round ) : the pick scan is O ( n ) per pick ( a ( sat , deg , id ) heap with lazy deletion answers O ( n log n + E ) -- the flat-scan kept for the arena discipline , the fuzz 's n <= 12 shapes never pay ) ; the tie rule is the classic STATIC clean degree ( not the uncolored-degree refinement -- stated in the banner ) .
 - #### `descend_exponential_potential` -- line 994: a fixed eta is a heuristic schedule ( the antipodal optimum 's 1e-6 tolerance took 505 rounds -- a decaying eta or a Barzilai-Borwein step would converge earlier ) ; the rank-constrained face LANDED ( the greedy one-hot seed rides d = k_g -- the seeded-ramp round ) ; the ramped schedules ' potential is non-comparable across rounds ( the monotone gates stay fixed-only -- stated in the banner ) .
@@ -110,11 +129,11 @@ per file , per entry , the open todos ( the "todo: none" lines dropped ) :
 - #### `color_graph_sdp_events / color_graph_sdp` -- lines 1190 / 1253: the seed is the only exposed knob ( the paper 's constants stay internal -- a caller wanting t = -1/3 for a 4-coloring round pays the kernel face directly ) .
 - #### `color_graph_sdp_exponential_events / color_graph_sdp_exponential` -- lines 1275 / 1339: the greedy-count palette default LANDED on the seeded path ( the seeded-ramp round -- the degree bound stays the sphere path 's default ) ; the knobs grew to the experiment 's set ( init / schedule / noise / the ramp bounds ) ; a bi-criteria face ( the palette AND the potential budget ) is the obvious extension if a consumer ever lands .
 
-### scc.hpp -- origin: fix ( the analisis round over the author 's 76ba63e )
-- #### `calculate_strongly_connected_components_with_index(edge_of_node_)` -- line 226: the pair materializes the map even when only the forest is wanted ( the plain face stays lighter ) ; a zero_init client-storage face for the map row would match the main-branch storage canon .
-- #### `calculate_strongly_connected_components_analisis(edge_of_node_)` -- line 266: the two joined_edge_range walks could fold into ONE pass collecting ( from-scc , to-scc ) pairs and feeding both the count and the fill ( a micro -- the walks are O ( E ) caches ) ; the map materializes inside with_index again ( the same pair face ) .
-- #### `calculate_strongly_connected_components_cacon_analisis(edge_of_node_)` -- line 314: the per-row `std::ranges::sort` pays O ( m log m ) -- a bucket / counting pass over the component ids ( they are a dense [ 0 , scc-count ) key , the scc kernel 's own reverse-topo rows make each row 's kept ids already sub-[ row ] -- a single reversed scan might answer sorted-for-free ) would pay O ( m ) ; the in-place compaction could ride a `std::ranges::unique` + erase per row instead of the hand cursor ( kept : the cursor drops the self loops AND the duplicates in ONE pass , unique alone does not drop the self loops ) .
-- #### the cacon 's self-loop ruling : the canonical face DROPS the intra-scc arcs ( the mathematical condensation ) while the mechanical face keeps them -- a consumer wanting the " kept-but-not-deduped " middle face ( self loops dropped , duplicates kept ) has NO face today ; add one only if a consumer ever lands .
+### scc.hpp -- origin: fix ( the contract-migration round over the author 's 2c586a8 )
+- #### `calculate_strongly_connected_components_with_index(edge_of_node_)` -- line 209: the pair materializes the map even when only the forest is wanted ( the plain face stays lighter ) ; a zero_init client-storage face for the map row would match the main-branch storage canon .
+- #### `calculate_strongly_connected_components_analisis(edge_of_node_)` -- line 248: the transform / filter view is consumed TWICE ( the count walk then the fill walk ) -- a materialized ( from-scc , to-scc ) pair arena would make it one pass ( a micro -- the lazy pipeline caches nothing , the author 's spelling stands ) ; the map materializes inside with_index again ( the same pair face ) .
+- #### `calculate_strongly_connected_components_cacon_analisis(edge_of_node_)` -- line 284: the per-row `std::ranges::sort` pays O ( m log m ) -- a bucket / counting pass over the component ids ( they are a dense [ 0 , scc-count ) key , the scc kernel 's own reverse-topo rows make each row 's kept ids already sub-[ row ] -- a single reversed scan might answer sorted-for-free ) would pay O ( m ) ; the in-place compaction could ride a `std::ranges::unique` + erase per row ( the self-loop concern is gone -- the build 's filter drops them before the compaction , unique alone now suffices ) , kept : the cursor rewrites the row 's BEGIN slot ahead of its fill ( the discipline the plain unique lacks ) .
+- #### the cacon 's self-loop ruling : CLOSED -- the author ruled by code : the mechanical face drops the intra-scc arcs at the build ( the crossing-only contract is THE contract now , the middle-face question with it ) ; the battery / the s85 oracle / the ALGO entries all speak it .
 
 ### biconnect.hpp -- origin: fix
 - #### `detail::biconnect_dfs_(graph)` -- line 76: delete child_count; extract the close-bcc pop loop into one lambda; record each walked arc's twin (or build a twin table) so the events-face mirror becomes O(1) instead of a row rescan.

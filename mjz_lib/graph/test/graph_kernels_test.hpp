@@ -1267,22 +1267,24 @@ static void scc_analisis_tests() {
     std::set<uintlen_t> ids{scc_of[0], scc_of[1], scc_of[2]};
     MJZ_TEST_KERNELS_CHECK(ids.size() == 2);
   }
-  // ---- the mechanical analisis : row u lists EVERY successor scc id of
-  // the edges whose source sits in u -- duplicates and intra-scc self
-  // loops preserved , the slot order the original edge order ----
+  // ---- the mechanical analisis : row u lists the successor scc id of
+  // every CROSSING edge whose source sits in u -- the parallel arcs
+  // preserved , the intra-scc arcs dropped at the build ( the condensation
+  // dag carries no self loops ) , the slot order the original edge order
+  // ----
   {
     auto a = calculate_strongly_connected_components_analisis<pv>(f);
     MJZ_TEST_KERNELS_CHECK(a.dag_of_sccs.node_count() == 2);
-    MJZ_TEST_KERNELS_CHECK(a.dag_of_sccs.edge_count() == 3);
+    MJZ_TEST_KERNELS_CHECK(a.dag_of_sccs.edge_count() == 1);
     // row 0 ( the { 2 } component ) : no source edges . row 1 ( the
-    // { 0 , 1 } component ) : 0 -> 1 ( intra , self loop ) , 1 -> 0 (
-    // intra ) , 1 -> 2 ( crossing ) -- the scc ids are { 1 , 1 , 0 } in
-    // the original edge order .
+    // { 0 , 1 } component ) : the 1 -> 2 crossing alone survives ( the
+    // 0 -> 1 / 1 -> 0 intra arcs drop at the build ) -- the scc id is
+    // { 0 } in the original edge order .
     MJZ_TEST_KERNELS_CHECK(a.dag_of_sccs.range()[0].size() == 0);
     MJZ_TEST_KERNELS_CHECK(
         (std::vector<uintlen_t>(a.dag_of_sccs.range()[1].begin(),
                                 a.dag_of_sccs.range()[1].end()) ==
-         std::vector<uintlen_t>{1, 1, 0}));
+         std::vector<uintlen_t>{0}));
   }
   // ---- the canonical cacon analisis : the condensation DAG -- every row
   // sorted , duplicate-free , self-loop-free ----
@@ -1298,16 +1300,17 @@ static void scc_analisis_tests() {
     MJZ_TEST_KERNELS_CHECK(a.dag_of_sccs.invariant());
   }
   // ---- the all-intra shape : 0 -> 0 ( self loop ) , 0 -> 1 , 1 -> 2 ,
-  // 2 -> 0 -- one component , the mechanical row keeps all four arcs ,
-  // the canonical row keeps none ( all intra-scc ) ----
+  // 2 -> 0 -- one component , every arc is intra-scc : the mechanical
+  // row keeps nothing ( the crossings alone enter the dag ) , the
+  // canonical row likewise ( all intra-scc ) ----
   {
     const std::vector<std::vector<uintlen_t>> r2{{0, 1}, {2}, {0}};
     auto f2 = make_basic_forest<pv>(r2);
     auto m = calculate_strongly_connected_components_analisis<pv>(f2);
     MJZ_TEST_KERNELS_CHECK(m.sccs.node_count() == 1);
     MJZ_TEST_KERNELS_CHECK(m.dag_of_sccs.node_count() == 1);
-    MJZ_TEST_KERNELS_CHECK(m.dag_of_sccs.edge_count() == 4);
-    MJZ_TEST_KERNELS_CHECK(m.dag_of_sccs.range()[0].size() == 4);
+    MJZ_TEST_KERNELS_CHECK(m.dag_of_sccs.edge_count() == 0);
+    MJZ_TEST_KERNELS_CHECK(m.dag_of_sccs.range()[0].size() == 0);
     auto c = calculate_strongly_connected_components_cacon_analisis<pv>(f2);
     MJZ_TEST_KERNELS_CHECK(c.dag_of_sccs.edge_count() == 0);
     MJZ_TEST_KERNELS_CHECK(c.dag_of_sccs.range()[0].size() == 0);
@@ -1361,7 +1364,10 @@ static void scc_analisis_tests() {
   }
   // ---- the compile-time KAT : the whole family runs inside the constant
   // evaluation ( the constexpr-vector trap -- the pipeline inside ONE
-  // constexpr lambda , the scalar verdicts static_asserted out of it ) ----
+  // constexpr lambda , the scalar verdicts static_asserted out of it ) .
+  // the shape carries the parallel pair 0 -> 2 twice -- the mechanical
+  // row keeps BOTH crossings , the canonical collapses them , so the two
+  // faces stay discriminated under the crossing-only contract ----
   {
     struct kat_t {
       uintlen_t mech_edges;
@@ -1371,7 +1377,7 @@ static void scc_analisis_tests() {
       bool map_is_partition;
     };
     constexpr auto kat = [&] {
-      const std::vector<std::vector<uintlen_t>> r{{1}, {0, 2}, {}};
+      const std::vector<std::vector<uintlen_t>> r{{1, 2, 2}, {0, 3}, {}, {}};
       auto ff = make_basic_forest<pv>(r);
       auto a = calculate_strongly_connected_components_analisis<pv>(ff);
       auto c = calculate_strongly_connected_components_cacon_analisis<pv>(ff);
@@ -1379,12 +1385,13 @@ static void scc_analisis_tests() {
           calculate_strongly_connected_components_with_index<pv>(ff);
       return kat_t{a.dag_of_sccs.edge_count(), c.dag_of_sccs.edge_count(),
                    sccs.node_count(), scc_of[2],
-                   scc_of[0] == scc_of[1] && scc_of[0] != scc_of[2]};
+                   scc_of[0] == scc_of[1] && scc_of[0] != scc_of[2] &&
+                       scc_of[0] != scc_of[3]};
     }();
     static_assert(kat.mech_edges == uintlen_t(3));  // the mechanical dag
-    static_assert(kat.cacon_edges == uintlen_t(1)); // the canonical dag
-    static_assert(kat.scc_count == uintlen_t(2));   // two components
-    static_assert(kat.scc_of_2 == uintlen_t(0));    // node 2 sits in scc 0
+    static_assert(kat.cacon_edges == uintlen_t(2)); // the canonical dag
+    static_assert(kat.scc_count == uintlen_t(3));   // three components
+    static_assert(kat.scc_of_2 == uintlen_t(1));    // node 2 sits in scc 1
     static_assert(kat.map_is_partition);
   }
   // ---- the joined_edge_range face : the flat edge_id_t walk equals the

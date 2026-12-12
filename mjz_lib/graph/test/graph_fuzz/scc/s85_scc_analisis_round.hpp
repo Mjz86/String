@@ -134,10 +134,13 @@ static void s85_scc_analisis_round(fuzz_state_t &st) {
       fail(tag, seed);
     g_checks++;
     // the mechanical dag rows : the oracle appends scc ( to ) to row
-    // scc ( from ) per edge , in the original edge order .
+    // scc ( from ) per CROSSING edge , in the original edge order ( the
+    // intra-scc arcs drop at the build -- a condensation dag carries no
+    // self loops ) .
     std::vector<std::vector<uintlen_t>> mech_want(k);
     for (edge_id_t<pi_version_v> e : f.joined_edge_range())
-      mech_want[of_node[e.from]].push_back(of_node[e.to]);
+      if (of_node[e.from] != of_node[e.to])
+        mech_want[of_node[e.from]].push_back(of_node[e.to]);
     std::vector<std::vector<uintlen_t>> mech_got{};
     for (auto &&r : m.dag_of_sccs.range())
       mech_got.emplace_back(r.begin(), r.end());

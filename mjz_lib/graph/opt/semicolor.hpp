@@ -629,6 +629,10 @@ find_vector_coloring(const basic_forest_t<version_v, R> &graph, double target_t,
 // vertex walk ) and ONE pass suffices ( each assignment avoids the live
 // colors , and a repaired vertex never changes again in the pass ) ; the
 // loop body is kept as the belt-and-braces re-check for hostile rows .
+// The used-color row is ONE epoch-stamped scratch for the whole call (
+// stamp [ c ] == the bumping counter marks c taken by the vertex in
+// flight -- the row never clears , it grows with the palette , one
+// allocation per call ) .
 template <version_t version_v, class R, class On_progress_fn>
 MJZ_CX_FN uintlen_t repair_monochromatic_edges(
     const basic_forest_t<version_v, R> &graph, std::vector<uintlen_t> &colors,
@@ -642,6 +646,12 @@ MJZ_CX_FN uintlen_t repair_monochromatic_edges(
   auto adjs = graph.range();
   uintlen_t repairs{};
   bool dirty{true};
+  // the epoch-stamped used row : stamp [ c ] == e = color c is taken by
+  // the in-flight vertex ( e = the bumping counter -- unique across the
+  // belt-and-braces rounds , no clearing , the resize-only growth rides
+  // the palette 's own growth ) .
+  std::vector<uintlen_t> stamp(color_count + 1, 0);
+  uintlen_t epoch{};
   while (dirty) {
     dirty = false;
     uintlen_t round_repairs{};
@@ -658,18 +668,21 @@ MJZ_CX_FN uintlen_t repair_monochromatic_edges(
         continue;
       // the smallest color free w.r.t. the live neighbor colors
       uintlen_t pick = color_count;
-      std::vector<uint8_t> used(color_count + 1, 0);
+      const uintlen_t my_epoch = ++epoch;
       for (uintlen_t u : adjs[v])
         if (u < n && u != v && colors[u] != uintlen_t(-1) &&
             colors[u] < color_count)
-          used[colors[u]] = 1;
+          stamp[colors[u]] = my_epoch;
       for (uintlen_t c{}; c < color_count; ++c)
-        if (!used[c]) {
+        if (stamp[c] != my_epoch) {
           pick = c;
           break;
         }
       colors[v] = pick;
-      color_count = (color_count > pick + 1) ? color_count : pick + 1;
+      if (pick + 1 > color_count) {
+        color_count = pick + 1;
+        stamp.resize(color_count + 1, 0);
+      }
       ++round_repairs;
     }
     if (round_repairs) {
