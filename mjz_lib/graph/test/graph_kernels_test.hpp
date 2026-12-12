@@ -1240,6 +1240,214 @@ static void sequence_tests() {
   }
 }
 
+// ---------- 10b . the scc analisis family ( scc.hpp 's index / analisis
+// faces ) + the csr joined_edge_range + the named-edge dedup knob ----------
+static void scc_analisis_tests() {
+  // the shared hand shape : 0 <-> 1 ( a cycle ) , 1 -> 2 -- the sccs are
+  // { 2 } then { 0 , 1 } ( the reverse topological partial order ) , so
+  // node -> scc reads { 1 , 1 , 0 } .
+  const std::vector<std::vector<uintlen_t>> rows{{1}, {0, 2}, {}};
+  auto f = make_basic_forest<pv>(rows);
+  // ---- the with_index pair : the forest matches the plain face + the map
+  // is the partition 's own labeling ----
+  {
+    auto [sccs, scc_of] =
+        calculate_strongly_connected_components_with_index<pv>(f);
+    auto plain = calculate_strongly_connected_components<pv>(f);
+    MJZ_TEST_KERNELS_CHECK(sccs.node_count() == 2);
+    MJZ_TEST_KERNELS_CHECK(sccs.edge_count() == plain.edge_count());
+    std::vector<std::vector<uintlen_t>> got{}, want{};
+    for (auto &&row : sccs.range())
+      got.emplace_back(row.begin(), row.end());
+    for (auto &&row : plain.range())
+      want.emplace_back(row.begin(), row.end());
+    MJZ_TEST_KERNELS_CHECK(got == want);
+    MJZ_TEST_KERNELS_CHECK((scc_of == std::vector<uintlen_t>{1, 1, 0}));
+    // the map is a partition of the nodes over the component ids .
+    std::set<uintlen_t> ids{scc_of[0], scc_of[1], scc_of[2]};
+    MJZ_TEST_KERNELS_CHECK(ids.size() == 2);
+  }
+  // ---- the mechanical analisis : row u lists EVERY successor scc id of
+  // the edges whose source sits in u -- duplicates and intra-scc self
+  // loops preserved , the slot order the original edge order ----
+  {
+    auto a = calculate_strongly_connected_components_analisis<pv>(f);
+    MJZ_TEST_KERNELS_CHECK(a.dag_of_sccs.node_count() == 2);
+    MJZ_TEST_KERNELS_CHECK(a.dag_of_sccs.edge_count() == 3);
+    // row 0 ( the { 2 } component ) : no source edges . row 1 ( the
+    // { 0 , 1 } component ) : 0 -> 1 ( intra , self loop ) , 1 -> 0 (
+    // intra ) , 1 -> 2 ( crossing ) -- the scc ids are { 1 , 1 , 0 } in
+    // the original edge order .
+    MJZ_TEST_KERNELS_CHECK(a.dag_of_sccs.range()[0].size() == 0);
+    MJZ_TEST_KERNELS_CHECK(
+        (std::vector<uintlen_t>(a.dag_of_sccs.range()[1].begin(),
+                                a.dag_of_sccs.range()[1].end()) ==
+         std::vector<uintlen_t>{1, 1, 0}));
+  }
+  // ---- the canonical cacon analisis : the condensation DAG -- every row
+  // sorted , duplicate-free , self-loop-free ----
+  {
+    auto a = calculate_strongly_connected_components_cacon_analisis<pv>(f);
+    MJZ_TEST_KERNELS_CHECK(a.dag_of_sccs.node_count() == 2);
+    MJZ_TEST_KERNELS_CHECK(a.dag_of_sccs.edge_count() == 1);
+    // the crossing edge only : row 1 = { 0 } .
+    MJZ_TEST_KERNELS_CHECK(a.dag_of_sccs.range()[0].size() == 0);
+    MJZ_TEST_KERNELS_CHECK(a.dag_of_sccs.range()[1].size() == 1 &&
+                           a.dag_of_sccs.range()[1][0] == 0);
+    // the csr invariant holds on the compacted dag .
+    MJZ_TEST_KERNELS_CHECK(a.dag_of_sccs.invariant());
+  }
+  // ---- the all-intra shape : 0 -> 0 ( self loop ) , 0 -> 1 , 1 -> 2 ,
+  // 2 -> 0 -- one component , the mechanical row keeps all four arcs ,
+  // the canonical row keeps none ( all intra-scc ) ----
+  {
+    const std::vector<std::vector<uintlen_t>> r2{{0, 1}, {2}, {0}};
+    auto f2 = make_basic_forest<pv>(r2);
+    auto m = calculate_strongly_connected_components_analisis<pv>(f2);
+    MJZ_TEST_KERNELS_CHECK(m.sccs.node_count() == 1);
+    MJZ_TEST_KERNELS_CHECK(m.dag_of_sccs.node_count() == 1);
+    MJZ_TEST_KERNELS_CHECK(m.dag_of_sccs.edge_count() == 4);
+    MJZ_TEST_KERNELS_CHECK(m.dag_of_sccs.range()[0].size() == 4);
+    auto c = calculate_strongly_connected_components_cacon_analisis<pv>(f2);
+    MJZ_TEST_KERNELS_CHECK(c.dag_of_sccs.edge_count() == 0);
+    MJZ_TEST_KERNELS_CHECK(c.dag_of_sccs.range()[0].size() == 0);
+    MJZ_TEST_KERNELS_CHECK(c.dag_of_sccs.invariant());
+  }
+  // ---- the parallel-arc shape : the two 0 -> 2 arcs cross the two
+  // singleton components ( the parallel arcs of the condensation
+  // multigraph ) -- the mechanical row keeps both , the canonical
+  // collapses them ; the singleton sccs are { 2 } , { 0 } , { 1 } in the
+  // reverse topological order ( scc ids : 2 -> 0 , 0 -> 1 , 1 -> 2 ) ----
+  {
+    const std::vector<std::vector<uintlen_t>> r3{{2, 2}, {0}, {}};
+    auto f3 = make_basic_forest<pv>(r3);
+    auto m = calculate_strongly_connected_components_analisis<pv>(f3);
+    MJZ_TEST_KERNELS_CHECK(m.sccs.node_count() == 3);
+    MJZ_TEST_KERNELS_CHECK(m.dag_of_sccs.edge_count() == 3);
+    // the mechanical rows : row 1 ( node 0 's scc ) carries the two
+    // parallel crossings { 0 , 0 } , row 2 ( node 1 's scc ) the single
+    // 1 -> 0 crossing { 1 } .
+    MJZ_TEST_KERNELS_CHECK(m.dag_of_sccs.range()[0].size() == 0);
+    MJZ_TEST_KERNELS_CHECK(
+        (std::vector<uintlen_t>(m.dag_of_sccs.range()[1].begin(),
+                                m.dag_of_sccs.range()[1].end()) ==
+         std::vector<uintlen_t>{0, 0}));
+    MJZ_TEST_KERNELS_CHECK(
+        (std::vector<uintlen_t>(m.dag_of_sccs.range()[2].begin(),
+                                m.dag_of_sccs.range()[2].end()) ==
+         std::vector<uintlen_t>{1}));
+    auto c = calculate_strongly_connected_components_cacon_analisis<pv>(f3);
+    // the canonical rows : the parallel pair collapses to one entry .
+    MJZ_TEST_KERNELS_CHECK(c.dag_of_sccs.edge_count() == 2);
+    MJZ_TEST_KERNELS_CHECK(c.dag_of_sccs.range()[1].size() == 1 &&
+                           c.dag_of_sccs.range()[1][0] == 0);
+    MJZ_TEST_KERNELS_CHECK(c.dag_of_sccs.range()[2].size() == 1 &&
+                           c.dag_of_sccs.range()[2][0] == 1);
+    MJZ_TEST_KERNELS_CHECK(c.dag_of_sccs.invariant());
+  }
+  // ---- the empty graph ----
+  {
+    const std::vector<std::vector<uintlen_t>> r4{};
+    auto f4 = make_basic_forest<pv>(r4);
+    auto [sccs, scc_of] =
+        calculate_strongly_connected_components_with_index<pv>(f4);
+    MJZ_TEST_KERNELS_CHECK(sccs.node_count() == 0 && scc_of.empty());
+    auto m = calculate_strongly_connected_components_analisis<pv>(f4);
+    MJZ_TEST_KERNELS_CHECK(m.dag_of_sccs.node_count() == 0);
+    MJZ_TEST_KERNELS_CHECK(m.dag_of_sccs.edge_count() == 0);
+    auto c = calculate_strongly_connected_components_cacon_analisis<pv>(f4);
+    MJZ_TEST_KERNELS_CHECK(c.dag_of_sccs.node_count() == 0);
+    MJZ_TEST_KERNELS_CHECK(c.dag_of_sccs.edge_count() == 0);
+  }
+  // ---- the compile-time KAT : the whole family runs inside the constant
+  // evaluation ( the constexpr-vector trap -- the pipeline inside ONE
+  // constexpr lambda , the scalar verdicts static_asserted out of it ) ----
+  {
+    struct kat_t {
+      uintlen_t mech_edges;
+      uintlen_t cacon_edges;
+      uintlen_t scc_count;
+      uintlen_t scc_of_2;
+      bool map_is_partition;
+    };
+    constexpr auto kat = [&] {
+      const std::vector<std::vector<uintlen_t>> r{{1}, {0, 2}, {}};
+      auto ff = make_basic_forest<pv>(r);
+      auto a = calculate_strongly_connected_components_analisis<pv>(ff);
+      auto c = calculate_strongly_connected_components_cacon_analisis<pv>(ff);
+      auto [sccs, scc_of] =
+          calculate_strongly_connected_components_with_index<pv>(ff);
+      return kat_t{a.dag_of_sccs.edge_count(), c.dag_of_sccs.edge_count(),
+                   sccs.node_count(), scc_of[2],
+                   scc_of[0] == scc_of[1] && scc_of[0] != scc_of[2]};
+    }();
+    static_assert(kat.mech_edges == uintlen_t(3));  // the mechanical dag
+    static_assert(kat.cacon_edges == uintlen_t(1)); // the canonical dag
+    static_assert(kat.scc_count == uintlen_t(2));   // two components
+    static_assert(kat.scc_of_2 == uintlen_t(0));    // node 2 sits in scc 0
+    static_assert(kat.map_is_partition);
+  }
+  // ---- the joined_edge_range face : the flat edge_id_t walk equals the
+  // per-row walks concatenated ( index = the global slot , from = the
+  // owning row , to = the raw target ) ----
+  {
+    const std::vector<std::vector<uintlen_t>> r5{{1, 2}, {}, {0, 1, 2}};
+    auto f5 = make_basic_forest<pv>(r5);
+    std::vector<std::tuple<uintlen_t, uintlen_t, uintlen_t>> flat{};
+    for (edge_id_t<pv> e : f5.joined_edge_range())
+      flat.emplace_back(e.index, e.from, e.to);
+    // the expected triples : row 0 owns the first two slots , row 2 the
+    // last three ( the global slot = the row-major edge position ) .
+    const std::vector<std::tuple<uintlen_t, uintlen_t, uintlen_t>> want{
+        {0, 0, 1}, {1, 0, 2}, {2, 2, 0}, {3, 2, 1}, {4, 2, 2}};
+    MJZ_TEST_KERNELS_CHECK(flat == want);
+    // the empty graph : the flat walk is empty .
+    const std::vector<std::vector<uintlen_t>> r6{};
+    auto f6 = make_basic_forest<pv>(r6);
+    uintlen_t count{};
+    for (edge_id_t<pv> e [[maybe_unused]] : f6.joined_edge_range())
+      ++count;
+    MJZ_TEST_KERNELS_CHECK(count == 0);
+  }
+  // ---- the named-edge dedup knob : the parallel arcs collapse to the
+  // LOWEST pair index ( the ( src , dest , index ) sort keeps it first )
+  // , the dropped duplicates never fire the edge mapping , every
+  // mentioned var stays a node ----
+  {
+    const std::vector<edge_id_t<pv>> pairs{
+        {0, 5, 2}, {1, 5, 2}, {2, 5, 9}, {3, 2, 9}, {4, 5, 2}};
+    std::set<uintlen_t> mapped_edges{};
+    graph_from_named_edges_t<pv> g(
+        pairs, [](edge_id_t<pv>) noexcept { return true; },
+        [&](edge_id_t<pv> old_edge, edge_id_t<pv> new_edge) noexcept {
+          mapped_edges.insert(old_edge.index * 1000 + new_edge.index);
+        },
+        [](uintlen_t, uintlen_t) noexcept {},
+        /*remove_duplicate_edges=*/true);
+    // the ( 5 , 2 ) triple collapses to pair index 0 ; ( 5 , 9 ) and
+    // ( 2 , 9 ) stay : three edges , three nodes .
+    MJZ_TEST_KERNELS_CHECK(g.graph.edge_count() == 3);
+    MJZ_TEST_KERNELS_CHECK(g.graph.node_count() == 3);
+    // only the kept pairs map ( the dropped duplicates never fire the
+    // callback ) : pair 3 -> new 0 , pair 0 -> new 1 , pair 2 -> new 2 (
+    // the kept sort is ( src , dest , index ) : ( 2 , 9 , 3 ) first , then
+    // ( 5 , 2 , 0 ) , then ( 5 , 9 , 2 ) ) .
+    MJZ_TEST_KERNELS_CHECK(
+        (mapped_edges == std::set<uintlen_t>{3000, 1, 2002}));
+    // the row of var 2 : the ( 2 , 9 ) edge . the rows of var 5 : the
+    // deduped ( 5 , 2 ) + ( 5 , 9 ) .
+    MJZ_TEST_KERNELS_CHECK(g.graph.range()[0].size() == 1);
+    MJZ_TEST_KERNELS_CHECK(g.graph.range()[1].size() == 2);
+    MJZ_TEST_KERNELS_CHECK(g.graph.range()[1][0] == 0);
+    MJZ_TEST_KERNELS_CHECK(g.graph.range()[1][1] == 2);
+    // the kept pair table : ( 2 , 9 , 3 ) , ( 5 , 2 , 0 ) , ( 5 , 9 , 2 ) .
+    MJZ_TEST_KERNELS_CHECK(g.sorted_src_dest_pairs.size() == 3);
+    MJZ_TEST_KERNELS_CHECK(g.sorted_src_dest_pairs[0].index == 3);
+    MJZ_TEST_KERNELS_CHECK(g.sorted_src_dest_pairs[1].index == 0);
+    MJZ_TEST_KERNELS_CHECK(g.sorted_src_dest_pairs[2].index == 2);
+  }
+}
+
 // ---------- 11 . the var block calculators ( ssa.hpp ) ----------
 static void ssa_var_tests() {
   // events : ( source , var , reads , writes ) per block .
@@ -1435,6 +1643,7 @@ inline int run_graph_kernels_test_impl() {
   ordering_tests();
   constraint_tests();
   sequence_tests();
+  scc_analisis_tests();
   ssa_var_tests();
   dsu_tests();
   dijkstra_tests();

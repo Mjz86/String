@@ -231,6 +231,14 @@ NOTE : the line refs below are the CURRENT file ( re-anchored in the 4f729ed rou
 - weaknesses: the per-node inner view is rebuilt on each `eids[u]` deref ( the cursored walkers hoist the row ).
 - style: canon ( the identity the whole lib now speaks ).
 
+#### `basic_forest_t::joined_edge_range()` -- line 249 ( the author 's 76ba63e , verified + fuzzed this session )
+- summary: `edge_range() | std::views::join` -- the WHOLE edge_id_t stream flat : one triple ( id = the global slot , from = the owning row , to = the raw target ) per arc , rows concatenated . The scc.hpp analisis family 's own driver ( the with_index map fill , the count / fill walks ) -- the per-edge sweep the rows+views lockstep used to spell by hand .
+- complexity: O(1) view composition , O(1) per deref ( rides edge_range 's own ) .
+- strengths: one spelling of " walk every arc with its owner " ; no allocation ; the joined view IS the edge_id discipline ( the triple rides each element ) .
+- weaknesses: the join flattens ROW-wise ( junk rows included verbatim -- the rows contract rides the caller ) ; no short-circuit face ( a filtered walk needs the pipeline by hand ) .
+- style: canon.
+- verified: the battery 's flat-triple pins ( the hand shape + the empty graph ) + the s85 fuzz 's triple-vs-per-row-walk oracle on every random shape .
+
 #### `basic_forest_t::node_index_range()` -- line 157
 - summary: `iota(0, node_count())` — the node id space.
 - complexity: O(1) lazy (derived).
@@ -252,14 +260,14 @@ NOTE : the line refs below are the CURRENT file ( re-anchored in the 4f729ed rou
 - weaknesses: none.
 - style: canon -- terse getter.
 
-#### `basic_forest_t::range()` -- line 249
+#### `basic_forest_t::range()` -- line 253
 - summary: Lazy view of *target* rows: per node, a `subrange(edges_it + begin, edges_it + end)` (captures `begin(edges)` once).
 - complexity: O(1) lazy, O(1) per row (derived).
 - strengths: the workhorse row view; iterator arithmetic with `intlen_t` per index discipline.
 - weaknesses: captures `std::ranges::begin(edges)` — fine for owning vectors, but the view is only valid while the forest lives (undocumented lifetime note).
 - style: canon -- views pipeline over CSR.
 
-#### `basic_forest_t::rrange()` -- line 252
+#### `basic_forest_t::rrange()` -- line 256
 - summary: `range() | views::reverse` — nodes visited in reverse order.
 - complexity: O(1) lazy (derived).
 - strengths: cheap reversed traversal for backward passes.
@@ -267,7 +275,7 @@ NOTE : the line refs below are the CURRENT file ( re-anchored in the 4f729ed rou
 - style: canon -- view combinator.
 - verified: s81d ( the aaf57dd coverage round : the reversed row order )
 
-#### `basic_forest_t::range_re()` -- line 255
+#### `basic_forest_t::range_re()` -- line 259
 - summary: Each row reversed (per-node edge order flipped), nodes in order.
 - complexity: O(1) lazy (derived).
 - strengths: distinct from `rrange` — the pair covers both reverse axes.
@@ -275,7 +283,7 @@ NOTE : the line refs below are the CURRENT file ( re-anchored in the 4f729ed rou
 - style: canon -- view combinator.
 - verified: s81d ( the aaf57dd coverage round : the per-row reversal )
 
-#### `basic_forest_t::rrange_re()` -- line 260
+#### `basic_forest_t::rrange_re()` -- line 264
 - summary: Both reversals: nodes reversed and each row reversed.
 - complexity: O(1) lazy (derived).
 - strengths: completes the 2x2 reversal matrix.
@@ -283,49 +291,49 @@ NOTE : the line refs below are the CURRENT file ( re-anchored in the 4f729ed rou
 - style: canon -- view combinator.
 - verified: s81d ( the aaf57dd coverage round : both reversals )
 
-#### `basic_forest_t::get_edge_from_to_opt(edge_index)` -- line 264
+#### `basic_forest_t::get_edge_from_to_opt(edge_index)` -- line 268
 - summary: Optional (from,to) of a flat edge index; `nullopt` iff `edge_index >= edge_count()`. `from` found by binary search on `nodes_index`.
 - complexity: O(log V) time, O(1) extra (derived).
 - strengths: guarded variant exists; returns small struct by value in an optional.
 - weaknesses: `to_` read after the guard only via `from_opt`'s check — correct but indirect; junk *targets* are returned as-is (tolerated by contract, not documented here).
 - style: canon -- `*_opt` naming for guarded lookup.
 
-#### `basic_forest_t::get_edge_from_to(edge_index)` -- line 273
+#### `basic_forest_t::get_edge_from_to(edge_index)` -- line 277
 - summary: Unchecked deref of `get_edge_from_to_opt` — plain face for hot paths with caller-guaranteed indices.
 - complexity: O(log V) (derived, forwards).
 - strengths: forwards to the guarded kernel.
 - weaknesses: deref of the optional is UB on junk edge index; only `_opt` guards — contract must be known by caller (undocumented here).
 - style: canon -- thin plain face (but unchecked, unlike the make_* dummies).
 
-#### `basic_forest_t::get_edge_to_opt(edge_index)` -- line 278
+#### `basic_forest_t::get_edge_to_opt(edge_index)` -- line 282
 - summary: Optional target of a flat edge index; `nullopt` past `edge_count()`.
 - complexity: O(1) (derived).
 - strengths: guard + value return.
 - weaknesses: none material.
 - style: canon -- guarded accessor.
 
-#### `basic_forest_t::get_edge_to(edge_index)` -- line 284
+#### `basic_forest_t::get_edge_to(edge_index)` -- line 288
 - summary: Raw target read `*(begin(edges) + edge_index)` — unchecked.
 - complexity: O(1) (derived).
 - strengths: one line, honest.
 - weaknesses: no bounds check by design; junk edge index is UB (contract).
 - style: canon -- terse unchecked accessor.
 
-#### `basic_forest_t::get_edge_from_opt(edge_index)` -- line 287
+#### `basic_forest_t::get_edge_from_opt(edge_index)` -- line 291
 - summary: Owner node of a flat edge index: `upper_bound(nodes_index, edge_index) - 1`. `nullopt` if `edge_index >= edge_count()`.
 - complexity: O(log V) time, O(1) extra (derived).
 - strengths: binary search instead of a scan; the edge→owner inversion used everywhere.
 - weaknesses: correctness assumes `nodes_index` sorted nondecreasing with `nodes_index[0] == 0` (CSR discipline, not asserted); junk edge index `< edge_count` but `< nodes_index[0]` would wrap to `uintlen_t(-1)` (unreachable under discipline).
 - style: canon -- `*_opt` guarded lookup.
 
-#### `basic_forest_t::get_edge_from(edge_index)` -- line 295
+#### `basic_forest_t::get_edge_from(edge_index)` -- line 299
 - summary: Unchecked deref of `get_edge_from_opt`.
 - complexity: O(log V) (derived, forwards).
 - strengths: thin plain face.
 - weaknesses: optional-deref UB on junk index.
 - style: canon -- thin face.
 
-#### `basic_forest_t::batchy_range_filter(min, max)` (static) -- line 299
+#### `basic_forest_t::batchy_range_filter(min, max)` (static) -- line 303
 - summary: Returns a `views::filter` adaptor keeping rows whose size is in `[min, max)`.
 - complexity: O(1) per row predicate (derived; inner ranges must be sized).
 - strengths: static factory so the predicate is a named, reusable adaptor.
@@ -333,7 +341,7 @@ NOTE : the line refs below are the CURRENT file ( re-anchored in the 4f729ed rou
 - style: canon -- adaptor factory.
 - verified: s81d ( the aaf57dd coverage round : the size-window filter , count + membership )
 
-#### `basic_forest_t::batchy_range(min, max)` -- line 306
+#### `basic_forest_t::batchy_range(min, max)` -- line 310
 - summary: `range()` filtered by row size.
 - complexity: O(V) filter evaluation (derived).
 - strengths: composable with all row consumers.
@@ -341,7 +349,7 @@ NOTE : the line refs below are the CURRENT file ( re-anchored in the 4f729ed rou
 - style: canon -- view pipeline.
 - verified: s81d ( the aaf57dd coverage round : the size-window selection count twin )
 
-#### `basic_forest_t::cyclic_range()` -- line 310
+#### `basic_forest_t::cyclic_range()` -- line 314
 - summary: rows with `>= 2` members -- MEANINGFUL ON THE SCC RETURN VALUE ( the author 's own comment on the face , 9bf443d ) : there each row IS a component , so this is exactly the nontrivial ( cyclic ) SCC rows ; on any other CSR it degenerates to the >=2 out-degree class.
 - complexity: O(V) filter (derived).
 - strengths: named intent for the SCC face ( scc.hpp 's return ) -- exact there , not a heuristic ; the comment now pins the contract.
@@ -349,7 +357,7 @@ NOTE : the line refs below are the CURRENT file ( re-anchored in the 4f729ed rou
 - style: canon -- named face over the filter.
 - verified: s81d ( the aaf57dd coverage round : == batchy ( 2 , inf ) , the count twin )
 
-#### `basic_forest_t::acyclic_range()` -- line 314
+#### `basic_forest_t::acyclic_range()` -- line 318
 - summary: rows with `< 2` members -- meaningful on the SCC return value : the singleton ( acyclic ) components.
 - complexity: O(V) filter (derived).
 - strengths: complement of `cyclic_range` on the same face.
@@ -357,35 +365,35 @@ NOTE : the line refs below are the CURRENT file ( re-anchored in the 4f729ed rou
 - style: canon -- named face.
 - verified: s81d ( the aaf57dd coverage round : == batchy ( 0 , 2 ) , the count twin )
 
-#### `basic_forest_t::make_inv(node_count_)` (decl 316 / def 680) -- line 316
+#### `basic_forest_t::make_inv(node_count_)` (decl 316 / def 680) -- line 320
 - summary: Builds the inverse (transpose) CSR over `node_count_` nodes by riding `make_basic_inv_forest<version_v>(range(), node_count_)`.
 - complexity: O(V+E) time, O(V+E) extra space (derived from counting-sort kernel).
 - strengths: reuses the shared kernel; caller-supplied node count allows junk-target headroom.
 - weaknesses: allocating variant — no client-storage variant of make_inv exists (contrast with the callback kernel's design).
 - style: canon -- kernel reuse, thin face.
 
-#### `basic_forest_t::make_inv()` -- line 318
+#### `basic_forest_t::make_inv()` -- line 322
 - summary: Forwards to `make_inv(node_count())`.
 - complexity: O(V+E) (forwards).
 - strengths: terse convenience overload.
 - weaknesses: none.
 - style: canon -- forwarder.
 
-#### `basic_forest_t::make_inv_bij(node_count, inverse_to_normal)` (decl 323 / def 788) -- line 323
+#### `basic_forest_t::make_inv_bij(node_count, inverse_to_normal)` (decl 323 / def 788) -- line 327
 - summary: Inverse CSR plus the edge bijection vector (old flat edge index ↔ inverse flat edge index), direction chosen by the bool; rides `map_make_basic_inv_forest_edges_bijection`.
 - complexity: O(V+E) time, O(V+E) extra (derived).
 - strengths: returns small struct (pair) by value; single kernel for both directions.
 - weaknesses: direction-by-bool is less self-documenting than the `_ibij`/`_fbij` named variants that already exist.
 - style: canon -- kernel reuse.
 
-#### `basic_forest_t::make_inv_bij(inverse_to_normal)` -- line 327
+#### `basic_forest_t::make_inv_bij(inverse_to_normal)` -- line 331
 - summary: Forwards with `node_count()`.
 - complexity: O(V+E) (forwards).
 - strengths: terse overload.
 - weaknesses: none.
 - style: canon -- forwarder.
 
-#### `basic_forest_t::make_inv_ibij(node_count)` (decl 333 / def 796) -- line 333
+#### `basic_forest_t::make_inv_ibij(node_count)` (decl 333 / def 796) -- line 337
 - summary: Inverse CSR + bijection inverse→normal (`bijective_edge_map[inv_edge_index] = edge_index`).
 - complexity: O(V+E) (forwards to the kernel).
 - strengths: named direction; reuses kernel.
@@ -393,7 +401,7 @@ NOTE : the line refs below are the CURRENT file ( re-anchored in the 4f729ed rou
 - style: canon -- kernel reuse.
 - verified: s81a ( the aaf57dd coverage round : the bijection twins -- the permutation + the slot semantics ( map [ k ] = the inv slot holding k 's source ) + the inverse closure )
 
-#### `basic_forest_t::make_inv_ibij()` -- line 336
+#### `basic_forest_t::make_inv_ibij()` -- line 340
 - summary: Forwards with `node_count()`.
 - complexity: O(V+E) (forwards).
 - strengths: terse.
@@ -401,7 +409,7 @@ NOTE : the line refs below are the CURRENT file ( re-anchored in the 4f729ed rou
 - style: canon -- forwarder.
 - verified: s81a ( the aaf57dd coverage round : the 1-arg face vs the 3-arg )
 
-#### `basic_forest_t::make_inv_fbij(node_count)` (decl 342 / def 804) -- line 342
+#### `basic_forest_t::make_inv_fbij(node_count)` (decl 342 / def 804) -- line 346
 - summary: Inverse CSR + bijection normal→inverse (`bijective_edge_map[edge_index] = inv_edge_index`).
 - complexity: O(V+E) (forwards to the kernel).
 - strengths: named direction; kernel reuse.
@@ -409,7 +417,7 @@ NOTE : the line refs below are the CURRENT file ( re-anchored in the 4f729ed rou
 - style: canon -- kernel reuse.
 - verified: s81a ( the aaf57dd coverage round : the bijection twins as above )
 
-#### `basic_forest_t::make_inv_fbij()` -- line 345
+#### `basic_forest_t::make_inv_fbij()` -- line 349
 - summary: Forwards with `node_count()`.
 - complexity: O(V+E) (forwards).
 - strengths: terse.
@@ -417,14 +425,14 @@ NOTE : the line refs below are the CURRENT file ( re-anchored in the 4f729ed rou
 - style: canon -- forwarder.
 - verified: s81a ( the aaf57dd coverage round : the 1-arg face vs the 3-arg )
 
-#### `basic_forest_t::transform_impl_(index_range, inverse_index_range)` (decl 353 / def 825) -- line 353
+#### `basic_forest_t::transform_impl_(index_range, inverse_index_range)` (decl 353 / def 825) -- line 357
 - summary: The permutation core: emits rows in the order given by `index_range`, each row's targets remapped through `inverse_index_range`. Asserts (assume_rn) that the inverse covers `node_count()`.
 - complexity: O(V+E) time, O(V+E) extra (derived; reserves both arrays).
 - strengths: one core behind `transform`/`inv_transform`; reserves; trailing-`_` internal name per house convention.
 - weaknesses: `inverse_index_range[j] == uintlen_t(-1)` for a deleted target would push a junk target silently (no guard here, unlike `transform_remap` which skips).
 - style: canon -- internal `_` impl + exact reserves.
 
-#### `basic_forest_t::transform_node_only(index_range)` -- line 355
+#### `basic_forest_t::transform_node_only(index_range)` -- line 359
 - summary: Reorders rows only (targets untouched); asserts size == node_count.
 - complexity: O(V+E) time, O(V+E) extra (derived).
 - strengths: reserves; row gather via `range()` view.
@@ -432,21 +440,21 @@ NOTE : the line refs below are the CURRENT file ( re-anchored in the 4f729ed rou
 - style: canon -- except the precondition is assert-only.
 - verified: s81c ( the aaf57dd coverage round : the row-rekey twin vs a random permutation )
 
-#### `basic_forest_t::transform_edge_only(index_range)` -- line 370
+#### `basic_forest_t::transform_edge_only(index_range)` -- line 374
 - summary: Keeps row structure, permutes each edge target via `index_range[target]` through a transform view into a new vector.
 - complexity: O(V+E) time, O(V+E) extra (derived).
 - strengths: clean pipeline (`edges | views::transform` → vector ctor).
 - weaknesses: same assert-only precondition.
 - style: canon.
 
-#### `basic_forest_t::inv_transform_edge_only(index_range)` -- line 382
+#### `basic_forest_t::inv_transform_edge_only(index_range)` -- line 386
 - summary: `transform_edge_only(range_bijective_inv(index_range))` — applies the inverse permutation to targets.
 - complexity: O(V) inverse build + O(V+E) (derived).
 - strengths: composes the two primitives.
 - weaknesses: none material.
 - style: canon -- composition.
 
-#### `basic_forest_t::inv_transform_node_only(index_range)` -- line 388
+#### `basic_forest_t::inv_transform_node_only(index_range)` -- line 392
 - summary: `transform_node_only(range_bijective_inv(index_range))` — inverse row permutation.
 - complexity: O(V) + O(V+E) (derived).
 - strengths: composition.
@@ -454,35 +462,35 @@ NOTE : the line refs below are the CURRENT file ( re-anchored in the 4f729ed rou
 - style: canon -- composition.
 - verified: s81c ( the aaf57dd coverage round : the inverse rekey twin via range_bijective_inv )
 
-#### `basic_forest_t::transform(index_range)` -- line 395
+#### `basic_forest_t::transform(index_range)` -- line 399
 - summary: Full relabel: build inverse permutation, then `transform_impl_(index_range, inv)` — new node i = old `index_range[i]`, targets remapped.
 - complexity: O(V) + O(V+E) time/space (derived).
 - strengths: computes the inverse once; asserts bijection coverage.
 - weaknesses: no junk (`uintlen_t(-1)`) tolerance in `index_range` here — this is the pure-bijective face (see `transform_remap` for the deleting variant).
 - style: canon.
 
-#### `basic_forest_t::inv_transform(index_index_range)` -- line 402
+#### `basic_forest_t::inv_transform(index_index_range)` -- line 406
 - summary: The other direction: `transform_impl_(inv, index_range)`.
 - complexity: O(V) + O(V+E) (derived).
 - strengths: symmetry with `transform`.
 - weaknesses: none material.
 - style: canon.
 
-#### `basic_forest_t::transform_remap(old_to_new, edge_mapping cb)` -- line 410
+#### `basic_forest_t::transform_remap(old_to_new, edge_mapping cb)` -- line 414
 - summary: Remaps node ids via `old_to_new` (with `uintlen_t(-1)` = delete); edges whose target is deleted are dropped; cb gets the FULL `edge_id_t` PAIR -- the old edge and the new edge , each `{index, from, to}` whole ( the canonical round re-faced the retired 6-id arg list ; the fill walk rides `edge_range()` ). Builds `new_to_old` with an `std::exchange`-assert enforcing one-to-(one/none).
 - complexity: O(V+E) time, O(V+E) extra (derived; three linear passes + fill).
 - strengths: exemplary requires-clause documenting the callback contract `noexcept`; junk tolerance via -1 skips; reserve of exact capacities.
 - weaknesses: `new_count` computed via `std::max` scan (extra V pass, fine); asserts one-to-one only in debug.
 - style: canon -- the reference example of the callback-contract pattern.
 
-#### `basic_forest_t::compress_nodes(keep_node_predicate, edge_mapping)` -- line 460
+#### `basic_forest_t::compress_nodes(keep_node_predicate, edge_mapping)` -- line 464
 - summary: Builds the keep-mapping (`kept++` prefix numbering, -1 for dropped) from the predicate, then rides `transform_remap`.
 - complexity: O(V) + O(V+E) (derived).
 - strengths: predicate face over the remap kernel; both callbacks contract-checked in requires.
 - weaknesses: none material.
 - style: canon.
 
-#### `basic_forest_t::filter_edges(keep_edge_predicate_map)` -- line 481
+#### `basic_forest_t::filter_edges(keep_edge_predicate_map)` -- line 485
 - summary: Rebuilds the CSR keeping edges where cb `(edge_id_t old_e, new_edge_i)` returns true ( the canonical round re-faced the callback -- the whole triple in one value , the fill walk rides `edge_range()` ); per-row fill with running `edges.size()`.
 - complexity: O(V+E) time, O(V+E) extra (derived; reserves node_count/edge_count).
 - strengths: callback contract in requires; reserves; junk edge indices not possible (walks own rows).
@@ -490,37 +498,37 @@ NOTE : the line refs below are the CURRENT file ( re-anchored in the 4f729ed rou
 - style: canon.
 - verified: s81c ( the aaf57dd coverage round : the keep-mask replay + the new-slot trace ( 0,1,2.. in emission order ) )
 
-**struct/alias one-liners:** `basic_forest_t<version_v, T>` (line 144): the CSR pair `edges` + `nodes_index` plus all methods above — the lib's core graph representation. `treversal_result_t<version_v>` (line 503): alias of `basic_forest_t<version_v, std::vector<uintlen_t>>` (owning CSR; typo'd name). `graph_from_named_edges_t` fields (line 888): `sorted_src_dest_pairs` (src,dest,pair_index triples), `sorted_var_of_index` (sorted deduped var ids), `graph` (resulting CSR).
+**struct/alias one-liners:** `basic_forest_t<version_v, T>` (line 144): the CSR pair `edges` + `nodes_index` plus all methods above — the lib's core graph representation. `treversal_result_t<version_v>` (line 503): alias of `basic_forest_t<version_v, std::vector<uintlen_t>>` (owning CSR; typo'd name). `graph_from_named_edges_t` fields (line 892): `sorted_src_dest_pairs` (src,dest,pair_index triples), `sorted_var_of_index` (sorted deduped var ids), `graph` (resulting CSR).
 
-#### `make_basic_forest<version_v>(range_of_range)` -- line 505
+#### `make_basic_forest<version_v>(range_of_range)` -- line 509
 - summary: Builds a CSR from a range-of-ranges in two passes: exact-size reserve pass, then per-row insert with `if constexpr` dispatch on insert-iterator capability / sized / generic push_back.
 - complexity: O(V+E) time, O(V+E) extra (derived).
 - strengths: exact `edges.reserve` from a distance pass — the single-arena allocation discipline; constexpr capability dispatch avoids per-element push_back when bulk insert exists.
 - weaknesses: requires `range_of_range` to be re-iterable (takes const&, fine but implicit); rows must be input-iterable twice.
 - style: canon -- two-pass exact-reserve builder.
 
-#### `make_basic_inv_forest_callbacked<version_v>(range_of_range, node_count, 5 callbacks)` -- line 543
+#### `make_basic_inv_forest_callbacked<version_v>(range_of_range, node_count, 5 callbacks)` -- line 547
 - summary: THE callback-driven inversion kernel: pass 1 counts in-degrees into `nodes_index[1..]`, prefix-sums (with `std::exchange`), pass 2 fills `edges[inv_index] = src` and emits events: `node_size(node,node_edge_count)`, `pram_callack(node_count, edge_count)` (allocation hook), `node_begin(node)`, `edge_map(edge_index, inv_edge_index)`, `node_end(node)`. Requires-clause types all five callbacks.
 - complexity: O(V+E) time, O(V+E) extra space (derived; pure counting sort).
 - strengths: the canonical `*_callbacked` kernel + the pattern every `map_make_*` variant rides; allocation hook callback (`pram_callack`) lets riders pre-size side arrays from `(node_count, edge_count)`.
 - weaknesses: `nds[edge]++` has **no junk-target guard** — an edge target `>= node_count` is an OOB write; the caller-supplied `node_count` must dominate all targets (contrast use_lists.hpp kernels, which guard `-1`/`>= total`). Typo `pram_callack` in a public API.
 - style: canon -- the kernel the rest of the lib should be measured against.
 
-#### `make_basic_inv_forest<version_v>(range_of_range, node_count)` -- line 666
+#### `make_basic_inv_forest<version_v>(range_of_range, node_count)` -- line 670
 - summary: Plain face: dummies all five callbacks with `[](auto&&...) noexcept {}`.
 - complexity: O(V+E) (forwards).
 - strengths: textbook dummy-the-events plain face.
 - weaknesses: none.
 - style: canon.
 
-#### `make_basic_inv_forest<version_v>(range_of_range)` -- line 674
+#### `make_basic_inv_forest<version_v>(range_of_range)` -- line 678
 - summary: Forwards, deriving node_count from `distance(range_of_range)`.
 - complexity: O(V+E) (forwards).
 - strengths: terse.
 - weaknesses: derived node_count is the row count — junk targets would OOB in the kernel (contract).
 - style: canon -- forwarder.
 
-#### `make_basic_undirect_forest_from_directed<version_v>(range_of_range, node_count, edge_map_callback, node_size_callback, pram_callack)` -- line 597 ( the author 's 0f4fd3a family , the plain faces 51b4242 )
+#### `make_basic_undirect_forest_from_directed<version_v>(range_of_range, node_count, edge_map_callback, node_size_callback, pram_callack)` -- line 601 ( the author 's 0f4fd3a family , the plain faces 51b4242 )
 - summary: the symmetric-closure CSR kernel : every directed edge u -> v materializes TWICE -- v in u 's row and u in v 's row -- by the counting-fill discipline ( the degree pass counts both incidences , the exchange-prefix pass turns degrees into row begins , the fill pass writes both slots per edge ) . the callback contract : node_size_callback( node , degree ) walks nodes 0..n-1 in order ; pram_callack( node_count , 2 * edge_count ) fires once with the whole shape ; edge_map_callback( old_e , fwd_e , inv_e ) fires per directed edge in row-major scan order -- old_e the scan ordinal , fwd_e the flat slot where v landed in u 's row , inv_e the flat slot where u landed in v 's row ( a self loop u -> u : the inv slot first , the fwd slot second , both in u 's row ) .
 - complexity: O(n + 2m) time ( two passes over the incidences ) , O(n + 2m) output storage , O(1) beyond the output -- typical = worst ( the counting fill : no sorting , no hashing , no dedup ) .
 - strengths: the undirected adjacency the weak-connectivity / euler / biconnectivity consumers want , ONE counting-sort pass pair ; the edge map hands out the ( fwd , inv ) slot pair per arc -- the twin identity flow.hpp and euler.hpp re-derive by rescans is handed out free here ; self loops and multi edges are multiset-correct ( each incidence lands its own slot ) .
@@ -528,19 +536,19 @@ NOTE : the line refs below are the CURRENT file ( re-anchored in the 4f729ed rou
 - style: canon ( the counting-fill CSR pattern : the callbacked kernel + the dummy 'd plain faces ) .
 - verified: the s45f round ( the author 's 9371a89 ask ) -- the pram pair , the per-node size walk , the row multisets , the three-slot edge map ( fwd holds to in from 's row , inv holds from in to 's row ) , and the two wrapper faces against the callbacked answer ; the 200-iteration fuzz + extra seeds clean .
 
-#### `make_basic_undirect_forest_from_directed<version_v>(range_of_range, node_count)` -- line 652
+#### `make_basic_undirect_forest_from_directed<version_v>(range_of_range, node_count)` -- line 656
 - summary: the plain face -- three `dummy_lambda_t` callbacks.
 - complexity: as the kernel.
 - strengths/weaknesses: none material.
 - style: canon.
 
-#### `make_basic_undirect_forest_from_directed<version_v>(range_of_range)` -- line 661
+#### `make_basic_undirect_forest_from_directed<version_v>(range_of_range)` -- line 665
 - summary: the deduced face -- node_count from the outer range 's size.
 - complexity: as the kernel.
 - strengths/weaknesses: none material.
 - style: canon.
 
-#### `map_basic_forest_edges_data<version_v, T>(range_of_range, range_of_edge_datas)` -- line 687
+#### `map_basic_forest_edges_data<version_v, T>(range_of_range, range_of_edge_datas)` -- line 691
 - summary: Forward CSR plus a parallel per-edge data vector; walks both ranges in lockstep (`itd` iterator advanced per row).
 - complexity: O(V+E) time, O(V+E)+O(E·sizeof T) extra (derived; reserves from a size pass).
 - strengths: parallel-array construction with exact reserves.
@@ -548,7 +556,7 @@ NOTE : the line refs below are the CURRENT file ( re-anchored in the 4f729ed rou
 - style: canon with a contract inconsistency.
 - verified: s81b ( the aaf57dd coverage round : the forward forest + the data-through rows , brute )
 
-#### `map_make_basic_inv_forest_edges_data<version_v, T>(range_of_range, range_of_edge_datas, node_count)` -- line 717
+#### `map_make_basic_inv_forest_edges_data<version_v, T>(range_of_range, range_of_edge_datas, node_count)` -- line 721
 - summary: Inverse CSR + per-edge data moved through the bijection: rides the callback kernel; `node_begin` rebinds `drange`/`ititd` optionals to the current data row, `edge_map` moves `*ititd` into `dret[inv_edge_index]`, `pram_callack` allocates `dret(edge_count)`.
 - complexity: O(V+E) time, O(V+E)+O(E·sizeof T) extra (derived).
 - strengths: zero per-edge branching beyond the kernel's; optional-guarded iterator plumbing keeps state explicit.
@@ -556,7 +564,7 @@ NOTE : the line refs below are the CURRENT file ( re-anchored in the 4f729ed rou
 - style: canon -- rides the callback kernel (dense but idiomatic here).
 - verified: s81b ( the aaf57dd coverage round : the identity-data trick -- every inv slot 's data names its own source edge , both wrapper faces agree )
 
-#### `map_make_basic_inv_forest_edges_data<version_v, T>(range_of_range, range_of_edge_datas)` -- line 753
+#### `map_make_basic_inv_forest_edges_data<version_v, T>(range_of_range, range_of_edge_datas)` -- line 757
 - summary: Forwards with node_count = `distance(range_of_range)`.
 - complexity: O(V+E) (forwards).
 - strengths: terse overload.
@@ -564,7 +572,7 @@ NOTE : the line refs below are the CURRENT file ( re-anchored in the 4f729ed rou
 - style: canon -- forwarder.
 - verified: s81b ( the aaf57dd coverage round : the deduced face vs the 3-arg )
 
-#### `map_make_basic_inv_forest_edges_bijection<version_v>(range_of_range, node_count, inverse_to_normal)` -- line 763
+#### `map_make_basic_inv_forest_edges_bijection<version_v>(range_of_range, node_count, inverse_to_normal)` -- line 767
 - summary: Inverse CSR + edge bijection vector; `pram_callack` allocates the map once at known `edge_count`, `edge_map` fills either direction per the bool. `MJZ_CX_AL_FN`.
 - complexity: O(V+E) time, O(V+E) extra (derived).
 - strengths: allocation hook + single pass fill; the bijection that identifies edges across inversion; the direction bool is contained in one branch per edge.
@@ -572,7 +580,7 @@ NOTE : the line refs below are the CURRENT file ( re-anchored in the 4f729ed rou
 - style: canon.
 - verified: s81a ( the aaf57dd coverage round : the default-flag face vs the member twins )
 
-#### `map_make_basic_inv_forest_edges_bijection<version_v>(range_of_range, inverse_to_normal)` -- line 814
+#### `map_make_basic_inv_forest_edges_bijection<version_v>(range_of_range, inverse_to_normal)` -- line 818
 - summary: Forwards with node_count from `distance`.
 - complexity: O(V+E) (forwards).
 - strengths: terse.
@@ -580,42 +588,50 @@ NOTE : the line refs below are the CURRENT file ( re-anchored in the 4f729ed rou
 - style: canon -- forwarder.
 - verified: s81a ( the aaf57dd coverage round : the deduced-flag face vs the member twins )
 
-#### `make_forest_given_parents_inludes<version_v>(parents, inludes_edge_fn)` -- line 845
+#### `make_forest_given_parents_inludes<version_v>(parents, inludes_edge_fn)` -- line 849
 - summary: Children-CSR from a parent array: count children per parent, prefix into `nodes_index`, then fill backwards `edges[--nodes_index[parent]] = child` — leaving correct start offsets. Callback `(parent, child) -> bool` selects edges. Handles the classic self-parented-root case via the callback.
 - complexity: O(n) time, O(n) extra (derived; two-pass counting sort).
 - strengths: textbook O(n) parent-array inversion; callback contract in requires.
 - weaknesses: hand-rolls the count→prefix→fill skeleton instead of riding a callback kernel like `make_basic_inv_forest_callbacked` (duplicate sub-algorithm); typo `inludes`; junk parent (`>= n`) is an OOB write.
 - style: partial -- correct canonical skeleton, but a second hand-rolled copy of the CSR counting-sort.
 
-#### `make_forest_given_parents<version_v>(parents)` -- line 882
+#### `make_forest_given_parents<version_v>(parents)` -- line 886
 - summary: Forwards with an always-true include callback.
 - complexity: O(n) (forwards).
 - strengths: dummy-callback plain face.
 - weaknesses: none.
 - style: canon.
 
-#### `graph_from_named_edges_t::graph_from_named_edges_t(edge_from_to_range, keep_edge_i, edge_maping, node_mapping)` (ctor) -- line 893 ( the id face )
+#### `graph_from_named_edges_t::graph_from_named_edges_t(edge_from_to_range, keep_edge_i, edge_maping, node_mapping)` (ctor) -- line 897 ( the id face )
 - summary: Builds a CSR over *named/sparse* ids, the CANONICAL EDGE-ID face : the input is a RANGE OF EDGE IDS -- `{ pair index , src var , dest var }` , the loop index IS the id 's own index ( no hand-rolled counter ) ; `keep_edge_i ( edge_id )` filters whole arcs ; the kept-pair sort spells the ( from , to , index ) key on `tuple_t` 's compare ( the member order would sort index-first -- the comparator makes the CSR row order explicit ) ; the mapping face is `edge_maping ( old_edge , new_edge )` -- transform_remap 's own ( old , new ) pair , the 6-arg flattened callback retired. `init_node()` walks `sorted_var_of_index` past each src while emitting `node_mapping(var, j)`.
 - complexity: O(E log E + V log V) for the sorts + O(E log V) for the per-edge `lower_bound` dest lookups (derived) — not linear.
 - strengths: dedups var ids with sort+unique; the callback contracts ride the id kinds ( keep / old-new mapping / node mapping ) -- three faces , all canonical ; the caller 's callbacks destructure the ids structurally ( the binding trick ) ; reserves.
 - weaknesses: per-edge binary search `get_index_of(dest)` inside the merge loop — O(E log V) ( the honest alternative -- a dest-sorted merge -- pays E log E and one more vector , lower bounds win when V < E ; NOT the galactic hill ) ; duplicates the "var → compact id" job that the transform_remap/compress family already does; typo `edge_maping`.
 - style: canon ( the id-family face )
 
-#### `graph_from_named_edges_t::get_index_of(var)` -- line 946
+#### `graph_from_named_edges_t::graph_from_named_edges_t(..., remove_duplicate_edges)` ( the dedup knob ) -- line 901 ( the author 's 76ba63e , verified + fuzzed this session )
+- summary: the fifth defaulted parameter : after the ( src , dest , index ) sort , a `ranges::unique` on the ( from , to ) pair keeps the FIRST survivor -- by the sort 's own key the LOWEST pair index among the parallel arcs -- and erases the rest BEFORE the merge walk ( the dropped duplicates never build graph edges , never fire `edge_maping` ; every mentioned var stays a node -- the dedup is pair-wise , not var-wise ) . Default off : the pre-knob behavior byte-identical ( every kept pair an edge ) .
+- complexity: O(E) over the already-sorted pairs ( one unique sweep + one erase ) ; the knob's dedup rides the sort the ctor already paid .
+- strengths: the keeper rule is deterministic and stated by the sort ( the lowest index wins -- the s85 oracle pins it ) ; the knob is a defaulted TAIL parameter ( every existing call compiles unchanged ) ; the kept-pair table stays the honest record ( `sorted_src_dest_pairs` IS the kept set ) .
+- weaknesses: the dedup is ( from , to )-pair-wise only -- a consumer wanting ( from , to , payload )-aware dedup filters in `keep_edge_i` instead ; no count-back face ( a caller wanting " how many dropped " counts the pair set itself ) .
+- style: canon ( the defaulted-knob discipline ) .
+- verified: the battery 's hand shape ( the ( 5 , 2 ) triple collapsing to pair 0 , the kept table , the mapped set ) + the s85 fuzz 's first-of-pair oracle on random named pairs ( the count , the kept ids , the var universe , the invariant , the plain face unchanged ) .
+
+#### `graph_from_named_edges_t::get_index_of(var)` -- line 959
 - summary: `lower_bound` index of var in `sorted_var_of_index`; returns `size()` (not -1) when absent.
 - complexity: O(log V) (derived).
 - strengths: terse.
 - weaknesses: absent-value result is `size()`, caller must know to compare (see checked variant).
 - style: canon.
 
-#### `graph_from_named_edges_t::checked_get_index_of(var)` -- line 950
+#### `graph_from_named_edges_t::checked_get_index_of(var)` -- line 963
 - summary: `get_index_of` + returns `uintlen_t(-1)` when the var is not present.
 - complexity: O(log V) (derived).
 - strengths: none_v sentinel per house style.
 - weaknesses: none material.
 - style: canon -- none_v sentinel.
 
-#### `graph_from_named_edges_t::get_var_of(index)` -- line 959
+#### `graph_from_named_edges_t::get_var_of(index)` -- line 972
 - summary: Direct read `sorted_var_of_index[index]` — inverse of get_index_of.
 - complexity: O(1) (derived).
 - strengths: terse.
@@ -1933,6 +1949,34 @@ Tarjan SCC, iterative, with the 7-words-per-node arena carved from the caller's 
 - strengths: the one-liner face; the only comment in the file ("reverse topological partial order") documents the output ordering/determinism.
 - weaknesses: comment is on the wrong function (it describes the kernel's contract).
 - style: canon.
+
+#### `calculate_strongly_connected_components_with_index(edge_of_node_)` -- line 226 ( the author 's 76ba63e , verified + fuzzed this session )
+- summary: the convenience pair : the plain iota-entry forest PLUS the node -> scc row map in one answer -- the map filled off `sccs.joined_edge_range()` ( one `edge_id_t` per member , from = the component 's row id , to = the member node ) , the same fill sequence.hpp 's `node_to_scc_map` spells over the rows , folded into the pair 's struct-of-arrays instead of a client-allocated row .
+- complexity: O ( n + m ) over the kernel + the member walk.
+- strengths: one call answers both the partition and its labeling ( the two-answer discipline the rmas / s25 consumers re-spelled by hand before ) ; the map is total by the kernel 's own entry walk ( every node lands in exactly one row ) .
+- weaknesses: the pair build materializes the map even for consumers wanting only the forest ( the plain face stays the lighter spelling ) .
+- style: canon.
+- verified: the battery 's forest-vs-plain + partition pins , the s85 fuzz 's row-label + partition oracle ( vs the brute mutual-reachability partition ) on every random shape , the compile-time KAT .
+
+#### `scc_analisis_t<version_v>` ( struct ) -- line 246 ( the author 's 76ba63e )
+- summary: the condensation analysis in one struct : `sccs` ( the component forest ) , `dag_of_sccs` ( the condensation CSR -- a row per component , entries the successor component ids ) , `scc_indexies_of_node` ( the node -> row map ) .
+- style: data carrier for the two faces below ( the "no data-only structs" rule 's exception -- it IS the answer ) .
+
+#### `calculate_strongly_connected_components_analisis(edge_of_node_)` -- line 266 ( the author 's 76ba63e , fixed + verified this session )
+- summary: the MECHANICAL condensation : rides the with_index pair , then the count / prefix / fill over the source rows ( count into [ source-scc + 1 ] , the `exchange` exclusive prefix , the fill advancing each row 's cursor so the trailing total pops -- the `make_basic_inv_forest_callbacked` discipline verbatim ) . The DAG row of component u lists the successor component id of EVERY edge whose source sits in u : duplicates preserved ( the condensation multigraph 's parallel arcs ) , the intra-scc self loops preserved , the slot order the original edge order . LANDED with the count keyed on `edge.to` while the fill buckets by `edge.from` ( row sizes = in-degrees , fills = out-degrees -- an OOB heap write the moment a component 's in-degree differs from its out-degree ) and a `return ret_;` against the declared `ret` ( the tree did not COMPILE -- the `ret_` name never existed in the scope ) ; both fixed this session , the count now keyed on `edge.from` matching the fill .
+- complexity: O ( n + m ) over the kernel + the two edge walks.
+- strengths: one flat count / prefix / fill arena discipline shared with the csr canon ; the mechanical row IS the brute-multiset oracle 's answer ( the fuzz pins it slot-for-slot ) .
+- weaknesses: no junk tolerance ( the family 's clean-rows contract -- the map reads the RAW targets ; the kernel 's own asserts-only ) ; the intra-scc self loops make it NOT a DAG ( the canonical face below drops them ) .
+- style: canon now ( the two landing bugs above were the round 's finds ) .
+- verified: the battery 's hand shapes ( the multiset rows , the all-intra shape , the empty graph , the compile-time KAT ) + the s85 fuzz 's slot-for-slot multiset oracle on every random shape + the degenerate rides .
+
+#### `calculate_strongly_connected_components_cacon_analisis(edge_of_node_)` -- line 314 ( the author 's 76ba63e , fixed + verified this session )
+- summary: the CANONICAL condensation DAG -- the mathematical object : every row SORTED , duplicate-free ( the parallel arcs collapse ) , self-loop-free ( the intra-scc arcs drop -- a DAG carries none , the edge X -> Y lives in the answer iff an original edge crosses two DISTINCT components ) . LANDED with a MISSING return statement ( UB at runtime , a hard error under constexpr ) , a discarded `std::ranges::remove` result kept alive only by the accidental in-place compaction + the -1 sentinel fill , and self loops surviving the "canonical" name ; re-spelled this session as the clean in-place compaction : per row , sort , then the write cursor ( which never passes the read cursor -- the skipped slots are exactly the self loops and the duplicate ids ) collects the kept prefix while the row 's own BEGIN slot is rewritten ahead of its fill ( the lazy basic_index_range walk reads each row 's window before its body writes the slot ) , the trailing resize dropping the holes .
+- complexity: O ( scc-count + m log m ) ( the per-row sorts ) over the analisis 's own O ( n + m ) ; the compaction O ( m ) .
+- strengths: the answer IS the condensation the textbooks spell ( the reverse-topological partial order pins every crossing edge walking DOWN the row ids ) ; the in-place compaction needs no second arena .
+- weaknesses: same clean-rows contract as the family ; the per-row sort pays O ( m log m ) where a bucket pass would pay O ( m ) ( kept -- the row discipline rides `std::ranges::sort` , the family 's own spelling ) .
+- style: canon now.
+- verified: the battery 's hand shapes ( the self-loop drop , the parallel-arc collapse , the csr invariant on the compacted dag , the empty graph , the KAT ) + the s85 fuzz 's sorted-unique-selfloop-free set oracle + the down-the-rows pin + the degenerate rides .
 
 **No data-only structs.**
 

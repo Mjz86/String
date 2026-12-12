@@ -1,29 +1,102 @@
-# the session summary ( fix branch , 2026-12-11 , the seeded-ramp round : the greedy-initialized low_to_high knobs on the exp colorer )
+# the session summary ( fix branch , 2026-12-12 , the scc-analisis round : the author 's 76ba63e additions verified / fixed / fuzzed / documented )
 
 ## the ask
 
 one turn , riding the standing protocol ( the upstream loop at open /
 per-commit / close , the four docs , the zip with .git , one last loop
-check ) : " implement the low_to_high greedy initialized one as param
-for my apha exp colorer " , with a full PYTHON reference ( the
-greedy_sdp_greedy_init experiment : a DSATUR greedy coloring with k_g
-colors , the one-hot vector seed in R^{k_g} + optional Gaussian noise ,
-the exp ( alpha * dot ) objective , the alpha SCHEDULES -- fixed_exp /
-high_to_low / low_to_high ramping alpha_low 2.0 into alpha_high 20.0
-across the steps -- then the spherical k-means rounding + the
-min-conflicts repair ) .
+check ) : " add kms coloring to the graph lib -- varify , fuzz test ,
+document and analize the newly added components in commits " . the KMS
+coloring ( opt/semicolor.hpp , the semicolor + seeded-ramp rounds )
+was already IN the lib -- the " newly added components in commits "
+read against the author 's 76ba63e "." : FOUR components he landed
+with ZERO tests , none of which had ever compiled .
 
 ## where the round stood at open
 
-- upstream at open : origin/fix @ 465d349 -- the semicolor round 's
-  tip , NOTHING new upstream ( the fetch answered empty , the loop
-  closed in one step ) .
-- the tree carried the semicolor round whole : the exp colorer with
-  the random-sphere seed at the full Gram rank n , the FIXED alpha ,
-  the degree-bound palette default -- the seeded / ramped knobs the
-  ask wanted did not exist .
+- upstream at open : origin/fix @ 76ba63e "." -- the author 's re-take
+  of the seeded-ramp round ( verified intact first thing : the battery
+  12/0 + the 4-seed fuzz 0 fails on the pristine tree after the ONE
+  compile fix the round had to make ) PLUS the new components :
+  scc.hpp 's with_index / analisis / cacon_analisis family , csr.hpp 's
+  joined_edge_range + the named-edge remove_duplicate_edges knob .
+- the PRISTINE tree did not build : the analisis face 's `return
+  ret_;` against a declared `ret` fails the whole include chain -- the
+  battery TU dies at the first template instantiation .
 
 ## what shipped
+
+- THE VERIFICATION ORDER ( the round 's own lesson , now a pitfall ) :
+  build FIRST , read the count / fill KEY AGREEMENT second . the
+  battery gate caught the compile break ; the count/fill audit caught
+  the OOB ( the analisis count keyed on edge.to -- row sizes = the
+  component in-degrees -- while the fill buckets by edge.from -- the
+  out-degrees : any component with in != out writes OOB , the 3-node
+  hand shape already does ) ; the cacon audit caught the missing
+  return ( UB at runtime , a hard error under constexpr ) riding a
+  DISCARDED `std::ranges::remove` result kept alive only by the
+  accidental in-place compaction + the -1 sentinel fill .
+- THE FIXES ( scc.hpp ) : the ret_ typo ; the count re-keyed on
+  edge.from ( matching the fill -- the count / prefix / fill now rides
+  the make_basic_inv_forest_callbacked discipline verbatim ) ; the
+  cacon re-spelled as the clean in-place compaction -- per row sort ,
+  the write cursor ( never passing the read cursor -- the skipped
+  slots are exactly the self loops and the duplicates ) , the row 's
+  BEGIN slot rewritten ahead of its fill , the trailing resize -- the
+  self loops DROP ( the ruling : " cacon " = the CANONICAL
+  condensation , the mathematical object : sorted , duplicate-free ,
+  self-loop-free ; the mechanical face keeps the multigraph rows
+  including the intra-scc arcs ) ; banners on all four faces ( THE
+  CONTRACT / COMPLEXITY , the clean-rows contract stated , the
+  cursor-as-index discipline explained where it lives ) .
+- THE TESTS : the battery 's scc_analisis_tests block -- the
+  with_index pair ( the forest-vs-plain + the partition labeling ) ,
+  the mechanical multiset rows on the hand shape , the canonical
+  condensation ( the self-loop drop , the parallel-arc collapse , the
+  csr invariant on the compacted dag ) , the all-intra + the
+  parallel-crossing + the empty shapes , the compile-time KAT ( the
+  constexpr-vector trap honored -- one lambda , the scalar verdicts
+  static_asserted out ) , the joined_edge_range flat-triple pins , the
+  dedup knob 's kept-pair face ( the lowest-index keeper rule , the
+  dropped duplicates never fire the mapping , the kept table ) .
+- THE FUZZ : the s85 round ( appended after s83 , the stream stays
+  put ) -- the brute mutual-reachability partition oracle ( the
+  with_index map answers exactly it ) , the slot-for-slot mechanical
+  multiset oracle ( the dag rows == the per-edge appends in original
+  order ) , the canonical set oracle + the row discipline pins (
+  sorted / unique / self-loop-free ) + the DOWN-THE-ROWS pin ( every
+  crossing edge walks down the row ids -- the reverse topological
+  partial order ) , the degenerate rides ( the empty graph + the lone
+  node through the SAME lambdas as the live draw -- the empty-dead
+  instantiation lesson ) , the joined_edge_range triple-vs-per-row
+  oracle , the named-edge dedup knob 's first-of-pair oracle with BOTH
+  arms ( the plain face unchanged , the knob 's count / kept ids /
+  var universe / invariant ) .
+- THE GATES : the battery 12/0 ; the fuzz 60 iters x 4 seeds ( 1 / 2
+  / 7 / 42 ) , 0 fails each ; ASAN+UBSAN on the focused s85 TU , 3
+  seeds x 40 iters , 0 fails ; the strict warning face clean in every
+  file the round touched ; COVERAGE : scc.hpp 100.00 % of 512
+  line-instances / 100 % of 122 branches EXECUTED in the fuzz TU ( the
+  named components all lit -- the degenerate rides are what light the
+  empty arms ) .
+- THE DOCS : ALGO 's four new scc.hpp entries + the joined_edge_range
+  + the dedup-knob entries ( the landing bugs told in the entries --
+  the count-key and the missing return are now part of the record ) ,
+  the csr.hpp section re-anchored for the 76ba63e drift ( the hunk
+  map : +4 past 248 , +6 past 898 , +13 past 922 -- the joined_edge
+  insert , the ctor re-format , the dedup block ) , the COVERAGE note
+  , IMPORTANT.md +2 pitfalls ( the cursor-as-index lesson , the
+  untested-addition lesson ) , the CONTINUE head + the scc.hpp ledger
+  section ( the bucket-sort alternative , the with_index
+  materialization note , the missing middle face ) .
+- THE PROBE DISCIPLINE paid twice : the exchange-prefix hand-trace
+  was wrong twice in a row ( the fill 's cursor increments morph the
+  starts into the ends -- the pop_back 's dropped total is what makes
+  the BEGIN-only canon ) -- the 12-line probe_exchange settled it in
+  seconds ( the pitfall now tells the story ) .
+
+## the prior round ( 2026-12-11 , the seeded-ramp round : the greedy-initialized low_to_high knobs on the exp colorer -- the record below )
+
+### what shipped ( the seeded-ramp round )
 
 - THE KNOBS ( opt/semicolor.hpp , the exp colorer ) :
   - exp_init_e : sphere_v ( the existing random draw , d = n , the

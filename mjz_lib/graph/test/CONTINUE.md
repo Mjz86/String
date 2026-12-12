@@ -1,93 +1,68 @@
-# CONTINUE -- next-session state ( fix branch , the seeded-ramp round )
+# CONTINUE -- next-session state ( fix branch , the scc-analisis round )
 
 read this first , then ` git log --oneline -8 ` to see where we are .
 
 ## where the work stands
 
 - repo : https://github.com/Mjz86/String , branch fix
-- origin/fix @ 59a0c2e "." -- the author 's RE-TAKE of the semicolor
-  round landed mid-session ( the token-identical re-format of the
-  465d349 content , the docs blob-identical ) ; the seeded-ramp round
-  is REBASED onto it ( the five conflicts resolved content-first ,
-  the citations re-anchored to the merged tree ) .
-- the tree carries , newest first : THE SEEDED-RAMP ROUND ( the
-  low_to_high ask ) -- opt/semicolor.hpp 's exponential colorer
-  grew the experiment 's knobs ( the exp_init_e seed : the random
-  sphere OR the graph 's own DSATUR one-hot at rank k_g , every edge
-  dot starting EXACTLY zero , F0 == | E | , the optional noise
-  dispersion ; the exp_alpha_schedule_e schedule : the fixed
-  sharpness OR the low_to_high / high_to_low linear ramps blending
-  alpha_low 2 into alpha_high 20 across the round cap -- the ramped
-  objective rides the full cap , the quiet gate is the fixed
-  schedule 's own ) , the junk-tolerant DSATUR seed kernel
-  ( greedy_saturation_color_ , the presence-bit rows , parallel arcs
-  idempotent ) , the greedy-count palette default on the seeded path
-  , the KAT / battery / fuzz / docs rounds riding it ( the
-  byte-identical differential against the pre-round tree : every
-  defaulted call answers the SAME bits ) . OVER IT : the semicolor
-  round ( the KMS paste rewritten in the repo 's voice -- the
-  self-computed constexpr math , the splitmix rng , the flat
-  Jacobi/POCS kernels , the KMS engine , the exponential relaxation
-  the first ask spec'd , the events faces , the opt/alllib.hpp
-  wiring , THREE REAL BUGS the fuzz caught : the one-pass degree
-  init underflow , the parallel-arc Nv multiset , the greedy-default
-  junk-row OOB ) .
-- the standing gates : battery 12/0 ( semicolor_tests rides inside
-  graph_kernels_test now , the seeded-ramp + DSATUR blocks with it
-  ) ; the fuzz TU with s84 between s44 and s45 ( 60 iters x 4 seeds
-  0 fails , the seeded-ramp sweep riding inside ) ; ASAN+UBSAN on
-  the focused s84 TU clean ; the strict face clean ; the coverage
-  measured the same way the COVERAGE.md campaign did ( 96.53 %
-  lines / 99.19 % branches executed in the fuzz TU , the new code
-  100 % lit ) .
-- THE MINIJZC SIDE : untouched this round ( the vendor last synced
-  the AES round ) -- the vendored mjz_lib rides the zip as the
-  byte-mirror of the pre-semicolor tree ; a re-vendor is the first
-  task if minijzc wants the coloring family .
+- origin/fix @ 76ba63e "." -- the author 's re-take of the seeded-ramp
+  round PLUS four NEW untested components : scc.hpp 's
+  calculate_strongly_connected_components_with_index /
+  _analisis / _cacon_analisis family , csr.hpp 's joined_edge_range +
+  the graph_from_named_edges_t remove_duplicate_edges knob . NOTHING
+  upstream after it at open ( the fetch answered empty ) .
+- the tree carries , newest first : THE SCC-ANALISIS ROUND ( this
+  session ) -- the four 76ba63e additions verified / fixed / fuzzed /
+  documented ( THREE LANDING BUGS : the ret_ typo that broke the whole
+  include chain , the count-keyed-on-to vs fill-bucketed-by-from OOB ,
+  the missing return + discarded remove in the cacon face -- the
+  IMPORTANT.md pitfalls tell them ) , the battery 's scc_analisis_tests
+  block + the s85 fuzz round + the ALGO / COVERAGE / CONTINUE /
+  SESSION_SUMMARY docs . OVER IT : the seeded-ramp round ( the
+  semicolor.hpp knobs -- intact , the battery + the 4-seed fuzz
+  re-verified green on the re-landed tree this session ) .
+- the standing gates : battery 12/0 ( the new scc_analisis block rides
+  inside graph_kernels_test ) ; the fuzz TU with s85 appended after s83
+  ( 60 iters x 4 seeds 0 fails ) ; ASAN+UBSAN on the focused s85 TU
+  clean ( 3 seeds x 40 iters ) ; the strict face clean in every file
+  this round touched ; scc.hpp at 100 % lines / 100 % branches
+  EXECUTED in the fuzz TU .
+- THE MINIJZC SIDE : untouched this round ( the vendor last synced the
+  AES round ) .
 
 ## what this session shipped ( see SESSION_SUMMARY.md for the record )
 
-- THE SEEDED-RAMP KNOBS on the exp colorer ( the low_to_high ask ) :
-  the greedy one-hot seed + the two ramps + the noise as the events
-  face 's defaulted tail params ( every pre-existing call compiles
-  unchanged and answers the same bits -- the differential proved it
-  ) , the junk-tolerant DSATUR seed kernel with the idempotent
-  presence-bit rows , the k_g palette default on the seeded path .
-- THE TESTS : the KAT 's seeded verdicts ( F0 == 2.0 exactly , the
-  8-round cap , the end alpha == 20.0 , d == the DSATUR count ) ,
-  the battery 's seeded-ramp knob faces on the four live shapes
-  ( the F0 == | E | pin , the high_to_low walk , the noise face ,
-  the determinism pair ) , the DSATUR kernel 's hand-traced C5
-  labels + the junk / parallel rows , the s84 seeded-ramp sweep (
-  the init x schedule x noise matrix with the ramp pins gated on
-  pairs -- the edgeless draw lesson , the junk rows on the seeded
-  face , the dimension differential against the kernel 's own
-  count ) .
-- THE ROUND 's own two test bugs caught in flight : the KAT
-  aggregate-order swap ( the mis-wired static_assert -- the pitfall
-  entry ) and the edgeless-draw pin gate ( the first s84 smoke run
-  ) .
-- THE DOCS : ALGO 's semicolor section re-anchored + the new
-  greedy_saturation_color_ entry + the descend / faces / structs
-  entries rewritten for the knobs , the COVERAGE note ( the
-  empty-dead instantiation caught ONE more way ) , the two new
-  pitfalls .
+- THE FIXES : the ret_ compile break , the analisis count re-keyed on
+  edge.from ( matching the fill -- the OOB died with it ) , the cacon
+  re-spelled as the clean in-place compaction ( the missing return +
+  the discarded ranges::remove + the -1 sentinel fill retired , the
+  self loops now DROP -- the canonical condensation ) .
+- THE TESTS : the battery 's scc_analisis_tests ( the with_index pair ,
+  the mechanical multiset rows , the canonical condensation , the
+  all-intra + parallel-arc + empty shapes , the compile-time KAT , the
+  joined_edge_range triples , the dedup knob 's kept-pair face ) ; the
+  s85 fuzz round ( the brute mutual-reachability partition oracle ,
+  the slot-for-slot mechanical multiset oracle , the
+  sorted-unique-selfloop-free set oracle + the down-the-rows pin , the
+  degenerate rides on the SAME lambdas , the flat-walk oracle , the
+  first-of-pair dedup oracle with BOTH knob arms ) .
+- THE DOCS : ALGO 's four new entries + the joined_edge_range + dedup
+  knob entries , the csr.hpp section re-anchored for the 76ba63e drift
+  ( the hunk map : +4 past 248 , +6 past 898 , +13 past 922 ) , the
+  COVERAGE note , the two new pitfalls .
 
-## the prior round 's record ( the semicolor round , full text in SESSION_SUMMARY.md )
+## the prior round 's record ( the seeded-ramp round , full text in SESSION_SUMMARY.md )
 
-- THE REWRITE : opt/semicolor.hpp -- the KMS paste in the repo 's own
-  voice , every double self-computed ( no libm -- bit-identical
-  across boxes , constexpr on every box ) , the splitmix64 rng
-  threading one stream through the pipeline , the flat-arena Jacobi
-  eigensolver , the POCS SDP kernel , the KMS engine ( Wigderson /
-  capture / Lemma-5.1 ) , THE EXPONENTIAL RELAXATION ( the tangent-
-  projected gradient on the sphere with the capped step , the
-  k-center rounding , the first-fit repair ) , the six-phase events
-  faces + the plain pair faces , the opt/alllib.hpp wiring ; the
-  battery + the s84 fuzz round ; the hang hunt ( three algorithm
-  bugs + two math constants + the overshoot cap -- all logged in
-  IMPORTANT.md 's pitfalls ) ; the docs round ( ALGO 's semicolor
-  section , the six pitfalls , the COVERAGE note ) .
+- THE KNOBS : opt/semicolor.hpp 's exponential colorer grew the
+  exp_init_e seed ( the random sphere OR the DSATUR one-hot at rank
+  k_g , F0 == | E | ) and the exp_alpha_schedule_e ramps ( the
+  low_to_high / high_to_low blends of alpha_low 2 into alpha_high 20 )
+  , the junk-tolerant DSATUR seed kernel , the greedy-count palette
+  default on the seeded path . OVER IT the semicolor round ( the KMS
+  paste rewritten in the repo 's voice : the self-computed constexpr
+  math , the splitmix rng , the flat Jacobi / POCS kernels , the KMS
+  engine , the exponential relaxation , the events faces , the
+  opt/alllib.hpp wiring , three real bugs the fuzz caught ) .
 
 ## the standing protocol ( unchanged )
 
@@ -134,6 +109,12 @@ per file , per entry , the open todos ( the "todo: none" lines dropped ) :
 - #### `round_vectors_` -- line 1136: the centers arena allocates per call ( hoistable when a caller rounds repeatedly -- no such caller today ) .
 - #### `color_graph_sdp_events / color_graph_sdp` -- lines 1190 / 1253: the seed is the only exposed knob ( the paper 's constants stay internal -- a caller wanting t = -1/3 for a 4-coloring round pays the kernel face directly ) .
 - #### `color_graph_sdp_exponential_events / color_graph_sdp_exponential` -- lines 1275 / 1339: the greedy-count palette default LANDED on the seeded path ( the seeded-ramp round -- the degree bound stays the sphere path 's default ) ; the knobs grew to the experiment 's set ( init / schedule / noise / the ramp bounds ) ; a bi-criteria face ( the palette AND the potential budget ) is the obvious extension if a consumer ever lands .
+
+### scc.hpp -- origin: fix ( the analisis round over the author 's 76ba63e )
+- #### `calculate_strongly_connected_components_with_index(edge_of_node_)` -- line 226: the pair materializes the map even when only the forest is wanted ( the plain face stays lighter ) ; a zero_init client-storage face for the map row would match the main-branch storage canon .
+- #### `calculate_strongly_connected_components_analisis(edge_of_node_)` -- line 266: the two joined_edge_range walks could fold into ONE pass collecting ( from-scc , to-scc ) pairs and feeding both the count and the fill ( a micro -- the walks are O ( E ) caches ) ; the map materializes inside with_index again ( the same pair face ) .
+- #### `calculate_strongly_connected_components_cacon_analisis(edge_of_node_)` -- line 314: the per-row `std::ranges::sort` pays O ( m log m ) -- a bucket / counting pass over the component ids ( they are a dense [ 0 , scc-count ) key , the scc kernel 's own reverse-topo rows make each row 's kept ids already sub-[ row ] -- a single reversed scan might answer sorted-for-free ) would pay O ( m ) ; the in-place compaction could ride a `std::ranges::unique` + erase per row instead of the hand cursor ( kept : the cursor drops the self loops AND the duplicates in ONE pass , unique alone does not drop the self loops ) .
+- #### the cacon 's self-loop ruling : the canonical face DROPS the intra-scc arcs ( the mathematical condensation ) while the mechanical face keeps them -- a consumer wanting the " kept-but-not-deduped " middle face ( self loops dropped , duplicates kept ) has NO face today ; add one only if a consumer ever lands .
 
 ### biconnect.hpp -- origin: fix
 - #### `detail::biconnect_dfs_(graph)` -- line 76: delete child_count; extract the close-bcc pop loop into one lambda; record each walked arc's twin (or build a twin table) so the events-face mirror becomes O(1) instead of a row rescan.

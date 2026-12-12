@@ -90,6 +90,25 @@ in the download .
   reachable set , no deterministic feed lands there ) . classified ,
   not chased .
 
+## the scc analisis addition ( this round )
+
+- scc.hpp joins the 100 % club : the whole file ( kernel + the author 's
+  76ba63e additions + this round 's fixes ) runs at **100.00 % of 512
+  line-instances , 100 % of 122 branches executed** in the fuzz TU (
+  the same --coverage at -O0 discipline , one 60-iteration seed-1 run ,
+  345,459 checks , 0 fails ) -- the s85 round 's degenerate rides ( the
+  empty graph , the lone node through the SAME lambdas as the live draw
+  ) are what light the analisis family 's empty arms .
+- the s85 round 's own components all sit at 100 % : the with_index map
+  fill , the mechanical count / prefix / fill , the cacon sort /
+  compaction ( every skip arm fed -- the self loops and the duplicates
+  both live in the random named pairs ) , the joined_edge_range flat
+  walk , the named-edge dedup knob ( BOTH arms : the plain face and the
+  dedup face ride one section ) .
+- the residual branch-taken misses ( 6.6 % of the scc.hpp branches )
+  are the sortedness / early-exit arms the random shapes rarely flip --
+  classified , not chased .
+
 ## the consteval ruling ( unchanged )
 
 - the CONSTEVAL face ( MJZ_CX_AL_FN consteval , the compile-time

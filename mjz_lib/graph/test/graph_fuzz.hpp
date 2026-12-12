@@ -423,6 +423,7 @@ SOFTWARE.
 #include "graph_fuzz/scc/s12a_scc_vs_brute.hpp"
 #include "graph_fuzz/scc/s25_scc_order_contract.hpp"
 #include "graph_fuzz/scc/s46b_scc_with_entry.hpp"
+#include "graph_fuzz/scc/s85_scc_analisis_round.hpp"
 #include "graph_fuzz/schedule/s18_critical_path_mii.hpp"
 #include "graph_fuzz/search/s02_dominance_intervals.hpp"
 #include "graph_fuzz/search/s36h_duplicate_visit_order.hpp"
@@ -675,6 +676,13 @@ static void fuzz_iteration(std::mt19937_64 &rng, uint64_t seed) {
   // stream closures . appended .
   std::printf("  [s83]\n");
   s83_events_twins(st);
+  // the s85 round : the author 's new components -- the scc analisis
+  // family ( with_index / the mechanical analisis / the canonical cacon
+  // analisis ) against the brute condensation oracles + the degenerate
+  // shapes on the same lambdas , the csr joined_edge_range flat walk ,
+  // and the named-edge builder 's remove_duplicate_edges knob against
+  // the kept-pair oracle . appended , the stream stays put .
+  s85_scc_analisis_round(st);
 }
 
 } // namespace fuzz_ns

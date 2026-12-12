@@ -66,6 +66,30 @@ THE KAT AGGREGATE-ORDER SWAP ( the seeded-ramp round ) : a braced
   designated initializers -- C++20 has them for exactly this ) ; an
   aggregate never reorders itself for you , and a wrong-name failure
   points at the wrong kernel .
+THE COUNT-PREFIX-FILL CURSOR-AS-INDEX ( the s85 round ) : reading the
+  `edge_count += std::exchange(slot, edge_count)` prefix loop as
+  "nodes_index[j] = start of row j" is HALF the story -- the fill then
+  ADVANCES the same slots (`nds[edge]++`), morphing the starts into the
+  ENDS, and the trailing `pop_back` drops the total : the final
+  nodes_index[0..k) is [0, end_0, end_1, ...] = the BEGIN-only canon by
+  construction , NOT by the prefix loop alone . a hand-trace that
+  ignores the fill 's increments " proves " the array shifted ( it
+  doesn't) -- trace the WHOLE kernel or run the probe ( the
+  probe_exchange pattern : 12 lines answer in seconds what an hour of
+  exchange-tracing muddles ) .
+THE UNTESTED ADDITION LADEN ( the s85 round ) : the author 's 76ba63e
+  landed FOUR new scc faces that had NEVER COMPILED ( a `return ret_;`
+  against a declared `ret` -- the whole include chain fails , the
+  battery TU dies at the first instantiation ) , plus the analisis
+  count keyed on `edge.to` while the fill buckets by `edge.from` (
+  row sizes = in-degrees , fills = out-degrees -- an OOB heap write on
+  any graph whose component in-degree differs from its out-degree ,
+  i.e. nearly every graph ) , plus a missing return in the cacon face
+  kept alive only by a discarded `ranges::remove` and the -1 sentinel
+  fill . the signature of the pattern : the commit 's diff ADDS
+  template bodies with zero new tests -- instantiate FIRST ( the
+  battery TU build is the gate ) , then read the count / fill KEY
+  AGREEMENT before trusting any count-prefix-fill port .
 THE RAMPED-SCHEDULE GATES ( the seeded-ramp round ) : a time-varying
   alpha makes the potential NON-COMPARABLE across rounds -- the
   quiet-round gate and every monotone pin ( potential <= the start )
