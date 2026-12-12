@@ -44,7 +44,12 @@ SOFTWARE.
 //     is skipped per the family 's CSR contract ( no hang , the answer
 //     stays legal on the clean arcs ) ;
 //   * the exponential knobs : the explicit k ( 1 / 2 / n ) and the
-//     sharp alpha sweep ( 1 / 5 / 20 ) all round legally .
+//     sharp alpha sweep ( 1 / 5 / 20 ) all round legally ;
+//   * the seeded-ramped knobs ( the low_to_high ask ) : the DSATUR
+//     one-hot seed x the three alpha schedules x the noise face , the
+//     one-hot F0 == | E | pin , the ramp 's full-cap + end-alpha pins ,
+//     the k_g dimension , the seed kernel face directly ( the labels
+//     legal on the clean arcs ) , the junk rows on the seeded face .
 #ifndef MJZ_SRC_GRAPH_TEST_graph_fuzz_color_s84_semicolor_round_FILE_
 #define MJZ_SRC_GRAPH_TEST_graph_fuzz_color_s84_semicolor_round_FILE_
 
@@ -214,6 +219,94 @@ static void s84_semicolor_round(fuzz_state_t &st) {
       if (pairs && !erep2.rounds)
         fail("semicolor-exp-rounds", seed);
       g_checks++;
+      // ---- the seeded-ramped knobs ( the low_to_high ask ) : the DSATUR
+      // one-hot seed x the schedules x the noise face -- every face
+      // rounds legally , the one-hot F0 pin rides the noiseless greedy
+      // faces ( every edge dot starts EXACTLY zero ) , the ramps ride the
+      // full cap and end at their own last alpha , the seeded dimension
+      // is the DSATUR count ( the kernel face 's own answer ) .
+      {
+        const auto [glabels, gcount] =
+            semicolor_detail_ns::greedy_saturation_color_<pi_version_v>(f);
+        // the seed kernel 's own oracle : the labels legal on the clean arcs
+        // , the count in [ 1 , n ]
+        for (uintlen_t u = 0; u < cn; ++u)
+          for (uintlen_t v : adj[u])
+            if (v < cn && v != u && glabels[u] == glabels[v])
+              fail("semicolor-dsatur-legal", seed);
+        if (!(gcount >= 1 && gcount <= cn))
+          fail("semicolor-dsatur-count", seed);
+        g_checks++;
+        for (exp_init_e init_case :
+             {exp_init_e::sphere_v, exp_init_e::greedy_one_hot_v})
+          for (exp_alpha_schedule_e sched_case :
+               {exp_alpha_schedule_e::fixed_v,
+                exp_alpha_schedule_e::high_to_low_v,
+                exp_alpha_schedule_e::low_to_high_v}) {
+            auto rrep = color_graph_sdp_exponential_events<pi_version_v>(
+                f, 0, dummy_lambda_t{}, sdp_seed, 5.0, 0.05, 24, 1e-6,
+                init_case, sched_case);
+            check_legal("semicolor-exp-seed-ramp", rrep.colors, rrep.count, adj,
+                        seed);
+            // the pins ride the LIVE graphs only -- an edgeless draw
+            // early-returns the descent ( no vectors , the trivial story )
+            if (pairs) {
+              if (sched_case == exp_alpha_schedule_e::fixed_v) {
+                // the fixed face : the quiet gate is live ( the monotone
+                // story holds , the round count is whatever it is )
+                if (!(rrep.potential <= rrep.initial_potential))
+                  fail("semicolor-exp-monotone-2", seed);
+              } else {
+                // the ramped face : the full cap runs ( the objective is
+                // time-varying , the quiet gate is off ) , the last alpha
+                // lands exactly ( the linear blend on the integral fracs )
+                if (rrep.converged)
+                  fail("semicolor-exp-ramp-quiet", seed);
+                if (rrep.rounds != 24)
+                  fail("semicolor-exp-ramp-cap", seed);
+                const double want_end =
+                    sched_case == exp_alpha_schedule_e::low_to_high_v ? 20.0
+                                                                      : 2.0;
+                if (!(rrep.alpha == want_end))
+                  fail("semicolor-exp-ramp-end", seed);
+              }
+              if (init_case == exp_init_e::greedy_one_hot_v) {
+                if (rrep.d != gcount) // the k_g dimension
+                  fail("semicolor-exp-seed-dim", seed);
+                if (rrep.initial_potential != double(pairs))
+                  fail("semicolor-exp-seed-f0", seed);
+              }
+            }
+            g_checks++;
+          }
+        // the noise face : the dispersed seed rounds legal ( the stream
+        // draws , the legality not ) -- rides the NAMED on_progress
+        // closure so the greedy seed lights under this instantiation too
+        // ( the empty-dead discipline : the dummy calls alone leave this
+        // closure 's seeded branch dark )
+        auto nrep = color_graph_sdp_exponential_events<pi_version_v>(
+            f, 0, on_progress, sdp_seed, 5.0, 0.05, 24, 1e-6,
+            exp_init_e::greedy_one_hot_v, exp_alpha_schedule_e::low_to_high_v,
+            0.1);
+        check_legal("semicolor-exp-seed-noise", nrep.colors, nrep.count, adj,
+                    seed);
+        g_checks++;
+        // determinism : the same seed answers the same bits on the ask 's
+        // own face ( the greedy seed + the low_to_high ramp + the noise
+        // draws -- the stream 's every bit decides the answer )
+        auto r1 = color_graph_sdp_exponential_events<pi_version_v>(
+            f, 0, dummy_lambda_t{}, sdp_seed, 5.0, 0.05, 24, 1e-6,
+            exp_init_e::greedy_one_hot_v, exp_alpha_schedule_e::low_to_high_v,
+            0.1);
+        auto r2 = color_graph_sdp_exponential_events<pi_version_v>(
+            f, 0, dummy_lambda_t{}, sdp_seed, 5.0, 0.05, 24, 1e-6,
+            exp_init_e::greedy_one_hot_v, exp_alpha_schedule_e::low_to_high_v,
+            0.1);
+        if (r1.colors != r2.colors || r1.count != r2.count ||
+            r1.potential != r2.potential)
+          fail("semicolor-exp-seed-determinism", seed);
+        g_checks++;
+      }
     }
     // ---- the named shapes : C5 / K4 / K33 / Petersen ----
     {
@@ -277,6 +370,12 @@ static void s84_semicolor_round(fuzz_state_t &st) {
       auto vc0 = find_vector_coloring<pi_version_v>(empty, -0.49, 4, dum);
       if (vc0.iters || vc0.d)
         fail("semicolor-kernel-empty", seed);
+      // the DSATUR kernel 's own empty guard ( the labels empty , count 0 )
+      const auto [gl0, gc0] =
+          semicolor_detail_ns::greedy_saturation_color_<pi_version_v>(empty);
+      if (!gl0.empty() || gc0)
+        fail("semicolor-dsatur-empty", seed);
+      g_checks++;
       // the C5 kernel : the Gram round count and the tau contract ( C5 is
       // 3-colorable hence vector 3-colorable -- a clique is NOT : the
       // 4-simplex bound is -1/3 , above the -1/2 + eps target , and the
@@ -320,11 +419,26 @@ static void s84_semicolor_round(fuzz_state_t &st) {
       auto [cols, cnt] = color_graph_sdp<pi_version_v>(f, sdp_seed);
       auto [ecols, ecnt] =
           color_graph_sdp_exponential<pi_version_v>(f, 0, sdp_seed);
+      // the seeded face on the same junk rows : the DSATUR kernel skips
+      // the junk target outright ( the labels legal on the clean arcs ) ,
+      // the seeded descent + rounding ride the clean pairs only
+      auto [glabels, gcount] =
+          semicolor_detail_ns::greedy_saturation_color_<pi_version_v>(f);
+      auto jrep = color_graph_sdp_exponential_events<pi_version_v>(
+          f, 0, dummy_lambda_t{}, sdp_seed, 5.0, 0.05, 24, 1e-6,
+          exp_init_e::greedy_one_hot_v, exp_alpha_schedule_e::low_to_high_v);
       // the clean arcs stay legal ; the junk arc never colors anything
       if (cols[0] == cols[1] || cols[1] == cols[2] || cols[2] == cols[3] ||
           ecols[0] == ecols[1] || ecols[1] == ecols[2] || ecols[2] == ecols[3])
         fail("semicolor-junk", seed);
-      if (!(cnt >= 1 && cnt <= cn && ecnt >= 1 && ecnt <= cn))
+      if (jrep.colors[0] == jrep.colors[1] ||
+          jrep.colors[1] == jrep.colors[2] || jrep.colors[2] == jrep.colors[3])
+        fail("semicolor-junk-seed", seed);
+      if (glabels[0] == glabels[1] || glabels[1] == glabels[2] ||
+          glabels[2] == glabels[3])
+        fail("semicolor-junk-dsatur", seed);
+      if (!(cnt >= 1 && cnt <= cn && ecnt >= 1 && ecnt <= cn &&
+            jrep.count >= 1 && jrep.count <= cn && gcount >= 1 && gcount <= cn))
         fail("semicolor-junk-count", seed);
       g_checks++;
     }

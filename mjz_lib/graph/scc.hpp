@@ -204,5 +204,82 @@ MJZ_CX_FN treversal_result_t<version_v> calculate_strongly_connected_components(
       edge_of_node_,
       std::views::iota(total_node_count ^ total_node_count, total_node_count));
 }
+
+template <version_t version_v, class R = std::span<const uintlen_t>>
+MJZ_CX_FN pair_t<treversal_result_t<version_v>, std::vector<uintlen_t>>
+calculate_strongly_connected_components_with_index(
+    const basic_forest_t<version_v, R> &edge_of_node_) noexcept {
+  uintlen_t total_node_count = edge_of_node_.node_count();
+  pair_t<treversal_result_t<version_v>, std::vector<uintlen_t>> ret_{};
+  auto &[sccs, scc_indexies] = ret_;
+  scc_indexies = std::vector<uintlen_t>(total_node_count);
+  sccs = calculate_strongly_connected_components_with_order<version_v>(
+      edge_of_node_,
+      std::views::iota(total_node_count ^ total_node_count, total_node_count));
+  for (edge_id_t<version_v> scc_member : sccs.joined_edge_range())
+    scc_indexies[scc_member.to] = scc_member.from;
+  return ret_;
+}
+
+template <version_t version_v> struct scc_analisis_t {
+  treversal_result_t<version_v> sccs{};
+  treversal_result_t<version_v> dag_of_sccs{};
+  std::vector<uintlen_t> scc_indexies_of_node{};
+};
+template <version_t version_v, class R = std::span<const uintlen_t>>
+MJZ_CX_FN scc_analisis_t<version_v>
+calculate_strongly_connected_components_analisis(
+    const basic_forest_t<version_v, R> &edge_of_node_) noexcept {
+  scc_analisis_t<version_v> ret{};
+  {
+    auto [sccs, scc_indexies] =
+        calculate_strongly_connected_components_with_index(edge_of_node_);
+    ret.scc_indexies_of_node = std::move(scc_indexies);
+    ret.sccs = std::move(sccs);
+  }
+
+  ret.dag_of_sccs.nodes_index =
+      std::vector<uintlen_t>(ret.sccs.node_count() + 1, 0);
+  std::span<uintlen_t> nds = std::span(ret.dag_of_sccs.nodes_index).subspan(1);
+  for (edge_id_t<version_v> edge : edge_of_node_.joined_edge_range()) {
+    nds[ret.scc_indexies_of_node[edge.to]]++;
+  }
+  uintlen_t edge_count{};
+  for (uintlen_t &node_edge_index : nds) {
+    edge_count += std::exchange(node_edge_index, edge_count);
+  }
+  ret.dag_of_sccs.edges = std::vector<uintlen_t>(edge_count, 0);
+  for (edge_id_t<version_v> edge : edge_of_node_.joined_edge_range()) {
+    ret.dag_of_sccs.edges[nds[ret.scc_indexies_of_node[edge.from]]++] =
+        ret.scc_indexies_of_node[edge.to];
+  }
+  ret.dag_of_sccs.nodes_index.pop_back();
+  return ret_;
+}
+
+template <version_t version_v, class R = std::span<const uintlen_t>>
+MJZ_CX_FN scc_analisis_t<version_v>
+calculate_strongly_connected_components_cacon_analisis(
+    const basic_forest_t<version_v, R> &edge_of_node_) noexcept {
+  scc_analisis_t<version_v> ret =
+      calculate_strongly_connected_components_analisis<version_v>(
+          edge_of_node_);
+  uintlen_t edge_count{};
+  uintlen_t scc_index{};
+  for (basic_index_range_t<version_v> ir :
+       ret.dag_of_sccs.basic_index_range()) {
+    std::span<uintlen_t> edge_span =
+        std::span(ret.dag_of_sccs.edges).subspan(ir.i, ir.n);
+    std::ranges::sort(edge_span);
+    std::span<uintlen_t> removed_span =
+        std::span(std::ranges::unique(edge_span));
+    std::ranges::fill(removed_span, uintlen_t(-1));
+    ret.dag_of_sccs.nodes_index[scc_index] = edge_count;
+    edge_count += edge_span.size() - removed_span.size();
+  }
+  std::ranges::remove(ret.dag_of_sccs.edges, uintlen_t(-1));
+  ret.dag_of_sccs.edges.resize(edge_count);
+}
+
 } // namespace mjz::graph_ns
 #endif // MJZ_SRC_GRAPH_scc_FILE_

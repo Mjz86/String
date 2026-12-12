@@ -63,19 +63,32 @@ in the download .
 
 ## the semicolor addition ( this round )
 
-- opt/semicolor.hpp joins the campaign : 96.18 % lines / 99.32 %
-  branches executed / 86.7 % branches taken in the s84 fuzz TU ALONE
-  ( the same --coverage at -O0 discipline , 40 seeds ) . the battery
-  TU covers on top : the exponential convergence path ( the
+- opt/semicolor.hpp joins the campaign : 96.53 % lines / 99.19 %
+  branches executed / 86.97 % branches taken in the s84 fuzz TU ALONE
+  ( the same --coverage at -O0 discipline , two 60-iteration runs ,
+  seeds 424242 + 31337 -- 345218 + 337816 checks , 0 fails ) . the
+  battery TU covers on top : the exponential convergence path ( the
   single-edge 505-round quiet round ) , the empty-graph events
   reports , the singleton fallback -- the combined campaign holds the
   file at the corpus bar .
-- the residual dark lines are catalogued defensive guards ( the nan /
-  inf / denormal / overflow arms of the self-computed math , the
-  paranoia eigen-slot , the k==0 clamp ) plus ONE probabilistic tail
-  -- the unaccepted-capture singleton base ( the paper 's safety net
-  : the t_cap ramp separates every reachable set , no deterministic
-  feed lands there ) . classified , not chased .
+- THE SEEDED-RAMP EXTENSION ( the low_to_high ask ) : the new code
+  ( the DSATUR seed kernel + the one-hot / schedule / noise blocks )
+  runs at 100 % line coverage in the fuzz TU -- zero dark lines . the
+  round re-learned the EMPTY-DEAD INSTANTIATION one more way : the
+  on_progress closure 's instantiation of the descent kernel never saw
+  a greedy-seeded call ( all the sweep faces rode the dummy ) , so
+  the whole one-hot block sat dark under it -- the noise face now
+  rides the NAMED closure ( the sweep's dummy calls light the other
+  instantiation ) and the determinism pair carries the noise knob so
+  BOTH closures light the draw loop .
+- the residual dark lines ( 59 instances , 35 distinct ) are the
+  same catalogued defensive guards ( the nan / inf / denormal /
+  overflow arms of the self-computed math , the paranoia eigen-slot ,
+  the empty-graph arm under instantiations the fuzz feeds live shapes
+  ) plus ONE probabilistic tail -- the unaccepted-capture singleton
+  base ( the paper 's safety net : the t_cap ramp separates every
+  reachable set , no deterministic feed lands there ) . classified ,
+  not chased .
 
 ## the consteval ruling ( unchanged )
 

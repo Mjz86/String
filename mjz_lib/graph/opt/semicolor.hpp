@@ -197,6 +197,80 @@ collect_edge_pairs_(const basic_forest_t<version_v, R> &graph) noexcept {
   return pairs;
 }
 
+// the saturation-largest-first greedy ( DSATUR ) : each pick the uncolored
+// vertex with the max ( saturation , clean degree ) , ties by the lowest id ;
+// the color the smallest slot free of the neighbor colors . The saturation
+// and the free slot read ONE presence-bit row per vertex ( word color / 64 ,
+// bit color % 64 -- parallel arcs are idempotent on the bits , the row holds
+// the neighborhood color SET ) , maintained incrementally : coloring v with
+// c sets the bit on every UNCOLORED clean neighbor 's row and counts it
+// once . Junk targets and self loops are skipped outright ( the family 's
+// rows contract -- color.hpp 's own greedy indexes colors [ j ] for the RAW
+// row targets , this face never touches an unfiltered id ) . The palette
+// never exceeds maxdeg + 1 ( the first-fit ceiling : the distinct neighbor
+// colors are at most the clean degree , a free slot always waits below the
+// bound ) , so the presence matrix is n x ceil ( ( maxdeg + 1 ) / 64 )
+// words , sized once . ANSWERS { labels , count } , every vertex colored .
+// COMPLEXITY. O ( n^2 + E ) time ( the pick scan pays n per pick , the
+// incremental updates pay E across all picks ) , O ( n x ceil ( ( maxdeg +
+// 1 ) / 64 ) ) words of scratch .
+template <version_t version_v, class R>
+MJZ_CX_FN pair_t<std::vector<uintlen_t>, uintlen_t>
+greedy_saturation_color_(const basic_forest_t<version_v, R> &graph) noexcept {
+  const uintlen_t n = uintlen_t(std::ranges::size(graph.range()));
+  auto adjs = graph.range();
+  if (!n)
+    return {};
+  // the clean degrees ( junk-tolerant in-kernel ) + the palette ceiling
+  std::vector<uintlen_t> deg(n, 0);
+  uintlen_t maxdeg{};
+  for (uintlen_t v{}; v < n; ++v)
+    for (uintlen_t w : adjs[v])
+      if (w < n && w != v)
+        ++deg[v];
+  for (uintlen_t v{}; v < n; ++v)
+    maxdeg = (maxdeg > deg[v]) ? maxdeg : deg[v];
+  const uintlen_t words = (maxdeg + 1 + 63) / 64; // the presence row width
+  std::vector<uint64_t> present(uintlen_t(n) * words, 0);
+  std::vector<uintlen_t> sat(n, 0);
+  std::vector<uintlen_t> colors(n, uintlen_t(-1));
+  uintlen_t count{};
+  for (uintlen_t pick{}; pick < n; ++pick) {
+    // the max ( saturation , clean degree ) , ties by the lowest id
+    uintlen_t v = uintlen_t(-1);
+    for (uintlen_t x{}; x < n; ++x) {
+      if (colors[x] != uintlen_t(-1))
+        continue;
+      if (v == uintlen_t(-1) || sat[x] > sat[v] ||
+          (sat[x] == sat[v] && deg[x] > deg[v]))
+        v = x;
+    }
+    // the smallest free slot : the first zero bit of the presence row ( the
+    // ceiling argument keeps one below maxdeg + 1 -- words covers it )
+    uintlen_t c = maxdeg + 1;
+    for (uintlen_t wi{}; wi < words; ++wi) {
+      const uint64_t w = present[uintlen_t(v) * words + wi];
+      if (~w) {
+        c = wi * 64 + uintlen_t(std::countr_one(w));
+        break;
+      }
+    }
+    colors[v] = c;
+    count = (count > c + 1) ? count : c + 1;
+    // every UNCOLORED clean neighbor learns the color ( once -- the idempotent
+    // bits make the parallel arcs free )
+    for (uintlen_t w : adjs[v])
+      if (w < n && w != v && colors[w] == uintlen_t(-1)) {
+        const uint64_t bit = uint64_t(1) << (c % 64);
+        if (!(present[uintlen_t(w) * words + c / 64] & bit)) {
+          present[uintlen_t(w) * words + c / 64] |= bit;
+          ++sat[w];
+        }
+      }
+  }
+  return {std::move(colors), count};
+}
+
 } // namespace semicolor_detail_ns
 
 using semicolor_detail_ns::splitmix_rng_t;
@@ -231,7 +305,14 @@ using semicolor_detail_ns::splitmix_rng_t;
 //     x_v <- normalize ( x_v - eta * g_v ) ) , rounded by k random unit
 //     centers ( argmax < x_v , c_i > ) with the local first-fit repair .
 //     The Gram-matrix view ( min_X sum e^alpha*X_uv s.t. X psd , X_vv = 1 )
-//     is the convex program the low-rank descent approximates .
+//     is the convex program the low-rank descent approximates . The knobs :
+//     the seed ( sphere random at the full Gram rank n , or the graph 's
+//     own DSATUR one-hot at the rank k_g -- exp_init_e , the seeded face
+//     starting every edge dot at EXACTLY zero , F0 = | E | ) and the
+//     schedule ( the fixed sharpness , or the two ramps -- low_to_high /
+//     high_to_low blending alpha_low ( 2 ) into alpha_high ( 20 ) across
+//     the round cap -- exp_alpha_schedule_e , the ramped objective riding
+//     the full cap : the quiet-round gate is the fixed schedule 's own ) .
 //   THE EVENTS. The *_events kernels take on_progress ( phase , index ,
 //   value ) and stream every phase transition : each POCS round ( value =
 //   the min-eigenvalue violation ) , each exponential round ( value = the
@@ -286,14 +367,14 @@ template <version_t version_v> struct sdp_coloring_report_t final {
 template <version_t version_v> struct exp_coloring_report_t final {
   std::vector<uintlen_t> colors{};
   uintlen_t count{};
-  double alpha{5.0};  // the potential's sharpness
+  double alpha{5.0};  // the final round 's sharpness ( the ramp 's last alpha )
   double potential{}; // the final sum_edges exp ( alpha < x_u , x_v > )
-  double initial_potential{};
-  uintlen_t rounds{}; // the descent rounds that ran
-  bool converged{};   // a quiet round ended the sweep
+  double initial_potential{}; // the potential at the FIRST round 's own alpha
+  uintlen_t rounds{};         // the descent rounds that ran
+  bool converged{}; // a quiet round ended the sweep ( the fixed schedule only )
   uintlen_t repairs{};
   std::vector<double> u{}; // n*d flat : the unit vector of vertex i
-  uintlen_t d{};           // the common dimension ( the Gram rank )
+  uintlen_t d{}; // the common dimension ( the Gram rank / the seed count )
 };
 
 // the family's named constants ( the paper's + the spec's ) .
@@ -310,6 +391,35 @@ inline constexpr uintlen_t semicolor_jacobi_sweeps_v = 60;
 inline constexpr double semicolor_default_eta_v = 0.05;
 inline constexpr uintlen_t semicolor_default_rounds_v = 128;
 inline constexpr double semicolor_default_tol_v = 1e-6;
+inline constexpr double semicolor_exp_alpha_low_v = 2.0; // the ramp 's soft end
+inline constexpr double semicolor_exp_alpha_high_v =
+    20.0; // the ramp 's sharp end
+
+// the exponential descent 's init modes : the random sphere ( the full-rank
+// n-dimension draw ) or the greedy one-hot seed -- the graph 's OWN DSATUR
+// labels , one axis per greedy color , dimension = the greedy count ( the
+// rank-k_g embedding : the descent only tilts the seed 's geometry , a far
+// smaller arena than the full Gram rank , and the rounding palette defaults
+// to the seed 's own count ) .
+enum class exp_init_e : uint8_t {
+  sphere_v,         // random unit directions , d = n ( the full Gram rank )
+  greedy_one_hot_v, // the DSATUR seed one-hot ( + noise ) , d = k_g
+};
+
+// the exponential descent 's alpha schedule across the rounds : the fixed
+// sharpness ( the classic face ) or one of the two ramps -- low_to_high
+// anneals the objective from the soft alpha_low up to the sharp alpha_high
+// ( the greedy seed 's coarse geometry survives the soft start , the sharp
+// end does the separating ) , high_to_low walks the reverse ( the sharp
+// start separates first , the soft end polishes ) . The ramped objective is
+// TIME-VARYING : the quiet-round gate is the fixed schedule 's own ( the
+// ramps ride the full round cap , the potential story is told at each round
+// 's own alpha ) .
+enum class exp_alpha_schedule_e : uint8_t {
+  fixed_v,       // alpha , every round
+  high_to_low_v, // alpha_high -> alpha_low across the rounds
+  low_to_high_v, // alpha_low  -> alpha_high across the rounds
+};
 
 // ---------------------------------------------------------------------------
 // the cyclic Jacobi eigensolver ( the family's own , flat arenas )
@@ -849,29 +959,46 @@ struct kms_engine_t final {
 // ---------------------------------------------------------------------------
 // descend_exponential_potential : the exponential-relaxation kernel
 // ---------------------------------------------------------------------------
-// THE CONTRACT. Each vertex a unit vector x_v ( dimension = node count ,
-// the full Gram rank ) ; the potential F = sum_edges exp ( alpha < x_u , x_v
-// > ) ( alpha = 5 by default -- the spec 's sharpness ) is minimized by the
-// tangent-projected gradient descent : g_v = alpha * sum_u e^alpha<x_v,x_u>
-// ( x_u - <x_v,x_u> x_v ) ( the Euclidean gradient projected off the radial
-// component ) , the step x_v <- normalize ( x_v - eta * g_v ) . The sweep is
-// one full pass over the vertices ( jacobi-style : the newest vectors are
-// visible within the sweep ) and repeats until a quiet round ( the relative
-// potential change under tol ) or the round cap . The vectors start random
-// on the sphere ( the splitmix stream ) . The kernel answers the vectors +
-// the potential story ; the ROUNDING is the caller 's ( round_vectors_ ) .
+// THE CONTRACT. Each vertex a unit vector x_v ; the potential F = sum_edges
+// exp ( alpha < x_u , x_v > ) ( alpha = 5 by default -- the spec 's
+// sharpness ) is minimized by the tangent-projected gradient descent : g_v =
+// alpha * sum_u e^alpha<x_v,x_u> ( x_u - <x_v,x_u> x_v ) ( the Euclidean
+// gradient projected off the radial component ) , the step x_v <-
+// normalize ( x_v - eta * g_v ) . The sweep is one full pass over the
+// vertices ( jacobi-style : the newest vectors are visible within the sweep )
+// and repeats until a quiet round ( the relative potential change under tol )
+// or the round cap .
+//   THE SEED ( exp_init_e ) . sphere_v : d = n random unit directions ( the
+// full Gram rank ) . greedy_one_hot_v : the graph 's own DSATUR labels ,
+// one axis per greedy color ( d = k_g , the rank-k_g embedding -- the edge
+// dots all start EXACTLY zero , F0 = | E | whatever the alpha ) , plus the
+// optional init_noise Irwin-Hall dispersion ( <= 0 draws nothing , the
+// rows renormalized either way ) .
+//   THE SCHEDULE ( exp_alpha_schedule_e ) . fixed_v : one alpha every round ,
+// the quiet-round gate live . The ramps : alpha_t = the linear blend of
+// alpha_low / alpha_high across the round cap ( round / max ( cap - 1 , 1 )
+// -- low_to_high walks up , high_to_low walks down ) ; the objective is
+// time-varying so the quiet gate is OFF ( the full cap runs ) and the two
+// potential fields tell the story at each round 's OWN alpha ( the initial /
+// final pair is apples-to-oranges across a ramp -- the monotone gates the
+// callers pin ride the fixed schedule only ) . The kernel answers the
+// vectors + the potential story ; the ROUNDING is the caller 's (
+// round_vectors_ ) .
 // THEORY. F is the objective of the convex Gram program ( min_X sum e^
-// alpha*X_uv s.t. X psd , X_vv = 1 ) restricted to the rank-n factored
-// manifold ; the projected step is the Riemannian gradient on the sphere ,
-// a small eta descends F monotonically while the steps stay small enough ,
-// and exp ( alpha * dot ) with alpha = 5 strongly punishes positively
-// correlated neighbors ( the -1 .. 1 dot range pays 0.0067 .. 148.4 ) .
+// alpha*X_uv s.t. X psd , X_vv = 1 ) restricted to the rank-d factored
+// manifold ( d = n the faithful face , d = k_g the seeded low-rank face )
+// ; the projected step is the Riemannian gradient on the sphere , a small
+// eta descends F monotonically while the steps stay small enough , and exp
+// ( alpha * dot ) with alpha = 5 strongly punishes positively correlated
+// neighbors ( the -1 .. 1 dot range pays 0.0067 .. 148.4 ) .
 template <version_t version_v, class R, class On_progress_fn>
-MJZ_CX_FN exp_coloring_report_t<version_v>
-descend_exponential_potential(const basic_forest_t<version_v, R> &graph,
-                              double alpha, double eta, uintlen_t max_rounds,
-                              double tol, splitmix_rng_t &rng,
-                              On_progress_fn &&on_progress) noexcept requires
+MJZ_CX_FN exp_coloring_report_t<version_v> descend_exponential_potential(
+    const basic_forest_t<version_v, R> &graph, double alpha, double eta,
+    uintlen_t max_rounds, double tol, splitmix_rng_t &rng,
+    On_progress_fn &&on_progress, exp_init_e init = exp_init_e::sphere_v,
+    exp_alpha_schedule_e schedule = exp_alpha_schedule_e::fixed_v,
+    double init_noise = 0.0, double alpha_low = semicolor_exp_alpha_low_v,
+    double alpha_high = semicolor_exp_alpha_high_v) noexcept requires
     requires(semicolor_phase_e phase_v, uintlen_t round_v, double value_v) {
   { on_progress(phase_v, +round_v, +value_v) }
   noexcept->std::same_as<void>;
@@ -881,7 +1008,6 @@ descend_exponential_potential(const basic_forest_t<version_v, R> &graph,
   exp_coloring_report_t<version_v> rep{};
   const uintlen_t n = uintlen_t(std::ranges::size(graph.range()));
   const auto pairs = collect_edge_pairs_<version_v>(graph);
-  const uintlen_t d = n ? n : 1; // the full Gram rank
   rep.alpha = alpha;
   if (!n || pairs.empty()) {
     // nothing to separate : the identity vectors , the trivial potential
@@ -891,20 +1017,63 @@ descend_exponential_potential(const basic_forest_t<version_v, R> &graph,
     rep.converged = true;
     return rep;
   }
-  std::vector<double> u(uintlen_t(n) * d, 0.0);
-  for (uintlen_t v{}; v < n; ++v)
-    fill_unit_direction_(std::span(u).subspan(uintlen_t(v) * d, d), rng);
+  // ---- the seed : the dimension rides the init mode ----
+  uintlen_t d{};
+  std::vector<double> u{};
+  if (init == exp_init_e::greedy_one_hot_v) {
+    // the DSATUR seed : one axis per greedy color ( the edge dots all start
+    // exactly zero ) , + the noise draws off the same stream , rows
+    // renormalized ( the identity at noise zero -- one code path )
+    const auto seed = greedy_saturation_color_<version_v>(graph);
+    d = seed.second ? seed.second : 1;
+    u.assign(uintlen_t(n) * d, 0.0);
+    for (uintlen_t v{}; v < n; ++v)
+      u[uintlen_t(v) * d + seed.first[v]] = 1.0;
+    if (init_noise > 0.0)
+      for (double &c : u)
+        c += init_noise * rng.approx_normal01();
+    for (uintlen_t v{}; v < n; ++v) {
+      double n2{};
+      for (uintlen_t s{}; s < d; ++s)
+        n2 += u[uintlen_t(v) * d + s] * u[uintlen_t(v) * d + s];
+      const double nrm = cx_sqrt_(n2 > 1e-300 ? n2 : 1e-300);
+      for (uintlen_t s{}; s < d; ++s)
+        u[uintlen_t(v) * d + s] /= nrm;
+    }
+  } else {
+    d = n; // the full Gram rank
+    u.assign(uintlen_t(n) * d, 0.0);
+    for (uintlen_t v{}; v < n; ++v)
+      fill_unit_direction_(std::span(u).subspan(uintlen_t(v) * d, d), rng);
+  }
   // the per-arc scratch : the tangent-projected step per vertex
   std::vector<double> g(uintlen_t(n) * d, 0.0);
-  auto potential_of = [&]() noexcept {
+  // ---- the schedule : the fixed sharpness or the ramp across the cap ----
+  const bool ramped = schedule != exp_alpha_schedule_e::fixed_v;
+  const auto alpha_at_ = [&](uintlen_t round) noexcept {
+    const double frac =
+        max_rounds > 1 ? double(round) / double(max_rounds - 1) : 0.0;
+    switch (schedule) {
+    case exp_alpha_schedule_e::fixed_v:
+      return alpha;
+    case exp_alpha_schedule_e::high_to_low_v:
+      return alpha_high + frac * (alpha_low - alpha_high);
+    case exp_alpha_schedule_e::low_to_high_v:
+    default:
+      return alpha_low + frac * (alpha_high - alpha_low);
+    }
+  };
+  const auto potential_at_ = [&](double a) noexcept {
     double f{};
-    for (const auto [a, b] : pairs)
-      f += cx_exp_(alpha * dot_(u.data() + a * d, u.data() + b * d, d));
+    for (const auto [x, y] : pairs)
+      f += cx_exp_(a * dot_(u.data() + x * d, u.data() + y * d, d));
     return f;
   };
-  rep.initial_potential = potential_of();
+  rep.alpha = alpha_at_(0);
+  rep.initial_potential = potential_at_(rep.alpha);
   rep.potential = rep.initial_potential;
   for (uintlen_t round{}; round < max_rounds; ++round) {
+    const double a_t = alpha_at_(round);
     ++rep.rounds;
     for (double &c : g)
       c = 0.0;
@@ -912,13 +1081,13 @@ descend_exponential_potential(const basic_forest_t<version_v, R> &graph,
     // weight e^alpha<.,.> the edge already pays for the potential
     for (const auto [a, b] : pairs) {
       const double p = dot_(u.data() + a * d, u.data() + b * d, d);
-      const double w = cx_exp_(alpha * p);
+      const double w = cx_exp_(a_t * p);
       for (uintlen_t s{}; s < d; ++s) {
         g[a * d + s] += w * (u[b * d + s] - p * u[a * d + s]);
         g[b * d + s] += w * (u[a * d + s] - p * u[b * d + s]);
       }
     }
-    // the tangent-projected step : y = x - eta * alpha * g_scale ,
+    // the tangent-projected step : y = x - eta * a_t * g_scale ,
     // renormalized . g_scale rescales the gradient when its own norm
     // exceeds one ( the angular step stays <= eta radians -- the fixed-eta
     // first-round overshoot the s84 fuzz caught ; a small gradient rides
@@ -930,7 +1099,7 @@ descend_exponential_potential(const basic_forest_t<version_v, R> &graph,
       const double scale = (gn > 1.0) ? 1.0 / cx_sqrt_(gn) : 1.0;
       double nrm{};
       for (uintlen_t s{}; s < d; ++s) {
-        const double y = u[v * d + s] - eta * alpha * g[v * d + s] * scale;
+        const double y = u[v * d + s] - eta * a_t * g[v * d + s] * scale;
         g[v * d + s] = y;
         nrm += y * y;
       }
@@ -938,12 +1107,13 @@ descend_exponential_potential(const basic_forest_t<version_v, R> &graph,
       for (uintlen_t s{}; s < d; ++s)
         u[v * d + s] = g[v * d + s] / nrm;
     }
-    const double f = potential_of();
+    const double f = potential_at_(a_t);
+    rep.alpha = a_t;
     on_progress(semicolor_phase_e::exp_round_v, +round, +f);
     const double prev = rep.potential;
     rep.potential = f;
     const double scale = prev > 1.0 ? prev : 1.0;
-    if (cx_fabs_(f - prev) <= tol * scale) {
+    if (!ramped && cx_fabs_(f - prev) <= tol * scale) {
       rep.converged = true;
       break;
     }
@@ -1090,11 +1260,16 @@ color_graph_sdp(const basic_forest_t<version_v, T> &graph,
 // ---------------------------------------------------------------------------
 // color_graph_sdp_exponential_events : the exponential relaxation 's face
 // ---------------------------------------------------------------------------
-// THE CONTRACT. color_count = 0 derives the palette from the degree
+// THE CONTRACT. color_count = 0 derives the palette from the init 's own
+// book : the greedy seed answers the DSATUR count ( the tight k_g <=
+// maxdeg + 1 ceiling , already computed ) , the sphere seed the degree
 // upper bound ( max clean out-degree + 1 -- the first-fit ceiling ,
-// junk-tolerant ) ; an explicit k overrides it . alpha / eta / rounds / tol are
-// the descent 's knobs ( 5 / 0.05 / 128 / 1e-6 the defaults , the spec 's alpha
-// ) . The centers continue the SAME splitmix stream the descent seeded ( the
+// junk-tolerant in-kernel ) ; an explicit k overrides it . alpha / eta /
+// rounds / tol are the descent 's knobs ( 5 / 0.05 / 128 / 1e-6 the
+// defaults , the spec 's alpha ) ; init / schedule / init_noise /
+// alpha_low / alpha_high are the experiment 's knobs ( the sphere / the
+// fixed defaults -- the greedy-seeded low_to_high face the ask spells ) .
+// The centers continue the SAME splitmix stream the descent seeded ( the
 // rng threads through the kernel by reference ) .
 template <version_t version_v, class T, class On_progress_fn>
 MJZ_CX_FN exp_coloring_report_t<version_v> color_graph_sdp_exponential_events(
@@ -1102,7 +1277,11 @@ MJZ_CX_FN exp_coloring_report_t<version_v> color_graph_sdp_exponential_events(
     On_progress_fn &&on_progress, uint64_t seed = 0x5EEDC0DEull,
     double alpha = 5.0, double eta = semicolor_default_eta_v,
     uintlen_t max_rounds = semicolor_default_rounds_v,
-    double tol = semicolor_default_tol_v) noexcept requires
+    double tol = semicolor_default_tol_v,
+    exp_init_e init = exp_init_e::sphere_v,
+    exp_alpha_schedule_e schedule = exp_alpha_schedule_e::fixed_v,
+    double init_noise = 0.0, double alpha_low = semicolor_exp_alpha_low_v,
+    double alpha_high = semicolor_exp_alpha_high_v) noexcept requires
     requires(semicolor_phase_e phase_v, uintlen_t round_v, double value_v) {
   { on_progress(phase_v, +round_v, +value_v) }
   noexcept->std::same_as<void>;
@@ -1111,7 +1290,8 @@ MJZ_CX_FN exp_coloring_report_t<version_v> color_graph_sdp_exponential_events(
   const uintlen_t n = uintlen_t(std::ranges::size(graph.range()));
   splitmix_rng_t rng{seed};
   auto rep = descend_exponential_potential<version_v>(
-      graph, alpha, eta, max_rounds, tol, rng, on_progress);
+      graph, alpha, eta, max_rounds, tol, rng, on_progress, init, schedule,
+      init_noise, alpha_low, alpha_high);
   if (!n) {
     rep.count = 0;
     return rep;
@@ -1119,20 +1299,26 @@ MJZ_CX_FN exp_coloring_report_t<version_v> color_graph_sdp_exponential_events(
   if (!rep.u.empty()) {
     // the rounding : the centers continue the descent 's own stream
     if (!color_count) {
-      // the degree upper bound ( max clean out-degree + 1 -- the first-fit
-      // ceiling ) : junk-tolerant and allocation-free where the greedy
-      // count reads the rows raw
-      auto adjs = graph.range();
-      const uintlen_t nn = uintlen_t(std::ranges::size(adjs));
-      uintlen_t maxdeg{};
-      for (uintlen_t v{}; v < nn; ++v) {
-        uintlen_t dv{};
-        for (uintlen_t w : adjs[v])
-          if (w < nn && w != v)
-            ++dv;
-        maxdeg = (maxdeg > dv) ? maxdeg : dv;
+      if (init == exp_init_e::greedy_one_hot_v && rep.d) {
+        // the seed 's own count -- the tight k_g palette ( <= the degree
+        // bound by the first-fit ceiling , computed junk-tolerant where
+        // color.hpp 's greedy reads the rows raw )
+        color_count = rep.d;
+      } else {
+        // the degree upper bound ( max clean out-degree + 1 -- the
+        // first-fit ceiling ) : junk-tolerant and allocation-free
+        auto adjs = graph.range();
+        const uintlen_t nn = uintlen_t(std::ranges::size(adjs));
+        uintlen_t maxdeg{};
+        for (uintlen_t v{}; v < nn; ++v) {
+          uintlen_t dv{};
+          for (uintlen_t w : adjs[v])
+            if (w < nn && w != v)
+              ++dv;
+          maxdeg = (maxdeg > dv) ? maxdeg : dv;
+        }
+        color_count = maxdeg + 1;
       }
-      color_count = maxdeg + 1;
     }
     auto [colors, count] = round_vectors_<version_v>(
         graph, rep.u.data(), rep.d, color_count, rng, on_progress);

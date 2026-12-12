@@ -1,21 +1,147 @@
-# the session summary ( fix branch , 2026-12-11 , the semicolor round : the author 's KMS paste restyled + the exponential SDP relaxation + the hang hunt )
+# the session summary ( fix branch , 2026-12-11 , the seeded-ramp round : the greedy-initialized low_to_high knobs on the exp colorer )
 
 ## the ask
 
 one turn , riding the standing protocol ( the upstream loop at open /
 per-commit / close , the four docs , the zip with .git , one last loop
-check ) : " make the new color algorithm author style make it a header
-constexpr and more if possible try to improve its algorithmic complexity
-and such do fuzzing and coverage and doc for it " -- the new color
-algorithm being the 94731e8 paste ( opt/semicolor.hpp , the KMS SDP
-coloring , a non-repo-style 802-line C++20 TU with its own main ( ) ,
-no version_v , jagged vector-of-vector matrices , std::mt19937 + libm )
--- PLUS the exponential-potential variant the message spec 'd in full :
-minimize sum_edges exp ( alpha < x_u , x_v > ) , alpha = 5 , the
-tangent-projected gradient on the unit sphere , k random centers ,
-local recoloring , the Gram-matrix SDP view .
+check ) : " implement the low_to_high greedy initialized one as param
+for my apha exp colorer " , with a full PYTHON reference ( the
+greedy_sdp_greedy_init experiment : a DSATUR greedy coloring with k_g
+colors , the one-hot vector seed in R^{k_g} + optional Gaussian noise ,
+the exp ( alpha * dot ) objective , the alpha SCHEDULES -- fixed_exp /
+high_to_low / low_to_high ramping alpha_low 2.0 into alpha_high 20.0
+across the steps -- then the spherical k-means rounding + the
+min-conflicts repair ) .
 
 ## where the round stood at open
+
+- upstream at open : origin/fix @ 465d349 -- the semicolor round 's
+  tip , NOTHING new upstream ( the fetch answered empty , the loop
+  closed in one step ) .
+- the tree carried the semicolor round whole : the exp colorer with
+  the random-sphere seed at the full Gram rank n , the FIXED alpha ,
+  the degree-bound palette default -- the seeded / ramped knobs the
+  ask wanted did not exist .
+
+## what shipped
+
+- THE KNOBS ( opt/semicolor.hpp , the exp colorer ) :
+  - exp_init_e : sphere_v ( the existing random draw , d = n , the
+    full Gram rank ) OR greedy_one_hot_v -- the graph 's OWN DSATUR
+    labels , one axis per greedy color , d = k_g ( the rank-k_g
+    embedding the reference 's " dimension at most k_g " spells ) ;
+    every edge dot starts EXACTLY zero so F0 == | E | whatever the
+    alpha ( pinned at compile time and in the fuzz ) ; the optional
+    init_noise Irwin-Hall dispersion ( <= 0 draws NOTHING off the
+    stream -- the noiseless bits stay exactly the one-hot ) .
+  - exp_alpha_schedule_e : fixed_v ( the existing face , the live
+    quiet-round gate ) OR low_to_high_v / high_to_low_v -- the
+    linear blend of alpha_low ( 2.0 ) into alpha_high ( 20.0 )
+    across the round cap , frac = round / max ( cap - 1 , 1 ) , the
+    reference 's exact formula ; the ramped objective is
+    time-varying so the quiet gate is OFF ( the full cap runs , the
+    ramps never report converged ) and the potential fields tell the
+    story at each round 's OWN alpha ( the end alpha lands EXACTLY
+    on 20.0 / 2.0 -- the integral fracs , pinned ) .
+  - the DSATUR seed kernel ( semicolor_detail_ns :
+    greedy_saturation_color_ ) : the saturation-largest-first greedy
+    , the pick by max ( saturation , clean degree ) with the lowest-id
+    tie , the smallest free slot via the first zero bit of ONE
+    presence-bit row per vertex -- PARALLEL ARCS IDEMPOTENT on the
+    bits ( the row holds the neighborhood color SET , the family 's
+    parallel-arc lesson answered structurally -- no epoch stamps
+    needed ) , junk targets and self loops skipped outright ( the
+    greedy-reads-raw-rows OOB lesson honored in-kernel ) , the
+    palette ceiling maxdeg + 1 sizing the presence matrix exactly .
+    O ( n^2 + E ) .
+  - the k_g palette default : color_count = 0 on the seeded path
+    answers the DSATUR count ( <= the degree bound , already
+    computed junk-tolerant ) -- the reference 's k_max = k_g ; the
+    sphere path keeps the degree bound .
+- THE DIFFERENTIAL : the knobs are defaulted tail params -- every
+  pre-existing call compiles unchanged and answers the SAME bits (
+  the old-header shadow build : the four shapes ' colors byte-identical
+  , the single-edge F0 / F / rounds to 17 digits , 505 rounds ) .
+- THE TESTS : the battery 's semicolor_tests grew the
+  greedy-seeded ramped knob faces on the four live shapes ( the
+  F0 == | E | pin , the full-cap + end-alpha + k_g-dimension pins ,
+  the high_to_low walk , the noise face , the determinism pair ) and
+  the DSATUR kernel block ( the hand-traced C5 labels { 0 , 1 , 0 , 1
+  , 2 } / count 3 , the K33 count 2 , the empty graph , the junk +
+  parallel rows ) ; the compile-time KAT grew the seeded verdicts (
+  F0 == 2.0 exactly , the 8-round cap , the end alpha == 20.0 , d ==
+  the DSATUR count ) .
+- THE FUZZ : the s84 round grew the seeded-ramp sweep -- the init x
+  schedule matrix ( 2 x 3 faces , the legality oracle on each ) , the
+  noise face , the determinism pair on the ask 's own face ( now with
+  the noise draws -- the stream 's every bit decides the answer ) ,
+  the DSATUR kernel 's own labels oracle + the k_g dimension
+  differential ( the seeded descent 's d must equal the kernel 's
+  count ) , the junk rows on the seeded face , the DSATUR empty guard
+  . the ramp pins ride the pairs gate ( the edgeless draw
+  early-returns the descent -- the first smoke run failed exactly
+  there , the pin now gated ) .
+- THE GATES : the battery 12 suites / 0 failed ; the fuzz 60 iters x
+  4 seeds ( 1 / 2 / 7 / 42 ) , 0 fails each ; ASAN+UBSAN on the
+  focused s84 TU , 40 seeds , 0 fails ; the strict face clean ( the
+  lib TU + the instantiating probe TU ) ; COVERAGE : 96.53 % lines /
+  99.19 % branches executed / 86.97 % taken in the fuzz TU ( two
+  60-iteration runs ) -- THE NEW CODE 100 % LIT ( zero dark lines in
+  the DSATUR kernel + the seed / schedule blocks ) , the residual
+  the same classified defensive guards . the round re-learned the
+  EMPTY-DEAD INSTANTIATION one more way : the on_progress closure 's
+  descent instantiation never saw a greedy-seeded call ( the sweep
+  faces all rode the dummy ) -- the noise face now rides the NAMED
+  closure and the determinism pair carries the noise so BOTH
+  closures light the draw loop .
+- TWO TEST BUGS caught in flight ( the round 's own lessons , now
+  pitfalls ) : the KAT AGGREGATE-ORDER SWAP ( the sixteen-field
+  braced initializer cross-wired the verdicts -- " seed legality "
+  reported the sphere descent 's non-convergence ; fixed by counting
+  the fields against the initializers at the same time ) and the
+  EDGELESS-DRAW pin gate ( the ramp pins failed on the zero-edge
+  graphs before the pairs gate landed ) .
+- THE DOCS : ALGO 's semicolor section fully RE-ANCHORED ( the drift
+  rule -- every citation re-pointed at the delivered file ) + the new
+  greedy_saturation_color_ entry + the descend / faces / structs
+  entries rewritten for the knobs ; IMPORTANT.md +2 pitfalls ( the
+  aggregate-order swap , the ramped-schedule gates + the edgeless
+  draw ) ; the COVERAGE note ; the CONTINUE ledger ( the
+  rank-constrained face marked PAID -- the greedy seed IS the k_g-rank
+  embedding ; the greedy-count palette default marked PAID on the
+  seeded path ) .
+
+
+## the mid-loop landing ( 59a0c2e "." , absorbed the same session )
+
+- the post-commit loop fetch answered ONE new upstream commit : 59a0c2e
+  "." -- the "." -message trap AGAIN carrying real content : the
+  author 's own RE-TAKE of the semicolor round ( the same files , the
+  same shapes : semicolor.hpp + the s84 fuzz + the battery tests + the
+  five docs ) . the token-stream comparison answered IDENTICAL -- his
+  tree is MY 465d349 round RE-FORMATTED ( the clang-format line-wraps
+  , ~100 lines of joins and splits in semicolor.hpp alone ) , and the
+  five doc files ride BLOB-IDENTICAL . published-beats-regenerated :
+  the rebase --onto took his re-take as the base and replayed the
+  seeded-ramp round over it ( five small conflicts , every one the
+  new-content side winning , his re-wrapped old lines underneath ) .
+- the re-anchoring lesson paid AGAIN ( the drift rule ) : his re-format
+  shifted the file 's lines -- every ALGO / CONTINUE citation re-measured
+  against the MERGED tree ( the +1s and -2s above ) .
+- the post-rebase gates ALL re-run : the battery 12/0 , the fuzz 4
+  seeds x 60 iters 0 fails , ASAN+UBSAN 0 fails , the strict face
+  clean , and the DEFAULT-path differential still bit-identical (
+  the four shapes ' colors , the single-edge F0 / F / 505 rounds to
+  the last digit ) -- his formatting is semantics-free , exactly as
+  the token comparison claimed .
+
+## the prior round ( 2026-12-11 , the semicolor round : the author ’s KMS paste restyled + the exponential SDP relaxation + the hang hunt -- full record below )
+
+### the ask
+
+one turn , riding the standing protocol : " make the new color algorithm author style make it a header constexpr and more if possible try to improve its algorithmic complexity and such do fuzzing and coverage and doc for it " -- the 94731e8 paste PLUS the exponential-potential variant spec’d in full .
+
+### where the round stood at open
 
 - upstream at open : origin/fix @ 94731e8 " make this work and author
   style " -- the author 's own landing of the paste . the tree 's
@@ -31,7 +157,7 @@ local recoloring , the Gram-matrix SDP view .
   mjz_lib root , the minijzc vendor re-synced ) -- nothing about the
   coloring family .
 
-## what shipped
+### what shipped
 
 - THE REWRITE ( opt/semicolor.hpp , 1160 lines , the whole family in
   the repo 's own voice ) : every double SELF-COMPUTED ( cx_sqrt_ by

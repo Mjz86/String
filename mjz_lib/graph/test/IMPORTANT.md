@@ -56,6 +56,25 @@ YOU MUST CHECK UPSTREAM LOOP AT:
 clang++ -std=c++2a -O3   -g   -fconstexpr-steps=55555555 -fexperimental-library  -march=native   -Wall -Wextra  -Walloca -Wcast-align -Wcast-qual -Wctor-dtor-privacy -Wdeprecated-copy-dtor -Wdouble-promotion -Wenum-conversion -Wfloat-equal -Wformat-signedness -Wformat=2 -Wmismatched-tags  -Wmultichar -Wnon-virtual-dtor -Woverloaded-virtual -Wpointer-arith -Wrange-loop-construct -Wshadow -Wuninitialized -Wvla -Wwrite-strings -Wsign-conversion -Wdelete-non-virtual-dtor  -ferror-limit=30       -lstdc++
 
 ## common pitfalls ( DO NOT REMOVE)( MAY ADD ENTRIES):
+THE KAT AGGREGATE-ORDER SWAP ( the seeded-ramp round ) : a braced
+  kat_t initializer with sixteen fields cross-wires SILENTLY -- the
+  seeded legality verdict landed in kms_conv and the fixed-descent 's
+  non-convergence flag landed in seed_legal , so the static_assert
+  failed under the WRONG NAME ( " seed legality " reporting the sphere
+  descent 's quiet flag -- the runtime answer was legal all along ) .
+  count the FIELDS and the INITIALIZERS at the same time ( or use
+  designated initializers -- C++20 has them for exactly this ) ; an
+  aggregate never reorders itself for you , and a wrong-name failure
+  points at the wrong kernel .
+THE RAMPED-SCHEDULE GATES ( the seeded-ramp round ) : a time-varying
+  alpha makes the potential NON-COMPARABLE across rounds -- the
+  quiet-round gate and every monotone pin ( potential <= the start )
+  are the FIXED schedule 's own ; the ramped pins ride the full cap ,
+  the end alpha , and the seed 's exact F0 == | E | instead . AND the
+  EDGELESS draw : a fuzz graph with zero edges early-returns the
+  descent before the seed block -- the ramp pins need the pairs gate
+  or they fail on the empty draw ( the first s84 smoke run failed
+  exactly there ) .
 THE ONE-PASS DEGREE-INIT UNDERFLOW ( the semicolor round ) : merging
   the two-pass subset init ( mark every member , THEN count the
   degrees ) into one pass under-counts the not-yet-marked neighbors ,

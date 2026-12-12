@@ -246,6 +246,10 @@ struct MJZ_maybe_trivially_relocatable basic_forest_t {
     return node_index_range() | edge_of_transform();
   }
 
+  MJZ_CX_FN auto joined_edge_range() const noexcept {
+    return edge_range() | std::views::join;
+  }
+
   MJZ_CX_FN auto range() const noexcept {
     return node_index_range() | toes_of_transform();
   }
@@ -890,9 +894,11 @@ template <version_t version_v> struct graph_from_named_edges_t {
   std::vector<tpl_t> sorted_src_dest_pairs{};
   std::vector<uintlen_t> sorted_var_of_index{};
   treversal_result_t<version_v> graph{};
-  MJZ_CX_FN graph_from_named_edges_t(auto &&edge_from_to_range,
-                                     auto &&keep_edge_i, auto &&edge_maping,
-                                     auto &&node_mapping) noexcept requires
+  MJZ_CX_FN
+  graph_from_named_edges_t(
+      auto &&edge_from_to_range, auto &&keep_edge_i, auto &&edge_maping,
+      auto &&node_mapping,
+      bool remove_duplicate_edges = false) noexcept requires
       requires(edge_id_t<version_v> edge_id, edge_id_t<version_v> new_edge,
                uintlen_t src_var, uintlen_t new_index) {
     { keep_edge_i(+edge_id) }
@@ -917,6 +923,13 @@ template <version_t version_v> struct graph_from_named_edges_t {
       return tuple_t{+lhs.from, +lhs.to, +lhs.index} <
              tuple_t{+rhs.from, +rhs.to, +rhs.index};
     });
+    if (remove_duplicate_edges) {
+      auto [first, last] = std::ranges::unique(
+          sorted_src_dest_pairs, [](tpl_t lhs, tpl_t rhs) noexcept {
+            return tuple_t{+lhs.from, +lhs.to} == tuple_t{+rhs.from, +rhs.to};
+          });
+      sorted_src_dest_pairs.erase(first, last);
+    }
     std::ranges::sort(sorted_var_of_index);
     {
       auto [first, last] = std::ranges::unique(sorted_var_of_index);

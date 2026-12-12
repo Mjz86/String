@@ -769,11 +769,17 @@ static void semicolor_tests() {
   }
   // the compile-time KAT : both pipelines run INSIDE the evaluation ( the
   // transient vectors ) and the scalar verdicts land the static_asserts .
+  // the greedy-seeded low_to_high face rides the SAME evaluation : the
+  // one-hot seed 's F0 == | E | exactly , the ramp 's full cap , the final
+  // alpha , the k_g dimension .
   {
     struct kat_t {
-      uintlen_t kms_count{}, exp_count{};
+      uintlen_t kms_count{}, exp_count{}, seed_count{}, seed_rounds{};
+      uintlen_t seed_d{};
       bool kms_legal{}, exp_legal{}, kms_conv{}, exp_conv{};
+      bool seed_legal{}, seed_conv{};
       double kms_tau{}, exp_pot{}, exp_pot0{};
+      double seed_f0{}, seed_alpha_end{};
     };
     constexpr auto run = []() noexcept {
       std::vector<std::vector<uintlen_t>> rows{{1, 2}, {0}, {0}};
@@ -783,15 +789,27 @@ static void semicolor_tests() {
       auto [ecols, ecnt] = opt_ns::color_graph_sdp_exponential<pv>(f, 0, 11);
       auto rep = opt_ns::color_graph_sdp_events<pv>(f, dum, 11);
       auto erep = opt_ns::color_graph_sdp_exponential_events<pv>(f, 0, dum, 11);
+      auto srep = opt_ns::color_graph_sdp_exponential_events<pv>(
+          f, 0, dum, 11, 5.0, 0.05, 8, 1e-6,
+          opt_ns::exp_init_e::greedy_one_hot_v,
+          opt_ns::exp_alpha_schedule_e::low_to_high_v);
       return kat_t{cnt,
                    ecnt,
+                   srep.count,
+                   srep.rounds,
+                   srep.d,
                    cols[0] != cols[1] && cols[0] != cols[2],
                    ecols[0] != ecols[1] && ecols[0] != ecols[2],
                    rep.sdp_converged,
                    erep.converged,
+                   srep.colors[0] != srep.colors[1] &&
+                       srep.colors[0] != srep.colors[2],
+                   srep.converged,
                    rep.sdp_tau,
                    erep.potential,
-                   erep.initial_potential};
+                   erep.initial_potential,
+                   srep.initial_potential,
+                   srep.alpha};
     };
     constexpr kat_t kat = run();
     static_assert(kat.kms_count >= 2 && kat.kms_count <= 3, "kms count");
@@ -801,6 +819,12 @@ static void semicolor_tests() {
     static_assert(kat.exp_count >= 2 && kat.exp_count <= 3, "exp count");
     static_assert(kat.exp_legal, "exp legality");
     static_assert(kat.exp_pot < kat.exp_pot0, "exp descends");
+    static_assert(kat.seed_count >= 2 && kat.seed_count <= 3, "seed count");
+    static_assert(kat.seed_legal, "seed legality");
+    static_assert(kat.seed_f0 == 2.0, "seed one-hot F0");
+    static_assert(kat.seed_rounds == 8 && !kat.seed_conv, "seed ramp cap");
+    static_assert(kat.seed_alpha_end == 20.0, "seed ramp end alpha");
+    static_assert(kat.seed_d == 2, "seed k_g dimension");
   }
   // the live shapes : C5 , K4 , the Petersen , K33 -- legality + counts +
   // determinism ( the same seed answers the same bits , both faces ) .
@@ -869,6 +893,128 @@ static void semicolor_tests() {
       auto [ecols2, ecnt2] = opt_ns::color_graph_sdp_exponential<pv>(f, 0, 7);
       MJZ_TEST_KERNELS_CHECK(cols2 == cols && cnt2 == cnt);
       MJZ_TEST_KERNELS_CHECK(ecols2 == ecols && ecnt2 == ecnt);
+    }
+  }
+  // the greedy-seeded ramped knobs ( the experiment 's own ask ) : on every
+  // live shape the low_to_high face rides the DSATUR one-hot seed -- the
+  // F0 == | E | pin ( every edge dot starts EXACTLY zero ) , the full cap
+  // ( the ramped objective never quiets ) , the final alpha = alpha_high ,
+  // the k_g dimension , the legality , the determinism ; the high_to_low
+  // walk and the noise face round legally too .
+  {
+    const std::vector<std::vector<uintlen_t>> shapes[4] = {
+        {{1, 4}, {0, 2}, {1, 3}, {2, 4}, {3, 0}},
+        {{1, 2, 3}, {0, 2, 3}, {0, 1, 3}, {0, 1, 2}},
+        {{1, 4, 5},
+         {0, 2, 6},
+         {1, 3, 7},
+         {2, 4, 8},
+         {3, 0, 9},
+         {0, 7, 8},
+         {1, 8, 9},
+         {2, 5, 9},
+         {3, 5, 6},
+         {4, 6, 7}},
+        {{3, 4, 5}, {3, 4, 5}, {3, 4, 5}, {0, 1, 2}, {0, 1, 2}, {0, 1, 2}},
+    };
+    const uintlen_t n_expected[4] = {5, 4, 10, 6};
+    const uintlen_t k_expected[4] = {3, 4, 3, 2}; // the DSATUR counts
+    dummy_lambda_t dum{};
+    for (uintlen_t s{}; s < 4; ++s) {
+      const auto &rows = shapes[s];
+      const uintlen_t n = n_expected[s];
+      uintlen_t edges{};
+      for (uintlen_t u{}; u < n; ++u)
+        for (uintlen_t v : rows[u])
+          edges += uintlen_t(v > u);
+      auto f = make_basic_forest<pv>(rows);
+      auto srep = opt_ns::color_graph_sdp_exponential_events<pv>(
+          f, 0, dum, 7, 5.0, 0.05, 16, 1e-6,
+          opt_ns::exp_init_e::greedy_one_hot_v,
+          opt_ns::exp_alpha_schedule_e::low_to_high_v);
+      MJZ_TEST_KERNELS_CHECK(srep.count >= 1 && srep.count <= n);
+      for (uintlen_t u{}; u < n; ++u)
+        for (uintlen_t v : rows[u]) {
+          MJZ_TEST_KERNELS_CHECK(srep.colors[u] != srep.colors[v]);
+          MJZ_TEST_KERNELS_CHECK(srep.colors[u] < srep.count);
+        }
+      // the one-hot seed : every edge dot exactly zero , F0 == | E |
+      MJZ_TEST_KERNELS_CHECK(srep.initial_potential == double(edges));
+      // the ramp : the full cap , no quiet exit , the end at alpha_high
+      MJZ_TEST_KERNELS_CHECK(srep.rounds == 16 && !srep.converged);
+      MJZ_TEST_KERNELS_CHECK(srep.alpha == 20.0);
+      // the dimension : the DSATUR count ( the k_g rank )
+      MJZ_TEST_KERNELS_CHECK(srep.d == k_expected[s]);
+      // determinism : the same seed , the same answer bits .
+      auto srep2 = opt_ns::color_graph_sdp_exponential_events<pv>(
+          f, 0, dum, 7, 5.0, 0.05, 16, 1e-6,
+          opt_ns::exp_init_e::greedy_one_hot_v,
+          opt_ns::exp_alpha_schedule_e::low_to_high_v);
+      MJZ_TEST_KERNELS_CHECK(srep2.colors == srep.colors &&
+                             srep2.count == srep.count &&
+                             srep2.potential == srep.potential);
+      // the reverse ramp : the walk ends at alpha_low
+      auto hrep = opt_ns::color_graph_sdp_exponential_events<pv>(
+          f, 0, dum, 7, 5.0, 0.05, 16, 1e-6,
+          opt_ns::exp_init_e::greedy_one_hot_v,
+          opt_ns::exp_alpha_schedule_e::high_to_low_v);
+      MJZ_TEST_KERNELS_CHECK(hrep.alpha == 2.0);
+      MJZ_TEST_KERNELS_CHECK(hrep.rounds == 16);
+      for (uintlen_t u{}; u < n; ++u)
+        for (uintlen_t v : rows[u])
+          MJZ_TEST_KERNELS_CHECK(hrep.colors[u] != hrep.colors[v]);
+      // the noise face : the dispersed seed rounds legal too ( the draws
+      // off the same stream -- F0 leaves the | E | pin , the legality not )
+      auto nrep = opt_ns::color_graph_sdp_exponential_events<pv>(
+          f, 0, dum, 7, 5.0, 0.05, 16, 1e-6,
+          opt_ns::exp_init_e::greedy_one_hot_v,
+          opt_ns::exp_alpha_schedule_e::low_to_high_v, 0.1);
+      for (uintlen_t u{}; u < n; ++u)
+        for (uintlen_t v : rows[u])
+          MJZ_TEST_KERNELS_CHECK(nrep.colors[u] != nrep.colors[v]);
+      MJZ_TEST_KERNELS_CHECK(nrep.count >= 1 && nrep.count <= n);
+    }
+  }
+  // the DSATUR seed kernel directly : the hand-traced C5 labels ( the
+  // pick / color book on paper ) , the K33 bipartite count , the legality
+  // oracle , and the junk / parallel-arc rows ( the presence bits make the
+  // duplicate arc idempotent , the junk target never touches an id ) .
+  {
+    using opt_ns::semicolor_detail_ns::greedy_saturation_color_;
+    {
+      std::vector<std::vector<uintlen_t>> rows{
+          {1, 4}, {0, 2}, {1, 3}, {2, 4}, {3, 0}};
+      auto f = make_basic_forest<pv>(rows);
+      const auto [labels, count] = greedy_saturation_color_<pv>(f);
+      MJZ_TEST_KERNELS_CHECK(count == 3);
+      const std::vector<uintlen_t> want{0, 1, 0, 1, 2}; // the hand trace
+      MJZ_TEST_KERNELS_CHECK(labels == want);
+      for (uintlen_t u{}; u < 5; ++u)
+        for (uintlen_t v : rows[u])
+          MJZ_TEST_KERNELS_CHECK(labels[u] != labels[v]);
+    }
+    { // K33 : the bipartite count is exactly 2
+      std::vector<std::vector<uintlen_t>> rows{{3, 4, 5}, {3, 4, 5}, {3, 4, 5},
+                                               {0, 1, 2}, {0, 1, 2}, {0, 1, 2}};
+      auto f = make_basic_forest<pv>(rows);
+      const auto [labels, count] = greedy_saturation_color_<pv>(f);
+      MJZ_TEST_KERNELS_CHECK(count == 2);
+    }
+    { // the empty graph : the empty labels
+      auto empty = make_basic_forest<pv>(std::vector<std::vector<uintlen_t>>{});
+      const auto [labels, count] = greedy_saturation_color_<pv>(empty);
+      MJZ_TEST_KERNELS_CHECK(labels.empty() && count == 0);
+    }
+    { // the junk + parallel rows : the clean arcs stay legal ( the
+      // parallel arc never double-counts a color bit , the junk target is
+      // skipped outright )
+      std::vector<std::vector<uintlen_t>> rows{{1, 1, 9}, {0, 2, 2}, {1, 1}};
+      auto f = make_basic_forest<pv>(rows);
+      const auto [labels, count] = greedy_saturation_color_<pv>(f);
+      MJZ_TEST_KERNELS_CHECK(labels[0] != labels[1]);
+      MJZ_TEST_KERNELS_CHECK(labels[1] != labels[2]);
+      MJZ_TEST_KERNELS_CHECK(labels[0] < count && labels[1] < count &&
+                             labels[2] < count);
     }
   }
   // the single edge : the exponential descent converges ( the antipodal
