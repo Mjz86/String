@@ -119,6 +119,27 @@ in the download .
   are the sortedness / early-exit arms the random shapes rarely flip --
   classified , not chased .
 
+## the idfex round ( this round )
+
+- idfex.hpp ( the author 's idf experiment : the condensed iterated-df
+  kernel + the two caller faces ) lands at **100.00 % of 35
+  line-instances** in the fuzz TU ( the same --coverage at -O0
+  discipline , two 40-iteration runs , seeds 7 and 8 , 0 fails ) -- the
+  s86 round 's faces feed every arm : the live cfg-derived rows ( the
+  random forests with the richer scc structure ) , the junk-def guard
+  ( -1 / past-the-end ) , the degenerate shapes ( the empty forest with
+  junk defs , the lone node , the self loop , the 2-cycle -- the seed
+  emission 's cycle bit and the acyclic quiet arm both lit ) .
+- scc.hpp re-checked with the has_cycle build on the tree : **100.00 %
+  of 518 line-instances , 100 % of 124 branches** -- the from == to
+  branch pair ( the crossing count / fill vs the has_cycle bit ) rides
+  every analisis call the s86 round makes ( the cacon prepass per df
+  forest ) , and the s85 round 's own degenerate rides still light the
+  empty arms .
+- the s86 fuzz section itself runs 94.81 % of 77 ( the uncovered lines
+  are the fail-path arms the oracles never trip -- the battery 's KAT
+  covers the same contracts statically ) .
+
 ## the consteval ruling ( unchanged )
 
 - the CONSTEVAL face ( MJZ_CX_AL_FN consteval , the compile-time

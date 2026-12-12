@@ -1,4 +1,114 @@
-# the session summary ( fix branch , 2026-12-12 , the contract-migration round + the semicolor hoist : the author 's 2c586a8 rework examined , tested , the consumers migrated )
+# the session summary ( fix branch , 2026-12-12 , the idfex round : the author 's 490d5e7 experiment examined , fixed , fuzzed , and the pq verdict measured )
+
+## the ask
+
+two turns , riding the standing protocol ( the upstream loop at open /
+per-commit / close , the four docs , the zip with .git , one last loop
+check ) : first " examine the upstream , test it and more " -- the
+fetch answered origin/fix 78bd15a ( the author 's squash-re-take of
+our last session 's tree : byte-identical by the diff , no contract
+drift -- the re-run gates proved it : battery 12/0 , the fuzz TU 60
+iters x 4 seeds 0 fails at 345,459 / 347,790 / 346,177 / 347,289
+checks ) ; then " i mean pull , and see my preosed thing , with or
+without pq , i think pq makes it so that we avoid visiting unwanted
+edges " -- the fetch answered 490d5e7 " fuzz test and examine " :
+idfex.hpp ( the author 's OWN draft of the proposed condensed idf
+experiment ) + scc.hpp 's scc_has_cycle field . the round : examine it ,
+make it work , test the pq claim with numbers , fuzz it , document it .
+
+## where the round stood at open
+
+- origin/fix @ 490d5e7 -- the experiment landed ORPHAN ( no TU
+  includes it ) and mid-edit : the file DID NOT COMPILE ( the
+  emission counter used inside enq_work before its declaration ) ;
+  past that , the queue mechanics were broken five ways : the
+  enqueue mark bit never set ( duplicate pushes forever ) , the
+  record slots stored RAW ids while the closing sweep still read
+  `>> 2` ( the family 's packed-payload discipline broken by the
+  low-bit collision ) , deq_work popped the heap but returned the
+  fifo record head AND never shrank queue_count ( the while never
+  terminates , the heap dead weight ) , the seed mapping was
+  unguarded ( the plain kernel 's junk tolerance lost ) , and the
+  asserts demanded scc_count-sized buffers while the caller passed
+  the 2n halves .
+- the author 's SEMANTIC core was RIGHT : the cacon prepass once per
+  df graph , the seed components mapped through scc_indexies_of_node ,
+  the scc_has_cycle emission bit is the exact cycle rule ( a
+  component on a cycle throws its whole member row into the answer ,
+  an acyclic seed component emits nothing , an entered component 's
+  members all enter ) -- the derived rule and the landed bit agree .
+
+## what shipped
+
+- THE FIXES ( six , style-faithful , the structure and the
+  greater{} spelling kept as authored ) : the counter declaration
+  moved above the lambdas ; `work_que[node] |= 1` before the record
+  write ; the record slots re-packed `|= node << 2` ( the sweep 's
+  `>> 2` correct again ) ; deq_work re-shaped `pop_heap` +
+  `return uninit_buffer[--queue_count]` ( the heap IS the queue , the
+  work_que slots become the zero-out record alone ) ; the seed loop
+  guarded `scc_member < scc_indexies_of_node.size()` ; the asserts
+  relaxed to `>=` for both halves ( the 2n buf : the mark half + the
+  uninit heap arena ) . the packing-discipline comment added ( the
+  ALGO ledger itself flags the uncommented trick as the family 's
+  weakness ) .
+- THE VERDICT ( the pq claim , measured ) : the probe
+  ( scripts/idf_pq_probe.cpp , three seeds x 400 trials x 8 rows )
+  runs the plain kernel , a no-pq fifo twin and the fixed experiment
+  over the same condensations -- the member SETS equal on every
+  query ( 0 mismatches x 9600 queries , the twin 's own entered-bit
+  hole found and fixed on the way : a seed component reachable via a
+  crossing edge must count as entered , the repo 's included flag
+  already handled it ) ; **pq-reads == fifo-reads on 3200 / 3200
+  queries per seed** -- the priority queue reads EXACTLY the same
+  dag-row entries as the plain fifo ( the visited-skip is already the
+  plain kernel 's own bit 0 guard ; the order buys nothing in reads ,
+  it only pays the ~15-16 heap ops per query ) ; the REAL saving is
+  the condensation 's : 53-55 % of the plain kernel 's per-row entry
+  reads are intra-scc entries the canonical dag rows never carry (
+  plus the collapsed parallel arcs ) , and the visits drop from
+  ~17 node rows to ~8 component rows -- but the cacon prepass pays
+  n + 3m ( ~277 units on these shapes ) before the first row , so
+  COLD the experiment is ~4x the plain kernel and the break-even sits
+  at ~7-8 rows per prepass on fat random frontiers ( the ssa.hpp
+  per-var shape : 8 rows give V1 567 vs V0 637 total units -- the
+  ~10 % win ; with the pq on top : 596 + the heap ops = the win
+  halves ) . the order note : the reverse-topological ids walk DOWN
+  the dag rows , so greater{} pops a topologically-EARLIEST component
+  first -- the opposite of the stated " topologically last first "
+  ( a less{} would match the intent ; either order reads the same
+  rows , so it is a spelling note , not a correctness one ) .
+- THE TESTS : the s86 fuzz round ( graph_fuzz/idf/s86_idfex_round.hpp ,
+  appended after s85 , the stream stays put ) -- the plain kernel 's
+  answer-set oracle per row ( the live cfg-derived df rows with the
+  family 's own junk faces -1 / past-the-end , the random forests '
+  richer scc structure , the degenerate shapes : the empty forest with
+  junk defs , the lone node , the self loop , the 2-cycle ) , the
+  has_cycle bit vs the brute intra-arc scan , the mark-half zero-out
+  + the SAME-buf reuse discipline ( the heap arena is UNINIT scratch
+  by its own name -- the zero-out contract covers the mark half
+  alone , the fuzz 's whole-buf check was the round 's own landing
+  bug , fixed to the first fn words ) . the battery 's idfex block
+  ( graph_kernels_test.hpp , the numbers probe-verified before the
+  pins ) : the condensation KAT ( the hand 2-cycle + self-loop +
+  crossing shape , sccs { 3 } / { 2 } / { 0 , 1 } , has_cycle { 0 ,
+  1 , 1 } , dag rows { } / { 0 } / { 1 } ) , the emission counts
+  3 / 2 / 0 , the blocks-of-phis and phis-of-block faces vs the
+  plain family ( the phis rows pinned verbatim ) .
+- THE GATES : battery 12/0 ; the fuzz TU 60 iters x 4 seeds ( 1 / 2 /
+  3 / 4 ) 0 fails at 350,063 / 350,297 / 345,939 / 347,496 checks ;
+  ASAN+UBSAN clean on the focused s86 TU ( 3 seeds x 40 iters ) ;
+  COVERAGE : idfex.hpp 100.00 % of 35 line-instances , scc.hpp
+  100.00 % of 518 / 100 % of 124 branches ( the has_cycle branch pair
+  lit ) , the s86 section itself 94.81 % of 77 ( the untripped
+  fail-arms ) .
+- THE DOCS : the ALGO entries ( the idfex family + the scc_has_cycle
+  field , the four scc re-anchors 211 / 225 / 251 / 290 ) ; the
+  COVERAGE idfex round ; this summary + the CONTINUE re-statement .
+  the commit : 6fff517 ( one commit , the round folded ) ; the
+  post-commit loop : behind 0 , clean .
+
+## the prior round ( 2026-12-12 , the contract-migration round + the semicolor hoist : the author 's 2c586a8 rework examined , tested , the consumers migrated )
 
 ## the ask
 

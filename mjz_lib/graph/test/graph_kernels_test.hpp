@@ -31,6 +31,7 @@
 
 #include "../../alllib_import.hpp"
 #include "../alllib.hpp"
+#include "idfex.hpp"
 #include <cstdio>
 #include <set>
 
@@ -1637,6 +1638,142 @@ static void bijective_tests() {
   }
 }
 
+static void idfex_tests() {
+  // the author 's idf experiment ( idfex.hpp ) : the condensed iterated-df
+  // faces over the df-graph 's cacon condensation + the push_heap /
+  // pop_heap priority queue , the scc_has_cycle emission bit . the hand
+  // df shape : 0 <-> 1 ( a 2-cycle ) , 1 -> 2 ( crossing ) , 2 -> 2 ( the
+  // self loop of a loop header ) , 2 -> 3 ( crossing ) -- the sccs are
+  // { 3 } / { 2 } / { 0 , 1 } ( the reverse topological partial order ,
+  // ids walk DOWN the dag rows ) , has_cycle reads { 0 , 1 , 1 } , the
+  // dag rows are { } / { 0 } / { 1 } .
+  const std::vector<std::vector<uintlen_t>> rows{{1}, {0, 2}, {2, 3}, {}};
+  auto df = make_basic_forest<pv>(rows);
+  // ---- the condensation the experiment rides ----
+  auto an = calculate_strongly_connected_components_cacon_analisis<pv>(df);
+  MJZ_TEST_KERNELS_CHECK(an.sccs.node_count() == 3);
+  MJZ_TEST_KERNELS_CHECK((std::vector<uintlen_t>(an.sccs.range()[0].begin(),
+                                                 an.sccs.range()[0].end()) ==
+                          std::vector<uintlen_t>{3}));
+  MJZ_TEST_KERNELS_CHECK((std::vector<uintlen_t>(an.sccs.range()[1].begin(),
+                                                 an.sccs.range()[1].end()) ==
+                          std::vector<uintlen_t>{2}));
+  MJZ_TEST_KERNELS_CHECK((std::vector<uintlen_t>(an.sccs.range()[2].begin(),
+                                                 an.sccs.range()[2].end()) ==
+                          std::vector<uintlen_t>{0, 1}));
+  MJZ_TEST_KERNELS_CHECK(!an.scc_has_cycle[0] && an.scc_has_cycle[1] &&
+                         an.scc_has_cycle[2]);
+  MJZ_TEST_KERNELS_CHECK(an.dag_of_sccs.edge_count() == 2);
+  MJZ_TEST_KERNELS_CHECK(an.dag_of_sccs.range()[0].size() == 0);
+  MJZ_TEST_KERNELS_CHECK(an.dag_of_sccs.range()[1].size() == 1 &&
+                         an.dag_of_sccs.range()[1][0] == 0);
+  MJZ_TEST_KERNELS_CHECK(an.dag_of_sccs.range()[2].size() == 1 &&
+                         an.dag_of_sccs.range()[2][0] == 1);
+  // ---- the experiment vs the plain kernel : the member SET is the
+  // contract ( the emission orders differ , the sets must not ) . the
+  // buffer discipline : ONE 2n buf , the first half the marks + the
+  // packed zero-out record , the second half the heap arena -- reused
+  // across every ride , the mark half all-zero after every ride ( the
+  // heap arena is the uninit scratch -- stale pops may stay ) .
+  std::vector<uintlen_t> buf(2 * 4, 0);
+  auto ride_ = [&](const std::vector<uintlen_t> &defs,
+                   std::vector<uintlen_t> &got) {
+    got.clear();
+    const uintlen_t emissions =
+        calculate_iterated_dominance_frontiers_given_dominance_frontiers_callbacked_experiment<
+            pv>(buf, std::span(buf).subspan(4), an, defs,
+                [&](uintlen_t scc, uintlen_t) noexcept {
+                  for (uintlen_t m : an.sccs.range()[scc])
+                    got.push_back(m);
+                });
+    return emissions;
+  };
+  auto set_of_ = [](std::vector<uintlen_t> v) {
+    std::ranges::sort(v);
+    return v;
+  };
+  {
+    // the seed inside the 2-cycle : the cycle bit emits the whole scc ,
+    // the condensation walk drains the rest ( 3 scc emissions , the
+    // members 0 1 2 3 ) .
+    std::vector<uintlen_t> got{};
+    MJZ_TEST_KERNELS_CHECK(ride_({0}, got) == 3);
+    MJZ_TEST_KERNELS_CHECK(
+        (set_of_(got) == std::vector<uintlen_t>{0, 1, 2, 3}));
+    for (uintlen_t w : std::span(buf).first(4))
+      MJZ_TEST_KERNELS_CHECK(w == 0);
+  }
+  {
+    // the seed on the self-looped header : its own scc emitted ( the
+    // cycle bit ) + the downstream ( 2 emissions , the members 2 3 ) .
+    std::vector<uintlen_t> got{};
+    MJZ_TEST_KERNELS_CHECK(ride_({2}, got) == 2);
+    MJZ_TEST_KERNELS_CHECK((set_of_(got) == std::vector<uintlen_t>{2, 3}));
+    for (uintlen_t w : std::span(buf).first(4))
+      MJZ_TEST_KERNELS_CHECK(w == 0);
+  }
+  {
+    // the seed on the acyclic sink + the junk seed + the empty def row :
+    // nothing emitted ( the junk drops at the seed-mapping guard , the
+    // family 's own tolerance ) .
+    std::vector<uintlen_t> got{};
+    MJZ_TEST_KERNELS_CHECK(ride_({3}, got) == 0);
+    MJZ_TEST_KERNELS_CHECK(got.empty());
+    MJZ_TEST_KERNELS_CHECK(ride_({uintlen_t(-1)}, got) == 0);
+    MJZ_TEST_KERNELS_CHECK(got.empty());
+    MJZ_TEST_KERNELS_CHECK(ride_({}, got) == 0);
+    MJZ_TEST_KERNELS_CHECK(got.empty());
+  }
+  {
+    // the plain kernel agrees on the same rides ( the oracle twin ) .
+    for (auto defs :
+         {std::vector<uintlen_t>{0}, std::vector<uintlen_t>{2},
+          std::vector<uintlen_t>{3}, std::vector<uintlen_t>{uintlen_t(-1)}}) {
+      std::vector<uintlen_t> want{};
+      calculate_iterated_dominance_frontiers_given_dominance_frontiers_callbacked<
+          pv>(
+          std::vector<uintlen_t>(4), df, defs,
+          [&](uintlen_t node, uintlen_t) noexcept { want.push_back(node); });
+      std::vector<uintlen_t> got{};
+      ride_(defs, got);
+      MJZ_TEST_KERNELS_CHECK(set_of_(got) == set_of_(want));
+    }
+  }
+  // ---- the caller faces : the blocks-of-phis pair against the plain
+  // family on the same write rows ( the rows compare as sets -- the
+  // discovery order vs the scc-grouped order ) ----
+  auto wr =
+      make_basic_forest<pv>(std::vector<std::vector<uintlen_t>>{{0}, {2}, {3}});
+  auto plain = calculate_blocks_of_phis<pv>(df, wr);
+  auto exp = calculate_blocks_of_phis_experiment<pv>(df, wr);
+  MJZ_TEST_KERNELS_CHECK(exp.edge_count() == plain.edge_count());
+  for (uintlen_t v = 0; v < 3; ++v) {
+    MJZ_TEST_KERNELS_CHECK(
+        set_of_(std::vector<uintlen_t>(plain.range()[v].begin(),
+                                       plain.range()[v].end())) ==
+        set_of_(std::vector<uintlen_t>(exp.range()[v].begin(),
+                                       exp.range()[v].end())));
+  }
+  // ---- the inverted face : the phis-of-block rows pinned verbatim
+  // ( var 0 reaches blocks 0 1 2 3 , var 1 reaches 2 3 , var 2 nothing )
+  // ----
+  auto pin = calculate_phis_of_block<pv>(df, wr);
+  auto pexp = calculate_phis_of_block_experiment<pv>(df, wr);
+  MJZ_TEST_KERNELS_CHECK(pexp.edge_count() == pin.edge_count());
+  MJZ_TEST_KERNELS_CHECK(
+      (std::vector<uintlen_t>(pexp.range()[0].begin(), pexp.range()[0].end()) ==
+       std::vector<uintlen_t>{0}));
+  MJZ_TEST_KERNELS_CHECK(
+      (std::vector<uintlen_t>(pexp.range()[1].begin(), pexp.range()[1].end()) ==
+       std::vector<uintlen_t>{0}));
+  MJZ_TEST_KERNELS_CHECK(
+      (std::vector<uintlen_t>(pexp.range()[2].begin(), pexp.range()[2].end()) ==
+       std::vector<uintlen_t>{0, 1}));
+  MJZ_TEST_KERNELS_CHECK(
+      (std::vector<uintlen_t>(pexp.range()[3].begin(), pexp.range()[3].end()) ==
+       std::vector<uintlen_t>{0, 1}));
+}
+
 inline int run_graph_kernels_test_impl() {
   fails = 0;
   bfs_tests();
@@ -1651,6 +1788,7 @@ inline int run_graph_kernels_test_impl() {
   constraint_tests();
   sequence_tests();
   scc_analisis_tests();
+  idfex_tests();
   ssa_var_tests();
   dsu_tests();
   dijkstra_tests();

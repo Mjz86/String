@@ -410,6 +410,7 @@ SOFTWARE.
 #include "graph_fuzz/opt/s79_value_faces.hpp"
 #include "graph_fuzz/opt/s80_table_faces.hpp"
 #endif
+#include "graph_fuzz/idf/s86_idfex_round.hpp"
 #include "graph_fuzz/optimize/s12c_degree_orderings.hpp"
 #include "graph_fuzz/optimize/s30a_edge_ordering.hpp"
 #include "graph_fuzz/optimize/s32d_transformer_ordering.hpp"
@@ -683,6 +684,13 @@ static void fuzz_iteration(std::mt19937_64 &rng, uint64_t seed) {
   // and the named-edge builder 's remove_duplicate_edges knob against
   // the kept-pair oracle . appended , the stream stays put .
   s85_scc_analisis_round(st);
+  // the s86 round : the author 's idf experiment ( idfex.hpp ) -- the
+  // condensed iterated-df face over the df-graph 's cacon condensation
+  // + the priority-queue walk , the scc_has_cycle emission bit -- against
+  // the plain kernel 's answer-set oracle + the has_cycle brute scan +
+  // the buffer reuse / zero-out discipline + the degenerate shapes .
+  // appended , the stream stays put .
+  s86_idfex_round(st);
 }
 
 } // namespace fuzz_ns

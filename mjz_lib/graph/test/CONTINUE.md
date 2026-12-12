@@ -1,76 +1,69 @@
-# CONTINUE -- next-session state ( fix branch , the contract-migration round )
+# CONTINUE -- next-session state ( fix branch , the idfex round )
 
 read this first , then ` git log --oneline -8 ` to see where we are .
 
 ## where the work stands
 
 - repo : https://github.com/Mjz86/String , branch fix
-- origin/fix @ 2c586a8 "." -- the author 's re-take of the scc-analisis
-  round : the compaction folded into the struct 's own canonicalize()
-  member , the condensation build re-spelled as the transform / filter
-  view pipeline -- a SILENT CONTRACT CHANGE : the mechanical dag now
-  drops the intra-scc arcs AT THE BUILD ( the crossing-only contract )
-  while the battery 's KAT , the s85 mechanical multiset oracle and the
-  ALGO entries all still spoke the old self-loop-preserving contract --
-  the battery did not even COMPILE ( the KAT 's mech_edges 3 vs 1 ) and
-  the fuzz failed 11 checks on the first seed .
-- this round migrated every consumer to the author 's ruling : the
-  battery 's mechanical block ( edge_count 3 -> 1 , row { 1 , 1 , 0 } ->
-  { 0 } ) , the all-intra shape ( 4 -> 0 -- every arc intra , nothing
-  enters ) , the KAT re-shaped ( {{ 1 , 2 , 2 } , { 0 , 3 } , { } , { } } --
-  the parallel pair keeps the two faces discriminated : mech 3 vs cacon
-  2 , scc_of = { 2 , 2 , 1 , 0 } , numbers probe-verified before the
-  static_asserts were written ) , the s85 mechanical oracle 's crossing
-  filter , the ALGO family entries ( current-contract voice , line
-  numbers re-anchored : 209 / 224 / 248 / 284 ) .
+- origin/fix @ 490d5e7 " fuzz test and examine " -- the author 's OWN
+  draft of the condensed-idf idea : test/idfex.hpp ( the experiment ,
+  132 lines , orphan ) + scc.hpp 's scc_has_cycle field ( the from ==
+  to branch pair replacing the retired filter view inside the analisis
+  build ) . the author 's commit message IS the instruction : fuzz
+  test and examine .
+- the tree carries , newest first : THE IDFEX ROUND ( this session ,
+  local 6fff517 , unpushed ) -- the experiment fixed / fuzzed /
+  documented + the pq-vs-fifo verdict measured ( below ) . UNDER IT :
+  the contract-migration + semicolor-hoist round ( 78bd15a , the
+  author 's squash-re-take of our tree -- byte-identical by the diff ,
+  re-run gates green at open ) .
 - the standing gates : battery 12/0 ; the fuzz TU 60 iters x 4 seeds
-  ( re-run green post-migration : 342,016 / 349,079 / 348,959 /
-  344,325 checks , 0 fails -- the byte-identical counts double as the
-  repair-hoist invariance proof ) ; ASAN+UBSAN clean on BOTH focused
-  TUs ( s85 3x40 , s84 3x40 ) ; the strict face 0 warnings ;
-  scc.hpp re-checked at 100.00 % of 516 line-instances / 100 % of 120
-  branches EXECUTED ( the canonicalize member lit ) ;
-  semicolor.hpp holds its bar post-hoist ( 96.43 % / 99.20 % ) .
+  ( 350,063 / 350,297 / 345,939 / 347,496 checks , 0 fails ) ;
+  ASAN+UBSAN clean on the focused s86 TU ( 3 seeds x 40 iters ) ;
+  COVERAGE : idfex.hpp 100.00 % of 35 line-instances , scc.hpp
+  100.00 % of 518 / 100 % of 124 branches ( the has_cycle branch pair
+  lit ) ; the post-commit loop : behind 0 , clean .
+- THE IDFEX VERDICT ( the numbers this round measured , the next
+  session should inherit them as facts ) : the member SETS equal the
+  plain kernel 's on every shape ( 9600 queries , 0 mismatches ) ; the
+  pq reads EXACTLY the fifo 's entries ( 3200 / 3200 per seed -- the
+  visited-skip is already the plain kernel 's bit 0 , the order buys
+  nothing in reads , it only pays the ~15-16 heap ops per query ) ; the
+  real saving is the condensation 's ( 53-55 % of the plain reads are
+  intra-scc entries the canonical dag rows never carry ) but the cacon
+  prepass pays n + 3m up front -- cold ~4x worse , the break-even
+  ~7-8 rows per prepass on fat frontiers ( the ssa.hpp per-var shape )
+  ; the max-heap 's greater{} pops a topologically-EARLIEST component
+  first along the reverse-topo ids ( a less{} would match the stated
+  " topologically last first " -- either order reads the same rows ) .
 - THE MINIJZC SIDE : untouched this round ( the vendor last synced the
   AES round ) .
 
 ## what this session shipped ( see SESSION_SUMMARY.md for the record )
 
-- THE MIGRATION : the author 's 2c586a8 rework re-spelled the
-  condensation build ( the transform / filter view pipeline ) and the
-  cacon compaction ( the struct 's canonicalize() member ) but left
-  the tree's consumers on the retired self-loop-preserving contract --
-  the battery failed to COMPILE ( the KAT 's mech_edges 3 vs the code 's
-  1 ) and the fuzz failed 11 checks on the first seed . this round
-  migrated every consumer to the crossing-only contract : the battery 's
-  mechanical block + the all-intra shape + the re-shaped KAT ( the
-  parallel pair keeps mech 3 vs cacon 2 discriminated , the numbers
-  probe-verified first ) , the s85 mechanical oracle 's crossing filter ,
-  the ALGO family entries ( current-contract voice ) , the ledger 's
-  self-loop ruling CLOSED .
-- THE SEMICOLOR HOIST : opt/semicolor.hpp 's repair_monochromatic_edges
-  -- the per-conflicted-vertex used bitmap ( O ( #conflicts )
-  allocations ) retired for ONE epoch-stamped scratch row per call (
-  stamp [ c ] == the bumping counter -- the epochs unique across the
-  belt-and-braces rounds so the equivalence to the cleared bitmap
-  holds verbatim ) , byte-identical by construction and by the gates :
-  the 4-seed fuzz counts UNCHANGED ( 342,016 / 349,079 / 348,959 /
-  344,325 ) , the focused s84 ASAN/UBSAN TU clean , semicolor.hpp 's
-  coverage holds the bar ( 96.43 % / 99.20 % ) , the strict face 0
-  warnings .
-- THE GATES : battery 12/0 post-migration ; the fuzz TU re-run
-  ( 60 iters x 4 seeds 0 fails ) ; the coverage re-check on scc.hpp
-  ( the canonicalize member is new code -- the re-run rides the same
-  --coverage at -O0 discipline ) .
-- THE DOCS : ALGO 's four scc entries re-written to the
-  crossing-only contract + the canonicalize member , line numbers
-  re-anchored ( 209 / 224 / 248 / 284 ) ; this file 's ledger + header ;
-  COVERAGE 's scc note re-stated ; the IMPORTANT.md pitfall -- the
-  SILENT CONTRACT DRIFT ( a green-looking upstream push can carry a
-  contract change the battery still contradicts : the first gate IS
-  the battery , the static_asserts are the tripwire ) .
+- THE FIXES : the landed experiment did not even COMPILE -- six
+  landing bugs fixed style-faithfully ( the declaration order , the
+  missing enqueue mark , the record 's raw-id-vs-packing break , the
+  dead pop_heap + never-shrinking queue_count + fifo-return , the
+  unguarded seed mapping , the 2n-vs-scc-count asserts ) ; the
+  author 's semantic core kept as authored ( the cacon prepass once
+  per df graph , the scc_has_cycle emission bit -- the exact cycle
+  rule ) .
+- THE VERDICT : the probe ( scripts/idf_pq_probe.cpp ) -- the pq claim
+  answered with numbers ( the verdict block above ) ; the twin 's own
+  entered-bit hole found on the way ( a seed component reachable via
+  a crossing edge must count as entered -- the repo 's included flag
+  already handled it , the twin fixed ) .
+- THE TESTS : the s86 fuzz round ( the answer-set oracle , the
+  has_cycle brute scan , the mark-half zero-out + reuse , the junk
+  defs , the degenerate shapes ) + the battery 's idfex block ( the
+  condensation KAT , the emission counts , the blocks / phis faces --
+  the numbers probe-verified before the pins ) .
+- THE DOCS : the ALGO idfex family + the scc_has_cycle field + the
+  four scc re-anchors ( 211 / 225 / 251 / 290 ) ; the COVERAGE idfex
+  round ; this file 's re-statement ; the SESSION_SUMMARY record .
 
-## the prior round 's record ( the scc-analisis round , full text in SESSION_SUMMARY.md )
+## the prior rounds ' records ( the contract-migration + semicolor-hoist round 's record heads SESSION_SUMMARY.md ; the scc-analisis round 's summary follows )
 
 - THE KNOBS : opt/semicolor.hpp 's exponential colorer grew the
   exp_init_e seed ( the random sphere OR the DSATUR one-hot at rank
