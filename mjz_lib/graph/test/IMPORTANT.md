@@ -39,6 +39,7 @@ YOU MUST CHECK UPSTREAM LOOP AT:
  - session start
  - session end
  - each commit
+ - before each fuzz round ( dont retry fuzz till integration)
  - optionally , when confused u can ask me somthing and go on your work.
  
  * i may respond with an empty commit with the diff massage as prompt
