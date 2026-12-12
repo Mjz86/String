@@ -1,0 +1,119 @@
+# IMPORTANT.md:
+
+
+
+## note( DO NOT REMOVE):
+pull the https://github.com/Mjz86/String , we work on the fix branch , after each session you: commit  , step-loop: and if theere is somthing in upstream , inspect that and then after the correction , redo the step-loop until no upstream changes  come after corrections,  finish session with, write a summary and continue file markdown , and archive everything in the repo including .git as 7z ( the standing form , the 34b5eb8 ask ) , after archiving do one last check of loop
+context is in String/mjz_lib/graph/test/CONTINUE.md , IMPORTANT.md , SESSION_SUMMARY.md, ALGO.md , TESTS.md , lessons.md , TODO.md
+
+ - ALGO.md: 
+ NOT SESSION NOTES NOT TODO LISTS, 
+ IS FOR FUNCTION DESCRIPTION AND DOC,
+ USE THE DIFFS TO UPDATE MUST KEEP UP TO DATE
+ UPDATE PER CHANGE , DO NOT MENTION PAST HISTORY OR DIFF NAMES
+ - SESSION_SUMMARY.md:
+ self descriptive
+ - IMPORTANT.md:
+  important context , u must follow , u may add entiers to pitfals.
+ - CONTINUE.md: 
+  the next-session STATE + the protocol ( where the work stands , the gates , the standing rules ) .
+ - TODO.md:
+  the checklist of things to do ( the 8516cdd split -- the todo responsibility moved out of CONTINUE.md ) : the action items first , then the per-file ledger as checkboxes .
+  ONLY NOT-DONE ITEMS STAY : a paid / fixed / retired todo LEAVES the list ( the record lives in the round records + the ALGO entries ) ; a partially-paid item keeps ONLY its still-open remainder ; a done-but-unmarked item gets checked against the code before the list is trusted .
+
+
+
+
+
+ u have permission to change the structs, API and ABI in the fix branch ( the structs that originate outside the fix branch no)
+
+ write the code in repositories own style  , modern , generic , version_v, callback driven, index , allocation optimization , constexpr ,c++20 ranges and views , ect ,
+ also , when wanting to write a CSR use the existing one!
+
+any change that is commited by you or author must be acconyed for in algo.md
+
+a rutine  task is , revieing the non-test files and writing fuzzing covrage for 100% meaningful covrage of fuzz testing , in the graph file. and improve the quality of the code to match the authors style , the author style is the files from main branch ,
+to effectively do this , first catalog ALL non test functions in graph lib  and put it in a ALGO.md file in the graph/test folder, write a descrptive summary , the time complexity , weaknesses and strenghth and author stule alignment , ( not all autjor written files are 100% alugned , somthimes they r just low levl)   and for the non test branch ones , things to do as improvment , such as style , time/memory complexity , using canonical CSR or stack or que and extracting sub algorithms or using existing ones
+
+
+ when removing existing unreachable code files , replace the content with empty, do not remove the file itself
+
+YOU MUST CHECK UPSTREAM LOOP AT:
+ - session start
+ - session end
+ - each commit
+ - before each fuzz round ( dont retry fuzz till integration)
+ - optionally , when confused u can ask me somthing and go on your work.
+ 
+ * i may respond with an empty commit with the diff massage as prompt
+
+ * you may commit before vrification then ammend later
+
+ * do extra stuff when doing long fuzz checks , and try to not do long(+5min) fuzz unless needed/told
+
+ * write fuzz for every graph component u found not fuzzed
+# commands:
+
+
+ find mjz_lib -iname '*.hpp' -o -iname '*.cpp' | xargs clang-format -i  --style=LLVM
+
+clang++ -std=c++2a -O3   -g   -fconstexpr-steps=55555555 -fexperimental-library  -march=native   -Wall -Wextra  -Walloca -Wcast-align -Wcast-qual -Wctor-dtor-privacy -Wdeprecated-copy-dtor -Wdouble-promotion -Wenum-conversion -Wfloat-equal -Wformat-signedness -Wformat=2 -Wmismatched-tags  -Wmultichar -Wnon-virtual-dtor -Woverloaded-virtual -Wpointer-arith -Wrange-loop-construct -Wshadow -Wuninitialized -Wvla -Wwrite-strings -Wsign-conversion -Wdelete-non-virtual-dtor  -ferror-limit=30       -lstdc++
+
+## common pitfalls ( DO NOT REMOVE)( MAY ADD ENTRIES):
+
+the list 's shape ( the 2026-12-12 rework , the author 's asks ) : the
+FREQUENT traps live HERE , compact and low-effort to read ; the
+UNCOMMON traps and their full stories live in lessons.md ( the archive
+-- a trap that repeats gets promoted back ) . newest at the top ; the
+CAPS title names the trap , the round tag names the session that hit
+it , the body is the trap and the rule .
+
+THE UPSTREAM CHECK ( frequent -- the author 's 8a63759 scolding ) :
+" just rn u fuzzed without checking upstream and thats annoying " --
+the loop is NOT optional : session start , session end , each commit ,
+BEFORE each fuzz round ( dont retry fuzz till integration ) , and
+after any correction -- re-fetch until a post-correction fetch
+answers nothing . the author lands task commits MID-SESSION ; the
+fetch is how you see them .
+
+THE AUTHOR 'S DRAFTS MAY NOT COMPILE ( the author 's own 8a63759 note
++ the idfscc collect ) : " i can make mistakes , especially in my
+initial draft of code , so dont be suprized if it doesnt compile " --
+a collect can arrive mid-rename ( an undeclared local inside the
+loop , the same face defined TWICE with the second body recursing
+into ITSELF , stale relative includes , the riders still speaking the
+old names ) . three of the four breaks fire only at INSTANTIATION --
+the build gate IS the tripwire ; grep the tree for includes of every
+NEW file before trusting a green build ( an orphan draft hides from
+every gate ) . fix style-faithfully , never a redesign of your own .
+
+THE SQUARE-BRACKET AGGREGATE-ORDER SWAP ( the seeded-ramp round ) : a
+braced aggregate initializer with many fields cross-wires SILENTLY --
+the seeded legality verdict landed in the descent 's non-convergence
+flag and the static_assert failed under the WRONG NAME . count the
+FIELDS and the INITIALIZERS together ( or use designated
+initializers -- C++20 has them for exactly this ) ; an aggregate never
+reorders itself for you , and a wrong-name failure points at the wrong
+kernel .
+
+THE CSR N vs N+1 ( the canonicalization round ) : make_basic_forest
+builds nodes_index with N entries ( BEGINs only -- the last row 's
+end IS the edges count ) . the first drafts of every hand-rolled CSR
+build made n+1-sized arrays ( a phantom row -- node_count ( )
+miscounts ) and read nodes_index [ t + 1 ] OOB at the last row . THE
+CANON : count into [id+1] , prefix , fill , then POP_BACK the
+trailing total .
+
+THE STALE BINARY ( the minijzc round ) : the hand-rolled
+build/Makefile tracks NO header deps -- a vendor swap with unchanged
+.cpp files answers " nothing to be done " with STALE .o files ( and a
+spaces-for-tabs corruption dies at " missing separator " with no
+helpful line ) . TOUCH src/tu/*.cpp after header edits ; re-run the
+binary , never trust the timestamp .
+
+THE DOC-READABILITY REQUIREMENT ( the 3071087 ask ) : CONTINUE.md and
+IMPORTANT.md are read EVERY session at the START -- a hazard-to-read
+doc costs every future session . keep them concise and low-effort :
+short bullets , the state first , the ledger compact ; DONT reduce
+the requirements tho -- compact the FORM , never the content ;
+lessons.md carries the long stories .
