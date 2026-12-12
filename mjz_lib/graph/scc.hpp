@@ -1,5 +1,6 @@
 
 
+
 /*MIT License
 
 Copyright (c) 2026 Mjz86
@@ -226,6 +227,7 @@ template <version_t version_v> struct scc_analisis_t {
   // the DAG is in reverse topological partial order
   treversal_result_t<version_v> dag_of_sccs{};
   std::vector<uintlen_t> scc_indexies_of_node{};
+  std::vector<bool> scc_has_cycle{};
   MJZ_CX_FN void canonicalize() noexcept {
     // the edge order will be in reverse topological partial order
     uintlen_t edge_count{};
@@ -258,24 +260,27 @@ calculate_strongly_connected_components_analisis(
 
   ret.dag_of_sccs.nodes_index =
       std::vector<uintlen_t>(ret.sccs.node_count() + 1, 0);
+  ret.scc_has_cycle = std::vector<bool>(ret.sccs.node_count());
   std::span<uintlen_t> nds = std::span(ret.dag_of_sccs.nodes_index).subspan(1);
   auto scc_edges =
       edge_of_node_.joined_edge_range() |
       std::views::transform([&](edge_id_t<version_v> edge) noexcept {
         return pair_t{ret.scc_indexies_of_node[edge.from],
                       ret.scc_indexies_of_node[edge.to]};
-      }) |
-      std::views::filter([&](pair_t<uintlen_t, uintlen_t> p) noexcept {
-        return p.first != p.second;
       });
   for (auto &&[from, to] : scc_edges)
-    nds[from]++;
+    if (from != to) {
+      nds[from]++;
+    } else {
+      ret.scc_has_cycle[from] = true;
+    }
   uintlen_t edge_count{};
   for (uintlen_t &node_edge_index : nds)
     edge_count += std::exchange(node_edge_index, edge_count);
   ret.dag_of_sccs.edges = std::vector<uintlen_t>(edge_count, 0);
   for (auto &&[from, to] : scc_edges)
-    ret.dag_of_sccs.edges[nds[from]++] = to;
+    if (from != to)
+      ret.dag_of_sccs.edges[nds[from]++] = to;
   ret.dag_of_sccs.nodes_index.pop_back();
   return ret;
 }
