@@ -1,0 +1,84 @@
+/*MIT License
+
+Copyright (c) 2026 Mjz86
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software") to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+*/
+
+// the s36 round of the graph fuzz campaign .
+// part of the split of the graph_fuzz monolith ( session 10 ) ;
+// a proper standalone header since the independence round : the
+// section carries its own includes ( the shared fuzz harness and
+// the std headers it uses ) ; ../graph_fuzz.hpp still pulls every
+// section in the monolith order .
+#ifndef MJZ_SRC_GRAPH_TEST_graph_fuzz_loop_s36g_zero_intervals_FILE_
+#define MJZ_SRC_GRAPH_TEST_graph_fuzz_loop_s36g_zero_intervals_FILE_
+
+#include "../fuzz_common.hpp"
+#include "../fuzz_graph_gen.hpp"
+#include "../fuzz_state.hpp"
+#include <cstdint>
+#include <vector>
+
+namespace mjz::graph_ns::test_ns {
+namespace graph_fuzz_detail_ns {
+namespace fuzz_ns {
+
+using namespace pi_ns;
+using namespace mjz::graph_ns;
+
+static void s36g_zero_intervals(fuzz_state_t &st) {
+  [[maybe_unused]] auto &rng = st.rng;
+  [[maybe_unused]] const uint64_t seed = st.seed;
+  [[maybe_unused]] auto &c = st.c;
+  [[maybe_unused]] auto &f = st.c.func;
+  [[maybe_unused]] const uintlen_t n = st.n;
+  [[maybe_unused]] const uintlen_t first_entry = st.first_entry;
+  [[maybe_unused]] auto &ref = st.ref;
+  [[maybe_unused]] auto &rr = st.rr;
+  {
+    // the hand-crafted intervals : the natural loop guard answers false
+    // for a zero interval entry ( the client 's own arrays may carry
+    // unnumbered nodes — the zero - init contract ) .
+    {
+      fuzz_graph_t g = make_fuzz_graph(rng, seed, 2, 8, 3);
+      std::vector<uintlen_t> zb(g.n, 0), ze(g.n, 0);
+      for (uintlen_t v = 0; v < g.n; ++v) {
+        zb[v] = v + 1;
+        ze[v] = g.n;
+      }
+      if (g.n > 2)
+        zb[2] = 0; // the unnumbered entry
+      auto loops =
+          calculate_natural_loops_with_header_given_dominance_intervals<
+              pi_version_v>(zb, ze, g.preds_f, false);
+      for (auto row : loops.range())
+        for (uintlen_t m = 1; m < row.size(); ++m)
+          if (*(std::ranges::begin(row) + intlen_t(m)) == 2 && g.n > 2)
+            fail("loops-zero-interval-joins", seed);
+      g_checks++;
+    }
+  }
+}
+
+} // namespace fuzz_ns
+} // namespace graph_fuzz_detail_ns
+} // namespace mjz::graph_ns::test_ns
+
+#endif
