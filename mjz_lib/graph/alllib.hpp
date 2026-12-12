@@ -103,6 +103,12 @@
 #if __has_include("inverse.hpp")
 #include "inverse.hpp"
 #endif
+// the condensed iterated-df family ( the idfscc round , the author 's
+// collect ) -- the aggregate 's own registration so the consumers '
+// import chains carry it ( the minijzc ride ) .
+#if __has_include("idfscc.hpp")
+#include "idfscc.hpp"
+#endif
 #if __has_include("opt/alllib.hpp")
 #include "opt/alllib.hpp"
 #endif

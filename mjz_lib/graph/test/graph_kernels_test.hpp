@@ -31,8 +31,10 @@
 
 #include "../../alllib_import.hpp"
 #include "../alllib.hpp"
-#include "idfex.hpp"
+#include "../idfscc.hpp"
+#include "analysis_pipeline.hpp"
 #include <cstdio>
+#include <map>
 #include <set>
 
 namespace mjz::graph_ns::test_ns {
@@ -1671,21 +1673,20 @@ static void idfex_tests() {
                          an.dag_of_sccs.range()[2][0] == 1);
   // ---- the experiment vs the plain kernel : the member SET is the
   // contract ( the emission orders differ , the sets must not ) . the
-  // buffer discipline : ONE 2n buf , the first half the marks + the
-  // packed zero-out record , the second half the heap arena -- reused
-  // across every ride , the mark half all-zero after every ride ( the
-  // heap arena is the uninit scratch -- stale pops may stay ) .
+  // buffer discipline : the collected idfscc.hpp dropped the heap arena
+  // ( the pq verdict rode : the reads are the fifo 's ) -- ONE buf of
+  // scc-count words , the marks + the packed zero-out records in the
+  // same words , reused across every ride , all-zero after every ride .
   std::vector<uintlen_t> buf(2 * 4, 0);
   auto ride_ = [&](const std::vector<uintlen_t> &defs,
                    std::vector<uintlen_t> &got) {
     got.clear();
     const uintlen_t emissions =
-        calculate_iterated_dominance_frontiers_given_dominance_frontiers_callbacked_experiment<
-            pv>(buf, std::span(buf).subspan(4), an, defs,
-                [&](uintlen_t scc, uintlen_t) noexcept {
-                  for (uintlen_t m : an.sccs.range()[scc])
-                    got.push_back(m);
-                });
+        calculate_iterated_dominance_frontiers_given_dominance_frontiers_callbacked_scc_condenced<
+            pv>(buf, an, defs, [&](uintlen_t scc, uintlen_t) noexcept {
+          for (uintlen_t m : an.sccs.range()[scc])
+            got.push_back(m);
+        });
     return emissions;
   };
   auto set_of_ = [](std::vector<uintlen_t> v) {
@@ -1745,7 +1746,7 @@ static void idfex_tests() {
   auto wr =
       make_basic_forest<pv>(std::vector<std::vector<uintlen_t>>{{0}, {2}, {3}});
   auto plain = calculate_blocks_of_phis<pv>(df, wr);
-  auto exp = calculate_blocks_of_phis_experiment<pv>(df, wr);
+  auto exp = calculate_blocks_of_phis_scc_condenced<pv>(df, wr);
   MJZ_TEST_KERNELS_CHECK(exp.edge_count() == plain.edge_count());
   for (uintlen_t v = 0; v < 3; ++v) {
     MJZ_TEST_KERNELS_CHECK(
@@ -1758,7 +1759,7 @@ static void idfex_tests() {
   // ( var 0 reaches blocks 0 1 2 3 , var 1 reaches 2 3 , var 2 nothing )
   // ----
   auto pin = calculate_phis_of_block<pv>(df, wr);
-  auto pexp = calculate_phis_of_block_experiment<pv>(df, wr);
+  auto pexp = calculate_phis_of_block_scc_condenced<pv>(df, wr);
   MJZ_TEST_KERNELS_CHECK(pexp.edge_count() == pin.edge_count());
   MJZ_TEST_KERNELS_CHECK(
       (std::vector<uintlen_t>(pexp.range()[0].begin(), pexp.range()[0].end()) ==
@@ -1772,6 +1773,250 @@ static void idfex_tests() {
   MJZ_TEST_KERNELS_CHECK(
       (std::vector<uintlen_t>(pexp.range()[3].begin(), pexp.range()[3].end()) ==
        std::vector<uintlen_t>{0, 1}));
+}
+
+// the dominance-frontier definition oracle ( the forward form ) : v is
+// in DF ( d ) iff d dominates some pred of v while d does not STRICTLY
+// dominate v . only called on fully-reachable shapes ( the -1 blocks
+// dominate nothing beyond themselves -- the kernel 's exact row for
+// them is the direct-call twin 's business , not the definition 's ) .
+static std::vector<std::set<uintlen_t>>
+brute_frontiers_def(const std::vector<std::vector<uintlen_t>> &succ_rows,
+                    const std::vector<uintlen_t> &idoms) {
+  const uintlen_t n = uintlen_t(succ_rows.size());
+  std::vector<std::vector<uintlen_t>> preds(n);
+  for (uintlen_t u = 0; u < n; ++u)
+    for (uintlen_t v : succ_rows[u])
+      if (v < n)
+        preds[v].push_back(u);
+  std::vector<std::set<uintlen_t>> df(n);
+  for (uintlen_t d = 0; d < n; ++d)
+    for (uintlen_t v = 0; v < n; ++v) {
+      bool dom_pred = false;
+      for (uintlen_t p : preds[v])
+        if (chain_dominates(idoms, d, p)) {
+          dom_pred = true;
+          break;
+        }
+      const bool strict_v = d != v && chain_dominates(idoms, d, v);
+      if (dom_pred && !strict_v)
+        df[d].insert(v);
+    }
+  return df;
+}
+
+// the natural-loop definition oracle : per back edge u -> h ( h
+// dominating u ) the flood of everything that reaches u without
+// passing h , h pre-seeded . the member SET is the contract ( the row
+// 's [ header , the back-edge sources , the rest ] order is the kernel
+// 's own ) .
+static std::map<uintlen_t, std::set<uintlen_t>>
+brute_natural_loops_def(const std::vector<std::vector<uintlen_t>> &succ_rows,
+                        const std::vector<uintlen_t> &idoms) {
+  const uintlen_t n = uintlen_t(succ_rows.size());
+  std::vector<std::vector<uintlen_t>> preds(n);
+  for (uintlen_t u = 0; u < n; ++u)
+    for (uintlen_t v : succ_rows[u])
+      if (v < n)
+        preds[v].push_back(u);
+  std::map<uintlen_t, std::set<uintlen_t>> loops{};
+  for (uintlen_t u = 0; u < n; ++u)
+    for (uintlen_t h : succ_rows[u]) {
+      if (h >= n || !chain_dominates(idoms, h, u))
+        continue; // not a back edge
+      // the textbook seed : h first , u only when it is not h ( a
+      // self-loop 's loop is the header alone -- re-seeding u would
+      // flood the header 's OUTSIDE preds in , the s88 fuzz catch ) .
+      std::set<uintlen_t> members{h};
+      std::vector<uintlen_t> stack{};
+      if (u != h && members.insert(u).second)
+        stack.push_back(u);
+      while (!stack.empty()) {
+        const uintlen_t x = stack.back();
+        stack.pop_back();
+        // THE KERNEL 'S OWN CONTRACT : the flood walks only preds the
+        // header DOMINATES ( the interval filter inside the kernel ) --
+        // the pure textbook definition would admit an unreachable
+        // outside pred hanging into the loop region ( the s88 catch ) .
+        for (uintlen_t p : preds[x])
+          if (chain_dominates(idoms, h, p) && members.insert(p).second)
+            stack.push_back(p);
+      }
+      auto &row = loops[h];
+      row.insert(members.begin(), members.end());
+    }
+  return loops;
+}
+
+static void analysis_pipeline_tests() {
+  // THE SIMPLE ANALYSIS PIPELINE ( analysis_pipeline.hpp ) : the
+  // one-call analysis bundle -- preds inverse , idoms , dominator
+  // forest , dominance intervals , natural loops + the nesting ranks ,
+  // dominance frontiers -- pinned three ways : the DELEGATION IDENTITY
+  // ( every member equals the direct kernel call , the chain stated
+  // once must not drift ) , the brute oracles ( the remove-a-node
+  // idoms , the definition frontiers , the flood loops , the idom
+  // -chain containment ) , and the hand shapes ( the loop ladder , the
+  // unreachable , the entries pair , the degenerates ) .
+  const std::vector<std::vector<uintlen_t>> rows{{1}, {2, 3}, {1}, {}};
+  auto succs = make_basic_forest<pv>(rows);
+  auto pipeline = run_analysis_pipeline_from_entry<pv>(succs, 0);
+  const auto &P = pipeline;
+  // the CSR pair equality ( the forest carries no operator== -- the
+  // member rows compare as vectors ) .
+  auto forest_eq_ = [](const auto &a, const auto &b) {
+    return a.node_count() == b.node_count() &&
+           a.edge_count() == b.edge_count() && a.nodes_index == b.nodes_index &&
+           a.edges == b.edges;
+  };
+  // ---- the delegation identity : every member == the direct call ----
+  {
+    auto preds = succs.make_inv(uintlen_t(rows.size()));
+    MJZ_TEST_KERNELS_CHECK(P.node_count == uintlen_t(rows.size()));
+    MJZ_TEST_KERNELS_CHECK(forest_eq_(P.preds_of_node, preds));
+    MJZ_TEST_KERNELS_CHECK(
+        P.idoms_of_node ==
+        calculate_dominators_from_entry<pv>(0, succs, preds));
+    MJZ_TEST_KERNELS_CHECK(forest_eq_(
+        P.dominator_forest,
+        make_dominator_forest_given_dominators<pv>(P.idoms_of_node)));
+    auto iv = calculate_dominance_intervals_given_dominators_and_forest<pv>(
+        P.dominator_forest, P.idoms_of_node);
+    MJZ_TEST_KERNELS_CHECK(P.dominance_interval_begin == iv.first);
+    MJZ_TEST_KERNELS_CHECK(P.dominance_interval_end == iv.second);
+    MJZ_TEST_KERNELS_CHECK(forest_eq_(
+        P.natural_loops,
+        calculate_natural_loops_with_header_given_dominance_intervals<pv>(
+            P.dominance_interval_begin, P.dominance_interval_end, preds,
+            true)));
+    std::vector<uintlen_t> inner(rows.size(), uintlen_t(-1)),
+        outer(rows.size(), 0), nest(rows.size(), 0);
+    calculate_nesting_of_natural_loop_headers<pv>(P.natural_loops, inner, outer,
+                                                  nest);
+    MJZ_TEST_KERNELS_CHECK(P.inner_most_loop_of_node == inner);
+    MJZ_TEST_KERNELS_CHECK(P.outer_most_loop_of_loop == outer);
+    MJZ_TEST_KERNELS_CHECK(P.nest_of_loop == nest);
+    MJZ_TEST_KERNELS_CHECK(
+        forest_eq_(P.dominance_frontiers,
+                   calculate_dominance_frontiers_given_dominators<pv>(
+                       P.idoms_of_node, preds)));
+  }
+  // ---- the brute oracles on the same shape ----
+  {
+    MJZ_TEST_KERNELS_CHECK(P.idoms_of_node == brute_idoms(rows, 0));
+    const auto df = brute_frontiers_def(rows, P.idoms_of_node);
+    for (uintlen_t d = 0; d < rows.size(); ++d) {
+      std::set<uintlen_t> row{P.dominance_frontiers.range()[d].begin(),
+                              P.dominance_frontiers.range()[d].end()};
+      MJZ_TEST_KERNELS_CHECK(row == df[d]);
+    }
+    const auto loops = brute_natural_loops_def(rows, P.idoms_of_node);
+    uintlen_t nonempty_rows{};
+    for (uintlen_t h = 0; h < rows.size(); ++h)
+      nonempty_rows += uintlen_t(P.natural_loops.range()[h].size() != 0);
+    MJZ_TEST_KERNELS_CHECK(uintlen_t(loops.size()) == nonempty_rows);
+    for (const auto &[header, members] : loops) {
+      std::set<uintlen_t> row{P.natural_loops.range()[header].begin(),
+                              P.natural_loops.range()[header].end()};
+      MJZ_TEST_KERNELS_CHECK(row == members);
+      MJZ_TEST_KERNELS_CHECK(P.inner_most_loop_of_node[header] == header);
+    }
+    // the interval containment == the idom-chain dominance ( every
+    // ordered pair , the reflexive case included ) .
+    for (uintlen_t d = 0; d < rows.size(); ++d)
+      for (uintlen_t s = 0; s < rows.size(); ++s) {
+        const bool interval =
+            P.dominance_interval_begin[d] != 0 &&
+            P.dominance_interval_begin[s] != 0 &&
+            P.dominance_interval_begin[d] <= P.dominance_interval_begin[s] &&
+            P.dominance_interval_end[d] >= P.dominance_interval_end[s];
+        MJZ_TEST_KERNELS_CHECK(interval ==
+                               chain_dominates(P.idoms_of_node, d, s));
+      }
+    // the hand pins : the loop ladder 0 -> 1 -> { 2 , 3 } , 2 -> 1 (
+    // the back edge ) -- idoms 0 0 1 1 , the loop row [ 1 , 2 ] , DF (
+    // 2 ) = DF ( 1 ) = { 1 } ( the header carries ITSELF : 1 dominates
+    // 2 , a pred of 1 , without strictly dominating 1 ) , DF ( 0 ) =
+    // DF ( 3 ) = { } .
+    MJZ_TEST_KERNELS_CHECK(
+        (P.idoms_of_node == std::vector<uintlen_t>{0, 0, 1, 1}));
+    uintlen_t loop_rows{};
+    for (uintlen_t h = 0; h < rows.size(); ++h)
+      loop_rows += uintlen_t(P.natural_loops.range()[h].size() != 0);
+    MJZ_TEST_KERNELS_CHECK(loop_rows == 1);
+    MJZ_TEST_KERNELS_CHECK(
+        (std::vector<uintlen_t>(P.natural_loops.range()[1].begin(),
+                                P.natural_loops.range()[1].end()) ==
+         std::vector<uintlen_t>{1, 2}));
+    MJZ_TEST_KERNELS_CHECK(
+        P.inner_most_loop_of_node ==
+        (std::vector<uintlen_t>{uintlen_t(-1), 1, 1, uintlen_t(-1)}));
+    for (uintlen_t d : {uintlen_t(0), uintlen_t(3)})
+      MJZ_TEST_KERNELS_CHECK(P.dominance_frontiers.range()[d].size() == 0);
+    for (uintlen_t d : {uintlen_t(1), uintlen_t(2)})
+      MJZ_TEST_KERNELS_CHECK(P.dominance_frontiers.range()[d].size() == 1 &&
+                             P.dominance_frontiers.range()[d][0] == 1);
+  }
+  // ---- the entries pair : the single-entry agreement + the
+  // multi-entry + unreachable contract ----
+  {
+    const auto multi = run_analysis_pipeline_from_entries<pv>(
+        succs, std::vector<uintlen_t>{0});
+    MJZ_TEST_KERNELS_CHECK(multi.idoms_of_node == P.idoms_of_node);
+    MJZ_TEST_KERNELS_CHECK(forest_eq_(multi.preds_of_node, P.preds_of_node));
+    MJZ_TEST_KERNELS_CHECK(
+        forest_eq_(multi.dominance_frontiers, P.dominance_frontiers));
+    // the unreachable node ( 3 has no preds ) : idom -1 under both
+    // faces , the interval timed as its OWN isolated root ( the -1
+    // branch of the interval kernel -- a tight singleton pair , the
+    // containment oracle above already pinned its semantics ) .
+    const std::vector<std::vector<uintlen_t>> rows2{{1}, {2}, {1}, {}};
+    auto succs2 = make_basic_forest<pv>(rows2);
+    const auto single2 = run_analysis_pipeline_from_entry<pv>(succs2, 0);
+    MJZ_TEST_KERNELS_CHECK(single2.idoms_of_node[3] == uintlen_t(-1));
+    MJZ_TEST_KERNELS_CHECK(single2.dominance_interval_begin[3] != 0);
+    MJZ_TEST_KERNELS_CHECK(single2.dominance_interval_end[3] != 0);
+    const auto multi2 = run_analysis_pipeline_from_entries<pv>(
+        succs2, std::vector<uintlen_t>{0});
+    MJZ_TEST_KERNELS_CHECK(multi2.idoms_of_node == single2.idoms_of_node);
+    MJZ_TEST_KERNELS_CHECK(multi2.dominance_interval_begin ==
+                           single2.dominance_interval_begin);
+    // the second entry makes 3 reachable and self-idomed ; 1 and 2
+    // still ride the 0 -> 1 chain ( the synthetic root folds back
+    // into the self-idom of each entry ) .
+    const auto two = run_analysis_pipeline_from_entries<pv>(
+        succs2, std::vector<uintlen_t>{0, 3});
+    MJZ_TEST_KERNELS_CHECK(
+        (two.idoms_of_node == std::vector<uintlen_t>{0, 0, 1, 3}));
+    MJZ_TEST_KERNELS_CHECK(two.dominance_interval_begin[3] != 0);
+  }
+  // ---- the degenerates : the empty graph , the single node , the
+  // self-loop singleton ----
+  {
+    const auto empty = run_analysis_pipeline_from_entry<pv>(
+        make_basic_forest<pv>(std::vector<std::vector<uintlen_t>>{}), 0);
+    MJZ_TEST_KERNELS_CHECK(empty.node_count == 0);
+    MJZ_TEST_KERNELS_CHECK(empty.idoms_of_node.empty());
+    MJZ_TEST_KERNELS_CHECK(empty.dominance_frontiers.node_count() == 0);
+    const std::vector<std::vector<uintlen_t>> one{{}};
+    const auto solo =
+        run_analysis_pipeline_from_entry<pv>(make_basic_forest<pv>(one), 0);
+    MJZ_TEST_KERNELS_CHECK((solo.idoms_of_node == std::vector<uintlen_t>{0}));
+    MJZ_TEST_KERNELS_CHECK(solo.dominance_frontiers.node_count() == 1 &&
+                           solo.dominance_frontiers.edge_count() == 0);
+    MJZ_TEST_KERNELS_CHECK(solo.natural_loops.edge_count() == 0);
+    const std::vector<std::vector<uintlen_t>> selfloop{{0}};
+    const auto selfed = run_analysis_pipeline_from_entry<pv>(
+        make_basic_forest<pv>(selfloop), 0);
+    MJZ_TEST_KERNELS_CHECK((selfed.idoms_of_node == std::vector<uintlen_t>{0}));
+    MJZ_TEST_KERNELS_CHECK(selfed.natural_loops.node_count() == 1);
+    {
+      std::set<uintlen_t> row{selfed.natural_loops.range()[0].begin(),
+                              selfed.natural_loops.range()[0].end()};
+      MJZ_TEST_KERNELS_CHECK(row == std::set<uintlen_t>{0});
+    }
+    MJZ_TEST_KERNELS_CHECK(selfed.inner_most_loop_of_node[0] == 0);
+  }
 }
 
 inline int run_graph_kernels_test_impl() {
@@ -1789,6 +2034,7 @@ inline int run_graph_kernels_test_impl() {
   sequence_tests();
   scc_analisis_tests();
   idfex_tests();
+  analysis_pipeline_tests();
   ssa_var_tests();
   dsu_tests();
   dijkstra_tests();

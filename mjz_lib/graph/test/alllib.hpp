@@ -12,6 +12,11 @@
 // gates ) :
 //   mjz::graph_ns::test_ns::run_graph_fuzz ( iters , seed , quiet , seconds )
 //     -- the 30-section fuzz harness ( also takes argc / argv verbatim ) ;
+//   mjz::graph_ns::test_ns::run_graph_test_pipeline ( iters , seeds ,
+//     base , quiet ) -- THE SIMPLE TESTING PIPELINE ( pipeline.hpp , the
+//     author 's ask : one face that runs the whole testing in order --
+//     the battery above , then K fuzz windows , ONE verdict ; also
+//     argc / argv ) ;
 //   mjz::graph_ns::test_ns::run_aes_test ( iters , seed , quiet , seconds )
 //     -- the standalone AES-256 KAT + OpenSSL differential ( also argc /
 //        argv ) ; its own TU ( scripts/aes_runner.cpp , -lcrypto ) , never

@@ -411,9 +411,11 @@ SOFTWARE.
 #include "graph_fuzz/opt/s80_table_faces.hpp"
 #endif
 #include "graph_fuzz/idf/s86_idfex_round.hpp"
+#include "graph_fuzz/idf/s87_idfex_callers_round.hpp"
 #include "graph_fuzz/optimize/s12c_degree_orderings.hpp"
 #include "graph_fuzz/optimize/s30a_edge_ordering.hpp"
 #include "graph_fuzz/optimize/s32d_transformer_ordering.hpp"
+#include "graph_fuzz/pipeline/s88_analysis_pipeline_round.hpp"
 #include "graph_fuzz/pressure/s21_live_range_splits.hpp"
 #include "graph_fuzz/reach/s38_reach_hard.hpp"
 #include "graph_fuzz/reach/s60_reach_cascade.hpp"
@@ -684,13 +686,28 @@ static void fuzz_iteration(std::mt19937_64 &rng, uint64_t seed) {
   // and the named-edge builder 's remove_duplicate_edges knob against
   // the kept-pair oracle . appended , the stream stays put .
   s85_scc_analisis_round(st);
-  // the s86 round : the author 's idf experiment ( idfex.hpp ) -- the
-  // condensed iterated-df face over the df-graph 's cacon condensation
-  // + the priority-queue walk , the scc_has_cycle emission bit -- against
-  // the plain kernel 's answer-set oracle + the has_cycle brute scan +
-  // the buffer reuse / zero-out discipline + the degenerate shapes .
-  // appended , the stream stays put .
+  // the s86 round : the author 's idf experiment ( the collected
+  // graph/idfscc.hpp ) -- the condensed iterated-df face over the
+  // df-graph 's cacon condensation ( the pq walk GONE in the collect --
+  // the pq verdict rode : the reads are the fifo 's ) , the scc_has_cycle
+  // emission bit -- against the plain kernel 's answer-set oracle + the
+  // has_cycle brute scan + the buffer reuse / zero-out discipline + the
+  // degenerate shapes . appended , the stream stays put .
   s86_idfex_round(st);
+  // the s87 round : the idf CALLER faces -- the blocks-of-phis /
+  // phis-of-block condensed face against the plain family on the live
+  // cfg-derived dfs + the random forests with random write rows ( the
+  // rows compare as sets ) , plus the condensed kernel 's returned
+  // emission-count oracle ( the count = the callback rides ) . appended ,
+  // the stream stays put .
+  s87_idfex_callers_round(st);
+  // the s88 round : THE SIMPLE ANALYSIS PIPELINE ( analysis_pipeline.hpp
+  // , the one-call analysis bundle ) -- the delegation identity ( every
+  // member equals its own direct kernel call ) + the independent idom
+  // reference over the virtual root + the definition oracles ( the
+  // frontiers , the loop flood ) + the entries twin + the degenerate
+  // shapes . appended , the stream stays put .
+  s88_analysis_pipeline_round(st);
 }
 
 } // namespace fuzz_ns

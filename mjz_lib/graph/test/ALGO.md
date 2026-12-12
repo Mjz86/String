@@ -1,6 +1,6 @@
 # ALGO -- the graph lib function catalog ( fix branch )
 
-every NON-TEST function in `mjz_lib/graph/` ( the 48 root headers + the 32
+every NON-TEST function in `mjz_lib/graph/` ( the 49 root headers + the 32
 `opt/` headers ) , catalogued for the standing review task : summary ,
 time complexity , strengths / weaknesses , author style alignment . PURE
 FUNCTION DOC -- the improvement todos and the cross-file ledger live in
@@ -68,11 +68,11 @@ dependency-graph family ( deps.hpp / stated.hpp ).
  csr , deps , dijkstra , dom , dot , dsu , idf , loop , optimize ,
  rdeps , reach , regalloc , scc , search , sequence , ssa ,
  ssa_destruct , stated , udeps ( + scheduler.md ).
-- fix ( 53 ) : biconnect , bits , constraints , cut , dependence ,
- distances , euler , flow , inverse , layout , lcm , lcssa , matching ,
- mst , pressure , rmas , schedule , shrinkwrap , ssa_debug , ssa_opt ,
- ssa_rename , use_lists + the 31 `opt/` headers ( structure.hpp the
- newest ).
+- fix ( 54 ) : biconnect , bits , constraints , cut , dependence ,
+ distances , euler , flow , idfscc , inverse , layout , lcm , lcssa ,
+ matching , mst , pressure , rmas , schedule , shrinkwrap , ssa_debug ,
+ ssa_opt , ssa_rename , use_lists + the 31 `opt/` headers ( structure.hpp
+ the newest ).
 - everything under `graph/test/` is test material and is NOT catalogued
  here.
 
@@ -1749,7 +1749,7 @@ Facade and provenance file ("from my compiler project", line 31): pairs the two 
 ---
 
 
-## group 3 -- the walk / order classics ( dom / search / scc / sequence / reach / loop / idf )
+## group 3 -- the walk / order classics ( dom / search / scc / sequence / reach / loop / idf / idfscc )
 
 ### dom.hpp -- origin: main
 Dominator machinery. The core is **not** CHK iterative dataflow as the family blurb assumed: it is a Lengauer–Tarjan-style semi-dominator kernel (iterative DFS numbering + sdom min via DSU eval + bucket-on-sdom + deferred-idom fixup) implemented as an 8-words-per-node bump arena carved out of the caller's `ret` vector — pure arena discipline, zero extra allocations. Verdict: mechanically very canon (arena, `version_v` first, `MJZ_CX_FN noexcept`, `uintlen_t(-1)` sentinels), but "just low level": no doc banners, no callback events, junk tolerance is asserts-only, and one deprecated O(passes·edges·chain) SCC variant is still shipped.
@@ -1950,7 +1950,7 @@ Tarjan SCC, iterative, with the 7-words-per-node arena carved from the caller's 
 - weaknesses: comment is on the wrong function (it describes the kernel's contract).
 - style: canon.
 
-#### `calculate_strongly_connected_components_with_index(edge_of_node_)` -- line 211
+#### `calculate_strongly_connected_components_with_index(edge_of_node_)` -- line 209
 - summary: the convenience pair : the plain iota-entry forest PLUS the node -> scc row map in one answer -- the map filled off `sccs.joined_edge_range()` ( one `edge_id_t` per member , from = the component 's row id , to = the member node ) , the same fill sequence.hpp 's `node_to_scc_map` spells over the rows , folded into the pair 's struct-of-arrays instead of a client-allocated row .
 - complexity: O ( n + m ) over the kernel + the member walk.
 - strengths: one call answers both the partition and its labeling ( the two-answer discipline the rmas / s25 consumers re-spelled by hand before ) ; the map is total by the kernel 's own entry walk ( every node lands in exactly one row ) .
@@ -1958,19 +1958,19 @@ Tarjan SCC, iterative, with the 7-words-per-node arena carved from the caller's 
 - style: canon.
 - verified: the battery 's forest-vs-plain + partition pins , the s85 fuzz 's row-label + partition oracle ( vs the brute mutual-reachability partition ) on every random shape , the compile-time KAT .
 
-#### `scc_analisis_t<version_v>` ( struct ) -- line 225
-- summary: the condensation analysis in one struct : `sccs` ( the component forest ) , `dag_of_sccs` ( the condensation CSR -- a row per component , entries the successor component ids ) , `scc_indexies_of_node` ( the node -> row map ) , `scc_has_cycle` ( the row-bit set for every component holding an arc with BOTH ends inside it -- a |C| >= 2 component or a self-looped trivial one , the cycle rule the idfex family 's seed emission rides ) , plus the `canonicalize()` member -- the in-place row compaction ( per-row sort , the write cursor past the kept prefix , each row 's BEGIN slot rewritten ahead of its fill , the trailing resize ) that turns the mechanical rows into the canonical ones .
+#### `scc_analisis_t<version_v>` ( struct ) -- line 224
+- summary: the condensation analysis in one struct : `sccs` ( the component forest ) , `dag_of_sccs` ( the condensation CSR -- a row per component , entries the successor component ids ) , `scc_indexies_of_node` ( the node -> row map ) , `scc_has_cycle` ( the row-bit set for every component holding an arc with BOTH ends inside it -- a |C| >= 2 component or a self-looped trivial one , the cycle rule the idfscc family 's seed emission rides ) , plus the `canonicalize()` member -- the in-place row compaction ( per-row sort , the write cursor past the kept prefix , each row 's BEGIN slot rewritten ahead of its fill , the trailing resize ) that turns the mechanical rows into the canonical ones .
 - style: data carrier for the two faces below ( the "no data-only structs" rule 's exception -- it IS the answer ) ; the canonicalize member is the shared tail any client holding a mechanical answer may ride .
 
-#### `calculate_strongly_connected_components_analisis(edge_of_node_)` -- line 251
+#### `calculate_strongly_connected_components_analisis(edge_of_node_)` -- line 249
 - summary: the MECHANICAL condensation : rides the with_index pair , then ONE view pipeline over `joined_edge_range()` -- `transform ( scc_of [ from ] , scc_of [ to ] )` -- feeding the count and the fill sweeps , each entry branching on `from != to` : the CROSSING arcs feed the count ( into [ source-scc + 1 ] , the `exchange` exclusive prefix ) and the fill ( each row 's cursor advancing so the trailing total pops -- the `make_basic_inv_forest_callbacked` discipline ) while the INTRA arcs ( from == to ) set the component 's `scc_has_cycle` bit instead . The DAG row of component u lists the successor component id of every CROSSING edge whose source sits in u : duplicates preserved ( the condensation multigraph 's parallel arcs ) , the intra-scc arcs consumed by the bit ( a condensation DAG carries no self loops ) , the slot order the original edge order .
 - complexity: O ( n + m ) over the kernel + the edge walk ( the lazy pipeline rides the sweep twice -- the count and the fill are two O ( E ) consumption walks of the same view ) .
-- strengths: one flat count / prefix / fill arena discipline shared with the csr canon ; the mechanical row IS the brute crossing-multiset oracle 's answer ( the fuzz pins it slot-for-slot ) ; the branch pair rides the view , so no second edges arena and no post-hoc self-loop scrub -- the intra arcs pay for the has_cycle bit the idfex family rides instead of dying in a filter .
+- strengths: one flat count / prefix / fill arena discipline shared with the csr canon ; the mechanical row IS the brute crossing-multiset oracle 's answer ( the fuzz pins it slot-for-slot ) ; the branch pair rides the view , so no second edges arena and no post-hoc self-loop scrub -- the intra arcs pay for the has_cycle bit the idfscc family rides instead of dying in a filter .
 - weaknesses: no junk tolerance ( the family 's clean-rows contract -- the map reads the RAW targets ; the kernel 's own asserts-only ) ; the mechanical rows stay UNSORTED and duplicate-carrying ( the canonical face 's own job ) .
 - style: canon.
 - verified: the battery 's hand shapes ( the crossing rows , the all-intra shape 's empty rows , the empty graph , the compile-time KAT ) + the s85 fuzz 's slot-for-slot crossing-multiset oracle on every random shape + the degenerate rides ; the has_cycle bit pinned by the s86 fuzz 's brute intra-arc scan on every shape .
 
-#### `calculate_strongly_connected_components_cacon_analisis(edge_of_node_)` -- line 290
+#### `calculate_strongly_connected_components_cacon_analisis(edge_of_node_)` -- line 288
 - summary: the CANONICAL condensation DAG -- the mathematical object : every row SORTED , duplicate-free ( the parallel arcs collapse ) , self-loop-free ( the intra-scc arcs never enter -- the analisis build 's own filter ) . the analisis + the struct 's `canonicalize()` ride : per row , the sort , then the write cursor ( which never passes the read cursor -- the skipped slots are exactly the duplicate ids ) collects the kept prefix while the row 's own BEGIN slot is rewritten ahead of its fill ( the lazy basic_index_range walk reads each row 's window before its body writes the slot ) , the trailing resize dropping the holes .
 - complexity: O ( scc-count + m log m ) ( the per-row sorts ) over the analisis 's own O ( n + m ) ; the compaction O ( m ) .
 - strengths: the answer IS the condensation the textbooks spell ( the reverse-topological partial order pins every crossing edge walking DOWN the row ids ) ; the in-place compaction needs no second arena ; the compaction lives in the struct 's own canonicalize member ( any mechanical answer may canonicalize after the fact ) .
@@ -2256,38 +2256,38 @@ Dominance frontiers via the CHK "runner" algorithm, computed as inverse-DF and i
 - strengths/weaknesses: none material.
 - style: canon.
 
-#### `calculate_iterated_dominance_frontiers_given_dominance_frontiers_callbacked(zero_init_zero_out_buf, dominance_frontiers_forest, definion_range, found_idf)` -- line 228
+#### `calculate_iterated_dominance_frontiers_given_dominance_frontiers_callbacked(zero_init_zero_out_buf, dominance_frontiers_forest, definion_range, found_idf)` -- line 231
 - summary: the callback-driven face of the iterated-DF kernel: the same bit-packed arena ( bit 0 = enqueued , bit 1 = emitted , bits 2+ = the packed queue payload ) walks the same worklist , but every newly-found member fires `found_idf(+node, emission_index)` IN DISCOVERY ORDER ( no canonicalization pass ) and the buffer is SELF-CLEANED on return ( the closing sweep exchanges every used slot to zero and strips the two mark bits of every enqueued node ) , so the same n-array can be reused row after row without the caller clearing anything . Returns the member count ; the emission indices are a bijection onto `[0, count)` .
 - complexity: time TYPICAL = WORST = O(n + Sigma DF rows walked by the closure) -- the walk touches each ENQUEUED node 's DF row exactly once , so the honest bound is O(n + the total DF size OF THE CLOSURE 's members) , which on dense frontiers is O(n x DF-row) ; AMORTIZED across the ssa.hpp phi-block family 's row-after-row reuse the ONE buffer is O(n) total ( the zero-out rides the return sweep ) ; BEST O(definition count + members) on trees with near-empty frontiers ( the queue drains without fan-out ) . memory O(1) extra beyond the caller 's n-array -- no output materialization at all ( the count replaces the sorted row ) .
 - strengths: the zero-out discipline is the real contract — the per-row callers ( ssa.hpp 's phi-block family ) ride ONE buffer across all vars ; discovery-order emission spares the sort entirely ; junk definitions still silently drop ( the `node < total_node_count` enqueue guard ) .
 - weaknesses: the discovery order is NOT the sorted order of the plain kernel — callers that need the canonical row must sort themselves ; the `found_idf` contract is not stated in a requires-clause ( the family's other callback kernels carry one ) .
 - style: canon in spirit , the requires-clause gap noted .
 
-### idfex.hpp -- origin: fix ( the author 's experiment , parked under test/ )
-The DF-graph-condensed iterated-dominance-frontier experiment: the cacon condensation prepass ONCE per DF graph , then per def row a priority-queue walk over the condensation dag with the `scc_has_cycle` emission bit . The verdict the s86 round pins : the member SETS equal the plain kernel 's on every shape ; the walk reads each visited component 's dag row exactly once -- the SAME entries a plain FIFO reads ( the probe 's per-query identity : pq reads == fifo reads , 3200 / 3200 ) , so the priority order buys nothing in reads ; the real per-row saving is the intra-scc entries the dag rows never carry ( ~54 % of the plain kernel 's reads on fat random frontiers ) , paid back by the O ( n + 3m ) prepass -- the break-even rides the rows-per-prepass count ( measured ~7-8 rows on the probe 's shapes ) .
+### idfscc.hpp -- origin: fix ( the author 's collect of the idfex round , moved out of test/ , the pq dropped )
+The DF-graph-condensed iterated-dominance-frontier family: the cacon condensation prepass ONCE per DF graph , then per def row a single-buffer FIFO walk over the condensation dag with the `scc_has_cycle` emission bit . The verdict the s86 round pinned ( and the author 's collect RODE : the priority queue is GONE ) : the member SETS equal the plain kernel 's on every shape ; the walk reads each visited component 's dag row exactly once -- the SAME entries a plain FIFO reads ( the probe 's per-query identity : pq reads == fifo reads , 3200 / 3200 ) , so the priority order bought nothing in reads and the collect deleted the heap ; the real per-row saving is the intra-scc entries the dag rows never carry ( ~54 % of the plain kernel 's reads on fat random frontiers ) , paid back by the O ( n + 3m ) prepass -- the break-even rides the rows-per-prepass count ( measured ~7-8 rows on the probe 's shapes ) .
 
-#### `calculate_iterated_dominance_frontiers_given_dominance_frontiers_callbacked_experiment(zero_init_zero_out_buf, uninit_buffer, dominance_frontiers_scc, definion_range, found_idf)` -- line 39
-- summary: the condensed walk : the def row maps to seed components through `scc_indexies_of_node` ( the junk guard mirrors the plain kernel 's own ) ; the worklist runs over the condensation `dag_of_sccs` rows driven by a `std::ranges::push_heap` / `pop_heap` MAX-HEAP on the component ids in the `uninit_buffer` arena -- every relaxed dag edge carries included = true ( an ENTERED component 's members all enter the answer ) while a seed component emits only through the `scc_has_cycle` bit ( a component on a cycle throws its whole member row in , an acyclic seed component emits nothing on its own ) ; the mark half keeps the plain kernel 's own packing discipline ( bit 0 = enqueued , bit 1 = emitted , the record slots `|= node << 2` , the closing sweep zeroing marks + slots ) while the heap arena is UNINITIALIZED scratch by contract ( stale pops stay ) . `found_idf` fires PER EMITTED COMPONENT ( the caller expands the members ) , so the returned count is the component count , NOT the member count .
-- complexity: prepass ( the cacon analisis , once per df graph ) O ( n + m ) + per-row O ( visited components + the dag rows they scan ) ; the heap adds O ( log ) per enqueue over a plain fifo 's O ( 1 ) -- the reads stay identical ( the probe 's identity ) .
-- strengths: the scc_has_cycle bit IS the exact cycle rule ( the trivial-no-cycle seed component stays quiet , a cycle component 's member row enters , an entered component 's member row enters ) ; the per-row reads strictly fewer than the plain kernel 's ( the intra-scc entries + the collapsed parallel arcs never enter a canonical dag row ) ; the mark half rides the plain kernel 's in-place packing discipline verbatim -- ONE buffer reused across rows , zeroed on return .
-- weaknesses: the count is component emissions ( a pair-count caller must expand the members itself ) ; the emission order is heap-pop order ( component-grouped , NOT the plain kernel 's discovery order -- the SET is the contract ) ; the max-heap pops the LARGEST id first -- along the reverse-topological ids that is a topologically-EARLIEST component , the opposite of a sinks-first walk ( a `less` comparator would visit the topologically-last first -- either order reads the same rows ) .
+#### `calculate_iterated_dominance_frontiers_given_dominance_frontiers_callbacked_scc_condenced(zero_init_zero_out_buf, dominance_frontiers_scc, definion_range, found_idf)` -- line 36
+- summary: the condensed walk : the def row maps to seed components through `scc_indexies_of_node` ( the junk guard mirrors the plain kernel 's own ) ; the worklist runs over the condensation `dag_of_sccs` rows driven by a plain FIFO over the packed records ( `work_que[work_tail++] |= node << 2` written at enqueue , `buf[work_head++] >> 2` consumed head-first ) -- every relaxed dag edge carries included = true ( an ENTERED component 's members all enter the answer ) while a seed component emits only through the `scc_has_cycle` bit ( a component on a cycle throws its whole member row in , an acyclic seed component emits nothing on its own ) ; the ONE buffer keeps the plain kernel 's own packing discipline ( bit 0 = enqueued , bit 1 = emitted , the record slots `|= node << 2` , the closing sweep zeroing marks + slots ) -- the landing fix : the `queue_count` the author 's collected draft referenced was undeclared ( the fifo `work_tail` is the bound ) . `found_idf` fires PER EMITTED COMPONENT ( the caller expands the members ) , so the returned count is the component count , NOT the member count .
+- complexity: prepass ( the cacon analisis , once per df graph ) O ( n + m ) + per-row O ( visited components + the dag rows they scan ) ; a plain fifo 's O ( 1 ) per record ( the heap 's O ( log ) is gone with the heap -- the reads were identical anyway ) .
+- strengths: the scc_has_cycle bit IS the exact cycle rule ( the trivial-no-cycle seed component stays quiet , a cycle component 's member row enters , an entered component 's member row enters ) ; the per-row reads strictly fewer than the plain kernel 's ( the intra-scc entries + the collapsed parallel arcs never enter a canonical dag row ) ; the single buf rides the plain kernel 's in-place packing discipline verbatim -- ONE buffer of scc-count words reused across rows , zeroed on return .
+- weaknesses: the count is component emissions ( a pair-count caller must expand the members itself ) ; the emission order is fifo record order ( component-grouped , NOT the plain kernel 's discovery order -- the SET is the contract ) .
 - style: canon in spirit ( the experiment 's own voice ) , the count-vs-members gap noted .
-- verified: the battery 's idfex block ( the condensation KAT , the emission counts 3 / 2 / 0 , the mark-half zero-out , the junk defs ) + the s86 fuzz ( the plain kernel 's answer-set oracle , the has_cycle brute scan , the reuse discipline , the degenerate shapes ) + the probe ( 3200 queries x 3 seeds , 0 set mismatches , pq-reads == fifo-reads on every query ) .
+- verified: the battery 's idfex block ( the condensation KAT , the emission counts 3 / 2 / 0 , the zero-out , the junk defs ) + the s86 fuzz ( the plain kernel 's answer-set oracle , the has_cycle brute scan , the reuse discipline , the degenerate shapes ) + the s87 fuzz ( the returned emission-count oracle : the count = the callback rides ) + the probe ( 3200 queries x 3 seeds , 0 set mismatches , pq-reads == fifo-reads on every query ) .
 
-#### `calculate_blocks_of_phis_experiment(dominance_frontiers, write_blocks_of_var)` -- line 98
-- summary: the per-var driver : the cacon prepass ONCE for the whole df graph , the ONE 2n buf riding every write row ( the first half the marks + the packed record , the second the heap arena ) , the found_idf callback expanding each emitted component 's member row into the inverted edges -- the row content is the SET the plain `calculate_blocks_of_phis` emits .
+#### `calculate_blocks_of_phis_scc_condenced(dominance_frontiers, write_blocks_of_var)` -- line 83
+- summary: the per-var driver : the cacon prepass ONCE for the whole df graph , the ONE scc-count buf riding every write row ( the marks + the packed records in the same words -- the collect dropped the heap , so the buf shrank from 2n to the dag-of-sccs count ) , the found_idf callback expanding each emitted component 's member row into the inverted edges -- the row content is the SET the plain `calculate_blocks_of_phis` emits .
 - complexity: O ( n + m ) prepass + the per-row walk + O ( members ) expansion ; the buffer amortized across all rows .
-- strengths: the prepass amortization is the experiment 's whole point -- the condensation is paid once per df graph , not once per row .
+- strengths: the prepass amortization is the family 's whole point -- the condensation is paid once per df graph , not once per row .
 - weaknesses: `total_pair_count` accumulates the COMPONENT emissions ( not the expanded pairs ) -- the vestigial counter the plain family also discards .
 - style: mirrors the plain `calculate_blocks_of_phis` shape verbatim .
-- verified: the battery 's rows-vs-plain set equality + the s86 fuzz rides the kernel under it .
+- verified: the battery 's rows-vs-plain set equality + the s87 fuzz ( the caller faces vs the plain family on the live cfg-derived dfs + the random forests , the rows compared as sets ) .
 
-#### `calculate_phis_of_block_experiment(dominance_frontiers, write_blocks_of_var)` -- line 129
-- summary: the inverted face : the experiment 's driver + `make_inv` -- the block -> vars rows .
+#### `calculate_phis_of_block_scc_condenced(dominance_frontiers, write_blocks_of_var)` -- line 112
+- summary: the inverted face : the driver + `make_inv` -- the block -> vars rows . the landing fix : the collected draft defined this face TWICE , the second body recursed into itself ( an infinite-recursion twin of the first ) -- the duplicate is gone .
 - complexity: as the driver + the inversion .
 - strengths/weaknesses: none material beyond the driver 's own .
 - style: canon ( the plain family 's own inversion spelling ) .
-- verified: the battery 's verbatim row pins ( the rows equal the plain `calculate_phis_of_block` 's on the hand shape ) .
+- verified: the battery 's verbatim row pins ( the rows equal the plain `calculate_phis_of_block` 's on the hand shape ) + the s87 fuzz ( the inverted face vs the plain family on the random shapes ) .
 
 **No data-only structs.**
 
@@ -4372,3 +4372,4 @@ biconnect.hpp, bits.hpp, constraints.hpp, cut.hpp, dependence.hpp, distances.hpp
 - The files that originate in MAIN (author style, but may have been modified in fix):
 
 algo.hpp, alllib.hpp, base.hpp, bdeps.hpp, bijective.hpp, cd.hpp, color.hpp, csr.hpp, deps.hpp, dijkstra.hpp, dom.hpp, dot.hpp, dsu.hpp, idf.hpp, loop.hpp, optimize.hpp, rdeps.hpp, reach.hpp, regalloc.hpp, scc.hpp, search.hpp, sequence.hpp, ssa.hpp, ssa_destruct.hpp, stated.hpp, udeps.hpp
+

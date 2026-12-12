@@ -68,7 +68,7 @@ calculate_iterated_dominance_frontiers_given_dominance_frontiers_callbacked_scc_
     if (scc_member < dominance_frontiers_scc.scc_indexies_of_node.size())
       enq_work(dominance_frontiers_scc.scc_indexies_of_node[scc_member], false);
 
-  while (work_head < queue_count)
+  while (work_head < work_tail)
     for (uintlen_t node : dominance_frontiers_range[deq_work()])
       enq_work(node, true);
 
@@ -114,16 +114,6 @@ MJZ_CX_FN treversal_result_t<version_v> calculate_phis_of_block_scc_condenced(
     const basic_forest_t<version_v, Rvdf> &write_blocks_of_var) noexcept {
   return calculate_blocks_of_phis_scc_condenced<version_v>(dominance_frontiers,
                                                            write_blocks_of_var)
-      .make_inv(dominance_frontiers.node_count());
-}
-
-template <version_t version_v, class Rdf = std::span<const uintlen_t>,
-          class Rvdf = std::span<const uintlen_t>>
-MJZ_CX_FN treversal_result_t<version_v> calculate_phis_of_block_scc_condenced(
-    const basic_forest_t<version_v, Rdf> &dominance_frontiers,
-    const basic_forest_t<version_v, Rvdf> &write_blocks_of_var) noexcept {
-  return calculate_phis_of_block_scc_condenced<version_v>(dominance_frontiers,
-                                                          write_blocks_of_var)
       .make_inv(dominance_frontiers.node_count());
 }
 

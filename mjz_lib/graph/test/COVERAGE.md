@@ -119,26 +119,62 @@ in the download .
   are the sortedness / early-exit arms the random shapes rarely flip --
   classified , not chased .
 
-## the idfex round ( this round )
+## the idfex round + the s87 caller completion round ( the author 's collect landed as graph/idfscc.hpp , the pq dropped , the _scc_condenced names )
 
-- idfex.hpp ( the author 's idf experiment : the condensed iterated-df
-  kernel + the two caller faces ) lands at **100.00 % of 35
-  line-instances** in the fuzz TU ( the same --coverage at -O0
-  discipline , two 40-iteration runs , seeds 7 and 8 , 0 fails ) -- the
-  s86 round 's faces feed every arm : the live cfg-derived rows ( the
-  random forests with the richer scc structure ) , the junk-def guard
-  ( -1 / past-the-end ) , the degenerate shapes ( the empty forest with
-  junk defs , the lone node , the self loop , the 2-cycle -- the seed
-  emission 's cycle bit and the acyclic quiet arm both lit ) .
+- idfscc.hpp ( the author 's collect of the idf experiment : the
+  condensed iterated-df kernel + the two caller faces ) lands at
+  **100.00 % of 119 line-instances , 100 % of 64 branches** in the fuzz
+  TU ( the same --coverage at -O0 discipline , two 40-iteration runs ,
+  seeds 7 and 8 , 0 fails ) -- the number moved up from 35 : the s86
+  round rode the kernel alone ( the caller faces lived only in the
+  battery 's one pinned shape ) , the s87 round now rides them against
+  the PLAIN family on the live cfg-derived dfs + the random forests
+  with random write rows , so the whole file 's 119 line-instances
+  count and cover . the faces feed every arm : the live cfg-derived
+  rows ( the random forests with the richer scc structure ) , the
+  junk-def guard ( -1 / past-the-end ) , the degenerate shapes ( the
+  empty forest with junk defs , the lone node , the self loop , the
+  2-cycle -- the seed emission 's cycle bit and the acyclic quiet arm
+  both lit ) , and the kernel 's returned emission-count oracle ( the
+  count = the callback rides ) .
 - scc.hpp re-checked with the has_cycle build on the tree : **100.00 %
   of 518 line-instances , 100 % of 124 branches** -- the from == to
   branch pair ( the crossing count / fill vs the has_cycle bit ) rides
   every analisis call the s86 round makes ( the cacon prepass per df
   forest ) , and the s85 round 's own degenerate rides still light the
   empty arms .
-- the s86 fuzz section itself runs 94.81 % of 77 ( the uncovered lines
-  are the fail-path arms the oracles never trip -- the battery 's KAT
-  covers the same contracts statically ) .
+- the s86 fuzz section itself runs 94.81 % of 77 and the s87 section
+  runs 92.59 % of 81 ( the uncovered lines are the fail-path arms the
+  oracles never trip -- the battery 's KAT covers the same contracts
+  statically ) . the s87 's ASAN+UBSAN gate : the focused TU , 3 seeds
+  x 40 iterations , clean .
+
+## the analysis pipeline round ( this round , the author 's pipeline ask )
+
+- analysis_pipeline.hpp ( THE SIMPLE ANALYSIS PIPELINE , the test-tree
+  exception the consumer tree imports ) lands at **100.00 % of 42
+  line-instances / 100 % of 44 calls** in the fuzz TU alone ( the same
+  --coverage at -O0 discipline , one 30-iteration seed-90210 run ,
+  174,527 checks , 0 fails ) -- the s88 round rides BOTH entry faces on
+  the live random graphs ( the delegation identity compares every
+  member against its own direct kernel call , so every stage 's every
+  arm fires ) , the entries twin , and the degenerate shapes through
+  the SAME faces ( the empty graph , the single node , the self-loop ,
+  the edgeless triple ) .
+- the s88 fuzz section itself runs 89.91 % of 109 ( the uncovered
+  lines are the fail-path arms the oracles never trip -- the battery
+  's block covers the same contracts statically ) . the round 's
+  ASAN+UBSAN gate : the focused TU , 2 seeds x 400 iterations , clean .
+- THE ROUND 'S CATCHES ( the oracle bug class , both real finds , both
+  in the ORACLE not the lib ) : the textbook loop flood mis-seeded the
+  self-loop ( re-seeding u == h floods the header 's OUTSIDE preds into
+  the loop -- the kernel 's own `work_stack[u] & 1` skip is the
+  discipline ) , and the pure-textbook flood admits an UNREACHABLE
+  outside pred hanging into the loop region ( the kernel 's interval
+  filter -- the flood walks only preds the header dominates -- IS the
+  contract ; the s12b round 's weaker oracle already knew to stay
+  weak ) . both fixed in the round 's own oracle + the battery 's
+  oracle , the contract-faithful spelling now commented in place .
 
 ## the consteval ruling ( unchanged )
 

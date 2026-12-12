@@ -22,19 +22,21 @@ SOFTWARE.
 */
 
 // the s86 round of the graph fuzz campaign : the author 's idf experiment
-// ( idfex.hpp ) -- the condensed iterated-df face over the df-graph 's
-// cacon condensation + the priority-queue walk , the scc_has_cycle
+// ( the collected graph/idfscc.hpp , once test/idfex.hpp , now the
+// _scc_condenced names ) -- the condensed iterated-df face over the
+// df-graph 's cacon condensation ( the pq walk GONE in the collect -- the
+// pq verdict rode : the reads are the fifo 's ) , the scc_has_cycle
 // emission bit . the oracle : the plain callbacked kernel 's own answer
 // SET on the same df forest and the same def rows ( the sets must match ,
 // the emission orders may not ) ; the has_cycle bit against the brute
-// intra-arc scan ; the buffer discipline ( ONE 2n buf reused across rows ,
+// intra-arc scan ; the buffer discipline ( ONE buf reused across rows ,
 // all-zero after every ride ) ; the junk-def guard ; the degenerate
 // shapes ( the empty forest , the lone node , the self loop , the 2-cycle )
 // on the same lambdas .
 #ifndef MJZ_SRC_GRAPH_TEST_graph_fuzz_idf_s86_idfex_round_FILE_
 #define MJZ_SRC_GRAPH_TEST_graph_fuzz_idf_s86_idfex_round_FILE_
 
-#include "../../idfex.hpp"
+#include "../../../idfscc.hpp"
 #include "../fuzz_common.hpp"
 #include "../fuzz_graph_gen.hpp"
 #include "../fuzz_state.hpp"
@@ -85,17 +87,17 @@ static void s86_idfex_round(fuzz_state_t &st) {
       g_checks++;
     }
     // the experiment : ONE buf for TWO rides ( the reuse contract ) --
-    // the first half the marks + the packed zero-out record , the second
-    // half the heap arena .
+    // the first half the marks + the packed zero-out record -- the author 's
+    // collected idfscc.hpp dropped the heap arena ( the pq verdict rode :
+    // the reads are the fifo 's ) , ONE buffer of scc-count words now .
     std::vector<uintlen_t> buf(2 * fn, 0);
     auto ride_ = [&](std::vector<uintlen_t> &got) noexcept {
       got.clear();
-      return calculate_iterated_dominance_frontiers_given_dominance_frontiers_callbacked_experiment<
-          pi_version_v>(buf, std::span(buf).subspan(fn), an, defs,
-                        [&](uintlen_t scc, uintlen_t) noexcept {
-                          for (uintlen_t m : an.sccs.range()[scc])
-                            got.push_back(m);
-                        });
+      return calculate_iterated_dominance_frontiers_given_dominance_frontiers_callbacked_scc_condenced<
+          pi_version_v>(buf, an, defs, [&](uintlen_t scc, uintlen_t) noexcept {
+        for (uintlen_t m : an.sccs.range()[scc])
+          got.push_back(m);
+      });
     };
     std::vector<uintlen_t> got{};
     ride_(got);

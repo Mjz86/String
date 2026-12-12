@@ -1,4 +1,214 @@
-# the session summary ( fix branch , 2026-12-12 , the idfex round : the author 's 490d5e7 experiment examined , fixed , fuzzed , and the pq verdict measured )
+# the session summary ( fix branch , 2026-12-12 , the corrected pipeline round + the third messenger wave : the testing pipeline + the tests organization + the docs concision + the idfscc-in-minijzc ride + the lox branch + the watcher , the archive as 7z )
+
+the file 's shape : one record per session , NEWEST FIRST -- the ask ,
+where the round stood at open , what shipped , the gates , the docs ;
+the prior records follow unedited below ( their numbers are the facts
+as measured in their own rounds -- the CURRENT gates and the verdict
+the next session should inherit live in CONTINUE.md 's head ) .
+
+## the ask
+
+verbatim : " give the 7z , and analizing this , make a simple pipeline
+( btw add this file to algo ) , in test , and make the minijzc side
+use the new pipeline " . the first draft read it as an ANALYSIS
+pipeline ( the one-call analysis bundle ) -- the round landed it ,
+committed , and the post-commit fetch answered the author 's SEVEN
+task commits ( the mid-session landing , the 8a63759 lesson live ) ,
+158f1cc the re-read verbatim : " btw by pipeline in test i emant a
+testing of the graph lib , and idfscc should b added to algo , and
+use idfscc in the minijzc " -- the round was RE-TARGETED : the
+simple TESTING pipeline , the idfscc-to-ALGO ( already the earlier
+round 's entry ) , the IDFSCC ride in minijzc , 8954087 no test
+files in ALGO , 3071087 the tests organization + the docs
+readability , 3695ba4 / 49562b0 the IMPORTANT concision ( the
+frequent-only list ) , 8a63759 the upstream scolding + his-drafts
+lesson , 3ad56a5 lessons.md . the local trio was rebased on his tip
+and the correction landed as the follow-up commit .
+
+## where the round stood at open
+
+- origin/fix @ 8a773d8 ( the open fetch answered nothing ) under the
+  two local rounds ; the author 's seven commits landed DURING the
+  first draft 's fuzzing -- caught by the post-commit fetch ( the
+  loop discipline held ) .
+- the minijzc side : main @ 3c933e3 ( the CLI round ) , the vendored
+  mjz_lib ABSENT ( the fresh-clone-first task standing ) .
+
+## what shipped
+
+- THE FIRST DRAFT ( the analysis pipeline , kept as green test
+  material ) : graph/test/analysis_pipeline.hpp -- the one-call
+  analysis bundle ( preds -> idoms , the from_entry / from_entries
+  pair -> dom forest -> intervals -> loops + nesting -> frontiers )
+  , the shared tail stated once ; the battery 's analysis_pipeline
+  block + the s88 fuzz round ( the delegation identity , the
+  independent idom reference , the definition oracles , the entries
+  twin , the degenerates ) . the round 's two oracle catches (
+  the textbook loop flood vs the kernel 's interval-filtered
+  contract -- the self-loop seed + the unreachable outside pred )
+  moved to lessons.md with the rework . gates : battery 12/0 , fuzz
+  60x4 clean , strict clean on the new files , ASAN+UBSAN focused
+  clean , the file 100.00 % of 42 line-instances in the fuzz TU .
+  its ALGO exception entry was REMOVED at the re-read ( 8954087 :
+  no test files in algo , the rule restored verbatim ) .
+- THE TESTING PIPELINE ( the corrected ask ) :
+  graph/test/pipeline.hpp -- THE SIMPLE TESTING PIPELINE of the graph
+  lib , the one-call face that runs the whole runtime testing in
+  order ( the battery suites -> K fuzz windows off a seed base ->
+  ONE verdict ) , the --iters / --seeds / --seed / --quiet knobs
+  riding the cmdline face , the plain-call + argv forms ; the
+  build-time gates ( strict / ASAN / coverage ) stay the box
+  protocol 's business . the alllib.hpp banner carries the face
+  next to the fuzz / AES runners .
+- THE ORGANIZATION ( 3071087 ) : TESTS.md -- the mechanical
+  test-location index ( every round + suite scanned for the KERNEL
+  SYMBOLS it calls , mapped to the declaring lib file -- the include
+  graph is useless here , every TU rides the aggregate import ; the
+  per-file reverse map + the per-round family list + the gap audit :
+  0 TRUE gaps -- the retired carriers / printers / aggregators hand
+  -noted , the non-canonical-name files hand-noted ) ,
+  regenerable by scripts/gen_tests_md.py after any new round .
+- THE DOCS CONCISION : IMPORTANT.md reworked to the FREQUENT SIX (
+  compact -- the upstream check ( the 8a63759 scolding ) , the
+  author 's drafts may not compile ( + the idfscc collect merged ) ,
+  the square-bracket aggregate order , the CSR N vs N+1 , the stale
+  binary , the doc-readability requirement ) , 116 lines ; the 26
+  uncommon traps + their full stories moved to lessons.md ( the
+  3ad56a5 ask -- lessons.md joined the files list , the uncommon
+  pitfalls + lessons archive ) ; CONTINUE.md compacted ( the state
+  first , the one-line todo ledger -- 184 todos , the 16 -item
+  improvement ledger one line each , the form never the content ) ;
+  this record .
+- THE MINIJZC RIDE ( the corrected ask -- see the minijzc tree 's
+  own CONTINUE / SUMMARY ) : the vendor re-synced to the round 's tip
+  ; ssa_generic 's calculate_phi_placements now rides the CONDENSED
+  calculate_blocks_of_phis_scc_condenced ( the idfscc verdict 's
+  amortized caller -- ONE prepass , MANY rows ) with the plain twin
+  kept as the differential ; the ported gates green , the placement
+  -order change ( the condensed rows ' fifo order ) re-baselined .
+- THE 7Z : String_fix_<tip>.7z ( the repo incl .git ) + the minijzc
+  side ( the vendored tree + build/ ) -- the archive protocol
+  resumed in 7z form per the ask , the form recorded in the
+  protocol line .
+
+- THE THIRD WAVE ( 361eeaf..66209ff -- the author landed TEN more
+  prompt commits DURING the corrected round , the git-as-messenger
+  pattern he himself named in 89fb722 : git as the message TX , the
+  fetch loop as the RX ) , answered : 361eeaf " did algo.md have an
+  entry for idfscc.hpp saying its fix born ? " -- YES , verified : "
+  ### idfscc.hpp -- origin: fix ( the author 's collect of the idfex
+  round , moved out of test/ , the pq dropped ) " ; 34b5eb8 -- the
+  note 's delivery line now says 7z ; 8516cdd -- TODO.md created ( the
+  checklist : the action items first , the 184-todo per-file ledger +
+  the 16-item improvement ledger moved in AS CHECKBOXES -- 202 boxes )
+  , the IMPORTANT file map split ( CONTINUE = the state + the protocol
+  , TODO.md = the todos ) , CONTINUE trimmed to 109 lines ; b8f2b92 +
+  86e380d -- the fresh no-base lox branch created in minijzc ( the
+  empty initial commit 5cc0a91 , no base , empty content ) , the LOX
+  COMPILER itself ruled NEXT SESSION ( the checklist 's head entry :
+  the crafting-interpreters Lox USING SSA in the mjz_lib style ) ;
+  bd71a03 -- the not-checking-upstream pitfall : already the round 's
+  frequent entry ; 89fb722 / 982ac7d / 66209ff -- the upstream ALERT
+  ask answered with the scheduler ( a watcher job polling both repos
+  -- the platform caps it at ~3 triggers / day so it rides every 8h ;
+  the intra-session checks ride the fetch loop at every commit / gate
+  , and the author 's messenger pattern ( the empty prompt commits )
+  IS the interrupt channel -- the fetch is the RX ) .
+- the minijzc ride gates re-stated ( the ported tree ) : units 6495/0
+  , selftest 208/0 , demo 206/0 , the fuzz windows + kernels + THE
+  STRONG GATE clean ( the native byte-compare -- the condensed ride
+  changes nothing observable ) .
+
+## the prior round ( 2026-12-12 , the idfscc landing round + the wrap-up : the author 's collect examined / landed / fuzzed , the condense verdict answered with numbers , the docs-quality pass )
+
+## the ask
+
+two turns , riding the standing protocol ( the upstream loop at open /
+per-commit / close , the four docs , one last loop check ) : the
+standing " examine the upstream , test it and more " turn -- the fetch
+answered origin/fix moved 490d5e7 -> 8a773d8 : the author 's collect
+of our idfex round ( the experiment moved out of test/ as
+graph/idfscc.hpp , the pq dropped , the _scc_condenced names , the
+two caller faces , the s86 fuzz + the battery 's idfex block + the
+four docs re-taken , scc.hpp 's has-cycle build line adjusted ) plus
+his one-line IMPORTANT.md edit ( the before-each-fuzz-round loop
+point ) . then the wrap-up ask , verbatim the round closed on : " so
+does condence help -- btw omit the zip -- i want this session to
+improve the quality of continue md , algo md and session md , also
+improve the pitfall part of important md " .
+
+## where the round stood at open
+
+- origin/fix @ 8a773d8 -- the collect landed the experiment under
+  its new name but HALF-SPELLED : the tree did NOT COMPILE ( the fifo
+  loop referencing an undeclared queue_count -- the work_tail bound
+  was always the spelling ) , the same face defined TWICE with the
+  second body recursing into ITSELF ( the self-recursive duplicate
+  calculate_phis_of_block_scc_condenced ) , the stale test/-relative
+  includes , the s86 / battery call sites still speaking the
+  _experiment names against the collect 's _scc_condenced ones .
+- the author 's SEMANTIC core stood as authored : the cacon prepass
+  once per df graph , the seed emission through the scc_has_cycle bit
+  , the fifo walk with the plain kernel 's own bit-packing discipline
+  ( bit 0 = enqueued , bit 1 = emitted , the records |= node << 2 ) .
+  the pq deletion was his own verdict call -- the probe 's numbers
+  had already shown the pq buys nothing ( below ) .
+
+## what shipped
+
+- THE LANDING ( 900dd08 , one commit , the round folded ) : the four
+  landing fixes style-faithfully ( the queue_count -> the work_tail
+  bound , the duplicate deleted , the includes repointed at
+  graph/idfscc.hpp , the call sites renamed to the collect 's
+  _scc_condenced faces ) ; the s87 caller round re-applied on the
+  collected API ( the blocks-of-phis / phis-of-block condensed faces
+  vs the plain family on the live cfg-derived dfs + the random
+  forests , the random write rows , the rows compared as sets --
+  plus the returned emission-count oracle : the count = the callback
+  rides ) ; the s86 round adapted to the collected names .
+- THE GATES : battery 12/0 ; the fuzz TU 60 iters x 4 seeds 0 fails ;
+  ASAN+UBSAN clean on the focused s87 TU ( 3 seeds x 40 iters ) ;
+  COVERAGE : idfscc.hpp 100.00 % of 119 line-instances + 100 % of 64
+  branches , scc.hpp 100.00 % of 518 + 100 % of 124 ( the has_cycle
+  branch pair lit ) , the s86 section 94.81 % of 77 and the s87
+  section 92.59 % of 81 ( the untripped fail-arms ) ; the post-commit
+  loop : behind 0 , clean .
+- THE DOCS : the ALGO entries ( the idfscc family + the pq-gone note ,
+  the collect 's landing fixes in the entries ) ; the COVERAGE idfscc
+  round ; the commit message carries the full record .
+- THE WRAP-UP ( this continuation , the ask above ) : the verdict
+  re-measured and answered ( the block below ) ; the battery re-run
+  12/0 ; THE DOCS QUALITY PASS -- ALGO ( the file map 54 fix files ,
+  the group heading , the re-anchored scc + idf line refs 209 / 224 /
+  249 / 288 / 231 , the idfex -> idfscc mentions ) , CONTINUE ( the
+  head restated to the landed state , the zip protocol 's waiver
+  recorded , the ledger anchors fixed , the idfscc todo section
+  added ) , SESSION_SUMMARY ( this preamble + the record ) , IMPORTANT
+  ( the pitfalls ' preamble + the blank-line layout + two new entries
+  ) ; the zip omitted per the author 's ask .
+- THE VERDICT , THE LOWER-BOUND ANSWER ( " so does condense help " ,
+  measured twice -- the idfex round and this wrap-up 's fresh 3-seed
+  re-run , 400 trials x 8 rows each : 0 set mismatches , 0 reuse
+  breaks ) : the reads of a worklist IDF walk are a SET question ,
+  not an order question -- the entered-row set is order-independent (
+  the pq twin read EXACTLY the fifo 's entries , 3200 / 3200 per seed
+  on both runs ) , so the fifo sits ON the read lower bound and no
+  ordering buys reads back ; the only lever is what the ROWS carry --
+  the condensation cuts the intra-scc entries ( 53-57 % of the plain
+  kernel 's per-query reads on these shapes ) and collapses the
+  parallel arcs , the per-query units drop ~2x ( 47-50 entries / 18
+  visits -> 12-14 / 7-8 ) , but the cacon prepass pays n + 3m up
+  front ( ~277 units on n ~= 27 , m ~= 83 ) . the arithmetic : a
+  COLD one-shot query loses ~4x ; the break-even is ~7-8 rows per
+  prepass ( the fat per-var frontier -- the ssa.hpp shape : 8 rows
+  measured 667 / 696 / 679 plain vs 596 / 608 / 580 condensed units ,
+  the 10-15 % win ) ; the pq 's ~15-16 heap ops per query would have
+  halved the win . ANSWER : the condensation helps ONLY the amortized
+  caller -- ONE prepass , MANY rows ( the blocks-of-phis /
+  phis-of-block faces ARE that caller ) ; the one-shot caller loses ,
+  and the priority queue always loses .
+
+## the prior round ( 2026-12-12 , the idfex round : the author 's 490d5e7 experiment examined , fixed , fuzzed , and the pq verdict measured )
 
 ## the ask
 
