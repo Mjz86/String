@@ -1,0 +1,157 @@
+# Compiler Design Notes: SSA, Edge Definitions, and Per-Expression Qualifiers
+
+I'm exploring a new compiler design, unrelated to my previous projects. One of its central design decisions is to use SSA during semantic analysis itself, rather than treating SSA merely as a later optimization-oriented IR.
+
+## 1. Per-expression variable qualifiers
+
+A particularly unusual aspect of my language is that variable qualifiers are tracked per expression, rather than being fixed properties of variables or lexical scopes.
+
+For example, a variable can be used, dropped, and initialized again:
+
+```text
+use(x);
+drop(x);
+init(x);
+```
+
+Here:
+- `drop(x)` requires `x` to be initialized and makes it uninitialized.
+- `init(x)` requires `x` to be uninitialized and makes it initialized.
+- These are ordinary functions, not special compiler intrinsics.
+
+Consequently, variable lifetimes and initialization states are much more flexible than those imposed by conventional lexical scopes.
+
+I want SSA to help analyze these qualifier transitions and establish their consistency across control-flow paths.
+
+At every merge point, phis must establish a consistent incoming state. If a variable is initialized on one path, its state must be compatible with its state on every other incoming path. If the states cannot be reconciled, the program is invalid.
+
+I don't necessarily want to accept every theoretically valid program. Some programs may require proving nontrivial properties of their execution to establish qualifier consistency, and I am comfortable rejecting programs for which the compiler cannot establish the required guarantees.
+
+## 2. Exception semantics and cleanup
+
+Any function may throw.
+
+My current exception model has an important property:
+
+- On normal return, `inout` arguments retain their normal post-call state.
+- On exceptional return, `inout` arguments become uninitialized.
+- Ordinary `in` arguments are unaffected by this rule.
+
+Additionally, `inout` arguments must not alias one another or conflict with other arguments referring to the same variable. For example, passing `x` as `inout` while also passing `x` as `in` or another `inout` argument is forbidden.
+
+Destructors should ideally be non-throwing, since this greatly simplifies cleanup. If an exception nevertheless escapes an uncaught cleanup boundary, termination is a possible policy.
+
+Because any function may throw, cleanup generation must account for the qualifier state at the precise program point where an exception can occur. Different exceptional paths may require different cleanup operations.
+
+This is one of the main reasons I want SSA available during semantic analysis: I need to know the exact qualifier state at each relevant point in the control-flow graph.
+
+## 3. The problem of edge-defined values
+
+My IR instructions are more expressive than conventional three-address instructions.
+
+A single instruction can simultaneously:
+1. Consume SSA inputs.
+2. Perform an operation or call.
+3. Branch to multiple successors.
+4. Produce different SSA outputs depending on which successor is taken.
+
+A generic representation is conceptually:
+
+```text
+[SSA inputs], operation {
+    successor_1: [edge outputs],
+    successor_2: [edge outputs],
+    ...
+}
+```
+
+This is especially important for throwing functions.
+
+Consider:
+
+```text
+x1 = f(x0)
+```
+
+The function may return normally or unwind, and the conceptual post-call state of `x` differs between these outcomes.
+
+For example:
+
+```text
+normal edge: x = initialized_value
+unwind edge: x = uninitialized_value
+```
+
+I want to represent these as edge-defined values, rather than introducing an entirely separate mechanism for exceptional control flow.
+
+There are two important cases:
+
+- **Edge-specific definitions:** A value is defined exclusively on one outgoing edge.
+- **Superposition definitions:** A conceptual SSA definition has different possible values depending on which outgoing edge is taken.
+
+A superposition is not an ordinary usable SSA value. It must be resolved by a phi in the appropriate successor block before it can be used as an ordinary value.
+
+The phi therefore has two responsibilities when consuming a superposition:
+1. Select the appropriate incoming value based on the predecessor edge.
+2. Resolve the edge-dependent interpretation into an ordinary SSA value.
+
+This is not an additional operation like a `qhi`. It is part of the semantics of phi when its operand is a superposition.
+
+Ordinary edge-specific definitions do not require this special interpretation.
+
+## 4. Phi placement and SSA construction
+
+I am considering extending conventional iterated dominance frontier computation.
+
+For a conceptual variable `v`, define:
+
+- `D(v)`: blocks containing ordinary definitions of `v`.
+- `U(v)`: blocks receiving a superposition of `v` from at least one predecessor.
+
+My proposed phi-placement set is:
+
+\[
+IDF(D(v)\cup U(v))\cup U(v)
+\]
+
+The motivation is that ordinary definitions alone are insufficient to discover all required phi locations. A block receiving a superposition must itself be considered a phi-placement candidate, even when conventional IDF computation would not discover it.
+
+This should allow edge-defined values to participate naturally in SSA construction.
+
+I still need to establish the correctness of this placement algorithm, particularly regarding edge-level dominance, renaming, and interactions between ordinary definitions and superposition definitions.
+
+## 5. Block arguments and edge splitting
+
+I am also considering using block arguments, as in MLIR and similar IR designs, instead of conventional phi instructions.
+
+An edge can explicitly carry the values that its destination block receives.
+
+This seems particularly suitable for my instruction model because instructions already produce different outputs for different successors.
+
+I want to understand whether ordinary edge splitting is sufficient to simplify the CFG before SSA construction, and whether block arguments can express all the required semantics without introducing additional machinery.
+
+The important requirement is that edge-specific definitions and superposition resolution remain explicit and correct.
+
+## 6. Main design goals and open questions
+
+The overall goal is a compiler where SSA is part of semantic analysis, not merely an optimization representation.
+
+The compiler should use SSA to track:
+- Initialization and uninitialization.
+- Per-expression qualifier transitions.
+- `inout` argument state.
+- Normal and exceptional function outcomes.
+- Cleanup requirements.
+- Consistency of variable states across control-flow merges.
+
+The main questions I still want to investigate are:
+
+1. Is the proposed extension to IDF-based phi placement mathematically correct?
+2. How should SSA renaming handle edge-defined values and superpositions?
+3. Can block arguments represent the same semantics cleanly?
+4. What dominance and post-dominance properties are relevant to cleanup generation?
+5. How should exception propagation be represented when any function can throw?
+6. How can qualifier consistency be checked efficiently at every merge point?
+7. Can this approach support flexible variable lifetimes without relying on arbitrary lexical-scope restrictions?
+
+Ultimately, I want a unified control-flow and SSA model in which normal execution, exceptional execution, edge-specific definitions, and qualifier transitions are all represented using the same underlying machinery.
