@@ -288,16 +288,13 @@ MJZ_CX_FN void rename_ssa_callbacks(
     auto &&observe_node_event_begin_view, auto &&observe_node_event_end_view,
     auto &&observe_edge_view, auto &&start_block, auto &&children_block,
     auto &&end_block, auto &&push_log, auto &&pop_log) noexcept requires
-    requires(const decltype(std::views::iota(uintlen_t(), uintlen_t()) |
-                            std::views::transform(
-                                [dum_ = uintptr_t()](uintlen_t) noexcept {
-                                  return uintlen_t();
-                                })) &current_defs_view,
-             bi_edge_id_t<version_v> edge, uintlen_t source_index,
-             uintlen_t phi_index, uintlen_t block_index, uintlen_t event_index,
-             uintlen_t reach, uintlen_t var_index, uintlen_t pred_slot,
-             uintlen_t new_source_index, uintlen_t old_source_index,
-             uintlen_t word_count) {
+    requires(
+        const std::ranges::iota_view<uintlen_t, uintlen_t> &current_defs_view,
+        bi_edge_id_t<version_v> edge, uintlen_t source_index,
+        uintlen_t phi_index, uintlen_t block_index, uintlen_t event_index,
+        uintlen_t reach, uintlen_t var_index, uintlen_t pred_slot,
+        uintlen_t new_source_index, uintlen_t old_source_index,
+        uintlen_t word_count) {
   { allocate_zeroinit_words(+word_count) }
   noexcept->mutable_index_iter_c;
   { deallocate_words(allocate_zeroinit_words(+word_count), +word_count) }

@@ -45,6 +45,9 @@
 #if __has_include("ssa_destruct_test.hpp")
 #include "ssa_destruct_test.hpp"
 #endif
+#if __has_include("ssa_unpack_test.hpp")
+#include "ssa_unpack_test.hpp"
+#endif
 #if __has_include("ssa_opt_test.hpp")
 #include "ssa_opt_test.hpp"
 #endif
@@ -91,6 +94,7 @@ inline int run_all_graph_tests() {
       {"csr_transform_test", [] { return run_csr_transform_test(); }},
       {"div_magic_test", [] { return run_div_magic_test(); }},
       {"ssa_destruct_test", [] { return run_ssa_destruct_test(); }},
+      {"ssa_unpack_test", [] { return run_ssa_unpack_test(); }},
       {"ssa_opt_test", [] { return run_ssa_opt_test(); }},
       {"opt_kernels_test", [] { return run_opt_kernels_test(); }},
       {"instantiate_check", [] { return run_instantiate_check(); }},

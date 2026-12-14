@@ -172,8 +172,8 @@ static void s42_use_lists(fuzz_state_t &st) {
       };
       const auto [prow, pusers] = make_phi_user_lists<pi_version_v>(
           preds_f, phis_f, src_total,
-          [&](uintlen_t phi, uintlen_t pe) noexcept {
-            return operand_of(phi, pe);
+          [&](uintlen_t phi, edge_id_t<pi_version_v> pred_arc) noexcept {
+            return operand_of(phi, pred_arc.index);
           });
       // the callback receives the GLOBAL phi / pred edge ids ( the CSR
       // positions ) , not the row contents

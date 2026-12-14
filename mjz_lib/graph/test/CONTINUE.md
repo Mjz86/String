@@ -1,4 +1,8 @@
-# CONTINUE -- next-session state ( fix branch , the unpack-seeded placement round : the two-range IDF faces -- IDF ( D u U ) u U , the qhi unpacks ride ordinary index ranges )
+# CONTINUE -- next-session state ( fix branch , the unpack-verification + the arc-discipline round : the one-arg dummy phis proven through rename + destruct , the edge-callback sweep closed under the b6ea8ec ruling )
+
+> **IMPORTANT.md IS A MUST READ** -- every session starts there ( the
+> author 's 79deb7b ruling ) ; its pitfalls + its loop + its archive
+> contract are not optional .
 
 read this first , then ` git log --oneline -8 ` to see where we are .
 the shape ( the 3071087 ask ) : the state first , the next steps ,
@@ -6,90 +10,77 @@ the protocol , then the compact one-line ledger .
 
 ## where the work stands
 
-- repo : https://github.com/Mjz86/String , branch fix , at the
-  unpack-seeded placement round ( this commit ) . the session opened
-  with the author 's 0b214ee landed upstream ( " ur last massage was
-  this for context " -- the design reply pasted into SESSION_SUMMARY
-  as the round 's brief : the edge-def / unpack machinery , the
-  b7b49ab-round ask ) ; the branch rode the author 's own re-commit
-  of the re-face line ( 86d551c ) -- the content equivalent of the
-  f11cb13 round , so the tree compiled clean at open .
-- THE TWO-RANGE IDF FACES ( the user 's refinement of the design :
-  " u can make the IDF take two ranges , one for the seeds , one for
-  the unpack writes , so they r just ordinary index ranges " -- no
-  pair entries , no tagged indices , plain ranges ) : the answer is
-  IDF ( D u U ) u U -- the unpack blocks seed the walk AND are
-  emitted as phi sites ( the forced-phi placement the edge-defined
-  vars need : one unpack entry per edge whose value differs from
-  the reaching def , the merge at the successor riding ordinary
-  phis ) . the plain + vector kernels grew a DEFAULT-EMPTY
-  `unpack_range` param ( single body , zero-breakage ) ; the two
-  callbacked kernels ( idf.hpp + idfscc.hpp ) grew the two-range
-  body + a one-range FORWARDING overload ( the trailing found_idf
-  forbids a defaulted middle param -- the callbacked faces emit the
-  unpacks FIRST , deterministic discovery order ) ; the condensed
-  kernel rides the EXISTING ( node , included ) seam with
-  included = true -- one bool flip , zero new machinery .
-- THE MANY-VAR FAMILIES : `calculate_blocks_of_phis` /
-  `calculate_phis_of_block` / both `..._scc_condenced` twins grew the
-  optional third forest `unpack_blocks_of_var` ( DEFAULT-CONSTRUCTED
-  EMPTY -- the pre-unpack behavior byte-identical ) ; the two
-  for_each faces grew the 4-param body + 3-param forwarder ( the
-  callback rides last ) . the alignment contract : node_count equal
-  to write_blocks_of_var 's , or 0 ( asserted ) ; the rows zip
-  through the forests ' own range views ( `range_value_t` for the
-  empty row -- no pair materialization anywhere ) . the write-family
-  ( calculate_write_blocks_of_var etc ) UNTOUCHED -- the frontend
-  supplies the unpack forest .
-- the riders : the battery 's frontier block grew the unpack case (
-  the distinguishing U = { 3 } shape vs the in-closure U = { 1 }
-  twin , every kernel + family face , the duplicates + out-of-range
-  tolerance , the empty-U identity ) ; the new s89 fuzz round (
-  graph_fuzz/idf/s89_unpack_seeded_placement.hpp , registered in the
-  monolith after s88 ) -- TWO oracles : the definition closure over
-  the brute DF ( the reference dominance , s03 's own shape ) and the
-  algebraic identity ( the one-range kernel over concat ( D , U )
-  plus the u U union ) , every face checked against both per var ,
-  the back-compat identity pinned . NOTE the round 's own mid-wire
-  bug : the first closure oracle pre-seeded the visited set with D
-  ( the seeds must walk , never emit -- brute_idf 's discipline ) ,
-  caught by the oracles-disagree check on the very first fuzz run
-  ( 728 fails ) , fixed , then green .
-- the consumers : minijzc lox + main re-synced to the new tip ( the
-  nested gitignored clone rides the archives , as standing ) ; both
-  gates green ( below ) .
-- the standing gates ( this round , all re-measured after the
-  change ) : the one-call pipeline PASSED ( battery + 4 fuzz
-  windows x 60 iters , 359829 checks , 0 fails -- the corpus grew
-  from the re-face round 's 351530 , the s89 checks ride ~8.3k ) ;
-  the strict -O2 -fsyntax-only face clean ; the lox units 46/0 +
-  corpus 10/0 + the REPL smoke + the book 's exit codes ( 65 / 70 ) ;
-  main 's units 6495/0 against the new lib .
-- the archive delivered in BOTH forms per the asks ( the 7Z the
-  standing 34b5eb8 form + the f0fe882 re-ask , the ZIP the chat 's
-  word -- both repos , both spellings ) .
+- repo : https://github.com/Mjz86/String , branch fix , at this round 's
+  commit . the session opened on the author 's 7fd3e36 ( the two-range
+  IDF faces ) with the local clones REPLACED by fresh clones ( the
+  author 's own ask : the old boxes rode disconnected histories -- the
+  re-face line re-committed upstream as 86d551c , the two-range line
+  as 3ccd54c-referencing minijzc commits ) . the fetch loop answered
+  the author 's 3d2d58e / b6ea8ec / 79deb7b message commits MID-SESSION
+  ( the ask : the proof , the arc-cost ruling , the MUST READ header )
+  -- all three paid in this round .
+- THE PROOF ( the author 's 3d2d58e ask : " prove that phi placed
+  anywhere , even non idf will work for rename and destroy " ) : the
+  new battery suite ssa_unpack_test.hpp -- a qhi-shaped CFG ( the
+  multi-exit BF , the single-pred unpack homes Un / Ut , the merge BM )
+  whose hand phi forest carries ONE-ARG dummy phis at blocks NO
+  iterated dominance frontier ever reaches , pinned END TO END : the
+  two-range placement ( x -> [ Un , Ut , BM ] , the u U term
+  load-bearing -- a single-pred block is in NO block 's DF ) , the
+  rename seats ( the one-arg phi fires set_phi_slot EXACTLY ONCE ,
+  becomes the reaching def below its home , feeds the merge phi ) ,
+  the uninit face ( only the conservative merge-entry report ) , the
+  destruct ( single-pair copies on the unpack edges , NO critical fire
+  -- the classical gate is correct : the single-pred home 's copies
+  have the safe TO-HEAD home ) , the unreachable-pred face ( the
+  unseeded -1 operands , invisible to the dom walk , never execute )
+  , and the SSA-vs-destructed semantic equality on every path . the
+  adapters' discipline is the answer to " does the destruct need
+  adjustments " : NO kernel change -- the lox-style from-end placement
+  is unsound for unpack homes , so such adapters pre-split
+  ( calculate_edge_splits ' conservative rule -- pinned minting the
+  BF->Un / BF->Ut splits ) or place at the to 's head .
+- THE ARC-DISCIPLINE SWEEP ( the TODO 's head item , paid under the
+  author 's b6ea8ec ruling -- " no non-O(1) work for a wider id " ) :
+  run_constant_propagation 's two seats + for_each_source_live_range 's
+  phi seat now ride the BI arc ( the kernels hold the bijection -- both
+  sides ok to give ) ; make_phi_user_lists + both bits.hpp engines ride
+  the NORMAL edge argument ( the pred-side edge_id_t , O(1) from the
+  row 's own walk ) ; the const-prop pass-through derives the BI arc
+  O(1) ( the inverse table -- the first draft paid log(v) per arc via
+  get_edge_from , the author 's ruling killed it ) .
+- the riders updated ( s08 / s10a / s23 / s61 / s42 / ssa_opt_test /
+  opt_kernels_test / instantiate_check -- the adapters key on
+  edge.pred_index / pred_arc.index as before , zero behavior change ) .
+- the gates ( all re-measured after the change ) : the one-call pipeline
+  PASSED ( battery + 4 fuzz windows x 60 iters , 359829 checks , 0
+  fails -- the 13-suite battery includes the new unpack suite ) ; the
+  strict -O2 -fsyntax-only face clean .
+- the consumers : minijzc lox re-vendored to this tip ( the nested
+  gitignored clone rides the archive ) , its gates green ; minijzc main
+  's units green against the new lib ; THE QHI BRANCH carries the
+  first qhi work ( the author 's " make the qhi idea in this session "
+  -- the edge-defined-var core prototype riding the vendored kernels ,
+  its own README + tests there ) .
+- mid_session_todo.txt : DONE and EMPTIED ( the asks -- the qhi branch ,
+  the two-range machinery , the proof -- are paid ; the empty file is
+  the author 's own " after doing , empty it " protocol ) .
+- the archive delivered in BOTH forms ( the 7Z the standing 34b5eb8
+  form + the f0fe882 re-ask , the ZIP the chat 's word -- both repos ,
+  both spellings ; the qhi branch archived on its own too ) .
 
 ## the next steps
 
-1. the post-commit loop ( both repos ) -- the author 's landing
-   pattern says re-fetch early and often .
-2. THE TODO 's head action item stands unchanged : the edge-callback
-   id sweep 's remainder -- ssa_opt.hpp 's run_constant_propagation
-   seats ( phi_operand_source_of ( +phi , +pred_edge ) ,
-   on_edge_state ( +succ_edge , exec ) ) and ssa_debug.hpp 's
-   live-range lookup still pass the arcs as SCALARS ; the rename
-   family rides the bi_edge_id_t now , these three seats are the
-   last scalar edge faces in the ssa family .
-3. the consumer-side follow-up the design reply promised : the qhi
-   slot override is the TABLES ADAPTER 's business ( the engine
-   unchanged -- " the walk exists once , the tables are the
-   adapter " ) -- when the new language 's frontend lands , the
-   unpack phi 's defining-edge slot gets the edge value inside
-   set_phi_slot ( the seat already carries edge + reach ) . the
-   kernels ' part ( the placement ) is DONE this round .
-4. the standing follow-ups ( unchanged ) : the lox README 's honest
+1. the post-commit loop ( both repos ) -- the author 's landing pattern
+   says re-fetch early and often .
+2. the qhi branch 's own TODO ( its README 's next-steps section ) :
+   the qualifier-validation prototype over the SSA uninit face , the
+   cleanup chains , the frontend syntax .
+3. the standing follow-ups ( unchanged ) : the lox README 's honest
    list ; the search.hpp depth/zero-row signatures + the phi-block
-   order faces ( the per-file ledger below ) .
+   order faces ( the per-file ledger in TODO.md ) ; ssa_opt.hpp 's
+   dead block_mask + the local source_of_ordinal rebuild ( the ledger
+   entries stand ) .
 
 ## the standing protocol ( unchanged )
 
@@ -97,7 +88,7 @@ the protocol , then the compact one-line ledger .
   fix , redo the batteries , RE-FETCH -- the loop only ends when a
   post-correction fetch answers nothing .
 - the build on this box : the String testing rides THE ONE-CALL
-  PIPELINE ( g++ -std=c++2a -O0 -w -I String , include
+  PIPELINE ( g++ -std=c++2a -O0 -w -I String/mjz_lib , include
   graph/test/pipeline.hpp + call run_graph_test_pipeline -- the
   battery + K fuzz windows + one verdict , the --iters / --seeds /
   --seed / --quiet knobs ) ; the AES TU stays SEPARATE by contract

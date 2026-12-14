@@ -108,8 +108,10 @@ MJZ_CX_FN uintlen_t remap_debug_source_refs(const auto &source_refs,
  *     ( -1 : the event does not read ) ,
  *   write_source_of_event ( block , event ) -> the defined source
  *     ( -1 : the event does not write ) ,
- *   phi_operand_source_of ( phi , pred_edge ) -> the operand ' s source
- *     ( -1 : undefined ) .
+ *   phi_operand_source_of ( phi , edge ) -> the operand ' s source
+ *     ( -1 : undefined ) . the arc rides the BI edge id ( the succ
+ *     index , the pred index , the from , the to ) -- the rename family 's
+ *     id discipline ( destroy_ssa 's ) .
  * the live range of a source is
  *   [ first linear position where it is defined ,
  *     last linear position where it is used ]
@@ -132,23 +134,23 @@ template <version_t version_v, class Rsu = std::span<const uintlen_t>,
 MJZ_CX_FN uintlen_t for_each_source_live_range(
     const basic_forest_t<version_v, Rsu> &succs_of_block,
     const basic_forest_t<version_v, Rpr> &preds_of_block,
-    // kept for the face uniformity of the kernel family : the reflow
-    // approximation walks the predecessor rows directly , the bijection
-    // the other kernels need is not consulted here .
-    MJZ_MAYBE_UNUSED const spbij_t &succ_edge_to_pred_bijective_map,
+    // the bijection IS consulted now : the phi-operand seat rides the BI
+    // arc ( the rename family 's id discipline ) , and the pred-side walk
+    // needs the inverse ( the succ id of each pred arc ) to mint it .
+    const spbij_t &succ_edge_to_pred_bijective_map,
     const basic_forest_t<version_v, Rph> &phis_of_block,
     const auto &events_of_block, uintlen_t source_count,
     const auto &reflow_plan, auto &&read_source_of_event,
     auto &&write_source_of_event, auto &&phi_operand_source_of,
     auto &&on_source_live_range) noexcept requires
     requires(uintlen_t block_index, uintlen_t event_index, uintlen_t phi_index,
-             uintlen_t pred_edge, uintlen_t source_index,
+             bi_edge_id_t<version_v> edge, uintlen_t source_index,
              uintlen_t begin_position, uintlen_t span_count) {
   { read_source_of_event(+block_index, +event_index) }
   noexcept->std::same_as<uintlen_t>;
   { write_source_of_event(+block_index, +event_index) }
   noexcept->std::same_as<uintlen_t>;
-  { phi_operand_source_of(+phi_index, +pred_edge) }
+  { phi_operand_source_of(+phi_index, edge) }
   noexcept->std::same_as<uintlen_t>;
   { on_source_live_range(+source_index, +begin_position, +span_count) }
   noexcept;
@@ -190,11 +192,19 @@ MJZ_CX_FN uintlen_t for_each_source_live_range(
   }
   // phis : def at block entry , uses at each pred's end ( pred rows
   // iterate by GLOBAL pred edge id )
+  const std::vector<uintlen_t> pred_edge_to_succ =
+      range_bijective_inv<version_v>(succ_edge_to_pred_bijective_map);
   for (uintlen_t block = 0; block < node_count; ++block) {
     for (uintlen_t phi : phi_rows[block]) {
       define(source_count + phi, uintlen_t(reflow_plan[block]));
       for (auto pred_eid : preds_of_block.edge_range()[block]) {
-        const uintlen_t operand = phi_operand_source_of(+phi, +pred_eid.index);
+        // the BI arc : the succ id ( the inverse bijection ) , the pred
+        // id , the from ( the pred block -- pred_eid.to in the pred
+        // forest 's orientation ) , the to ( the phi 's own block ) .
+        const bi_edge_id_t<version_v> edge{pred_edge_to_succ[pred_eid.index],
+                                           pred_eid.index, pred_eid.to,
+                                           pred_eid.from};
+        const uintlen_t operand = phi_operand_source_of(+phi, edge);
         const uintlen_t from = pred_eid.to;
         use(operand, uintlen_t(reflow_plan[from + 1]));
       }

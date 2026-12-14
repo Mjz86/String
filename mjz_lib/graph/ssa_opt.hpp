@@ -53,8 +53,10 @@ namespace mjz::graph_ns {
  *   read_source_of_event(block , event) -> source or uintlen_t(-1)
  *       the reaching def the event's read sees ( rename_ssa's
  *       set_read_source output ) .
- *   phi_operand_source_of(phi , pred_edge) -> source or uintlen_t(-1)
- *       ( rename_ssa's set_phi_slot output : reach ) .
+ *   phi_operand_source_of(phi , edge) -> source or uintlen_t(-1)
+ *       ( rename_ssa's set_phi_slot output : reach ) . the arc rides the
+ *       BI edge id ( the succ index , the pred index , the from , the to )
+ *       -- the rename family 's id discipline ( destroy_ssa 's ) .
  *   interpret_event(block , event , read_source , read_value)
  *       -> const_prop_value_t
  *       pure : the value the event produces . a missing read (
@@ -71,7 +73,8 @@ namespace mjz::graph_ns {
  * outputs ( at the fixpoint ) :
  *   on_source_value(source , value)  — the final lattice value
  *   on_block_state(block , executable) — false blocks are statically dead
- *   on_edge_state(succ_edge , executable) — false edges are statically dead
+ *   on_edge_state(edge , executable) — false edges are statically dead ;
+ *       the arc rides the BI edge id too ( the walk 's own row order )
  */
 // helper : the caller reports the branch mask over its out edges in row
 // order ; bits past the out degree are ignored .
@@ -122,14 +125,14 @@ MJZ_CX_FN void run_constant_propagation(
     auto &&interpret_event, auto &&interpret_branch, auto &&on_source_value,
     auto &&on_block_state, auto &&on_edge_state) noexcept requires
     requires(uintlen_t block_index, uintlen_t event_index,
-             uintlen_t source_index, uintlen_t phi_index, uintlen_t pred_edge,
-             uintlen_t succ_edge, const_prop_value_t read_value,
+             uintlen_t source_index, uintlen_t phi_index,
+             bi_edge_id_t<version_v> edge, const_prop_value_t read_value,
              const_prop_value_of_source_query_t value_of_source) {
   { source_of_event(+block_index, +event_index) }
   noexcept->std::same_as<uintlen_t>;
   { read_source_of_event(+block_index, +event_index) }
   noexcept->std::same_as<uintlen_t>;
-  { phi_operand_source_of(+phi_index, +pred_edge) }
+  { phi_operand_source_of(+phi_index, edge) }
   noexcept->std::same_as<uintlen_t>;
   { interpret_event(+block_index, +event_index, +source_index, read_value) }
   noexcept->std::same_as<const_prop_value_t>;
@@ -139,7 +142,7 @@ MJZ_CX_FN void run_constant_propagation(
   noexcept;
   { on_block_state(+block_index, true) }
   noexcept;
-  { on_edge_state(+succ_edge, true) }
+  { on_edge_state(edge, true) }
   noexcept;
 }
 {
@@ -188,9 +191,19 @@ MJZ_CX_FN void run_constant_propagation(
   const auto lists = make_event_use_lists<version_v>(
       phis_of_block, events_of_block, total_source_count,
       std::forward<decltype(read_source_of_event)>(read_source_of_event));
+  // the helper 's own seat is the NORMAL edge argument ( use_lists.hpp
+  // walks the pred rows only -- the pred-side arc is the whole identity
+  // available there at O ( 1 ) , the b6ea8ec ruling ) ; the BI arc for
+  // the family seat is derived here , O ( 1 ) -- the kernel owns the
+  // bijection + the inverse .
   const auto [phi_user_row, phi_user] = make_phi_user_lists<version_v>(
       preds_of_block, phis_of_block, total_source_count,
-      std::forward<decltype(phi_operand_source_of)>(phi_operand_source_of));
+      [&](uintlen_t phi, edge_id_t<version_v> pred_arc) noexcept {
+        return phi_operand_source_of(
+            +phi, bi_edge_id_t<version_v>{pred_edge_to_succ[pred_arc.index],
+                                          pred_arc.index, pred_arc.to,
+                                          pred_arc.from});
+      });
   const uintlen_t total_event_count = lists.event_begin[node_count];
   std::vector<uintlen_t> source_of_ordinal(total_event_count, 0);
   {
@@ -247,7 +260,12 @@ MJZ_CX_FN void run_constant_propagation(
       const uintlen_t succ_edge = pred_edge_to_succ[pred_edge];
       if (!edge_exec[succ_edge])
         continue;
-      const uintlen_t operand = phi_operand_source_of(+phi, +pred_edge);
+      // the BI arc ( the rename family 's discipline ) : the succ id ,
+      // the pred id , the from ( the pred block ) , the to ( the phi 's
+      // own block ) -- adapters key on either side , no bijection lookup .
+      const bi_edge_id_t<version_v> edge{
+          succ_edge, pred_edge, preds_of_block.edges[pred_edge], block};
+      const uintlen_t operand = phi_operand_source_of(+phi, edge);
       if (operand == uintlen_t(-1))
         continue;
       new_value = any_edge ? meet(new_value, value[operand]) : value[operand];
@@ -315,8 +333,13 @@ MJZ_CX_FN void run_constant_propagation(
   }
   for (uintlen_t block = 0; block < node_count; block++)
     on_block_state(+block, !!block_exec[block]);
-  for (uintlen_t succ_edge = 0; succ_edge < succ_edge_count; ++succ_edge)
-    on_edge_state(+succ_edge, !!edge_exec[succ_edge]);
+  // the BI arc rides the succ rows ' own walk ( destroy_ssa 's discipline )
+  // -- the row order IS the ascending global succ edge id order .
+  for (auto succ_row : succs_of_block.edge_range())
+    for (edge_id_t<version_v> succ_edge : succ_row)
+      on_edge_state(
+          succ_edge.with_pred(succ_edge_to_pred_bijective_map[succ_edge.index]),
+          !!edge_exec[succ_edge.index]);
   for (uintlen_t source = 0; source < total_source_count; ++source)
     on_source_value(+source, value[source]);
 }

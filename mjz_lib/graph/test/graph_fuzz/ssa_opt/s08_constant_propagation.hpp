@@ -73,8 +73,8 @@ static void s08_constant_propagation(fuzz_state_t &st) {
           [&](uintlen_t b, uintlen_t e) noexcept {
             return f.read_reach_of(b, e);
           },
-          [&](uintlen_t phi, uintlen_t pe) noexcept {
-            return f.phi_operand_of(phi, pe);
+          [&](uintlen_t phi, bi_edge_id_t<pi_version_v> edge) noexcept {
+            return f.phi_operand_of(phi, edge.pred_index);
           },
           [&](uintlen_t b, uintlen_t e, uintlen_t,
               const_prop_value_t read) noexcept -> const_prop_value_t {
@@ -110,7 +110,9 @@ static void s08_constant_propagation(fuzz_state_t &st) {
           },
           [&](uintlen_t s, const_prop_value_t v) noexcept { values[s] = v; },
           [&](uintlen_t b, bool x) noexcept { block_exec[b] = x; },
-          [&](uintlen_t se, bool x) noexcept { edge_exec_map[se] = x; });
+          [&](bi_edge_id_t<pi_version_v> edge, bool x) noexcept {
+            edge_exec_map[edge.succ_index] = x;
+          });
       for (uint32_t policy = 0; policy < 3; ++policy) {
         const auto path = f.make_branching_path(
             first_entry,

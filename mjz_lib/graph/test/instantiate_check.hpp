@@ -577,7 +577,9 @@ static void test_opt_kernels(const forest_t &f) noexcept {
         preds, f, empty_events, 0,
         [](uintlen_t, uintlen_t) noexcept { return uintlen_t(-1); },
         [](uintlen_t, uintlen_t) noexcept { return uintlen_t(-1); },
-        [](uintlen_t, uintlen_t) noexcept { return uintlen_t(-1); },
+        [](uintlen_t, edge_id_t<version_t{}>) noexcept {
+          return uintlen_t(-1);
+        },
         [](uintlen_t, uintlen_t, basic_known_bits_t<version_t{}, 64>) noexcept {
           return basic_known_bits_t<version_t{}, 64>{};
         },
@@ -586,7 +588,9 @@ static void test_opt_kernels(const forest_t &f) noexcept {
         preds, f, empty_events, 0,
         [](uintlen_t, uintlen_t) noexcept { return uintlen_t(-1); },
         [](uintlen_t, uintlen_t) noexcept { return uintlen_t(-1); },
-        [](uintlen_t, uintlen_t) noexcept { return uintlen_t(-1); },
+        [](uintlen_t, edge_id_t<version_t{}>) noexcept {
+          return uintlen_t(-1);
+        },
         [](uintlen_t, uintlen_t, uintN_t<version_t{}, 64>) noexcept {
           return uintN_t<version_t{}, 64>{};
         },

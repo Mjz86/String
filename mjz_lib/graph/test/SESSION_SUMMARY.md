@@ -1,3 +1,122 @@
+# the session summary ( fix branch , 2026-12-14 , the unpack-verification + the arc-discipline round : the one-arg dummy phis proven through rename + destruct , the edge-callback sweep closed under the b6ea8ec ruling , the mid-session file emptied )
+
+the file 's shape : one record per session , NEWEST FIRST -- the ask ,
+where the round stood at open , what shipped , the gates , the docs ;
+the prior records follow unedited below ( their numbers are the facts
+as measured in their own rounds -- the CURRENT gates and the verdict
+the next session should inherit live in CONTINUE.md 's head ) .
+
+## the ask
+
+- the chat 's word : " first remove ur repo folder and reclone to
+  establish a baseline ... then do the stuff in todo and mid session ,
+  then replace mid session with an empty file , also i wanna know if
+  our new edge definition type of shit ( a dummy phi , like a phi
+  with just one arg ) is actually correct in ssa renamer , and
+  callback thingy , also ssa destruction , the ssa destruction i
+  think needs some adjusments , or does it , both already hanndles
+  phi with one arg , and phi on non iterated dominance frontier ,
+  right ? " -- riding the author 's own mid-session landings ( the
+  3d2d58e " prove that phi placed anywhere , even non idf will work
+  for rename and destroy ... also dont forget to make the qhi idea
+  in this session " , the b6ea8ec arc-cost ruling , the 79deb7b
+  MUST READ header ask ) .
+
+## where the round stood at open
+
+- the fresh-clone baseline : the local String ( the unpushed f11cb13 /
+  7b08870 line ) bundled to scripts and REPLACED by a fresh clone at
+  the author 's 7fd3e36 ( the two-range IDF faces -- the re-face line
+  re-committed upstream as 86d551c earlier ) ; the local minijzc
+  replaced at 309534d ( the qhi branch fetched alongside ) . the
+  author 's message commits ( f0fe882 's phi-qualifier question ,
+  d80718f 's unpack impl ask -- both paid by the 7fd3e36 round ) read
+  from the log .
+
+## what shipped
+
+- THE PROOF ( the head of the ask ) : the new battery suite
+  ssa_unpack_test.hpp -- the qhi-shaped CFG ( the multi-exit BF , the
+  single-pred unpack homes Un / Ut , the merge BM ) whose hand phi
+  forest carries ONE-ARG dummy phis at blocks NO IDF ever reaches ,
+  verified end to end : the two-range placement ( x -> [ Un , Ut , BM
+  ] , the discovery order -- the unpacks first , the u U term
+  load-bearing : a single-pred block is in NO block 's DF , so
+  without the U range the homes are unreachable to placement ) ; the
+  rename seats ( the one-arg phi fires set_phi_slot EXACTLY once ,
+  its own source becomes the reaching def below its home , the
+  unpack phis feed the merge phi -- the chain B0 -> unpack -> merge )
+  ; the uninit face ( only the conservative merge-entry report , the
+  B1-v2 precedent ; the unreachable pred edge INVISIBLE to the dom
+  walk ) ; the destruct ( the one-arg phis resolve as single-pair
+  copies on their own edges , no cycles no temps ; the critical gate
+  SILENT on the unpack edges -- the classical rule is correct : the
+  single-pred home 's copies have the safe TO-HEAD home ) ; the
+  unreachable-pred sub-case ( the unseeded -1 operands carried by
+  the never-executing edge , the destructed form still equal ) ; the
+  SSA-vs-destructed semantic equality on every path ; the pre-split
+  pin ( calculate_edge_splits mints the BF->Un / BF->Ut blocks -- the
+  conservative fan-out+phi rule , the adapter discipline the lox
+  tree never needed but the qhi frontend does ) .
+- THE ANSWER the round pins : NO kernel adjustment in ssa_destruct.hpp
+  -- the kernel is placement- and arity-agnostic ( the per-edge walk +
+  the single-pair resolver answer both ) . the ONE real hazard is an
+  ADAPTER discipline : placing unsplit-edge moves at the FROM 's end
+  ( the lox habit -- sound for placement-derived forests because a
+  phi-bearing block there is always multi-pred , so the fan-out+phi
+  edge IS critical and splits ) breaks for unpack homes -- such an
+  adapter must pre-split ( calculate_edge_splits ) or place at the
+  to 's head . documented in the destroy_ssa + calculate_edge_splits
+  ALGO entries .
+- THE ARC-DISCIPLINE SWEEP ( the TODO 's head item , paid under the
+  author 's b6ea8ec ruling -- " if making a bi edge argument needs
+  non O(1) additional work , then normal edge arg is suffient " ) :
+  run_constant_propagation 's phi seat + on_edge_state seat and
+  for_each_source_live_range 's phi seat now ride the BI arc ( the
+  kernels hold the bijection , the inverse built once -- both sides
+  ok to give ) ; make_phi_user_lists + both bits.hpp engines ride
+  the NORMAL edge argument ( the pred-side edge_id_t , O(1) from the
+  row 's own edge_range walk ) . the first draft paid log(v) per arc
+  ( get_edge_from in the const-prop pass-through ) -- the author 's
+  mid-session ruling killed it , the rework rides the O(1) inverse
+  table + the pred-arc conversion .
+- the riders updated : s08 ( both seats ) , s10a , s23 ( both engines )
+  , s42 , s61 , ssa_opt_test ( three adapters ) , opt_kernels_test ,
+  instantiate_check -- the adapters key on edge.pred_index /
+  pred_arc.index exactly as before ( zero behavior change , the
+  tables ' own keying unchanged ) .
+- THE MUST READ header ( the 79deb7b ask ) : TODO.md , CONTINUE.md and
+  this file 's head now open with the IMPORTANT.md MUST READ note .
+- mid_session_todo.txt EMPTIED ( the asks paid : the qhi branch , the
+  two-range machinery + the proof ) .
+- the consumers : minijzc lox re-vendored to this tip , gates green
+  ( below ) ; minijzc main 's units green against the new lib ; the
+  qhi branch carries its first work ( the edge-defined-var core
+  prototype + the design README -- the author 's " make the qhi idea
+  in this session " ) .
+
+## the gates
+
+- the one-call pipeline PASSED ( battery + 4 fuzz windows x 60 iters ,
+  359829 checks , 0 fails -- the 13-suite battery includes the new
+  unpack suite ) .
+- the strict -O2 -fsyntax-only face clean .
+- the lox units 46/0 + the corpus 10/0 + the REPL smoke + the book 's
+  exit codes ( 65 / 70 ) against the re-vendored tip .
+- minijzc main 's units 6495/0 against the re-vendored tip .
+- the qhi prototype 's own checks green ( its README carries the
+  numbers ) .
+
+## the docs
+
+- ALGO.md : the make_phi_user_lists / run_known_bits / run_demanded_
+  bits / for_each_source_live_range / run_constant_propagation /
+  destroy_ssa / calculate_edge_splits entries updated to the arc
+  discipline + the placement notes .
+- TESTS.md : the 13-suite battery line + the new suite 's row .
+- TODO.md : the paid head item left ; the MUST READ header added .
+- CONTINUE.md rewritten for this round .
+
 # the session summary ( fix branch , 2026-12-14 , the unpack-seeded placement round : the two-range IDF faces -- IDF ( D u U ) u U , the qhi unpacks as ordinary index ranges , the many-var families ' optional unpack forest , the s89 fuzz round )
 
 the file 's shape : one record per session , NEWEST FIRST -- the ask ,

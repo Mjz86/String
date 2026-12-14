@@ -71,8 +71,8 @@ static void s23_known_demanded_bits(fuzz_state_t &st) {
             const pi_event_t &ev = f.events[b][e];
             return ev.writes ? uintlen_t(ev.source) : uintlen_t(-1);
           },
-          [&](uintlen_t phi, uintlen_t pe) noexcept {
-            return f.phi_operand_of(phi, pe);
+          [&](uintlen_t phi, edge_id_t<pi_version_v> pred_arc) noexcept {
+            return f.phi_operand_of(phi, pred_arc.index);
           },
           [&](uintlen_t b, uintlen_t e,
               auto kb) noexcept -> basic_known_bits_t<pi_version_v, 64> {
@@ -177,8 +177,8 @@ static void s23_known_demanded_bits(fuzz_state_t &st) {
             const pi_event_t &ev = f.events[b][e];
             return ev.writes ? uintlen_t(ev.source) : uintlen_t(-1);
           },
-          [&](uintlen_t phi, uintlen_t pe) noexcept {
-            return f.phi_operand_of(phi, pe);
+          [&](uintlen_t phi, edge_id_t<pi_version_v> pred_arc) noexcept {
+            return f.phi_operand_of(phi, pred_arc.index);
           },
           [&](uintlen_t b, uintlen_t e, uintN_t<pi_version_v, 64> dr) noexcept
           -> uintN_t<pi_version_v, 64> {

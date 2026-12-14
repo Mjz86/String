@@ -11,7 +11,7 @@ in ALGO.md `s verified fields where the entry carries them -- this
 file is the file-level reverse map . REGENERATE after any new
 round ( scripts/gen_tests_md.py ) .
 
-## the battery ( run_all_graph_tests , the 12 deterministic suites )
+## the battery ( run_all_graph_tests , the 13 deterministic suites )
 
 - `aes_test.hpp` -- aes.hpp ( the base module )
 - `csr_transform_test.hpp` -- csr.hpp
@@ -22,6 +22,7 @@ round ( scripts/gen_tests_md.py ) .
 - `opt_kernels_test.hpp` -- opt/* ( the kernel KATs )
 - `scc_order_probe.hpp` -- scc.hpp ( the order contract )
 - `ssa_destruct_test.hpp` -- ssa_destruct.hpp
+- `ssa_unpack_test.hpp` -- ssa.hpp / idf.hpp / ssa_destruct.hpp ( the unpack / dummy-phi round : the one-arg phis at non-IDF homes through placement + rename + uninit + destruct + semantics + the pre-split gate )
 - `ssa_opt_test.hpp` -- ssa_opt.hpp
 - `ssa_test.hpp` -- ssa.hpp / dom.hpp
 - `uvec_test.hpp` -- unordered_vector.hpp ( the base module )

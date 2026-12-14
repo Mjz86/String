@@ -88,9 +88,9 @@ static bool const_prop_tests() {
       [&](uintlen_t block, uintlen_t event) noexcept {
         return f.read_reach_of(block, event);
       },
-      /*phi_operand_source_of*/
-      [&](uintlen_t phi, uintlen_t pred_edge) noexcept {
-        return f.phi_operand_of(phi, pred_edge);
+      /*phi_operand_source_of : the BI arc -- the pred id keys the tables*/
+      [&](uintlen_t phi, bi_edge_id_t<pi_version_v> edge) noexcept {
+        return f.phi_operand_of(phi, edge.pred_index);
       },
       /*interpret_event*/
       [&](uintlen_t block, uintlen_t event, uintlen_t read_source,
@@ -131,9 +131,9 @@ static bool const_prop_tests() {
       [&](uintlen_t block, bool executable) noexcept {
         block_exec[block] = executable;
       },
-      /*on_edge_state*/
-      [&](uintlen_t succ_edge, bool executable) noexcept {
-        edge_exec[succ_edge] = executable;
+      /*on_edge_state : the BI arc -- the succ id keys the edge map*/
+      [&](bi_edge_id_t<pi_version_v> edge, bool executable) noexcept {
+        edge_exec[edge.succ_index] = executable;
       });
 
   // the branch folds to const 8 ( 8 & 1 = bit 0 ) : B2's SECOND out edge
@@ -513,8 +513,8 @@ static bool regalloc_tests() {
                      ? uintlen_t(f.events[block][event].source)
                      : uintlen_t(-1);
         },
-        [&](uintlen_t phi, uintlen_t pred_edge) noexcept {
-          return f.phi_operand_of(phi, pred_edge);
+        [&](uintlen_t phi, bi_edge_id_t<pi_version_v> edge) noexcept {
+          return f.phi_operand_of(phi, edge.pred_index);
         },
         [&](uintlen_t source, uintlen_t first, uintlen_t span) noexcept {
           ranges.push_back({source, first, span});

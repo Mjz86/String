@@ -41,12 +41,17 @@ struct basic_known_bits_t {
 };
 
 /* ===== the known bits analysis ( the forward engine ) ====================
-   THE MODEL : the ssa bundle of run_constant_propagation ( the pred rows ,
+   THE MODEL : the ssa bundle of run_constant_propagation ( the pred arcs ,
    the phi rows , the event rows ) plus the client ' s lookups :
      read_source_of_event ( block , event ) -> the read operand ' s source
        ( -1 : the event does not read ) ,
      write_source_of_event ( block , event ) -> the result source
        ( -1 : the event does not write ) ,
+     phi_operand_source_of ( phi , pred_arc ) -> the operand ' s source ;
+       the arc rides the NORMAL edge argument ( the pred-side edge_id_t --
+       index , from = the phi 's block , to = the pred block , the b6ea8ec
+       ruling : no bijection here , the pred arc is the whole O ( 1 )
+       identity ) ,
      interpret_event ( block , event , read knowledge ) -> the result
        knowledge . the transfer must be monotone ( more input knowledge
        never shrinks the output knowledge ) .
@@ -69,14 +74,15 @@ run_known_bits_analysis(const basic_forest_t<version_v, Rpr> &preds_of_block,
                         auto &&phi_operand_source_of, auto &&interpret_event,
                         auto &&on_source_bits) noexcept requires
     requires(uintlen_t block_index, uintlen_t event_index,
-             uintlen_t source_index, uintlen_t phi_index, uintlen_t pred_edge,
+             uintlen_t source_index, uintlen_t phi_index,
+             edge_id_t<version_v> pred_arc,
              basic_known_bits_t<version_v, n_bits_v> read_bits,
              basic_known_bits_t<version_v, n_bits_v> result_bits) {
   { read_source_of_event(+block_index, +event_index) }
   noexcept->std::same_as<uintlen_t>;
   { write_source_of_event(+block_index, +event_index) }
   noexcept->std::same_as<uintlen_t>;
-  { phi_operand_source_of(+phi_index, +pred_edge) }
+  { phi_operand_source_of(+phi_index, pred_arc) }
   noexcept->std::same_as<uintlen_t>;
   { interpret_event(+block_index, +event_index, read_bits) }
   noexcept->std::same_as<basic_known_bits_t<version_v, n_bits_v>>;
@@ -90,7 +96,6 @@ run_known_bits_analysis(const basic_forest_t<version_v, Rpr> &preds_of_block,
   const uintlen_t total_source_count = source_count + phi_count;
   std::vector<bits_t> value(total_source_count, bits_t{});
   const auto phi_rows = phis_of_block.index_range();
-  const auto pred_rows = preds_of_block.index_range();
 
   auto grew = [&](bits_t &to, const bits_t &next) noexcept {
     const bits_t merged{to.zero | next.zero, to.one | next.one};
@@ -132,9 +137,12 @@ run_known_bits_analysis(const basic_forest_t<version_v, Rpr> &preds_of_block,
     const uintlen_t block = lists.block_of_phi[phi];
     bits_t meet{~uintN_t<version_v, n_bits_v>(),
                 ~uintN_t<version_v, n_bits_v>()};
-    for (uintlen_t pred_edge : pred_rows[block]) {
+    // the pred arcs ( the NORMAL edge argument -- this kernel walks
+    // the pred rows only , the b6ea8ec ruling ) , minted O ( 1 ) by
+    // the row 's own edge walk .
+    for (edge_id_t<version_v> pred_arc : preds_of_block.edge_range()[block]) {
       const uintlen_t operand =
-          uintlen_t(phi_operand_source_of(+phi, +pred_edge));
+          uintlen_t(phi_operand_source_of(+phi, pred_arc));
       if (operand == uintlen_t(-1)) {
         meet = bits_t{};
         break;
@@ -196,13 +204,13 @@ MJZ_CX_FN void run_demanded_bits_analysis(
     auto &&phi_operand_source_of, auto &&interpret_demand,
     auto &&on_source_demanded) noexcept requires
     requires(uintlen_t block_index, uintlen_t event_index,
-             uintlen_t source_index, uintlen_t phi_index, uintlen_t pred_edge,
-             uintN_t<version_v, n_bits_v> mask) {
+             uintlen_t source_index, uintlen_t phi_index,
+             edge_id_t<version_v> pred_arc, uintN_t<version_v, n_bits_v> mask) {
   { read_source_of_event(+block_index, +event_index) }
   noexcept->std::same_as<uintlen_t>;
   { write_source_of_event(+block_index, +event_index) }
   noexcept->std::same_as<uintlen_t>;
-  { phi_operand_source_of(+phi_index, +pred_edge) }
+  { phi_operand_source_of(+phi_index, pred_arc) }
   noexcept->std::same_as<uintlen_t>;
   { interpret_demand(+block_index, +event_index, mask) }
   noexcept->std::same_as<uintN_t<version_v, n_bits_v>>;
@@ -216,7 +224,6 @@ MJZ_CX_FN void run_demanded_bits_analysis(
   const uintlen_t total_source_count = source_count + phi_count;
   std::vector<mask_t> demanded(total_source_count, mask_t{});
   const auto phi_rows = phis_of_block.index_range();
-  const auto pred_rows = preds_of_block.index_range();
   const mask_t empty{};
 
   // the use list engine ( the old full sweeps revisited every event and
@@ -265,9 +272,10 @@ MJZ_CX_FN void run_demanded_bits_analysis(
   auto run_phi = [&](uintlen_t phi) noexcept {
     const uintlen_t block = lists.block_of_phi[phi];
     const uintlen_t phi_source = source_count + phi;
-    for (uintlen_t pred_edge : pred_rows[block]) {
+    // the pred arcs ( the NORMAL edge argument , the b6ea8ec ruling ) .
+    for (edge_id_t<version_v> pred_arc : preds_of_block.edge_range()[block]) {
       const uintlen_t operand =
-          uintlen_t(phi_operand_source_of(+phi, +pred_edge));
+          uintlen_t(phi_operand_source_of(+phi, pred_arc));
       if (operand == uintlen_t(-1) || operand >= total_source_count)
         continue;
       const mask_t before = demanded[operand];

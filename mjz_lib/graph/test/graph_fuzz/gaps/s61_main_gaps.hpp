@@ -870,7 +870,9 @@ static void s61_main_gaps(fuzz_state_t &st) {
         [](uintlen_t b, uintlen_t) noexcept {
           return b == 0 ? uintlen_t(1) : uintlen_t(-1);
         },
-        [](uintlen_t, uintlen_t) noexcept { return uintlen_t(-1); },
+        [](uintlen_t, edge_id_t<pi_version_v>) noexcept {
+          return uintlen_t(-1);
+        },
         [&](uintlen_t, uintlen_t, uintN_t<pi_version_v, 64> dr) noexcept {
           return dr;
         },

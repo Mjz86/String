@@ -370,7 +370,7 @@ static void bits_tests() {
       pf, ph, events, 2,
       [&](uintlen_t b, uintlen_t e) noexcept { return events[b][e].read; },
       [&](uintlen_t b, uintlen_t e) noexcept { return events[b][e].write; },
-      [&](uintlen_t, uintlen_t) noexcept { return uintlen_t(-1); },
+      [](uintlen_t, edge_id_t<pv>) noexcept { return uintlen_t(-1); },
       [&](uintlen_t b, uintlen_t e, kb_t kb) noexcept -> kb_t {
         const ev_t &ev = events[b][e];
         if (ev.kind == 0) {
@@ -400,7 +400,7 @@ static void bits_tests() {
       pf, ph, events, 2,
       [&](uintlen_t b, uintlen_t e) noexcept { return events[b][e].read; },
       [&](uintlen_t b, uintlen_t e) noexcept { return events[b][e].write; },
-      [&](uintlen_t, uintlen_t) noexcept { return uintlen_t(-1); },
+      [](uintlen_t, edge_id_t<pv>) noexcept { return uintlen_t(-1); },
       [&](uintlen_t b, uintlen_t e,
           uintN_t<pv, 64> dr) noexcept -> uintN_t<pv, 64> {
         const ev_t &ev = events[b][e];

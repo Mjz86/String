@@ -76,8 +76,8 @@ s10a_live_range_scan(fuzz_state_t &st) {
         return f.events[b][e].writes ? uintlen_t(f.events[b][e].source)
                                      : uintlen_t(-1);
       },
-      [&](uintlen_t phi, uintlen_t pe) noexcept {
-        return f.phi_operand_of(phi, pe);
+      [&](uintlen_t phi, bi_edge_id_t<pi_version_v> edge) noexcept {
+        return f.phi_operand_of(phi, edge.pred_index);
       },
       [&](uintlen_t source, uintlen_t first, uintlen_t span) noexcept {
         ranges.push_back({source, first, span});

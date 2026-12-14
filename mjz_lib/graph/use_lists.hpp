@@ -174,7 +174,12 @@ make_event_use_lists(const basic_forest_t<version_v, Rph> &phis_of_block,
    the flat CSR of phi ids per source : value [ s ] growing re meets every
    phi that carries s as an operand ( a duplicated operand lists the phi
    twice — the extra re meet is a harmless no op ) . the operand rows walk
-   the GLOBAL pred edge ids of the phi 's block . */
+   the pred arcs of the phi 's block : the seat rides the NORMAL edge
+   argument ( the pred-side edge_id_t — index , from = the row 's block ,
+   to = the pred block ) , minted O ( 1 ) by the row walk itself . the BI
+   arc ( the b6ea8ec ruling ) is for the kernels that HOLD the bijection
+   ( both sides ok to give ) ; this one walks the pred rows only , so the
+   pred-side arc is the whole identity available at O ( 1 ) . */
 template <version_t version_v, class Rpr = std::span<const uintlen_t>,
           class Rph = std::span<const uintlen_t>>
 MJZ_CX_FN pair_t<std::vector<uintlen_t>, std::vector<uintlen_t>>
@@ -182,21 +187,21 @@ make_phi_user_lists(const basic_forest_t<version_v, Rpr> &preds_of_block,
                     const basic_forest_t<version_v, Rph> &phis_of_block,
                     uintlen_t total_source_count,
                     auto &&phi_operand_source_of) noexcept requires
-    requires(uintlen_t phi_index, uintlen_t pred_edge) {
-  { phi_operand_source_of(+phi_index, +pred_edge) }
+    requires(uintlen_t phi_index, edge_id_t<version_v> pred_arc) {
+  { phi_operand_source_of(+phi_index, pred_arc) }
   noexcept->std::same_as<uintlen_t>;
 }
 {
   const uintlen_t node_count = preds_of_block.node_count();
   const auto phi_rows = phis_of_block.index_range();
-  const auto pred_rows = preds_of_block.index_range();
+  const auto pred_arcs = preds_of_block.edge_range();
 
   std::vector<uintlen_t> row(total_source_count + 1, 0);
   for (uintlen_t block = 0; block < node_count; block++)
     for (uintlen_t phi : phi_rows[block])
-      for (uintlen_t pred_edge : pred_rows[block]) {
+      for (edge_id_t<version_v> pred_arc : pred_arcs[block]) {
         const uintlen_t operand =
-            uintlen_t(phi_operand_source_of(+phi, +pred_edge));
+            uintlen_t(phi_operand_source_of(+phi, pred_arc));
         if (operand != uintlen_t(-1) && operand < total_source_count)
           row[operand + 1]++;
       }
@@ -207,9 +212,9 @@ make_phi_user_lists(const basic_forest_t<version_v, Rpr> &preds_of_block,
     std::vector<uintlen_t> fill(row.begin(), row.end() - 1);
     for (uintlen_t block = 0; block < node_count; block++)
       for (uintlen_t phi : phi_rows[block])
-        for (uintlen_t pred_edge : pred_rows[block]) {
+        for (edge_id_t<version_v> pred_arc : pred_arcs[block]) {
           const uintlen_t operand =
-              uintlen_t(phi_operand_source_of(+phi, +pred_edge));
+              uintlen_t(phi_operand_source_of(+phi, pred_arc));
           if (operand != uintlen_t(-1) && operand < total_source_count)
             users[fill[operand]++] = phi;
         }
