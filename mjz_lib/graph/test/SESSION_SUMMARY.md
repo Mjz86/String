@@ -1880,3 +1880,75 @@ the OOM-safe pattern again )
   round carry the O faces now ; the untouched older entries still
   state single-O claims ( the sweep continues per-file as the rounds
   touch them ) .
+
+
+
+
+You're asking exactly the right question at exactly the right seam, and since I have your kernels locally, let me ground the answer in the actual code before answering. Give me a moment to re-read the relevant signatures:
+Now the SCC-condensed kernel — I can see the exact `enq_work(node, included)` seam you're describing. Let me also read the `write_blocks_of_var` families and the rename seats in `ssa.hpp`:
+I read the actual kernels (`idf.hpp`, `idfscc.hpp`, `ssa.hpp`) to answer this against the real code, and there's a very satisfying answer: **you've already built 90% of it, and your `(node, included)` instinct is exactly the right seam.** In order:
+
+## What "block args" are — and why you don't need to add them to renaming
+
+A block arg (MLIR spelling) is just a phi spelled from the producer side: instead of "at B, x = phi[(a, pred0), (b, pred1)]", the terminator says "on this edge, B receives v for slot p". Now look at your walk, `ssa.hpp:393-406`: for each succ edge, `observe_edge_view(view, edge, pred_slot)` fires, then for each phi in the successor you call `set_phi_slot(view, phi, edge, pred_slot, var_top(var), var)` — **the terminator-time, per-edge slot write IS the block-arg write.** Your n-ary phi records with positional pred slots already are block args. Nothing goes into the engine.
+
+The only new thing for qhi is *who chooses the slot value*: normally `reach` (the current def the walk hands you), but for the defining edge of an unpack-phi it's the edge's own minted value. That's an **adapter override**, not an engine change: your adapter knows which phis are unpacks (it placed them) and knows the edge (`bi_edge_id_t` is right there in the seat), so in `set_phi_slot` it writes the qhi value for (unpack, defining-edge) and passes through `reach` for every other slot. The unpack phi then seeds as an ordinary def at the successor (`set_phi_source` + `push_def`, `ssa.hpp:370-375` already do this) and everything downstream is classic. The walk exists once, the tables are the adapter — your own discipline, and it holds here.
+
+## The X / A0 / A1 / B consistency worry, resolved
+
+Your diagnosis is correct: an edge-def must **never** be materialized as a plain write at A0/A1 — a plain write defines x on *every* path through Ai, including paths entering via other preds, which is exactly the over-commit you smelled. It must be a forced phi record. Then the case analysis for any B dominated by X (B ≠ X):
+
+- B dominated by A0 (or A1): every path to B enters through that edge, and B sees the unpack phi's result. Consistent by construction.
+- B not dominated by either (a join below both): B ∈ IDF({A0, A1}, ...) — the classic walk places the merge phi there. That merge phi is your "selected between F's superx and k's x" — it's *the correct object*, not a problem: the control-dependence is real (the value really does depend on the edge) and the phi is precisely where it's resolved.
+- Your F→A, F→B, K→B example: B is a direct successor of the call and multi-pred, so the unpack at B *is* the merge — slot(F→B) = the qhi value (adapter override), slot(K→B) = `reach` at K. One record does both jobs.
+
+There is no fourth case: every path to B leaves X through some edge, so the unpack at that edge's head covers the path. `X.top` never needs to be "consistent" — consistency is restored at each unpack/merge before any use can see it.
+
+## Placement: yes, `IDF(var) ∪ unpack(var)` — but unpack must *seed*, not just be unioned
+
+The result you want is `IDF(D ∪ U) ∪ U` where D = ordinary def blocks, U = unpack points. Note the `∪ U` on the *inside* matters: a loop back-edge joining an unpack against an older def only gets its phi if U's frontiers are walked. So unpacks are defs that both seed the walk and are emitted as phi sites — which is *exactly* the two kinds you proposed.
+
+## The kernel change — it's almost embarrassingly small
+
+The seam you identified already exists: `idfscc.hpp:52-66` has `enq_work(uintlen_t node, bool included)` — `included` sets bit 2 + calls `found_idf` (emit as phi), otherwise walk-only. The only hardcoding is the seed loop at `idfscc.hpp:67-69`:
+
+```cpp
+for (uintlen_t scc_member : definion_range)
+  if (scc_member < scc_indexies_of_node.size())
+    enq_work(scc_indexies_of_node[scc_member], false);   // <- this false
+```
+
+Extend `definion_range_t` to your `auto&&[node, should_include]` pairs and pass it through:
+
+```cpp
+for (auto &&[block, unpack] : definion_range)
+  if (block < scc_indexies_of_node.size())
+    enq_work(scc_indexies_of_node[block], unpack);
+```
+
+Concretely, across the four kernels:
+
+- **`idfscc.hpp:37` (condensed)**: the one-line change above. `included |= scc_has_cycle[node]` stays — the loop discipline is orthogonal and preserved.
+- **`idf.hpp:232` (callbacked, non-condensed)**: give its `enq_work` the same `included` param, seeds pass the pair's bit, frontier hits stay `true`. Mirror the `if (included && !(work_que[node] & 2)) { set 2; found_idf(...); }` structure.
+- **`idf.hpp:178` (plain)**: seeds set bit 2 (`work_que[node] |= 2`) when `unpack` — the final sweep at line 207-210 then emits them.
+- **Old overloads forward** with `should_include = false` — zero-breakage for every rider (ssa_test, ssa_pipeline, the s56/s06/s61 faces), matching your re-face discipline.
+
+One thing I'd vote against: encoding the flag *in the entry* (`block << 1 | tag`) to keep the range as plain `uintlen_t`. It silently reinterprets every existing caller's rows (a plain 5 becomes "block 2, include") — you'd break all riders for a cosmetic gain. The pair range with forwarding overloads is strictly safer and is what you proposed.
+
+## The many-var families: a second forest, not new types
+
+The friction you sensed is real: rows are `basic_forest_t` (CSR of `uintlen_t`), pairs don't fit, and tagging breaks riders. The clean fit:
+
+- `write_blocks_of_var` and its whole family (`ssa.hpp:123-199`) stay **untouched** — ordinary writes keep producing plain rows.
+- The frontend already knows the multi-exit call sites, so *it* builds a parallel `unpack_blocks_of_var` forest (per var: the successors whose edges mint a different value — for qhi that's typically just the throw edges and only for vars the contract changes).
+- `calculate_blocks_of_phis` / `..._scc_condenced` / `for_each_phi_*_of_var` gain an **optional second forest, default empty**; the wrapper zips each row: `concat(write_row | pair(false), unpack_row | pair(true))` feeding the pair-eating kernel. Default-empty keeps every existing caller byte-identical.
+- The **result face is unchanged** (plain block indices — the caller intersects the result with its U set to know which phis are unpacks; no new information needs to flow out of the kernel).
+
+And since the result is plain phi blocks, `phis_of_block` records and the rename run need no changes at all beyond the adapter's slot override.
+
+## Two design notes
+
+1. **You don't need the "control" dummy write.** It was a fine modeling device to *think* with, but materializing superx as a real variable at X buys nothing: it's either forbidden to use directly (dead weight) or it's live and wrong (dominance would make it visible where the edge value should be). The unpack entries alone carry all the information — skip the intermediate pass, emit the tagged U rows straight from the frontend.
+2. **Minimize U**: only edges whose value actually differs from the reaching def get an unpack. The normal edge of a call that doesn't touch x needs nothing — x's flow through it is ordinary Cytron, and `X.top` consistency there is genuinely correct. U is per-edge, not per-call.
+
+The nice punchline: this composes directly with your qualifier SSA. `q_x` (the 1-bit state) gets an edge-def of constant `U` at each throw edge via the same tagged row — one entry per (call, inout-arg) throw edge — and the catch-entry merge, the loop-header phis, everything downstream all fall out of machinery that already exists, unchanged.
