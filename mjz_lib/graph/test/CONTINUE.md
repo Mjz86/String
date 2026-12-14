@@ -1,4 +1,4 @@
-# CONTINUE -- next-session state ( fix branch , the unpack-verification + the arc-discipline round : the one-arg dummy phis proven through rename + destruct , the edge-callback sweep closed under the b6ea8ec ruling )
+# CONTINUE -- next-session state ( fix branch , the lang round : the mid-session spec implemented on the qhi branch -- the qualifier state machinery + the inout contract + the dominance-based cleanup , the author 's " sane basic lang " shipped )
 
 > **IMPORTANT.md IS A MUST READ** -- every session starts there ( the
 > author 's 79deb7b ruling ) ; its pitfalls + its loop + its archive
@@ -10,77 +10,50 @@ the protocol , then the compact one-line ledger .
 
 ## where the work stands
 
-- repo : https://github.com/Mjz86/String , branch fix , at this round 's
-  commit . the session opened on the author 's 7fd3e36 ( the two-range
-  IDF faces ) with the local clones REPLACED by fresh clones ( the
-  author 's own ask : the old boxes rode disconnected histories -- the
-  re-face line re-committed upstream as 86d551c , the two-range line
-  as 3ccd54c-referencing minijzc commits ) . the fetch loop answered
-  the author 's 3d2d58e / b6ea8ec / 79deb7b message commits MID-SESSION
-  ( the ask : the proof , the arc-cost ruling , the MUST READ header )
-  -- all three paid in this round .
-- THE PROOF ( the author 's 3d2d58e ask : " prove that phi placed
-  anywhere , even non idf will work for rename and destroy " ) : the
-  new battery suite ssa_unpack_test.hpp -- a qhi-shaped CFG ( the
-  multi-exit BF , the single-pred unpack homes Un / Ut , the merge BM )
-  whose hand phi forest carries ONE-ARG dummy phis at blocks NO
-  iterated dominance frontier ever reaches , pinned END TO END : the
-  two-range placement ( x -> [ Un , Ut , BM ] , the u U term
-  load-bearing -- a single-pred block is in NO block 's DF ) , the
-  rename seats ( the one-arg phi fires set_phi_slot EXACTLY ONCE ,
-  becomes the reaching def below its home , feeds the merge phi ) ,
-  the uninit face ( only the conservative merge-entry report ) , the
-  destruct ( single-pair copies on the unpack edges , NO critical fire
-  -- the classical gate is correct : the single-pred home 's copies
-  have the safe TO-HEAD home ) , the unreachable-pred face ( the
-  unseeded -1 operands , invisible to the dom walk , never execute )
-  , and the SSA-vs-destructed semantic equality on every path . the
-  adapters' discipline is the answer to " does the destruct need
-  adjustments " : NO kernel change -- the lox-style from-end placement
-  is unsound for unpack homes , so such adapters pre-split
-  ( calculate_edge_splits ' conservative rule -- pinned minting the
-  BF->Un / BF->Ut splits ) or place at the to 's head .
-- THE ARC-DISCIPLINE SWEEP ( the TODO 's head item , paid under the
-  author 's b6ea8ec ruling -- " no non-O(1) work for a wider id " ) :
-  run_constant_propagation 's two seats + for_each_source_live_range 's
-  phi seat now ride the BI arc ( the kernels hold the bijection -- both
-  sides ok to give ) ; make_phi_user_lists + both bits.hpp engines ride
-  the NORMAL edge argument ( the pred-side edge_id_t , O(1) from the
-  row 's own walk ) ; the const-prop pass-through derives the BI arc
-  O(1) ( the inverse table -- the first draft paid log(v) per arc via
-  get_edge_from , the author 's ruling killed it ) .
-- the riders updated ( s08 / s10a / s23 / s61 / s42 / ssa_opt_test /
-  opt_kernels_test / instantiate_check -- the adapters key on
-  edge.pred_index / pred_arc.index as before , zero behavior change ) .
-- the gates ( all re-measured after the change ) : the one-call pipeline
-  PASSED ( battery + 4 fuzz windows x 60 iters , 359829 checks , 0
-  fails -- the 13-suite battery includes the new unpack suite ) ; the
-  strict -O2 -fsyntax-only face clean .
-- the consumers : minijzc lox re-vendored to this tip ( the nested
-  gitignored clone rides the archive ) , its gates green ; minijzc main
-  's units green against the new lib ; THE QHI BRANCH carries the
-  first qhi work ( the author 's " make the qhi idea in this session "
-  -- the edge-defined-var core prototype riding the vendored kernels ,
-  its own README + tests there ) .
-- mid_session_todo.txt : DONE and EMPTIED ( the asks -- the qhi branch ,
-  the two-range machinery , the proof -- are paid ; the empty file is
-  the author 's own " after doing , empty it " protocol ) .
-- the archive delivered in BOTH forms ( the 7Z the standing 34b5eb8
-  form + the f0fe882 re-ask , the ZIP the chat 's word -- both repos ,
-  both spellings ; the qhi branch archived on its own too ) .
+- repo : https://github.com/Mjz86/String , branch fix , at 15e2a59 (
+  the author 's " pull all repos and all branches " line -- ZERO
+  String-side code this round : the new spec is a FRONTEND ask and
+  the frontend lives on minijzc 's qhi branch -- the kernels already
+  carried everything it needed , the round proves it ) .
+- THE NEW SPEC ( mid_session_todo.txt 's refilled content -- the
+  compiler design notes + the newest dominance-based-unwind section )
+  : IMPLEMENTED on the qhi branch ( the 703968d round ) -- the sane
+  basic lang ( fn/var/assign/drop/init/print/if/while/return + the
+  try-catch calls ) , the per-expression qualifier machinery ( the
+  lowering 's must/maybe state walk + the SSA-side two-lattice check
+  -- the two views must agree , the fuzzer gates it ) , the inout
+  throw contract ( the real drop at the catch top + the exactly-once
+  chain drop on the uncaught path ) , and THE DOMINANCE-BASED
+  CLEANUP ( the unwind points ' suffix trie -- the shared prefix =
+  one drop block entered from every owing path , the single unwind
+  exit ) . the block-args question answered in the qhi README (
+  the edge-carried args ARE the edge-defined vars + the unpacks at
+  a different spelling ) .
+- the gates ( the qhi branch , all measured this round ) : --test
+  57/0 , --ltest 127/0 , --fuzz 4026/0 , --lfuzz 5000 programs /
+  57804 checks / 0 fails , the REPL ( both faces ) + both file modes
+  clean . the lox side re-vendored to this tip ( 15e2a59 ) : units
+  46/0 , corpus 10/0 , the REPL smoke clean ( the cad2edf round ) .
+- mid_session_todo.txt : DONE and EMPTIED again ( the standing "
+  after doing , empty it " protocol ) .
+- the archives : BOTH forms ( 7z + zip ) for both repos , the qhi
+  branch riding the minijzc clone ( its .git carries every branch )
+  .
 
 ## the next steps
 
-1. the post-commit loop ( both repos ) -- the author 's landing pattern
-   says re-fetch early and often .
-2. the qhi branch 's own TODO ( its README 's next-steps section ) :
-   the qualifier-validation prototype over the SSA uninit face , the
-   cleanup chains , the frontend syntax .
-3. the standing follow-ups ( unchanged ) : the lox README 's honest
-   list ; the search.hpp depth/zero-row signatures + the phi-block
-   order faces ( the per-file ledger in TODO.md ) ; ssa_opt.hpp 's
-   dead block_mask + the local source_of_ordinal rebuild ( the ledger
-   entries stand ) .
+1. the post-commit fetch loop ( both repos ) -- the author lands task
+   commits MID-SESSION ; re-fetch until a post-correction fetch
+   answers nothing .
+2. the qhi branch 's own honest list ( its README ) : the value-
+   returning fns in the FUZZER , the error value through a MERGED
+   cleanup chain ( the rethrow model ) , the resource model ( the
+   spec 's destructors with drop METHODS ) , division + unary minus
+   + the bool type .
+3. the standing String-side follow-ups ( unchanged ) : search.hpp 's
+   depth/zero-row signatures + the phi-block order faces ; ssa_opt 's
+   dead block_mask + the local source_of_ordinal rebuild ( the
+   per-file ledger in TODO.md ) .
 
 ## the standing protocol ( unchanged )
 
@@ -98,12 +71,17 @@ the protocol , then the compact one-line ledger .
   ( -j1 , NO header deps -- ` make -f build/Makefile touch ` after
   header edits ) , then ./build/units + ./build/lox --corpus -- the
   two gates of that tree . the vendored clone re-syncs to the String
-  tip each round ( the fresh-clone re-vendor stays the first task
-  of a fresh box ) .
-- the minijzc main side : the CMake tree ( or the direct
-  g++ -std=c++20 -O0 -w -I src tests/unit_tests.cpp build ) -- its
-  units are the 6495-check battery ; the ssa_ns table face is the
-  engine 's one consumer there ( the mem2reg / an / fuzz paths all
-  ride the TABLE face ) .
+  tip each round .
+- the qhi side ( minijzc 's qhi branch -- the new-language compiler )
+  : make -f build/Makefile , then ./build/qhi --test + --ltest +
+  --fuzz N + --lfuzz N + the REPL -- the tree 's five gates .
 - IMPORTANT.md 's checklist discipline : TODO.md keeps ONLY
   not-done items ; every landed change is accounted for in ALGO.md .
+
+## the compact ledger ( the one-line state )
+
+- String fix : 15e2a59 ( no lib change this round -- the doc round ) .
+- minijzc lox : cad2edf ( the 15e2a59 re-vendor round , zero diffs ) .
+- minijzc qhi : 703968d ( THE LANG + the spec -- the round 's work ) .
+- the gates : String pipeline 359829/0 ( inherited , no lib change ) ;
+  lox 46/0 + 10/0 ; qhi 57/0 + 127/0 + 4026/0 + 57804/0 + the TUI .

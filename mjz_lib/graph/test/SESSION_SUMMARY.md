@@ -1,5 +1,85 @@
 # the session summary ( fix branch , 2026-12-14 , the unpack-verification + the arc-discipline round : the one-arg dummy phis proven through rename + destruct , the edge-callback sweep closed under the b6ea8ec ruling , the mid-session file emptied )
 
+## the round record ( the lang round -- the 15e2a59 line , the docs commit )
+
+- the ask : the chat 's word -- " i gave a new spec to impl , also ,
+  make a sane basic lang , i dont wanna write IR by hand with
+  basicblocks " -- riding the author 's mid-session refill of
+  mid_session_todo.txt ( the compiler design notes + the newest
+  dominance-based-unwind section , the 15e2a59 landing ) .
+- where the round stood at open : String at 15e2a59 ( the author 's
+  " pull all repos and all branches " commits -- the local clones
+  were BEHIND , the sync + the workspace sibling mjz_lib clone were
+  the first task ) ; minijzc 's qhi branch at e07797b ( the qhi core
+  from the earlier round -- verified alive this round : 57/0 +
+  4026/0 + the TUI , answering the author 's d18e389 question : yes
+  , it is executable , it has the fuzzing + the testing + the easy
+  TUI ) .
+- what shipped ( ALL on the qhi branch -- the 703968d round , zero
+  String-side code : the new spec is a frontend ask and the kernels
+  already carried everything ) :
+  - THE SANE BASIC LANG ( lang.hpp , ~1100 lines ) : the scanner +
+  the parser + the lowering with the qualifier-state walk . the
+  surface : fn ( the DAG inlining , the scoped names , the returns
+  writing the receptacle so the ORDINARY SSA merges them , the inout
+  copy-backs ) ; var ( the fresh-init-requires-uninit ) ; the assign
+  ( requires init , the req_init qualifier read ) ; drop / init (
+  THE QUALIFIER CALLS -- the spec 's ordinary functions ) ; print /
+  if / else-if / while ( the head-state fixpoint ) / return ; the
+  try calls with the catch binding the EDGE-DEFINED error value (
+  the one-arg unpack phi + the slot override per origin edge -- the
+  inlined fns inherit the caller 's catch ) .
+  - THE QUALIFIER STATE MACHINERY ( the spec 's sections 1 + 2 ) :
+  the two-lattice check over the constructed SSA ( maybe_uninit =
+  some-uninit-operand , def_uninit = all -- the init face 's
+  requires-uninit query ) + the extended reports ( the drop-defined
+  reaches + the kind-3 init violations ) ; the two views ( the
+  lowering 's must/maybe walk + the SSA face ) must agree -- the
+  tests assert it , the fuzzer gates it on thousands of programs .
+  THE INOUT THROW CONTRACT : on throw the inout args become
+  uninitialized -- materialized as a REAL drop at the catch top (
+  so init(b) is legal in the arm and the SSA agrees ) , and on the
+  uncaught path the caller 's var drops exactly once inside the
+  combined cleanup chain .
+  - THE DOMINANCE-BASED CLEANUP GENERATION ( the spec 's newest
+  section ) : every propagating call records an UNWIND POINT ( the
+  call block + the must-init list at the call ) ; the chains = a
+  SUFFIX TRIE over the lists in INIT ORDER -- the shared prefix (
+  the vars initialized before both points -- what the dominators
+  below the origins still owe ) becomes ONE drop block entered from
+  every owing path ( the merge node , pinned in the tests with
+  children == 2 ) ; the trie 's root = the ONE unwind exit ( the
+  UNWOUND termination ) . a clean qualifier check PROVES the whole
+  cleanup region valid on every path ( the check sees the drops as
+  ordinary Drop reads ) .
+  - THE BLOCK-ARGS ANSWER ( the spec 's section 5 ) : the MLIR-style
+  edge-carried block arguments ARE the edge-defined vars + the
+  unpack phis at a different spelling ; this repo keeps the phi
+  spelling because the kernels already provide the whole chain , and
+  the destruct 's TO-HEAD home is exactly where a block argument
+  would materialize -- the answer lives in the qhi README .
+  - the driver : --ltest ( 127 checks : the mid-session example , the
+  throw path , the uncaught + the propagating-fn cleanup chains ,
+  the inout normal/throw paths , the dominance-merge shape , the
+  drop/init cycles , the loops + the loop-carried unpack , the 16
+  reject faces ) + --lfuzz ( 5000 programs x the two-views
+  agreement + the three-way oracle + the broken twins , 57804
+  checks / 0 fails ) + THE TUI ( :lang ... :end + the .ql file
+  mode + the :list display of the minted IR with the cleanup chain
+  blocks ) .
+  - the build fix : graph_lib.hpp 's author-741e232 spelling missed
+  the nested-layout clone by a level ( the 909c66d lesson again --
+  a draft that did not compile ) -- the __has_include chain takes
+  both layouts at both homes .
+- the docs ( this commit ) : CONTINUE.md 's round state , this
+  record , mid_session_todo.txt EMPTIED ( the standing protocol ) .
+- the gates : qhi --test 57/0 , --ltest 127/0 , --fuzz 4026/0 ,
+  --lfuzz 5000/57804/0 , the REPL ( both faces ) + both file modes
+  clean ; lox ( the cad2edf re-vendor round ) units 46/0 + corpus
+  10/0 + the REPL smoke against this tip ; String inherited ( no
+  lib change -- the one-call pipeline 's 359829/0 stands as last
+  measured ) .
+
 the file 's shape : one record per session , NEWEST FIRST -- the ask ,
 where the round stood at open , what shipped , the gates , the docs ;
 the prior records follow unedited below ( their numbers are the facts
