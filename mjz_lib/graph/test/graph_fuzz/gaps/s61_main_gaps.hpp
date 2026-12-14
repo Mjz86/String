@@ -1000,6 +1000,9 @@ static void s61_main_gaps(fuzz_state_t &st) {
       [&](auto &&...) noexcept { ++fired; },
       [&](auto &&...) noexcept { ++fired; },
       [&](auto &&...) noexcept { ++fired; },
+      [&](auto &&...) noexcept { ++fired; },
+      [&](auto &&...) noexcept { ++fired; },
+      [&](auto &&...) noexcept { ++fired; },
       [&](auto &&...) noexcept { ++fired; });
   if (fired)
     fail("rename-empty-fires", seed);

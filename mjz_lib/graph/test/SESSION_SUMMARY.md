@@ -1,3 +1,96 @@
+# the session summary ( fix branch , 2026-12-14 , the rename-engine re-face round : the author 's 108aed6 draft completed -- every rename seat view-first , the edge seats on the bi_edge_id_t , both consumers re-gated green )
+
+the file 's shape : one record per session , NEWEST FIRST -- the ask ,
+where the round stood at open , what shipped , the gates , the docs ;
+the prior records follow unedited below ( their numbers are the facts
+as measured in their own rounds -- the CURRENT gates and the verdict
+the next session should inherit live in CONTINUE.md 's head ) .
+
+## the ask
+
+- " fix the rename_ssa_callbacks signature ( requires , args ,
+  requires every callback accept std::views::iota_view as its first
+  arg ) , and its call sights , also make edge specific callbacks
+  ( e.g observe_edge_view , set_phi_slot ) pass bi_edge_id_t " --
+  with the mid-session " pull the upstream !! , also read
+  importnt .md " : the author had landed his OWN draft of exactly
+  this re-face upstream ( 108aed6 , ssa.hpp -- the body rewired , the
+  seat list left behind ) , so the ask was to complete his draft
+  style-faithfully , not design a new one .
+
+## where the round stood at open
+
+- the String fetch answered 1da45a6 -> 108aed6 : the author 's draft
+  had every callback call in the rename body already handing
+  var_top_view ( the live current-defs pipeline over the scratch
+  arena ) as the first argument , plus three NEW observer seats --
+  observe_node_event_begin_view / observe_node_event_end_view /
+  observe_edge_view -- called but never declared , and the requires
+  clause + the parameter list still carried the old 9-seat scalar
+  face : the tree did not compile ( the drafts-may-not-compile
+  pitfall , its own IMPORTANT.md entry ) .
+- the minijzc fetch answered the lox branch 's 2fd37f7 + 909c66d :
+  the latter edited graph_lib.hpp 's vendor include to the direct
+  "../../mjz_lib/alllib_import.hpp" spelling -- which misses the
+  nested-layout clone by a level ( the second draft of the day that
+  did not compile ) .
+
+## what shipped
+
+- the engine 's seat list grew 9 -> 12 : the three observers declared
+  , documented and requires-checked ( observe_node_event_begin_view /
+  observe_node_event_end_view ( view , block ) bracket each block 's
+  event stream ; observe_edge_view ( view , edge , pred_slot ) fires
+  per succ edge before the phi-slot seeding ) .
+- EVERY seat takes the live current-defs view first ; the requires
+  clause stands the view in as std::ranges::iota_view<uintlen_t ,
+  uintlen_t> -- the nameable representative of the view family , the
+  same stand-in trick const-prop 's query functor uses ; the
+  callbacks take the seat generically ( auto&& first param ) .
+- THE EDGE SEATS RIDE ONE bi_edge_id_t : set_phi_slot ( view , phi ,
+  edge , pred_slot , reach , var ) and observe_edge_view -- the four
+  edge scalars ( succ_edge , pred_edge , from , succ ) collapsed into
+  succ_edge.with_pred ( bij [ succ_edge.index ] ) , the 3b40b19 id
+  discipline destroy_ssa already rode . the uninit faces ' operand
+  report ( both the arena and the vector adapter ) rides the bi arc
+  too : on_uninitialized_phi_operand ( phi , edge , slot , var ) .
+- push_log 's firing moved BEFORE the top flip ( the author 's own
+  draft order kept -- the live view still shows the pre-push tops
+  when the client looks ) .
+- the riders : ssa_test.hpp ( the slot stream asserted off the bi
+  fields -- byte-identical values -- plus the two bracket streams
+  pinned to the start stream and the edge stream pinned exactly :
+  ( succ edge , pred edge , from , to , pred slot ) x 5 ) ,
+  ssa_pipeline.hpp , the s56 rename-tables fuzz adapter , the s06
+  uninit differential , the ssa_destruct uninit report , and the s61
+  empty-face smoke ( 9 -> 12 generic seats ) .
+- the consumers : minijzc lox @ b7b49ab -- the tables adapter
+  updated ( recs [ phi ] . in [ slot ] semantics unchanged , the
+  entry 's pred slot IS the bi edge 's positional meaning ) , the
+  vendored nested clone reset to f11cb13 , graph_lib.hpp restored to
+  the bridge include ( the bridge carries the libc++ atomic_ref shim
+  and adapts to BOTH clone layouts -- main 's own graph_lib still
+  rides it ) ; minijzc main @ de8a25c -- the ssa_ns table face 's
+  one engine call updated ( local main first fast-forwarded to
+  origin/main 4be5282 ) .
+- the docs : ALGO.md 's rename family re-written at the new line
+  numbers ( the 12-hook face , the view stand-in noted as a
+  named-representative contract in the weaknesses ) ; TODO.md 's head
+  action item = the ssa_opt / ssa_debug scalar-edge remainder ; this
+  CONTINUE.md rewritten for the round .
+
+## the gates
+
+- String : the one-call pipeline PASSED ( battery + 4 fuzz windows x
+  60 iters , 351530 checks , 0 fails -- the count identical to the
+  lox round 's baseline ) ; the strict -O2 -fsyntax-only face clean .
+- lox : units 46/0 , corpus 10/0 , the REPL smoke clean , the book 's
+  exit codes verified live ( 65 syntax / 70 runtime ) .
+- main : units 6495/0 ( the direct g++ -std=c++20 -O0 -w -I src
+  tests/unit_tests.cpp build against the new vendored lib ) .
+- the post-correction fetches on BOTH repos answered nothing ; the
+  archive delivered AS 7Z per the standing form .
+
 # the session summary ( fix branch , 2026-12-13 , THE LOX ROUND : the b8f2b92 ask PAID -- the Lox compiler built on minijzc 's lox branch , every CFG fact riding the String kernels )
 
 # the session summary ( fix branch , 2026-12-13 , the todo-hygiene round : the author 's 62a4d12 republication answered + the 8516cdd checklist made true to the only-not-done rule , 202 boxes -> 168 )

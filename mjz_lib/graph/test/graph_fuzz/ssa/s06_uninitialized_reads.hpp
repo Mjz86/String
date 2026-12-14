@@ -82,11 +82,11 @@ static void s06_uninitialized_reads(fuzz_state_t &st) {
               uintlen_t var) noexcept {
             reads.push_back(read_rec_t{source, event, block, var});
           },
-          [&](uintlen_t phi, uintlen_t slot, uintlen_t succ_edge,
-              uintlen_t pred_edge, uintlen_t from, uintlen_t to,
+          [&](uintlen_t phi, bi_edge_id_t<pi_version_v> edge, uintlen_t slot,
               uintlen_t var) noexcept {
-            operands.push_back(
-                operand_rec_t{phi, slot, succ_edge, pred_edge, from, to, var});
+            operands.push_back(operand_rec_t{phi, slot, edge.succ_index,
+                                             edge.pred_index, edge.from,
+                                             edge.to, var});
           },
           [&](uintlen_t phi, uintlen_t block, uintlen_t var) noexcept {
             entries.push_back(entry_rec_t{phi, block, var});

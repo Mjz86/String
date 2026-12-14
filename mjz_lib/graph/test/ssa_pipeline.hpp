@@ -227,39 +227,42 @@ struct pi_func_t {
     std::vector<uintlen_t> scratch{};
     // NOTE the write_count argument : rename_ssa wants the phi source
     // count budget ( source_count + phi count here ) for its scratch
-    // bookkeeping ; the fix branch renamed/reshaped the callbacks —
-    // set_phi_source / set_phi_slot / set_read_source each gained the
-    // trailing phi/var index argument .
+    // bookkeeping ; the engine 's seats each take the LIVE current-defs
+    // view first ( an iota_view stand-in in the requires clause ) and
+    // the edge seats ride ONE bi_edge_id_t .
     rename_ssa<pi_version_v>(
         scratch, var_count, source_count, source_count, idoms_, dom_forest_,
         succs_f, preds_f, succ_to_pred, phis_f, events,
-        /*set_phi_source (phi , block , reach , var)*/
-        [&](uintlen_t, uintlen_t phi, uintlen_t, uintlen_t reach,
+        /*set_phi_source (view , phi source , phi , block , reach , var)*/
+        [&](auto &&, uintlen_t, uintlen_t phi, uintlen_t, uintlen_t reach,
             uintlen_t) noexcept { phi_entry_reach[phi] = reach; },
-        /*set_phi_slot (phi , pred_slot , succ_edge , pred_edge , from ,
-          to , reach , var)*/
-        [&](uintlen_t phi, uintlen_t, uintlen_t succ_edge, uintlen_t pred_edge,
-            uintlen_t, uintlen_t, uintlen_t reach, uintlen_t) noexcept {
-          phi_operand[{phi, pred_edge}] = reach;
-          slot_fire_count[{phi, succ_edge}]++;
+        /*set_phi_slot (view , phi , edge , pred_slot , reach , var)*/
+        [&](auto &&, uintlen_t phi, bi_edge_id_t<pi_version_v> edge, uintlen_t,
+            uintlen_t reach, uintlen_t) noexcept {
+          phi_operand[{phi, edge.pred_index}] = reach;
+          slot_fire_count[{phi, edge.succ_index}]++;
         },
-        /*set_read_source (source , event , block , reach , var)*/
-        [&](uintlen_t, uintlen_t event, uintlen_t block, uintlen_t reach,
-            uintlen_t) noexcept {
+        /*set_read_source (view , source , event , block , reach , var)*/
+        [&](auto &&, uintlen_t, uintlen_t event, uintlen_t block,
+            uintlen_t reach, uintlen_t) noexcept {
           read_reach[{block, event}] = reach;
         },
-        /*set_write_source (source , event , block , var)*/
-        [](uintlen_t, uintlen_t, uintlen_t, uintlen_t) noexcept {},
-        /*start_block*/ [](uintlen_t) noexcept {},
-        /*children_block*/ [](uintlen_t) noexcept {},
-        /*end_block*/ [](uintlen_t) noexcept {},
-        /*push_log / pop_log : the fix branch gives these defaulted auto&&
-          parameters , but g++ cannot deduce defaulted auto&& parameters
-          ( " couldn't deduce template parameter " ) — pass them
-          explicitly like the lib's own for_each_maybe_uninitialized_read
-          does . def stack instrumentation hooks , unused here . */
-        [](uintlen_t, uintlen_t, uintlen_t) noexcept {},
-        [](uintlen_t, uintlen_t, uintlen_t) noexcept {});
+        /*set_write_source (view , source , event , block , var)*/
+        [](auto &&, uintlen_t, uintlen_t, uintlen_t, uintlen_t) noexcept {},
+        /*observe_node_event_begin_view (view , block)*/
+        [](auto &&, uintlen_t) noexcept {},
+        /*observe_node_event_end_view (view , block)*/
+        [](auto &&, uintlen_t) noexcept {},
+        /*observe_edge_view (view , edge , pred_slot)*/
+        [](auto &&, bi_edge_id_t<pi_version_v>, uintlen_t) noexcept {},
+        /*start_block*/ [](auto &&, uintlen_t) noexcept {},
+        /*children_block*/ [](auto &&, uintlen_t) noexcept {},
+        /*end_block*/ [](auto &&, uintlen_t) noexcept {},
+        /*push_log / pop_log : def stack instrumentation hooks , unused
+          here ( every seat is explicit -- the engine 's requires clause
+          takes them all , no defaulted auto&& deduction needed ) . */
+        [](auto &&, uintlen_t, uintlen_t, uintlen_t) noexcept {},
+        [](auto &&, uintlen_t, uintlen_t, uintlen_t) noexcept {});
   }
 
   uintlen_t read_reach_of(uintlen_t block, uintlen_t event) const {

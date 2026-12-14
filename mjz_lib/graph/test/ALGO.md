@@ -2344,21 +2344,21 @@ SSA construction: phi placement over iterated dominance frontiers (IDF), event�
 - style: canon
 - verified: s82a ( the aaf57dd coverage round : the brute transpose twin per predicate , the read/write pair direct )
 
-#### `rename_ssa_callbacks(allocate_zeroinit_words, deallocate_words, var_count, source_count, write_count, idom_of_block, dom_forest, succs, preds, succ_edge_to_pred_bijective_map, phis, events_of_block, set_phi_source, set_phi_slot, set_read_source, set_write_source, start_block, children_block, end_block, push_log, pop_log)` -- line 195
-- summary: THE Cytron rename engine. Iterative DFS over the dominator forest with explicit `word_call_stack_t` frames (no recursion); per block: push phi defs, stream events (reads see current var top, writes push), seed successor phis' positional slots via the succ-edge→pred-edge bijection (EDGE-ID discipline); unwind defs on frame exit. Roots = idom-self nodes; idom-NONE never walked. Client supplies the exact-size zero-init scratch via allocate/deallocate callbacks (word budget computed at lines 252-259: frames + write log + var tops).
+#### `rename_ssa_callbacks(allocate_zeroinit_words, deallocate_words, var_count, source_count, write_count, idom_of_block, dom_forest, succs, preds, succ_edge_to_pred_bijective_map, phis, events_of_block, set_phi_source, set_phi_slot, set_read_source, set_write_source, observe_node_event_begin_view, observe_node_event_end_view, observe_edge_view, start_block, children_block, end_block, push_log, pop_log)` -- line 208
+- summary: THE Cytron rename engine. Iterative DFS over the dominator forest with explicit `word_call_stack_t` frames (no recursion); per block: push phi defs, stream events (reads see current var top, writes push), seed successor phis' positional slots via the succ-edge→pred-edge bijection; unwind defs on frame exit. Roots = idom-self nodes; idom-NONE never walked. Client supplies the exact-size zero-init scratch via allocate/deallocate callbacks (word budget: frames + write log + var tops). EVERY SEAT TAKES THE LIVE CURRENT-DEFS VIEW FIRST — the var-top pipeline over the scratch arena (`iota | transform` reading the words through the complement encoding), a random-access uintlen_t range the requires-clause stands in as `std::ranges::iota_view<uintlen_t, uintlen_t>` (the nameable representative of the view family — callbacks take the seat generically); the walk's state is readable at every firing without a client-side mirror. THE EDGE SEATS RIDE ONE `bi_edge_id_t` (`succ_edge.with_pred(bij[succ_edge.index])`, the 3b40b19 id discipline): `set_phi_slot(view, phi, edge, pred_slot, reach, var)` and `observe_edge_view(view, edge, pred_slot)` see the paired succ/pred arc at zero cost. THE OBSERVER SEATS: `observe_node_event_begin_view`/`observe_node_event_end_view` bracket each block's event stream; `observe_edge_view` fires per succ edge before the phi-slot seeding. `push_log` fires BEFORE the top flips so the live view still shows the pre-push tops; `pop_log` after the restore.
 - complexity: derived -- O(N + E + P + events + W) time (each block/event/edge visited once); O(N + W + P + V) words scratch.
-- strengths: no recursion (deep-CFG safe); exact single arena; 12-hook observability; multi-entry virtual-root model; complement-encoded var tops (~x) make none_v work with zero-init words; determinism throughout.
-- weaknesses: 12 positional callbacks make call sites unreadable (callers need slot-label comments, see ssa_rename.hpp:257-282); complement encoding undocumented here; frame-size arithmetic mixes sizeof ratios with word counts (correct but unit-dense).
+- strengths: no recursion (deep-CFG safe); exact single arena; 12-hook observability with the live-defs view at every seat; the bi edge gives from/to/both arcs in one value (no 4-scalar unpack); multi-entry virtual-root model; complement-encoded var tops (~x) make none_v work with zero-init words; determinism throughout.
+- weaknesses: 12 positional callbacks make call sites unreadable (callers need slot-label comments; the requires-clause view stand-in vs the actual transform-view type is a named-representative contract, not a same-type one); complement encoding undocumented here; frame-size arithmetic mixes sizeof ratios with word counts (correct but unit-dense).
 - style: canon (flagship callback-driven kernel)
 
-#### `calculate_reflow_plan(head_count_of_block, inst_after_count_of_block)` -- line 379
+#### `calculate_reflow_plan(head_count_of_block, inst_after_count_of_block)` -- line 420
 - summary: rebuild plan packed in ONE vector: first section = per-block new-begin offsets (plus final total), second section = per-edge offset after each kept instruction (`uintlen_t(-1)` = deleted, comment only).
 - complexity: derived -- O(N + E) time, O(N + E) space, single allocation.
 - strengths: packed two-section layout, reserve-free exact sizing.
 - weaknesses: name collides with `ssa_ns::calculate_reflow_plan` (ssa_rename.hpp:302) with different signature/semantics; sentinel convention lives in a comment.
 - style: canon (naming hazard)
 
-#### `calculate_trivial_phi_picked(phi_args, dst)` -- line 404
+#### `calculate_trivial_phi_picked(phi_args, dst)` -- line 444
 - summary: trivial-phi detection: returns the single distinct incoming arg (ignoring none_v and dst itself), else none_v when 0 or ≥2 distinct.
 - complexity: derived -- O(args) time, O(1) space.
 - strengths: exactly the phi-elimination predicate; no allocation.
@@ -2366,22 +2366,22 @@ SSA construction: phi placement over iterated dominance frontiers (IDF), event�
 - style: canon
 - verified: s82a ( the aaf57dd coverage round : the brute skip/dup/Conflict rule )
 
-#### `for_each_maybe_uninitialized_read(allocate_zeroinit_words, deallocate_words,...)` (arena face) -- line 427
-- summary: uninitialized-read report by REUSING the rename walk: guards each reach==none_v site (read / phi entry / phi operand) and forwards to the three client callbacks; returns report count.
+#### `for_each_maybe_uninitialized_read(allocate_zeroinit_words, deallocate_words,...)` (arena face) -- line 467
+- summary: uninitialized-read report by REUSING the rename walk: guards each reach==none_v site (read / phi entry / phi operand) and forwards to the three client callbacks; returns report count. The operand report rides the engine's `bi_edge_id_t` (one value, both arcs).
 - complexity: derived -- full walk O(N + E + P + events + W) even if no reports (no early-out).
 - strengths: zero duplicated algorithm — adapter over the one engine; callback counts.
 - weaknesses: full walk always (acceptable; uninit detection needs the walk anyway).
 - style: canon
 
-#### `for_each_maybe_uninitialized_read(std::vector<uintlen_t>& scratch_buffer,...)` (vector face) -- line 506
+#### `for_each_maybe_uninitialized_read(std::vector<uintlen_t>& scratch_buffer,...)` (vector face) -- line 545
 - summary: arena adapter over a caller-owned vector (resize up on allocate, shrink on deallocate).
 - complexity: same walk; scratch O(N + W + P + V) words.
 - strengths: `uninit/zero_init` scratch ownership stays client-side; identical to rename_ssa's face.
 - weaknesses: `resize` growth may reallocate (no reserve) — the arena contract tolerates it but it is churn.
 - style: canon
 
-#### `rename_ssa(std::vector<uintlen_t>& scratch_buffer,...)` (vector face) -- line 555
-- summary: the plain face of the engine: same 12 callbacks, scratch = a growable client vector.
+#### `rename_ssa(std::vector<uintlen_t>& scratch_buffer,...)` (vector face) -- line 590
+- summary: the plain face of the engine: same 12 callbacks (view-first, the edge seats on the `bi_edge_id_t`), scratch = a growable client vector.
 - complexity: same as `rename_ssa_callbacks`.
 - strengths: thin, no duplication.
 - weaknesses: inherits resize churn.

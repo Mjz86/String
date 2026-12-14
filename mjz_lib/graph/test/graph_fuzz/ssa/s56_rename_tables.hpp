@@ -155,30 +155,43 @@ static s56_tables_t s56_rename_tables_of(uintlen_t var_count,
       scratch, var_count, site_count, write_count, idom_of_block, dom_forest,
       succs_of_block, preds_inv, bij, phis_of_block, events_face,
       /*set_phi_source : a phi def site 's reaching_def stays none*/
-      [](uintlen_t, uintlen_t, uintlen_t, uintlen_t, uintlen_t) noexcept {},
+      [](auto &&, uintlen_t, uintlen_t, uintlen_t, uintlen_t,
+         uintlen_t) noexcept {},
       /*set_phi_slot : the pred 's end-of-block stack top lands in the
-        slot 's OWN entry ( pred identity + reaching def )*/
-      [&](uintlen_t phi, uintlen_t slot, uintlen_t, uintlen_t, uintlen_t from,
-          uintlen_t, uintlen_t reach, uintlen_t) noexcept {
+        slot 's OWN entry ( pred identity + reaching def ) -- the bi
+        edge 's from is the pred block , the slot is the pred row 's
+        own positional index*/
+      [&](auto &&, uintlen_t phi, bi_edge_id_t<V> edge, uintlen_t slot,
+          uintlen_t reach, uintlen_t) noexcept {
         const uintlen_t at = ret.phi_entry_begin[phi] + slot;
-        ret.phi_entry_pred[at] = from;
+        ret.phi_entry_pred[at] = edge.from;
         ret.phi_entry_def[at] = reach;
       },
       /*set_read_source*/
-      [&](uintlen_t source, uintlen_t, uintlen_t, uintlen_t reach,
+      [&](auto &&, uintlen_t source, uintlen_t, uintlen_t, uintlen_t reach,
           uintlen_t) noexcept { ret.reaching_def[source] = reach; },
       /*set_write_source*/
-      [](uintlen_t, uintlen_t, uintlen_t, uintlen_t) noexcept {},
+      [](auto &&, uintlen_t, uintlen_t, uintlen_t, uintlen_t) noexcept {},
+      /*observe_node_event_begin_view*/
+      [](auto &&, uintlen_t) noexcept {},
+      /*observe_node_event_end_view*/
+      [](auto &&, uintlen_t) noexcept {},
+      /*observe_edge_view*/
+      [](auto &&, bi_edge_id_t<V>, uintlen_t) noexcept {},
       /*start_block*/
-      [&](uintlen_t block) noexcept { ret.visit_order.push_back(block); },
-      /*children_block*/ [](uintlen_t) noexcept {},
-      /*end_block*/ [](uintlen_t) noexcept {},
+      [&](auto &&, uintlen_t block) noexcept {
+        ret.visit_order.push_back(block);
+      },
+      /*children_block*/ [](auto &&, uintlen_t) noexcept {},
+      /*end_block*/ [](auto &&, uintlen_t) noexcept {},
       /*push_log : the live depth BEFORE this push is the ordinal*/
-      [&](uintlen_t var, uintlen_t new_source, uintlen_t) noexcept {
+      [&](auto &&, uintlen_t var, uintlen_t new_source, uintlen_t) noexcept {
         ret.def_ordinal[new_source] = depth[var]++;
       },
       /*pop_log*/
-      [&](uintlen_t var, uintlen_t, uintlen_t) noexcept { depth[var]--; });
+      [&](auto &&, uintlen_t var, uintlen_t, uintlen_t) noexcept {
+        depth[var]--;
+      });
   return ret;
 }
 

@@ -194,40 +194,53 @@ MJZ_CX_FN bool ssa_phis_of_block_stage_impl() noexcept {
 }
 
 // stage 4 : the rename walk ( the callback streams and the scratch
-// restore ) .
+// restore ) . every seat takes the LIVE current-defs view first --
+// the var-top pipeline over the scratch arena -- and the edge seats
+// ride ONE bi_edge_id_t ( the succ arc + its pred twin ) .
 MJZ_CX_FN bool ssa_rename_stage_impl() noexcept {
   const ssa_test_fixture_t fx_{};
   std::vector<uintlen_t> starts{}, children{}, ends{};
   std::vector<uintlen_t> phi_srcs{}, slots{}, reads{}, writes{};
+  std::vector<uintlen_t> event_begins{}, event_ends{}, edge_obs{};
 
   std::vector<uintlen_t> scratch{42};
 
   rename_ssa<version_v>(
       scratch, 3, 8, 4, fx_.idoms, fx_.dom_forest, fx_.succs, fx_.preds,
       fx_.succ_to_pred, fx_.phis_of_block, fx_.events,
-      [&](uintlen_t src, uintlen_t phi, uintlen_t blk, uintlen_t reach,
+      /*set_phi_source (view , src , phi , block , reach , var)*/
+      [&](auto &&, uintlen_t src, uintlen_t phi, uintlen_t blk, uintlen_t reach,
           uintlen_t var) noexcept {
         phi_srcs.insert(phi_srcs.end(), {src, phi, blk, reach, var});
       },
-      [&](uintlen_t phi, uintlen_t slot, uintlen_t suc_edge, uintlen_t prd_edge,
-          uintlen_t from, uintlen_t succ, uintlen_t reach,
-          uintlen_t var) noexcept {
-        slots.insert(slots.end(),
-                     {phi, slot, suc_edge, prd_edge, from, succ, reach, var});
+      /*set_phi_slot (view , phi , edge , slot , reach , var)*/
+      [&](auto &&, uintlen_t phi, bi_edge_id_t<version_v> edge, uintlen_t slot,
+          uintlen_t reach, uintlen_t var) noexcept {
+        slots.insert(slots.end(), {phi, slot, edge.succ_index, edge.pred_index,
+                                   edge.from, edge.to, reach, var});
       },
-      [&](uintlen_t src, uintlen_t event, uintlen_t blk, uintlen_t reach,
-          uintlen_t var) noexcept {
+      [&](auto &&, uintlen_t src, uintlen_t event, uintlen_t blk,
+          uintlen_t reach, uintlen_t var) noexcept {
         reads.insert(reads.end(), {src, event, blk, reach, var});
       },
-      [&](uintlen_t src, uintlen_t event, uintlen_t blk,
+      [&](auto &&, uintlen_t src, uintlen_t event, uintlen_t blk,
           uintlen_t var) noexcept {
         writes.insert(writes.end(), {src, event, blk, var});
       },
-      [&](uintlen_t blk) noexcept { starts.push_back(blk); },
-      [&](uintlen_t blk) noexcept { children.push_back(blk); },
-      [&](uintlen_t blk) noexcept { ends.push_back(blk); },
-      /*push_log*/ [](uintlen_t, uintlen_t, uintlen_t) noexcept {},
-      /*pop_log*/ [](uintlen_t, uintlen_t, uintlen_t) noexcept {});
+      /*observe_node_event_begin_view (view , block)*/
+      [&](auto &&, uintlen_t blk) noexcept { event_begins.push_back(blk); },
+      /*observe_node_event_end_view (view , block)*/
+      [&](auto &&, uintlen_t blk) noexcept { event_ends.push_back(blk); },
+      /*observe_edge_view (view , edge , slot)*/
+      [&](auto &&, bi_edge_id_t<version_v> edge, uintlen_t slot) noexcept {
+        edge_obs.insert(edge_obs.end(), {edge.succ_index, edge.pred_index,
+                                         edge.from, edge.to, slot});
+      },
+      [&](auto &&, uintlen_t blk) noexcept { starts.push_back(blk); },
+      [&](auto &&, uintlen_t blk) noexcept { children.push_back(blk); },
+      [&](auto &&, uintlen_t blk) noexcept { ends.push_back(blk); },
+      /*push_log*/ [](auto &&, uintlen_t, uintlen_t, uintlen_t) noexcept {},
+      /*pop_log*/ [](auto &&, uintlen_t, uintlen_t, uintlen_t) noexcept {});
 
   // the scratch buffer must be restored to its old contents
   if (scratch != std::vector<uintlen_t>{42}) {
@@ -271,7 +284,7 @@ MJZ_CX_FN bool ssa_rename_stage_impl() noexcept {
   }
 
   // (phi , pred slot , succ edge , pred edge , from , succ , reaching
-  // source , var index)
+  // source , var index) -- the bi_edge_id_t 's own fields , same stream
   // B0->B1 is pred slot 0 , B3->B1 is pred slot 1 (source order now) :
   // phi0 (var0) has reaching source 0 from B0 and 4 from B3 ;
   // phi1 (var2) has none from B0 and source 2 from B3
@@ -279,6 +292,18 @@ MJZ_CX_FN bool ssa_rename_stage_impl() noexcept {
                    0, 0, 0, 0, 0, 1, 0, 0, 1, 0, 0, 0, 0, 1, uintlen_t(-1),
                    2, 0, 1, 4, 1, 3, 1, 4, 0, 1, 1, 4, 1, 3, 1,
                    2, 2}) {
+    return false;
+  }
+
+  // the event bracket observers fire once per walked block , the
+  // same stream as start_block ( B5 is unreachable , never walked )
+  if (event_begins != starts || event_ends != starts) {
+    return false;
+  }
+  // every succ edge of every walked block observed exactly once , in
+  // walk order : (succ edge , pred edge , from , to , pred slot)
+  if (edge_obs != std::vector<uintlen_t>{0, 0, 0, 1, 0, 1, 2, 1, 2, 0, 2, 4, 1,
+                                         4, 0, 3, 3, 2, 3, 0, 4, 1, 3, 1, 1}) {
     return false;
   }
   return true;

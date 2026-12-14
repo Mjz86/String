@@ -148,11 +148,11 @@ static bool run_destruction_tests() {
             uintlen_t) noexcept {
           reports.push_back({0, source, event, block});
         },
-        /*on_uninitialized_phi_operand (phi , slot , se , pe , from , to ,
-           var)*/
-        [&](uintlen_t, uintlen_t, uintlen_t, uintlen_t, uintlen_t from,
-            uintlen_t to, uintlen_t var) noexcept {
-          reports.push_back({1, from, to, var});
+        /*on_uninitialized_phi_operand (phi , edge , slot , var) : the
+           bi arc 's from / to are the pred block / the phi 's block*/
+        [&](uintlen_t, bi_edge_id_t<pi_version_v> edge, uintlen_t,
+            uintlen_t var) noexcept {
+          reports.push_back({1, edge.from, edge.to, var});
         },
         /*on_uninitialized_phi_entry (phi , block , var)*/
         [&](uintlen_t phi, uintlen_t block, uintlen_t var) noexcept {

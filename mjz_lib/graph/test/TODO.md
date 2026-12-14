@@ -3,6 +3,7 @@
 ## the action items ( the head of the list , newest ask first )
 
 - [ ] the post-commit fetch loop on both repos -- the author lands task commits MID-SESSION ( the 8a63759 / 66209ff pattern : git as the messenger , the fetch is the RX ) .
+- [ ] the edge-callback id sweep 's remainder : ssa_opt.hpp 's run_constant_propagation seats ( phi_operand_source_of ( +phi , +pred_edge ) , on_edge_state ( +succ_edge , exec ) ) and ssa_debug.hpp 's live-range lookup ( phi_operand_source_of ( +phi , +pred_edge ) ) still pass the arcs as SCALARS -- the rename family rides the bi_edge_id_t now ( destroy_ssa 's discipline ) , these three seats are the last scalar edge faces in the ssa family .
 
 ## the per-file ledger ( the open todos , one line each , as the checklist -- the full prose lives in the round records + the ALGO entries ; the IMPORTANT rule : ONLY NOT-DONE ITEMS STAY -- paid / fixed / retired items leave the list , a partially-paid item keeps only its still-open remainder )
 

@@ -215,43 +215,64 @@ MJZ_CX_FN void rename_ssa_callbacks(
     const spbij_t &succ_edge_to_pred_bijective_map,
     const graph_ns::basic_forest_t<version_v, Rph> &phis_of_block,
     const auto &events_of_block, auto &&set_phi_source, auto &&set_phi_slot,
-    auto &&set_read_source, auto &&set_write_source, auto &&start_block,
-    auto &&children_block, auto &&end_block, auto &&push_log,
-    auto &&pop_log) noexcept requires
-    requires(uintlen_t source_index, uintlen_t phi_index, uintlen_t block_index,
-             uintlen_t event_index, uintlen_t reach, uintlen_t var_index,
-             uintlen_t pred_slot, uintlen_t succ_edge, uintlen_t pred_edge,
-             uintlen_t from, uintlen_t succ, uintlen_t new_source_index,
-             uintlen_t old_source_index, uintlen_t word_count) {
+    auto &&set_read_source, auto &&set_write_source,
+    auto &&observe_node_event_begin_view, auto &&observe_node_event_end_view,
+    auto &&observe_edge_view, auto &&start_block, auto &&children_block,
+    auto &&end_block, auto &&push_log, auto &&pop_log) noexcept requires
+    requires(const decltype(std::views::iota(uintlen_t(), uintlen_t()) |
+                            std::views::transform(
+                                [dum_ = uintptr_t()](uintlen_t) noexcept {
+                                  return uintlen_t();
+                                })) &current_defs_view,
+             bi_edge_id_t<version_v> edge, uintlen_t source_index,
+             uintlen_t phi_index, uintlen_t block_index, uintlen_t event_index,
+             uintlen_t reach, uintlen_t var_index, uintlen_t pred_slot,
+             uintlen_t new_source_index, uintlen_t old_source_index,
+             uintlen_t word_count) {
   { allocate_zeroinit_words(+word_count) }
   noexcept->mutable_index_iter_c;
   { deallocate_words(allocate_zeroinit_words(+word_count), +word_count) }
   noexcept;
   {
-    set_phi_source(+source_index, +phi_index, +block_index, +reach, +var_index)
+    set_phi_source(current_defs_view, +source_index, +phi_index, +block_index,
+                   +reach, +var_index)
   }
   noexcept;
   {
-    set_phi_slot(+phi_index, +pred_slot, +succ_edge, +pred_edge, +from, +succ,
-                 +reach, +var_index)
+    set_phi_slot(current_defs_view, +phi_index, edge, +pred_slot, +reach,
+                 +var_index)
   }
   noexcept;
   {
-    set_read_source(+source_index, +event_index, +block_index, +reach,
-                    +var_index)
+    set_read_source(current_defs_view, +source_index, +event_index,
+                    +block_index, +reach, +var_index)
   }
   noexcept;
-  { set_write_source(+source_index, +event_index, +block_index, +var_index) }
+  {
+    set_write_source(current_defs_view, +source_index, +event_index,
+                     +block_index, +var_index)
+  }
   noexcept;
-  { start_block(+block_index) }
+  { observe_node_event_begin_view(current_defs_view, +block_index) }
   noexcept;
-  { children_block(+block_index) }
+  { observe_node_event_end_view(current_defs_view, +block_index) }
   noexcept;
-  { end_block(+block_index) }
+  { observe_edge_view(current_defs_view, edge, +pred_slot) }
   noexcept;
-  { push_log(+var_index, +new_source_index, +old_source_index) }
+  { start_block(current_defs_view, +block_index) }
   noexcept;
-  { pop_log(+var_index, +new_source_index, +old_source_index) }
+  { children_block(current_defs_view, +block_index) }
+  noexcept;
+  { end_block(current_defs_view, +block_index) }
+  noexcept;
+  {
+    push_log(current_defs_view, +var_index, +new_source_index,
+             +old_source_index)
+  }
+  noexcept;
+  {
+    pop_log(current_defs_view, +var_index, +new_source_index, +old_source_index)
+  }
   noexcept;
 }
 {
@@ -377,12 +398,11 @@ MJZ_CX_FN void rename_ssa_callbacks(
             succ_edge_to_pred_bijective_map[succ_eid.index];
         const uintlen_t pred_slot =
             index_prd_edge - preds_of_block.nodes_index[succ_block_index];
-        observe_edge_view(var_top_view, +pred_slot, +succ_eid.index,
-                          +index_prd_edge, +block_index, +succ_block_index);
+        const bi_edge_id_t<version_v> edge = succ_eid.with_pred(index_prd_edge);
+        observe_edge_view(var_top_view, edge, +pred_slot);
         for (const uintlen_t phi : phi_index_range[succ_block_index]) {
           const uintlen_t phi_var_index = phis_of_block.edges[phi];
-          set_phi_slot(var_top_view, +phi, +pred_slot, +succ_eid.index,
-                       +index_prd_edge, +block_index, +succ_block_index,
+          set_phi_slot(var_top_view, +phi, edge, +pred_slot,
                        +var_top(phi_var_index), +phi_var_index);
         }
       }
@@ -457,10 +477,9 @@ MJZ_CX_FN uintlen_t for_each_maybe_uninitialized_read(
     const auto &events_of_block, auto &&on_uninitialized_read,
     auto &&on_uninitialized_phi_operand,
     auto &&on_uninitialized_phi_entry) noexcept requires
-    requires(uintlen_t source_index, uintlen_t event_index,
-             uintlen_t block_index, uintlen_t var_index, uintlen_t phi_index,
-             uintlen_t pred_slot, uintlen_t succ_edge, uintlen_t pred_edge,
-             uintlen_t from, uintlen_t to, uintlen_t word_count) {
+    requires(bi_edge_id_t<version_v> edge, uintlen_t source_index,
+             uintlen_t event_index, uintlen_t block_index, uintlen_t var_index,
+             uintlen_t phi_index, uintlen_t pred_slot, uintlen_t word_count) {
   { allocate_zeroinit_words(+word_count) }
   noexcept->mutable_index_iter_c;
   { deallocate_words(allocate_zeroinit_words(+word_count), +word_count) }
@@ -469,10 +488,7 @@ MJZ_CX_FN uintlen_t for_each_maybe_uninitialized_read(
     on_uninitialized_read(+source_index, +event_index, +block_index, +var_index)
   }
   noexcept;
-  {
-    on_uninitialized_phi_operand(+phi_index, +pred_slot, +succ_edge, +pred_edge,
-                                 +from, +to, +var_index)
-  }
+  { on_uninitialized_phi_operand(+phi_index, edge, +pred_slot, +var_index) }
   noexcept;
   { on_uninitialized_phi_entry(+phi_index, +block_index, +var_index) }
   noexcept;
@@ -485,7 +501,7 @@ MJZ_CX_FN uintlen_t for_each_maybe_uninitialized_read(
       write_count, idom_of_block, dom_forest, succs_of_block, preds_of_block,
       succ_edge_to_pred_bijective_map, phis_of_block, events_of_block,
       /*set_phi_source*/
-      [&](uintlen_t, uintlen_t phi, uintlen_t block, uintlen_t reach,
+      [&](auto &&, uintlen_t, uintlen_t phi, uintlen_t block, uintlen_t reach,
           uintlen_t phi_var_index) noexcept {
         if (reach != uintlen_t(-1))
           return;
@@ -493,24 +509,26 @@ MJZ_CX_FN uintlen_t for_each_maybe_uninitialized_read(
         on_uninitialized_phi_entry(+phi, +block, +phi_var_index);
       },
       /*set_phi_slot*/
-      [&](uintlen_t phi, uintlen_t slot, uintlen_t succ_edge,
-          uintlen_t pred_edge, uintlen_t from, uintlen_t to, uintlen_t reach,
-          uintlen_t phi_var_index) noexcept {
+      [&](auto &&, uintlen_t phi, bi_edge_id_t<version_v> edge, uintlen_t slot,
+          uintlen_t reach, uintlen_t phi_var_index) noexcept {
         if (reach != uintlen_t(-1))
           return;
         report_count++;
-        on_uninitialized_phi_operand(+phi, +slot, +succ_edge, +pred_edge, +from,
-                                     +to, +phi_var_index);
+        on_uninitialized_phi_operand(+phi, edge, +slot, +phi_var_index);
       },
       /*set_read_source*/
-      [&](uintlen_t source_index, uintlen_t event_index, uintlen_t block,
-          uintlen_t reach, uintlen_t var_index) noexcept {
+      [&](auto &&, uintlen_t source_index, uintlen_t event_index,
+          uintlen_t block, uintlen_t reach, uintlen_t var_index) noexcept {
         if (reach != uintlen_t(-1))
           return;
         report_count++;
         on_uninitialized_read(+source_index, +event_index, +block, +var_index);
       },
-      /*set_write_source*/ dummy_callback, /*start_block*/ dummy_callback,
+      /*set_write_source*/ dummy_callback,
+      /*observe_node_event_begin_view*/ dummy_callback,
+      /*observe_node_event_end_view*/ dummy_callback,
+      /*observe_edge_view*/ dummy_callback,
+      /*start_block*/ dummy_callback,
       /*children_block*/ dummy_callback,
       /*end_block*/ dummy_callback, /*push_log*/
       dummy_callback, /*pop_log*/ dummy_callback);
@@ -535,18 +553,14 @@ MJZ_CX_FN uintlen_t for_each_maybe_uninitialized_read(
     const auto &events_of_block, auto &&on_uninitialized_read,
     auto &&on_uninitialized_phi_operand,
     auto &&on_uninitialized_phi_entry) noexcept requires
-    requires(uintlen_t source_index, uintlen_t event_index,
-             uintlen_t block_index, uintlen_t var_index, uintlen_t phi_index,
-             uintlen_t pred_slot, uintlen_t succ_edge, uintlen_t pred_edge,
-             uintlen_t from, uintlen_t to) {
+    requires(bi_edge_id_t<version_v> edge, uintlen_t source_index,
+             uintlen_t event_index, uintlen_t block_index, uintlen_t var_index,
+             uintlen_t phi_index, uintlen_t pred_slot) {
   {
     on_uninitialized_read(+source_index, +event_index, +block_index, +var_index)
   }
   noexcept;
-  {
-    on_uninitialized_phi_operand(+phi_index, +pred_slot, +succ_edge, +pred_edge,
-                                 +from, +to, +var_index)
-  }
+  { on_uninitialized_phi_operand(+phi_index, edge, +pred_slot, +var_index) }
   noexcept;
   { on_uninitialized_phi_entry(+phi_index, +block_index, +var_index) }
   noexcept;
@@ -573,49 +587,64 @@ template <version_t version_v,
           class Rpr = std::span<const uintlen_t>,
           class Rph = std::span<const uintlen_t>,
           usable_index_range_c<version_v> spbij_t>
-MJZ_CX_FN void
-rename_ssa(std::vector<uintlen_t> &scratch_buffer, uintlen_t var_count,
-           uintlen_t source_count, uintlen_t write_count,
-           const idoms_t &idom_of_block,
-           const graph_ns::basic_forest_t<version_v, Rdf> &dom_forest,
-           const graph_ns::basic_forest_t<version_v, Rsu> &succs_of_block,
-           const graph_ns::basic_forest_t<version_v, Rpr> &preds_of_block,
-           const spbij_t &succ_edge_to_pred_bijective_map,
-           const graph_ns::basic_forest_t<version_v, Rph> &phis_of_block,
-           const auto &events_of_block, auto &&set_phi_source,
-           auto &&set_phi_slot, auto &&set_read_source, auto &&set_write_source,
-           auto &&start_block, auto &&children_block, auto &&end_block,
-           auto &&push_log, auto &&pop_log) noexcept requires
-    requires(uintlen_t source_index, uintlen_t phi_index, uintlen_t block_index,
-             uintlen_t event_index, uintlen_t reach, uintlen_t var_index,
-             uintlen_t pred_slot, uintlen_t succ_edge, uintlen_t pred_edge,
-             uintlen_t from, uintlen_t succ, uintlen_t new_source_index,
-             uintlen_t old_source_index) {
+MJZ_CX_FN void rename_ssa(
+    std::vector<uintlen_t> &scratch_buffer, uintlen_t var_count,
+    uintlen_t source_count, uintlen_t write_count, const idoms_t &idom_of_block,
+    const graph_ns::basic_forest_t<version_v, Rdf> &dom_forest,
+    const graph_ns::basic_forest_t<version_v, Rsu> &succs_of_block,
+    const graph_ns::basic_forest_t<version_v, Rpr> &preds_of_block,
+    const spbij_t &succ_edge_to_pred_bijective_map,
+    const graph_ns::basic_forest_t<version_v, Rph> &phis_of_block,
+    const auto &events_of_block, auto &&set_phi_source, auto &&set_phi_slot,
+    auto &&set_read_source, auto &&set_write_source,
+    auto &&observe_node_event_begin_view, auto &&observe_node_event_end_view,
+    auto &&observe_edge_view, auto &&start_block, auto &&children_block,
+    auto &&end_block, auto &&push_log, auto &&pop_log) noexcept requires
+    requires(std::ranges::iota_view<uintlen_t, uintlen_t> current_defs_view,
+             bi_edge_id_t<version_v> edge, uintlen_t source_index,
+             uintlen_t phi_index, uintlen_t block_index, uintlen_t event_index,
+             uintlen_t reach, uintlen_t var_index, uintlen_t pred_slot,
+             uintlen_t new_source_index, uintlen_t old_source_index) {
   {
-    set_phi_source(+source_index, +phi_index, +block_index, +reach, +var_index)
+    set_phi_source(current_defs_view, +source_index, +phi_index, +block_index,
+                   +reach, +var_index)
   }
   noexcept;
   {
-    set_phi_slot(+phi_index, +pred_slot, +succ_edge, +pred_edge, +from, +succ,
-                 +reach, +var_index)
+    set_phi_slot(current_defs_view, +phi_index, edge, +pred_slot, +reach,
+                 +var_index)
   }
   noexcept;
   {
-    set_read_source(+source_index, +event_index, +block_index, +reach,
-                    +var_index)
+    set_read_source(current_defs_view, +source_index, +event_index,
+                    +block_index, +reach, +var_index)
   }
   noexcept;
-  { set_write_source(+source_index, +event_index, +block_index, +var_index) }
+  {
+    set_write_source(current_defs_view, +source_index, +event_index,
+                     +block_index, +var_index)
+  }
   noexcept;
-  { start_block(+block_index) }
+  { observe_node_event_begin_view(current_defs_view, +block_index) }
   noexcept;
-  { children_block(+block_index) }
+  { observe_node_event_end_view(current_defs_view, +block_index) }
   noexcept;
-  { end_block(+block_index) }
+  { observe_edge_view(current_defs_view, edge, +pred_slot) }
   noexcept;
-  { push_log(+var_index, +new_source_index, +old_source_index) }
+  { start_block(current_defs_view, +block_index) }
   noexcept;
-  { pop_log(+var_index, +new_source_index, +old_source_index) }
+  { children_block(current_defs_view, +block_index) }
+  noexcept;
+  { end_block(current_defs_view, +block_index) }
+  noexcept;
+  {
+    push_log(current_defs_view, +var_index, +new_source_index,
+             +old_source_index)
+  }
+  noexcept;
+  {
+    pop_log(current_defs_view, +var_index, +new_source_index, +old_source_index)
+  }
   noexcept;
 }
 {
@@ -630,8 +659,9 @@ rename_ssa(std::vector<uintlen_t> &scratch_buffer, uintlen_t var_count,
       var_count, source_count, write_count, idom_of_block, dom_forest,
       succs_of_block, preds_of_block, succ_edge_to_pred_bijective_map,
       phis_of_block, events_of_block, set_phi_source, set_phi_slot,
-      set_read_source, set_write_source, start_block, children_block, end_block,
-      push_log, pop_log);
+      set_read_source, set_write_source, observe_node_event_begin_view,
+      observe_node_event_end_view, observe_edge_view, start_block,
+      children_block, end_block, push_log, pop_log);
 }
 
 template <version_t version_v> struct edge_class_grouped_t {
