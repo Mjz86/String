@@ -2,7 +2,7 @@
 
 
 
-## note( DO NOT REMOVE):
+## MUST FOLLOW( DO NOT REMOVE):
 pull the https://github.com/Mjz86/String , we work on the fix branch , after each session you: commit  , step-loop: and if theere is somthing in upstream , inspect that and then after the correction , redo the step-loop until no upstream changes  come after corrections,  finish session with, write a summary and continue file markdown , and archive everything in the repo including .git as 7z ( the standing form , the 34b5eb8 ask ) , after archiving do one last check of loop
 context is in String/mjz_lib/graph/test/CONTINUE.md , IMPORTANT.md , SESSION_SUMMARY.md, ALGO.md , TESTS.md , lessons.md , TODO.md
 
