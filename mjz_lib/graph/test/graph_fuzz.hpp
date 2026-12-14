@@ -412,6 +412,7 @@ SOFTWARE.
 #endif
 #include "graph_fuzz/idf/s86_idfex_round.hpp"
 #include "graph_fuzz/idf/s87_idfex_callers_round.hpp"
+#include "graph_fuzz/idf/s89_unpack_seeded_placement.hpp"
 #include "graph_fuzz/optimize/s12c_degree_orderings.hpp"
 #include "graph_fuzz/optimize/s30a_edge_ordering.hpp"
 #include "graph_fuzz/optimize/s32d_transformer_ordering.hpp"
@@ -708,6 +709,17 @@ static void fuzz_iteration(std::mt19937_64 &rng, uint64_t seed) {
   // frontiers , the loop flood ) + the entries twin + the degenerate
   // shapes . appended , the stream stays put .
   s88_analysis_pipeline_round(st);
+  // the s89 round : THE UNPACK-SEEDED PLACEMENT -- the two-range IDF
+  // faces ( the ordinary seeds + the unpack writes , both plain index
+  // ranges , the answer IDF ( D u U ) u U ) against the definition
+  // closure ( the brute DF over the reference dominance ) and the
+  // algebraic identity ( the one-range kernel + the u U union ) --
+  // the plain / vector / callbacked / scc-condensed kernels , the
+  // blocks-of-phis families with the aligned unpack forest , the
+  // for_each pair , the default-empty back-compat identity , the
+  // duplicate + out-of-range tolerance . appended , the stream stays
+  // put .
+  s89_unpack_seeded_placement(st);
 }
 
 } // namespace fuzz_ns

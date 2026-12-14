@@ -142,6 +142,7 @@ round ( scripts/gen_tests_md.py ) .
 - `s86` -- `graph_fuzz/idf/s86_idfex_round.hpp` -- algo.hpp, csr.hpp, dom.hpp, idf.hpp, idfscc.hpp, scc.hpp
 - `s87` -- `graph_fuzz/idf/s87_idfex_callers_round.hpp` -- algo.hpp, csr.hpp, dom.hpp, idf.hpp, idfscc.hpp, scc.hpp, ssa.hpp
 - `s88` -- `graph_fuzz/pipeline/s88_analysis_pipeline_round.hpp` -- algo.hpp, csr.hpp, dom.hpp, idf.hpp, loop.hpp, search.hpp
+- `s89` -- `graph_fuzz/idf/s89_unpack_seeded_placement.hpp` -- algo.hpp, csr.hpp, dom.hpp, idf.hpp, idfscc.hpp, scc.hpp, ssa.hpp
 
 ## the per-lib-file map ( the file -> the rounds / suites that call its kernels )
 
@@ -163,8 +164,8 @@ round ( scripts/gen_tests_md.py ) .
 - dsu.hpp -- `battery:graph_kernels_test.hpp`, `s29`, `s41`, `s51`
 - euler.hpp -- `s53`, `s59`, `s63`, `s83`
 - flow.hpp -- `s48`, `s59`, `s83`
-- idf.hpp -- `battery:graph_kernels_test.hpp`, `battery:opt_kernels_test.hpp`, `battery:ssa_test.hpp`, `s16`, `s46c`, `s46d`, `s46e`, `s76`, `s86` , ... +2 more ( the shared substrate -- called everywhere )
-- idfscc.hpp -- `battery:graph_kernels_test.hpp`, `s86`, `s87`
+- idf.hpp -- `battery:graph_kernels_test.hpp`, `battery:opt_kernels_test.hpp`, `battery:ssa_test.hpp`, `s16`, `s46c`, `s46d`, `s46e`, `s76`, `s86` , `s89` , ... +2 more ( the shared substrate -- called everywhere )
+- idfscc.hpp -- `battery:graph_kernels_test.hpp`, `s86`, `s87`, `s89`
 - layout.hpp -- `battery:opt_kernels_test.hpp`, `s20`
 - lcm.hpp -- `battery:opt_kernels_test.hpp`, `s14`, `s36a`
 - lcssa.hpp -- `battery:opt_kernels_test.hpp`, `s16`
@@ -206,7 +207,7 @@ round ( scripts/gen_tests_md.py ) .
 - search.hpp -- `battery:csr_transform_test.hpp`, `battery:graph_kernels_test.hpp`, `s02`, `s12b`, `s36b`, `s36c`, `s36h`, `s39`, `s40` , ... +5 more ( the shared substrate -- called everywhere )
 - sequence.hpp -- `battery:graph_kernels_test.hpp`, `battery:scc_order_probe.hpp`, `s25`, `s34`, `s47`, `s61`
 - shrinkwrap.hpp -- `battery:opt_kernels_test.hpp`, `s22`
-- ssa.hpp -- `battery:graph_kernels_test.hpp`, `battery:ssa_destruct_test.hpp`, `battery:ssa_opt_test.hpp`, `battery:ssa_test.hpp`, `s03`, `s06`, `s10a`, `s76`, `s82` , ... +1 more ( the shared substrate -- called everywhere )
+- ssa.hpp -- `battery:graph_kernels_test.hpp`, `battery:ssa_destruct_test.hpp`, `battery:ssa_opt_test.hpp`, `battery:ssa_test.hpp`, `s03`, `s06`, `s10a`, `s76`, `s82`, `s89` , ... +1 more ( the shared substrate -- called everywhere )
 - ssa_debug.hpp -- `battery:ssa_opt_test.hpp`, `s10a`
 - ssa_destruct.hpp -- `battery:ssa_destruct_test.hpp`, `s57`, `s68`
 - ssa_opt.hpp -- `battery:ssa_opt_test.hpp`, `s08`

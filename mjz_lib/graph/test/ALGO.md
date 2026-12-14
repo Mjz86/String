@@ -2243,51 +2243,68 @@ Dominance frontiers via the CHK "runner" algorithm, computed as inverse-DF and i
 - strengths/weaknesses: none material.
 - style: canon.
 
-#### `calculate_iterated_dominance_frontiers_given_dominance_frontiers(zero_init_arg_ret_zero_append, dominance_frontiers_forest, definion_range)` -- line 177
-- summary: iterated DF (Cytron-style worklist) with the client's n-array used as **everything at once**: bit 0 = enqueued mark, bit 1 = in-IDF mark, bits 2+ = packed queue payload (`work_que[work_tail++] |= node << 2`) — queue slots and mark slots share the same words safely because the payload is shifted above the mark bits (the leading asserts check the `<<2` round-trip for overflow). Result is compacted in-place into `[0, count)` in ascending node order ("canonicalized (sorted)" — the only comment). `enq_work` silently drops out-of-range definition nodes (junk guard).
-- complexity: each node enqueued at most once, each DF row scanned once: O(n + total DF size) time, O(1) extra space (in-place) — derived.
-- strengths: the in-place queue/marks/output packing is the family's allocation discipline at its extreme; junk-tolerant input (`node < total_node_count` check); deterministic sorted output.
-- weaknesses: the bit layout is enforced only by an overflow assert at entry — one look at `work_que[node] |= node << 2` tells the whole story, yet no comment says it; caller must pass an exactly-size-n zero array (asserts).
+#### `calculate_iterated_dominance_frontiers_given_dominance_frontiers(zero_init_arg_ret_zero_append, dominance_frontiers_forest, definion_range, unpack_range = empty)` -- line 177
+- summary: iterated DF (Cytron-style worklist) with the client's n-array used as **everything at once**: bit 0 = enqueued mark, bit 1 = in-IDF mark, bits 2+ = packed queue payload (`work_que[work_tail++] |= node << 2`) — queue slots and mark slots share the same words safely because the payload is shifted above the mark bits (the leading asserts check the `<<2` round-trip for overflow). Result is compacted in-place into `[0, count)` in ascending node order ("canonicalized (sorted)"). `enq_work` silently drops out-of-range definition nodes (junk guard). THE UNPACK RANGE ( the b7b49ab follow-up round ) : a second plain index range whose members walk AND emit — the answer is `IDF ( D u U ) u U`, the forced-phi face the edge-defined vars need ( the qhi unpacks : one entry per edge whose value differs from the reaching def -- the merge at the successor rides ordinary phis , the placement is this kernel 's ) . The unpack loop is the frontier-hit body verbatim ( `work_que[node] |= 2; enq_work(node);` ) , so the out-of-range skip + the duplicate bit-dedup + the walk 's own re-hit all ride the existing discipline . The default empty range is the pre-unpack behavior byte-identical .
+- complexity: each node enqueued at most once, each DF row scanned once: O(n + total DF size) time, O(1) extra space (in-place) — derived; the unpack range adds only its own emission ( already-counted nodes re-skip via bit 1 ) .
+- strengths: the in-place queue/marks/output packing is the family's allocation discipline at its extreme; junk-tolerant input (`node < total_node_count` check); deterministic sorted output; the unpack face composes with the packed discipline without a single new bit.
+- weaknesses: the bit layout is enforced only by an overflow assert at entry; caller must pass an exactly-size-n zero array (asserts).
 - style: canon (in spirit) / partial (in documentation).
+- verified: the battery 's frontier block ( the two-level loop graph 's unpack case : the distinguishing U = { 3 } shape , the in-closure U = { 1 } twin , the duplicates + out-of-range tolerance , the empty-U identity ) + the s89 fuzz ( the definition closure oracle over the brute DF , the algebraic identity oracle , 4 windows x 60 iters ) .
 
-#### `calculate_iterated_dominance_frontiers_given_dominance_frontiers(dominance_frontiers_forest, definion_range)` -- line 216
-- summary: vector face: allocates the n-array, drives the in-place kernel, resizes to count, returns the sorted IDF node list.
+#### `calculate_iterated_dominance_frontiers_given_dominance_frontiers(dominance_frontiers_forest, definion_range, unpack_range = empty)` -- line 231
+- summary: vector face: allocates the n-array, drives the in-place kernel, resizes to count, returns the sorted IDF node list; forwards the unpack range verbatim ( `IDF ( D u U ) u U` , the default empty = the pre-unpack answer ) .
 - complexity: O(n + total DF size) + one allocation.
 - strengths/weaknesses: none material.
 - style: canon.
+- verified: the battery 's unpack block + the s89 fuzz .
 
-#### `calculate_iterated_dominance_frontiers_given_dominance_frontiers_callbacked(zero_init_zero_out_buf, dominance_frontiers_forest, definion_range, found_idf)` -- line 231
-- summary: the callback-driven face of the iterated-DF kernel: the same bit-packed arena ( bit 0 = enqueued , bit 1 = emitted , bits 2+ = the packed queue payload ) walks the same worklist , but every newly-found member fires `found_idf(+node, emission_index)` IN DISCOVERY ORDER ( no canonicalization pass ) and the buffer is SELF-CLEANED on return ( the closing sweep exchanges every used slot to zero and strips the two mark bits of every enqueued node ) , so the same n-array can be reused row after row without the caller clearing anything . Returns the member count ; the emission indices are a bijection onto `[0, count)` .
-- complexity: time TYPICAL = WORST = O(n + Sigma DF rows walked by the closure) -- the walk touches each ENQUEUED node 's DF row exactly once , so the honest bound is O(n + the total DF size OF THE CLOSURE 's members) , which on dense frontiers is O(n x DF-row) ; AMORTIZED across the ssa.hpp phi-block family 's row-after-row reuse the ONE buffer is O(n) total ( the zero-out rides the return sweep ) ; BEST O(definition count + members) on trees with near-empty frontiers ( the queue drains without fan-out ) . memory O(1) extra beyond the caller 's n-array -- no output materialization at all ( the count replaces the sorted row ) .
-- strengths: the zero-out discipline is the real contract — the per-row callers ( ssa.hpp 's phi-block family ) ride ONE buffer across all vars ; discovery-order emission spares the sort entirely ; junk definitions still silently drop ( the `node < total_node_count` enqueue guard ) .
+#### `calculate_iterated_dominance_frontiers_given_dominance_frontiers_callbacked(zero_init_zero_out_buf, dominance_frontiers_forest, definion_range, unpack_range, found_idf)` -- line 249
+- summary: the callback-driven face of the iterated-DF kernel: the same bit-packed arena ( bit 0 = enqueued , bit 1 = emitted , bits 2+ = the packed queue payload ) walks the same worklist , but every newly-found member fires `found_idf(+node, emission_index)` IN DISCOVERY ORDER ( no canonicalization pass ) and the buffer is SELF-CLEANED on return ( the closing sweep exchanges every used slot to zero and strips the two mark bits of every enqueued node ) , so the same n-array can be reused row after row without the caller clearing anything . Returns the member count ; the emission indices are a bijection onto `[0, count)` . THE UNPACK RANGE ( this round ) : the second plain index range whose members are emitted FIRST ( the forced phi sites -- the primary placements ) , then the walk 's frontier hits in walk order -- the discovery order stays deterministic , duplicates and the walk 's own re-hits ride the bit-1/bit-2 dedup , out-of-range entries skip . The one-range face below forwards with an empty unpack range -- byte-identical for every existing rider .
+- complexity: time TYPICAL = WORST = O(n + Sigma DF rows walked by the closure) ; AMORTIZED across the ssa.hpp phi-block family 's row-after-row reuse the ONE buffer is O(n) total ; BEST O(definition count + members) on trees with near-empty frontiers . memory O(1) extra beyond the caller 's n-array .
+- strengths: the zero-out discipline is the real contract — the per-row callers ( ssa.hpp 's phi-block family ) ride ONE buffer across all vars ; the unpack-first discovery order spares the caller any ordering assumption beyond determinism ; junk definitions still silently drop .
 - weaknesses: the discovery order is NOT the sorted order of the plain kernel — callers that need the canonical row must sort themselves ; the `found_idf` contract is not stated in a requires-clause ( the family's other callback kernels carry one ) .
 - style: canon in spirit , the requires-clause gap noted .
+- verified: the battery 's unpack block ( the count == the callback rides == the brute union ) + the s89 fuzz ( the two oracles , 4 windows x 60 iters ) .
+
+#### `calculate_iterated_dominance_frontiers_given_dominance_frontiers_callbacked(zero_init_zero_out_buf, dominance_frontiers_forest, definion_range, found_idf)` -- line 307
+- summary: the one-range face ( the pre-unpack API ) : forwards with an empty unpack range -- byte-identical behavior for every existing rider .
+- complexity: as the two-range body .
+- strengths/weaknesses: none material beyond the body 's own .
+- style: canon ( the zero-breakage forwarding discipline ) .
+- verified: the whole inherited corpus ( every existing rider 's own gates re-run green this round ) .
 
 ### idfscc.hpp -- origin: fix ( the author 's collect of the idfex round , moved out of test/ , the pq dropped )
 The DF-graph-condensed iterated-dominance-frontier family: the cacon condensation prepass ONCE per DF graph , then per def row a single-buffer FIFO walk over the condensation dag with the `scc_has_cycle` emission bit . The verdict the s86 round pinned ( and the author 's collect RODE : the priority queue is GONE ) : the member SETS equal the plain kernel 's on every shape ; the walk reads each visited component 's dag row exactly once -- the SAME entries a plain FIFO reads ( the probe 's per-query identity : pq reads == fifo reads , 3200 / 3200 ) , so the priority order bought nothing in reads and the collect deleted the heap ; the real per-row saving is the intra-scc entries the dag rows never carry ( ~54 % of the plain kernel 's reads on fat random frontiers ) , paid back by the O ( n + 3m ) prepass -- the break-even rides the rows-per-prepass count ( measured ~7-8 rows on the probe 's shapes ) .
 
-#### `calculate_iterated_dominance_frontiers_given_dominance_frontiers_callbacked_scc_condenced(zero_init_zero_out_buf, dominance_frontiers_scc, definion_range, found_idf)` -- line 36
-- summary: the condensed walk : the def row maps to seed components through `scc_indexies_of_node` ( the junk guard mirrors the plain kernel 's own ) ; the worklist runs over the condensation `dag_of_sccs` rows driven by a plain FIFO over the packed records ( `work_que[work_tail++] |= node << 2` written at enqueue , `buf[work_head++] >> 2` consumed head-first ) -- every relaxed dag edge carries included = true ( an ENTERED component 's members all enter the answer ) while a seed component emits only through the `scc_has_cycle` bit ( a component on a cycle throws its whole member row in , an acyclic seed component emits nothing on its own ) ; the ONE buffer keeps the plain kernel 's own packing discipline ( bit 0 = enqueued , bit 1 = emitted , the record slots `|= node << 2` , the closing sweep zeroing marks + slots ) -- the landing fix : the `queue_count` the author 's collected draft referenced was undeclared ( the fifo `work_tail` is the bound ) . `found_idf` fires PER EMITTED COMPONENT ( the caller expands the members ) , so the returned count is the component count , NOT the member count .
-- complexity: prepass ( the cacon analisis , once per df graph ) O ( n + m ) + per-row O ( visited components + the dag rows they scan ) ; a plain fifo 's O ( 1 ) per record ( the heap 's O ( log ) is gone with the heap -- the reads were identical anyway ) .
-- strengths: the scc_has_cycle bit IS the exact cycle rule ( the trivial-no-cycle seed component stays quiet , a cycle component 's member row enters , an entered component 's member row enters ) ; the per-row reads strictly fewer than the plain kernel 's ( the intra-scc entries + the collapsed parallel arcs never enter a canonical dag row ) ; the single buf rides the plain kernel 's in-place packing discipline verbatim -- ONE buffer of scc-count words reused across rows , zeroed on return .
-- weaknesses: the count is component emissions ( a pair-count caller must expand the members itself ) ; the emission order is fifo record order ( component-grouped , NOT the plain kernel 's discovery order -- the SET is the contract ) .
+#### `calculate_iterated_dominance_frontiers_given_dominance_frontiers_callbacked_scc_condenced(zero_init_zero_out_buf, dominance_frontiers_scc, definion_range, unpack_range, found_idf)` -- line 37
+- summary: the condensed walk : the def row maps to seed components through `scc_indexies_of_node` ( the junk guard mirrors the plain kernel 's own ) ; the worklist runs over the condensation `dag_of_sccs` rows driven by a plain FIFO over the packed records -- every relaxed dag edge carries included = true ( an ENTERED component 's members all enter the answer ) while a seed component emits only through the `scc_has_cycle` bit ( a component on a cycle throws its whole member row in , an acyclic seed component emits nothing on its own ) ; the ONE buffer keeps the plain kernel 's own packing discipline ( bit 0 = enqueued , bit 1 = emitted , the record slots `|= node << 2` , the closing sweep zeroing marks + slots ) . THE UNPACK RANGE ( the b7b49ab follow-up round ) : the second plain index range seeds through the EXISTING `( node , included )` seam with included = true -- the unpack blocks ' components walk AND emit , the answer is `IDF ( D u U ) u U` on the condensation , the member expansion carrying the forced-phi blocks at the caller . The one-range face below forwards with an empty unpack range -- byte-identical for every existing rider . `found_idf` fires PER EMITTED COMPONENT ( the caller expands the members ) , so the returned count is the component count , NOT the member count .
+- complexity: prepass ( the cacon analisis , once per df graph ) O ( n + m ) + per-row O ( visited components + the dag rows they scan ) ; a plain fifo 's O ( 1 ) per record .
+- strengths: the scc_has_cycle bit IS the exact cycle rule ; the per-row reads strictly fewer than the plain kernel 's ; the single buf rides the plain kernel 's in-place packing discipline verbatim ; the unpack face rides the existing seam -- one bool flip , zero new machinery ( the unpack block 's cyclic-scc case still force-included , consistent with the seeds ' own cycle rule ) .
+- weaknesses: the count is component emissions ( a pair-count caller must expand the members itself ) ; the emission order is fifo record order ( the SET is the contract ) .
 - style: canon in spirit ( the experiment 's own voice ) , the count-vs-members gap noted .
-- verified: the battery 's idfex block ( the condensation KAT , the emission counts 3 / 2 / 0 , the zero-out , the junk defs ) + the s86 fuzz ( the plain kernel 's answer-set oracle , the has_cycle brute scan , the reuse discipline , the degenerate shapes ) + the s87 fuzz ( the returned emission-count oracle : the count = the callback rides ) + the probe ( 3200 queries x 3 seeds , 0 set mismatches , pq-reads == fifo-reads on every query ) .
+- verified: the battery 's idfex block + the s86 / s87 fuzz + the battery 's unpack block ( the member-set == the brute union ) + the s89 fuzz ( both oracles , the condensed-vs-plain equality with unpacks rides the two oracles agreeing ) .
 
-#### `calculate_blocks_of_phis_scc_condenced(dominance_frontiers, write_blocks_of_var)` -- line 83
-- summary: the per-var driver : the cacon prepass ONCE for the whole df graph , the ONE scc-count buf riding every write row ( the marks + the packed records in the same words -- the collect dropped the heap , so the buf shrank from 2n to the dag-of-sccs count ) , the found_idf callback expanding each emitted component 's member row into the inverted edges -- the row content is the SET the plain `calculate_blocks_of_phis` emits .
+#### `calculate_iterated_dominance_frontiers_given_dominance_frontiers_callbacked_scc_condenced(zero_init_zero_out_buf, dominance_frontiers_scc, definion_range, found_idf)` -- line 96
+- summary: the one-range face ( the pre-unpack API ) : forwards with an empty unpack range -- byte-identical behavior for every existing rider .
+- complexity: as the two-range body .
+- strengths/weaknesses: none material beyond the body 's own .
+- style: canon ( the zero-breakage forwarding discipline ) .
+- verified: the whole inherited corpus ( every existing rider 's own gates re-run green this round ) .
+
+#### `calculate_blocks_of_phis_scc_condenced(dominance_frontiers, write_blocks_of_var, unpack_blocks_of_var = empty)` -- line 111
+- summary: the per-var driver : the cacon prepass ONCE for the whole df graph , the ONE scc-count buf riding every write row ( the marks + the packed records in the same words -- the collect dropped the heap , so the buf shrank from 2n to the dag-of-sccs count ) , the found_idf callback expanding each emitted component 's member row into the inverted edges -- the row content is the SET the plain `calculate_blocks_of_phis` emits . THE UNPACK FOREST ( the b7b49ab follow-up round ) : a third parameter , a second per-var CSR aligned with write_blocks_of_var 's rows ( the alignment contract asserted : node_count equal , or the empty forest -- node_count 0 -- meaning "no unpacks" , the pre-unpack behavior byte-identical via the default-constructed `basic_forest_t{}` ) ; the per-var answer is `IDF ( D u U ) u U` -- the unpack blocks seed the walk AND are emitted as phi sites themselves ( the qhi unpacks ) . The rows zip through the forests ' own range views ( `range_value_t` for the empty row 's type -- the default-constructed subrange ) , no intermediate pair materialization anywhere .
 - complexity: O ( n + m ) prepass + the per-row walk + O ( members ) expansion ; the buffer amortized across all rows .
-- strengths: the prepass amortization is the family 's whole point -- the condensation is paid once per df graph , not once per row .
+- strengths: the prepass amortization is the family 's whole point -- the condensation is paid once per df graph , not once per row ; the unpack forest rides the SAME amortization ( the prepass ignores it entirely ) ; the default-empty third param keeps every existing call site byte-identical .
 - weaknesses: `total_pair_count` accumulates the COMPONENT emissions ( not the expanded pairs ) -- the vestigial counter the plain family also discards .
 - style: mirrors the plain `calculate_blocks_of_phis` shape verbatim .
-- verified: the battery 's rows-vs-plain set equality + the s87 fuzz ( the caller faces vs the plain family on the live cfg-derived dfs + the random forests , the rows compared as sets ) .
+- verified: the battery 's rows-vs-plain set equality ( now with the unpack rows on the hand shape ) + the s87 fuzz + the s89 fuzz ( the per-var rows vs both oracles ) .
 
-#### `calculate_phis_of_block_scc_condenced(dominance_frontiers, write_blocks_of_var)` -- line 112
-- summary: the inverted face : the driver + `make_inv` -- the block -> vars rows . the landing fix : the collected draft defined this face TWICE , the second body recursed into itself ( an infinite-recursion twin of the first ) -- the duplicate is gone .
+#### `calculate_phis_of_block_scc_condenced(dominance_frontiers, write_blocks_of_var, unpack_blocks_of_var = empty)` -- line 158
+- summary: the inverted face : the driver + `make_inv` -- the block -> vars rows ; the unpack forest forwards verbatim ( the default empty = the pre-unpack answer ) .
 - complexity: as the driver + the inversion .
 - strengths/weaknesses: none material beyond the driver 's own .
 - style: canon ( the plain family 's own inversion spelling ) .
-- verified: the battery 's verbatim row pins ( the rows equal the plain `calculate_phis_of_block` 's on the hand shape ) + the s87 fuzz ( the inverted face vs the plain family on the random shapes ) .
+- verified: the battery 's verbatim row pins + the s87 fuzz + the s89 fuzz ( the back-compat default pin ) .
 
 **No data-only structs.**
 
@@ -2299,34 +2316,51 @@ The DF-graph-condensed iterated-dominance-frontier family: the cacon condensatio
 ### ssa.hpp -- origin: main
 SSA construction: phi placement over iterated dominance frontiers (IDF), event→block classification predicates, the callback-driven Cytron rename engine (iterative, explicit word stack, client arena), trivial-phi detection, uninitialized-read detection (engine reuse), a reflow plan, and edge-class regrouping. Verdict: the canon flagship — callback kernels + thin faces, CSR discipline, single-arena scratch, junk tolerated by contract; only blemishes are repo-wide typos (`treversal_result_t`, `indexies`) and a cross-namespace `calculate_reflow_plan` name collision (see ssa_rename.hpp).
 
-#### `for_each_phi_blocks_of_var(dominance_frontiers, write_blocks_of_var, phi_blocks_callback)` -- line 36
-- summary: per variable (row of write_blocks_of_var), computes the iterated dominance frontiers of its write blocks into one reused scratch vector (re-cleared after each var), invokes callback(var_index, span of phi blocks); returns total (var, block) pair count. The span holds the CANONICALIZED (sorted) member row ( the plain idf kernel 's compaction ) .
-- complexity: derived -- O(total IDF closure work) time (output-sensitive per var), O(node_count) scratch + O(pairs) client storage (underlying kernel packs queue + 2 membership bits in one array, idf.hpp:174).
-- strengths: single scratch reused across vars; requires-clause callback contract; canonicalized (sorted) IDF output; exact minimal re-clear (only the returned span).
+#### `for_each_phi_blocks_of_var(dominance_frontiers, write_blocks_of_var, unpack_blocks_of_var, phi_blocks_callback)` -- line 37
+- summary: per variable (row of write_blocks_of_var), computes the iterated dominance frontiers of its write blocks into one reused scratch vector (re-cleared after each var), invokes callback(var_index, span of phi blocks); returns total (var, block) pair count. The span holds the CANONICALIZED (sorted) member row ( the plain idf kernel 's compaction ) . THE UNPACK FOREST ( the b7b49ab follow-up round ) : the third parameter , a second per-var CSR aligned with write_blocks_of_var 's rows ( the alignment contract asserted ; the empty forest = no unpacks ) ; the per-var answer is `IDF ( D u U ) u U` ( the qhi unpacks ) -- the sorted row carries the forced-phi blocks with the frontier members . The three-arg face below forwards with an empty forest -- byte-identical for every existing rider .
+- complexity: derived -- O(total IDF closure work) time (output-sensitive per var), O(node_count) scratch + O(pairs) client storage.
+- strengths: single scratch reused across vars; requires-clause callback contract; canonicalized (sorted) IDF output; exact minimal re-clear; the unpack rows ride the same scratch + the same kernel discipline ( no new buffers ) .
 - weaknesses: none material; `uintlen_t()` for zero in fill is idiomatic-noise.
 - style: canon
+- verified: the battery 's for_each pin ( the unpack forest 's rows == the brute union ) + the s89 fuzz .
 
-#### `for_each_phi_block_of_var(dominance_frontiers, write_blocks_of_var, phi_block_callback)` -- line 63
-- summary: flat per-(var, block) callback face over the CALLBACKED iterated-DF kernel: one scratch n-array shared across the whole var loop ( the kernel 's zero-out discipline cleans it per row -- no caller-side clear anywhere ) , each newly-found member fires `phi_block_callback(+var_index, +block_index)` in discovery order . Returns total (var, block) pair count.
-- complexity: derived -- O(total IDF closure work) time , ONE n-array scratch ( the span materialization of the plural face is gone ) , O(pairs) client storage only .
+#### `for_each_phi_blocks_of_var(dominance_frontiers, write_blocks_of_var, phi_blocks_callback)` -- line 79
+- summary: the two-forest face ( the pre-unpack API ) : forwards with an empty unpack forest -- byte-identical behavior for every existing rider .
+- complexity: as the three-forest body .
+- strengths/weaknesses: none material beyond the body 's own .
+- style: canon ( the zero-breakage forwarding discipline ) .
+- verified: the whole inherited corpus ( every existing rider 's own gates re-run green this round ) .
+
+#### `for_each_phi_block_of_var(dominance_frontiers, write_blocks_of_var, unpack_blocks_of_var, phi_block_callback)` -- line 97
+- summary: flat per-(var, block) callback face over the CALLBACKED iterated-DF kernel: one scratch n-array shared across the whole var loop ( the kernel 's zero-out discipline cleans it per row -- no caller-side clear anywhere ) , each newly-found member fires `phi_block_callback(+var_index, +block_index)` in discovery order ( the unpack blocks first , then the frontier hits in walk order -- the two-range kernel 's deterministic emission ) . Returns total (var, block) pair count. THE UNPACK FOREST ( the b7b49ab follow-up round ) : as the plural face above -- the aligned second CSR , the empty forest = no unpacks , the three-arg face below forwarding byte-identical .
+- complexity: derived -- O(total IDF closure work) time , ONE n-array scratch , O(pairs) client storage only .
 - strengths: the callback stream needs no row buffer at all -- the client collects straight into its own storage ; the same scratch rides every var ; junk write ids drop inside the kernel 's enqueue guard .
 - weaknesses: the stream order is the discovery order , not the sorted row of the plural face -- a caller wanting the canonical order must collect and sort itself .
 - style: canon
+- verified: the battery 's for_each pin + the s89 fuzz .
 
-#### `calculate_blocks_of_phis(dominance_frontiers, write_blocks_of_var)` -- line 91
-- summary: materializes var→phi-blocks CSR (`treversal_result_t`): one node-index push and one callback-collected edge row per var, straight from the callbacked kernel 's stream ( the discovery order -- the in-row order is NOT the sorted order of the plural engine ) ; one scratch n-array for the whole loop ; reserve heuristic = node_count + DF edges .
+#### `for_each_phi_block_of_var(dominance_frontiers, write_blocks_of_var, phi_block_callback)` -- line 138
+- summary: the two-forest face ( the pre-unpack API ) : forwards with an empty unpack forest -- byte-identical behavior for every existing rider .
+- complexity: as the three-forest body .
+- strengths/weaknesses: none material beyond the body 's own .
+- style: canon ( the zero-breakage forwarding discipline ) .
+- verified: the whole inherited corpus ( every existing rider 's own gates re-run green this round ) .
+
+#### `calculate_blocks_of_phis(dominance_frontiers, write_blocks_of_var, unpack_blocks_of_var = empty)` -- line 156
+- summary: materializes var→phi-blocks CSR (`treversal_result_t`): one node-index push and one callback-collected edge row per var, straight from the callbacked kernel 's stream ( the discovery order -- the in-row order is NOT the sorted order of the plural engine ) ; one scratch n-array for the whole loop ; reserve heuristic = node_count + DF edges . THE UNPACK FOREST ( the b7b49ab follow-up round ) : the optional third parameter -- the aligned second per-var CSR ( the alignment contract asserted ; the default-constructed empty forest = no unpacks ) ; the per-var row is `IDF ( D u U ) u U` ( the qhi unpacks -- the forced-phi blocks ride the same rows ) , the zip through the forests ' range views ( the empty row = the default-constructed `range_value_t` subrange ) , no intermediate pair materialization .
 - complexity: derived -- O(pairs) build after IDF work; O(N + P) output, one n-array scratch.
-- strengths: callback→CSR adapter with no intermediate row vector; the scratch self-cleans across rows; reserve avoids most reallocation.
-- weaknesses: reserve heuristic can under/over-shoot (rows then insert with growth); the in-row order change is observable to any order-sensitive consumer of the CSR .
+- strengths: callback→CSR adapter with no intermediate row vector; the scratch self-cleans across rows; reserve avoids most reallocation; the default-empty third param keeps every existing call site byte-identical .
+- weaknesses: reserve heuristic can under/over-shoot; the in-row order change is observable to any order-sensitive consumer of the CSR .
 - style: canon
+- verified: the battery 's unpack block ( the per-var rows == the brute union , the default-empty third == the one-range answer ) + the s89 fuzz .
 
-#### `calculate_phis_of_block(dominance_frontiers, write_blocks_of_var)` -- line 102
-- summary: inverse CSR (block→phis) via `.make_inv(node_count)`.
+#### `calculate_phis_of_block(dominance_frontiers, write_blocks_of_var, unpack_blocks_of_var = empty)` -- line 195
+- summary: inverse CSR (block→phis) via `.make_inv(node_count)`; the unpack forest forwards verbatim ( the default empty = the pre-unpack answer ) .
 - complexity: derived -- O(N + P).
 - strengths: one-liner composition.
 - weaknesses: none.
 - style: canon
-- verified: s82a ( the aaf57dd coverage round : the transpose-of-blocks-of-phis twin )
+- verified: s82a ( the aaf57dd coverage round : the transpose-of-blocks-of-phis twin ) + the s89 fuzz 's back-compat pin
 
 #### `calculate_pred_blocks_of_var(var_count, events_of_block, rw_pred)` -- line 111
 - summary: generic {reads,writes} predicate over per-block event streams → var→blocks inverse forest via `make_basic_inv_forest` (filter+transform views).

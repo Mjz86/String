@@ -596,6 +596,130 @@ static void frontier_tests() {
     std::set<uintlen_t> got{idf.begin(), idf.end()};
     const std::set<uintlen_t> want = brute_idf(want_df, {2});
     MJZ_TEST_KERNELS_CHECK(got == want);
+    // the unpack face ( the b7b49ab follow-up ask ) : the answer is
+    // IDF ( D u U ) u U -- the unpack blocks walk AND emit . the
+    // plain / vector / callbacked / scc-condensed kernels and the
+    // blocks-of-phis families all agree with the brute union .
+    {
+      // D = { 2 } , U = { 3 } : 3 is NOT in IDF ( { 2 } ) = { 1 } , so
+      // the answer { 1 , 3 } differs from the one-range closure --
+      // the distinguishing shape ( the u U part is what u pin here ) .
+      const std::set<uintlen_t> want_u = [&]() {
+        std::set<uintlen_t> s = brute_idf(want_df, {2, 3});
+        s.insert(uintlen_t(3));
+        return s;
+      }();
+      MJZ_TEST_KERNELS_CHECK(want_u != want);
+      MJZ_TEST_KERNELS_CHECK((want_u == std::set<uintlen_t>{1, 3}));
+      // the in-closure variant : U = { 1 } ( the loop header , already
+      // in the closure ) answers the closure itself .
+      const auto idf_in_closure =
+          calculate_iterated_dominance_frontiers_given_dominance_frontiers<pv>(
+              df_forest, std::vector<uintlen_t>{2}, std::vector<uintlen_t>{1});
+      MJZ_TEST_KERNELS_CHECK(
+          (std::set<uintlen_t>{idf_in_closure.begin(), idf_in_closure.end()} ==
+           want));
+      std::vector<uintlen_t> buf(n, 0);
+      const uintlen_t count_plain =
+          calculate_iterated_dominance_frontiers_given_dominance_frontiers<pv>(
+              buf, df_forest, std::vector<uintlen_t>{2},
+              std::vector<uintlen_t>{3});
+      MJZ_TEST_KERNELS_CHECK(count_plain == want_u.size());
+      MJZ_TEST_KERNELS_CHECK(
+          (std::set<uintlen_t>{buf.begin(), buf.begin() + count_plain} ==
+           want_u));
+      const auto idf_u =
+          calculate_iterated_dominance_frontiers_given_dominance_frontiers<pv>(
+              df_forest, std::vector<uintlen_t>{2}, std::vector<uintlen_t>{3});
+      MJZ_TEST_KERNELS_CHECK(
+          (std::set<uintlen_t>{idf_u.begin(), idf_u.end()} == want_u));
+      std::vector<uintlen_t> buf2(n, 0);
+      std::vector<uintlen_t> cback{};
+      uintlen_t rides{};
+      const uintlen_t count_cback =
+          calculate_iterated_dominance_frontiers_given_dominance_frontiers_callbacked<
+              pv>(buf2, df_forest, std::vector<uintlen_t>{2},
+                  std::vector<uintlen_t>{3},
+                  [&](uintlen_t node, uintlen_t idx) noexcept {
+                    cback.push_back(node);
+                    rides = idx + 1;
+                  });
+      MJZ_TEST_KERNELS_CHECK(count_cback == want_u.size());
+      MJZ_TEST_KERNELS_CHECK(rides == want_u.size());
+      MJZ_TEST_KERNELS_CHECK(
+          (std::set<uintlen_t>{cback.begin(), cback.end()} == want_u));
+      const auto an =
+          calculate_strongly_connected_components_cacon_analisis<pv>(df_forest);
+      std::vector<uintlen_t> buf3(2 * n, 0);
+      std::vector<uintlen_t> condensed{};
+      const uintlen_t count_cond =
+          calculate_iterated_dominance_frontiers_given_dominance_frontiers_callbacked_scc_condenced<
+              pv>(buf3, an, std::vector<uintlen_t>{2},
+                  std::vector<uintlen_t>{3},
+                  [&](uintlen_t scc, uintlen_t) noexcept {
+                    for (uintlen_t m : an.sccs.range()[scc])
+                      condensed.push_back(m);
+                  });
+      MJZ_TEST_KERNELS_CHECK(count_cond > 0);
+      MJZ_TEST_KERNELS_CHECK(
+          (std::set<uintlen_t>{condensed.begin(), condensed.end()} == want_u));
+      // the duplicates + the out-of-range tolerance : U = { 3 , 3 , n+3 }
+      // answers the same set ( the bit dedup + the seed guard ) .
+      const auto idf_dups =
+          calculate_iterated_dominance_frontiers_given_dominance_frontiers<pv>(
+              df_forest, std::vector<uintlen_t>{2},
+              std::vector<uintlen_t>{3, 3, n + 3});
+      MJZ_TEST_KERNELS_CHECK(
+          (std::set<uintlen_t>{idf_dups.begin(), idf_dups.end()} == want_u));
+      // the empty-U identity : the two-range face with no unpacks is
+      // the one-range answer ( byte-identical back-compat ) .
+      const auto idf_no_u =
+          calculate_iterated_dominance_frontiers_given_dominance_frontiers<pv>(
+              df_forest, std::vector<uintlen_t>{2}, std::vector<uintlen_t>{});
+      MJZ_TEST_KERNELS_CHECK(
+          (std::set<uintlen_t>{idf_no_u.begin(), idf_no_u.end()} == want));
+      // the families : the per-var rows = IDF ( D u U ) u U , the
+      // aligned unpack forest , vs the brute union ( as sets ) .
+      {
+        const std::vector<std::vector<uintlen_t>> write_rows{{2}, {}};
+        const std::vector<std::vector<uintlen_t>> unpack_rows{{3}, {}};
+        const auto writes_f = make_basic_forest<pv>(write_rows);
+        const auto unpacks_f = make_basic_forest<pv>(unpack_rows);
+        const auto phis =
+            calculate_blocks_of_phis<pv>(df_forest, writes_f, unpacks_f);
+        MJZ_TEST_KERNELS_CHECK(phis.node_count() == 2);
+        MJZ_TEST_KERNELS_CHECK(
+            (std::set<uintlen_t>{phis.range()[0].begin(),
+                                 phis.range()[0].end()} == want_u));
+        MJZ_TEST_KERNELS_CHECK(phis.range()[1].empty());
+        const auto phis_c = calculate_blocks_of_phis_scc_condenced<pv>(
+            df_forest, writes_f, unpacks_f);
+        MJZ_TEST_KERNELS_CHECK(
+            (std::set<uintlen_t>{phis_c.range()[0].begin(),
+                                 phis_c.range()[0].end()} == want_u));
+        MJZ_TEST_KERNELS_CHECK(phis_c.range()[1].empty());
+        // the default-empty third param : the pre-unpack behavior .
+        const auto phis_old = calculate_blocks_of_phis<pv>(df_forest, writes_f);
+        MJZ_TEST_KERNELS_CHECK(
+            (std::set<uintlen_t>{phis_old.range()[0].begin(),
+                                 phis_old.range()[0].end()} == want));
+        // the for_each faces with the unpack forest .
+        std::set<uintlen_t> fe_blocks{};
+        std::set<uintlen_t> fe_singles{};
+        std::ignore = for_each_phi_blocks_of_var<pv>(
+            df_forest, writes_f, unpacks_f,
+            [&](uintlen_t, std::span<uintlen_t> blocks) noexcept {
+              fe_blocks.insert(blocks.begin(), blocks.end());
+            });
+        std::ignore = for_each_phi_block_of_var<pv>(
+            df_forest, writes_f, unpacks_f,
+            [&](uintlen_t, uintlen_t block) noexcept {
+              fe_singles.insert(block);
+            });
+        MJZ_TEST_KERNELS_CHECK(fe_blocks == want_u);
+        MJZ_TEST_KERNELS_CHECK(fe_singles == want_u);
+      }
+    }
   }
 }
 

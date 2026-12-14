@@ -1,3 +1,142 @@
+# the session summary ( fix branch , 2026-12-14 , the unpack-seeded placement round : the two-range IDF faces -- IDF ( D u U ) u U , the qhi unpacks as ordinary index ranges , the many-var families ' optional unpack forest , the s89 fuzz round )
+
+the file 's shape : one record per session , NEWEST FIRST -- the ask ,
+where the round stood at open , what shipped , the gates , the docs ;
+the prior records follow unedited below ( their numbers are the facts
+as measured in their own rounds -- the CURRENT gates and the verdict
+the next session should inherit live in CONTINUE.md 's head ) .
+
+## the ask
+
+- " hmm , the calculate_blocks_of_phis ect.. optional second only
+  needs to be ?? idk , implement the one thats best and give zip of
+  both repos ( fuzz testing is required btw ) , o also , idea , u
+  can make the IDF take two ranges , one for the seeds , one for the
+  unpack writes , so they r just ordinary index ranges , btw pull
+  the repos before this " -- riding the author 's own 0b214ee
+  upstream landing ( " ur last massage was this for context " : the
+  design reply -- the edge-def / unpack machinery over the b7b49ab
+  round 's tables-adapter analysis -- pasted into this file as the
+  round 's brief ) .
+
+## where the round stood at open
+
+- the String fetch answered 0b214ee : the author had RE-COMMITTED the
+  re-face line as his own 86d551c ( the f11cb13 round 's content on
+  his history , the riders ' small tweaks , the view seat generalized
+  to the transform-view type ) + the context paste commit -- the
+  tree compiled clean , the local fix branch fast-forwarded onto it .
+- the minijzc fetch answered the lox branch at b7b49ab ( the author
+  had pushed it upstream ) and main at de8a25c ( the ssa_ns table
+  face riding the re-faced engine , the lost-session round ) .
+
+## what shipped
+
+- THE TWO-RANGE IDF KERNELS ( the user 's plain-ranges refinement ,
+  not the design reply 's pair entries -- and NOT the tagged-index
+  encoding the reply voted against , which would have re-interpreted
+  every existing rider 's rows ) : the answer is IDF ( D u U ) u U .
+  the plain + vector kernels ( idf.hpp ) grew a DEFAULT-EMPTY
+  `unpack_range_t` template param ( a defaulted forwarding reference
+  , single body , the old calls compile unchanged ) ; the callbacked
+  kernel grew the 5-param two-range body + the 4-param one-range
+  forwarding overload ( the trailing found_idf forbids a defaulted
+  middle param -- the unpacks emit FIRST , then the walk 's frontier
+  hits , the discovery order deterministic ) ; the unpack loop is
+  the frontier-hit body verbatim ( `work_que[node] |= 2; enq_work;` )
+  so the out-of-range skip , the duplicate bit-dedup and the walk 's
+  own re-hit all ride the existing packed-arena discipline .
+- the SCC-CONDENSED twin ( idfscc.hpp ) : the two-range face rides
+  the EXISTING ( node , included ) seam -- the unpack blocks map
+  through scc_indexies_of_node with included = true ; the cyclic-scc
+  force-include stays consistent with the seeds ' own cycle rule ;
+  the member expansion answers the same SET ( the condensed == plain
+  equality holds for any seed set -- the SCC-closure argument -- and
+  the s89 oracles re-pin it with unpacks ) .
+- THE MANY-VAR FAMILIES ( " implement the one thats best " -- the
+  answer : a SECOND FOREST , not pair rows and not parallel arrays )
+  : `calculate_blocks_of_phis` / `calculate_phis_of_block` / both
+  `..._scc_condenced` twins take `unpack_blocks_of_var = {}` ( the
+  default-constructed EMPTY `basic_forest_t` -- node_count 0 = no
+  unpacks , the pre-unpack behavior byte-identical for every existing
+  call site ) ; the for_each pair ( the callback rides last ) grew
+  the 4-param body + 3-param forwarder . the alignment contract
+  asserted at each entry : the unpack forest 's node_count equals
+  the write forest 's or is 0 ; the per-var rows zip through the
+  forests ' own range views ( `std::ranges::range_value_t` for the
+  empty row -- the default-constructed subrange , no pair
+  materialization anywhere ) . the write-family ( calculate_write_
+  blocks_of_var and its six faces ) UNTOUCHED -- the frontend builds
+  the unpack forest ( it knows the multi-exit call sites ) .
+- THE TESTS : the battery 's frontier block ( graph_kernels_test.hpp )
+  grew the unpack case on the two-level loop graph -- the
+  distinguishing shape U = { 3 } ( NOT in IDF ( { 2 } ) -- the u U
+  part actually pinned , want { 1 , 3 } != the one-range { 1 } ) +
+  the in-closure twin U = { 1 } + every kernel face ( plain buffer /
+  vector / callbacked count-rides / condensed member expansion ) +
+  the families with the aligned forest + the duplicates +
+  out-of-range tolerance + the empty-U identity + the default-empty
+  back-compat pin .
+- THE FUZZ ( required by the ask ) : the new s89 round
+  ( graph_fuzz/idf/s89_unpack_seeded_placement.hpp , the monolith
+  order after s88 ) -- per var on the live cfg : D = the func 's own
+  write rows , U = random blocks with duplicates + out-of-range
+  entries sprinkled ( the -1 and n+1 discipline ) ; TWO oracles :
+  ( a ) the definition closure -- the brute DF rows off the
+  reference dominance ( s03 's own shape ) walked from D u U (
+  brute_idf 's seeds-walk-never-emit discipline ) , u U ; ( b ) the
+  algebraic identity -- the ONE-RANGE callbacked kernel over concat
+  ( D , U ) , u U ; the oracles-disagree check first , then every
+  face against both : the plain two-range , the vector twin , the
+  callbacked twin ( the set + the count == the callback rides ) ,
+  the condensed twin , the two blocks-of-phis families , the
+  for_each pair , the default-empty back-compat identity . the
+  round 's own mid-wire bug , caught by the oracles-disagree check
+  on the very first run ( 728 fails ) : the first closure oracle
+  pre-seeded the visited set with D ( the seeds must never emit ) --
+  fixed , then green .
+- the docs : ALGO.md 's idf / idfscc / ssa entries re-written at the
+  new line numbers ( the two-range faces , the forwarders , the
+  alignment contract , the s89 + battery verified fields ) ;
+  TESTS.md 's s89 row + the per-file map ( idf / idfscc / ssa ) ;
+  this SESSION_SUMMARY record ; CONTINUE.md rewritten for the round .
+- the consumers : minijzc lox + main -- the nested gitignored vendor
+  re-synced to the new tip ( it rides the archives , as standing ) ,
+  the lox gates ( units 46/0 , corpus 10/0 , the REPL smoke , the
+  book 's exit codes 65 / 70 ) and main 's units 6495/0 re-run green
+  against the new lib .
+
+## the gates
+
+- the one-call pipeline PASSED : the battery + 4 fuzz windows x 60
+  iters , 359829 checks , 0 fails ( the corpus grew from the re-face
+  round 's 351530 -- the s89 round 's ~8.3k checks ride ) ; the div
+  magic 1355864 checks / 0 fails .
+- the strict face clean : g++ -std=c++2a -O2 -fsyntax-only over the
+  pipeline TU .
+- the lox gates : units 46/0 , corpus 10/0 , the REPL smoke clean ,
+  the exit codes 65 / 70 ; main 's units 6495/0 .
+- the mid-wire fuzz failure ( the oracle bug above ) was caught and
+  fixed BEFORE the gates were taken -- the recorded numbers are the
+  post-fix green state .
+
+## the docs
+
+- ALGO.md : the idf.hpp trio + the callbacked forwarder , the
+  idfscc.hpp pair + the driver + the forwarder , the ssa.hpp family
+  quartet -- the entries carry the two-range semantics , the
+  IDF ( D u U ) u U contract , the alignment discipline and the
+  s89 / battery verified fields .
+- TESTS.md : the s89 row ( the corpus list , in run order after
+  s88 ) + the per-file map ( idf.hpp , idfscc.hpp , ssa.hpp ) .
+- CONTINUE.md : rewritten for this round ( the state above , the
+  next steps , the protocol unchanged ) .
+- TODO.md : unchanged -- the head action item ( the ssa_opt /
+  ssa_debug scalar-edge remainder ) still stands , nothing this
+  round paid on it .
+
+---
+
 # the session summary ( fix branch , 2026-12-14 , the rename-engine re-face round : the author 's 108aed6 draft completed -- every rename seat view-first , the edge seats on the bi_edge_id_t , both consumers re-gated green )
 
 the file 's shape : one record per session , NEWEST FIRST -- the ask ,
