@@ -297,12 +297,17 @@ MJZ_CX_FN void rename_ssa_callbacks(
   auto var_top = [&](uintlen_t var_index) noexcept {
     return ~variable_top_compl[var_index];
   };
+  const auto var_top_view =
+      variable_top_compl |
+      std::views::transform(
+          [](uintlen_t top_compl) noexcept { return ~top_compl; });
   auto push_def = [&](uintlen_t source_index, uintlen_t var_index) noexcept {
     write_log_t def = call_stack.template push_object<write_log_t>();
     def.variable_index = var_index;
     def.source_index = ~variable_top_compl[var_index];
+    push_log(var_top_view, +def.variable_index, +source_index,
+             +def.source_index);
     variable_top_compl[var_index] = ~source_index;
-    push_log(+def.variable_index, +source_index, +def.source_index);
   };
 
   uintlen_t current_block_index = uintlen_t(-1);
@@ -330,52 +335,59 @@ MJZ_CX_FN void rename_ssa_callbacks(
           write_log_t def = call_stack.template pop_object<write_log_t>();
           uintlen_t pop_top = ~std::exchange(
               variable_top_compl[def.variable_index], ~def.source_index);
-          pop_log(+def.variable_index, +pop_top, +def.source_index);
+          pop_log(var_top_view, +def.variable_index, +pop_top,
+                  +def.source_index);
         }
 
-        end_block(+block_index);
+        end_block(var_top_view, +block_index);
         call_stack.pop_frame();
         current_block_index = idom_of_block[current_block_index];
         if (call_stack.has_frame())
           continue;
         break;
       }
-      start_block(+block_index);
+      start_block(var_top_view, +block_index);
 
       for (const uintlen_t phi : phi_index_range[block_index]) {
         const uintlen_t phi_var_index = phis_of_block.edges[phi];
-        set_phi_source(source_count + phi, +phi, +block_index,
+        set_phi_source(var_top_view, source_count + phi, +phi, +block_index,
                        +var_top(phi_var_index), +phi_var_index);
         push_def(source_count + phi, phi_var_index);
       }
+
+      observe_node_event_begin_view(var_top_view, +block_index);
       uintlen_t event_idx{};
       for (auto &&[source_index, var_index, reads, writes] :
            *(std::ranges::begin(events_of_block) + intlen_t(block_index))) {
         if (reads) {
-          set_read_source(+source_index, +event_idx, +block_index,
+          set_read_source(var_top_view, +source_index, +event_idx, +block_index,
                           +var_top(var_index), var_index);
         }
         if (writes) {
-          set_write_source(+source_index, +event_idx, +block_index, +var_index);
+          set_write_source(var_top_view, +source_index, +event_idx,
+                           +block_index, +var_index);
           push_def(source_index, var_index);
         }
         event_idx++;
       }
+      observe_node_event_end_view(var_top_view, +block_index);
       for (auto succ_eid : succs_of_block.edge_range()[block_index]) {
         const uintlen_t succ_block_index = succ_eid.to;
         uintlen_t index_prd_edge =
             succ_edge_to_pred_bijective_map[succ_eid.index];
         const uintlen_t pred_slot =
             index_prd_edge - preds_of_block.nodes_index[succ_block_index];
+        observe_edge_view(var_top_view, +pred_slot, +succ_eid.index,
+                          +index_prd_edge, +block_index, +succ_block_index);
         for (const uintlen_t phi : phi_index_range[succ_block_index]) {
           const uintlen_t phi_var_index = phis_of_block.edges[phi];
-          set_phi_slot(+phi, +pred_slot, +succ_eid.index, +index_prd_edge,
-                       +block_index, +succ_block_index, +var_top(phi_var_index),
-                       +phi_var_index);
+          set_phi_slot(var_top_view, +phi, +pred_slot, +succ_eid.index,
+                       +index_prd_edge, +block_index, +succ_block_index,
+                       +var_top(phi_var_index), +phi_var_index);
         }
       }
 
-      children_block(+block_index);
+      children_block(var_top_view, +block_index);
       frame().child_idx++;
     }
     current_block_index = uintlen_t(-1);
