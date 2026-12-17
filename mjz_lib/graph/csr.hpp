@@ -148,10 +148,10 @@ struct MJZ_maybe_trivially_relocatable basic_forest_t {
   T nodes_index{};
 
   MJZ_CX_FN uintlen_t node_count() const noexcept {
-    return std::ranges::size(nodes_index);
+    return uintlen_t(std::ranges::size(nodes_index));
   }
   MJZ_CX_FN uintlen_t edge_count() const noexcept {
-    return std::ranges::size(edges);
+    return uintlen_t(std::ranges::size(edges));
   }
 
   MJZ_CX_FN auto node_index_range() const noexcept {
@@ -303,7 +303,7 @@ struct MJZ_maybe_trivially_relocatable basic_forest_t {
   MJZ_CX_FN static auto batchy_range_filter(uintlen_t min,
                                             uintlen_t max) noexcept {
     return std::views::filter([min, max](auto &&pan) noexcept {
-      uintlen_t sz = std::ranges::size(pan);
+      uintlen_t sz = uintlen_t(std::ranges::size(pan));
       return min <= sz && sz < max;
     });
   }
@@ -359,7 +359,8 @@ struct MJZ_maybe_trivially_relocatable basic_forest_t {
   template <usable_index_range_c<version_v> R>
   MJZ_CX_FN basic_forest_t<version_v, std::vector<uintlen_t>>
   transform_node_only(R &&index_range) const noexcept {
-    asserts(asserts.assume_rn, std::ranges::size(index_range) == node_count());
+    asserts(asserts.assume_rn,
+            uintlen_t(std::ranges::size(index_range)) == node_count());
     basic_forest_t<version_v, std::vector<uintlen_t>> ordered{};
     ordered.nodes_index.reserve(nodes_index.size());
     ordered.edges.reserve(edges.size());
@@ -374,7 +375,8 @@ struct MJZ_maybe_trivially_relocatable basic_forest_t {
   template <usable_index_range_c<version_v> R>
   MJZ_CX_FN basic_forest_t<version_v, std::vector<uintlen_t>>
   transform_edge_only(R &&index_range) const noexcept {
-    asserts(asserts.assume_rn, std::ranges::size(index_range) == node_count());
+    asserts(asserts.assume_rn,
+            uintlen_t(std::ranges::size(index_range)) == node_count());
     basic_forest_t<version_v, std::vector<uintlen_t>> ret{};
     ret.nodes_index = nodes_index;
     auto v = edges | std::views::transform(
@@ -400,14 +402,16 @@ struct MJZ_maybe_trivially_relocatable basic_forest_t {
   MJZ_CX_FN basic_forest_t<version_v, std::vector<uintlen_t>>
   transform(R &&index_range) const noexcept {
     auto inv = range_bijective_inv<version_v>(index_range);
-    asserts(asserts.assume_rn, std::ranges::size(inv) == node_count());
+    asserts(asserts.assume_rn,
+            uintlen_t(std::ranges::size(inv)) == node_count());
     return transform_impl_(index_range, std::move(inv));
   }
   template <usable_index_range_c<version_v> R>
   MJZ_CX_FN basic_forest_t<version_v, std::vector<uintlen_t>>
   inv_transform(R &&index_range) const noexcept {
     auto inv = range_bijective_inv<version_v>(index_range);
-    asserts(asserts.assume_rn, std::ranges::size(inv) == node_count());
+    asserts(asserts.assume_rn,
+            uintlen_t(std::ranges::size(inv)) == node_count());
     return transform_impl_(std::move(inv), index_range);
   }
 
@@ -424,7 +428,7 @@ struct MJZ_maybe_trivially_relocatable basic_forest_t {
            std::vector<uintlen_t>>
         ret_{};
     auto &[ret, new_to_old] = ret_;
-    uintlen_t sz = std::ranges::size(old_to_new);
+    uintlen_t sz = uintlen_t(std::ranges::size(old_to_new));
     asserts(asserts.assume_rn, sz == node_count());
     uintlen_t new_count{};
     for (uintlen_t old_i : std::views::iota(uintlen_t(0), sz)) {
@@ -513,7 +517,7 @@ make_basic_forest(const auto &range_of_range) noexcept {
   if constexpr (requires() {
                   { range_of_range } -> std::ranges::sized_range;
                 }) {
-    ret.nodes_index.reserve(std::ranges::size(range_of_range));
+    ret.nodes_index.reserve(uintlen_t(std::ranges::size(range_of_range)));
   }
 
   uintlen_t accumulate{};
@@ -530,9 +534,11 @@ make_basic_forest(const auto &range_of_range) noexcept {
                   }) {
       ret.edges.insert(ret.edges.end(), std::ranges::begin(range),
                        std::ranges::end(range));
-    } else if constexpr (requires() { {std::ranges::size(range)}; }) {
+    } else if constexpr (requires() {
+                           {uintlen_t(std::ranges::size(range))};
+                         }) {
       uintlen_t edg_i = ret.edges.size();
-      ret.edges.resize(edg_i + std::ranges::size(range));
+      ret.edges.resize(edg_i + uintlen_t(std::ranges::size(range)));
       for (uintlen_t e : range)
         ret.edges[edg_i++] = e;
     } else {
@@ -721,12 +727,12 @@ map_basic_forest_edges_data(const auto &range_of_range,
   if constexpr (requires() {
                   { range_of_range } -> std::ranges::sized_range;
                 }) {
-    ret.nodes_index.reserve(std::ranges::size(range_of_range));
+    ret.nodes_index.reserve(uintlen_t(std::ranges::size(range_of_range)));
   }
 
   uintlen_t accumulate{};
   for (auto &&range : range_of_range) {
-    accumulate += std::ranges::size(range);
+    accumulate += uintlen_t(std::ranges::size(range));
   }
   dret.reserve(accumulate);
   ret.edges.reserve(accumulate);
@@ -855,8 +861,8 @@ MJZ_CX_FN basic_forest_t<version_v, std::vector<uintlen_t>>
 basic_forest_t<version_v, T>::transform_impl_(
     R1 &&index_range, R2 &&inverse_index_range) const noexcept {
   treversal_result_t<version_v> ret{};
-  ret.nodes_index.reserve(std::ranges::size(nodes_index));
-  ret.edges.reserve(std::ranges::size(edges));
+  ret.nodes_index.reserve(uintlen_t(std::ranges::size(nodes_index)));
+  ret.edges.reserve(uintlen_t(std::ranges::size(edges)));
   auto edge_view = range();
   for (uintlen_t i : std::forward<R1>(index_range)) {
     ret.nodes_index.push_back(ret.edges.size());
@@ -879,7 +885,7 @@ make_forest_given_parents_inludes(parents_t &&parents,
   noexcept->std::same_as<bool>;
 }
 {
-  const uintlen_t total_node_count = std::ranges::size(parents);
+  const uintlen_t total_node_count = uintlen_t(std::ranges::size(parents));
   treversal_result_t<version_v> ret{};
   ret.nodes_index = std::vector<uintlen_t>(total_node_count);
   uintlen_t node_index{};
@@ -934,7 +940,7 @@ template <version_t version_v> struct graph_from_named_edges_t {
     noexcept;
   }
   {
-    uintlen_t pair_count = std::ranges::size(edge_from_to_range);
+    uintlen_t pair_count = uintlen_t(std::ranges::size(edge_from_to_range));
     sorted_var_of_index.reserve(pair_count * 2);
     sorted_src_dest_pairs.reserve(pair_count);
     for (edge_id_t<version_v> edge_id : edge_from_to_range) {
