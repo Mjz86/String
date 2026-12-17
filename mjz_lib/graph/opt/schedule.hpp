@@ -24,10 +24,10 @@ SOFTWARE.
 
 #ifndef MJZ_SRC_GRAPH_schedule_FILE_
 #define MJZ_SRC_GRAPH_schedule_FILE_
-#include "../uintN.hpp"
+#include "../../uintN.hpp"
+#include "../csr.hpp"
+#include "../scc.hpp"
 #include "constraints.hpp"
-#include "csr.hpp"
-#include "scc.hpp"
 MJZ_EXPORT
 //
 namespace mjz::graph_ns {

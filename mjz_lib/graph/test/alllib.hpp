@@ -79,8 +79,6 @@
 #include "string_playground.hpp"
 #endif
 
-#include <cstdio>
-
 namespace mjz::graph_ns::test_ns {
 
 // returns the number of FAILED suites ( 0 = everything passed ) .

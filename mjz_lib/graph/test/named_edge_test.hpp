@@ -17,9 +17,6 @@
 
 #include "../../alllib_import.hpp"
 #include "../alllib.hpp"
-#include <cstdio>
-#include <map>
-#include <set>
 
 namespace mjz::graph_ns::test_ns {
 namespace named_edge_test_detail_ns {

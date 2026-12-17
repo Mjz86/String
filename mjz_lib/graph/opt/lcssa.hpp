@@ -24,8 +24,8 @@ SOFTWARE.
 
 #ifndef MJZ_SRC_GRAPH_lcssa_FILE_
 #define MJZ_SRC_GRAPH_lcssa_FILE_
-#include "csr.hpp"
-#include "idf.hpp"
+#include "../csr.hpp"
+#include "../idf.hpp"
 
 MJZ_EXPORT
 //

@@ -39,15 +39,9 @@ SOFTWARE.
 #ifndef MJZ_SRC_GRAPH_TEST_graph_fuzz_idf_s87_idfex_callers_round_FILE_
 #define MJZ_SRC_GRAPH_TEST_graph_fuzz_idf_s87_idfex_callers_round_FILE_
 
-#include "../../../idfscc.hpp"
 #include "../fuzz_common.hpp"
 #include "../fuzz_graph_gen.hpp"
 #include "../fuzz_state.hpp"
-#include <algorithm>
-#include <cstdint>
-#include <cstdio>
-#include <span>
-#include <vector>
 
 namespace mjz::graph_ns::test_ns {
 namespace graph_fuzz_detail_ns {
@@ -127,9 +121,10 @@ static void s87_idfex_callers_round(fuzz_state_t &st) {
         std::ranges::sort(v);
         return v;
       };
-      const auto plain_b = calculate_blocks_of_phis<pi_version_v>(df_, wr);
-      const auto exp_b =
-          calculate_blocks_of_phis_scc_condenced<pi_version_v>(df_, wr);
+      const auto plain_b = calculate_blocks_of_phis<pi_version_v>(
+          df_, wr, make_edgeless_graph<pi_version_v>(wr.node_count()));
+      const auto exp_b = calculate_blocks_of_phis_scc_condenced<pi_version_v>(
+          df_, wr, make_edgeless_graph<pi_version_v>(wr.node_count()));
       if (plain_b.edge_count() != exp_b.edge_count())
         fail(tag, seed);
       g_checks++;
@@ -137,9 +132,10 @@ static void s87_idfex_callers_round(fuzz_state_t &st) {
         if (set_of_(plain_b.range()[v]) != set_of_(exp_b.range()[v]))
           fail(tag, seed);
       g_checks++;
-      const auto plain_p = calculate_phis_of_block<pi_version_v>(df_, wr);
-      const auto exp_p =
-          calculate_phis_of_block_scc_condenced<pi_version_v>(df_, wr);
+      const auto plain_p = calculate_phis_of_block<pi_version_v>(
+          df_, wr, make_edgeless_graph<pi_version_v>(wr.node_count()));
+      const auto exp_p = calculate_phis_of_block_scc_condenced<pi_version_v>(
+          df_, wr, make_edgeless_graph<pi_version_v>(wr.node_count()));
       if (plain_p.edge_count() != exp_p.edge_count())
         fail(tag, seed);
       g_checks++;

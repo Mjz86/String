@@ -31,11 +31,7 @@
 
 #include "../../alllib_import.hpp"
 #include "../alllib.hpp"
-#include "../idfscc.hpp"
 #include "analysis_pipeline.hpp"
-#include <cstdio>
-#include <map>
-#include <set>
 
 namespace mjz::graph_ns::test_ns {
 namespace graph_kernels_test_detail_ns {
@@ -699,7 +695,9 @@ static void frontier_tests() {
                                  phis_c.range()[0].end()} == want_u));
         MJZ_TEST_KERNELS_CHECK(phis_c.range()[1].empty());
         // the default-empty third param : the pre-unpack behavior .
-        const auto phis_old = calculate_blocks_of_phis<pv>(df_forest, writes_f);
+        const auto phis_old = calculate_blocks_of_phis<pv>(
+            df_forest, writes_f,
+            make_edgeless_graph<pv>(writes_f.node_count()));
         MJZ_TEST_KERNELS_CHECK(
             (std::set<uintlen_t>{phis_old.range()[0].begin(),
                                  phis_old.range()[0].end()} == want));
@@ -1869,8 +1867,10 @@ static void idfex_tests() {
   // discovery order vs the scc-grouped order ) ----
   auto wr =
       make_basic_forest<pv>(std::vector<std::vector<uintlen_t>>{{0}, {2}, {3}});
-  auto plain = calculate_blocks_of_phis<pv>(df, wr);
-  auto exp = calculate_blocks_of_phis_scc_condenced<pv>(df, wr);
+  auto plain = calculate_blocks_of_phis<pv>(
+      df, wr, make_edgeless_graph<pv>(wr.node_count()));
+  auto exp = calculate_blocks_of_phis_scc_condenced<pv>(
+      df, wr, make_edgeless_graph<pv>(wr.node_count()));
   MJZ_TEST_KERNELS_CHECK(exp.edge_count() == plain.edge_count());
   for (uintlen_t v = 0; v < 3; ++v) {
     MJZ_TEST_KERNELS_CHECK(
@@ -1882,8 +1882,10 @@ static void idfex_tests() {
   // ---- the inverted face : the phis-of-block rows pinned verbatim
   // ( var 0 reaches blocks 0 1 2 3 , var 1 reaches 2 3 , var 2 nothing )
   // ----
-  auto pin = calculate_phis_of_block<pv>(df, wr);
-  auto pexp = calculate_phis_of_block_scc_condenced<pv>(df, wr);
+  auto pin = calculate_phis_of_block<pv>(
+      df, wr, make_edgeless_graph<pv>(wr.node_count()));
+  auto pexp = calculate_phis_of_block_scc_condenced<pv>(
+      df, wr, make_edgeless_graph<pv>(wr.node_count()));
   MJZ_TEST_KERNELS_CHECK(pexp.edge_count() == pin.edge_count());
   MJZ_TEST_KERNELS_CHECK(
       (std::vector<uintlen_t>(pexp.range()[0].begin(), pexp.range()[0].end()) ==

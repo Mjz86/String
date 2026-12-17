@@ -18,16 +18,9 @@
 #ifndef MJZ_SRC_GRAPH_TEST_graph_fuzz_idf_s89_unpack_seeded_placement_FILE_
 #define MJZ_SRC_GRAPH_TEST_graph_fuzz_idf_s89_unpack_seeded_placement_FILE_
 
-#include "../../../idfscc.hpp"
 #include "../../../ssa.hpp"
 #include "../fuzz_common.hpp"
 #include "../fuzz_state.hpp"
-#include <algorithm>
-#include <cstdint>
-#include <cstdio>
-#include <set>
-#include <span>
-#include <vector>
 
 namespace mjz::graph_ns::test_ns {
 namespace graph_fuzz_detail_ns {
@@ -86,8 +79,9 @@ static void s89_unpack_seeded_placement(fuzz_state_t &st) {
         f.df_, f.write_blocks_f, unpacks_f);
     const auto phis_cond = calculate_blocks_of_phis_scc_condenced<pi_version_v>(
         f.df_, f.write_blocks_f, unpacks_f);
-    const auto phis_old =
-        calculate_blocks_of_phis<pi_version_v>(f.df_, f.write_blocks_f);
+    const auto phis_old = calculate_blocks_of_phis<pi_version_v>(
+        f.df_, f.write_blocks_f,
+        make_edgeless_graph<pi_version_v>(f.write_blocks_f.node_count()));
     for (uintlen_t v = 0; v < f.var_count; ++v) {
       const auto write_row = f.write_blocks_f.range()[v];
       const std::vector<uintlen_t> D{write_row.begin(), write_row.end()};

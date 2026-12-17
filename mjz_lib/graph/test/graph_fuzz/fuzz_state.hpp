@@ -30,8 +30,6 @@ SOFTWARE.
 
 #include "fuzz_graph_gen.hpp"
 #include "fuzz_oracles.hpp"
-#include <cstdint>
-#include <random>
 
 namespace mjz::graph_ns::test_ns {
 namespace graph_fuzz_detail_ns {

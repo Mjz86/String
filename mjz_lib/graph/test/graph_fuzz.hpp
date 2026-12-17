@@ -320,17 +320,7 @@ SOFTWARE.
 
 #ifndef MJZ_SRC_GRAPH_TEST_graph_fuzz_FILE_
 #define MJZ_SRC_GRAPH_TEST_graph_fuzz_FILE_
-
 #include "cmdline.hpp"
-#include "ssa_pipeline.hpp"
-#include <chrono>
-#include <cmath>
-#include <cstdio>
-#include <random>
-#include <set>
-#include <string>
-#include <vector>
-
 #include "graph_fuzz/base/s32a_partial_remap_inverse.hpp"
 #include "graph_fuzz/base/s58_base_kernels.hpp"
 #include "graph_fuzz/biconnect/s52_biconnect_family.hpp"
@@ -352,6 +342,10 @@ SOFTWARE.
 #include "graph_fuzz/csr/s45c_inv_forest.hpp"
 #include "graph_fuzz/csr/s45d_callbacked_inv_forest.hpp"
 #include "graph_fuzz/csr/s45f_undirect_forest_from_directed.hpp"
+#include "graph_fuzz/csr/s78_csr_invariant.hpp"
+#include "graph_fuzz/csr/s81_csr_faces.hpp"
+#include "graph_fuzz/csr/s82_leftovers.hpp"
+#include "graph_fuzz/csr/s83_events_twins.hpp"
 #include "graph_fuzz/cuts/s49_cut_family.hpp"
 #include "graph_fuzz/degenerate/s59_degenerate_family.hpp"
 #include "graph_fuzz/dependence/s17_gcd_distribution.hpp"
@@ -381,6 +375,9 @@ SOFTWARE.
 #include "graph_fuzz/idf/s46c_inverse_dominance_frontiers.hpp"
 #include "graph_fuzz/idf/s46e_iterated_dominance_frontiers.hpp"
 #include "graph_fuzz/idf/s76_callbacked_idf_intervals.hpp"
+#include "graph_fuzz/idf/s86_idfex_round.hpp"
+#include "graph_fuzz/idf/s87_idfex_callers_round.hpp"
+#include "graph_fuzz/idf/s89_unpack_seeded_placement.hpp"
 #include "graph_fuzz/layout/s20_frequencies_layout.hpp"
 #include "graph_fuzz/lcm/s14_lazy_code_motion.hpp"
 #include "graph_fuzz/lcssa/s16_loop_exit_phi_blocks.hpp"
@@ -401,18 +398,9 @@ SOFTWARE.
 #include "graph_fuzz/opt/s73_escape_kernels.hpp"
 #include "graph_fuzz/opt/s74_ipa_route_kernels.hpp"
 #include "graph_fuzz/opt/s75_scoped_table_kernels.hpp"
-#if __has_include("graph_fuzz/opt/s77_gap_fill.hpp")
-#include "graph_fuzz/csr/s78_csr_invariant.hpp"
-#include "graph_fuzz/csr/s81_csr_faces.hpp"
-#include "graph_fuzz/csr/s82_leftovers.hpp"
-#include "graph_fuzz/csr/s83_events_twins.hpp"
 #include "graph_fuzz/opt/s77_gap_fill.hpp"
 #include "graph_fuzz/opt/s79_value_faces.hpp"
 #include "graph_fuzz/opt/s80_table_faces.hpp"
-#endif
-#include "graph_fuzz/idf/s86_idfex_round.hpp"
-#include "graph_fuzz/idf/s87_idfex_callers_round.hpp"
-#include "graph_fuzz/idf/s89_unpack_seeded_placement.hpp"
 #include "graph_fuzz/optimize/s12c_degree_orderings.hpp"
 #include "graph_fuzz/optimize/s30a_edge_ordering.hpp"
 #include "graph_fuzz/optimize/s32d_transformer_ordering.hpp"
@@ -452,6 +440,7 @@ SOFTWARE.
 #include "graph_fuzz/uint/s13_wide_division.hpp"
 #include "graph_fuzz/uint/s24_fixed_dynamic_width.hpp"
 #include "graph_fuzz/use_lists/s42_use_lists.hpp"
+#include "ssa_pipeline.hpp"
 
 namespace mjz::graph_ns::test_ns {
 namespace graph_fuzz_detail_ns {

@@ -32,11 +32,6 @@ SOFTWARE.
 
 #include "../fuzz_common.hpp"
 #include "../fuzz_state.hpp"
-#include <cstddef>
-#include <cstdint>
-#include <cstdio>
-#include <set>
-#include <vector>
 
 namespace mjz::graph_ns::test_ns {
 namespace graph_fuzz_detail_ns {
@@ -94,6 +89,7 @@ static void s03_phi_placement(fuzz_state_t &st) {
       std::vector<std::set<uintlen_t>> got_phi(size_t(f.var_count));
       for_each_phi_block_of_var<pi_version_v>(
           f.df_, f.write_blocks_f,
+          make_edgeless_graph<pi_version_v>(f.write_blocks_f.node_count()),
           [&](uintlen_t var, uintlen_t block) noexcept {
             if (var < f.var_count)
               got_phi[size_t(var)].insert(block);

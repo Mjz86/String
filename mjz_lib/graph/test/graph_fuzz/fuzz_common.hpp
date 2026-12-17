@@ -30,8 +30,6 @@ SOFTWARE.
 #define MJZ_SRC_GRAPH_TEST_graph_fuzz_common_FILE_
 
 #include "../ssa_pipeline.hpp"
-#include <cstdint>
-#include <cstdio>
 
 namespace mjz::graph_ns::test_ns {
 namespace graph_fuzz_detail_ns {

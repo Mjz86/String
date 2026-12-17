@@ -24,7 +24,7 @@ SOFTWARE.
 
 #ifndef MJZ_SRC_GRAPH_cut_FILE_
 #define MJZ_SRC_GRAPH_cut_FILE_
-#include "csr.hpp"
+#include "../csr.hpp"
 #include "flow.hpp"
 
 MJZ_EXPORT

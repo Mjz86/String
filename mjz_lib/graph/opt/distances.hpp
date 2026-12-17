@@ -24,9 +24,9 @@ SOFTWARE.
 
 #ifndef MJZ_SRC_GRAPH_distances_FILE_
 #define MJZ_SRC_GRAPH_distances_FILE_
-#include "csr.hpp"
-#include "dijkstra.hpp"
-#include "sequence.hpp"
+#include "../csr.hpp"
+#include "../dijkstra.hpp"
+#include "../sequence.hpp"
 
 MJZ_EXPORT
 //

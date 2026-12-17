@@ -23,7 +23,7 @@ SOFTWARE.
 
 #ifndef MJZ_SRC_GRAPH_ssa_debug_FILE_
 #define MJZ_SRC_GRAPH_ssa_debug_FILE_
-#include "ssa.hpp"
+#include "../ssa.hpp"
 
 MJZ_EXPORT
 //

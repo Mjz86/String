@@ -12,10 +12,6 @@
 
 #include "../fuzz_common.hpp"
 #include "../fuzz_state.hpp"
-#include <algorithm>
-#include <cstdint>
-#include <cstdio>
-#include <vector>
 
 namespace mjz::graph_ns::test_ns {
 namespace graph_fuzz_detail_ns {
@@ -120,14 +116,16 @@ static void s76b_phi_block_streams(fuzz_state_t &st) {
   // the old plural engine : per-row sorted spans
   std::vector<std::vector<uintlen_t>> old_rows{};
   const uintlen_t old_total = for_each_phi_blocks_of_var<pi_version_v>(
-      df, wb, [&](uintlen_t, std::span<uintlen_t> row) noexcept {
+      df, wb, make_edgeless_graph<pi_version_v>(wb.node_count()),
+      [&](uintlen_t, std::span<uintlen_t> row) noexcept {
         old_rows.emplace_back(row.begin(), row.end());
       });
   // the new singular face : the stream , collected per var
   const uintlen_t var_count = wb.node_count();
   std::vector<std::vector<uintlen_t>> new_rows{size_t(var_count)};
   const uintlen_t new_total = for_each_phi_block_of_var<pi_version_v>(
-      df, wb, [&](uintlen_t var, uintlen_t block) noexcept {
+      df, wb, make_edgeless_graph<pi_version_v>(wb.node_count()),
+      [&](uintlen_t var, uintlen_t block) noexcept {
         if (var < var_count)
           new_rows[size_t(var)].push_back(block);
       });
@@ -145,7 +143,8 @@ static void s76b_phi_block_streams(fuzz_state_t &st) {
   }
   // calculate_blocks_of_phis vs the plural-engine CSR reference :
   // the row spans as sets , the nodes_index stable
-  const auto got = calculate_blocks_of_phis<pi_version_v>(df, wb);
+  const auto got = calculate_blocks_of_phis<pi_version_v>(
+      df, wb, make_edgeless_graph<pi_version_v>(wb.node_count()));
   if (got.nodes_index.size() != old_rows.size())
     fail("s76b-csr-rows", seed);
   for (uintlen_t v = 0; v < old_rows.size() && v < got.nodes_index.size();

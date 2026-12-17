@@ -55,10 +55,12 @@ MJZ_CX_FN double cx_fabs_(double v) noexcept { return v < 0.0 ? -v : v; }
 // ( exponent >= 52 ) answers v , the fractional band clears the mantissa
 // tail ( negatives truncate toward -inf already ) .
 MJZ_CX_FN double cx_floor_(double v) noexcept {
-  if (v != v || v == std::numeric_limits<double>::infinity() ||
-      v == -std::numeric_limits<double>::infinity())
-    return v;
   const uint64_t bits = std::bit_cast<uint64_t>(v);
+  const uint64_t infbits =
+      std::bit_cast<uint64_t>(std::numeric_limits<double>::infinity());
+  const uint64_t nonmsb = uint64_t(-1) >> 1;
+  if (v != v || (bits & nonmsb) == (infbits & nonmsb))
+    return v;
   const intlen_t t = intlen_t((bits >> 52) & 0x7ff) - 1023;
   if (t >= 52)
     return v; // integral already
@@ -81,9 +83,10 @@ MJZ_CX_FN double cx_ceil_(double v) noexcept { return -cx_floor_(-v); }
 // lands past ulp from a 2x start . 0 / nan / +inf answer themselves ; a
 // negative or -0 answers itself ( every caller sums squares first ) .
 MJZ_CX_FN double cx_sqrt_(double v) noexcept {
-  if (!(v > 0.0) || v == std::numeric_limits<double>::infinity())
-    return v;
   const uint64_t bits = std::bit_cast<uint64_t>(v);
+  if (!(v > 0.0) ||
+      bits == std::bit_cast<uint64_t>(std::numeric_limits<double>::infinity()))
+    return v;
   const uint64_t eb = (bits >> 52) & 0x7ff;
   if (!eb) // denormal : the exact power-of-two prescale makes it normal
     return cx_sqrt_(v * 0x1.0p+512) * 0x1.0p-256;

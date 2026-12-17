@@ -41,11 +41,6 @@
 #include "../reach.hpp"
 #include "cmdline.hpp"
 #include "ssa_pipeline.hpp"
-#include <algorithm>
-#include <cstdio>
-#include <random>
-#include <string>
-#include <vector>
 
 namespace mjz::graph_ns::test_ns {
 namespace scc_order_probe_detail_ns {

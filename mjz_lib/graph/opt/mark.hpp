@@ -24,6 +24,7 @@ SOFTWARE.
 #ifndef MJZ_SRC_OPT_mark_FILE_
 #define MJZ_SRC_OPT_mark_FILE_
 #include "base.hpp"
+#include "use_lists.hpp"
 
 MJZ_EXPORT
 //

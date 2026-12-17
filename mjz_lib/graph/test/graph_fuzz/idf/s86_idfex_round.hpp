@@ -36,15 +36,9 @@ SOFTWARE.
 #ifndef MJZ_SRC_GRAPH_TEST_graph_fuzz_idf_s86_idfex_round_FILE_
 #define MJZ_SRC_GRAPH_TEST_graph_fuzz_idf_s86_idfex_round_FILE_
 
-#include "../../../idfscc.hpp"
 #include "../fuzz_common.hpp"
 #include "../fuzz_graph_gen.hpp"
 #include "../fuzz_state.hpp"
-#include <algorithm>
-#include <cstdint>
-#include <cstdio>
-#include <span>
-#include <vector>
 
 namespace mjz::graph_ns::test_ns {
 namespace graph_fuzz_detail_ns {

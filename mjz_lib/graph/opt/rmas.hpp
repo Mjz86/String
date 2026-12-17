@@ -24,11 +24,11 @@ SOFTWARE.
 
 #ifndef MJZ_SRC_GRAPH_rmas_FILE_
 #define MJZ_SRC_GRAPH_rmas_FILE_
-#include "csr.hpp"
-#include "dom.hpp"
+#include "../csr.hpp"
+#include "../dom.hpp"
+#include "../scc.hpp"
+#include "../sequence.hpp"
 #include "flow.hpp"
-#include "scc.hpp"
-#include "sequence.hpp"
 
 MJZ_EXPORT
 //

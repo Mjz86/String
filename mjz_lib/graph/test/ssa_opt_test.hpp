@@ -39,8 +39,6 @@ SOFTWARE.
 #define MJZ_SRC_GRAPH_TEST_ssa_opt_test_FILE_
 
 #include "ssa_pipeline.hpp"
-#include <cstdio>
-#include <set>
 
 namespace mjz::graph_ns::test_ns {
 namespace ssa_opt_test_detail_ns {

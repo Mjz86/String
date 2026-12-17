@@ -24,8 +24,8 @@ SOFTWARE.
 
 #ifndef MJZ_SRC_GRAPH_euler_FILE_
 #define MJZ_SRC_GRAPH_euler_FILE_
-#include "csr.hpp"
-#include "dsu.hpp"
+#include "../csr.hpp"
+#include "../dsu.hpp"
 
 MJZ_EXPORT
 //

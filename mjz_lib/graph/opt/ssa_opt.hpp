@@ -23,8 +23,8 @@ SOFTWARE.
 
 #ifndef MJZ_SRC_GRAPH_ssa_opt_FILE_
 #define MJZ_SRC_GRAPH_ssa_opt_FILE_
-#include "search.hpp"
-#include "ssa.hpp"
+#include "../search.hpp"
+#include "../ssa.hpp"
 #include "use_lists.hpp"
 
 MJZ_EXPORT

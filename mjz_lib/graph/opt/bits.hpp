@@ -24,8 +24,8 @@ SOFTWARE.
 
 #ifndef MJZ_SRC_GRAPH_bits_FILE_
 #define MJZ_SRC_GRAPH_bits_FILE_
-#include "../uintN.hpp"
-#include "csr.hpp"
+#include "../../uintN.hpp"
+#include "../csr.hpp"
 #include "use_lists.hpp"
 
 MJZ_EXPORT

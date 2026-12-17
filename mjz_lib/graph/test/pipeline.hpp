@@ -43,9 +43,6 @@ SOFTWARE.
 #include "alllib.hpp"
 #include "cmdline.hpp"
 #include "graph_fuzz.hpp"
-#include <cstdint>
-#include <cstdio>
-#include <string>
 
 namespace mjz::graph_ns::test_ns {
 

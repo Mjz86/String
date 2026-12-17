@@ -1,4 +1,6 @@
 
+
+// the opt subfolder is not validated by the author
 #if __has_include("base.hpp")
 #include "base.hpp"
 #endif
@@ -91,4 +93,64 @@
 #endif
 #if __has_include("semicolor.hpp")
 #include "semicolor.hpp"
+#endif
+#if __has_include("use_lists.hpp")
+#include "use_lists.hpp"
+#endif
+#if __has_include("ssa_opt.hpp")
+#include "ssa_opt.hpp"
+#endif
+#if __has_include("ssa_debug.hpp")
+#include "ssa_debug.hpp"
+#endif
+#if __has_include("constraints.hpp")
+#include "constraints.hpp"
+#endif
+#if __has_include("lcm.hpp")
+#include "lcm.hpp"
+#endif
+#if __has_include("lcssa.hpp")
+#include "lcssa.hpp"
+#endif
+#if __has_include("dependence.hpp")
+#include "dependence.hpp"
+#endif
+#if __has_include("schedule.hpp")
+#include "schedule.hpp"
+#endif
+#if __has_include("layoutb.hpp")
+#include "layoutb.hpp"
+#endif
+#if __has_include("pressure.hpp")
+#include "pressure.hpp"
+#endif
+#if __has_include("shrinkwrap.hpp")
+#include "shrinkwrap.hpp"
+#endif
+#if __has_include("bits.hpp")
+#include "bits.hpp"
+#endif
+#if __has_include("flow.hpp")
+#include "flow.hpp"
+#endif
+#if __has_include("cut.hpp")
+#include "cut.hpp"
+#endif
+#if __has_include("matching.hpp")
+#include "matching.hpp"
+#endif
+#if __has_include("mst.hpp")
+#include "mst.hpp"
+#endif
+#if __has_include("biconnect.hpp")
+#include "biconnect.hpp"
+#endif
+#if __has_include("euler.hpp")
+#include "euler.hpp"
+#endif
+#if __has_include("distances.hpp")
+#include "distances.hpp"
+#endif
+#if __has_include("rmas.hpp")
+#include "rmas.hpp"
 #endif

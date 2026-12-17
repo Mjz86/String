@@ -33,9 +33,6 @@ SOFTWARE.
 #include "../fuzz_common.hpp"
 #include "../fuzz_oracles.hpp"
 #include "../fuzz_state.hpp"
-#include <cstddef>
-#include <cstdint>
-#include <cstdio>
 
 namespace mjz::graph_ns::test_ns {
 namespace graph_fuzz_detail_ns {

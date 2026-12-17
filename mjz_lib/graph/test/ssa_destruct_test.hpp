@@ -53,7 +53,6 @@ SOFTWARE.
 #define MJZ_SRC_GRAPH_TEST_ssa_destruct_test_FILE_
 
 #include "ssa_pipeline.hpp"
-#include <cstdio>
 
 namespace mjz::graph_ns::test_ns {
 namespace ssa_destruct_test_detail_ns {

@@ -42,9 +42,6 @@ SOFTWARE.
 #include "../fuzz_graph_gen.hpp"
 #include "../fuzz_oracles.hpp"
 #include "../fuzz_state.hpp"
-#include <cstddef>
-#include <cstdint>
-#include <vector>
 
 namespace mjz::graph_ns::test_ns {
 namespace graph_fuzz_detail_ns {

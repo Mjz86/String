@@ -29,12 +29,6 @@ SOFTWARE.
 #define MJZ_SRC_GRAPH_TEST_graph_fuzz_oracles_FILE_
 
 #include "fuzz_graph_gen.hpp"
-#include <cstdint>
-#include <functional>
-#include <map>
-#include <set>
-#include <utility>
-#include <vector>
 
 namespace mjz::graph_ns::test_ns {
 namespace graph_fuzz_detail_ns {

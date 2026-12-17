@@ -60,9 +60,6 @@ SOFTWARE.
 #include "../../alllib_import.hpp"
 #include "../dom.hpp"
 #include "../ssa.hpp"
-#include <cstdio>
-#include <tuple>
-#include <vector>
 
 namespace mjz::graph_ns::test_ns {
 namespace ssa_test_detail_ns {
@@ -113,8 +110,9 @@ struct ssa_test_fixture_t {
     // v0:{B0,B3} v1:{B0} v2:{B2}
     write_blocks_of_var.nodes_index = {0, 2, 3};
     write_blocks_of_var.edges = {0, 3, 0, 2};
-    phis_of_block = calculate_phis_of_block<version_v>(dominance_frontiers,
-                                                       write_blocks_of_var);
+    phis_of_block = calculate_phis_of_block<version_v>(
+        dominance_frontiers, write_blocks_of_var,
+        make_edgeless_graph<version_v>(write_blocks_of_var.node_count()));
     events.resize(6);
     events[0] = {{0, 0, false, true}, {1, 1, false, true}};
     events[2] = {{2, 2, false, true}, {3, 0, true, false}};
@@ -177,7 +175,8 @@ MJZ_CX_FN bool ssa_frontiers_stage_impl() noexcept {
 MJZ_CX_FN bool ssa_blocks_of_phis_stage_impl() noexcept {
   const ssa_test_fixture_t fx_{};
   auto blocks_of_phis = calculate_blocks_of_phis<version_v>(
-      fx_.dominance_frontiers, fx_.write_blocks_of_var);
+      fx_.dominance_frontiers, fx_.write_blocks_of_var,
+      make_edgeless_graph<version_v>(fx_.write_blocks_of_var.node_count()));
   // v0:{B1} v1:{} v2:{B1}
   if (!eq_forest(blocks_of_phis, {0, 1, 1}, {1, 1})) {
     return false;

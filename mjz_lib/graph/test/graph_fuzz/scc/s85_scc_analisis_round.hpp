@@ -34,12 +34,6 @@ SOFTWARE.*/
 #include "../fuzz_common.hpp"
 #include "../fuzz_graph_gen.hpp"
 #include "../fuzz_state.hpp"
-#include <cstdint>
-#include <cstdio>
-#include <map>
-#include <set>
-#include <tuple>
-#include <vector>
 
 namespace mjz::graph_ns::test_ns {
 namespace graph_fuzz_detail_ns {

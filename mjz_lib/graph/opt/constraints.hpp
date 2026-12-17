@@ -24,8 +24,8 @@ SOFTWARE.
 
 #ifndef MJZ_SRC_GRAPH_constraints_FILE_
 #define MJZ_SRC_GRAPH_constraints_FILE_
-#include "csr.hpp"
-#include "scc.hpp"
+#include "../csr.hpp"
+#include "../scc.hpp"
 #include "use_lists.hpp"
 
 MJZ_EXPORT

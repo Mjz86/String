@@ -35,17 +35,11 @@ SOFTWARE.
 // only the include paths moved .
 
 #include "../../alllib_import.hpp"
+#include "../opt/ssa_debug.hpp"
+#include "../opt/ssa_opt.hpp"
 #include "../regalloc.hpp"
 #include "../ssa.hpp"
-#include "../ssa_debug.hpp"
 #include "../ssa_destruct.hpp"
-#include "../ssa_opt.hpp"
-#include <array>
-#include <cstdint>
-#include <functional>
-#include <map>
-#include <utility>
-#include <vector>
 
 using namespace mjz;
 using namespace mjz::graph_ns;
@@ -190,7 +184,9 @@ struct pi_func_t {
     // write blocks per var : the lib's own calculator ( fix branch ) .
     write_blocks_f =
         calculate_write_blocks_of_var<pi_version_v>(var_count, events);
-    phis_f = calculate_phis_of_block<pi_version_v>(df_, write_blocks_f);
+    phis_f = calculate_phis_of_block<pi_version_v>(
+        df_, write_blocks_f,
+        make_edgeless_graph<pi_version_v>(write_blocks_f.node_count()));
     // per block : the source of the branch condition event ( op 4 )
     branch_source_of_block.assign(node_count, uintlen_t(-1));
     for (uintlen_t b = 0; b < node_count; ++b)

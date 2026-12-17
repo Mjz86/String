@@ -33,12 +33,6 @@ SOFTWARE.
 #include "../fuzz_common.hpp"
 #include "../fuzz_graph_gen.hpp"
 #include "../fuzz_state.hpp"
-#include <algorithm>
-#include <cstdint>
-#include <cstdio>
-#include <ranges>
-#include <set>
-#include <vector>
 
 namespace mjz::graph_ns::test_ns {
 namespace graph_fuzz_detail_ns {

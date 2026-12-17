@@ -127,9 +127,12 @@ static void test_rw_blocks() noexcept {
 // 9 . for_each_phi_block_of_var (user kept calculate_blocks_of_phis too)
 static void test_phi_blocks(const forest_t &df) noexcept {
   forest_t wb{};
-  auto cnt = for_each_phi_block_of_var<>(df, wb, [](auto &&...) noexcept {});
+  auto cnt = for_each_phi_block_of_var<>(
+      df, wb, make_edgeless_graph<version_t{}>(wb.node_count()),
+      [](auto &&...) noexcept {});
   sink += cnt;
-  auto res = calculate_blocks_of_phis<>(df, wb);
+  auto res = calculate_blocks_of_phis<>(
+      df, wb, make_edgeless_graph<version_t{}>(wb.node_count()));
   sink += res.edge_count();
 }
 

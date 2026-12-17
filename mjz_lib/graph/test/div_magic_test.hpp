@@ -21,10 +21,6 @@
 
 #include "../../mjz_uintconv.hpp"
 #include "../../uintN.hpp"
-#include <bit>
-#include <cstdint>
-#include <cstdio>
-#include <cstring>
 
 namespace mjz::graph_ns::test_ns {
 namespace div_magic_test_detail_ns {

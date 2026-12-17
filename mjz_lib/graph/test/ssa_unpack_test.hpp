@@ -95,7 +95,6 @@ SOFTWARE.
 #define MJZ_SRC_GRAPH_TEST_ssa_unpack_test_FILE_
 
 #include "ssa_pipeline.hpp"
-#include <cstdio>
 
 namespace mjz::graph_ns::test_ns {
 namespace ssa_unpack_test_detail_ns {
@@ -196,8 +195,9 @@ static bool run_unpack_tests() {
       MJZ_TEST_SSA_UNPACK_CHECK(got == want);
     }
     // the one-range back-compat : no unpacks , the pre-unpack answer .
-    const auto plain =
-        calculate_blocks_of_phis<pi_version_v>(f.df_, f.write_blocks_f);
+    const auto plain = calculate_blocks_of_phis<pi_version_v>(
+        f.df_, f.write_blocks_f,
+        make_edgeless_graph<pi_version_v>(f.write_blocks_f.node_count()));
     const std::vector<uintlen_t> plain_x{plain.range()[x].begin(),
                                          plain.range()[x].end()};
     MJZ_TEST_SSA_UNPACK_CHECK(plain_x.empty()); // x writes only at B0

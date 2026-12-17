@@ -25,14 +25,6 @@ SOFTWARE.
 #include "../../tuple.hpp"
 #include "../../uintN.hpp"
 #include "../../versions.hpp"
-#include <concepts>
-#include <cstdint>
-#include <cstdio>
-#include <limits>
-#include <span>
-#include <string_view>
-#include <type_traits>
-#include <utility>
 
 // ------------------------------------------------------------------
 // the constexpr command-line parser .

@@ -24,10 +24,6 @@ SOFTWARE.
 #ifndef MJZ_SRC_OPT_equi_FILE_
 #define MJZ_SRC_OPT_equi_FILE_
 #include "base.hpp"
-#include <algorithm>
-#include <cstdint>
-#include <span>
-#include <vector>
 
 MJZ_EXPORT
 //

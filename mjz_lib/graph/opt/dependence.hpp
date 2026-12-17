@@ -24,7 +24,7 @@ SOFTWARE.
 
 #ifndef MJZ_SRC_GRAPH_dependence_FILE_
 #define MJZ_SRC_GRAPH_dependence_FILE_
-#include "csr.hpp"
+#include "../csr.hpp"
 
 MJZ_EXPORT
 //

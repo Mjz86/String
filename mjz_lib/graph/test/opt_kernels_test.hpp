@@ -22,7 +22,6 @@
 
 #include "../../alllib_import.hpp"
 #include "../alllib.hpp"
-#include <cstdio>
 
 namespace mjz::graph_ns::test_ns {
 namespace opt_kernels_test_detail_ns {

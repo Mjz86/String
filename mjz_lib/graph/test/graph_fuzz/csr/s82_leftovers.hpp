@@ -36,10 +36,6 @@ SOFTWARE.
 #include "../fuzz_common.hpp"
 #include "../fuzz_graph_gen.hpp"
 #include "../fuzz_state.hpp"
-#include <algorithm>
-#include <cstdint>
-#include <set>
-#include <vector>
 
 namespace mjz::graph_ns::test_ns {
 namespace graph_fuzz_detail_ns {
@@ -118,8 +114,10 @@ static void s82_leftovers(fuzz_state_t &st) {
         }
         const auto df = make_basic_forest<pi_version_v>(df_rows);
         const auto wb = make_basic_forest<pi_version_v>(wrows);
-        const auto got = calculate_phis_of_block<pi_version_v>(df, wb);
-        const auto bop = calculate_blocks_of_phis<pi_version_v>(df, wb);
+        const auto got = calculate_phis_of_block<pi_version_v>(
+            df, wb, make_edgeless_graph<pi_version_v>(wb.node_count()));
+        const auto bop = calculate_blocks_of_phis<pi_version_v>(
+            df, wb, make_edgeless_graph<pi_version_v>(wb.node_count()));
         const auto want = bop.make_inv(df.node_count());
         if (got.nodes_index != want.nodes_index || got.edges != want.edges)
           fail("ssa-phis-of-block", seed);
