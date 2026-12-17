@@ -49,7 +49,7 @@ YOU MUST CHECK UPSTREAM LOOP AT:
 
  * you may commit before vrification then ammend later
 
- * do extra stuff when doing long fuzz checks , and try to not do long(+5min) fuzz unless needed/told
+ * do extra stuff when doing long fuzz checks ( put every runner , like tests/selftests/compile/build in background) , and try to not do long(+5min) fuzz unless needed/told
 
  * write fuzz for every graph component u found not fuzzed
 # commands:
