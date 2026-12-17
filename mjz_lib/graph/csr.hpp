@@ -544,11 +544,28 @@ make_basic_forest(const auto &range_of_range) noexcept {
 }
 
 template <version_t version_v>
+using edgeless_view_t = basic_forest_t<version_v, zeros_view_t<version_v>>;
+
+template <version_t version_v>
+MJZ_CX_FN edgeless_view_t<version_v>
+make_edgeless_view(const uintlen_t node_count) noexcept {
+  return edgeless_view_t<version_v>{
+      .edges{make_zeros_view<version_v>(uintlen_t{})},
+      .nodes_index{make_zeros_view<version_v>(node_count)}};
+}
+
+template <version_t version_v>
 MJZ_CX_FN treversal_result_t<version_v>
 make_edgeless_graph(const uintlen_t node_count) noexcept {
   treversal_result_t<version_v> ret{};
   ret.nodes_index = std::vector<uintlen_t>(node_count);
   return ret;
+}
+
+template <version_t version_v, usable_index_range_c<version_v> T>
+MJZ_CX_FN edgeless_view_t<version_v>
+make_edgeless_view_of(const basic_forest_t<version_v, T> &primary) noexcept {
+  return make_edgeless_view<version_v>(primary.node_count());
 }
 
 template <version_t version_v>

@@ -313,6 +313,20 @@ struct basic_once_worklist_t {
   }
 };
 
+template <version_t version_v> struct zero_transform_of_t {
+  MJZ_CX_FN uintlen_t operator()(uintlen_t) const noexcept { return {}; }
+};
+template <version_t version_v>
+using zeros_view_t =
+    std::ranges::transform_view<std::ranges::iota_view<uintlen_t, uintlen_t>,
+                                zero_transform_of_t<version_v>>;
+
+template <version_t version_v>
+MJZ_CX_FN zeros_view_t<version_v> make_zeros_view(uintlen_t n) noexcept {
+  return zeros_view_t<version_v>{std::views::iota(uintlen_t{}, n),
+                                 zero_transform_of_t<version_v>{}};
+}
+
 }; // namespace mjz::graph_ns
 
 #endif // MJZ_SRC_GRAPH_base_FILE_
