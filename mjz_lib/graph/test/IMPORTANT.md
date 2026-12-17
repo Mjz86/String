@@ -117,3 +117,6 @@ doc costs every future session . keep them concise and low-effort :
 short bullets , the state first , the ledger compact ; DONT reduce
 the requirements tho -- compact the FORM , never the content ;
 lessons.md carries the long stories .
+
+THE NO-FETCH,LONG-WAIT pattern:
+not following the rules specified in must follow, waiting for long periords of time on tasks, some of which have infinite loops. 

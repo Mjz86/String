@@ -1,4 +1,52 @@
-# the session summary ( fix branch , 2026-12-17 , the opt-realignment + the edgeless-view round : the moved headers re-namespaced into opt_ns , the idfscc docs reallocated , the secondary edgeless graph view shipped )
+# the session summary ( fix branch , 2026-12-17 , the minijzc realign round : all three consumer trees re-vendored to the fix tip f9ce4fe , the moved-kernel + third-forest call sites re-seated )
+
+## the round record ( the minijzc realign round -- the f9ce4fe line , the author 's adoption collect answered mid-round TWICE )
+
+- the ask : the chat 's word -- " now realign minijzc with the latest
+  fix br " . the work lives in the minijzc repo ( its own
+  CONTINUE/SUMMARY carry the full record ) ; the String side carries
+  the ledger + this record only .
+- the upstream answered TWICE mid-round : ( 1 ) the fetch after the
+  session 's open answered the author 's adoption of the whole prior
+  round ( d2c4d5d : the opt-namespace + edgeless-view + docs work
+  squashed and reformatted -- clang-format 's line wrapping differs ,
+  zero_of_t renamed zero_transform_of_t and re-homed to base.hpp ,
+  the prose comments trimmed ; 469e862 + 26b2501 + ed28368 the
+  lox-branch edgeless rider + the merge + the .gitignore line ) ;
+  the local four commits were SPENT ( every byte upstream ) -- the
+  local fix reset to origin/fix with nothing lost . ( 2 ) the fetch
+  at the close answered the u128 fix ( e3b2453 / 895a5e5 : every
+  std::ranges::size seat in csr.hpp now casts uintlen_t -- some
+  toolchain 's size answers a u128-ish type ) + the protocol line (
+  f9ce4fe : " put every runner , like tests / selftests / compile /
+  build in background " , now in IMPORTANT.md ) -- the vendors all
+  moved to the new tip and the batteries re-ran ( the long runners
+  backgrounded per the new line ) .
+- the minijzc realign ( the ask 's payload ) : all three consumer
+  trees re-vendored to f9ce4fe -- main 's nested clone at mjz_lib/ ,
+  lox 's flat copy at src/mjz_lib/ , qhi 's nested clone at
+  mjz_lib/ . the consumer call sites : main 's 43 moved-kernel
+  reaches re-seated opt_ns::-qualified ( fuzz_graphs.hpp -- the lib
+  's opt_ns is the same namespace the compiler 's own opt layer
+  opens , one family ) ; the REQUIRED third forest ( the two-forest
+  forwarding faces are GONE upstream ) rides
+  make_edgeless_view_of at every absent-unpack seat -- ssa_generic 's
+  condensed ride , the fuzz_kernels differential seats , the units
+  TU 's seven seats on main ; lox 's three seats the same way ; qhi
+  zero changes ( the lang already rides the two-range faces ) .
+- the gates : main units 6495/0 + selftest 208/0 + demo 206/0 +
+  --fuzz=100 0 + --fuzz=100 --fuzz-cfg=random 0 + --fuzz-kernels=8000
+  clean + the vendored-copy AES battery ( seed 42 x 3000 = 54,028
+  checks , 0 fails ) ; lox units 46/0 + corpus 10/0 + the REPL smoke
+  + the book 's exit codes ( 64/65/70/0 ) ; qhi --test 57/0 +
+  --ltest 127/0 + --lfuzz 57804/0 + --fuzz 2958/0 + the REPL both
+  faces + the file modes ; the String pipeline battery + fuzz
+  windows re-run green after the u128 fix , the strict face
+  0 diagnostics .
+- the stale-binary trap fired once ( the predicted way ) : the
+  lox/qhi Makefiles track no vendor deps -- the first post-swap make
+  answered " nothing to be done " with the pre-swap binaries ;
+  ` make -f build/Makefile touch ` + rebuild + re-run is the cure .
 
 ## the round record ( the opt-realignment round -- the 0e14d05 line , the author 's 2a45464 / 098106c collect landed )
 

@@ -1,4 +1,4 @@
-# CONTINUE -- next-session state ( fix branch , the opt-realignment + the edgeless-view round : the moved headers re-namespaced into opt_ns , the idfscc docs reallocated , the secondary edgeless graph view shipped )
+# CONTINUE -- next-session state ( fix branch , the minijzc realign round : all three consumer trees re-vendored to the fix tip , the moved-kernel + third-forest call sites re-seated )
 
 > **IMPORTANT.md IS A MUST READ** -- every session starts there ( the
 > author 's 79deb7b ruling ) ; its pitfalls + its loop + its archive
@@ -10,53 +10,51 @@ the protocol , then the compact one-line ledger .
 
 ## where the work stands
 
-- repo : https://github.com/Mjz86/String , branch fix , at 0e14d05 (
-  the opt-realignment round -- three commits over the author 's
-  Dec-17 collect 2a45464 / 098106c / a7c67e9 / 5208ce7 / 08f15d3 ) .
-- THE AUTHOR 'S DEC-17 COLLECT ( landed before this round opened ) :
-  idfscc.hpp REMOVED ( its four faces reallocated into idf.hpp -- the
-  condensed kernel pair -- and ssa.hpp -- the condensed drivers ) ;
-  the edgeless graph ( make_edgeless_graph , csr.hpp ) ; the idf/ssa
-  ABI round ( the third unpack forest is REQUIRED at every face , the
-  two-forest forwarding faces GONE ) ; the 20 non-author kernel files
-  MOVED to graph/opt/ .
-- THIS ROUND 'S WORK ( the ask : " realign the opt headers , the
-  namespaces , the documents , the tests and more , also make a
-  secondary edgeless graph view " ) :
-  - the 20 moved files open `mjz::graph_ns::opt_ns` and guard as
-    `MJZ_SRC_OPT_*_FILE_` ( the opt/ convention ) ; the opt-internal
-    cross refs off the root-namespace ADL crutch ( distances includes
-    rmas , rmas forward-declares its tail-side TR face ) ; the test
-    tree rides using-namespace-opt_ns beside the existing graph_ns
-    lines .
-  - THE SECONDARY EDGELESS GRAPH VIEW ( csr.hpp ) :
-    `zeros_view_t` ( a sized random-access constant-zero range ,
-    iota | transform -- C++23 's repeat_view is off the table at
-    c++2a ) + `edgeless_view_t` + `make_edgeless_view` /
-    `make_edgeless_view_of ( primary )` -- the non-owning zero-arc
-    CSR , zero allocation , constexpr ; the 22 transient secondary
-    seats in tests + fuzz ride the view instead of the owning
-    `make_edgeless_graph` ; the s82g fuzz differential + the
-    battery 's edgeless_view_tests block gate it .
-  - the docs realigned ( ALGO / TODO / TESTS / COVERAGE ) : the opt/
-    paths , the idfscc section REMOVED and its entries re-seated
-    under idf.hpp / ssa.hpp ( the author 's own commit-message ask )
-    , the stale " = empty " default claims dropped , the line refs
-    re-anchored over csr / idf / ssa / rmas / distances .
-- the gates ( all green at close ) : the one-call pipeline battery +
-  3 fuzz windows x 30 iterations , 172,972 checks / 0 fails , div
-  magic 653,256 / 0 ; the strict face ( g++ -O2 -fsyntax-only , the
-  IMPORTANT.md warning set ) 0 diagnostics ; the upstream loop
-  answered NOTHING at every checkpoint .
-- mid_session_todo.txt : untouched this round ( it still carries the
-  old qhi spec text -- the author 's own last touch left it ; the
-  file is his box ) .
+- repo : https://github.com/Mjz86/String , branch fix , at f9ce4fe ( the
+  author 's adoption of the opt-realignment + edgeless-view round as
+  d2c4d5d , his 469e862 / 26b2501 / ed28368 collect , and the u128
+  std::ranges::size casts ( e3b2453 / 895a5e5 ) + the IMPORTANT.md
+  background-runners protocol line ( f9ce4fe ) ) . the round 's own
+  work is DOCS ONLY on this side ( the ledger + the round record ) :
+  the realign ask lives in the minijzc repo ( below ) .
+- THE AUTHOR 'S DEC-17 COLLECT ( now fully adopted ) : idfscc.hpp
+  REMOVED ( its four faces reallocated into idf.hpp / ssa.hpp ) ; the
+  idf/ssa ABI round ( the third unpack forest REQUIRED , the
+  two-forest forwarding faces GONE ) ; the 20 kernel files MOVED to
+  graph/opt/ under graph_ns::opt_ns ; the secondary edgeless graph
+  view ( the author 's variant : zero_transform_of_t + zeros_view_t
+  + make_zeros_view in base.hpp , edgeless_view_t /
+  make_edgeless_view / make_edgeless_view_of / make_edgeless_graph in
+  csr.hpp ) ; the u128 casts at every std::ranges::size seat in csr .
+- THE MINIJZC REALIGN ( the ask : " now realign minijzc with the
+  latest fix br " ) : all three consumer trees re-vendored to
+  f9ce4fe ( main 's clone at mjz_lib/ , lox 's flat copy at
+  src/mjz_lib/ , qhi 's clone at mjz_lib/ ) ; main 's consumer fixes
+  : the 43 moved-kernel reaches re-seated opt_ns::-qualified
+  ( fuzz_graphs ) + the REQUIRED third forest riding
+  make_edgeless_view_of at every absent-unpack seat ( ssa_generic 's
+  condensed ride , the fuzz_kernels differential seats , the units
+  TU 's seven seats ) ; lox 's three two-arg seats the same fix ;
+  qhi ZERO changes ( already two-range ) . gates green everywhere
+  ( main 6495/0 + selftest 208/0 + demo 206/0 + the fuzz windows +
+  fuzz-kernels 8000 + the vendored AES 54,028/0 ; lox 46/0 + corpus
+  10/0 + the book 's codes ; qhi 57/0 + ltest 127/0 + lfuzz 57804/0
+  ) . see the minijzc repo 's CONTINUE/SUMMARY for the round record .
+- the gates ( the String side , re-run after the author 's u128 fix
+  ) : the one-call pipeline battery + fuzz windows green ( the
+  session 's close ) ; the strict face ( g++ -O2 -fsyntax-only , the
+  IMPORTANT.md warning set ) 0 diagnostics .
+- mid_session_todo.txt : untouched ( the author 's box ) .
 
 ## the next steps
 
-1. the post-commit fetch loop -- the author lands task commits
-   MID-SESSION ; re-fetch until a post-correction fetch answers
-   nothing .
+1. the post-commit fetch loop on both repos -- the author lands task
+   commits MID-SESSION ( this round answered TWICE : the adoption
+   collect mid-round , the u128 + protocol line at the close ) ;
+   re-fetch until a post-correction fetch answers nothing . the
+   author 's f9ce4fe protocol line now rides IMPORTANT.md : background
+   the long runners ( tests / selftests / compile / build ) while the
+   round 's other work goes on .
 2. the standing String-side follow-ups ( unchanged , the per-file
    ledger in TODO.md ) : search.hpp 's depth/zero-row signatures +
    the phi-block order faces ; ssa_opt 's dead block_mask + the
@@ -66,6 +64,8 @@ the protocol , then the compact one-line ledger .
    its README ( the value-returning fns in the FUZZER , the rethrow
    model , the resource model , division + unary minus + the bool
    type ) .
+4. the minijzc vendors ride the archive as standing ( the fresh-clone
+   re-vendor is always the first task of a fresh box ) .
 
 ## the standing protocol ( unchanged )
 
@@ -92,8 +92,12 @@ the protocol , then the compact one-line ledger .
 
 ## the compact ledger ( the one-line state )
 
-- String fix : 0e14d05 ( the opt-realignment + the edgeless-view round ) .
-- minijzc lox : cad2edf ( the 15e2a59 re-vendor round , zero diffs ) .
-- minijzc qhi : 703968d ( THE LANG + the spec -- unchanged this round ) .
-- the gates : String pipeline 172972/0 + strict 0 ; the qhi/lox gates
-  inherited ( not re-run -- zero change on those trees this round ) .
+- String fix : f9ce4fe ( the author 's adoption + u128 cast round ) .
+- minijzc main : the fix-tip realign round ( the vendor @ f9ce4fe +
+  the consumer re-seats , gates 6495/0 + the full battery ) .
+- minijzc lox : the same round ( three seats re-seated , 46/0 +
+  corpus 10/0 ) .
+- minijzc qhi : the same round ( zero changes , the vendor @ f9ce4fe
+  , ltest 127/0 + lfuzz 57804/0 ) .
+- the gates : String pipeline green + strict 0 ; the three minijzc
+  batteries green ( the records above ) .
