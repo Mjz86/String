@@ -149,7 +149,7 @@ MJZ_CX_FN decltype(auto) index_range_shrink_to_impl_(auto &obj,
   } else if constexpr (requires() {
                          {user_index_range_shrink_to_impl_(obj, sz)};
                        }) {
-    return user_index_range_shrink_to_impl_(sz);
+    return user_index_range_shrink_to_impl_(obj, sz);
   } else {
     return -1;
   }
@@ -222,8 +222,9 @@ struct MJZ_maybe_trivially_relocatable basic_forest_t {
       return false;
     }
     for (uintlen_t node_i : node_index_range()) {
-      if (nc <= uintlen_t(std::ranges::max_element(get_toes_of(node_i))))
-        return false;
+      for (uintlen_t to : get_toes_of(node_i))
+        if (nc <= to)
+          return false;
     }
     return true;
   }
