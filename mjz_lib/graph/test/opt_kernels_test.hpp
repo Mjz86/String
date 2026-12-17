@@ -28,6 +28,7 @@ namespace opt_kernels_test_detail_ns {
 
 using namespace mjz;
 using namespace mjz::graph_ns;
+using namespace mjz::graph_ns::opt_ns;
 inline static constexpr version_t pv{};
 
 static int fails = 0;

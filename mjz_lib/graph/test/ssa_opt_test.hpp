@@ -44,6 +44,7 @@ namespace mjz::graph_ns::test_ns {
 namespace ssa_opt_test_detail_ns {
 
 using namespace pi_ns;
+using namespace mjz::graph_ns::opt_ns;
 
 static int fails = 0;
 #define MJZ_TEST_SSA_OPT_CHECK(cond)                                           \

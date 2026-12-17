@@ -40,6 +40,7 @@ namespace fuzz_ns {
 
 using namespace pi_ns;
 using namespace mjz::graph_ns;
+using namespace mjz::graph_ns::opt_ns;
 
 static void s52_biconnect_family(fuzz_state_t &st) {
   [[maybe_unused]] auto &rng = st.rng;

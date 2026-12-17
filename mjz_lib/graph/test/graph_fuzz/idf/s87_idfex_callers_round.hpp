@@ -33,7 +33,7 @@ SOFTWARE.
 // the discovery order vs the scc-grouped order ) . plus the kernel 's
 // returned emission-count oracle : the count equals the callback rides
 // on the same live shape . appended , the stream stays put .
-// ( the collect moved the file to graph/idfscc.hpp and dropped the pq
+// ( the collect dropped the pq ( the faces live in idf.hpp / ssa.hpp
 // -- the names are the _scc_condenced ones , the ride is the single-buf
 // fifo discipline . )
 #ifndef MJZ_SRC_GRAPH_TEST_graph_fuzz_idf_s87_idfex_callers_round_FILE_
@@ -122,9 +122,9 @@ static void s87_idfex_callers_round(fuzz_state_t &st) {
         return v;
       };
       const auto plain_b = calculate_blocks_of_phis<pi_version_v>(
-          df_, wr, make_edgeless_graph<pi_version_v>(wr.node_count()));
+          df_, wr, make_edgeless_view_of<pi_version_v>(wr));
       const auto exp_b = calculate_blocks_of_phis_scc_condenced<pi_version_v>(
-          df_, wr, make_edgeless_graph<pi_version_v>(wr.node_count()));
+          df_, wr, make_edgeless_view_of<pi_version_v>(wr));
       if (plain_b.edge_count() != exp_b.edge_count())
         fail(tag, seed);
       g_checks++;
@@ -133,9 +133,9 @@ static void s87_idfex_callers_round(fuzz_state_t &st) {
           fail(tag, seed);
       g_checks++;
       const auto plain_p = calculate_phis_of_block<pi_version_v>(
-          df_, wr, make_edgeless_graph<pi_version_v>(wr.node_count()));
+          df_, wr, make_edgeless_view_of<pi_version_v>(wr));
       const auto exp_p = calculate_phis_of_block_scc_condenced<pi_version_v>(
-          df_, wr, make_edgeless_graph<pi_version_v>(wr.node_count()));
+          df_, wr, make_edgeless_view_of<pi_version_v>(wr));
       if (plain_p.edge_count() != exp_p.edge_count())
         fail(tag, seed);
       g_checks++;

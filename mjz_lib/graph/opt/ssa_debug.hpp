@@ -21,13 +21,13 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 */
 
-#ifndef MJZ_SRC_GRAPH_ssa_debug_FILE_
-#define MJZ_SRC_GRAPH_ssa_debug_FILE_
+#ifndef MJZ_SRC_OPT_ssa_debug_FILE_
+#define MJZ_SRC_OPT_ssa_debug_FILE_
 #include "../ssa.hpp"
 
 MJZ_EXPORT
 //
-namespace mjz::graph_ns {
+namespace mjz::graph_ns::opt_ns {
 
 /* ============ debug information / source variable mappings ============
  * passes delete and renumber SSA sources ( DCE , trivial phi replacement ,
@@ -223,5 +223,5 @@ MJZ_CX_FN uintlen_t for_each_source_live_range(
   return range_count;
 }
 
-};     // namespace mjz::graph_ns
-#endif // MJZ_SRC_GRAPH_ssa_debug_FILE_
+};     // namespace mjz::graph_ns::opt_ns
+#endif // MJZ_SRC_OPT_ssa_debug_FILE_

@@ -22,15 +22,15 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 */
 
-#ifndef MJZ_SRC_GRAPH_bits_FILE_
-#define MJZ_SRC_GRAPH_bits_FILE_
+#ifndef MJZ_SRC_OPT_bits_FILE_
+#define MJZ_SRC_OPT_bits_FILE_
 #include "../../uintN.hpp"
 #include "../csr.hpp"
 #include "use_lists.hpp"
 
 MJZ_EXPORT
 //
-namespace mjz::graph_ns {
+namespace mjz::graph_ns::opt_ns {
 
 // the bit knowledge of one value : every set bit of zero is provably 0 ,
 // every set bit of one is provably 1 ( zero & one is always empty ) .
@@ -310,5 +310,5 @@ MJZ_CX_FN void run_demanded_bits_analysis(
   for (uintlen_t source = 0; source < demanded.size(); source++)
     on_source_demanded(+source, demanded[source]);
 }
-};     // namespace mjz::graph_ns
-#endif // MJZ_SRC_GRAPH_bits_FILE_
+};     // namespace mjz::graph_ns::opt_ns
+#endif // MJZ_SRC_OPT_bits_FILE_

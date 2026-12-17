@@ -116,7 +116,7 @@ static void s76b_phi_block_streams(fuzz_state_t &st) {
   // the old plural engine : per-row sorted spans
   std::vector<std::vector<uintlen_t>> old_rows{};
   const uintlen_t old_total = for_each_phi_blocks_of_var<pi_version_v>(
-      df, wb, make_edgeless_graph<pi_version_v>(wb.node_count()),
+      df, wb, make_edgeless_view_of<pi_version_v>(wb),
       [&](uintlen_t, std::span<uintlen_t> row) noexcept {
         old_rows.emplace_back(row.begin(), row.end());
       });
@@ -124,7 +124,7 @@ static void s76b_phi_block_streams(fuzz_state_t &st) {
   const uintlen_t var_count = wb.node_count();
   std::vector<std::vector<uintlen_t>> new_rows{size_t(var_count)};
   const uintlen_t new_total = for_each_phi_block_of_var<pi_version_v>(
-      df, wb, make_edgeless_graph<pi_version_v>(wb.node_count()),
+      df, wb, make_edgeless_view_of<pi_version_v>(wb),
       [&](uintlen_t var, uintlen_t block) noexcept {
         if (var < var_count)
           new_rows[size_t(var)].push_back(block);
@@ -144,7 +144,7 @@ static void s76b_phi_block_streams(fuzz_state_t &st) {
   // calculate_blocks_of_phis vs the plural-engine CSR reference :
   // the row spans as sets , the nodes_index stable
   const auto got = calculate_blocks_of_phis<pi_version_v>(
-      df, wb, make_edgeless_graph<pi_version_v>(wb.node_count()));
+      df, wb, make_edgeless_view_of<pi_version_v>(wb));
   if (got.nodes_index.size() != old_rows.size())
     fail("s76b-csr-rows", seed);
   for (uintlen_t v = 0; v < old_rows.size() && v < got.nodes_index.size();
@@ -333,7 +333,7 @@ static void s76d_unary_plus_copies(fuzz_state_t &st) {
           fail("s76d-edge-eq", seed);
         auto mut = +id;
         mut.index = ~uintlen_t(0);
-        if (id.index == ~uintlen_t(0))
+        if (mut.index != ~uintlen_t(0) || id.index == ~uintlen_t(0))
           fail("s76d-edge-copy", seed);
       }
       // bi_edge_id_t
@@ -345,7 +345,7 @@ static void s76d_unary_plus_copies(fuzz_state_t &st) {
           fail("s76d-bi-eq", seed);
         auto mut = +id;
         mut.pred_index = ~uintlen_t(0);
-        if (id.pred_index == ~uintlen_t(0))
+        if (mut.pred_index != ~uintlen_t(0) || id.pred_index == ~uintlen_t(0))
           fail("s76d-bi-copy", seed);
       }
       // weighted_edge_id_t
@@ -358,7 +358,7 @@ static void s76d_unary_plus_copies(fuzz_state_t &st) {
           fail("s76d-w-eq", seed);
         auto mut = +id;
         mut.weight = ~int64_t(0);
-        if (id.weight == ~int64_t(0))
+        if (mut.weight != ~int64_t(0) || id.weight == ~int64_t(0))
           fail("s76d-w-copy", seed);
       }
       // weighted_bi_edge_id_t
@@ -371,7 +371,7 @@ static void s76d_unary_plus_copies(fuzz_state_t &st) {
           fail("s76d-wb-eq", seed);
         auto mut = +id;
         mut.weight = ~int64_t(0);
-        if (id.weight == ~int64_t(0))
+        if (mut.weight != ~int64_t(0) || id.weight == ~int64_t(0))
           fail("s76d-wb-copy", seed);
       }
     }

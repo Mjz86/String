@@ -676,8 +676,8 @@ static void fuzz_iteration(std::mt19937_64 &rng, uint64_t seed) {
   // and the named-edge builder 's remove_duplicate_edges knob against
   // the kept-pair oracle . appended , the stream stays put .
   s85_scc_analisis_round(st);
-  // the s86 round : the author 's idf experiment ( the collected
-  // graph/idfscc.hpp ) -- the condensed iterated-df face over the
+  // the s86 round : the author 's idf experiment ( the condensed
+  // faces in idf.hpp ) -- the condensed iterated-df face over the
   // df-graph 's cacon condensation ( the pq walk GONE in the collect --
   // the pq verdict rode : the reads are the fifo 's ) , the scc_has_cycle
   // emission bit -- against the plain kernel 's answer-set oracle + the

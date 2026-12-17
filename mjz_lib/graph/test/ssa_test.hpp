@@ -112,7 +112,7 @@ struct ssa_test_fixture_t {
     write_blocks_of_var.edges = {0, 3, 0, 2};
     phis_of_block = calculate_phis_of_block<version_v>(
         dominance_frontiers, write_blocks_of_var,
-        make_edgeless_graph<version_v>(write_blocks_of_var.node_count()));
+        make_edgeless_view_of<version_v>(write_blocks_of_var));
     events.resize(6);
     events[0] = {{0, 0, false, true}, {1, 1, false, true}};
     events[2] = {{2, 2, false, true}, {3, 0, true, false}};
@@ -176,7 +176,7 @@ MJZ_CX_FN bool ssa_blocks_of_phis_stage_impl() noexcept {
   const ssa_test_fixture_t fx_{};
   auto blocks_of_phis = calculate_blocks_of_phis<version_v>(
       fx_.dominance_frontiers, fx_.write_blocks_of_var,
-      make_edgeless_graph<version_v>(fx_.write_blocks_of_var.node_count()));
+      make_edgeless_view_of<version_v>(fx_.write_blocks_of_var));
   // v0:{B1} v1:{} v2:{B1}
   if (!eq_forest(blocks_of_phis, {0, 1, 1}, {1, 1})) {
     return false;

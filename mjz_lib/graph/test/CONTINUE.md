@@ -1,4 +1,4 @@
-# CONTINUE -- next-session state ( fix branch , the lang round : the mid-session spec implemented on the qhi branch -- the qualifier state machinery + the inout contract + the dominance-based cleanup , the author 's " sane basic lang " shipped )
+# CONTINUE -- next-session state ( fix branch , the opt-realignment + the edgeless-view round : the moved headers re-namespaced into opt_ns , the idfscc docs reallocated , the secondary edgeless graph view shipped )
 
 > **IMPORTANT.md IS A MUST READ** -- every session starts there ( the
 > author 's 79deb7b ruling ) ; its pitfalls + its loop + its archive
@@ -10,56 +10,68 @@ the protocol , then the compact one-line ledger .
 
 ## where the work stands
 
-- repo : https://github.com/Mjz86/String , branch fix , at 15e2a59 (
-  the author 's " pull all repos and all branches " line -- ZERO
-  String-side code this round : the new spec is a FRONTEND ask and
-  the frontend lives on minijzc 's qhi branch -- the kernels already
-  carried everything it needed , the round proves it ) .
-- THE NEW SPEC ( mid_session_todo.txt 's refilled content -- the
-  compiler design notes + the newest dominance-based-unwind section )
-  : IMPLEMENTED on the qhi branch ( the 703968d round ) -- the sane
-  basic lang ( fn/var/assign/drop/init/print/if/while/return + the
-  try-catch calls ) , the per-expression qualifier machinery ( the
-  lowering 's must/maybe state walk + the SSA-side two-lattice check
-  -- the two views must agree , the fuzzer gates it ) , the inout
-  throw contract ( the real drop at the catch top + the exactly-once
-  chain drop on the uncaught path ) , and THE DOMINANCE-BASED
-  CLEANUP ( the unwind points ' suffix trie -- the shared prefix =
-  one drop block entered from every owing path , the single unwind
-  exit ) . the block-args question answered in the qhi README (
-  the edge-carried args ARE the edge-defined vars + the unpacks at
-  a different spelling ) .
-- the gates ( the qhi branch , all measured this round ) : --test
-  57/0 , --ltest 127/0 , --fuzz 4026/0 , --lfuzz 5000 programs /
-  57804 checks / 0 fails , the REPL ( both faces ) + both file modes
-  clean . the lox side re-vendored to this tip ( 15e2a59 ) : units
-  46/0 , corpus 10/0 , the REPL smoke clean ( the cad2edf round ) .
-- mid_session_todo.txt : DONE and EMPTIED again ( the standing "
-  after doing , empty it " protocol ) .
-- the archives : BOTH forms ( 7z + zip ) for both repos , the qhi
-  branch riding the minijzc clone ( its .git carries every branch )
-  .
+- repo : https://github.com/Mjz86/String , branch fix , at 0e14d05 (
+  the opt-realignment round -- three commits over the author 's
+  Dec-17 collect 2a45464 / 098106c / a7c67e9 / 5208ce7 / 08f15d3 ) .
+- THE AUTHOR 'S DEC-17 COLLECT ( landed before this round opened ) :
+  idfscc.hpp REMOVED ( its four faces reallocated into idf.hpp -- the
+  condensed kernel pair -- and ssa.hpp -- the condensed drivers ) ;
+  the edgeless graph ( make_edgeless_graph , csr.hpp ) ; the idf/ssa
+  ABI round ( the third unpack forest is REQUIRED at every face , the
+  two-forest forwarding faces GONE ) ; the 20 non-author kernel files
+  MOVED to graph/opt/ .
+- THIS ROUND 'S WORK ( the ask : " realign the opt headers , the
+  namespaces , the documents , the tests and more , also make a
+  secondary edgeless graph view " ) :
+  - the 20 moved files open `mjz::graph_ns::opt_ns` and guard as
+    `MJZ_SRC_OPT_*_FILE_` ( the opt/ convention ) ; the opt-internal
+    cross refs off the root-namespace ADL crutch ( distances includes
+    rmas , rmas forward-declares its tail-side TR face ) ; the test
+    tree rides using-namespace-opt_ns beside the existing graph_ns
+    lines .
+  - THE SECONDARY EDGELESS GRAPH VIEW ( csr.hpp ) :
+    `zeros_view_t` ( a sized random-access constant-zero range ,
+    iota | transform -- C++23 's repeat_view is off the table at
+    c++2a ) + `edgeless_view_t` + `make_edgeless_view` /
+    `make_edgeless_view_of ( primary )` -- the non-owning zero-arc
+    CSR , zero allocation , constexpr ; the 22 transient secondary
+    seats in tests + fuzz ride the view instead of the owning
+    `make_edgeless_graph` ; the s82g fuzz differential + the
+    battery 's edgeless_view_tests block gate it .
+  - the docs realigned ( ALGO / TODO / TESTS / COVERAGE ) : the opt/
+    paths , the idfscc section REMOVED and its entries re-seated
+    under idf.hpp / ssa.hpp ( the author 's own commit-message ask )
+    , the stale " = empty " default claims dropped , the line refs
+    re-anchored over csr / idf / ssa / rmas / distances .
+- the gates ( all green at close ) : the one-call pipeline battery +
+  3 fuzz windows x 30 iterations , 172,972 checks / 0 fails , div
+  magic 653,256 / 0 ; the strict face ( g++ -O2 -fsyntax-only , the
+  IMPORTANT.md warning set ) 0 diagnostics ; the upstream loop
+  answered NOTHING at every checkpoint .
+- mid_session_todo.txt : untouched this round ( it still carries the
+  old qhi spec text -- the author 's own last touch left it ; the
+  file is his box ) .
 
 ## the next steps
 
-1. the post-commit fetch loop ( both repos ) -- the author lands task
-   commits MID-SESSION ; re-fetch until a post-correction fetch
-   answers nothing .
-2. the qhi branch 's own honest list ( its README ) : the value-
-   returning fns in the FUZZER , the error value through a MERGED
-   cleanup chain ( the rethrow model ) , the resource model ( the
-   spec 's destructors with drop METHODS ) , division + unary minus
-   + the bool type .
-3. the standing String-side follow-ups ( unchanged ) : search.hpp 's
-   depth/zero-row signatures + the phi-block order faces ; ssa_opt 's
-   dead block_mask + the local source_of_ordinal rebuild ( the
-   per-file ledger in TODO.md ) .
+1. the post-commit fetch loop -- the author lands task commits
+   MID-SESSION ; re-fetch until a post-correction fetch answers
+   nothing .
+2. the standing String-side follow-ups ( unchanged , the per-file
+   ledger in TODO.md ) : search.hpp 's depth/zero-row signatures +
+   the phi-block order faces ; ssa_opt 's dead block_mask + the
+   local source_of_ordinal rebuild ; the idf/ssa condensed faces '
+   requires-clause gap ( the re-seated ledger item ) .
+3. the qhi side ( minijzc 's qhi branch ) : its own honest list in
+   its README ( the value-returning fns in the FUZZER , the rethrow
+   model , the resource model , division + unary minus + the bool
+   type ) .
 
 ## the standing protocol ( unchanged )
 
-- fetch origin on both repos ; if upstream moved , check the diff ,
-  fix , redo the batteries , RE-FETCH -- the loop only ends when a
-  post-correction fetch answers nothing .
+- fetch origin ; if upstream moved , check the diff , fix , redo the
+  batteries , RE-FETCH -- the loop only ends when a post-correction
+  fetch answers nothing .
 - the build on this box : the String testing rides THE ONE-CALL
   PIPELINE ( g++ -std=c++2a -O0 -w -I String/mjz_lib , include
   graph/test/pipeline.hpp + call run_graph_test_pipeline -- the
@@ -80,8 +92,8 @@ the protocol , then the compact one-line ledger .
 
 ## the compact ledger ( the one-line state )
 
-- String fix : 15e2a59 ( no lib change this round -- the doc round ) .
+- String fix : 0e14d05 ( the opt-realignment + the edgeless-view round ) .
 - minijzc lox : cad2edf ( the 15e2a59 re-vendor round , zero diffs ) .
-- minijzc qhi : 703968d ( THE LANG + the spec -- the round 's work ) .
-- the gates : String pipeline 359829/0 ( inherited , no lib change ) ;
-  lox 46/0 + 10/0 ; qhi 57/0 + 127/0 + 4026/0 + 57804/0 + the TUI .
+- minijzc qhi : 703968d ( THE LANG + the spec -- unchanged this round ) .
+- the gates : String pipeline 172972/0 + strict 0 ; the qhi/lox gates
+  inherited ( not re-run -- zero change on those trees this round ) .

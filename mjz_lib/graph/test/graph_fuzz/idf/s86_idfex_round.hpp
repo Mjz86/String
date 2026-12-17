@@ -22,7 +22,7 @@ SOFTWARE.
 */
 
 // the s86 round of the graph fuzz campaign : the author 's idf experiment
-// ( the collected graph/idfscc.hpp , once test/idfex.hpp , now the
+// ( the condensed faces in idf.hpp , once test/idfex.hpp , now the
 // _scc_condenced names ) -- the condensed iterated-df face over the
 // df-graph 's cacon condensation ( the pq walk GONE in the collect -- the
 // pq verdict rode : the reads are the fifo 's ) , the scc_has_cycle

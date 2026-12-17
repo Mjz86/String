@@ -22,14 +22,14 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 */
 
-#ifndef MJZ_SRC_GRAPH_euler_FILE_
-#define MJZ_SRC_GRAPH_euler_FILE_
+#ifndef MJZ_SRC_OPT_euler_FILE_
+#define MJZ_SRC_OPT_euler_FILE_
 #include "../csr.hpp"
 #include "../dsu.hpp"
 
 MJZ_EXPORT
 //
-namespace mjz::graph_ns {
+namespace mjz::graph_ns::opt_ns {
 
 /* ===== the euler layer =====================================================
    Hierholzer ' s walk , iterative -- the stack holds the tour under
@@ -422,5 +422,5 @@ MJZ_CX_FN euler_result_t<version_v> calculate_eulerian_path_undirected(
       graph, [](uintlen_t) noexcept {});
 }
 
-};     // namespace mjz::graph_ns
-#endif // MJZ_SRC_GRAPH_euler_FILE_
+};     // namespace mjz::graph_ns::opt_ns
+#endif // MJZ_SRC_OPT_euler_FILE_

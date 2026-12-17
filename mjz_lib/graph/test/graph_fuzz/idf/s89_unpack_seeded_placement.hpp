@@ -81,7 +81,7 @@ static void s89_unpack_seeded_placement(fuzz_state_t &st) {
         f.df_, f.write_blocks_f, unpacks_f);
     const auto phis_old = calculate_blocks_of_phis<pi_version_v>(
         f.df_, f.write_blocks_f,
-        make_edgeless_graph<pi_version_v>(f.write_blocks_f.node_count()));
+        make_edgeless_view_of<pi_version_v>(f.write_blocks_f));
     for (uintlen_t v = 0; v < f.var_count; ++v) {
       const auto write_row = f.write_blocks_f.range()[v];
       const std::vector<uintlen_t> D{write_row.begin(), write_row.end()};

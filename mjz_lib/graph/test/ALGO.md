@@ -64,15 +64,21 @@ dependency-graph family ( deps.hpp / stated.hpp ).
 
 ## the file map ( origin )
 
-- main ( 27 ) : algo , alllib , base , bdeps , bijective , cd , color ,
+- main ( 26 ) : algo , alllib , base , bdeps , bijective , cd , color ,
  csr , deps , dijkstra , dom , dot , dsu , idf , loop , optimize ,
  rdeps , reach , regalloc , scc , search , sequence , ssa ,
  ssa_destruct , stated , udeps ( + scheduler.md ).
-- fix ( 54 ) : biconnect , bits , constraints , cut , dependence ,
- distances , euler , flow , idfscc , inverse , layout , lcm , lcssa ,
- matching , mst , pressure , rmas , schedule , shrinkwrap , ssa_debug ,
- ssa_opt , ssa_rename , use_lists + the 31 `opt/` headers ( structure.hpp
- the newest ).
+- fix ( 53 , ALL under `graph/opt/` ) : ai , alias , alllib , apply ,
+ base , biconnect , bits , census , cfg , constraints , cse , cut ,
+ dependence , distances , divcert , dse , edge , equi , escape , euler ,
+ fix , flow , hoist , interval , inv , ipa , layout , layoutb , lcm ,
+ lcssa , linform , liveness , mark , matching , mem , mst , pressure ,
+ region , ren , rmas , route , sccp , schedule , semicolor , shape ,
+ shrinkwrap , split , ssa_debug , ssa_opt , structure , use_lists , vn .
+- RETIRED ( the entries below keep their markers ) : idfscc ( merged
+ into idf.hpp + ssa.hpp ) , inverse , ssa_rename .
+- every fix-born file lives in the `opt_ns` namespace and under
+ `graph/opt/` ( the non-author home ) .
 - everything under `graph/test/` is test material and is NOT catalogued
  here.
 
@@ -97,12 +103,12 @@ s80 ( the opt table faces ) , s81 ( the csr direct faces ) , s82 ( the
 leftovers -- ssa / eliminations / the classifier / the word stack ) ,
 s83 ( the events twins ) .
 
-## group 1 -- the substrate ( csr / base / bijective / algo / dsu / dot / use_lists )
+## group 1 -- the substrate ( csr / base / bijective / algo / dsu / dot )
 
 ### csr.hpp -- origin: main
 The canonical CSR substrate of the whole lib: `basic_forest_t<version_v, T>` (flat `edges` + `nodes_index` offsets, edge = flat CSR index), lazy row-view plumbing (`iota`/`transform` pipelines), from/to lookup by flat edge index, the permutation family (`transform*`, `inv_transform*`, `transform_remap`, `compress_nodes`, `filter_edges`), the counting-sort inversion kernels (`make_basic_inv_forest_callbacked` + plain faces + bijection/data-carrying variants), parent-array forest building, and named-id (sparse var) graph construction. THE ID FAMILY LIVES HERE ( top of the file 's completion of the author 's 0fb483a sketch ) : `edge_id_t` , `bi_edge_id_t` ( the paired succ / pred arc ) , `weighted_edge_id_t` / `weighted_bi_edge_id_t` ( the weight riding the id ) -- every kind binds structurally , converts explicitly to the narrower kinds , and enriches via `with_pred` / `with_weight` . every kind carries the unary `operator+` returning `*this` by value -- the prvalue-copy idiom the scalar callback sites already used ( `+node` , `+depth` ) , now available to the id sites : a kernel firing `callback(+edge_id)` hands the client a COPY , never a reference into the walk 's locals . Style verdict: **canon** — this file *is* the CSR canon the review is judged against (callback-driven kernel + dummy'd plain faces, requires-clauses documenting callback contracts, `version_v` first, `MJZ_CX_FN`, `noexcept` everywhere, reserves everywhere); deductions are cosmetic (typos `treversal_result_t`/`inludes`/`maping`/`pram_callack`) and a few missing junk guards noted below.
 
-NOTE : the line refs below are the CURRENT file ( re-anchored in the 4f729ed round -- the author 's 9bf443d invariant , the 0fb483a id family and the 0f4fd3a undirect family had drifted them +13 / +142 / +55 respectively before that re-anchor ).
+NOTE : the line refs below are the CURRENT files ( re-anchored this round over csr / idf / ssa / rmas / distances -- the edgeless family , the ABI round and the opt move had drifted them ).
 
 #### `basic_forest_t::invariant()` -- line 171
 - summary: the CSR shape predicate in one pass: an empty node list answers "no edges"; `nodes_index[0] == 0`; the LAST offset never exceeds `edge_count`; the offsets are sorted ( `std::ranges::is_sorted` ) -- together exactly the row-start discipline every kernel here assumes. Added by the author ( 9bf443d " invariant " ) after the catalog 's first pass.
@@ -365,35 +371,35 @@ NOTE : the line refs below are the CURRENT file ( re-anchored in the 4f729ed rou
 - style: canon -- named face.
 - verified: s81d ( the aaf57dd coverage round : == batchy ( 0 , 2 ) , the count twin )
 
-#### `basic_forest_t::make_inv(node_count_)` (decl 316 / def 680) -- line 320
+#### `basic_forest_t::make_inv(node_count_)` (decl 320 / def 741) -- line 321
 - summary: Builds the inverse (transpose) CSR over `node_count_` nodes by riding `make_basic_inv_forest<version_v>(range(), node_count_)`.
 - complexity: O(V+E) time, O(V+E) extra space (derived from counting-sort kernel).
 - strengths: reuses the shared kernel; caller-supplied node count allows junk-target headroom.
 - weaknesses: allocating variant — no client-storage variant of make_inv exists (contrast with the callback kernel's design).
 - style: canon -- kernel reuse, thin face.
 
-#### `basic_forest_t::make_inv()` -- line 322
+#### `basic_forest_t::make_inv()` -- line 323
 - summary: Forwards to `make_inv(node_count())`.
 - complexity: O(V+E) (forwards).
 - strengths: terse convenience overload.
 - weaknesses: none.
 - style: canon -- forwarder.
 
-#### `basic_forest_t::make_inv_bij(node_count, inverse_to_normal)` (decl 323 / def 788) -- line 327
+#### `basic_forest_t::make_inv_bij(node_count, inverse_to_normal)` (decl 327 / def 850) -- line 329
 - summary: Inverse CSR plus the edge bijection vector (old flat edge index ↔ inverse flat edge index), direction chosen by the bool; rides `map_make_basic_inv_forest_edges_bijection`.
 - complexity: O(V+E) time, O(V+E) extra (derived).
 - strengths: returns small struct (pair) by value; single kernel for both directions.
 - weaknesses: direction-by-bool is less self-documenting than the `_ibij`/`_fbij` named variants that already exist.
 - style: canon -- kernel reuse.
 
-#### `basic_forest_t::make_inv_bij(inverse_to_normal)` -- line 331
+#### `basic_forest_t::make_inv_bij(inverse_to_normal)` -- line 333
 - summary: Forwards with `node_count()`.
 - complexity: O(V+E) (forwards).
 - strengths: terse overload.
 - weaknesses: none.
 - style: canon -- forwarder.
 
-#### `basic_forest_t::make_inv_ibij(node_count)` (decl 333 / def 796) -- line 337
+#### `basic_forest_t::make_inv_ibij(node_count)` (decl 337 / def 858) -- line 339
 - summary: Inverse CSR + bijection inverse→normal (`bijective_edge_map[inv_edge_index] = edge_index`).
 - complexity: O(V+E) (forwards to the kernel).
 - strengths: named direction; reuses kernel.
@@ -401,7 +407,7 @@ NOTE : the line refs below are the CURRENT file ( re-anchored in the 4f729ed rou
 - style: canon -- kernel reuse.
 - verified: s81a ( the aaf57dd coverage round : the bijection twins -- the permutation + the slot semantics ( map [ k ] = the inv slot holding k 's source ) + the inverse closure )
 
-#### `basic_forest_t::make_inv_ibij()` -- line 340
+#### `basic_forest_t::make_inv_ibij()` -- line 342
 - summary: Forwards with `node_count()`.
 - complexity: O(V+E) (forwards).
 - strengths: terse.
@@ -409,7 +415,7 @@ NOTE : the line refs below are the CURRENT file ( re-anchored in the 4f729ed rou
 - style: canon -- forwarder.
 - verified: s81a ( the aaf57dd coverage round : the 1-arg face vs the 3-arg )
 
-#### `basic_forest_t::make_inv_fbij(node_count)` (decl 342 / def 804) -- line 346
+#### `basic_forest_t::make_inv_fbij(node_count)` (decl 346 / def 866) -- line 348
 - summary: Inverse CSR + bijection normal→inverse (`bijective_edge_map[edge_index] = inv_edge_index`).
 - complexity: O(V+E) (forwards to the kernel).
 - strengths: named direction; kernel reuse.
@@ -417,7 +423,7 @@ NOTE : the line refs below are the CURRENT file ( re-anchored in the 4f729ed rou
 - style: canon -- kernel reuse.
 - verified: s81a ( the aaf57dd coverage round : the bijection twins as above )
 
-#### `basic_forest_t::make_inv_fbij()` -- line 349
+#### `basic_forest_t::make_inv_fbij()` -- line 351
 - summary: Forwards with `node_count()`.
 - complexity: O(V+E) (forwards).
 - strengths: terse.
@@ -425,14 +431,14 @@ NOTE : the line refs below are the CURRENT file ( re-anchored in the 4f729ed rou
 - style: canon -- forwarder.
 - verified: s81a ( the aaf57dd coverage round : the 1-arg face vs the 3-arg )
 
-#### `basic_forest_t::transform_impl_(index_range, inverse_index_range)` (decl 353 / def 825) -- line 357
+#### `basic_forest_t::transform_impl_(index_range, inverse_index_range)` (decl 357 / def 885) -- line 358
 - summary: The permutation core: emits rows in the order given by `index_range`, each row's targets remapped through `inverse_index_range`. Asserts (assume_rn) that the inverse covers `node_count()`.
 - complexity: O(V+E) time, O(V+E) extra (derived; reserves both arrays).
 - strengths: one core behind `transform`/`inv_transform`; reserves; trailing-`_` internal name per house convention.
 - weaknesses: `inverse_index_range[j] == uintlen_t(-1)` for a deleted target would push a junk target silently (no guard here, unlike `transform_remap` which skips).
 - style: canon -- internal `_` impl + exact reserves.
 
-#### `basic_forest_t::transform_node_only(index_range)` -- line 359
+#### `basic_forest_t::transform_node_only(index_range)` -- line 360
 - summary: Reorders rows only (targets untouched); asserts size == node_count.
 - complexity: O(V+E) time, O(V+E) extra (derived).
 - strengths: reserves; row gather via `range()` view.
@@ -440,21 +446,21 @@ NOTE : the line refs below are the CURRENT file ( re-anchored in the 4f729ed rou
 - style: canon -- except the precondition is assert-only.
 - verified: s81c ( the aaf57dd coverage round : the row-rekey twin vs a random permutation )
 
-#### `basic_forest_t::transform_edge_only(index_range)` -- line 374
+#### `basic_forest_t::transform_edge_only(index_range)` -- line 375
 - summary: Keeps row structure, permutes each edge target via `index_range[target]` through a transform view into a new vector.
 - complexity: O(V+E) time, O(V+E) extra (derived).
 - strengths: clean pipeline (`edges | views::transform` → vector ctor).
 - weaknesses: same assert-only precondition.
 - style: canon.
 
-#### `basic_forest_t::inv_transform_edge_only(index_range)` -- line 386
+#### `basic_forest_t::inv_transform_edge_only(index_range)` -- line 387
 - summary: `transform_edge_only(range_bijective_inv(index_range))` — applies the inverse permutation to targets.
 - complexity: O(V) inverse build + O(V+E) (derived).
 - strengths: composes the two primitives.
 - weaknesses: none material.
 - style: canon -- composition.
 
-#### `basic_forest_t::inv_transform_node_only(index_range)` -- line 392
+#### `basic_forest_t::inv_transform_node_only(index_range)` -- line 393
 - summary: `transform_node_only(range_bijective_inv(index_range))` — inverse row permutation.
 - complexity: O(V) + O(V+E) (derived).
 - strengths: composition.
@@ -462,21 +468,21 @@ NOTE : the line refs below are the CURRENT file ( re-anchored in the 4f729ed rou
 - style: canon -- composition.
 - verified: s81c ( the aaf57dd coverage round : the inverse rekey twin via range_bijective_inv )
 
-#### `basic_forest_t::transform(index_range)` -- line 399
+#### `basic_forest_t::transform(index_range)` -- line 400
 - summary: Full relabel: build inverse permutation, then `transform_impl_(index_range, inv)` — new node i = old `index_range[i]`, targets remapped.
 - complexity: O(V) + O(V+E) time/space (derived).
 - strengths: computes the inverse once; asserts bijection coverage.
 - weaknesses: no junk (`uintlen_t(-1)`) tolerance in `index_range` here — this is the pure-bijective face (see `transform_remap` for the deleting variant).
 - style: canon.
 
-#### `basic_forest_t::inv_transform(index_index_range)` -- line 406
+#### `basic_forest_t::inv_transform(index_index_range)` -- line 407
 - summary: The other direction: `transform_impl_(inv, index_range)`.
 - complexity: O(V) + O(V+E) (derived).
 - strengths: symmetry with `transform`.
 - weaknesses: none material.
 - style: canon.
 
-#### `basic_forest_t::transform_remap(old_to_new, edge_mapping cb)` -- line 414
+#### `basic_forest_t::transform_remap(old_to_new, edge_mapping cb)` -- line 415
 - summary: Remaps node ids via `old_to_new` (with `uintlen_t(-1)` = delete); edges whose target is deleted are dropped; cb gets the FULL `edge_id_t` PAIR -- the old edge and the new edge , each `{index, from, to}` whole ( the canonical round re-faced the retired 6-id arg list ; the fill walk rides `edge_range()` ). Builds `new_to_old` with an `std::exchange`-assert enforcing one-to-(one/none).
 - complexity: O(V+E) time, O(V+E) extra (derived; three linear passes + fill).
 - strengths: exemplary requires-clause documenting the callback contract `noexcept`; junk tolerance via -1 skips; reserve of exact capacities.
@@ -498,37 +504,61 @@ NOTE : the line refs below are the CURRENT file ( re-anchored in the 4f729ed rou
 - style: canon.
 - verified: s81c ( the aaf57dd coverage round : the keep-mask replay + the new-slot trace ( 0,1,2.. in emission order ) )
 
-**struct/alias one-liners:** `basic_forest_t<version_v, T>` (line 144): the CSR pair `edges` + `nodes_index` plus all methods above — the lib's core graph representation. `treversal_result_t<version_v>` (line 503): alias of `basic_forest_t<version_v, std::vector<uintlen_t>>` (owning CSR; typo'd name). `graph_from_named_edges_t` fields (line 892): `sorted_src_dest_pairs` (src,dest,pair_index triples), `sorted_var_of_index` (sorted deduped var ids), `graph` (resulting CSR).
+**struct/alias one-liners:** `basic_forest_t<version_v, T>` (line 144): the CSR pair `edges` + `nodes_index` plus all methods above — the lib's core graph representation. `treversal_result_t<version_v>` (line 507): alias of `basic_forest_t<version_v, std::vector<uintlen_t>>` (owning CSR; typo'd name). `graph_from_named_edges_t` fields (line 947): `sorted_src_dest_pairs` (src,dest,pair_index triples), `sorted_var_of_index` (sorted deduped var ids), `graph` (resulting CSR).
 
-#### `make_basic_forest<version_v>(range_of_range)` -- line 509
+#### `make_basic_forest<version_v>(range_of_range)` -- line 511
 - summary: Builds a CSR from a range-of-ranges in two passes: exact-size reserve pass, then per-row insert with `if constexpr` dispatch on insert-iterator capability / sized / generic push_back.
 - complexity: O(V+E) time, O(V+E) extra (derived).
 - strengths: exact `edges.reserve` from a distance pass — the single-arena allocation discipline; constexpr capability dispatch avoids per-element push_back when bulk insert exists.
 - weaknesses: requires `range_of_range` to be re-iterable (takes const&, fine but implicit); rows must be input-iterable twice.
 - style: canon -- two-pass exact-reserve builder.
 
-#### `make_basic_inv_forest_callbacked<version_v>(range_of_range, node_count, 5 callbacks)` -- line 547
+#### `make_edgeless_graph<version_v>(node_count)` -- line 548
+- summary: the OWNING zero-arc CSR : `nodes_index` = a `std::vector<uintlen_t>(node_count)` of row begins ( all zero -- the N-entry BEGIN-only discipline , the last row 's end IS the edges count , which is 0 ) , `edges` empty . every row reads as the empty span .
+- complexity: O ( node_count ) time + one allocation .
+- strengths: the honest spelling of " N nodes , no arcs " for a client that KEEPS the graph ; the invariant holds by construction ( row 0 begins 0 , the begin row is sorted ) .
+- weaknesses: an allocation ( + a fill ) for what is semantically a constant -- the transient " absent secondary seat " ( the unpack forest of the phi families ) should ride the non-owning view below instead .
+- style: canon .
+- verified: the s82g round ( the owning side of the view-vs-owning differential ) + the csr transform battery 's edgeless block .
+
+#### `zeros_view_t<version_v>` / `make_zeros_view<version_v>(n)` / `zero_transform_of_t<version_v>` -- lines 565 / 578 / 565
+- summary: the constant-zero row storage : a sized random-access `std::ranges::transform_view` over `std::views::iota ( 0 , n )` with the `zero_transform_of_t` functor ( the C++20 spelling of a repeat -- every element 0 , no storage , no allocation , constexpr ) . `usable_index_range_c` holds ( random-access + sized + uintlen_t-convertible reference ) so it slots into `basic_forest_t` 's member seat .
+- complexity: O ( 1 ) construction , O ( 1 ) per element read .
+- strengths: one nameable type serves BOTH members ( the instance carries its own bound ) ; zero allocation ; constexpr-constructible .
+- weaknesses: the value is a prvalue ( `operator ( )` returns by value ) -- a mutable-index consumer cannot write through it ( the read-only face is the whole point ) .
+- style: canon ( the views-over-storage discipline ) .
+- verified: the s82g round ( the view members through every CSR face the kernels read ) .
+
+#### `edgeless_view_t<version_v>` / `make_edgeless_view<version_v>(node_count)` / `make_edgeless_view_of<version_v>(primary)` -- lines 575 / 585 / 597
+- summary: THE SECONDARY EDGELESS GRAPH VIEW -- the non-owning zero-arc CSR . `basic_forest_t<version_v , zeros_view_t<version_v>>` with `edges` a zero-bound zeros view and `nodes_index` a node_count-bound zeros view : node_count ( ) = the bound , edge_count ( ) = 0 , every row the empty span , begin_of_node ( u ) = 0 , invariant ( ) holds . `make_edgeless_view_of` derives the bound from a primary graph 's own node_count ( ) -- the secondary seat spelling : the unpack forest when a var has no unpack sites . both makers return prvalues ; nothing allocates .
+- complexity: O ( 1 ) time and space -- no allocation , no fill , no copy .
+- strengths: the transient absent-seat seats ( the phi families ' third forest ) stop paying the owning graph 's vector allocation ; constexpr ; the same face answers through every kernel the owning graph answers ( the s82g differential ) .
+- weaknesses: read-only ( the zeros are prvalues ) ; the node set is a count , not a stored id set -- a client needing ids materializes them itself .
+- style: canon ( the zero-breakage view face beside its owning twin ) .
+- verified: the s82g round ( view vs owning through calculate_blocks_of_phis and the scc-condensed twin , 2 windows x 25 iters clean ) + the csr transform battery 's edgeless block ( the static_asserts : constexpr node_count / edge_count / invariant ) .
+
+#### `make_basic_inv_forest_callbacked<version_v>(range_of_range, node_count, 5 callbacks)` -- line 602
 - summary: THE callback-driven inversion kernel: pass 1 counts in-degrees into `nodes_index[1..]`, prefix-sums (with `std::exchange`), pass 2 fills `edges[inv_index] = src` and emits events: `node_size(node,node_edge_count)`, `pram_callack(node_count, edge_count)` (allocation hook), `node_begin(node)`, `edge_map(edge_index, inv_edge_index)`, `node_end(node)`. Requires-clause types all five callbacks.
 - complexity: O(V+E) time, O(V+E) extra space (derived; pure counting sort).
 - strengths: the canonical `*_callbacked` kernel + the pattern every `map_make_*` variant rides; allocation hook callback (`pram_callack`) lets riders pre-size side arrays from `(node_count, edge_count)`.
 - weaknesses: `nds[edge]++` has **no junk-target guard** — an edge target `>= node_count` is an OOB write; the caller-supplied `node_count` must dominate all targets (contrast use_lists.hpp kernels, which guard `-1`/`>= total`). Typo `pram_callack` in a public API.
 - style: canon -- the kernel the rest of the lib should be measured against.
 
-#### `make_basic_inv_forest<version_v>(range_of_range, node_count)` -- line 670
+#### `make_basic_inv_forest<version_v>(range_of_range, node_count)` -- line 726
 - summary: Plain face: dummies all five callbacks with `[](auto&&...) noexcept {}`.
 - complexity: O(V+E) (forwards).
 - strengths: textbook dummy-the-events plain face.
 - weaknesses: none.
 - style: canon.
 
-#### `make_basic_inv_forest<version_v>(range_of_range)` -- line 678
+#### `make_basic_inv_forest<version_v>(range_of_range)` -- line 734
 - summary: Forwards, deriving node_count from `distance(range_of_range)`.
 - complexity: O(V+E) (forwards).
 - strengths: terse.
 - weaknesses: derived node_count is the row count — junk targets would OOB in the kernel (contract).
 - style: canon -- forwarder.
 
-#### `make_basic_undirect_forest_from_directed<version_v>(range_of_range, node_count, edge_map_callback, node_size_callback, pram_callack)` -- line 601 ( the author 's 0f4fd3a family , the plain faces 51b4242 )
+#### `make_basic_undirect_forest_from_directed<version_v>(range_of_range, node_count, edge_map_callback, node_size_callback, pram_callack)` -- line 655 ( the author 's 0f4fd3a family , the plain faces 51b4242 )
 - summary: the symmetric-closure CSR kernel : every directed edge u -> v materializes TWICE -- v in u 's row and u in v 's row -- by the counting-fill discipline ( the degree pass counts both incidences , the exchange-prefix pass turns degrees into row begins , the fill pass writes both slots per edge ) . the callback contract : node_size_callback( node , degree ) walks nodes 0..n-1 in order ; pram_callack( node_count , 2 * edge_count ) fires once with the whole shape ; edge_map_callback( old_e , fwd_e , inv_e ) fires per directed edge in row-major scan order -- old_e the scan ordinal , fwd_e the flat slot where v landed in u 's row , inv_e the flat slot where u landed in v 's row ( a self loop u -> u : the inv slot first , the fwd slot second , both in u 's row ) .
 - complexity: O(n + 2m) time ( two passes over the incidences ) , O(n + 2m) output storage , O(1) beyond the output -- typical = worst ( the counting fill : no sorting , no hashing , no dedup ) .
 - strengths: the undirected adjacency the weak-connectivity / euler / biconnectivity consumers want , ONE counting-sort pass pair ; the edge map hands out the ( fwd , inv ) slot pair per arc -- the twin identity flow.hpp and euler.hpp re-derive by rescans is handed out free here ; self loops and multi edges are multiset-correct ( each incidence lands its own slot ) .
@@ -536,19 +566,19 @@ NOTE : the line refs below are the CURRENT file ( re-anchored in the 4f729ed rou
 - style: canon ( the counting-fill CSR pattern : the callbacked kernel + the dummy 'd plain faces ) .
 - verified: the s45f round ( the author 's 9371a89 ask ) -- the pram pair , the per-node size walk , the row multisets , the three-slot edge map ( fwd holds to in from 's row , inv holds from in to 's row ) , and the two wrapper faces against the callbacked answer ; the 200-iteration fuzz + extra seeds clean .
 
-#### `make_basic_undirect_forest_from_directed<version_v>(range_of_range, node_count)` -- line 656
+#### `make_basic_undirect_forest_from_directed<version_v>(range_of_range, node_count)` -- line 711
 - summary: the plain face -- three `dummy_lambda_t` callbacks.
 - complexity: as the kernel.
 - strengths/weaknesses: none material.
 - style: canon.
 
-#### `make_basic_undirect_forest_from_directed<version_v>(range_of_range)` -- line 665
+#### `make_basic_undirect_forest_from_directed<version_v>(range_of_range)` -- line 720
 - summary: the deduced face -- node_count from the outer range 's size.
 - complexity: as the kernel.
 - strengths/weaknesses: none material.
 - style: canon.
 
-#### `map_basic_forest_edges_data<version_v, T>(range_of_range, range_of_edge_datas)` -- line 691
+#### `map_basic_forest_edges_data<version_v, T>(range_of_range, range_of_edge_datas)` -- line 747
 - summary: Forward CSR plus a parallel per-edge data vector; walks both ranges in lockstep (`itd` iterator advanced per row).
 - complexity: O(V+E) time, O(V+E)+O(E·sizeof T) extra (derived; reserves from a size pass).
 - strengths: parallel-array construction with exact reserves.
@@ -556,7 +586,7 @@ NOTE : the line refs below are the CURRENT file ( re-anchored in the 4f729ed rou
 - style: canon with a contract inconsistency.
 - verified: s81b ( the aaf57dd coverage round : the forward forest + the data-through rows , brute )
 
-#### `map_make_basic_inv_forest_edges_data<version_v, T>(range_of_range, range_of_edge_datas, node_count)` -- line 721
+#### `map_make_basic_inv_forest_edges_data<version_v, T>(range_of_range, range_of_edge_datas, node_count)` -- line 777
 - summary: Inverse CSR + per-edge data moved through the bijection: rides the callback kernel; `node_begin` rebinds `drange`/`ititd` optionals to the current data row, `edge_map` moves `*ititd` into `dret[inv_edge_index]`, `pram_callack` allocates `dret(edge_count)`.
 - complexity: O(V+E) time, O(V+E)+O(E·sizeof T) extra (derived).
 - strengths: zero per-edge branching beyond the kernel's; optional-guarded iterator plumbing keeps state explicit.
@@ -564,7 +594,7 @@ NOTE : the line refs below are the CURRENT file ( re-anchored in the 4f729ed rou
 - style: canon -- rides the callback kernel (dense but idiomatic here).
 - verified: s81b ( the aaf57dd coverage round : the identity-data trick -- every inv slot 's data names its own source edge , both wrapper faces agree )
 
-#### `map_make_basic_inv_forest_edges_data<version_v, T>(range_of_range, range_of_edge_datas)` -- line 757
+#### `map_make_basic_inv_forest_edges_data<version_v, T>(range_of_range, range_of_edge_datas)` -- line 813
 - summary: Forwards with node_count = `distance(range_of_range)`.
 - complexity: O(V+E) (forwards).
 - strengths: terse overload.
@@ -572,7 +602,7 @@ NOTE : the line refs below are the CURRENT file ( re-anchored in the 4f729ed rou
 - style: canon -- forwarder.
 - verified: s81b ( the aaf57dd coverage round : the deduced face vs the 3-arg )
 
-#### `map_make_basic_inv_forest_edges_bijection<version_v>(range_of_range, node_count, inverse_to_normal)` -- line 767
+#### `map_make_basic_inv_forest_edges_bijection<version_v>(range_of_range, node_count, inverse_to_normal)` -- line 822
 - summary: Inverse CSR + edge bijection vector; `pram_callack` allocates the map once at known `edge_count`, `edge_map` fills either direction per the bool. `MJZ_CX_AL_FN`.
 - complexity: O(V+E) time, O(V+E) extra (derived).
 - strengths: allocation hook + single pass fill; the bijection that identifies edges across inversion; the direction bool is contained in one branch per edge.
@@ -580,7 +610,7 @@ NOTE : the line refs below are the CURRENT file ( re-anchored in the 4f729ed rou
 - style: canon.
 - verified: s81a ( the aaf57dd coverage round : the default-flag face vs the member twins )
 
-#### `map_make_basic_inv_forest_edges_bijection<version_v>(range_of_range, inverse_to_normal)` -- line 818
+#### `map_make_basic_inv_forest_edges_bijection<version_v>(range_of_range, inverse_to_normal)` -- line 874
 - summary: Forwards with node_count from `distance`.
 - complexity: O(V+E) (forwards).
 - strengths: terse.
@@ -588,28 +618,28 @@ NOTE : the line refs below are the CURRENT file ( re-anchored in the 4f729ed rou
 - style: canon -- forwarder.
 - verified: s81a ( the aaf57dd coverage round : the deduced-flag face vs the member twins )
 
-#### `make_forest_given_parents_inludes<version_v>(parents, inludes_edge_fn)` -- line 849
+#### `make_forest_given_parents_inludes<version_v>(parents, inludes_edge_fn)` -- line 905
 - summary: Children-CSR from a parent array: count children per parent, prefix into `nodes_index`, then fill backwards `edges[--nodes_index[parent]] = child` — leaving correct start offsets. Callback `(parent, child) -> bool` selects edges. Handles the classic self-parented-root case via the callback.
 - complexity: O(n) time, O(n) extra (derived; two-pass counting sort).
 - strengths: textbook O(n) parent-array inversion; callback contract in requires.
 - weaknesses: hand-rolls the count→prefix→fill skeleton instead of riding a callback kernel like `make_basic_inv_forest_callbacked` (duplicate sub-algorithm); typo `inludes`; junk parent (`>= n`) is an OOB write.
 - style: partial -- correct canonical skeleton, but a second hand-rolled copy of the CSR counting-sort.
 
-#### `make_forest_given_parents<version_v>(parents)` -- line 886
+#### `make_forest_given_parents<version_v>(parents)` -- line 942
 - summary: Forwards with an always-true include callback.
 - complexity: O(n) (forwards).
 - strengths: dummy-callback plain face.
 - weaknesses: none.
 - style: canon.
 
-#### `graph_from_named_edges_t::graph_from_named_edges_t(edge_from_to_range, keep_edge_i, edge_maping, node_mapping)` (ctor) -- line 897 ( the id face )
+#### `graph_from_named_edges_t::graph_from_named_edges_t(edge_from_to_range, keep_edge_i, edge_maping, node_mapping)` (ctor) -- line 953 ( the id face )
 - summary: Builds a CSR over *named/sparse* ids, the CANONICAL EDGE-ID face : the input is a RANGE OF EDGE IDS -- `{ pair index , src var , dest var }` , the loop index IS the id 's own index ( no hand-rolled counter ) ; `keep_edge_i ( edge_id )` filters whole arcs ; the kept-pair sort spells the ( from , to , index ) key on `tuple_t` 's compare ( the member order would sort index-first -- the comparator makes the CSR row order explicit ) ; the mapping face is `edge_maping ( old_edge , new_edge )` -- transform_remap 's own ( old , new ) pair , the 6-arg flattened callback retired. `init_node()` walks `sorted_var_of_index` past each src while emitting `node_mapping(var, j)`.
 - complexity: O(E log E + V log V) for the sorts + O(E log V) for the per-edge `lower_bound` dest lookups (derived) — not linear.
 - strengths: dedups var ids with sort+unique; the callback contracts ride the id kinds ( keep / old-new mapping / node mapping ) -- three faces , all canonical ; the caller 's callbacks destructure the ids structurally ( the binding trick ) ; reserves.
 - weaknesses: per-edge binary search `get_index_of(dest)` inside the merge loop — O(E log V) ( the honest alternative -- a dest-sorted merge -- pays E log E and one more vector , lower bounds win when V < E ; NOT the galactic hill ) ; duplicates the "var → compact id" job that the transform_remap/compress family already does; typo `edge_maping`.
 - style: canon ( the id-family face )
 
-#### `graph_from_named_edges_t::graph_from_named_edges_t(..., remove_duplicate_edges)` ( the dedup knob ) -- line 901 ( the author 's 76ba63e , verified + fuzzed this session )
+#### `graph_from_named_edges_t::graph_from_named_edges_t(..., remove_duplicate_edges)` ( the dedup knob ) -- line 953 ( the author 's 76ba63e , verified + fuzzed this session )
 - summary: the fifth defaulted parameter : after the ( src , dest , index ) sort , a `ranges::unique` on the ( from , to ) pair keeps the FIRST survivor -- by the sort 's own key the LOWEST pair index among the parallel arcs -- and erases the rest BEFORE the merge walk ( the dropped duplicates never build graph edges , never fire `edge_maping` ; every mentioned var stays a node -- the dedup is pair-wise , not var-wise ) . Default off : the pre-knob behavior byte-identical ( every kept pair an edge ) .
 - complexity: O(E) over the already-sorted pairs ( one unique sweep + one erase ) ; the knob's dedup rides the sort the ctor already paid .
 - strengths: the keeper rule is deterministic and stated by the sort ( the lowest index wins -- the s85 oracle pins it ) ; the knob is a defaulted TAIL parameter ( every existing call compiles unchanged ) ; the kept-pair table stays the honest record ( `sorted_src_dest_pairs` IS the kept set ) .
@@ -617,21 +647,21 @@ NOTE : the line refs below are the CURRENT file ( re-anchored in the 4f729ed rou
 - style: canon ( the defaulted-knob discipline ) .
 - verified: the battery 's hand shape ( the ( 5 , 2 ) triple collapsing to pair 0 , the kept table , the mapped set ) + the s85 fuzz 's first-of-pair oracle on random named pairs ( the count , the kept ids , the var universe , the invariant , the plain face unchanged ) .
 
-#### `graph_from_named_edges_t::get_index_of(var)` -- line 959
+#### `graph_from_named_edges_t::get_index_of(var)` -- line 1014
 - summary: `lower_bound` index of var in `sorted_var_of_index`; returns `size()` (not -1) when absent.
 - complexity: O(log V) (derived).
 - strengths: terse.
 - weaknesses: absent-value result is `size()`, caller must know to compare (see checked variant).
 - style: canon.
 
-#### `graph_from_named_edges_t::checked_get_index_of(var)` -- line 963
+#### `graph_from_named_edges_t::checked_get_index_of(var)` -- line 1018
 - summary: `get_index_of` + returns `uintlen_t(-1)` when the var is not present.
 - complexity: O(log V) (derived).
 - strengths: none_v sentinel per house style.
 - weaknesses: none material.
 - style: canon -- none_v sentinel.
 
-#### `graph_from_named_edges_t::get_var_of(index)` -- line 972
+#### `graph_from_named_edges_t::get_var_of(index)` -- line 1027
 - summary: Direct read `sorted_var_of_index[index]` — inverse of get_index_of.
 - complexity: O(1) (derived).
 - strengths: terse.
@@ -1153,7 +1183,7 @@ DOT (graphviz) export: formats a `basic_forest_t` digraph through the lib's own 
 
 ---
 
-### use_lists.hpp -- origin: fix
+### opt/use_lists.hpp -- origin: fix
 The sparse-engine support layer: `dedup_worklist_t` (owning single-allocation wrapper over the `basic_dedup_worklist_t` kernel), `event_use_lists_t` + `make_event_use_lists` (event-ordinal CSR + per-source re-run rows), and `make_phi_user_lists` (flat CSR of phi users per source value). Style verdict: **canon** — this is the most canon-aligned file of the group: big THE MODEL/THE KERNEL doc banners with discipline notes, kernel reuse over base.hpp, single flat arenas, junk guards (`uintlen_t(-1)` or past-the-end sources are skipped by contract), requires-clauses with noexcept callback contracts.
 
 **struct one-liner:** `event_use_lists_t<version_v>` (line 95): `event_begin` (per-block event-ordinal offsets), `block_of_ordinal`, `block_of_phi`, `re_run_row` + `re_run_of` (CSR of event ordinals per re-run source) — the shared SSA-bundle tables reused by every sparse fixpoint engine.
@@ -1749,7 +1779,7 @@ Facade and provenance file ("from my compiler project", line 31): pairs the two 
 ---
 
 
-## group 3 -- the walk / order classics ( dom / search / scc / sequence / reach / loop / idf / idfscc )
+## group 3 -- the walk / order classics ( dom / search / scc / sequence / reach / loop / idf )
 
 ### dom.hpp -- origin: main
 Dominator machinery. The core is **not** CHK iterative dataflow as the family blurb assumed: it is a Lengauer–Tarjan-style semi-dominator kernel (iterative DFS numbering + sdom min via DSU eval + bucket-on-sdom + deferred-idom fixup) implemented as an 8-words-per-node bump arena carved out of the caller's `ret` vector — pure arena discipline, zero extra allocations. Verdict: mechanically very canon (arena, `version_v` first, `MJZ_CX_FN noexcept`, `uintlen_t(-1)` sentinels), but "just low level": no doc banners, no callback events, junk tolerance is asserts-only, and one deprecated O(passes·edges·chain) SCC variant is still shipped.
@@ -2204,20 +2234,20 @@ Natural loops from dominance intervals + loop-nesting computation via size-bucke
 ### idf.hpp -- origin: main
 Dominance frontiers via the CHK "runner" algorithm, computed as inverse-DF and inverted (CSR `make_inv`) to get DF; iterated DF via an in-place bit-packed worklist. Verdict: the most algorithmically tidy file — filter-callback kernels + plain faces, none_v/`-1` junk tolerance, and the family's densest arena trick (queue and visited-marks packed into one u32 array), but with a stricter callback form than the canon's.
 
-#### `calculate_inverse_dominance_frontiers_given_dominators(immidiate_dominators, preds_of_node, keep_idf)` -- line 37
+#### `calculate_inverse_dominance_frontiers_given_dominators(immidiate_dominators, preds_of_node, keep_idf)` -- line 38
 - summary: per node y: `stop = idom(y)` (or none_v for roots); for each pred p, walk `runner = p` up the idom chain, marking each runner (y enters IDF(runner)) via a per-y intrusive linked list over a once-allocated `-1`-filled `current_inverse_frontiers` array (`-2` = list tail sentinel); the materialization loop then pops the list, calls `keep_idf(y, stop, runner, offset)` as a keep-filter, and *resets the markers as it pops* (amortized O(1) cleanup). Output: forest rows = IDF sets.
 - complexity: O(m + total IDF entries) time — output-sensitive; total frontier size is worst-case quadratic — derived. O(n) marker + output space.
 - strengths: exact CHK runner structure; the pop-and-reset reuse of the visited array avoids any per-y clearing; `keep_idf` filter is a genuine callback contract with `requires`-clause; `runner != none_v` guard makes root/junk idoms safe.
 - weaknesses: rows materialize in reverse runner order (LIFO pop) — deterministic but unsorted, and only the *iterated* version says "canonicalized (sorted)"; filter receives raw internals (`current_inverse_frontiers_head`, offset) rather than a clean (node, member) pair.
 - style: canon (modulo the stricter `noexcept->std::same_as<bool>` callback form).
 
-#### `calculate_inverse_dominance_frontiers_given_dominators(immidiate_dominators, preds_of_node)` -- line 102
+#### `calculate_inverse_dominance_frontiers_given_dominators(immidiate_dominators, preds_of_node)` -- line 103
 - summary: plain face — keep-all filter `[](auto&&...) noexcept { return true; }`.
 - complexity: same kernel.
 - strengths/weaknesses: none material.
 - style: canon.
 
-#### `calculate_dominance_frontiers_given_dominators(immidiate_dominators, preds_of_node, keep_idf)` -- line 114
+#### `calculate_dominance_frontiers_given_dominators(immidiate_dominators, preds_of_node, keep_idf)` -- line 115
 - summary: DF = inverse of IDF: runs the IDF kernel with a remapping filter (`keep_idf(dest, src)` protocol) and `.make_inv()`s the result forest.
 - complexity: O(m + total entries) + O(n + total entries) for the inversion (which allocates a fresh CSR) — derived.
 - strengths: DF-from-IDF-by-inversion is an elegant reuse of the CSR machinery — no second algorithm to get wrong.
@@ -2230,20 +2260,20 @@ Dominance frontiers via the CHK "runner" algorithm, computed as inverse-DF and i
 - strengths/weaknesses: none material.
 - style: canon.
 
-#### `calculate_post_dominance_frontiers_given_post_dominators(immidiate_post_dominators, edges_of_node)` -- line 148
+#### `calculate_post_dominance_frontiers_given_post_dominators(immidiate_post_dominators, edges_of_node)` -- line 149
 - summary: PDF = DF of the reversed problem: forwards to the DF kernel passing `edges_of_node` in the *preds* slot (successors play the predecessor role under post-dominance).
 - complexity: as DF kernel.
 - strengths: the duality is encoded purely by argument placement — zero duplicated logic.
 - weaknesses: the swap is uncommented; a caller can easily pass the wrong forest (both are `basic_forest_t`).
 - style: canon.
 
-#### `calculate_post_dominance_frontiers_given_post_dominators(immidiate_post_dominators, edges_of_node, keep_pdf)` -- line 160
+#### `calculate_post_dominance_frontiers_given_post_dominators(immidiate_post_dominators, edges_of_node, keep_pdf)` -- line 161
 - summary: filtering variant of the above.
 - complexity: as DF kernel.
 - strengths/weaknesses: none material.
 - style: canon.
 
-#### `calculate_iterated_dominance_frontiers_given_dominance_frontiers(zero_init_arg_ret_zero_append, dominance_frontiers_forest, definion_range, unpack_range = empty)` -- line 177
+#### `calculate_iterated_dominance_frontiers_given_dominance_frontiers(zero_init_arg_ret_zero_append, dominance_frontiers_forest, definion_range, unpack_range = empty)` -- line 180
 - summary: iterated DF (Cytron-style worklist) with the client's n-array used as **everything at once**: bit 0 = enqueued mark, bit 1 = in-IDF mark, bits 2+ = packed queue payload (`work_que[work_tail++] |= node << 2`) — queue slots and mark slots share the same words safely because the payload is shifted above the mark bits (the leading asserts check the `<<2` round-trip for overflow). Result is compacted in-place into `[0, count)` in ascending node order ("canonicalized (sorted)"). `enq_work` silently drops out-of-range definition nodes (junk guard). THE UNPACK RANGE ( the b7b49ab follow-up round ) : a second plain index range whose members walk AND emit — the answer is `IDF ( D u U ) u U`, the forced-phi face the edge-defined vars need ( the qhi unpacks : one entry per edge whose value differs from the reaching def -- the merge at the successor rides ordinary phis , the placement is this kernel 's ) . The unpack loop is the frontier-hit body verbatim ( `work_que[node] |= 2; enq_work(node);` ) , so the out-of-range skip + the duplicate bit-dedup + the walk 's own re-hit all ride the existing discipline . The default empty range is the pre-unpack behavior byte-identical .
 - complexity: each node enqueued at most once, each DF row scanned once: O(n + total DF size) time, O(1) extra space (in-place) — derived; the unpack range adds only its own emission ( already-counted nodes re-skip via bit 1 ) .
 - strengths: the in-place queue/marks/output packing is the family's allocation discipline at its extreme; junk-tolerant input (`node < total_node_count` check); deterministic sorted output; the unpack face composes with the packed discipline without a single new bit.
@@ -2251,14 +2281,14 @@ Dominance frontiers via the CHK "runner" algorithm, computed as inverse-DF and i
 - style: canon (in spirit) / partial (in documentation).
 - verified: the battery 's frontier block ( the two-level loop graph 's unpack case : the distinguishing U = { 3 } shape , the in-closure U = { 1 } twin , the duplicates + out-of-range tolerance , the empty-U identity ) + the s89 fuzz ( the definition closure oracle over the brute DF , the algebraic identity oracle , 4 windows x 60 iters ) .
 
-#### `calculate_iterated_dominance_frontiers_given_dominance_frontiers(dominance_frontiers_forest, definion_range, unpack_range = empty)` -- line 231
+#### `calculate_iterated_dominance_frontiers_given_dominance_frontiers(dominance_frontiers_forest, definion_range, unpack_range = empty)` -- line 327
 - summary: vector face: allocates the n-array, drives the in-place kernel, resizes to count, returns the sorted IDF node list; forwards the unpack range verbatim ( `IDF ( D u U ) u U` , the default empty = the pre-unpack answer ) .
 - complexity: O(n + total DF size) + one allocation.
 - strengths/weaknesses: none material.
 - style: canon.
 - verified: the battery 's unpack block + the s89 fuzz .
 
-#### `calculate_iterated_dominance_frontiers_given_dominance_frontiers_callbacked(zero_init_zero_out_buf, dominance_frontiers_forest, definion_range, unpack_range, found_idf)` -- line 249
+#### `calculate_iterated_dominance_frontiers_given_dominance_frontiers_callbacked(zero_init_zero_out_buf, dominance_frontiers_forest, definion_range, unpack_range, found_idf)` -- line 225
 - summary: the callback-driven face of the iterated-DF kernel: the same bit-packed arena ( bit 0 = enqueued , bit 1 = emitted , bits 2+ = the packed queue payload ) walks the same worklist , but every newly-found member fires `found_idf(+node, emission_index)` IN DISCOVERY ORDER ( no canonicalization pass ) and the buffer is SELF-CLEANED on return ( the closing sweep exchanges every used slot to zero and strips the two mark bits of every enqueued node ) , so the same n-array can be reused row after row without the caller clearing anything . Returns the member count ; the emission indices are a bijection onto `[0, count)` . THE UNPACK RANGE ( this round ) : the second plain index range whose members are emitted FIRST ( the forced phi sites -- the primary placements ) , then the walk 's frontier hits in walk order -- the discovery order stays deterministic , duplicates and the walk 's own re-hits ride the bit-1/bit-2 dedup , out-of-range entries skip . The one-range face below forwards with an empty unpack range -- byte-identical for every existing rider .
 - complexity: time TYPICAL = WORST = O(n + Sigma DF rows walked by the closure) ; AMORTIZED across the ssa.hpp phi-block family 's row-after-row reuse the ONE buffer is O(n) total ; BEST O(definition count + members) on trees with near-empty frontiers . memory O(1) extra beyond the caller 's n-array .
 - strengths: the zero-out discipline is the real contract — the per-row callers ( ssa.hpp 's phi-block family ) ride ONE buffer across all vars ; the unpack-first discovery order spares the caller any ordering assumption beyond determinism ; junk definitions still silently drop .
@@ -2266,50 +2296,29 @@ Dominance frontiers via the CHK "runner" algorithm, computed as inverse-DF and i
 - style: canon in spirit , the requires-clause gap noted .
 - verified: the battery 's unpack block ( the count == the callback rides == the brute union ) + the s89 fuzz ( the two oracles , 4 windows x 60 iters ) .
 
-#### `calculate_iterated_dominance_frontiers_given_dominance_frontiers_callbacked(zero_init_zero_out_buf, dominance_frontiers_forest, definion_range, found_idf)` -- line 307
+#### `calculate_iterated_dominance_frontiers_given_dominance_frontiers_callbacked(zero_init_zero_out_buf, dominance_frontiers_forest, definion_range, found_idf)` -- line 344
 - summary: the one-range face ( the pre-unpack API ) : forwards with an empty unpack range -- byte-identical behavior for every existing rider .
 - complexity: as the two-range body .
 - strengths/weaknesses: none material beyond the body 's own .
 - style: canon ( the zero-breakage forwarding discipline ) .
 - verified: the whole inherited corpus ( every existing rider 's own gates re-run green this round ) .
 
-### idfscc.hpp -- origin: fix ( the author 's collect of the idfex round , moved out of test/ , the pq dropped )
-The DF-graph-condensed iterated-dominance-frontier family: the cacon condensation prepass ONCE per DF graph , then per def row a single-buffer FIFO walk over the condensation dag with the `scc_has_cycle` emission bit . The verdict the s86 round pinned ( and the author 's collect RODE : the priority queue is GONE ) : the member SETS equal the plain kernel 's on every shape ; the walk reads each visited component 's dag row exactly once -- the SAME entries a plain FIFO reads ( the probe 's per-query identity : pq reads == fifo reads , 3200 / 3200 ) , so the priority order bought nothing in reads and the collect deleted the heap ; the real per-row saving is the intra-scc entries the dag rows never carry ( ~54 % of the plain kernel 's reads on fat random frontiers ) , paid back by the O ( n + 3m ) prepass -- the break-even rides the rows-per-prepass count ( measured ~7-8 rows on the probe 's shapes ) .
+The SCC-condensed twin of the callbacked iterated-DF kernel ( the faces live here ) :
 
-#### `calculate_iterated_dominance_frontiers_given_dominance_frontiers_callbacked_scc_condenced(zero_init_zero_out_buf, dominance_frontiers_scc, definion_range, unpack_range, found_idf)` -- line 37
-- summary: the condensed walk : the def row maps to seed components through `scc_indexies_of_node` ( the junk guard mirrors the plain kernel 's own ) ; the worklist runs over the condensation `dag_of_sccs` rows driven by a plain FIFO over the packed records -- every relaxed dag edge carries included = true ( an ENTERED component 's members all enter the answer ) while a seed component emits only through the `scc_has_cycle` bit ( a component on a cycle throws its whole member row in , an acyclic seed component emits nothing on its own ) ; the ONE buffer keeps the plain kernel 's own packing discipline ( bit 0 = enqueued , bit 1 = emitted , the record slots `|= node << 2` , the closing sweep zeroing marks + slots ) . THE UNPACK RANGE ( the b7b49ab follow-up round ) : the second plain index range seeds through the EXISTING `( node , included )` seam with included = true -- the unpack blocks ' components walk AND emit , the answer is `IDF ( D u U ) u U` on the condensation , the member expansion carrying the forced-phi blocks at the caller . The one-range face below forwards with an empty unpack range -- byte-identical for every existing rider . `found_idf` fires PER EMITTED COMPONENT ( the caller expands the members ) , so the returned count is the component count , NOT the member count .
+#### `calculate_iterated_dominance_frontiers_given_dominance_frontiers_callbacked_scc_condenced(zero_init_zero_out_buf, dominance_frontiers_scc, definion_range, unpack_range, found_idf)` -- line 273
+- summary: the condensed walk : the def row maps to seed components through `scc_indexies_of_node` ( the junk guard mirrors the plain kernel 's own ) ; the worklist runs over the condensation `dag_of_sccs` rows driven by a plain FIFO over the packed records -- every relaxed dag edge carries included = true ( an ENTERED component 's members all enter the answer ) while a seed component emits only through the `scc_has_cycle` bit ( a component on a cycle throws its whole member row in , an acyclic seed component emits nothing on its own ) ; the ONE buffer keeps the plain kernel 's own packing discipline ( bit 0 = enqueued , bit 1 = emitted , the record slots `|= node << 2` , the closing sweep zeroing marks + slots ) . THE UNPACK RANGE ( the b7b49ab follow-up round ) : the second plain index range seeds through the EXISTING `( node , included )` seam with included = true -- the unpack blocks ' components walk AND emit , the answer is `IDF ( D u U ) u U` on the condensation , the member expansion carrying the forced-phi blocks at the caller . The one-range face ( line 360 ) forwards with an empty span -- byte-identical for every existing rider . `found_idf` fires PER EMITTED COMPONENT ( the caller expands the members ) , so the returned count is the component count , NOT the member count .
 - complexity: prepass ( the cacon analisis , once per df graph ) O ( n + m ) + per-row O ( visited components + the dag rows they scan ) ; a plain fifo 's O ( 1 ) per record .
 - strengths: the scc_has_cycle bit IS the exact cycle rule ; the per-row reads strictly fewer than the plain kernel 's ; the single buf rides the plain kernel 's in-place packing discipline verbatim ; the unpack face rides the existing seam -- one bool flip , zero new machinery ( the unpack block 's cyclic-scc case still force-included , consistent with the seeds ' own cycle rule ) .
 - weaknesses: the count is component emissions ( a pair-count caller must expand the members itself ) ; the emission order is fifo record order ( the SET is the contract ) .
 - style: canon in spirit ( the experiment 's own voice ) , the count-vs-members gap noted .
 - verified: the battery 's idfex block + the s86 / s87 fuzz + the battery 's unpack block ( the member-set == the brute union ) + the s89 fuzz ( both oracles , the condensed-vs-plain equality with unpacks rides the two oracles agreeing ) .
 
-#### `calculate_iterated_dominance_frontiers_given_dominance_frontiers_callbacked_scc_condenced(zero_init_zero_out_buf, dominance_frontiers_scc, definion_range, found_idf)` -- line 96
+#### `calculate_iterated_dominance_frontiers_given_dominance_frontiers_callbacked_scc_condenced(zero_init_zero_out_buf, dominance_frontiers_scc, definion_range, found_idf)` -- line 360
 - summary: the one-range face ( the pre-unpack API ) : forwards with an empty unpack range -- byte-identical behavior for every existing rider .
 - complexity: as the two-range body .
 - strengths/weaknesses: none material beyond the body 's own .
 - style: canon ( the zero-breakage forwarding discipline ) .
 - verified: the whole inherited corpus ( every existing rider 's own gates re-run green this round ) .
-
-#### `calculate_blocks_of_phis_scc_condenced(dominance_frontiers, write_blocks_of_var, unpack_blocks_of_var = empty)` -- line 111
-- summary: the per-var driver : the cacon prepass ONCE for the whole df graph , the ONE scc-count buf riding every write row ( the marks + the packed records in the same words -- the collect dropped the heap , so the buf shrank from 2n to the dag-of-sccs count ) , the found_idf callback expanding each emitted component 's member row into the inverted edges -- the row content is the SET the plain `calculate_blocks_of_phis` emits . THE UNPACK FOREST ( the b7b49ab follow-up round ) : a third parameter , a second per-var CSR aligned with write_blocks_of_var 's rows ( the alignment contract asserted : node_count equal , or the empty forest -- node_count 0 -- meaning "no unpacks" , the pre-unpack behavior byte-identical via the default-constructed `basic_forest_t{}` ) ; the per-var answer is `IDF ( D u U ) u U` -- the unpack blocks seed the walk AND are emitted as phi sites themselves ( the qhi unpacks ) . The rows zip through the forests ' own range views ( `range_value_t` for the empty row 's type -- the default-constructed subrange ) , no intermediate pair materialization anywhere .
-- complexity: O ( n + m ) prepass + the per-row walk + O ( members ) expansion ; the buffer amortized across all rows .
-- strengths: the prepass amortization is the family 's whole point -- the condensation is paid once per df graph , not once per row ; the unpack forest rides the SAME amortization ( the prepass ignores it entirely ) ; the default-empty third param keeps every existing call site byte-identical .
-- weaknesses: `total_pair_count` accumulates the COMPONENT emissions ( not the expanded pairs ) -- the vestigial counter the plain family also discards .
-- style: mirrors the plain `calculate_blocks_of_phis` shape verbatim .
-- verified: the battery 's rows-vs-plain set equality ( now with the unpack rows on the hand shape ) + the s87 fuzz + the s89 fuzz ( the per-var rows vs both oracles ) .
-
-#### `calculate_phis_of_block_scc_condenced(dominance_frontiers, write_blocks_of_var, unpack_blocks_of_var = empty)` -- line 158
-- summary: the inverted face : the driver + `make_inv` -- the block -> vars rows ; the unpack forest forwards verbatim ( the default empty = the pre-unpack answer ) .
-- complexity: as the driver + the inversion .
-- strengths/weaknesses: none material beyond the driver 's own .
-- style: canon ( the plain family 's own inversion spelling ) .
-- verified: the battery 's verbatim row pins + the s87 fuzz + the s89 fuzz ( the back-compat default pin ) .
-
-**No data-only structs.**
-
----
-
 
 ## group 4 -- the SSA + coloring + alloc family ( ssa / ssa_destruct / cd / color / optimize / regalloc / dijkstra ) -- ssa_rename RETIRED ( the table face is the consumer 's own , see its note )
 
@@ -2317,52 +2326,55 @@ The DF-graph-condensed iterated-dominance-frontier family: the cacon condensatio
 SSA construction: phi placement over iterated dominance frontiers (IDF), event→block classification predicates, the callback-driven Cytron rename engine (iterative, explicit word stack, client arena), trivial-phi detection, uninitialized-read detection (engine reuse), a reflow plan, and edge-class regrouping. Verdict: the canon flagship — callback kernels + thin faces, CSR discipline, single-arena scratch, junk tolerated by contract; only blemishes are repo-wide typos (`treversal_result_t`, `indexies`) and a cross-namespace `calculate_reflow_plan` name collision (see ssa_rename.hpp).
 
 #### `for_each_phi_blocks_of_var(dominance_frontiers, write_blocks_of_var, unpack_blocks_of_var, phi_blocks_callback)` -- line 37
-- summary: per variable (row of write_blocks_of_var), computes the iterated dominance frontiers of its write blocks into one reused scratch vector (re-cleared after each var), invokes callback(var_index, span of phi blocks); returns total (var, block) pair count. The span holds the CANONICALIZED (sorted) member row ( the plain idf kernel 's compaction ) . THE UNPACK FOREST ( the b7b49ab follow-up round ) : the third parameter , a second per-var CSR aligned with write_blocks_of_var 's rows ( the alignment contract asserted ; the empty forest = no unpacks ) ; the per-var answer is `IDF ( D u U ) u U` ( the qhi unpacks ) -- the sorted row carries the forced-phi blocks with the frontier members . The three-arg face below forwards with an empty forest -- byte-identical for every existing rider .
+- summary: per variable (row of write_blocks_of_var), computes the iterated dominance frontiers of its write blocks into one reused scratch vector (re-cleared after each var), invokes callback(var_index, span of phi blocks); returns total (var, block) pair count. The span holds the CANONICALIZED (sorted) member row ( the plain idf kernel 's compaction ) . THE UNPACK FOREST : the third parameter ( REQUIRED ) , a second per-var CSR aligned with write_blocks_of_var 's rows ( the alignment contract asserted ) ; the per-var answer is `IDF ( D u U ) u U` ( the qhi unpacks ) -- the sorted row carries the forced-phi blocks with the frontier members . the absent seat rides `make_edgeless_view_of` ( the zero-arc view ) or the owning `make_edgeless_graph` .
 - complexity: derived -- O(total IDF closure work) time (output-sensitive per var), O(node_count) scratch + O(pairs) client storage.
 - strengths: single scratch reused across vars; requires-clause callback contract; canonicalized (sorted) IDF output; exact minimal re-clear; the unpack rows ride the same scratch + the same kernel discipline ( no new buffers ) .
 - weaknesses: none material; `uintlen_t()` for zero in fill is idiomatic-noise.
 - style: canon
 - verified: the battery 's for_each pin ( the unpack forest 's rows == the brute union ) + the s89 fuzz .
 
-#### `for_each_phi_blocks_of_var(dominance_frontiers, write_blocks_of_var, phi_blocks_callback)` -- line 79
-- summary: the two-forest face ( the pre-unpack API ) : forwards with an empty unpack forest -- byte-identical behavior for every existing rider .
-- complexity: as the three-forest body .
-- strengths/weaknesses: none material beyond the body 's own .
-- style: canon ( the zero-breakage forwarding discipline ) .
-- verified: the whole inherited corpus ( every existing rider 's own gates re-run green this round ) .
-
-#### `for_each_phi_block_of_var(dominance_frontiers, write_blocks_of_var, unpack_blocks_of_var, phi_block_callback)` -- line 97
-- summary: flat per-(var, block) callback face over the CALLBACKED iterated-DF kernel: one scratch n-array shared across the whole var loop ( the kernel 's zero-out discipline cleans it per row -- no caller-side clear anywhere ) , each newly-found member fires `phi_block_callback(+var_index, +block_index)` in discovery order ( the unpack blocks first , then the frontier hits in walk order -- the two-range kernel 's deterministic emission ) . Returns total (var, block) pair count. THE UNPACK FOREST ( the b7b49ab follow-up round ) : as the plural face above -- the aligned second CSR , the empty forest = no unpacks , the three-arg face below forwarding byte-identical .
+#### `for_each_phi_block_of_var(dominance_frontiers, write_blocks_of_var, unpack_blocks_of_var, phi_block_callback)` -- line 68
+- summary: flat per-(var, block) callback face over the CALLBACKED iterated-DF kernel: one scratch n-array shared across the whole var loop ( the kernel 's zero-out discipline cleans it per row -- no caller-side clear anywhere ) , each newly-found member fires `phi_block_callback(+var_index, +block_index)` in discovery order ( the unpack blocks first , then the frontier hits in walk order -- the two-range kernel 's deterministic emission ) . Returns total (var, block) pair count. THE UNPACK FOREST : as the plural face above -- the aligned second CSR , the absent seat riding the edgeless view / owning graph .
 - complexity: derived -- O(total IDF closure work) time , ONE n-array scratch , O(pairs) client storage only .
 - strengths: the callback stream needs no row buffer at all -- the client collects straight into its own storage ; the same scratch rides every var ; junk write ids drop inside the kernel 's enqueue guard .
 - weaknesses: the stream order is the discovery order , not the sorted row of the plural face -- a caller wanting the canonical order must collect and sort itself .
 - style: canon
 - verified: the battery 's for_each pin + the s89 fuzz .
 
-#### `for_each_phi_block_of_var(dominance_frontiers, write_blocks_of_var, phi_block_callback)` -- line 138
-- summary: the two-forest face ( the pre-unpack API ) : forwards with an empty unpack forest -- byte-identical behavior for every existing rider .
-- complexity: as the three-forest body .
-- strengths/weaknesses: none material beyond the body 's own .
-- style: canon ( the zero-breakage forwarding discipline ) .
-- verified: the whole inherited corpus ( every existing rider 's own gates re-run green this round ) .
-
-#### `calculate_blocks_of_phis(dominance_frontiers, write_blocks_of_var, unpack_blocks_of_var = empty)` -- line 156
-- summary: materializes var→phi-blocks CSR (`treversal_result_t`): one node-index push and one callback-collected edge row per var, straight from the callbacked kernel 's stream ( the discovery order -- the in-row order is NOT the sorted order of the plural engine ) ; one scratch n-array for the whole loop ; reserve heuristic = node_count + DF edges . THE UNPACK FOREST ( the b7b49ab follow-up round ) : the optional third parameter -- the aligned second per-var CSR ( the alignment contract asserted ; the default-constructed empty forest = no unpacks ) ; the per-var row is `IDF ( D u U ) u U` ( the qhi unpacks -- the forced-phi blocks ride the same rows ) , the zip through the forests ' range views ( the empty row = the default-constructed `range_value_t` subrange ) , no intermediate pair materialization .
+#### `calculate_blocks_of_phis(dominance_frontiers, write_blocks_of_var, unpack_blocks_of_var)` -- line 98
+- summary: materializes var→phi-blocks CSR (`treversal_result_t`): one node-index push and one callback-collected edge row per var, straight from the callbacked kernel 's stream ( the discovery order -- the in-row order is NOT the sorted order of the plural engine ) ; one scratch n-array for the whole loop ; reserve heuristic = node_count + DF edges . THE UNPACK FOREST : the third parameter ( REQUIRED ) -- the aligned second per-var CSR ( the alignment contract asserted ) ; the per-var row is `IDF ( D u U ) u U` ( the qhi unpacks -- the forced-phi blocks ride the same rows ) , the rows read through the forests ' own range views , no intermediate pair materialization . the absent seat rides `make_edgeless_view_of` / `make_edgeless_graph` ( every rider passes an explicit zero-arc forest ) .
 - complexity: derived -- O(pairs) build after IDF work; O(N + P) output, one n-array scratch.
-- strengths: callback→CSR adapter with no intermediate row vector; the scratch self-cleans across rows; reserve avoids most reallocation; the default-empty third param keeps every existing call site byte-identical .
+- strengths: callback→CSR adapter with no intermediate row vector; the scratch self-cleans across rows; reserve avoids most reallocation; the explicit third forest ( view or owning ) keeps the seat visible at every call site .
 - weaknesses: reserve heuristic can under/over-shoot; the in-row order change is observable to any order-sensitive consumer of the CSR .
 - style: canon
 - verified: the battery 's unpack block ( the per-var rows == the brute union , the default-empty third == the one-range answer ) + the s89 fuzz .
 
-#### `calculate_phis_of_block(dominance_frontiers, write_blocks_of_var, unpack_blocks_of_var = empty)` -- line 195
-- summary: inverse CSR (block→phis) via `.make_inv(node_count)`; the unpack forest forwards verbatim ( the default empty = the pre-unpack answer ) .
+#### `calculate_phis_of_block(dominance_frontiers, write_blocks_of_var, unpack_blocks_of_var)` -- line 173
+- summary: inverse CSR (block→phis) via `.make_inv(node_count)`; the unpack forest forwards verbatim .
 - complexity: derived -- O(N + P).
 - strengths: one-liner composition.
 - weaknesses: none.
 - style: canon
 - verified: s82a ( the aaf57dd coverage round : the transpose-of-blocks-of-phis twin ) + the s89 fuzz 's back-compat pin
 
-#### `calculate_pred_blocks_of_var(var_count, events_of_block, rw_pred)` -- line 111
+The SCC-condensed drivers ( the faces live here , over idf.hpp 's condensed kernel ) :
+
+#### `calculate_blocks_of_phis_scc_condenced(dominance_frontiers, write_blocks_of_var, unpack_blocks_of_var)` -- line 127
+- summary: the per-var driver : the cacon prepass ONCE for the whole df graph , the ONE scc-count buf riding every write row ( the marks + the packed records in the same words -- the collect dropped the heap , so the buf shrank from 2n to the dag-of-sccs count ) , the found_idf callback expanding each emitted component 's member row into the inverted edges -- the row content is the SET the plain `calculate_blocks_of_phis` emits . THE UNPACK FOREST : the third parameter ( REQUIRED ) , a second per-var CSR aligned with write_blocks_of_var 's rows ( the alignment contract asserted : node_count equal ; the absent seat rides the edgeless view / the owning edgeless graph ) ; the per-var answer is `IDF ( D u U ) u U` -- the unpack blocks seed the walk AND are emitted as phi sites themselves ( the qhi unpacks ) . The rows zip through the forests ' own range views ( `range_value_t` for the empty row 's type -- the default-constructed subrange ) , no intermediate pair materialization anywhere .
+- complexity: O ( n + m ) prepass + the per-row walk + O ( members ) expansion ; the buffer amortized across all rows .
+- strengths: the prepass amortization is the family 's whole point -- the condensation is paid once per df graph , not once per row ; the unpack forest rides the SAME amortization ( the prepass ignores it entirely ) ; the explicit third forest ( view or owning ) keeps the seat visible at every call site .
+- weaknesses: `total_pair_count` accumulates the COMPONENT emissions ( not the expanded pairs ) -- the vestigial counter the plain family also discards .
+- style: mirrors the plain `calculate_blocks_of_phis` shape verbatim .
+- verified: the battery 's rows-vs-plain set equality ( now with the unpack rows on the hand shape ) + the s87 fuzz + the s89 fuzz ( the per-var rows vs both oracles ) .
+
+#### `calculate_phis_of_block_scc_condenced(dominance_frontiers, write_blocks_of_var, unpack_blocks_of_var)` -- line 161
+- summary: the inverted face : the driver + `make_inv` -- the block -> vars rows ; the unpack forest forwards verbatim .
+- complexity: as the driver + the inversion .
+- strengths/weaknesses: none material beyond the driver 's own .
+- style: canon ( the plain family 's own inversion spelling ) .
+- verified: the battery 's verbatim row pins + the s87 fuzz + the s89 fuzz ( the back-compat default pin ) .
+
+#### `calculate_pred_blocks_of_var(var_count, events_of_block, rw_pred)` -- line 183
 - summary: generic {reads,writes} predicate over per-block event streams → var→blocks inverse forest via `make_basic_inv_forest` (filter+transform views).
 - complexity: derived -- O(N + events) time, output O(matching events).
 - strengths: one kernel, all six faces ride it; structured-binding decomposition of events in the views.
@@ -2370,7 +2382,7 @@ SSA construction: phi placement over iterated dominance frontiers (IDF), event�
 - style: canon
 - verified: s82a ( the aaf57dd coverage round : the brute transpose per predicate )
 
-#### `calculate_read_blocks_of_var / calculate_write_blocks_of_var / calculate_noop_blocks_of_var / calculate_read_and_write_blocks_of_var / calculate_read_or_write_blocks_of_var / calculate_read_xor_write_blocks_of_var` -- lines 136 / 144 / 153 / 162 / 171 / 180
+#### `calculate_read_blocks_of_var / calculate_write_blocks_of_var / calculate_noop_blocks_of_var / calculate_read_and_write_blocks_of_var / calculate_read_or_write_blocks_of_var / calculate_read_xor_write_blocks_of_var` -- lines 208 / 216 / 225 / 233 / 242 / 251
 - summary: six one-liner predicate faces (read; write; neither; both; either; exactly-one) over `calculate_pred_blocks_of_var`.
 - complexity: derived -- same O(N + events) as the kernel.
 - strengths: zero duplication.
@@ -2378,21 +2390,21 @@ SSA construction: phi placement over iterated dominance frontiers (IDF), event�
 - style: canon
 - verified: s82a ( the aaf57dd coverage round : the brute transpose twin per predicate , the read/write pair direct )
 
-#### `rename_ssa_callbacks(allocate_zeroinit_words, deallocate_words, var_count, source_count, write_count, idom_of_block, dom_forest, succs, preds, succ_edge_to_pred_bijective_map, phis, events_of_block, set_phi_source, set_phi_slot, set_read_source, set_write_source, observe_node_event_begin_view, observe_node_event_end_view, observe_edge_view, start_block, children_block, end_block, push_log, pop_log)` -- line 208
+#### `rename_ssa_callbacks(allocate_zeroinit_words, deallocate_words, var_count, source_count, write_count, idom_of_block, dom_forest, succs, preds, succ_edge_to_pred_bijective_map, phis, events_of_block, set_phi_source, set_phi_slot, set_read_source, set_write_source, observe_node_event_begin_view, observe_node_event_end_view, observe_edge_view, start_block, children_block, end_block, push_log, pop_log)` -- line 267
 - summary: THE Cytron rename engine. Iterative DFS over the dominator forest with explicit `word_call_stack_t` frames (no recursion); per block: push phi defs, stream events (reads see current var top, writes push), seed successor phis' positional slots via the succ-edge→pred-edge bijection; unwind defs on frame exit. Roots = idom-self nodes; idom-NONE never walked. Client supplies the exact-size zero-init scratch via allocate/deallocate callbacks (word budget: frames + write log + var tops). EVERY SEAT TAKES THE LIVE CURRENT-DEFS VIEW FIRST — the var-top pipeline over the scratch arena (`iota | transform` reading the words through the complement encoding), a random-access uintlen_t range the requires-clause stands in as `std::ranges::iota_view<uintlen_t, uintlen_t>` (the nameable representative of the view family — callbacks take the seat generically); the walk's state is readable at every firing without a client-side mirror. THE EDGE SEATS RIDE ONE `bi_edge_id_t` (`succ_edge.with_pred(bij[succ_edge.index])`, the 3b40b19 id discipline): `set_phi_slot(view, phi, edge, pred_slot, reach, var)` and `observe_edge_view(view, edge, pred_slot)` see the paired succ/pred arc at zero cost. THE OBSERVER SEATS: `observe_node_event_begin_view`/`observe_node_event_end_view` bracket each block's event stream; `observe_edge_view` fires per succ edge before the phi-slot seeding. `push_log` fires BEFORE the top flips so the live view still shows the pre-push tops; `pop_log` after the restore.
 - complexity: derived -- O(N + E + P + events + W) time (each block/event/edge visited once); O(N + W + P + V) words scratch.
 - strengths: no recursion (deep-CFG safe); exact single arena; 12-hook observability with the live-defs view at every seat; the bi edge gives from/to/both arcs in one value (no 4-scalar unpack); multi-entry virtual-root model; complement-encoded var tops (~x) make none_v work with zero-init words; determinism throughout.
 - weaknesses: 12 positional callbacks make call sites unreadable (callers need slot-label comments; the requires-clause view stand-in vs the actual transform-view type is a named-representative contract, not a same-type one); complement encoding undocumented here; frame-size arithmetic mixes sizeof ratios with word counts (correct but unit-dense).
 - style: canon (flagship callback-driven kernel)
 
-#### `calculate_reflow_plan(head_count_of_block, inst_after_count_of_block)` -- line 420
+#### `calculate_reflow_plan(head_count_of_block, inst_after_count_of_block)` -- line 470
 - summary: rebuild plan packed in ONE vector: first section = per-block new-begin offsets (plus final total), second section = per-edge offset after each kept instruction (`uintlen_t(-1)` = deleted, comment only).
 - complexity: derived -- O(N + E) time, O(N + E) space, single allocation.
 - strengths: packed two-section layout, reserve-free exact sizing.
 - weaknesses: name collides with `ssa_ns::calculate_reflow_plan` (ssa_rename.hpp:302) with different signature/semantics; sentinel convention lives in a comment.
 - style: canon (naming hazard)
 
-#### `calculate_trivial_phi_picked(phi_args, dst)` -- line 444
+#### `calculate_trivial_phi_picked(phi_args, dst)` -- line 494
 - summary: trivial-phi detection: returns the single distinct incoming arg (ignoring none_v and dst itself), else none_v when 0 or ≥2 distinct.
 - complexity: derived -- O(args) time, O(1) space.
 - strengths: exactly the phi-elimination predicate; no allocation.
@@ -2400,21 +2412,21 @@ SSA construction: phi placement over iterated dominance frontiers (IDF), event�
 - style: canon
 - verified: s82a ( the aaf57dd coverage round : the brute skip/dup/Conflict rule )
 
-#### `for_each_maybe_uninitialized_read(allocate_zeroinit_words, deallocate_words,...)` (arena face) -- line 467
+#### `for_each_maybe_uninitialized_read(allocate_zeroinit_words, deallocate_words,...)` (arena face) -- line 517
 - summary: uninitialized-read report by REUSING the rename walk: guards each reach==none_v site (read / phi entry / phi operand) and forwards to the three client callbacks; returns report count. The operand report rides the engine's `bi_edge_id_t` (one value, both arcs).
 - complexity: derived -- full walk O(N + E + P + events + W) even if no reports (no early-out).
 - strengths: zero duplicated algorithm — adapter over the one engine; callback counts.
 - weaknesses: full walk always (acceptable; uninit detection needs the walk anyway).
 - style: canon
 
-#### `for_each_maybe_uninitialized_read(std::vector<uintlen_t>& scratch_buffer,...)` (vector face) -- line 545
+#### `for_each_maybe_uninitialized_read(std::vector<uintlen_t>& scratch_buffer,...)` (vector face) -- line 594
 - summary: arena adapter over a caller-owned vector (resize up on allocate, shrink on deallocate).
 - complexity: same walk; scratch O(N + W + P + V) words.
 - strengths: `uninit/zero_init` scratch ownership stays client-side; identical to rename_ssa's face.
 - weaknesses: `resize` growth may reallocate (no reserve) — the arena contract tolerates it but it is churn.
 - style: canon
 
-#### `rename_ssa(std::vector<uintlen_t>& scratch_buffer,...)` (vector face) -- line 590
+#### `rename_ssa(std::vector<uintlen_t>& scratch_buffer,...)` (vector face) -- line 639
 - summary: the plain face of the engine: same 12 callbacks (view-first, the edge seats on the `bi_edge_id_t`), scratch = a growable client vector.
 - complexity: same as `rename_ssa_callbacks`.
 - strengths: thin, no duplication.
@@ -2422,26 +2434,26 @@ SSA construction: phi placement over iterated dominance frontiers (IDF), event�
 - style: canon
 
 **struct edge_class_grouped_t**: regrouped-CSR result: `result` (inverted: edges store FROM), `old_edge_to_new`, `class_start` grid (node × class begin-offsets), `class_count`.
-#### `edge_class_grouped_t::slot_in_class(edge_index, cls, edge_source)` -- line 621
+#### `edge_class_grouped_t::slot_in_class(edge_index, cls, edge_source)` -- line 713
 - summary: O(1) offset subtraction (asserted ≥ class start).
 - complexity: O(1) time/space.
 - strengths: asserts preconditions; no search.
 - weaknesses: caller must know the source node (two-arg overloads fix that).
 - style: canon
-#### `edge_class_grouped_t::class_of_slot(edge_index, edge_source)` -- line 628
+#### `edge_class_grouped_t::class_of_slot(edge_index, edge_source)` -- line 720
 - summary: binary search (`upper_bound`) over the lazily-transformed class-start view.
 - complexity: O(log class_count) time (random-access iota|transform view).
 - strengths: zero materialization for the searched view.
 - weaknesses: subtle for readers.
 - style: canon
-#### `edge_class_grouped_t::slot_in_class(edge_index, cls) / class_of_slot(edge_index)` -- lines 640 / 645
+#### `edge_class_grouped_t::slot_in_class(edge_index, cls) / class_of_slot(edge_index)` -- lines 732 / 737
 - summary: convenience overloads resolving edge_source via `result.get_edge_from`.
 - complexity: O(1) / O(log C).
 - strengths: the useful defaults.
 - weaknesses: none.
 - style: canon
 
-#### `make_edge_class_grouped_forest(succ_of_block, edge_class, class_count_)` -- line 651
+#### `make_edge_class_grouped_forest(succ_of_block, edge_class, class_count_)` -- line 743
 - summary: counting-sort edges into per-(node,class) groups: count pass, prefix pass (exchange trick), scatter pass writing FROM into the inverted CSR; `next_free_slot` half of a doubled `class_start` arena, trimmed at the end.
 - complexity: derived -- O(E + N·C) time, O(2·N·C + E) space trimmed to O(N·C + E).
 - strengths: textbook two-pass counting sort; single doubled arena; `old_edge_to_new` kept for the caller; contract asserts cls < class_count.
@@ -2683,9 +2695,9 @@ Dijkstra/A* family: the edge-keyed, lazy-deletion binary-heap kernel with a full
 ---
 
 
-## group 5 -- the classic combinatorics , fix-born ( biconnect / cut / euler / flow / matching / mst )
+## group 5 -- the classic combinatorics , fix-born ( opt/ : biconnect / cut / euler / flow / matching / mst )
 
-### biconnect.hpp -- origin: fix
+### opt/biconnect.hpp -- origin: fix
 Undirected connectivity layer: one iterative Tarjan low-link DFS yields bridges, biconnected components (edge stack) and (via touch counts) articulation points, plus a definitional level-peel k-core. Style is close to canon (events kernel + plain faces, flat CSR arc-index identity, junk/self-loop guards, determinism banner); the real costs are the O(E·Δ) twin-mirror row rescans, a dead struct field, duplicated close-bcc blocks, and a hand-rolled peel stack where the canon's dedup_worklist_t folds marks+ring into one allocation. Like all six G5 files, results are returned by value -- no zero_init_*/uninit_* client-storage faces.
 
 **struct biconnect_result_t** (line 60): per-arc bridge flags, per-node articulation flags, per-arc bcc id, bcc count.
@@ -2743,7 +2755,7 @@ Undirected connectivity layer: one iterative Tarjan low-link DFS yields bridges,
 
 ---
 
-### cut.hpp -- origin: fix
+### opt/cut.hpp -- origin: fix
 Cut families around flow.hpp: Stoer-Wagner global undirected min-cut (flat n² matrix + chained supernode groups), the directed global cut as a 2(n-1) s-t min-cut sweep, exact (2^(n-1)) and greedy+local-search max-cut, Gusfield Gomory-Hu, and Picard maximum-weight closure. Overall a strong file: flat-arena discipline, move semantics, documented fuzzer fixes; the smells are the gomory-hu symmetrization's triple intermediate vectors, the O(n²) Stoer-Wagner memory, an unbounded-by-construction flip loop, weight_t(-1) "infinity" sentinels, and an `asserts(v < n)` that narrows the junk-target contract instead of tolerating it. By-value results only.
 
 **struct global_min_cut_result_t** (line 75): cut weight + one side (char vector).
@@ -2841,7 +2853,7 @@ Cut families around flow.hpp: Stoer-Wagner global undirected min-cut (flat n² m
 
 ---
 
-### euler.hpp -- origin: fix
+### opt/euler.hpp -- origin: fix
 Hierholzer circuits and paths, directed and undirected, on one shared iterative pop-append-reverse walker; the undirected twin consumption walks the "first unused opposite arc" discipline (parallel edges and self-loop twins behave). Degree pre-checks carry well-documented fuzzer-pinned fixes (own-row degree counting, loop-only starts). The one real cost: twin consumption is a linear row rescan per walked edge -- O(E·Δ) walks -- where flow.hpp's arc-pair identity is the library's own O(1) answer. Good dsu.hpp reuse for the one-piece test; by-value results only.
 
 **struct euler_result_t** (line 61): ok flag, first_node, tour arcs in walk order.
@@ -2940,7 +2952,7 @@ Hierholzer circuits and paths, directed and undirected, on one shared iterative 
 
 ---
 
-### flow.hpp -- origin: fix
+### opt/flow.hpp -- origin: fix
 Dinic max-flow over a residual arc-pair skeleton (arc 2i / twin 2i^1 -- the library's canonical flat edge identity, done right), the s-t min cut read off the final residual, and SSP min-cost flow (Bellman-Ford-seeded potentials + reduced-cost Dijkstra). The skeleton and the events contracts are canon; the smells are redundant endpoint caches, two hand-rolled BFS/reachability walks that search.hpp/dedup_worklist_t should own, a 146-line min-cost monolith duplicating dijkstra.hpp/distances.hpp kernels, and -- as read -- no junk-target guard anywhere in the residual build (every sibling file skips `v >= n`; this file indexes with it). By-value results only.
 
 **struct max_flow_result_t** (line 59): flow value, per-input-edge net flow, min-cut source side.
@@ -3037,7 +3049,7 @@ Dinic max-flow over a residual arc-pair skeleton (arc 2i / twin 2i^1 -- the libr
 
 ---
 
-### matching.hpp -- origin: fix
+### opt/matching.hpp -- origin: fix
 The matching set: Hopcroft-Karp and Kuhn share one policy-parametrized iterative augmenting walk (`descend` predicate -- an elegant factoring), König's cover read-off, Dilworth's minimum path cover over the split graph via callbacks (no copy), and Edmonds' blossoms contracted fully in place (base union-find + re-pointed parents, no rebuilds). The headline risk as read: the Hopcroft-Karp layered policy has no per-phase consumption marks, so the banner's O(E√V) is not enforced -- a failing phase can enumerate layered-DAG paths; the Kuhn sibling is safe (per-root visited). Also a dead +1 slot in Kuhn's visited, and a hand-rolled union-find in blossoms that dsu.hpp could grow into. By-value results only.
 
 **struct bipartite_matching_result_t** (line 72): right_of_left / left_of_right (none_v free) + size.
@@ -3118,7 +3130,7 @@ The matching set: Hopcroft-Karp and Kuhn share one policy-parametrized iterative
 
 ---
 
-### mst.hpp -- origin: fix
+### opt/mst.hpp -- origin: fix
 Three MSF engines with three explicit determinism stories (kruskal: (weight,id) sort; prim: addition order with id tiebreaks; boruvka: rounds then an id sort that overrides the banner's own story). Clean dsu.hpp reuse and honest dense/sparse trade-offs. THE WEIGHTED FACES : every lookup is `weight_of_edge ( edge_id )` -- the canonical triple , the same face the dijkstra family spells -- and every pick streams as `on_edge_picked ( weighted_edge_id )` with the weight the kernel already computed riding the id ; prim carries a one-word `best_from` row so its pick site owns the full triple without the upper_bound ( the zero-cost answer to its old from-less pick face ). from_of_edge is hand-duplicated between kruskal and boruvka. By-value results only.
 
 **struct minimum_spanning_forest_result_t** (line 62): unique total + chosen input edge ids.
@@ -3172,16 +3184,16 @@ Three MSF engines with three explicit determinism stories (kruskal: (weight,id) 
 ---
 
 
-## group 6 -- the fix-born misc family ( distances / constraints / dependence / layout / lcm / lcssa / pressure / shrinkwrap / bits ) -- inverse RETIRED ( csr.hpp 's canonical members own the transpose , see its note )
+## group 6 -- the fix-born misc family ( opt/ : distances / constraints / dependence / layoutb / lcm / lcssa / pressure / shrinkwrap / bits ) -- inverse RETIRED ( csr.hpp 's canonical members own the transpose , see its note )
 
-### mjz_lib/graph/distances.hpp -- origin: fix
+### opt/distances.hpp -- origin: fix
 Shortest-path family: Bellman-Ford (with negative-cycle poison flood), Floyd-Warshall all-pairs, one-pass DAG shortest paths, and all-node unweighted eccentricities (diameter/radius/center), each as an `*_events` kernel plus a thin range face. THE WEIGHTED FACE : every weight lookup is `weight_of_edge ( edge_id )` -- the canonical triple , the same face the dijkstra / mst families spell ( the walks already held the ids ; the banner now says so ). Verdict: solid, canon-shaped code with a real correctness risk in the DAG kernel (missing junk-target guard), a dead `dijkstra.hpp` include, a hand-rolled BFS/poison-flood, and hidden super-linear costs (double SCC + sort) under a doc banner that claims O(V+E).
 
 **struct bellman_ford_result_t**: per-node int64 dist + `has_negative_cycle` flag (line 66).
 **struct all_pairs_result_t**: n*n row-major dist + negative-cycle flag (line 158).
 **struct eccentricity_result_t**: per-node eccentricity (none_v = unreachable pair), diameter, radius, center list (line 270).
 
-#### `calculate_shortest_path_maybe_negative_events(entry, graph, weight_of_edge, on_settle)` -- line 74
+#### `calculate_shortest_path_maybe_negative_events(entry, graph, weight_of_edge, on_settle)` -- line 80
 - summary: plain-rounds Bellman-Ford; n-1 rounds with early exit, then a verdict round that poisons every node still relaxing and floods poison forward; poisoned distances return as unreached. The weight lookups receive the FULL edge id.
 - complexity: O(V*E) time, O(V) extra space ("plain rounds , O ( V * E ) , deterministic edge order" -- doc).
 - strengths: early-exit `changed` guard; poison flood makes negative-cycle semantics explicit; deterministic row-then-arc order documented; junk targets (`v >= n`) skipped; settle event streamed once per node.
@@ -3189,7 +3201,7 @@ Shortest-path family: Bellman-Ford (with negative-cycle poison flood), Floyd-War
 - style: canon -- version_v first, MJZ_CX_FN, noexcept, requires-clause callback contract, events+plain split, doc banner with determinism note.
 - verified: s83 ( the aaf57dd coverage round : the dist/cycle-flag twins + the settle bound )
 
-#### `calculate_all_pairs_shortest_paths_events(graph, weight_of_edge, on_settle)` -- line 165
+#### `calculate_all_pairs_shortest_paths_events(graph, weight_of_edge, on_settle)` -- line 170
 - summary: classic in-place Floyd-Warshall with unreached_v sentinels; diagonal < 0 detects a negative closed walk; parallel arcs collapse to the cheapest at load ( the load walk passes full edge ids to the lookup -- ).
 - complexity: O(V^3) time, O(V^2) space ("the dense matrix ( O ( V^3 )... )" -- doc).
 - strengths: skip-when-unreached inner guards; parallel-edge min at load; settle stream is per source row (n^2 events, documented); junk targets skipped via `get_edge_to` + `v >= n` check.
@@ -3197,14 +3209,14 @@ Shortest-path family: Bellman-Ford (with negative-cycle poison flood), Floyd-War
 - style: canon.
 - verified: s83 ( the aaf57dd coverage round : the n*n dist twin )
 
-#### `calculate_dag_shortest_paths_events(entry, graph, weight_of_edge, on_settle)` -- line 220
+#### `calculate_dag_shortest_paths_events(entry, graph, weight_of_edge, on_settle)` -- line 225
 - summary: asserts acyclicity (via `calculate_cycle_nodes`), orders nodes by the wave index from `calculate_acyclic_graph_sequenced_components`, then one relaxation pass in that order ( full edge ids to the weight lookup -- ).
 - complexity: derived O(V log V + E) -- SCC-based cycle check O(V+E), sequencing O(V+E), plus `std::ranges::sort` O(V log V); the banner's "the acyclic engine , O ( V + E )" is NOT achieved by this implementation.
 - strengths: monotone single pass once ordered; unreachable-entry early-out still streams settles; junk edge ids fed to the weight callback by flat CSR index (canon edge identity).
 - weaknesses: clean-rows CONTRACT kernel, not a missing guard ( the s63 round removed the dead guard : the `calculate_cycle_nodes` delegation meets junk first -- the scc walk indexes junk targets UB before the relaxation loop ever runs ) ; the banner does not SAY so at the signature ; pays two hidden full-graph passes (`calculate_cycle_nodes` runs SCC internally, the sequenced-components kernel runs its own) plus a comparison sort, for what should be one Kahn-order walk; sort comparator calls into a capture lambda per comparison (allocation-free but cache-unfriendly).
 - style: partial -- canon shape, but the junk-tolerance contract that the rest of the family honors is violated, and the documented complexity is not the delivered one.
 
-#### `calculate_eccentricities_unweighted_events(graph, on_settle)` -- line 279
+#### `calculate_eccentricities_unweighted_events(graph, on_settle)` -- line 284
 - summary: BFS from every node over the CSR rows, tracking max level; any unreached node marks that source's eccentricity none_v; diameter/radius/center derived in linear sweeps.
 - complexity: O(V*(V+E)) time, O(V) extra space ("BFS from every node ( O ( V * ( V + E ) ) )" -- doc).
 - strengths: buffers (`level`, `queue`) hoisted and reused across sources -- no per-source allocation; junk targets skipped; none_v semantics documented.
@@ -3212,21 +3224,21 @@ Shortest-path family: Bellman-Ford (with negative-cycle poison flood), Floyd-War
 - style: partial -- canon macro/structure, but the BFS should reuse the existing kernel and the min/max sprawl reads off-canon.
 - verified: s83 ( the aaf57dd coverage round : the eccentricity table twin + the settle bound )
 
-#### `calculate_shortest_path_maybe_negative(entry, graph, weights)` -- line 343
+#### `calculate_shortest_path_maybe_negative(entry, graph, weights)` -- line 347
 - summary: plain face; binds the weight range through a single-capture iterator lambda and dummies the settle event.
 - complexity: same as the events kernel; O(1) face overhead.
 - strengths: exactly the canon "thin plain face" pattern.
 - weaknesses: none.
 - style: canon.
 
-#### `calculate_all_pairs_shortest_paths(graph, weights)` -- line 357
+#### `calculate_all_pairs_shortest_paths(graph, weights)` -- line 362
 - summary: plain face for Floyd-Warshall; iterator-lambda weight binding, dummy settle.
 - complexity: O(V^3) / O(V^2) (same kernel).
 - strengths: thin, canonical.
 - weaknesses: none.
 - style: canon.
 
-#### `calculate_dag_shortest_paths(entry, graph, weights)` -- line 370
+#### `calculate_dag_shortest_paths(entry, graph, weights)` -- line 376
 - summary: plain face for the DAG kernel.
 - complexity: same as the events kernel.
 - strengths: thin, canonical.
@@ -3240,7 +3252,7 @@ Shortest-path family: Bellman-Ford (with negative-cycle poison flood), Floyd-War
 - weaknesses: none.
 - style: canon.
 
-### mjz_lib/graph/constraints.hpp -- origin: fix
+### opt/constraints.hpp -- origin: fix
 Difference-constraint solver (greatest solution against a virtual zero root, with negative-cycle witness walk) built as condensation-walk + per-SCC-confined SPFA. Verdict: the most algorithmically sophisticated file of the group -- the two-phase design is genuinely good -- but the SPFA queue is a hand-rolled `queue + in_queue + head` trio that the library's own `dedup_worklist_t` exists to own, and the soft-inf (max/4) sentinel deserves a cleaner contract.
 
 #### `constraint_inf<version_v, dist_t>()` -- line 44
@@ -3266,7 +3278,7 @@ Difference-constraint solver (greatest solution against a virtual zero root, wit
 - weaknesses: pointer-out parameter instead of the pair return is a style fork vs the core's face.
 - style: canon (thin face).
 
-### mjz_lib/graph/dependence.hpp -- origin: fix
+### opt/dependence.hpp -- origin: fix
 Two small dependence passes: the classic GCD direction test on affine subscripts, and minimal loop distribution via forbidden-cut interval stabbing. Verdict: tiny, clean, near-canon; both already carry their linearization fixes (difference array instead of quadratic span fill).
 
 #### `gcd_dependence_impossible(coefs_a, coefs_b, delta)` -- line 44
@@ -3283,10 +3295,10 @@ Two small dependence passes: the classic GCD direction test on affine subscripts
 - weaknesses: none of substance.
 - style: canon.
 
-### mjz_lib/graph/inverse.hpp -- origin: fix ( RETIRED )
+### inverse.hpp -- origin: fix ( RETIRED , the file is gone from the tree )
 The sixteen-axis inverse family (square/universe x backward/forward x plain/data/bijection/both, plus four graph-taking members) is GONE: nothing in either tree called it, the canonical transpose members are csr.hpp's own ( `make_basic_inv_forest_callbacked` -- the callback-driven kernel, `make_basic_inv_forest` , the `map_..._data` / `map_..._bijection` pair , the `make_inv` / `make_inv_bij` members -- forward-filled rows , ascending source order ) , and the backward-fill axis was not the author 's style . The file content is now empty ( the unreachable-file protocol : the file itself stays ) ; any future bipartite / payload-transpose need extends csr.hpp 's callbacked kernel , not this family .
 
-### mjz_lib/graph/layout.hpp -- origin: fix
+### opt/layoutb.hpp -- origin: fix
 Block-frequency saturating fixpoint and greedy weighted chain layout. Verdict: the fix-branch worklist conversion done right -- it rides `dedup_worklist_t` and `make_inv_ibij` exactly as the canon asks -- with one doc/code mismatch in the layout's tie-break.
 
 #### `calculate_block_frequencies(entry_nodes, entry_weight, succs_of_node_, edge_multiplier, saturation_cap)` -- line 45
@@ -3304,7 +3316,7 @@ Block-frequency saturating fixpoint and greedy weighted chain layout. Verdict: t
 - style: canon.
 - resolved: -- the doc/code mismatch died with the banner fix ( the tier-C round restated the delivered rules : the seeds by lower id , the chain step by the earliest CSR slot -- an equal weight never displaces the earlier arc ) .
 
-### mjz_lib/graph/lcm.hpp -- origin: fix
+### opt/lcm.hpp -- origin: fix
 The monotone block-dataflow worklist engine plus full Knoop/Rueping/Stffen lazy code motion on packed uint64 bit rows. Verdict: excellent -- the engine is exactly the reusable callback-driven kernel the canon wants, the LCM arena is the bump-allocator discipline done right; only minor extraction/hygiene items remain.
 
 #### `run_monotone_block_dataflow(succs_of_node, preds_of_node, is_backward, run_block)` -- line 51
@@ -3321,7 +3333,7 @@ The monotone block-dataflow worklist engine plus full Knoop/Rueping/Stffen lazy 
 - weaknesses: tail hygiene is asymmetric -- only antin is masked (line 244) while transp/laterout/finalin rows keep tail bits set; correctness then rests on antloc/antin tails being clean, which is true but proved nowhere (a comment-level proof or uniform tail zeroing would harden it); the laterin meet (lines 296-302, `earliest[pred] | laterout[pred]` per pred) is hand-inlined instead of reusing `meet_neighbors` -- a binary-op-over-rows meet variant is a missing sub-algorithm; `meet_neighbors` takes a raw `uint64_t*` instead of a span.
 - style: canon.
 
-### mjz_lib/graph/lcssa.hpp -- origin: fix
+### opt/lcssa.hpp -- origin: fix
 Loop-exit LCSSA phi layer: exit-block collection + iterated dominance frontier closure, filtered outside the loop. Verdict: small, clean, correctly reuses the idf kernel; the sorted-rows merge trick is documented and sound.
 
 #### `calculate_loop_exit_phi_blocks(dominance_frontiers_, preds_of_node_, is_in_loop)` -- line 49
@@ -3331,7 +3343,7 @@ Loop-exit LCSSA phi layer: exit-block collection + iterated dominance frontier c
 - weaknesses: `exits` gets no reserve (minor); the closure filter allocates `outside` then `filtered` (two vectors -- could fold the filter into the merge loop); `is_in_loop(+pred)` receives junk pred indices (>= n) per the junk-tolerated contract -- fine, but the burden is only implied.
 - style: canon.
 
-### mjz_lib/graph/pressure.hpp -- origin: fix
+### opt/pressure.hpp -- origin: fix
 Live-range pressure profile (difference array) and linear-scan-style splitting at over-pressure points (event sweep + max heap keyed by next use). Verdict: the sweep engine is the most intricate algorithm in the group and its amortized-cursor/rekey design is well argued; its one clear debt is the ~40-line hand-rolled binary heap that should be an extracted kernel.
 
 #### `calculate_pressure_profile(point_count, range_count, range_begins, range_ends)` -- line 41
@@ -3348,7 +3360,7 @@ Live-range pressure profile (difference array) and linear-scan-style splitting a
 - weaknesses: the binary heap (heap_up/heap_down/entry_push/heap_pop lambdas, lines 202-238) is hand-rolled inline -- a reusable detail kernel (the same way dedup_worklist_t absorbed the FIFO dances) rather than 40 lines of per-call lambdas; seven parallel per-range vectors (resident_begin/end, use_ptr, current_key, awaiting_reentry, use_begin) -- several could share one arena; `entry_better` implements a max-heap through an inverted "better" relation (readable, but a named max-heap kernel would carry it).
 - style: canon -- callback contract, flat arenas, doc banner with determinism; the inline heap is an extraction todo, not a style break.
 
-### mjz_lib/graph/shrinkwrap.hpp -- origin: fix
+### opt/shrinkwrap.hpp -- origin: fix
 Shrink-wrapping save/restore placement: saves from LCM over the hold (plus uncovered-use entry saves), restores from a backward may-need flow and a forward may-hold fixpoint, all on packed resource bit rows. Verdict: strong composition -- it correctly reduces the placement problem to the LCM kernel and the shared dataflow engine -- with row-helper duplication and one bit-by-bit scan to clean up.
 
 #### `calculate_shrink_wrapping(succs, preds, entry_nodes, resource_count, is_used, is_clobbered, on_save, on_restore)` -- line 60
@@ -3358,7 +3370,7 @@ Shrink-wrapping save/restore placement: saves from LCM over the hold (plus uncov
 - weaknesses: `row_of`/`row_of_const`/`set_bit`/`has_bit` lambdas re-implement lcm.hpp's row-of machinery (both files should share one bit-row matrix helper); the uncovered-save loop (lines 152-160) walks resources bit-by-bit through has_bit instead of the word-wise countr_zero scan used for emission; `entry_list` allocates a filtered copy of the entries where a view/filter would do.
 - style: canon.
 
-### mjz_lib/graph/bits.hpp -- origin: fix
+### opt/bits.hpp -- origin: fix
 Known-bits (forward) and demanded-bits (backward) sparse dataflow engines over the SSA event bundle, both riding the shared use-list tables and the dedup worklist. Verdict: the exemplar of the fix branch -- the old full sweeps are converted to use-list-driven re-runs with two kernels shared between both engines; only the interface constraint on `events_of_block` is loose.
 
 **struct basic_known_bits_t**: zero/one masks of n_bits_v width (provably-0 / provably-1 bits, always disjoint) (line 38).
@@ -3380,9 +3392,9 @@ Known-bits (forward) and demanded-bits (backward) sparse dataflow engines over t
 ---
 
 
-## group 7 -- the fix-born heavy three ( rmas / schedule / ssa_opt ) + ssa_debug
+## group 7 -- the fix-born heavy three ( opt/ : rmas / schedule / ssa_opt ) + opt/ssa_debug
 
-### rmas.hpp -- origin: fix
+### opt/rmas.hpp -- origin: fix
 
 Minimum feedback arc sets (an exact exponential Held-Karp subset sweep + a polynomial reducible-flow-graph engine with a cycle-packing dual witness), DAG transitive reduction, general-digraph minimum equivalent arc set (exact between SCCs, honest 2-approx inside), and the cycle-node helper -- with callback "events" faces and thin range faces at the bottom. Verdict: algorithmically serious and unusually honest about what is exact vs. NP-hard, and the CSR/flat-arena/INPUT-arc-id discipline is mostly exemplary (guarded transpose, junk guards in both FAS kernels, ascending output ids); but the reducible engine is a ~530-line monolith whose internal pieces beg extraction, it violates its own "ONE flat CSR" banner in two places (`loads_raw` jagged rows, per-call `member_id_of` allocations), and two kernels (`calculate_minimum_equivalent_arc_set_events`, `calculate_transitive_reduction_dag_events`) are clean-rows CONTRACT kernels ( the s63 round ruled their guards provably dead -- the scc delegation meets junk first ; the partially-leftover guards inside min-equivalent are the one inconsistency to resolve ).
 
@@ -3406,14 +3418,14 @@ Minimum feedback arc sets (an exact exponential Held-Karp subset sweep + a polyn
 - weaknesses: none material.
 - style: canon.
 
-#### `calculate_minimum_feedback_arc_set_reducible_given_dominators_events(root, graph, weight_of_edge, idoms, on_remove)` -- line 367
+#### `calculate_minimum_feedback_arc_set_reducible_given_dominators_events(root, graph, weight_of_edge, idoms, on_remove)` -- line 363
 - summary: the Ramachandran polynomial FAS for reducible flow graphs: contract check (strip dominator back arcs, Kahn must cover everything), natural loops per header (reverse flood from back-arc tails), region lattice (deepest region + parent loop via laminarity), then THE PACKING (innermost-first min-cost flows over shared capacities, arc price = number of enclosing loops whose header paths cross it) and THE CUTS (outermost-first max flows priced by inner packing loads), each committed cut filtered to arcs still on some h_out->h_in path; survivors' Kahn order is the certificate; irreducible inputs report themselves and answer nothing.
 - complexity: no single doc figure; phase-wise (derived): reducibility check O(V*E) worst (idom-chain `dominates()` per arc), natural loops O(L*(E+V)) with an O(E) back-arc seed scan PER HEADER (l.506), mark arena O(L*n) bytes, on_path arena O(L*E) bytes, network rebuilds O(L*(V+E)) (3 builds/loop: l.756, 768, 842), plus L min-cost-flow and L max-flow calls whose internals live in flow.hpp (not re-derived here).
 - strengths: the shared-capacity/loads ledger story is spelled out with counterexamples for both greedy directions; dual witness bounds the answer from below; `*_given_dominators` vs standalone split lets the compiler's An layer skip the idom rebuild; junk guards everywhere (`v >= n` at l.399, 453, 467, 547...); the DAG+self-loops fast path (l.535) avoids the whole engine.
 - weaknesses: ~530 lines, the file's biggest monolith -- `build_network` (l.631), `net_paths` (l.689), the natural-loop layer (l.490), and the reachability check (l.412, a hand-rolled DFS) are all unextracted sub-algorithms; `loads_raw` is a jagged vector-of-vectors (l.765) against the file's own "ONE flat CSR" banner; `member_id_of` allocates a full n-word vector per call (l.617) and is called per network build (~3L allocations of O(n) each); `on_path` is L*E bytes (blowup risk on many-loop graphs); `dominates()` is an O(depth) idom-chain walk invoked per arc in O(E) places -- the code's own comment (l.435-436) says the interval table is the bulk answer; three separate inline Kahn loops (l.460, 540, 874); the network is rebuilt 3x per loop instead of cached across the packing/cuts phases; `wof(e)` re-invoked O(L*E) times.
 - style: partial -- contracts/CSR/ids are canon, but the internal allocation discipline (jagged loads_raw, per-call member_id), the un-extracted lambdas, and the hand-rolled DFS/Kahn fall off the reuse canon (search.hpp, sequence.hpp, dom.hpp all exist).
 
-#### `calculate_minimum_feedback_arc_set_reducible_events(root, graph, weight_of_edge, on_remove)` -- line 905
+#### `calculate_minimum_feedback_arc_set_reducible_events(root, graph, weight_of_edge, on_remove)` -- line 901
 - summary: standalone sibling: builds the guarded preds CSR + `calculate_dominators_from_entry` idoms, forwards to the `*_given_dominators` form; empty-graph early-out forwards with an empty idom table.
 - complexity: dominators + transpose, O(V+E)-class (dom.hpp's kernel, not re-derived) + the forward.
 - strengths: exactly the thin "plain face" pattern; comment pins the two forms byte-for-byte equal via the component fuzzer.
@@ -3421,14 +3433,14 @@ Minimum feedback arc sets (an exact exponential Held-Karp subset sweep + a polyn
 - style: canon.
 - verified: s83 ( the aaf57dd coverage round : the twins on the ancestor-rule reducible construction ( the back edges target dominators ) )
 
-#### `calculate_cycle_nodes(graph)` -- line 931
+#### `calculate_cycle_nodes(graph)` -- line 921
 - summary: nodes on some cycle = SCC size > 1 or a self loop; reuses `calculate_strongly_connected_components` then one row scan.
 - complexity: O(V+E) time, O(V) extra space (derived; one SCC pass + edge scan).
 - strengths: pure reuse of the scc kernel; the helper every client ends up writing.
 - weaknesses: none material (junk targets only ever compared to `u`, safe).
 - style: canon.
 
-#### `calculate_transitive_reduction_dag_events(graph, on_keep)` -- line 955
+#### `calculate_transitive_reduction_dag_events(graph, on_keep)` -- line 945
 - summary: unique minimum equivalent arc set of a DAG: per-node reach bitsets filled in descending topological (wave) order from `calculate_acyclic_graph_sequenced_components`; each node's successors are swept in ascending (wave, arc id) order and an arc survives iff its target is not yet covered by the reach accumulated from earlier siblings (parallel arcs collapse to the first); DAG contract asserted via `calculate_cycle_nodes`.
 - complexity: O(E*V/64) word-ORs worst case (each kept arc merges a words-wide reach row) + O(E log E) sorts; O(V^2/64) extra space for the bitset table (all derived).
 - strengths: correct Aho-Garey-Ullman incremental-merge formulation; sibling-sweep ordering makes parallel-arc collapse and determinism free; reuses the sequence kernel for the topo order; row sort of the condensed output rides the mutable span (l.1094-1100 comment explains the const-range trap).
@@ -3436,7 +3448,7 @@ Minimum feedback arc sets (an exact exponential Held-Karp subset sweep + a polyn
 - style: partial -- kernel reuse + determinism notes are canon; the missing junk guard breaks the contract every sibling kernel in this file honors.
 - resolved: -- the junk-target guard landed at the arcs collection ( the target lambda hoisted above it , `e < nedges && target ( e ) < n` -- the family 's v >= n discipline ; the row-merge OOB died with it ) .
 
-#### `calculate_minimum_equivalent_arc_set_events(graph, on_keep)` -- line 1033
+#### `calculate_minimum_equivalent_arc_set_events(graph, on_keep)` -- line 1031
 - summary: minimum equivalent graph: SCC condensation de-paralleled via an ncomp^2 seen table, condensation's transitive reduction mapped back to the FIRST input arc per kept condensed arc (binary search over the sorted kept-pairs table), plus inside each SCC an in-tree + out-tree around the lowest-id member (<= 2*(|S|-1) arcs, at most twice optimal, honestly labeled because the exact answer is NP-hard).
 - complexity: condensation O(V+E); seen table O(C^2) space (C = component count -- QUADRATIC on DAG-like inputs where C ~ n); TR of the condensation as above; first-input mapping O(E log K); in-tree per SCC O(|S|*(|S|+E_S)) worst (every pop rescans all members, l.1181-1193); out-tree O(E_S); all derived.
 - strengths: exact/NP-hard split is documented and carried in the result struct (`approx_scc_arcs`); deterministic first-input-edge choice; the kept-pairs lookup carefully separates ARC IDS from TARGETS (l.1108-1110 comment flags the row/id trap).
@@ -3444,42 +3456,42 @@ Minimum feedback arc sets (an exact exponential Held-Karp subset sweep + a polyn
 - style: partial -- reuse and honesty are canon; the junk hole, the quadratic arena, and the jagged per-SCC allocations are off the file's own discipline.
 - resolved: -- the junk-endpoint guard rides BOTH condensation passes now ( the `e.from >= n || e.to >= n` skip , the keep pass 's own spelling -- the internal inconsistency died ) .
 
-#### `calculate_minimum_feedback_arc_set(graph, weights)` -- line 1250
+#### `calculate_minimum_feedback_arc_set(graph, weights)` -- line 1247
 - summary: range face: binds the weights iterator, dummies on_remove, forwards to the events kernel.
 - complexity: same as the events kernel.
 - strengths: exact canon thin-face pattern (iterator-bound callback + no-op event).
 - weaknesses: none.
 - style: canon.
 
-#### `calculate_minimum_feedback_arc_set_reducible_given_dominators(root, graph, weights, idoms)` -- line 1266
+#### `calculate_minimum_feedback_arc_set_reducible_given_dominators(root, graph, weights, idoms)` -- line 1263
 - summary: range face for the reducible kernel's given-dominators form (weights range -> weight_of_edge lambda, dummy on_remove).
 - complexity: same as the events kernel.
 - strengths: thin-face canon; unsigned-integral weight_t defaulted off the range's value type.
 - weaknesses: none.
 - style: canon.
 
-#### `calculate_minimum_feedback_arc_set_reducible(root, graph, weights)` -- line 1282
+#### `calculate_minimum_feedback_arc_set_reducible(root, graph, weights)` -- line 1279
 - summary: range face for the standalone reducible kernel.
 - complexity: same as the events kernel + dominators.
 - strengths: thin-face canon.
 - weaknesses: none.
 - style: canon.
 
-#### `calculate_transitive_reduction_dag(graph)` -- line 1295
+#### `calculate_transitive_reduction_dag(graph)` -- line 1292
 - summary: plain face: no-arg on_keep, forwards to the events kernel.
 - complexity: same as the events kernel.
 - strengths: thin-face canon.
 - weaknesses: none.
 - style: canon.
 
-#### `calculate_minimum_equivalent_arc_set(graph)` -- line 1303
+#### `calculate_minimum_equivalent_arc_set(graph)` -- line 1300
 - summary: plain face: no-arg on_keep, forwards to the events kernel.
 - complexity: same as the events kernel.
 - strengths: thin-face canon.
 - weaknesses: none.
 - style: canon.
 
-### schedule.hpp -- origin: fix
+### opt/schedule.hpp -- origin: fix
 
 Two modulo-scheduling kernels: a resource-constrained critical-path LIST scheduler (SCC filter for unschedulable nodes, reverse-Kahn critical-path priorities, a hand-rolled binary heap ready list, one flat resource-unit arena, nth_element k-th-smallest free-time probe) and the recurrence MII (Karp's walk layer-DP inside a Dinkelbach ratio climb, restricted to the SCC core, with exact uint128 ratio comparisons). Verdict: both engines are carefully reasoned and unusually well documented (the MII banner's Karp-domination + splice-elimination argument is a proof sketch in comments), but the file is an unguarded clean-rows CONTRACT file ( junk deps flow raw into `make_inv` and the state arrays -- UB by contract, per the s63 two-tier junk discipline ; the signature does not SAY so ), and the hand-rolled heap is the one un-extracted sub-algorithm.
 
@@ -3498,7 +3510,7 @@ Two modulo-scheduling kernels: a resource-constrained critical-path LIST schedul
 - style: partial -- the DP core, uint128 discipline and banner are exemplary; the missing junk guards are the contract break.
 - resolved: -- the junk-target guards landed in the core scan and the fill walk ( `target < node_count && is_core [ target ]` / the `target >= node_count || ! is_core [ target ]` skip -- the two is_core OOB reads died ) .
 
-### ssa_debug.hpp -- origin: fix
+### opt/ssa_debug.hpp -- origin: fix
 
 Three small SSA bookkeeping kernels: debug-source-id compaction after deletions, remapping a row of debug references through the compaction map, and linear-scan live ranges of every SSA source over the reflow (linearized block/event) order, feeding color.hpp's timeline coloring. Verdict: clean, callback-driven, fully canon; the only notes are contract-shape ones (a deliberately unused uniformity param, and the reflow_plan layout reliance), nothing structural.
 
@@ -3524,7 +3536,7 @@ Three small SSA bookkeeping kernels: debug-source-id compaction after deletions,
 - weaknesses: relies on reflow_plan having node_count+1 block slots then one slot per global event (first_section at l.160) -- the layout contract with calculate_reflow_plan lives only in the banner; `phi_operand_source_of` is invoked once per (phi, pred) and the pred rows are re-walked per block (fine, but the phi-user lists in use_lists.hpp already build this shape once for multiple engines).
 - style: canon.
 
-### ssa_opt.hpp -- origin: fix
+### opt/ssa_opt.hpp -- origin: fix
 
 The SSA-frame optimization family: sparse conditional constant propagation (SCCP over event use lists with THREE dedup_worklist_t queues), mark-sweep dead code elimination, Briggs trivial-phi detection with memoized chain resolution, unreachable-block elimination, dead-block elimination to a worklist fixpoint, and straight-line block merging with a path-compressing alias walk. Verdict: the style exemplar of the whole group -- it rides make_event_use_lists/make_phi_user_lists, dedup_worklist_t, for_each_unreachable_block, compress_nodes, calculate_trivial_phi_picked and (as of the worklist round) dsu.hpp's disjoint_set_union_t instead of hand-rolling, and its banners document exactly which quadratic predecessor each worklist replaced; the two former lapses (eliminate_dead_code's hand-rolled dedup worklist, merge_straight_line_blocks' hand-rolled DSU) are both rides now.
 

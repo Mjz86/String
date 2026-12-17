@@ -22,14 +22,14 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 */
 
-#ifndef MJZ_SRC_GRAPH_shrinkwrap_FILE_
-#define MJZ_SRC_GRAPH_shrinkwrap_FILE_
+#ifndef MJZ_SRC_OPT_shrinkwrap_FILE_
+#define MJZ_SRC_OPT_shrinkwrap_FILE_
 #include "../csr.hpp"
 #include "lcm.hpp"
 
 MJZ_EXPORT
 //
-namespace mjz::graph_ns {
+namespace mjz::graph_ns::opt_ns {
 
 /* ===== the shrink wrapping placements ====================================
    THE MODEL : the client owns the resources ( 0 .. resource_count - 1 ) and
@@ -269,5 +269,5 @@ calculate_shrink_wrapping(const basic_forest_t<version_v, R1> &succs_of_node,
   }
   return ret;
 }
-};     // namespace mjz::graph_ns
-#endif // MJZ_SRC_GRAPH_shrinkwrap_FILE_
+};     // namespace mjz::graph_ns::opt_ns
+#endif // MJZ_SRC_OPT_shrinkwrap_FILE_

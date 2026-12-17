@@ -17,7 +17,7 @@ round ( scripts/gen_tests_md.py ) .
 - `csr_transform_test.hpp` -- csr.hpp
 - `deps_family_probe.hpp` -- deps.hpp / rdeps.hpp / bdeps.hpp / udeps.hpp / stated.hpp
 - `div_magic_test.hpp` -- opt/divcert.hpp
-- `graph_kernels_test.hpp` -- search / dom / loop / color / sequence / scc / idf / idfscc / analysis_pipeline
+- `graph_kernels_test.hpp` -- search / dom / loop / color / sequence / scc / idf ( + the scc-condensed faces ) / analysis_pipeline
 - `named_edge_test.hpp` -- csr.hpp ( graph_from_named_edges_t )
 - `opt_kernels_test.hpp` -- opt/* ( the kernel KATs )
 - `scc_order_probe.hpp` -- scc.hpp ( the order contract )
@@ -36,9 +36,9 @@ round ( scripts/gen_tests_md.py ) .
 - `s05` -- `graph_fuzz/ssa/s05_phi_operand_correspondence.hpp`
 - `s06` -- `graph_fuzz/ssa/s06_uninitialized_reads.hpp` -- ssa.hpp
 - `s07` -- `graph_fuzz/ssa_destruct/s07_destruct_semantics.hpp`
-- `s08` -- `graph_fuzz/ssa_opt/s08_constant_propagation.hpp` -- ssa_opt.hpp
+- `s08` -- `graph_fuzz/ssa_opt/s08_constant_propagation.hpp` -- opt/ssa_opt.hpp
 - `s09` -- `graph_fuzz/ssa_opt/s09_dead_code_elimination.hpp`
-- `s10a` -- `graph_fuzz/regalloc/s10a_live_range_scan.hpp` -- csr.hpp, ssa.hpp, ssa_debug.hpp
+- `s10a` -- `graph_fuzz/regalloc/s10a_live_range_scan.hpp` -- csr.hpp, ssa.hpp, opt/ssa_debug.hpp
 - `s10b` -- `graph_fuzz/regalloc/s10b_interference_coloring.hpp`
 - `s11` -- `graph_fuzz/csr/s11_compress_nodes.hpp` -- csr.hpp
 - `s12a` -- `graph_fuzz/scc/s12a_scc_vs_brute.hpp` -- scc.hpp
@@ -47,16 +47,16 @@ round ( scripts/gen_tests_md.py ) .
 - `s12d` -- `graph_fuzz/bijective/s12d_reorder_roundtrip.hpp` -- bijective.hpp
 - `s12e` -- `graph_fuzz/dijkstra/s12e_dijkstra_bellman_ford.hpp` -- dijkstra.hpp
 - `s13` -- `graph_fuzz/uint/s13_wide_division.hpp`
-- `s14` -- `graph_fuzz/lcm/s14_lazy_code_motion.hpp` -- lcm.hpp
+- `s14` -- `graph_fuzz/lcm/s14_lazy_code_motion.hpp` -- opt/lcm.hpp
 - `s15` -- `graph_fuzz/cd/s15_control_dependence_adce.hpp` -- cd.hpp, dom.hpp
-- `s16` -- `graph_fuzz/lcssa/s16_loop_exit_phi_blocks.hpp` -- dom.hpp, idf.hpp, lcssa.hpp
-- `s17` -- `graph_fuzz/dependence/s17_gcd_distribution.hpp` -- algo.hpp, csr.hpp, dependence.hpp
-- `s18` -- `graph_fuzz/schedule/s18_critical_path_mii.hpp` -- algo.hpp, csr.hpp, schedule.hpp
-- `s19` -- `graph_fuzz/constraints/s19_difference_constraints.hpp` -- algo.hpp, constraints.hpp, csr.hpp
-- `s20` -- `graph_fuzz/layout/s20_frequencies_layout.hpp` -- csr.hpp, layout.hpp
-- `s21` -- `graph_fuzz/pressure/s21_live_range_splits.hpp` -- algo.hpp, csr.hpp, pressure.hpp
-- `s22` -- `graph_fuzz/shrinkwrap/s22_shrink_wrapping.hpp` -- shrinkwrap.hpp
-- `s23` -- `graph_fuzz/bits/s23_known_demanded_bits.hpp` -- bits.hpp
+- `s16` -- `graph_fuzz/lcssa/s16_loop_exit_phi_blocks.hpp` -- dom.hpp, idf.hpp, opt/lcssa.hpp
+- `s17` -- `graph_fuzz/dependence/s17_gcd_distribution.hpp` -- algo.hpp, csr.hpp, opt/dependence.hpp
+- `s18` -- `graph_fuzz/schedule/s18_critical_path_mii.hpp` -- algo.hpp, csr.hpp, opt/schedule.hpp
+- `s19` -- `graph_fuzz/constraints/s19_difference_constraints.hpp` -- algo.hpp, opt/constraints.hpp, csr.hpp
+- `s20` -- `graph_fuzz/layout/s20_frequencies_layout.hpp` -- csr.hpp, opt/layoutb.hpp
+- `s21` -- `graph_fuzz/pressure/s21_live_range_splits.hpp` -- algo.hpp, csr.hpp, opt/pressure.hpp
+- `s22` -- `graph_fuzz/shrinkwrap/s22_shrink_wrapping.hpp` -- opt/shrinkwrap.hpp
+- `s23` -- `graph_fuzz/bits/s23_known_demanded_bits.hpp` -- opt/bits.hpp
 - `s24` -- `graph_fuzz/uint/s24_fixed_dynamic_width.hpp`
 - `s25` -- `graph_fuzz/scc/s25_scc_order_contract.hpp` -- algo.hpp, csr.hpp, dom.hpp, reach.hpp, scc.hpp, sequence.hpp
 - `s26` -- `graph_fuzz/dijkstra/s26_dijkstra_family.hpp` -- csr.hpp, dijkstra.hpp
@@ -74,7 +74,7 @@ round ( scripts/gen_tests_md.py ) .
 - `s33` -- `graph_fuzz/dijkstra/s33_early_exit.hpp` -- csr.hpp, dijkstra.hpp
 - `s34` -- `graph_fuzz/sequence/s34_sequenced_components_events.hpp` -- algo.hpp, csr.hpp, scc.hpp, sequence.hpp
 - `s35` -- `graph_fuzz/deps/s35_error_faces.hpp` -- deps.hpp, rdeps.hpp, stated.hpp, udeps.hpp
-- `s36a` -- `graph_fuzz/dom/s36a_zero_count_faces.hpp` -- algo.hpp, csr.hpp, dom.hpp, lcm.hpp
+- `s36a` -- `graph_fuzz/dom/s36a_zero_count_faces.hpp` -- algo.hpp, csr.hpp, dom.hpp, opt/lcm.hpp
 - `s36b` -- `graph_fuzz/loop/s36b_zero_sized_headers.hpp` -- dom.hpp, loop.hpp, search.hpp
 - `s36c` -- `graph_fuzz/loop/s36c_unreachable_loop_pred.hpp` -- algo.hpp, csr.hpp, dom.hpp, loop.hpp, search.hpp
 - `s36d` -- `graph_fuzz/ssa_opt/s36d_out_degree_mask.hpp` -- algo.hpp, csr.hpp
@@ -87,7 +87,7 @@ round ( scripts/gen_tests_md.py ) .
 - `s39` -- `graph_fuzz/search/s39_breadth_first.hpp` -- algo.hpp, csr.hpp, search.hpp
 - `s40` -- `graph_fuzz/search/s40_depth_first_intervals.hpp` -- algo.hpp, csr.hpp, search.hpp
 - `s41` -- `graph_fuzz/search/s41_unreducibles.hpp` -- csr.hpp, dom.hpp, dsu.hpp, search.hpp
-- `s42` -- `graph_fuzz/use_lists/s42_use_lists.hpp` -- algo.hpp, base.hpp, csr.hpp, use_lists.hpp
+- `s42` -- `graph_fuzz/use_lists/s42_use_lists.hpp` -- algo.hpp, base.hpp, csr.hpp, opt/use_lists.hpp
 - `s43` -- `graph_fuzz/ssa_debug/s43_debug_remap.hpp`
 - `s44` -- `graph_fuzz/color/s44_coloring_round.hpp` -- algo.hpp, csr.hpp
 - `s45a` -- `graph_fuzz/csr/s45a_forest_given_parents.hpp` -- csr.hpp, dom.hpp
@@ -103,23 +103,23 @@ round ( scripts/gen_tests_md.py ) .
 - `s46e` -- `graph_fuzz/idf/s46e_iterated_dominance_frontiers.hpp` -- dom.hpp, idf.hpp
 - `s46f` -- `graph_fuzz/loop/s46f_loop_nesting.hpp` -- algo.hpp, csr.hpp, loop.hpp
 - `s47` -- `graph_fuzz/sequence/s47_acyclic_kahn.hpp` -- algo.hpp, csr.hpp, sequence.hpp
-- `s48` -- `graph_fuzz/flow/s48_flow_family.hpp` -- algo.hpp, csr.hpp, flow.hpp
-- `s49` -- `graph_fuzz/cuts/s49_cut_family.hpp` -- algo.hpp, csr.hpp, cut.hpp
-- `s50` -- `graph_fuzz/matching/s50_matching_family.hpp` -- algo.hpp, csr.hpp, matching.hpp
-- `s51` -- `graph_fuzz/mst/s51_mst_family.hpp` -- algo.hpp, csr.hpp, dsu.hpp, mst.hpp
-- `s52` -- `graph_fuzz/biconnect/s52_biconnect_family.hpp` -- algo.hpp, biconnect.hpp, csr.hpp
-- `s53` -- `graph_fuzz/euler/s53_euler_family.hpp` -- algo.hpp, csr.hpp, euler.hpp
-- `s54` -- `graph_fuzz/distances/s54_distances_family.hpp` -- algo.hpp, csr.hpp, distances.hpp
-- `s55` -- `graph_fuzz/rmas/s55_rmas_family.hpp` -- algo.hpp, csr.hpp, rmas.hpp, scc.hpp
+- `s48` -- `graph_fuzz/flow/s48_flow_family.hpp` -- algo.hpp, csr.hpp, opt/flow.hpp
+- `s49` -- `graph_fuzz/cuts/s49_cut_family.hpp` -- algo.hpp, csr.hpp, opt/cut.hpp
+- `s50` -- `graph_fuzz/matching/s50_matching_family.hpp` -- algo.hpp, csr.hpp, opt/matching.hpp
+- `s51` -- `graph_fuzz/mst/s51_mst_family.hpp` -- algo.hpp, csr.hpp, dsu.hpp, opt/mst.hpp
+- `s52` -- `graph_fuzz/biconnect/s52_biconnect_family.hpp` -- algo.hpp, opt/biconnect.hpp, csr.hpp
+- `s53` -- `graph_fuzz/euler/s53_euler_family.hpp` -- algo.hpp, csr.hpp, opt/euler.hpp
+- `s54` -- `graph_fuzz/distances/s54_distances_family.hpp` -- algo.hpp, csr.hpp, opt/distances.hpp
+- `s55` -- `graph_fuzz/rmas/s55_rmas_family.hpp` -- algo.hpp, csr.hpp, opt/rmas.hpp, scc.hpp
 - `s56` -- `graph_fuzz/ssa/s56_rename_tables.hpp` -- algo.hpp, csr.hpp, dom.hpp
 - `s57` -- `graph_fuzz/ssa_destruct/s57_parallel_copies.hpp` -- algo.hpp, csr.hpp, ssa_destruct.hpp
 - `s58` -- `graph_fuzz/base/s58_base_kernels.hpp` -- base.hpp
-- `s59` -- `graph_fuzz/degenerate/s59_degenerate_family.hpp` -- algo.hpp, bdeps.hpp, biconnect.hpp, csr.hpp, cut.hpp, deps.hpp, distances.hpp, euler.hpp, flow.hpp, matching.hpp, mst.hpp, rdeps.hpp, rmas.hpp, udeps.hpp
+- `s59` -- `graph_fuzz/degenerate/s59_degenerate_family.hpp` -- algo.hpp, bdeps.hpp, opt/biconnect.hpp, csr.hpp, opt/cut.hpp, deps.hpp, opt/distances.hpp, opt/euler.hpp, opt/flow.hpp, opt/matching.hpp, opt/mst.hpp, rdeps.hpp, opt/rmas.hpp, udeps.hpp
 - `s60` -- `graph_fuzz/reach/s60_reach_cascade.hpp` -- reach.hpp
-- `s61` -- `graph_fuzz/gaps/s61_main_gaps.hpp` -- algo.hpp, bits.hpp, constraints.hpp, csr.hpp, deps.hpp, dom.hpp, rdeps.hpp, scc.hpp, search.hpp, sequence.hpp, stated.hpp, udeps.hpp
-- `s62` -- `graph_fuzz/gaps/s62_hard_shapes.hpp` -- algo.hpp, biconnect.hpp, csr.hpp, matching.hpp, rmas.hpp
-- `s63` -- `graph_fuzz/gaps/s63_resolved_faces.hpp` -- algo.hpp, csr.hpp, euler.hpp, reach.hpp
-- `s64` -- `graph_fuzz/diverse/s64_diverse_shapes.hpp` -- algo.hpp, csr.hpp, matching.hpp, reach.hpp, scc.hpp
+- `s61` -- `graph_fuzz/gaps/s61_main_gaps.hpp` -- algo.hpp, opt/bits.hpp, opt/constraints.hpp, csr.hpp, deps.hpp, dom.hpp, rdeps.hpp, scc.hpp, search.hpp, sequence.hpp, stated.hpp, udeps.hpp
+- `s62` -- `graph_fuzz/gaps/s62_hard_shapes.hpp` -- algo.hpp, opt/biconnect.hpp, csr.hpp, opt/matching.hpp, opt/rmas.hpp
+- `s63` -- `graph_fuzz/gaps/s63_resolved_faces.hpp` -- algo.hpp, csr.hpp, opt/euler.hpp, reach.hpp
+- `s64` -- `graph_fuzz/diverse/s64_diverse_shapes.hpp` -- algo.hpp, csr.hpp, opt/matching.hpp, reach.hpp, scc.hpp
 - `s65` -- `graph_fuzz/opt/s65_opt_kernels.hpp` -- opt/mark.hpp
 - `s66` -- `graph_fuzz/opt/s66_opt_kernels_2.hpp` -- dom.hpp, opt/cse.hpp, opt/region.hpp
 - `s67` -- `graph_fuzz/opt/s67_opt_kernels_3.hpp` -- opt/edge.hpp, opt/linform.hpp, opt/split.hpp
@@ -129,50 +129,49 @@ round ( scripts/gen_tests_md.py ) .
 - `s72` -- `graph_fuzz/opt/s72_structure_kernels.hpp` -- algo.hpp, csr.hpp, opt/structure.hpp
 - `s73` -- `graph_fuzz/opt/s73_escape_kernels.hpp` -- opt/escape.hpp, opt/mark.hpp
 - `s74` -- `graph_fuzz/opt/s74_ipa_route_kernels.hpp` -- csr.hpp, opt/ipa.hpp, opt/route.hpp
-- `s75` -- `graph_fuzz/opt/s75_scoped_table_kernels.hpp` -- algo.hpp, biconnect.hpp, csr.hpp, opt/base.hpp, opt/cse.hpp, opt/dse.hpp, opt/mem.hpp, opt/vn.hpp
-- `s76` -- `graph_fuzz/idf/s76_callbacked_idf_intervals.hpp` -- biconnect.hpp, csr.hpp, idf.hpp, opt/base.hpp, opt/cse.hpp, search.hpp, ssa.hpp
+- `s75` -- `graph_fuzz/opt/s75_scoped_table_kernels.hpp` -- algo.hpp, opt/biconnect.hpp, csr.hpp, opt/base.hpp, opt/cse.hpp, opt/dse.hpp, opt/mem.hpp, opt/vn.hpp
+- `s76` -- `graph_fuzz/idf/s76_callbacked_idf_intervals.hpp` -- opt/biconnect.hpp, csr.hpp, idf.hpp, opt/base.hpp, opt/cse.hpp, search.hpp, ssa.hpp
 - `s77` -- `graph_fuzz/opt/s77_gap_fill.hpp` -- opt/dse.hpp
 - `s78` -- `graph_fuzz/csr/s78_csr_invariant.hpp` -- algo.hpp, csr.hpp
 - `s79` -- `graph_fuzz/opt/s79_value_faces.hpp` -- opt/ai.hpp, opt/alias.hpp, opt/linform.hpp
 - `s80` -- `graph_fuzz/opt/s80_table_faces.hpp` -- algo.hpp, csr.hpp, dom.hpp, opt/cfg.hpp, opt/layout.hpp, opt/liveness.hpp, opt/shape.hpp, opt/structure.hpp
 - `s81` -- `graph_fuzz/csr/s81_csr_faces.hpp` -- algo.hpp, csr.hpp
 - `s82` -- `graph_fuzz/csr/s82_leftovers.hpp` -- algo.hpp, base.hpp, csr.hpp, dom.hpp, scc.hpp, search.hpp, ssa.hpp
-- `s83` -- `graph_fuzz/csr/s83_events_twins.hpp` -- algo.hpp, biconnect.hpp, csr.hpp, cut.hpp, distances.hpp, euler.hpp, flow.hpp, matching.hpp, mst.hpp, rmas.hpp
+- `s83` -- `graph_fuzz/csr/s83_events_twins.hpp` -- algo.hpp, opt/biconnect.hpp, csr.hpp, opt/cut.hpp, opt/distances.hpp, opt/euler.hpp, opt/flow.hpp, opt/matching.hpp, opt/mst.hpp, opt/rmas.hpp
 - `s84` -- `graph_fuzz/color/s84_semicolor_round.hpp` -- algo.hpp, base.hpp, csr.hpp
 - `s85` -- `graph_fuzz/scc/s85_scc_analisis_round.hpp` -- algo.hpp, csr.hpp, scc.hpp
-- `s86` -- `graph_fuzz/idf/s86_idfex_round.hpp` -- algo.hpp, csr.hpp, dom.hpp, idf.hpp, idfscc.hpp, scc.hpp
-- `s87` -- `graph_fuzz/idf/s87_idfex_callers_round.hpp` -- algo.hpp, csr.hpp, dom.hpp, idf.hpp, idfscc.hpp, scc.hpp, ssa.hpp
+- `s86` -- `graph_fuzz/idf/s86_idfex_round.hpp` -- algo.hpp, csr.hpp, dom.hpp, idf.hpp ( the condensed faces ) , scc.hpp
+- `s87` -- `graph_fuzz/idf/s87_idfex_callers_round.hpp` -- algo.hpp, csr.hpp, dom.hpp, idf.hpp ( the condensed faces ) , scc.hpp, ssa.hpp
 - `s88` -- `graph_fuzz/pipeline/s88_analysis_pipeline_round.hpp` -- algo.hpp, csr.hpp, dom.hpp, idf.hpp, loop.hpp, search.hpp
-- `s89` -- `graph_fuzz/idf/s89_unpack_seeded_placement.hpp` -- algo.hpp, csr.hpp, dom.hpp, idf.hpp, idfscc.hpp, scc.hpp, ssa.hpp
+- `s89` -- `graph_fuzz/idf/s89_unpack_seeded_placement.hpp` -- algo.hpp, csr.hpp, dom.hpp, idf.hpp ( the condensed faces ) , scc.hpp, ssa.hpp
 
 ## the per-lib-file map ( the file -> the rounds / suites that call its kernels )
 
 - algo.hpp -- `battery:graph_kernels_test.hpp`, `battery:named_edge_test.hpp`, `battery:opt_kernels_test.hpp`, `battery:scc_order_probe.hpp`, `battery:ssa_destruct_test.hpp`, `s17`, `s18`, `s19`, `s21` , ... +41 more ( the shared substrate -- called everywhere )
 - base.hpp -- `battery:graph_kernels_test.hpp`, `s42`, `s58`, `s82`, `s84`
 - bdeps.hpp -- `s59`
-- biconnect.hpp -- `s52`, `s59`, `s62`, `s75`, `s76`, `s83`
+- opt/biconnect.hpp -- `s52`, `s59`, `s62`, `s75`, `s76`, `s83`
 - bijective.hpp -- `battery:graph_kernels_test.hpp`, `s12d`, `s32c`
-- bits.hpp -- `battery:opt_kernels_test.hpp`, `s23`, `s61`
+- opt/bits.hpp -- `battery:opt_kernels_test.hpp`, `s23`, `s61`
 - cd.hpp -- `battery:opt_kernels_test.hpp`, `s15`
-- constraints.hpp -- `battery:graph_kernels_test.hpp`, `battery:opt_kernels_test.hpp`, `s19`, `s61`
+- opt/constraints.hpp -- `battery:graph_kernels_test.hpp`, `battery:opt_kernels_test.hpp`, `s19`, `s61`
 - csr.hpp -- `battery:csr_transform_test.hpp`, `battery:graph_kernels_test.hpp`, `battery:named_edge_test.hpp`, `battery:opt_kernels_test.hpp`, `battery:scc_order_probe.hpp`, `battery:ssa_destruct_test.hpp`, `battery:ssa_opt_test.hpp`, `battery:ssa_test.hpp`, `s10a` , ... +59 more ( the shared substrate -- called everywhere )
-- cut.hpp -- `s49`, `s59`, `s83`
-- dependence.hpp -- `battery:opt_kernels_test.hpp`, `s17`
+- opt/cut.hpp -- `s49`, `s59`, `s83`
+- opt/dependence.hpp -- `battery:opt_kernels_test.hpp`, `s17`
 - deps.hpp -- `battery:deps_family_probe.hpp`, `s27`, `s35`, `s37`, `s59`, `s61`
 - dijkstra.hpp -- `battery:graph_kernels_test.hpp`, `s12e`, `s26`, `s33`
-- distances.hpp -- `s54`, `s59`, `s83`
+- opt/distances.hpp -- `s54`, `s59`, `s83`
 - dom.hpp -- `battery:csr_transform_test.hpp`, `battery:graph_kernels_test.hpp`, `battery:opt_kernels_test.hpp`, `battery:scc_order_probe.hpp`, `battery:ssa_test.hpp`, `s01`, `s15`, `s16`, `s25` , ... +18 more ( the shared substrate -- called everywhere )
 - dsu.hpp -- `battery:graph_kernels_test.hpp`, `s29`, `s41`, `s51`
-- euler.hpp -- `s53`, `s59`, `s63`, `s83`
-- flow.hpp -- `s48`, `s59`, `s83`
-- idf.hpp -- `battery:graph_kernels_test.hpp`, `battery:opt_kernels_test.hpp`, `battery:ssa_test.hpp`, `s16`, `s46c`, `s46d`, `s46e`, `s76`, `s86` , `s89` , ... +2 more ( the shared substrate -- called everywhere )
-- idfscc.hpp -- `battery:graph_kernels_test.hpp`, `s86`, `s87`, `s89`
-- layout.hpp -- `battery:opt_kernels_test.hpp`, `s20`
-- lcm.hpp -- `battery:opt_kernels_test.hpp`, `s14`, `s36a`
-- lcssa.hpp -- `battery:opt_kernels_test.hpp`, `s16`
+- opt/euler.hpp -- `s53`, `s59`, `s63`, `s83`
+- opt/flow.hpp -- `s48`, `s59`, `s83`
+- idf.hpp ( + the scc-condensed faces ) -- `battery:graph_kernels_test.hpp`, `battery:opt_kernels_test.hpp`, `battery:ssa_test.hpp`, `s16`, `s46c`, `s46d`, `s46e`, `s76`, `s86` , `s89` , ... +2 more ( the shared substrate -- called everywhere )
+- opt/layoutb.hpp -- `battery:opt_kernels_test.hpp`, `s20`
+- opt/lcm.hpp -- `battery:opt_kernels_test.hpp`, `s14`, `s36a`
+- opt/lcssa.hpp -- `battery:opt_kernels_test.hpp`, `s16`
 - loop.hpp -- `battery:graph_kernels_test.hpp`, `s12b`, `s36b`, `s36c`, `s36g`, `s46a`, `s46f`, `s88`
-- matching.hpp -- `s50`, `s59`, `s62`, `s64`, `s83`
-- mst.hpp -- `s51`, `s59`, `s83`
+- opt/matching.hpp -- `s50`, `s59`, `s62`, `s64`, `s83`
+- opt/mst.hpp -- `s51`, `s59`, `s83`
 - opt/ai.hpp -- `s79`
 - opt/alias.hpp -- `s79`
 - opt/apply.hpp -- `s68`
@@ -199,22 +198,22 @@ round ( scripts/gen_tests_md.py ) .
 - opt/split.hpp -- `s67`
 - opt/structure.hpp -- `s72`, `s80`
 - opt/vn.hpp -- `s75`
-- pressure.hpp -- `battery:opt_kernels_test.hpp`, `s21`
+- opt/pressure.hpp -- `battery:opt_kernels_test.hpp`, `s21`
 - rdeps.hpp -- `battery:deps_family_probe.hpp`, `s27`, `s35`, `s37`, `s59`, `s61`
 - reach.hpp -- `battery:scc_order_probe.hpp`, `s25`, `s38`, `s60`, `s63`, `s64`
-- rmas.hpp -- `s55`, `s59`, `s62`, `s83`
+- opt/rmas.hpp -- `s55`, `s59`, `s62`, `s83`
 - scc.hpp -- `battery:graph_kernels_test.hpp`, `battery:named_edge_test.hpp`, `battery:scc_order_probe.hpp`, `s12a`, `s25`, `s34`, `s46b`, `s55`, `s61` , ... +5 more ( the shared substrate -- called everywhere )
-- schedule.hpp -- `battery:opt_kernels_test.hpp`, `s18`
+- opt/schedule.hpp -- `battery:opt_kernels_test.hpp`, `s18`
 - search.hpp -- `battery:csr_transform_test.hpp`, `battery:graph_kernels_test.hpp`, `s02`, `s12b`, `s36b`, `s36c`, `s36h`, `s39`, `s40` , ... +5 more ( the shared substrate -- called everywhere )
 - sequence.hpp -- `battery:graph_kernels_test.hpp`, `battery:scc_order_probe.hpp`, `s25`, `s34`, `s47`, `s61`
-- shrinkwrap.hpp -- `battery:opt_kernels_test.hpp`, `s22`
-- ssa.hpp -- `battery:graph_kernels_test.hpp`, `battery:ssa_destruct_test.hpp`, `battery:ssa_opt_test.hpp`, `battery:ssa_test.hpp`, `s03`, `s06`, `s10a`, `s76`, `s82`, `s89` , ... +1 more ( the shared substrate -- called everywhere )
-- ssa_debug.hpp -- `battery:ssa_opt_test.hpp`, `s10a`
+- opt/shrinkwrap.hpp -- `battery:opt_kernels_test.hpp`, `s22`
+- ssa.hpp ( + the scc-condensed drivers ) -- `battery:graph_kernels_test.hpp`, `battery:ssa_destruct_test.hpp`, `battery:ssa_opt_test.hpp`, `battery:ssa_test.hpp`, `s03`, `s06`, `s10a`, `s76`, `s82`, `s89` , ... +1 more ( the shared substrate -- called everywhere )
+- opt/ssa_debug.hpp -- `battery:ssa_opt_test.hpp`, `s10a`
 - ssa_destruct.hpp -- `battery:ssa_destruct_test.hpp`, `s57`, `s68`
-- ssa_opt.hpp -- `battery:ssa_opt_test.hpp`, `s08`
+- opt/ssa_opt.hpp -- `battery:ssa_opt_test.hpp`, `s08`
 - stated.hpp -- `battery:deps_family_probe.hpp`, `s27`, `s35`, `s37`, `s61`
 - udeps.hpp -- `battery:deps_family_probe.hpp`, `s27`, `s35`, `s37`, `s59`, `s61`
-- use_lists.hpp -- `s42`
+- opt/use_lists.hpp -- `s42`
 
 ## the gap audit ( no fuzz round + no battery suite calls this file 's kernels )
 

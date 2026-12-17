@@ -279,11 +279,85 @@ static bool parallel_copy_tests() {
   return true;
 }
 
+static bool edgeless_view_tests() {
+  // the secondary edgeless graph view : the non-owning zero-arc face
+  // of the CSR . the count form and the of-primary form agree with
+  // the owning make_edgeless_graph face-by-face , the rows are all
+  // empty , and the invariant holds -- with ZERO storage behind it .
+  {
+    // the primary : a 4-row forest the view borrows its node set from
+    const std::vector<std::vector<uintlen_t>> rows{{1}, {2}, {0, 3}, {}};
+    const auto primary = make_basic_forest<pi_version_v>(rows);
+    const auto view = make_edgeless_view_of<pi_version_v>(primary);
+    const auto owning = make_edgeless_graph<pi_version_v>(primary.node_count());
+    MJZ_TEST_CSR_TRANSFORM_CHECK(view.node_count() == primary.node_count());
+    MJZ_TEST_CSR_TRANSFORM_CHECK(view.node_count() == owning.node_count());
+    MJZ_TEST_CSR_TRANSFORM_CHECK(view.edge_count() == 0);
+    MJZ_TEST_CSR_TRANSFORM_CHECK(owning.edge_count() == 0);
+    MJZ_TEST_CSR_TRANSFORM_CHECK(view.invariant());
+    MJZ_TEST_CSR_TRANSFORM_CHECK(owning.invariant());
+    for (uintlen_t u : view.node_index_range()) {
+      MJZ_TEST_CSR_TRANSFORM_CHECK(view.begin_of_node(u) == 0);
+      MJZ_TEST_CSR_TRANSFORM_CHECK(std::ranges::empty(view.range()[u]));
+      MJZ_TEST_CSR_TRANSFORM_CHECK(std::ranges::empty(view.index_range()[u]));
+      MJZ_TEST_CSR_TRANSFORM_CHECK(std::ranges::empty(view.get_toes_of(u)));
+    }
+    // the count form agrees with the of-primary form ( and the owning
+    // face ) on every member the kernels read .
+    const auto by_count = make_edgeless_view<pi_version_v>(uintlen_t(4));
+    MJZ_TEST_CSR_TRANSFORM_CHECK(by_count.node_count() == view.node_count());
+    MJZ_TEST_CSR_TRANSFORM_CHECK(by_count.edge_count() == view.edge_count());
+    MJZ_TEST_CSR_TRANSFORM_CHECK(by_count.invariant());
+    // the degenerate corners : zero nodes ( the invariant 's own
+    // 0 == ec branch ) and the batchy/acyclic faces on an empty row
+    // set ( acyclic_range stays the whole graph -- every row is a
+    // singleton )
+    const auto empty = make_edgeless_view<pi_version_v>(uintlen_t(0));
+    MJZ_TEST_CSR_TRANSFORM_CHECK(empty.node_count() == 0);
+    MJZ_TEST_CSR_TRANSFORM_CHECK(empty.edge_count() == 0);
+    MJZ_TEST_CSR_TRANSFORM_CHECK(empty.invariant());
+    MJZ_TEST_CSR_TRANSFORM_CHECK(std::ranges::empty(view.cyclic_range()));
+  }
+  { // the view AT a kernel seat : the secondary unpack forest of the
+    // blocks-of-phis family -- the view and the owning graph answer
+    // byte-identical phi rows ( the plain and the scc-condensed faces )
+    const std::vector<std::vector<uintlen_t>> df_rows{{}, {2, 3}, {3},
+                                                      {}, {3},    {2}};
+    const std::vector<std::vector<uintlen_t>> wr_rows{{0}, {2}, {3}};
+    const auto df = make_basic_forest<pi_version_v>(df_rows);
+    const auto wr = make_basic_forest<pi_version_v>(wr_rows);
+    const auto by_view = calculate_blocks_of_phis<pi_version_v>(
+        df, wr, make_edgeless_view_of<pi_version_v>(wr));
+    const auto by_owning = calculate_blocks_of_phis<pi_version_v>(
+        df, wr, make_edgeless_graph<pi_version_v>(wr.node_count()));
+    MJZ_TEST_CSR_TRANSFORM_CHECK(by_view.nodes_index == by_owning.nodes_index);
+    MJZ_TEST_CSR_TRANSFORM_CHECK(by_view.edges == by_owning.edges);
+    const auto by_view_scc =
+        calculate_blocks_of_phis_scc_condenced<pi_version_v>(
+            df, wr, make_edgeless_view_of<pi_version_v>(wr));
+    const auto by_owning_scc =
+        calculate_blocks_of_phis_scc_condenced<pi_version_v>(
+            df, wr, make_edgeless_graph<pi_version_v>(wr.node_count()));
+    MJZ_TEST_CSR_TRANSFORM_CHECK(by_view_scc.nodes_index ==
+                                 by_owning_scc.nodes_index);
+    MJZ_TEST_CSR_TRANSFORM_CHECK(by_view_scc.edges == by_owning_scc.edges);
+  }
+  return true;
+}
+
+// the compile-time story : the view is a constexpr prvalue ( the
+// zeros row storage needs no runtime state ) , so the secondary seat
+// is free even under constexpr evaluation .
+static_assert(make_edgeless_view<pi_version_v>(uintlen_t(9)).node_count() == 9);
+static_assert(make_edgeless_view<pi_version_v>(uintlen_t(9)).edge_count() == 0);
+static_assert(make_edgeless_view<pi_version_v>(uintlen_t(9)).invariant());
+
 inline int run_csr_transform_test_impl() {
   fails = 0;
   transform_tests();
   multi_entry_tests();
   parallel_copy_tests();
+  edgeless_view_tests();
   std::printf("csr transform test : %s\n", fails ? "FAILED" : "PASSED");
   return fails ? 1 : 0;
 }

@@ -197,7 +197,7 @@ static bool run_unpack_tests() {
     // the one-range back-compat : no unpacks , the pre-unpack answer .
     const auto plain = calculate_blocks_of_phis<pi_version_v>(
         f.df_, f.write_blocks_f,
-        make_edgeless_graph<pi_version_v>(f.write_blocks_f.node_count()));
+        make_edgeless_view_of<pi_version_v>(f.write_blocks_f));
     const std::vector<uintlen_t> plain_x{plain.range()[x].begin(),
                                          plain.range()[x].end()};
     MJZ_TEST_SSA_UNPACK_CHECK(plain_x.empty()); // x writes only at B0

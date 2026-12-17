@@ -89,7 +89,7 @@ static void s03_phi_placement(fuzz_state_t &st) {
       std::vector<std::set<uintlen_t>> got_phi(size_t(f.var_count));
       for_each_phi_block_of_var<pi_version_v>(
           f.df_, f.write_blocks_f,
-          make_edgeless_graph<pi_version_v>(f.write_blocks_f.node_count()),
+          make_edgeless_view_of<pi_version_v>(f.write_blocks_f),
           [&](uintlen_t var, uintlen_t block) noexcept {
             if (var < f.var_count)
               got_phi[size_t(var)].insert(block);

@@ -119,7 +119,7 @@ calculate_supplier_routes(const auto &preds, const auto &dead_blocks,
       if (uintlen_t(pp) < nb && R.route[uintlen_t(pp)] == route_pending_v)
         ++pending_count[b];
   }
-  graph_ns::dedup_worklist_t<version_v> work{nb};
+  opt_ns::dedup_worklist_t<version_v> work{nb};
   for (uintlen_t b = 0; b < nb; ++b)
     if (R.route[b] == route_pending_v && !pending_count[b])
       work.push(b);

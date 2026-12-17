@@ -186,7 +186,7 @@ struct pi_func_t {
         calculate_write_blocks_of_var<pi_version_v>(var_count, events);
     phis_f = calculate_phis_of_block<pi_version_v>(
         df_, write_blocks_f,
-        make_edgeless_graph<pi_version_v>(write_blocks_f.node_count()));
+        make_edgeless_view_of<pi_version_v>(write_blocks_f));
     // per block : the source of the branch condition event ( op 4 )
     branch_source_of_block.assign(node_count, uintlen_t(-1));
     for (uintlen_t b = 0; b < node_count; ++b)

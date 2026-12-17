@@ -88,7 +88,7 @@ calculate_live_params(const auto &eligible, const auto &softs,
           }
     }
   }
-  graph_ns::dedup_worklist_t<version_v> work{n};
+  opt_ns::dedup_worklist_t<version_v> work{n};
   for (uintlen_t g = 0; g < n; ++g)
     if (eligible[g])
       work.push(g);

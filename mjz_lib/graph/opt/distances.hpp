@@ -22,15 +22,19 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 */
 
-#ifndef MJZ_SRC_GRAPH_distances_FILE_
-#define MJZ_SRC_GRAPH_distances_FILE_
+#ifndef MJZ_SRC_OPT_distances_FILE_
+#define MJZ_SRC_OPT_distances_FILE_
 #include "../csr.hpp"
 #include "../dijkstra.hpp"
 #include "../sequence.hpp"
+// the DAG-shortest-paths contract check rides rmas 's cycle_nodes (
+// a same-family cross-file call -- the explicit include keeps it off
+// the ADL crutch the root-namespace days used ) .
+#include "rmas.hpp"
 
 MJZ_EXPORT
 //
-namespace mjz::graph_ns {
+namespace mjz::graph_ns::opt_ns {
 
 /* ===== the distances layer ================================================
    the shortest-path family around dijkstra ' s positive-weight
@@ -388,5 +392,5 @@ MJZ_CX_FN eccentricity_result_t<version_v> calculate_eccentricities_unweighted(
       graph, [](uintlen_t, uintlen_t) noexcept {});
 }
 
-};     // namespace mjz::graph_ns
-#endif // MJZ_SRC_GRAPH_distances_FILE_
+};     // namespace mjz::graph_ns::opt_ns
+#endif // MJZ_SRC_OPT_distances_FILE_

@@ -22,14 +22,14 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 */
 
-#ifndef MJZ_SRC_GRAPH_mst_FILE_
-#define MJZ_SRC_GRAPH_mst_FILE_
+#ifndef MJZ_SRC_OPT_mst_FILE_
+#define MJZ_SRC_OPT_mst_FILE_
 #include "../csr.hpp"
 #include "../dsu.hpp"
 
 MJZ_EXPORT
 //
-namespace mjz::graph_ns {
+namespace mjz::graph_ns::opt_ns {
 
 /* ===== the minimum spanning tree / forest layer ==========================
    three classics , three determinism stories , one contract : the WEIGHT
@@ -345,5 +345,5 @@ calculate_minimum_spanning_forest_boruvka(
       [](weighted_edge_id_t<version_v, weight_t>) noexcept {});
 }
 
-};     // namespace mjz::graph_ns
-#endif // MJZ_SRC_GRAPH_mst_FILE_
+};     // namespace mjz::graph_ns::opt_ns
+#endif // MJZ_SRC_OPT_mst_FILE_

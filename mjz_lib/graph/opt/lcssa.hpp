@@ -22,14 +22,14 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 */
 
-#ifndef MJZ_SRC_GRAPH_lcssa_FILE_
-#define MJZ_SRC_GRAPH_lcssa_FILE_
+#ifndef MJZ_SRC_OPT_lcssa_FILE_
+#define MJZ_SRC_OPT_lcssa_FILE_
 #include "../csr.hpp"
 #include "../idf.hpp"
 
 MJZ_EXPORT
 //
-namespace mjz::graph_ns {
+namespace mjz::graph_ns::opt_ns {
 
 /* ===== the loop closed SSA exit layer ====================================
    THE MODEL : the client owns the loop membership ( is_in_loop ( block ) )
@@ -88,5 +88,5 @@ MJZ_CX_FN std::vector<uintlen_t> calculate_loop_exit_phi_blocks(
   filtered.erase(std::unique(filtered.begin(), filtered.end()), filtered.end());
   return filtered;
 }
-};     // namespace mjz::graph_ns
-#endif // MJZ_SRC_GRAPH_lcssa_FILE_
+};     // namespace mjz::graph_ns::opt_ns
+#endif // MJZ_SRC_OPT_lcssa_FILE_

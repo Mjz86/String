@@ -41,6 +41,7 @@ namespace instantiate_check_detail_ns {
 
 using namespace mjz;
 using namespace mjz::graph_ns;
+using namespace mjz::graph_ns::opt_ns;
 using namespace mjz::bstr_ns;
 using namespace mjz::bstr_ns::litteral_ns;
 using namespace mjz::bstr_ns::format_ns;
@@ -127,12 +128,12 @@ static void test_rw_blocks() noexcept {
 // 9 . for_each_phi_block_of_var (user kept calculate_blocks_of_phis too)
 static void test_phi_blocks(const forest_t &df) noexcept {
   forest_t wb{};
-  auto cnt = for_each_phi_block_of_var<>(
-      df, wb, make_edgeless_graph<version_t{}>(wb.node_count()),
-      [](auto &&...) noexcept {});
+  auto cnt = for_each_phi_block_of_var<>(df, wb,
+                                         make_edgeless_view_of<version_t{}>(wb),
+                                         [](auto &&...) noexcept {});
   sink += cnt;
-  auto res = calculate_blocks_of_phis<>(
-      df, wb, make_edgeless_graph<version_t{}>(wb.node_count()));
+  auto res = calculate_blocks_of_phis<>(df, wb,
+                                        make_edgeless_view_of<version_t{}>(wb));
   sink += res.edge_count();
 }
 

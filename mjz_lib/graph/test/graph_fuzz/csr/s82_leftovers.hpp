@@ -115,9 +115,9 @@ static void s82_leftovers(fuzz_state_t &st) {
         const auto df = make_basic_forest<pi_version_v>(df_rows);
         const auto wb = make_basic_forest<pi_version_v>(wrows);
         const auto got = calculate_phis_of_block<pi_version_v>(
-            df, wb, make_edgeless_graph<pi_version_v>(wb.node_count()));
+            df, wb, make_edgeless_view_of<pi_version_v>(wb));
         const auto bop = calculate_blocks_of_phis<pi_version_v>(
-            df, wb, make_edgeless_graph<pi_version_v>(wb.node_count()));
+            df, wb, make_edgeless_view_of<pi_version_v>(wb));
         const auto want = bop.make_inv(df.node_count());
         if (got.nodes_index != want.nodes_index || got.edges != want.edges)
           fail("ssa-phis-of-block", seed);
@@ -493,6 +493,80 @@ static void s82_leftovers(fuzz_state_t &st) {
       ws.pop_frame();
       if (ws.has_data())
         fail("wstack-drain", seed);
+    }
+    // ---- s82g : the secondary edgeless graph view ------------------
+    // the non-owning zero-arc face vs the owning make_edgeless_graph
+    // over a random primary : every CSR member the kernels read , the
+    // invariant , and the phi-placement seats through the view -- all
+    // must answer byte-identically .
+    {
+      const uintlen_t n2 = rng() % 8; // 0 included : the empty corner
+      std::vector<std::vector<uintlen_t>> rows2(n2);
+      for (uintlen_t b = 0; b < n2; ++b) {
+        const uintlen_t k = rng() % 4;
+        for (uintlen_t j = 0; j < k; ++j)
+          rows2[b].push_back(uintlen_t(rng() % (n2 ? n2 : 1)));
+      }
+      const auto primary = make_basic_forest<pi_version_v>(rows2);
+      const auto view = make_edgeless_view_of<pi_version_v>(primary);
+      const auto owning =
+          make_edgeless_graph<pi_version_v>(primary.node_count());
+      if (view.node_count() != primary.node_count() ||
+          view.node_count() != owning.node_count())
+        fail("edgeless-view-count", seed);
+      if (view.edge_count() != 0 || owning.edge_count() != 0)
+        fail("edgeless-view-arcs", seed);
+      if (!view.invariant() || !owning.invariant())
+        fail("edgeless-view-invariant", seed);
+      for (uintlen_t u : view.node_index_range()) {
+        if (view.begin_of_node(u) != 0 ||
+            !std::ranges::empty(view.range()[u]) ||
+            !std::ranges::empty(view.get_toes_of(u)))
+          fail("edgeless-view-row", seed);
+        if (!std::ranges::empty(owning.range()[u]))
+          fail("edgeless-owning-row", seed);
+      }
+      // the count form is a third spelling of the same face
+      const auto by_count =
+          make_edgeless_view<pi_version_v>(primary.node_count());
+      if (by_count.node_count() != view.node_count() ||
+          by_count.edge_count() != view.edge_count() || !by_count.invariant())
+        fail("edgeless-view-count-form", seed);
+      // the kernel seat : blocks-of-phis over a random DF forest ,
+      // the view and the owning graph as the secondary unpack forest
+      {
+        std::vector<std::vector<uintlen_t>> df_rows(n2);
+        for (uintlen_t b = 0; b < n2; ++b) {
+          const uintlen_t k = rng() % 3;
+          for (uintlen_t j = 0; j < k; ++j)
+            df_rows[b].push_back(uintlen_t(rng() % (n2 ? n2 : 1)));
+        }
+        const uintlen_t nvar = 1 + uintlen_t(rng() % 3);
+        std::vector<std::vector<uintlen_t>> wrows(nvar);
+        for (uintlen_t v = 0; v < nvar; ++v) {
+          const uintlen_t k = 1 + uintlen_t(rng() % 2);
+          for (uintlen_t j = 0; j < k; ++j)
+            wrows[v].push_back(uintlen_t(rng() % (n2 ? n2 : 1)));
+        }
+        const auto df = make_basic_forest<pi_version_v>(df_rows);
+        const auto wb = make_basic_forest<pi_version_v>(wrows);
+        const auto by_view = calculate_blocks_of_phis<pi_version_v>(
+            df, wb, make_edgeless_view_of<pi_version_v>(wb));
+        const auto by_owning = calculate_blocks_of_phis<pi_version_v>(
+            df, wb, make_edgeless_graph<pi_version_v>(wb.node_count()));
+        if (by_view.nodes_index != by_owning.nodes_index ||
+            by_view.edges != by_owning.edges)
+          fail("edgeless-view-phi-plain", seed);
+        const auto by_view_scc =
+            calculate_blocks_of_phis_scc_condenced<pi_version_v>(
+                df, wb, make_edgeless_view_of<pi_version_v>(wb));
+        const auto by_owning_scc =
+            calculate_blocks_of_phis_scc_condenced<pi_version_v>(
+                df, wb, make_edgeless_graph<pi_version_v>(wb.node_count()));
+        if (by_view_scc.nodes_index != by_owning_scc.nodes_index ||
+            by_view_scc.edges != by_owning_scc.edges)
+          fail("edgeless-view-phi-scc", seed);
+      }
     }
     g_checks++;
   }

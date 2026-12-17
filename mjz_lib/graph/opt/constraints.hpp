@@ -22,15 +22,15 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 */
 
-#ifndef MJZ_SRC_GRAPH_constraints_FILE_
-#define MJZ_SRC_GRAPH_constraints_FILE_
+#ifndef MJZ_SRC_OPT_constraints_FILE_
+#define MJZ_SRC_OPT_constraints_FILE_
 #include "../csr.hpp"
 #include "../scc.hpp"
 #include "use_lists.hpp"
 
 MJZ_EXPORT
 //
-namespace mjz::graph_ns {
+namespace mjz::graph_ns::opt_ns {
 
 // the difference constraint model : every edge j -> i with the ( signed )
 // weight w carries the constraint x[ i ] <= x[ j ] + w . the whole system is
@@ -235,5 +235,5 @@ MJZ_CX_FN std::vector<dist_t> calculate_difference_constraint_bounds_checked(
     *cycle_witness = std::move(ret.second);
   return std::move(ret.first);
 }
-};     // namespace mjz::graph_ns
-#endif // MJZ_SRC_GRAPH_constraints_FILE_
+};     // namespace mjz::graph_ns::opt_ns
+#endif // MJZ_SRC_OPT_constraints_FILE_

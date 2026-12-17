@@ -22,14 +22,14 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 */
 
-#ifndef MJZ_SRC_GRAPH_lcm_FILE_
-#define MJZ_SRC_GRAPH_lcm_FILE_
+#ifndef MJZ_SRC_OPT_lcm_FILE_
+#define MJZ_SRC_OPT_lcm_FILE_
 #include "../csr.hpp"
 #include "use_lists.hpp"
 
 MJZ_EXPORT
 //
-namespace mjz::graph_ns {
+namespace mjz::graph_ns::opt_ns {
 
 /* ===== the monotone block dataflow worklist =============================
    THE MODEL : the client owns the equations — run_block ( block ) rewrites
@@ -386,5 +386,5 @@ MJZ_CX_FN pair_t<uintlen_t, uintlen_t> calculate_lazy_code_motion(
   }
   return ret;
 }
-};     // namespace mjz::graph_ns
-#endif // MJZ_SRC_GRAPH_lcm_FILE_
+};     // namespace mjz::graph_ns::opt_ns
+#endif // MJZ_SRC_OPT_lcm_FILE_

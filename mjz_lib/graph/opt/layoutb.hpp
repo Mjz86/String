@@ -29,7 +29,7 @@ SOFTWARE.
 
 MJZ_EXPORT
 //
-namespace mjz::graph_ns {
+namespace mjz::graph_ns::opt_ns {
 
 /* ===== the saturating block frequency fixpoint ==========================
    THE MODEL : every entry block carries entry_weight ; every edge carries
@@ -192,5 +192,5 @@ calculate_block_layout(const basic_forest_t<version_v, R1> &succs_of_node_,
   }
   return order;
 }
-};     // namespace mjz::graph_ns
+};     // namespace mjz::graph_ns::opt_ns
 #endif // MJZ_SRC_GRAPH_layout_FILE_

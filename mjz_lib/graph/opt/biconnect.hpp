@@ -22,13 +22,13 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 */
 
-#ifndef MJZ_SRC_GRAPH_biconnect_FILE_
-#define MJZ_SRC_GRAPH_biconnect_FILE_
+#ifndef MJZ_SRC_OPT_biconnect_FILE_
+#define MJZ_SRC_OPT_biconnect_FILE_
 #include "../csr.hpp"
 
 MJZ_EXPORT
 //
-namespace mjz::graph_ns {
+namespace mjz::graph_ns::opt_ns {
 
 /* ===== the connectivity layer =============================================
    the undirected classics over a SYMMETRIC CSR graph : every
@@ -352,5 +352,5 @@ calculate_k_cores(const basic_forest_t<version_v, R> &graph) noexcept {
       graph, [](uintlen_t, uintlen_t) noexcept {});
 }
 
-};     // namespace mjz::graph_ns
-#endif // MJZ_SRC_GRAPH_biconnect_FILE_
+};     // namespace mjz::graph_ns::opt_ns
+#endif // MJZ_SRC_OPT_biconnect_FILE_

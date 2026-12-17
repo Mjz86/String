@@ -22,13 +22,13 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 */
 
-#ifndef MJZ_SRC_GRAPH_flow_FILE_
-#define MJZ_SRC_GRAPH_flow_FILE_
+#ifndef MJZ_SRC_OPT_flow_FILE_
+#define MJZ_SRC_OPT_flow_FILE_
 #include "../csr.hpp"
 
 MJZ_EXPORT
 //
-namespace mjz::graph_ns {
+namespace mjz::graph_ns::opt_ns {
 
 /* ===== the flow layer =======================================================
    dinic ' s maximum flow over a CSR digraph with per-edge capacities ,
@@ -566,5 +566,5 @@ calculate_min_cost_flow(uintlen_t source, uintlen_t sink,
       flow_limit, [](cap_t) noexcept {});
 }
 
-};     // namespace mjz::graph_ns
-#endif // MJZ_SRC_GRAPH_flow_FILE_
+};     // namespace mjz::graph_ns::opt_ns
+#endif // MJZ_SRC_OPT_flow_FILE_

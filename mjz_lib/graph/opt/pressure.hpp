@@ -22,13 +22,13 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 */
 
-#ifndef MJZ_SRC_GRAPH_pressure_FILE_
-#define MJZ_SRC_GRAPH_pressure_FILE_
+#ifndef MJZ_SRC_OPT_pressure_FILE_
+#define MJZ_SRC_OPT_pressure_FILE_
 #include "../csr.hpp"
 
 MJZ_EXPORT
 //
-namespace mjz::graph_ns {
+namespace mjz::graph_ns::opt_ns {
 
 /* ===== the live range pressure profile ==================================
    THE MODEL : the client owns the time line ( 0 .. point_count ) and the
@@ -316,5 +316,5 @@ MJZ_CX_FN bool calculate_live_range_splits(
   }
   return true;
 }
-};     // namespace mjz::graph_ns
-#endif // MJZ_SRC_GRAPH_pressure_FILE_
+};     // namespace mjz::graph_ns::opt_ns
+#endif // MJZ_SRC_OPT_pressure_FILE_

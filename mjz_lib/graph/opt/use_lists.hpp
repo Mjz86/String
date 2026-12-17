@@ -22,13 +22,13 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 */
 
-#ifndef MJZ_SRC_GRAPH_use_lists_FILE_
-#define MJZ_SRC_GRAPH_use_lists_FILE_
+#ifndef MJZ_SRC_OPT_use_lists_FILE_
+#define MJZ_SRC_OPT_use_lists_FILE_
 #include "../csr.hpp"
 
 MJZ_EXPORT
 //
-namespace mjz::graph_ns {
+namespace mjz::graph_ns::opt_ns {
 
 /* ===== the dedup worklist =================================================
    THE MODEL : a FIFO of index ids over a fixed id space , where an id is
@@ -221,5 +221,5 @@ make_phi_user_lists(const basic_forest_t<version_v, Rpr> &preds_of_block,
   }
   return pair_t{std::move(row), std::move(users)};
 };
-};     // namespace mjz::graph_ns
-#endif // MJZ_SRC_GRAPH_use_lists_FILE_
+};     // namespace mjz::graph_ns::opt_ns
+#endif // MJZ_SRC_OPT_use_lists_FILE_

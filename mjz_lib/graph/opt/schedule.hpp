@@ -22,15 +22,15 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 */
 
-#ifndef MJZ_SRC_GRAPH_schedule_FILE_
-#define MJZ_SRC_GRAPH_schedule_FILE_
+#ifndef MJZ_SRC_OPT_schedule_FILE_
+#define MJZ_SRC_OPT_schedule_FILE_
 #include "../../uintN.hpp"
 #include "../csr.hpp"
 #include "../scc.hpp"
 #include "constraints.hpp"
 MJZ_EXPORT
 //
-namespace mjz::graph_ns {
+namespace mjz::graph_ns::opt_ns {
 
 /* ===== the critical path list schedule ==================================
    THE MODEL : the client owns the nodes , the dependence digraph ( row n =
@@ -543,5 +543,5 @@ MJZ_CX_FN uintlen_t calculate_recurrence_mii(
   // ceil ( the monotone commute ) .
   return uintlen_t((uint64_t(p) + uint64_t(q) - 1) / uint64_t(q));
 }
-};     // namespace mjz::graph_ns
-#endif // MJZ_SRC_GRAPH_schedule_FILE_
+};     // namespace mjz::graph_ns::opt_ns
+#endif // MJZ_SRC_OPT_schedule_FILE_

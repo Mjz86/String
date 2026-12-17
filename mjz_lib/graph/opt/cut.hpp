@@ -22,14 +22,14 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 */
 
-#ifndef MJZ_SRC_GRAPH_cut_FILE_
-#define MJZ_SRC_GRAPH_cut_FILE_
+#ifndef MJZ_SRC_OPT_cut_FILE_
+#define MJZ_SRC_OPT_cut_FILE_
 #include "../csr.hpp"
 #include "flow.hpp"
 
 MJZ_EXPORT
 //
-namespace mjz::graph_ns {
+namespace mjz::graph_ns::opt_ns {
 
 /* ===== the cut layer ========================================================
    the s-t minimum cut is flow.hpp ' s calculate_st_min_cut ; this
@@ -713,5 +713,5 @@ calculate_maximum_weight_closure(const basic_forest_t<version_v, R> &graph,
       });
 }
 
-};     // namespace mjz::graph_ns
-#endif // MJZ_SRC_GRAPH_cut_FILE_
+};     // namespace mjz::graph_ns::opt_ns
+#endif // MJZ_SRC_OPT_cut_FILE_

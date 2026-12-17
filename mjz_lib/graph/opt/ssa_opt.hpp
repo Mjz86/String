@@ -21,15 +21,15 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 */
 
-#ifndef MJZ_SRC_GRAPH_ssa_opt_FILE_
-#define MJZ_SRC_GRAPH_ssa_opt_FILE_
+#ifndef MJZ_SRC_OPT_ssa_opt_FILE_
+#define MJZ_SRC_OPT_ssa_opt_FILE_
 #include "../search.hpp"
 #include "../ssa.hpp"
 #include "use_lists.hpp"
 
 MJZ_EXPORT
 //
-namespace mjz::graph_ns {
+namespace mjz::graph_ns::opt_ns {
 
 /* ============ constant propagation ( generic sparse conditional ) ========
  * a Wegman Zadeck style sparse conditional constant propagation over the
@@ -891,5 +891,5 @@ merge_straight_line_blocks(const basic_forest_t<version_v, Rsu> &succs_of_block,
   return merged_forest;
 }
 
-} // namespace mjz::graph_ns
-#endif // MJZ_SRC_GRAPH_ssa_opt_FILE_
+} // namespace mjz::graph_ns::opt_ns
+#endif // MJZ_SRC_OPT_ssa_opt_FILE_

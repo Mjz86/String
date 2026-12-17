@@ -22,8 +22,8 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 */
 
-#ifndef MJZ_SRC_GRAPH_rmas_FILE_
-#define MJZ_SRC_GRAPH_rmas_FILE_
+#ifndef MJZ_SRC_OPT_rmas_FILE_
+#define MJZ_SRC_OPT_rmas_FILE_
 #include "../csr.hpp"
 #include "../dom.hpp"
 #include "../scc.hpp"
@@ -32,7 +32,7 @@ SOFTWARE.
 
 MJZ_EXPORT
 //
-namespace mjz::graph_ns {
+namespace mjz::graph_ns::opt_ns {
 
 /* ===== the minimum arc set layer ===========================================
    the least arcs to REMOVE so nothing cycles , and the least to KEEP
@@ -1018,6 +1018,14 @@ template <version_t version_v> struct minimum_equivalent_arc_set_result_t {
   uintlen_t approx_scc_arcs{};
 };
 
+// forward : the exact inter-component pass below rides the plain
+// TR face defined at the file 's tail ( a same-file dependent call --
+// the explicit declaration keeps it off the ADL crutch ) .
+template <version_t version_v, class R>
+MJZ_CX_FN transitive_reduction_result_t<version_v>
+calculate_transitive_reduction_dag(
+    const basic_forest_t<version_v, R> &graph) noexcept;
+
 template <version_t version_v, class R>
 MJZ_CX_FN minimum_equivalent_arc_set_result_t<version_v>
 calculate_minimum_equivalent_arc_set_events(
@@ -1295,5 +1303,5 @@ calculate_minimum_equivalent_arc_set(
       graph, [](uintlen_t) noexcept {});
 }
 
-};     // namespace mjz::graph_ns
-#endif // MJZ_SRC_GRAPH_rmas_FILE_
+};     // namespace mjz::graph_ns::opt_ns
+#endif // MJZ_SRC_OPT_rmas_FILE_

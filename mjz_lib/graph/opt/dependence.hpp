@@ -22,13 +22,13 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 */
 
-#ifndef MJZ_SRC_GRAPH_dependence_FILE_
-#define MJZ_SRC_GRAPH_dependence_FILE_
+#ifndef MJZ_SRC_OPT_dependence_FILE_
+#define MJZ_SRC_OPT_dependence_FILE_
 #include "../csr.hpp"
 
 MJZ_EXPORT
 //
-namespace mjz::graph_ns {
+namespace mjz::graph_ns::opt_ns {
 
 /* ===== the gcd dependence test ==========================================
    THE MODEL : two accesses to the same array , both constant strides per
@@ -110,5 +110,5 @@ MJZ_CX_FN std::vector<uintlen_t> calculate_dependence_distribution(
   }
   return segment_of;
 }
-};     // namespace mjz::graph_ns
-#endif // MJZ_SRC_GRAPH_dependence_FILE_
+};     // namespace mjz::graph_ns::opt_ns
+#endif // MJZ_SRC_OPT_dependence_FILE_

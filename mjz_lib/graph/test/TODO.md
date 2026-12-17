@@ -32,12 +32,12 @@
 - [ ] calculate_strongly_connected_components_analisis ( line 249 ) : the transform / filter view is consumed TWICE ( the count walk then the fill walk ) -- a materialized ( from-scc , to-scc ) pair arena would make ...
 - [ ] calculate_strongly_connected_components_cacon_analisis ( line 288 ) : the per-row `std::ranges::sort` pays O ( m log m ) -- a bucket / counting pass over the component ids ( they are a dense [ 0 , scc-count ) key , ...
 
-### biconnect.hpp -- origin: fix
+### opt/biconnect.hpp -- origin: fix
 - [ ] detail::biconnect_dfs_ ( line 76 ) : delete child_count; extract the close-bcc pop loop into one lambda; record each walked arc's twin (or build a twin table) so the events-face ...
 - [ ] calculate_biconnectivity_events ( line 184 ) : build a one-pass twin_of_arc table (the flow.hpp 2i/2i^1 pairing is the library's own answer) or push both arcs during the DFS; fold seen/touch ...
 - [ ] calculate_biconnectivity ( line 261 ) : none beyond the kernel's; a zero_init_* client-storage face would match main-branch canon.
 
-### cut.hpp -- origin: fix
+### opt/cut.hpp -- origin: fix
 - [ ] calculate_global_min_cut_undirected_events ( line 94 ) : heap/bucket maximum-adjacency order for sparse graphs (O(nm + n² log n)); have_best flag like the directed sibling instead of the -1 sentinel; ...
 - [ ] calculate_global_min_cut_directed_events ( line 205 ) : Ho-Orlin style sweep, or at minimum reuse one residual_graph_t across the t loop; document the flow-count in the banner.
 - [ ] calculate_max_cut_bruteforce ( line 263 ) : gray-code enumeration with O(deg) delta per step if this ever becomes perf-relevant; state the n<=31 domain in the banner, not only the assert.
@@ -51,7 +51,7 @@
 - [ ] calculate_gomory_hu_tree ( line 708 ) : none beyond the kernel's.
 - [ ] calculate_maximum_weight_closure ( line 721 ) : none beyond the kernel's.
 
-### euler.hpp -- origin: fix
+### opt/euler.hpp -- origin: fix
 - [ ] detail::euler_one_piece_ ( line 71 ) : hoist a make_dsu(n) helper shared with mst.hpp; the has_edge mask could be computed by the callers from degrees they already hold.
 - [ ] detail::euler_walk_directed_ ( line 106 ) : none pressing; a paired frame is a micro-optimization only.
 - [ ] detail::euler_consume_twin_ ( line 141 ) : build a twin_of_arc table once per graph (O(E)) in the walk, or per-head "next candidate" cursors; makes the undirected walk O(V+E).
@@ -65,7 +65,7 @@
 - [ ] calculate_eulerian_circuit_undirected ( line 419 ) : none beyond the kernel's.
 - [ ] calculate_eulerian_path_undirected ( line 426 ) : none beyond the kernel's.
 
-### flow.hpp -- origin: fix
+### opt/flow.hpp -- origin: fix
 - [ ] detail::residual_graph_t::make ( line 105 ) : free edge_from/edge_to after build (or derive from arc_to); skip or clamp junk targets per the CSR contract (or assert them like cut.hpp's ...
 - [ ] detail::residual_graph_t::reachable_side ( line 148 ) : ride dedup_worklist_t (side flags + ring in one arena).
 - [ ] detail::dinic_run_ ( line 171 ) : generalize search.hpp's calculate_breadth_first_levels_no_parent over row ranges and ride it; stop the level BFS at the sink's level.
@@ -77,7 +77,7 @@
 - [ ] calculate_st_min_cut ( line 541 ) : none beyond the kernel's.
 - [ ] calculate_min_cost_flow ( line 556 ) : none beyond the kernel's.
 
-### matching.hpp -- origin: fix
+### opt/matching.hpp -- origin: fix
 - [ ] detail::bipartite_augmenting_walk_ ( line 91 ) : offer an optional frame mark (or document loudly) that policies must consume; the trail pop condition deserves a comment tying it to the root frame.
 - [ ] calculate_maximum_bipartite_matching_events ( line 141 ) : consume on retreat (retire exhausted lefts' dist) or mark rights visited per phase -- restores the textbook O(E) per phase; stop the BFS at the ...
 - [ ] calculate_maximum_bipartite_matching_kuhn_events ( line 218 ) : drop the +1 slot; note in the banner that this engine, not HK, is the safe default until HK gets consumption marks.
@@ -89,7 +89,7 @@
 - [ ] calculate_maximum_bipartite_matching_kuhn ( line 581 ) : none beyond the engine's.
 - [ ] calculate_maximum_matching ( line 599 ) : none beyond the solver's.
 
-### mst.hpp -- origin: fix
+### opt/mst.hpp -- origin: fix
 - [ ] calculate_minimum_spanning_forest_kruskal_events ( line 71 ) : ( the weighted face ) : extract make_from_of_edge shared with boruvka; junk edges still enter the sort (harmless, but worth a comment).
 - [ ] calculate_minimum_spanning_forest_prim_events ( line 118 ) : ( the weighted face , this session ): make the seed tiebreak explicit for symmetry (or comment the rows-are-ascending argument where it is relied on).
 - [ ] calculate_minimum_spanning_forest_boruvka_events ( line 188 ) : ( the weighted face , this session ): cache the weights once (one table, or sort (w,id) pairs up front like kruskal); share make_from_of_edge with ...
@@ -97,66 +97,65 @@
 - [ ] calculate_minimum_spanning_forest_prim ( line 285 ) : none beyond the kernel's.
 - [ ] calculate_minimum_spanning_forest_boruvka ( line 300 ) : none beyond the kernel's.
 
-### mjz_lib/graph/distances.hpp -- origin: fix
-- [ ] calculate_shortest_path_maybe_negative_events ( line 74 ) : ride `dedup_worklist_t` (use_lists.hpp) for the poison flood instead of the hand-rolled stack; optionally skip the verdict round when the last ...
-- [ ] calculate_all_pairs_shortest_paths_events ( line 165 ) : none urgent; consider an `on_row(source)` event or a per-row face so the source index is explicit; n*n as size_t.
-- [ ] calculate_dag_shortest_paths_events ( line 220 ) : document the clean-rows contract at the signature ( or make the chain junk-tolerant end-to-end -- a deliberate change, the scc kernel is ...
-- [ ] calculate_eccentricities_unweighted_events ( line 279 ) : reuse or extract a BFS-levels kernel with client-hoisted buffers (search.hpp already owns the algorithm); replace the `all` scan with a reached ...
+### opt/distances.hpp -- origin: fix
+- [ ] calculate_shortest_path_maybe_negative_events ( line 80 ) : ride `dedup_worklist_t` (opt/use_lists.hpp) for the poison flood instead of the hand-rolled stack; optionally skip the verdict round when the last ...
+- [ ] calculate_all_pairs_shortest_paths_events ( line 170 ) : none urgent; consider an `on_row(source)` event or a per-row face so the source index is explicit; n*n as size_t.
+- [ ] calculate_dag_shortest_paths_events ( line 225 ) : document the clean-rows contract at the signature ( or make the chain junk-tolerant end-to-end -- a deliberate change, the scc kernel is ...
+- [ ] calculate_eccentricities_unweighted_events ( line 284 ) : reuse or extract a BFS-levels kernel with client-hoisted buffers (search.hpp already owns the algorithm); replace the `all` scan with a reached ...
 - [ ] calculate_dag_shortest_paths ( line 370 ) : fix the kernel it delegates to.
 
-### mjz_lib/graph/constraints.hpp -- origin: fix
+### opt/constraints.hpp -- origin: fix
 - [ ] constraint_inf<version_v, dist_t> ( line 44 ) : document the weight-range precondition (|w| << inf) on the solver, or derive inf from the actual weight range.
 - [ ] calculate_difference_constraint_bounds_checked ( line 230 ) : none; optionally name it `..._with_witness` for symmetry with the events/plain naming discipline.
 
-### mjz_lib/graph/dependence.hpp -- origin: fix
+### opt/dependence.hpp -- origin: fix
 - [ ] gcd_dependence_impossible ( line 44 ) : promote the size-equality assert to the requires clause; take the coefficient ranges as `auto&&` with a sized-range contract; document/verify the ...
 - [ ] calculate_dependence_distribution ( line 77 ) : none required; optionally accept a plain range-of-ranges or predicate face for symmetry with the other kernels.
 
 ### idf.hpp -- origin: main
-- [ ] calculate_iterated_dominance_frontiers_given_dominance_frontiers_callbacked ( line 231 ) : state the found_idf contract in a requires-clause ( the family 's other callback kernels carry one -- the plain kernel 's banner does not name the ...
+- [ ] calculate_iterated_dominance_frontiers_given_dominance_frontiers_callbacked ( line 225 ) : state the found_idf contract in a requires-clause ( the family 's other callback kernels carry one -- the plain kernel 's banner does not name the ...
+- [ ] calculate_iterated_dominance_frontiers_given_dominance_frontiers_callbacked_scc_condenced ( line 273 ) : the found_idf contract is not stated in a requires-clause ( the same gap the callbacked kernel above carries ) ; the returned count is COMPONENT ...
 
-### idfscc.hpp -- origin: fix ( the idfscc landing round , the author 's collect )
-- [ ] calculate_iterated_dominance_frontiers_given_dominance_frontiers_callbacked_scc_condenced ( line 36 ) : the found_idf contract is not stated in a requires-clause ( the same gap idf.hpp 's callbacked kernel carries ) ; the returned count is COMPONENT ...
-- [ ] calculate_blocks_of_phis_scc_condenced ( line 83 ) : the `total_pair_count` accumulator counts component emissions then dies unused ( the plain family 's own vestige -- drop it or count the expanded ...
-- [ ] calculate_phis_of_block_scc_condenced ( line 112 ) : none beyond the driver 's ( the inversion rides the canonical make_inv ) .
+### ssa.hpp -- origin: main ( the condensed drivers re-seated here )
+- [ ] calculate_blocks_of_phis_scc_condenced ( line 127 ) : the `total_pair_count` accumulator counts component emissions then dies unused ( the plain family 's own vestige -- drop it or count the expanded ...
 
-### mjz_lib/graph/layout.hpp -- origin: fix
+### opt/layoutb.hpp -- origin: fix
 - [ ] calculate_block_frequencies ( line 45 ) : state the (pseudo-polynomial worst case / near-linear typical) complexity in the banner; if cap is small, consider iterating in rounds with an ...
 
-### mjz_lib/graph/lcm.hpp -- origin: fix
+### opt/lcm.hpp -- origin: fix
 - [ ] run_monotone_block_dataflow ( line 51 ) : none needed; optionally expose a `seed_subset` parameter so callers with known-hot roots can skip full seeding (lcm's four systems all seed ...
 - [ ] calculate_lazy_code_motion ( line 126 ) : extract the meet into two forms (row copy meet + per-neighbor binary meet) and reuse both here; zero the tail word once at packing time in every ...
 
-### mjz_lib/graph/lcssa.hpp -- origin: fix
+### opt/lcssa.hpp -- origin: fix
 - [ ] calculate_loop_exit_phi_blocks ( line 49 ) : fold the outside-filter into the merge (merge_while_filtered) to drop one vector; reserve exits; one banner sentence stating the junk-query ...
 
-### mjz_lib/graph/pressure.hpp -- origin: fix
+### opt/pressure.hpp -- origin: fix
 - [ ] calculate_live_range_splits ( line 106 ) : extract a `detail::` binary heap kernel (push/pop/comparator) reusable by future priority sweeps; consider one arena for the per-range scalar ...
 
-### mjz_lib/graph/shrinkwrap.hpp -- origin: fix
+### opt/shrinkwrap.hpp -- origin: fix
 - [ ] calculate_shrink_wrapping ( line 60 ) : extract the shared packed-row matrix helper (rows + row_of + set_bit/has_bit) into a detail header for lcm/shrinkwrap/any future bit-row dataflow; ...
 
-### mjz_lib/graph/bits.hpp -- origin: fix
+### opt/bits.hpp -- origin: fix
 - [ ] run_known_bits_analysis ( line 64 ) : constrain `events_of_block` (sized range of events per block) in the requires clause; state the O(n_bits * U) derived bound in the banner; the ...
 - [ ] run_demanded_bits_analysis ( line 191 ) : same extraction as the forward engine (shared driver); factor the valid-source guard into one helper used by both the key lambda and run_event; ...
 
-### rmas.hpp -- origin: fix
+### opt/rmas.hpp -- origin: fix
 - [ ] calculate_minimum_feedback_arc_set_events ( line 106 ) : materialize weights into ONE flat nedges arena once (wof cost is paid O(2^V*E) times today); bit-pack `choice` (5 bits/entry) or fold it into f's ...
 - [ ] detail::make_guarded_preds_ ( line 343 ) : if more kernels need it, promote beside csr.hpp's `make_inv`/`make_inv_ibij` as a shared guarded face (the comment at l.336-339 already explains ...
 - [ ] calculate_minimum_feedback_arc_set_reducible_given_dominators_events ( line 367 ) : (1) extract build_network/net_paths into detail kernels (or a loop-network layer) with a hoisted reusable member_id scratch filled only for region ...
-- [ ] calculate_minimum_feedback_arc_set_reducible_events ( line 905 ) : pass the already-built preds through (or an optional preds param) to kill the double transpose; consider matching the other range faces' ...
-- [ ] calculate_cycle_nodes ( line 931 ) : none beyond maybe folding into scc.hpp's family.
-- [ ] calculate_transitive_reduction_dag_events ( line 955 ) : hoist one reusable `arcs` scratch instead of per-node vectors; consider skipping ...
-- [ ] calculate_minimum_equivalent_arc_set_events ( line 1033 ) : replace the C^2 seen table with sort-dedup or a reusable hash/dedup ...
+- [ ] calculate_minimum_feedback_arc_set_reducible_events ( line 901 ) : pass the already-built preds through (or an optional preds param) to kill the double transpose; consider matching the other range faces' ...
+- [ ] calculate_cycle_nodes ( line 921 ) : none beyond maybe folding into scc.hpp's family.
+- [ ] calculate_transitive_reduction_dag_events ( line 945 ) : hoist one reusable `arcs` scratch instead of per-node vectors; consider skipping ...
+- [ ] calculate_minimum_equivalent_arc_set_events ( line 1031 ) : replace the C^2 seen table with sort-dedup or a reusable hash/dedup ...
 
-### schedule.hpp -- origin: fix
+### opt/schedule.hpp -- origin: fix
 - [ ] calculate_critical_path_list_schedule ( line 52 ) : (1) guard junk deps (or route through a guarded transpose like rmas.hpp's make_guarded_preds_) per the junk-tolerance contract; (2) extract the ...
 - [ ] calculate_recurrence_mii ( line 294 ) : pack the three layer tables into one (n+1)*n cell array ({latency, ...
 
-### ssa_debug.hpp -- origin: fix
+### opt/ssa_debug.hpp -- origin: fix
 - [ ] for_each_source_live_range ( line 131 ) : spell the reflow_plan layout as a named concept/assert at the top (first_section + global_event indexing is easy to get wrong); if a client runs ...
 
-### ssa_opt.hpp -- origin: fix
+### opt/ssa_opt.hpp -- origin: fix
 - [ ] out_degree_mask_truncated_ ( line 80 ) : if 64+ out edges ever matter, the branch mask model needs a callback face instead of a word; document that ceiling at the interpret_branch contract.
 - [ ] run_constant_propagation ( line 114 ) : delete block_mask (dead allocation); note or reuse that make_event_use_lists already yields block_of_ordinal (the local source_of_ordinal walk is ...
 - [ ] eliminate_dead_code ( line 328 ) : none on the driver.
@@ -169,7 +168,7 @@
 
 ### opt/ai.hpp -- origin: fix
 - [ ] edge_state_at ( line 51 ) : take a client out-row (uninit_* discipline) with a thin vector-returning plain face; make the junk row actually bottom or fix the comment.
-- [ ] solve_forward ( line 67 ) : ride dedup_worklist_t (graph/use_lists.hpp) to propagate dirty succs only -- sweeps then cost the changed region; state the callback face as a ...
+- [ ] solve_forward ( line 67 ) : ride dedup_worklist_t (opt/use_lists.hpp) to propagate dirty succs only -- sweeps then cost the changed region; state the callback face as a ...
 
 ### opt/alias.hpp -- origin: fix
 - [ ] resolve_single_ids ( line 56 ) : build the copy graph once (event_use_lists_t or a basic_forest_t over the records) and ride graph/sequence.hpp topological order, or a ...
