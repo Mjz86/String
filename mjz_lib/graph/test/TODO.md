@@ -228,6 +228,7 @@
 ### opt/liveness.hpp -- origin: fix
 - [ ] calculate_block_liveness<version_v> ( line 67 ) : flatten to one `std::vector<char>`/bit-packed arena of nb x n_vars (or uint64 words), OR/compare word-wise; switch to a reverse-CFG worklist ...
 - [ ] calculate_interference_rows<version_v> ( line 119 ) : word-wise live sets shared with the liveness kernel ( extract the backward scan as one for_each_site_backward helper used by both functions -- they are the same walk twice ) .
+- [ ] both adapters ( the graph_user round ) : the row args are SIZED ranges ( `.size()` on succs_rows / entry_defs ) with no requires-clause saying so -- a C-array-of-rows caller ( fine for make_basic_forest ) dies inside the kernel ; state the sized-range contract at the signature .
 
 ### opt/linform.hpp -- origin: fix
 - [ ] lin_term ( line 72 ) : optional: std::ranges::lower_bound for the find/insert point (one search instead of find-then-insert).

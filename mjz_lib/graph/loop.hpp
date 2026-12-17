@@ -39,7 +39,7 @@ MJZ_CX_FN treversal_result_t<version_v>
 calculate_natural_loops_with_header_given_dominance_intervals(
     interval_begin_t &&interval_begin, interval_end_t &&interval_end,
     const basic_forest_t<version_v, R2> &preds_of_node,
-    bool count_zero_sized_headers) noexcept {
+    bool emit_the_empty_loop_for_non_header_block) noexcept {
   auto preds = preds_of_node.range();
   treversal_result_t<version_v> ret{};
   uintlen_t total_node_count = preds_of_node.node_count();
@@ -85,7 +85,8 @@ calculate_natural_loops_with_header_given_dominance_intervals(
         ret.edges.push_back(pred);
       }
     }
-    if (ret.edges.size() == loop_start_offset && count_zero_sized_headers) {
+    if (ret.edges.size() == loop_start_offset &&
+        emit_the_empty_loop_for_non_header_block) {
       ret.nodes_index.push_back(loop_start_offset);
     }
     for (uintlen_t i : std::views::iota(loop_start_offset, ret.edges.size())) {

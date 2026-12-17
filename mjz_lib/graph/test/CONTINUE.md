@@ -1,8 +1,8 @@
-# CONTINUE -- next-session state ( fix branch , the minijzc realign round : all three consumer trees re-vendored to the fix tip , the moved-kernel + third-forest call sites re-seated )
+# CONTINUE -- next-session state ( fix branch , the quality-comparison round : OPT_VS_GRAPH.md + the simple user ( graph_user.hpp / graph_user_report.md , re-seated per the 0ac0632 ask ) , the author 's asks answered )
 
 > **IMPORTANT.md IS A MUST READ** -- every session starts there ( the
-> author 's 79deb7b ruling ) ; its pitfalls + its loop + its archive
-> contract are not optional .
+author 's 79deb7b ruling ) ; its pitfalls + its loop + its archive
+contract are not optional .
 
 read this first , then ` git log --oneline -8 ` to see where we are .
 the shape ( the 3071087 ask ) : the state first , the next steps ,
@@ -10,60 +10,48 @@ the protocol , then the compact one-line ledger .
 
 ## where the work stands
 
-- repo : https://github.com/Mjz86/String , branch fix , at f9ce4fe ( the
-  author 's adoption of the opt-realignment + edgeless-view round as
-  d2c4d5d , his 469e862 / 26b2501 / ed28368 collect , and the u128
-  std::ranges::size casts ( e3b2453 / 895a5e5 ) + the IMPORTANT.md
-  background-runners protocol line ( f9ce4fe ) ) . the round 's own
-  work is DOCS ONLY on this side ( the ledger + the round record ) :
-  the realign ask lives in the minijzc repo ( below ) .
-- THE AUTHOR 'S DEC-17 COLLECT ( now fully adopted ) : idfscc.hpp
-  REMOVED ( its four faces reallocated into idf.hpp / ssa.hpp ) ; the
-  idf/ssa ABI round ( the third unpack forest REQUIRED , the
-  two-forest forwarding faces GONE ) ; the 20 kernel files MOVED to
-  graph/opt/ under graph_ns::opt_ns ; the secondary edgeless graph
-  view ( the author 's variant : zero_transform_of_t + zeros_view_t
-  + make_zeros_view in base.hpp , edgeless_view_t /
-  make_edgeless_view / make_edgeless_view_of / make_edgeless_graph in
-  csr.hpp ) ; the u128 casts at every std::ranges::size seat in csr .
-- THE MINIJZC REALIGN ( the ask : " now realign minijzc with the
-  latest fix br " ) : all three consumer trees re-vendored to
-  f9ce4fe ( main 's clone at mjz_lib/ , lox 's flat copy at
-  src/mjz_lib/ , qhi 's clone at mjz_lib/ ) ; main 's consumer fixes
-  : the 43 moved-kernel reaches re-seated opt_ns::-qualified
-  ( fuzz_graphs ) + the REQUIRED third forest riding
-  make_edgeless_view_of at every absent-unpack seat ( ssa_generic 's
-  condensed ride , the fuzz_kernels differential seats , the units
-  TU 's seven seats ) ; lox 's three two-arg seats the same fix ;
-  qhi ZERO changes ( already two-range ) . gates green everywhere
-  ( main 6495/0 + selftest 208/0 + demo 206/0 + the fuzz windows +
-  fuzz-kernels 8000 + the vendored AES 54,028/0 ; lox 46/0 + corpus
-  10/0 + the book 's codes ; qhi 57/0 + ltest 127/0 + lfuzz 57804/0
-  ) . see the minijzc repo 's CONTINUE/SUMMARY for the round record .
-- the gates ( the String side , re-run after the author 's u128 fix
-  ) : the one-call pipeline battery + fuzz windows green ( the
-  session 's close ) ; the strict face ( g++ -O2 -fsyntax-only , the
-  IMPORTANT.md warning set ) 0 diagnostics .
+- repo : https://github.com/Mjz86/String , branch fix , at the
+  quality-comparison round 's commit ( the author 's 2272a84 tip +
+  this round 's docs + the user TU -- see the ledger below for the
+  exact shape ) .
+- THE QUALITY COMPARISON ( the author 's 8a08e8f ask ) : DELIVERED at
+  mjz_lib/graph/test/OPT_VS_GRAPH.md -- the ALGO-catalog rating
+  aggregates ( root 78.0 % canon vs opt 73.5 % ) , the layer split
+  ( the author 's substrate 94.1 % vs the author 's own application
+  layer 50.0 % -- the opt family sits between , 23 points above the
+  application half ) , the per-kloc mechanical scan of all 78
+  headers , the opt family 's six named gaps + the two-way root
+  weaknesses . it is a SNAPSHOT comparison , not a todo list .
+- THE SIMPLE USER ( the author 's 2272a84 collect , re-seated per his
+  0ac0632 ask ) : DELIVERED at mjz_lib/graph/test/graph_user.hpp +
+  graph_user_report.md -- a tiny constexpr compiler backend ( CSR +
+  dominance chain + cacon SCC + condensation waves +
+  liveness/interference + greedy coloring ; 5 regs , one spill ) , the
+  fuzz-header pattern ( plain-call run_graph_user + the main-like
+  graph_user_main twin , MJZ_MAIN glue ) , wired into test/alllib.hpp
+  as the " graph_user " battery suite . the experience report
+  carries the friction list ( the sized-range trap is now a TODO
+  ledger line under opt/liveness.hpp ) .
+- the gates : NO lib bytes changed ( docs + test-side wiring ) ; the
+  one-call pipeline re-ran green WITH the new suite ( the record in
+  SESSION_SUMMARY.md ) ; the strict face 0 diagnostics on this box 's
+  g++ 14.2 ( no clang here -- the gcc spelling ) .
+- this box : NO clang ( g++ 14.2 only -- the strict face ran the gcc
+  spelling ) ; the aes TU needs -lcrypto and stays separate by
+  contract .
 - mid_session_todo.txt : untouched ( the author 's box ) .
 
 ## the next steps
 
-1. the post-commit fetch loop on both repos -- the author lands task
-   commits MID-SESSION ( this round answered TWICE : the adoption
-   collect mid-round , the u128 + protocol line at the close ) ;
-   re-fetch until a post-correction fetch answers nothing . the
-   author 's f9ce4fe protocol line now rides IMPORTANT.md : background
-   the long runners ( tests / selftests / compile / build ) while the
-   round 's other work goes on .
+1. the post-commit fetch loop -- the author lands task commits
+   MID-SESSION ( this round 's collect proved it again ) ; re-fetch
+   until a post-correction fetch answers nothing .
 2. the standing String-side follow-ups ( unchanged , the per-file
-   ledger in TODO.md ) : search.hpp 's depth/zero-row signatures +
-   the phi-block order faces ; ssa_opt 's dead block_mask + the
-   local source_of_ordinal rebuild ; the idf/ssa condensed faces '
-   requires-clause gap ( the re-seated ledger item ) .
+   ledger in TODO.md -- the comparison 's fix queue names the
+   highest-leverage slice : the kernel-reuse six + the version_v
+   four + the edge-identity pair shape/split ) .
 3. the qhi side ( minijzc 's qhi branch ) : its own honest list in
-   its README ( the value-returning fns in the FUZZER , the rethrow
-   model , the resource model , division + unary minus + the bool
-   type ) .
+   its README .
 4. the minijzc vendors ride the archive as standing ( the fresh-clone
    re-vendor is always the first task of a fresh box ) .
 
@@ -78,7 +66,9 @@ the protocol , then the compact one-line ledger .
   battery + K fuzz windows + one verdict , the --iters / --seeds /
   --seed / --quiet knobs ) ; the AES TU stays SEPARATE by contract
   ( its -lcrypto link ) ; the strict face is -O2 -fsyntax-only with
-  the gcc flag spelling .
+  the gcc flag spelling ; graph_user.hpp is a battery suite now ( the
+  quiet face ) -- its loud face is any TU 's MJZ_MAIN (
+  graph_user_main ) .
 - the lox side ( minijzc 's lox branch ) : make -f build/Makefile
   ( -j1 , NO header deps -- ` make -f build/Makefile touch ` after
   header edits ) , then ./build/units + ./build/lox --corpus -- the
@@ -92,12 +82,10 @@ the protocol , then the compact one-line ledger .
 
 ## the compact ledger ( the one-line state )
 
-- String fix : f9ce4fe ( the author 's adoption + u128 cast round ) .
-- minijzc main : the fix-tip realign round ( the vendor @ f9ce4fe +
-  the consumer re-seats , gates 6495/0 + the full battery ) .
-- minijzc lox : the same round ( three seats re-seated , 46/0 +
-  corpus 10/0 ) .
-- minijzc qhi : the same round ( zero changes , the vendor @ f9ce4fe
-  , ltest 127/0 + lfuzz 57804/0 ) .
-- the gates : String pipeline green + strict 0 ; the three minijzc
-  batteries green ( the records above ) .
+- String fix : the quality-comparison round ( OPT_VS_GRAPH.md + the
+  graph_user.hpp suite/report + TODO 's new liveness line ) , docs +
+  test-side wiring only , zero lib bytes .
+- minijzc main / lox / qhi : UNCHANGED this round ( the f9ce4fe
+  realign state stands ) .
+- the gates : String pipeline green ( re-ran with the graph_user suite
+  wired ) ; the strict face 0 diagnostics on this box 's g++ .

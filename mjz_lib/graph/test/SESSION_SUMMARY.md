@@ -1,3 +1,74 @@
+# the session summary ( fix branch , 2026-12-17 , the quality-comparison round : the opt-vs-graph comparison ( OPT_VS_GRAPH.md ) + the author 's mid-session collect answered -- the simple user ( graph_user.hpp + graph_user_report.md , re-seated per the 0ac0632 ask ) )
+
+## the round record ( the quality-comparison round -- the 8a08e8f ask , the 2272a84 + 0ac0632 collects answered mid-session )
+
+- the ask : the author 's 8a08e8f line -- " good job integrating ! ,
+  now i want u to compare the quality of opt/* vs graph " -- and TWO
+  mid-session collects ( 2272a84 : " also make a simple user of the
+  graph lib , using the things in their context , and saying how the
+  expirience went " ; 0ac0632 : " put it in graph test as a header
+  instead of next to main.cpp , tho like fuzz headers it can have
+  main-like funcs " ) .
+- THE COMPARISON ( mjz_lib/graph/test/OPT_VS_GRAPH.md ) : read off
+  the ALGO.md catalog ( 350 rated root entries vs 204 opt entries )
+  plus a mechanical whole-tree scan of all 78 headers . the headline :
+  root 78.0 % canon vs opt 73.5 % -- but the root number averages two
+  layers : the author 's SUBSTRATE runs 94.1 % canon ( the real bar )
+  while the author 's own APPLICATION layer runs 50.0 % ( the deps
+  family 0-71 % , reach 's monolith , optimize 's zero comments ) ;
+  judged layer-honestly the opt family ( all application-layer ) sits
+  23 points ABOVE the author 's own application half and 20 under
+  the substrate bar . the mechanical voice gaps named per-kloc :
+  version_v 2.1x thinner , MJZ_CX 3.9x , noexcept 2.6x ,
+  requires-clauses 1.8x thinner , push_back 2.4x denser / reserve
+  3.6x sparser , comment lines 10x DENSER ( the opt docs win ) . the
+  six named opt gaps ( kernel-reuse six -- layout 's DFS , ai 's
+  worklist , alias 's topo , schedule 's heap , ren 's twin resolve ,
+  vn 's keyed table ; the version_v four ; the requires-clause gap ;
+  the allocation gap ; the junk-contract gap ; the edge-identity
+  relapse pair shape/split ) all already live in TODO.md 's ledger --
+  the comparison added NOTHING new there ( it is the aggregate view ,
+  not a todo list ) .
+- THE SIMPLE USER ( mjz_lib/graph/test/graph_user.hpp +
+  graph_user_report.md -- born as tests/graph_user.cpp , re-seated
+  per the 0ac0632 ask : a header in graph test , the fuzz-header
+  pattern -- the plain-call run_graph_user face + the main-like
+  graph_user_main twin ( MJZ_MAIN glue ) ; the battery rides the
+  quiet face as the " graph_user " suite , wired into
+  test/alllib.hpp ) : a tiny compiler backend over one hardcoded
+  while-loop function
+  -- make_basic_forest + make_inv , the dominator chain
+  ( from_entry -> forest -> intervals -> natural loops ) , the cacon
+  SCC analisis , the condensation 's acyclic waves ( the emission
+  plan ) , opt_ns block liveness + interference rows , color_graph_
+  greedy ( 5 registers needed , budget 4 , one spill -- the 5-clique
+  is real ) . the whole pipeline is constexpr : the static_assert
+  twin pins the idoms / 3 sccs / 1 loop / live-in sets and the
+  compiler re-runs it every build ; the runtime prints the compile
+  report . the experience report carries the honest friction list :
+  the version spelling ( <pv> at every call ) , the sized-range trap
+  ( the adapters .size ( ) their row args with no requires-clause
+  saying so -- a new TODO ledger line ) , the partition-vs-
+  condensation trip ( the constexpr assert caught it IN the compiler
+  ) , the count_zero_sized_headers misnomer , the typo surface ,
+  the sentinel split -- and the wins : the banners as the api doc ,
+  the constexpr twin as the ub catcher , the plain/events face split
+  , one include .
+- the gates : NO lib bytes changed this round ( docs + test-side
+  wiring only ) . the new header 's gates : the strict face ( g++
+  -std=c++2a -O2 -fsyntax-only , the full IMPORTANT.md warning set ,
+  the gcc spelling -- no clang on this box ) 0 diagnostics over the
+  pipeline TU ( the header rides the battery aggregate ) ; the
+  one-call pipeline re-ran green WITH the new " graph_user " suite
+  wired : PASSED ( battery + 4 fuzz windows x 60 iters , 358,075
+  checks / 0 fails , div magic 1,332,836 / 0 ) ; the static_assert
+  twin holds .
+- the upstream loop : the session-start fetch answered clean at
+  0f0c308 ; the pre-commit fetch answered the 2272a84 collect ( the
+  user ask ) , the pre-commit fetch after that answered the 0ac0632
+  collect ( the header re-seat ) -- both integrated above ; the
+  post-work fetches answered nothing ( the record below ) .
+
 # the session summary ( fix branch , 2026-12-17 , the minijzc realign round : all three consumer trees re-vendored to the fix tip f9ce4fe , the moved-kernel + third-forest call sites re-seated )
 
 ## the round record ( the minijzc realign round -- the f9ce4fe line , the author 's adoption collect answered mid-round TWICE )

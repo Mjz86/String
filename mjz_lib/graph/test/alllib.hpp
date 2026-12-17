@@ -78,6 +78,9 @@
 #if __has_include("string_playground.hpp")
 #include "string_playground.hpp"
 #endif
+#if __has_include("graph_user.hpp")
+#include "graph_user.hpp"
+#endif
 
 namespace mjz::graph_ns::test_ns {
 
@@ -101,6 +104,7 @@ inline int run_all_graph_tests() {
       {"uvec_test", [] { return run_uvec_test(); }},
       {"deps_family_probe", [] { return run_deps_family_probe(); }},
       {"scc_order_probe", [] { return run_scc_order_probe(); }},
+      {"graph_user", [] { return run_graph_user(true); }},
   };
   int failed = 0;
   for (const suite_t &s : suites) {

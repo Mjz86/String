@@ -41,8 +41,6 @@ MJZ_EXPORT
 namespace mjz::graph_ns {
 
 template <version_t version_v> struct calculate_too_much_t {
-
-  std::vector<uintlen_t> immidiate_post_dominators{};
   std::vector<uintlen_t> immidiate_dominators{};
   treversal_result_t<version_v> edge_of_node{};
   treversal_result_t<version_v> pred_of_node{};

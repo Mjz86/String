@@ -243,6 +243,26 @@ template <version_t version_v> struct scc_analisis_t {
     }
     dag_of_sccs.edges.resize(edge_count);
   }
+
+  MJZ_CX_FN uintlen_t partial_node_order(uintlen_t node) const noexcept {
+    return dag_of_sccs.node_count() - scc_indexies_of_node[node] - 1;
+  }
+  MJZ_CX_FN std::partial_ordering
+  three_way_compare_order(uintlen_t lhs, uintlen_t rhs) const noexcept {
+    return scc_indexies_of_node[rhs] <=> scc_indexies_of_node[lhs];
+  }
+  MJZ_CX_FN auto three_way_compare_fn() const noexcept {
+    return
+        [this](uintlen_t lhs, uintlen_t rhs) noexcept -> std::partial_ordering {
+          return three_way_compare_order(lhs, rhs);
+        };
+  }
+
+  MJZ_CX_FN auto compare_fn() const noexcept {
+    return [this](uintlen_t lhs, uintlen_t rhs) noexcept -> bool {
+      return three_way_compare_order(lhs, rhs) == std::partial_ordering::less;
+    };
+  }
 };
 
 template <version_t version_v, class R = std::span<const uintlen_t>>
@@ -293,6 +313,13 @@ calculate_strongly_connected_components_cacon_analisis(
           edge_of_node_);
   ret.canonicalize();
   return ret;
+}
+
+template <version_t version_v, class R = std::span<const uintlen_t>>
+MJZ_CX_FN scc_analisis_t<version_v> make_condensation_dag(
+    const basic_forest_t<version_v, R> &edge_of_node_) noexcept {
+  return calculate_strongly_connected_components_cacon_analisis<version_v>(
+      edge_of_node_);
 }
 
 } // namespace mjz::graph_ns
