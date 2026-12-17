@@ -26,7 +26,7 @@ SOFTWARE.
 #ifndef MJZ_SRC_GRAPH_idf_FILE_
 #define MJZ_SRC_GRAPH_idf_FILE_
 #include "csr.hpp"
-
+#include "scc.hpp"
 MJZ_EXPORT
 //
 namespace mjz::graph_ns {
@@ -171,14 +171,17 @@ calculate_post_dominance_frontiers_given_post_dominators(
       edges_of_node, keep_pdf);
 }
 
-template <version_t version_v, mutable_index_range_c<version_v> zero_init_ret_t,
-          class R = std::span<const uintlen_t>,
-          index_range_of_c<version_v> definion_range_t>
+template <
+    version_t version_v, mutable_index_range_c<version_v> zero_init_ret_t,
+    class R = std::span<const uintlen_t>,
+    index_range_of_c<version_v> definion_range_t,
+    index_range_of_c<version_v> unpack_range_t = std::span<const uintlen_t>>
 MJZ_CX_FN uintlen_t
 calculate_iterated_dominance_frontiers_given_dominance_frontiers(
     zero_init_ret_t &&zero_init_arg_ret_zero_append,
     const basic_forest_t<version_v, R> &dominance_frontiers_forest,
-    definion_range_t &&definion_range) noexcept {
+    definion_range_t &&definion_range,
+    unpack_range_t &&unpack_range = unpack_range_t{}) noexcept {
   auto dominance_frontiers_range = dominance_frontiers_forest.range();
   uintlen_t total_node_count = dominance_frontiers_forest.node_count();
   auto &work_que = zero_init_arg_ret_zero_append;
@@ -186,22 +189,25 @@ calculate_iterated_dominance_frontiers_given_dominance_frontiers(
           std::ranges::size(work_que) == total_node_count);
   uintlen_t work_head{};
   uintlen_t work_tail{};
+  uintlen_t iterated_dominance_frontiers_count{};
   auto deq_work = [&]() noexcept { return work_que[work_head++] >> 2; };
-  auto enq_work = [&](uintlen_t node) noexcept {
-    if (!(node < total_node_count && !(work_que[node] & 1)))
+  auto enq_work = [&](uintlen_t node, bool incl) noexcept {
+    if (!(node < total_node_count))
+      return;
+    if (incl)
+      work_que[node] |= 2;
+    if (work_que[node] & 1)
       return;
     work_que[node] |= 1;
     work_que[work_tail++] |= node << 2;
   };
   for (uintlen_t node : std::forward<definion_range_t>(definion_range))
-    enq_work(node);
+    enq_work(node, false);
+  for (uintlen_t node : std::forward<unpack_range_t>(unpack_range))
+    enq_work(node, true);
   while (work_head < work_tail)
-    for (uintlen_t node : dominance_frontiers_range[deq_work()]) {
-      work_que[node] |= 2;
-      enq_work(node);
-    }
-
-  uintlen_t iterated_dominance_frontiers_count{};
+    for (uintlen_t node : dominance_frontiers_range[deq_work()])
+      enq_work(node, true);
 
   // canonicalized (sorted)
   for (uintlen_t i : std::views::iota(uintlen_t(), total_node_count)) {
@@ -211,17 +217,123 @@ calculate_iterated_dominance_frontiers_given_dominance_frontiers(
   return iterated_dominance_frontiers_count;
 }
 
-template <version_t version_v, class R = std::span<const uintlen_t>,
-          index_range_of_c<version_v> definion_range_t>
+template <version_t version_v, mutable_index_range_c<version_v> zero_init_ret_t,
+          class R = std::span<const uintlen_t>,
+          index_range_of_c<version_v> definion_range_t,
+          index_range_of_c<version_v> unpack_range_t>
+MJZ_CX_FN uintlen_t
+calculate_iterated_dominance_frontiers_given_dominance_frontiers_callbacked(
+    zero_init_ret_t &&zero_init_zero_out_buf,
+    const basic_forest_t<version_v, R> &dominance_frontiers_forest,
+    definion_range_t &&definion_range, unpack_range_t &&unpack_range,
+    auto &&found_idf) noexcept {
+  auto dominance_frontiers_range = dominance_frontiers_forest.range();
+  uintlen_t total_node_count = dominance_frontiers_forest.node_count();
+  auto &work_que = zero_init_zero_out_buf;
+  asserts(((total_node_count << 2) >> 2) == total_node_count &&
+          std::ranges::size(work_que) == total_node_count);
+  uintlen_t work_head{};
+  uintlen_t work_tail{};
+  uintlen_t iterated_dominance_frontiers_count{};
+  auto deq_work = [&]() noexcept { return work_que[work_head++] >> 2; };
+  auto enq_work = [&](uintlen_t node, bool incl) noexcept {
+    if (!(node < total_node_count))
+      return;
+    uintlen_t &wqn_ref = work_que[node];
+    if (wqn_ref & 2)
+      return;
+    if (incl) {
+      found_idf(+node, iterated_dominance_frontiers_count++);
+      wqn_ref |= 2;
+    }
+    if (wqn_ref & 1)
+      return;
+    wqn_ref |= 1;
+    work_que[work_tail++] |= node << 2;
+  };
+  for (uintlen_t node : std::forward<definion_range_t>(definion_range))
+    enq_work(node, false);
+  for (uintlen_t node : std::forward<unpack_range_t>(unpack_range))
+    enq_work(node, true);
+  while (work_head < work_tail)
+    for (uintlen_t node : dominance_frontiers_range[deq_work()])
+      enq_work(node, true);
+
+  for (uintlen_t i : std::views::iota(uintlen_t(), work_tail)) {
+    work_que[std::exchange(work_que[i], uintlen_t()) >> 2] &= ~uintlen_t(3);
+  }
+  return iterated_dominance_frontiers_count;
+}
+
+template <version_t version_v, mutable_index_range_c<version_v> zero_init_ret_t,
+          class R = std::span<const uintlen_t>,
+          index_range_of_c<version_v> definion_range_t,
+          index_range_of_c<version_v> unpack_range_t>
+MJZ_CX_FN uintlen_t
+calculate_iterated_dominance_frontiers_given_dominance_frontiers_callbacked_scc_condenced(
+    zero_init_ret_t &&zero_init_zero_out_buf,
+    const scc_analisis_t<version_v> &dominance_frontiers_scc,
+    definion_range_t &&definion_range, unpack_range_t &&unpack_range,
+    auto &&found_idf) noexcept {
+  auto dominance_frontiers_range = dominance_frontiers_scc.dag_of_sccs.range();
+  uintlen_t total_node_count = dominance_frontiers_scc.dag_of_sccs.node_count();
+  auto &work_que = zero_init_zero_out_buf;
+  asserts(((total_node_count << 2) >> 2) == total_node_count &&
+          std::ranges::size(work_que) >= total_node_count);
+  uintlen_t work_head{};
+  uintlen_t work_tail{};
+  uintlen_t iterated_dominance_frontiers_count{};
+  auto deq_work = [&]() noexcept {
+    return zero_init_zero_out_buf[work_head++] >> 2;
+  };
+  auto enq_work = [&](uintlen_t node, bool included) noexcept {
+    included |= dominance_frontiers_scc.scc_has_cycle[node];
+    if (work_que[node] & 2) {
+      return;
+    }
+    if (included) {
+      work_que[node] |= 2;
+      found_idf(+node, iterated_dominance_frontiers_count++);
+    }
+    if (work_que[node] & 1) {
+      return;
+    }
+    work_que[node] |= 1;
+    work_que[work_tail++] |= node << 2;
+  };
+  for (uintlen_t scc_member : std::forward<definion_range_t>(definion_range))
+    if (scc_member < dominance_frontiers_scc.scc_indexies_of_node.size())
+      enq_work(dominance_frontiers_scc.scc_indexies_of_node[scc_member], false);
+
+  for (uintlen_t scc_member : std::forward<unpack_range_t>(unpack_range))
+    if (scc_member < dominance_frontiers_scc.scc_indexies_of_node.size())
+      enq_work(dominance_frontiers_scc.scc_indexies_of_node[scc_member], true);
+
+  while (work_head < work_tail)
+    for (uintlen_t node : dominance_frontiers_range[deq_work()])
+      enq_work(node, true);
+
+  for (uintlen_t i : std::views::iota(uintlen_t(), work_tail)) {
+    work_que[std::exchange(work_que[i], uintlen_t()) >> 2] &= ~uintlen_t(3);
+  }
+  return iterated_dominance_frontiers_count;
+}
+
+template <
+    version_t version_v, class R = std::span<const uintlen_t>,
+    index_range_of_c<version_v> definion_range_t,
+    index_range_of_c<version_v> unpack_range_t = std::span<const uintlen_t>>
 MJZ_CX_FN std::vector<uintlen_t>
 calculate_iterated_dominance_frontiers_given_dominance_frontiers(
     const basic_forest_t<version_v, R> &dominance_frontiers_forest,
-    definion_range_t &&definion_range) noexcept {
+    definion_range_t &&definion_range,
+    unpack_range_t &&unpack_range = unpack_range_t{}) noexcept {
   std::vector<uintlen_t> ret =
       std::vector<uintlen_t>(dominance_frontiers_forest.node_count());
   ret.resize(calculate_iterated_dominance_frontiers_given_dominance_frontiers<
              version_v>(ret, dominance_frontiers_forest,
-                        std::forward<definion_range_t>(definion_range)));
+                        std::forward<definion_range_t>(definion_range),
+                        std::forward<unpack_range_t>(unpack_range)));
   return ret;
 }
 
@@ -233,38 +345,28 @@ calculate_iterated_dominance_frontiers_given_dominance_frontiers_callbacked(
     zero_init_ret_t &&zero_init_zero_out_buf,
     const basic_forest_t<version_v, R> &dominance_frontiers_forest,
     definion_range_t &&definion_range, auto &&found_idf) noexcept {
-  auto dominance_frontiers_range = dominance_frontiers_forest.range();
-  uintlen_t total_node_count = dominance_frontiers_forest.node_count();
-  auto &work_que = zero_init_zero_out_buf;
-  asserts(((total_node_count << 2) >> 2) == total_node_count &&
-          std::ranges::size(work_que) == total_node_count);
-  uintlen_t work_head{};
-  uintlen_t work_tail{};
-  auto deq_work = [&]() noexcept { return work_que[work_head++] >> 2; };
-  auto enq_work = [&](uintlen_t node) noexcept {
-    if (!(node < total_node_count && !(work_que[node] & 1)))
-      return;
-    work_que[node] |= 1;
-    work_que[work_tail++] |= node << 2;
-  };
-  for (uintlen_t node : std::forward<definion_range_t>(definion_range))
-    enq_work(node);
-
-  uintlen_t iterated_dominance_frontiers_count{};
-  while (work_head < work_tail)
-    for (uintlen_t node : dominance_frontiers_range[deq_work()]) {
-      if (!(work_que[node] & 2)) {
-        found_idf(+node, iterated_dominance_frontiers_count++);
-      }
-      work_que[node] |= 2;
-      enq_work(node);
-    }
-
-  for (uintlen_t i : std::views::iota(uintlen_t(), work_tail)) {
-    work_que[std::exchange(work_que[i], uintlen_t()) >> 2] &= ~uintlen_t(3);
-  }
-  return iterated_dominance_frontiers_count;
+  return calculate_iterated_dominance_frontiers_given_dominance_frontiers_callbacked<
+      version_v>(std::forward<zero_init_ret_t>(zero_init_zero_out_buf),
+                 dominance_frontiers_forest,
+                 std::forward<definion_range_t>(definion_range),
+                 std::span<const uintlen_t>{},
+                 std::forward<decltype(found_idf)>(found_idf));
 }
 
+template <version_t version_v, mutable_index_range_c<version_v> zero_init_ret_t,
+          class R = std::span<const uintlen_t>,
+          index_range_of_c<version_v> definion_range_t>
+MJZ_CX_FN uintlen_t
+calculate_iterated_dominance_frontiers_given_dominance_frontiers_callbacked_scc_condenced(
+    zero_init_ret_t &&zero_init_zero_out_buf,
+    const scc_analisis_t<version_v> &dominance_frontiers_scc,
+    definion_range_t &&definion_range, auto &&found_idf) noexcept {
+  return calculate_iterated_dominance_frontiers_given_dominance_frontiers_callbacked_scc_condenced<
+      version_v>(std::forward<zero_init_ret_t>(zero_init_zero_out_buf),
+                 dominance_frontiers_scc,
+                 std::forward<definion_range_t>(definion_range),
+                 std::span<const uintlen_t>{},
+                 std::forward<decltype(found_idf)>(found_idf));
+}
 };     // namespace mjz::graph_ns
 #endif // MJZ_SRC_GRAPH_idf_FILE_

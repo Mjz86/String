@@ -202,14 +202,14 @@ destroy_ssa(const basic_forest_t<version_v, Rsu> &succs_of_block,
                                   : uintlen_t(phi_row[arc.index]);
             uintlen_t phi_slot = phi_i == uintlen_t(-1)
                                      ? uintlen_t(-1)
-                                     : +phis_of_block.edges[phi_i];
+                                     : phis_of_block.get_edge_to(phi_i);
             copy_callback(+arc.to, +arc.from, edge, +phi_i, +phi_slot,
                           copy_count++);
           });
     }
   for (uintlen_t block : phis_of_block.node_index_range())
     for (uintlen_t phi : phi_rows[block])
-      remove_phi_callback(+phi, +block, +phis_of_block.edges[phi]);
+      remove_phi_callback(+phi, +block, +phis_of_block.get_edge_to(phi));
   return {copy_count, temp_count};
 }
 

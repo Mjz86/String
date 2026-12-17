@@ -544,6 +544,14 @@ make_basic_forest(const auto &range_of_range) noexcept {
 }
 
 template <version_t version_v>
+MJZ_CX_FN treversal_result_t<version_v>
+make_edgeless_graph(const uintlen_t node_count) noexcept {
+  treversal_result_t<version_v> ret{};
+  ret.nodes_index = std::vector<uintlen_t>(node_count);
+  return ret;
+}
+
+template <version_t version_v>
 MJZ_CX_FN treversal_result_t<version_v> make_basic_inv_forest_callbacked(
     const auto &range_of_range, const uintlen_t node_count,
     auto &&edge_map_callback, auto &&node_begin_callback,
