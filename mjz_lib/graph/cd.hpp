@@ -32,7 +32,7 @@ namespace mjz::graph_ns {
 template <version_t version_v,
           usable_index_range_c<version_v> immediate_post_dominators_t,
           class R = std::span<const uintlen_t>>
-MJZ_CX_FN treversal_result_t<version_v> make_control_dependence_forest(
+MJZ_CX_FN traversal_result_t<version_v> make_control_dependence_forest(
     /*uintlen_t(-1) no unreachable-successor entries, use post dom of exits*/
     immediate_post_dominators_t &&immediate_post_dominators,
     const basic_forest_t<version_v, R> &succs_of_node) noexcept {

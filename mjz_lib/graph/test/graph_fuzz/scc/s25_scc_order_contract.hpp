@@ -67,7 +67,7 @@ static void s25_scc_order_contract(fuzz_state_t &st) {
     {
       fuzz_graph_t g = make_fuzz_graph(rng, seed, 1, 32, 5);
       const uintlen_t nc = g.n;
-      auto canon = [&](const treversal_result_t<pi_version_v> &sccs) noexcept {
+      auto canon = [&](const traversal_result_t<pi_version_v> &sccs) noexcept {
         std::vector<std::vector<uintlen_t>> rows{};
         for (auto &&row : sccs.range()) {
           if (std::ranges::empty(row))
@@ -81,7 +81,7 @@ static void s25_scc_order_contract(fuzz_state_t &st) {
         return rows;
       };
       auto rows_of =
-          [&](const treversal_result_t<pi_version_v> &sccs) noexcept {
+          [&](const traversal_result_t<pi_version_v> &sccs) noexcept {
             std::vector<std::vector<uintlen_t>> rows{};
             for (auto &&row : sccs.range())
               rows.emplace_back(std::ranges::begin(row), std::ranges::end(row));
@@ -304,7 +304,7 @@ static void s25_scc_order_contract(fuzz_state_t &st) {
         if (ref_idoms.size() != nc)
           fail("too-much-idom-size", seed);
         for (uintlen_t v = 0; v < nc; ++v) {
-          if (too_much.immidiate_dominators[v] != ref_idoms[v])
+          if (too_much.immediate_dominators[v] != ref_idoms[v])
             fail("too-much-idoms", seed);
           g_checks++;
         }

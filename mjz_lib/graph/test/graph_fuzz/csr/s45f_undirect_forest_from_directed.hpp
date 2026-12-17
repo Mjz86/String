@@ -26,7 +26,7 @@ SOFTWARE.
 // kernel had no caller and no fuzz entry before this round ( the
 // 29f4789 round only noted the wrappers ) ; this section rides the
 // shared s45 graph ( self loops and multi edges included , the
-// stream is unchanged ) and pins the whole contract : the pram pair ,
+// stream is unchanged ) and pins the whole contract : the param pair ,
 // the per-node size walk , the row multisets , the three-slot edge
 // map , and the two wrapper faces against the callbacked answer .
 #ifndef MJZ_SRC_GRAPH_TEST_graph_fuzz_csr_s45f_undirect_forest_FILE_
@@ -69,8 +69,8 @@ static void s45f_undirect_forest_from_directed(fuzz_state_t &st,
       // the callbacked undirect forest : the callback contract
       std::vector<uintlen_t> nsz{};
       std::vector<uintlen_t> emap{};
-      uintlen_t pram_nodes = 0;
-      uintlen_t pram_edges = 0;
+      uintlen_t param_nodes = 0;
+      uintlen_t param_edges = 0;
       const auto undir = make_basic_undirect_forest_from_directed<pi_version_v>(
           g.succs, g.n,
           [&](uintlen_t old_e, uintlen_t fwd_e, uintlen_t inv_e) noexcept {
@@ -83,14 +83,14 @@ static void s45f_undirect_forest_from_directed(fuzz_state_t &st,
             nsz.push_back(cnt);
           },
           [&](uintlen_t nodes, uintlen_t edges) noexcept {
-            pram_nodes = nodes;
-            pram_edges = edges;
+            param_nodes = nodes;
+            param_edges = edges;
           });
 
-      // the pram pair and the whole shape
-      if (pram_nodes != g.n || pram_edges != 2 * g.succs_f.edge_count())
-        fail("undirect-pram", seed);
-      if (undir.node_count() != g.n || undir.edge_count() != pram_edges)
+      // the param pair and the whole shape
+      if (param_nodes != g.n || param_edges != 2 * g.succs_f.edge_count())
+        fail("undirect-param", seed);
+      if (undir.node_count() != g.n || undir.edge_count() != param_edges)
         fail("undirect-shape", seed);
 
       // the per-node size walk : node order , and the row is the

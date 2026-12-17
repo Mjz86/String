@@ -42,7 +42,7 @@ namespace mjz::graph_ns::opt_ns {
 // site is pushed at most once), so the mask is a pure function of
 // the three tables -- which is why dce's byte-identity survives the
 // hand-rolled walk becoming this call.
-template <version_t version_v>
+template <version_t version_v = version_t{}>
 MJZ_CX_FN std::vector<char> calculate_live_sites(const auto &def_of_var,
                                                  const auto &args_of_site,
                                                  const auto &roots) noexcept {

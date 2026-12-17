@@ -94,7 +94,7 @@ struct vn_op_t {
   }
 };
 
-template <version_t version_v>
+template <version_t version_v = version_t{}>
 MJZ_CX_FN vn_result_t<version_v>
 value_number(uintlen_t n_vars, const auto &dominator_tree,
              const auto &sites_of_block, const auto &site_info,

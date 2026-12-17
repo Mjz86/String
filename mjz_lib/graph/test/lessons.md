@@ -38,7 +38,7 @@ THE COUNT-PREFIX-FILL CURSOR-AS-INDEX ( the s85 round ) : reading the
 THE UNTESTED ADDITION LADEN ( the s85 round ) : the author 's 76ba63e
   landed FOUR new scc faces that had NEVER COMPILED ( a `return ret_;`
   against a declared `ret` -- the whole include chain fails , the
-  battery TU dies at the first instantiation ) , plus the analisis
+  battery TU dies at the first instantiation ) , plus the analysis
   count keyed on `edge.to` while the fill buckets by `edge.from` (
   row sizes = in-degrees , fills = out-degrees -- an OOB heap write on
   any graph whose component in-degree differs from its out-degree ,

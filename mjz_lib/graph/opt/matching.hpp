@@ -94,7 +94,6 @@ MJZ_CX_FN bool bipartite_augmenting_walk_(
     auto &&descend, auto &&on_augment, std::vector<uintlen_t> &frame_node,
     std::vector<uintlen_t> &frame_cursor,
     std::vector<pair_t<uintlen_t, uintlen_t>> &trail) noexcept {
-  constexpr uintlen_t free_v = uintlen_t(-1);
   frame_node.clear();
   frame_cursor.clear();
   trail.clear();
@@ -114,7 +113,7 @@ MJZ_CX_FN bool bipartite_augmenting_walk_(
     if (r >= right_count)
       continue; // junk slot (none_v included): skipped, not fatal
     const uintlen_t l2 = ret.left_of_right[r];
-    if (l2 == free_v) {
+    if (l2 == none_v) {
       // augmenting path found: re-pair the trail plus this step
       trail.push_back({l, r});
       for (const auto &[li, ri] : trail) {
@@ -136,7 +135,7 @@ MJZ_CX_FN bool bipartite_augmenting_walk_(
 }
 
 // ---- hopcroft-karp ---------------------------------------------------------
-template <version_t version_v>
+template <version_t version_v = version_t{}>
 MJZ_CX_FN bipartite_matching_result_t<version_v>
 calculate_maximum_bipartite_matching_events(uintlen_t left_count,
                                             uintlen_t right_count,
@@ -155,9 +154,8 @@ calculate_maximum_bipartite_matching_events(uintlen_t left_count,
 {
   bipartite_matching_result_t<version_v> ret{};
   const uintlen_t nl = left_count;
-  constexpr uintlen_t free_v = uintlen_t(-1);
-  ret.right_of_left.assign(nl, free_v);
-  ret.left_of_right.assign(right_count, free_v);
+  ret.right_of_left.assign(nl, none_v);
+  ret.left_of_right.assign(right_count, none_v);
   ret.size = 0;
   if (!nl || !right_count)
     return ret;
@@ -167,7 +165,7 @@ calculate_maximum_bipartite_matching_events(uintlen_t left_count,
     uintlen_t qh = 0, qt = 0;
     std::ranges::fill(dist, -1);
     for (uintlen_t l = 0; l < nl; ++l) {
-      if (ret.right_of_left[l] == free_v) {
+      if (ret.right_of_left[l] == none_v) {
         dist[l] = 0;
         queue[qt++] = l;
       }
@@ -179,7 +177,7 @@ calculate_maximum_bipartite_matching_events(uintlen_t left_count,
         if (r >= right_count)
           continue; // junk slot (none_v included): skipped, not fatal
         const uintlen_t l2 = ret.left_of_right[r];
-        if (l2 != free_v && dist[l2] < 0) {
+        if (l2 != none_v && dist[l2] < 0) {
           dist[l2] = dist[l] + 1;
           queue[qt++] = l2;
         }
@@ -197,7 +195,7 @@ calculate_maximum_bipartite_matching_events(uintlen_t left_count,
     bfs_layers();
     uintlen_t augmented = 0;
     for (uintlen_t l = 0; l < nl; ++l) {
-      if (ret.right_of_left[l] == free_v && dist[l] == 0)
+      if (ret.right_of_left[l] == none_v && dist[l] == 0)
         augmented +=
             bipartite_augmenting_walk_<version_v>(
                 ret, l, right_count, right_of_slot, slot_count, layered_descend,
@@ -213,7 +211,7 @@ calculate_maximum_bipartite_matching_events(uintlen_t left_count,
 
 // ---- kuhn -------------------------------------------------------------------
 // the simple sibling: one DFS per left node, no layers -- O(V*E)
-template <version_t version_v>
+template <version_t version_v = version_t{}>
 MJZ_CX_FN bipartite_matching_result_t<version_v>
 calculate_maximum_bipartite_matching_kuhn_events(
     uintlen_t left_count, uintlen_t right_count, auto &&right_of_slot,
@@ -230,9 +228,8 @@ calculate_maximum_bipartite_matching_kuhn_events(
 {
   bipartite_matching_result_t<version_v> ret{};
   const uintlen_t nl = left_count;
-  constexpr uintlen_t free_v = uintlen_t(-1);
-  ret.right_of_left.assign(nl, free_v);
-  ret.left_of_right.assign(right_count, free_v);
+  ret.right_of_left.assign(nl, none_v);
+  ret.left_of_right.assign(right_count, none_v);
   ret.size = 0;
   std::vector<char> visited(right_count + 1, 0);
   // the plain policy : every right node is seen once per root ( the
@@ -269,11 +266,10 @@ MJZ_CX_FN std::vector<char> calculate_bipartite_minimum_vertex_cover(
     const auto &left_rows, uintlen_t right_count,
     const bipartite_matching_result_t<version_v> &matching) noexcept {
   const uintlen_t nl = uintlen_t(std::ranges::size(left_rows));
-  constexpr uintlen_t free_v = uintlen_t(-1);
   std::vector<char> zl(nl, 0), zr(right_count, 0);
   std::vector<uintlen_t> stack{};
   for (uintlen_t l = 0; l < nl; ++l) {
-    if (matching.right_of_left[l] == free_v) {
+    if (matching.right_of_left[l] == none_v) {
       zl[l] = 1;
       stack.push_back(l);
     }
@@ -286,7 +282,7 @@ MJZ_CX_FN std::vector<char> calculate_bipartite_minimum_vertex_cover(
         continue;
       zr[r] = 1;
       const uintlen_t l2 = matching.left_of_right[r];
-      if (l2 != free_v && !zl[l2]) {
+      if (l2 != none_v && !zl[l2]) {
         zl[l2] = 1;
         stack.push_back(l2);
       }
@@ -325,14 +321,13 @@ MJZ_CX_FN std::vector<char> calculate_bipartite_minimum_vertex_cover(
 // parallel arcs are separate slots; self loops never match.
 // Complexity: O(V^2 * E) worst case -- library scale by design.
 namespace detail {
-constexpr uintlen_t blossom_free_v = uintlen_t(-1);
 
 template <version_t version_v, class R>
 MJZ_CX_FN void blossom_solve_(const basic_forest_t<version_v, R> &graph,
                               std::vector<uintlen_t> &mate,
                               auto &&on_augment) noexcept {
   const uintlen_t n = uintlen_t(std::ranges::size(graph.range()));
-  mate.assign(n, blossom_free_v);
+  mate.assign(n, none_v);
   auto rows = graph.range(); // row slots -> TARGETS
   // p_: the alternating-tree parent -- an odd's p_ is the even that
   // scanned it (an unmatched arc), a fresh even's p_ is its mate (a
@@ -340,8 +335,8 @@ MJZ_CX_FN void blossom_solve_(const basic_forest_t<version_v, R> &graph,
   // the ORIGINAL parity (-1 unseen, 0 even, 1 odd) -- melted odds keep
   // theirs; the supernode tells them apart at the queue. base_: the
   // contraction -- a melted node's find_ is its blossom's base
-  std::vector<uintlen_t> p_(n, blossom_free_v), base_(n, 0);
-  std::vector<uintlen_t> queue{}, mark_(n, blossom_free_v);
+  std::vector<uintlen_t> p_(n, none_v), base_(n, 0);
+  std::vector<uintlen_t> queue{}, mark_(n, none_v);
   std::vector<intlen_t> state_(n, -1);
   for (uintlen_t i = 0; i < n; ++i)
     base_[i] = i;
@@ -368,7 +363,7 @@ MJZ_CX_FN void blossom_solve_(const basic_forest_t<version_v, R> &graph,
     uintlen_t v = a;
     for (;;) {
       mark_[find_(v)] = token;
-      if (state_[v] == 0 && mate[v] == blossom_free_v)
+      if (state_[v] == 0 && mate[v] == none_v)
         break; // the root
       v = step_up_(v);
     }
@@ -408,7 +403,7 @@ MJZ_CX_FN void blossom_solve_(const basic_forest_t<version_v, R> &graph,
   // walk ends there) . every re-pair is one on_augment event .
   auto augment_ = [&](uintlen_t w) noexcept {
     uintlen_t v = w;
-    while (v != blossom_free_v) {
+    while (v != none_v) {
       const uintlen_t pv = p_[v];
       const uintlen_t nv = mate[pv];
       mate[v] = pv;
@@ -418,10 +413,10 @@ MJZ_CX_FN void blossom_solve_(const basic_forest_t<version_v, R> &graph,
     }
   };
   for (uintlen_t root = 0; root < n; ++root) {
-    if (mate[root] != blossom_free_v)
+    if (mate[root] != none_v)
       continue; // only the exposed start searches
     std::ranges::fill(state_, intlen_t(-1));
-    std::ranges::fill(p_, blossom_free_v);
+    std::ranges::fill(p_, none_v);
     for (uintlen_t i = 0; i < n; ++i)
       base_[i] = i; // the contractions of one search never leak
     queue.clear();
@@ -439,7 +434,7 @@ MJZ_CX_FN void blossom_solve_(const basic_forest_t<version_v, R> &graph,
           continue; // a plain odd of another blossom-free tree spot
         if (state_[w] == -1) {
           p_[w] = u;
-          if (mate[w] == blossom_free_v) {
+          if (mate[w] == none_v) {
             augment_(w); // the exposed leaf: the path is open
             augmented = true;
             break;
@@ -500,7 +495,7 @@ calculate_maximum_matching_events(const basic_forest_t<version_v, R> &graph,
 // rule skips them ) .
 template <version_t version_v> struct min_path_cover_result_t {
   std::vector<uintlen_t> succ_of{};      // node -> successor / none
-  treversal_result_t<version_v> paths{}; // the decomposition : row p = the
+  traversal_result_t<version_v> paths{}; // the decomposition : row p = the
                                          // p 'th path , path_count ==
                                          // paths.node_count()
 };
@@ -509,8 +504,7 @@ MJZ_CX_FN min_path_cover_result_t<version_v> calculate_minimum_path_cover_dag(
     const basic_forest_t<version_v, R> &graph) noexcept {
   min_path_cover_result_t<version_v> ret{};
   const uintlen_t n = uintlen_t(std::ranges::size(graph.range()));
-  constexpr uintlen_t free_v = uintlen_t(-1);
-  ret.succ_of.assign(n, free_v);
+  ret.succ_of.assign(n, none_v);
   if (!n)
     return ret;
   auto rows = graph.range();
@@ -526,15 +520,15 @@ MJZ_CX_FN min_path_cover_result_t<version_v> calculate_minimum_path_cover_dag(
         return uintlen_t(std::ranges::size(rows[u]));
       },
       [](uintlen_t, uintlen_t) noexcept {});
-  ret.succ_of = m.right_of_left; // free_v where a path ends
+  ret.succ_of = m.right_of_left; // none_v where a path ends
   // the chains : every node no match flows into starts one
   std::vector<char> is_head(n, 1);
   for (uintlen_t u = 0; u < n; ++u) {
     const uintlen_t v = ret.succ_of[u];
-    if (v != free_v && v < n)
+    if (v != none_v && v < n)
       is_head[v] = 0;
   }
-  // the paths pack into the tree 's own CSR face ( the treversal result
+  // the paths pack into the tree 's own CSR face ( the traversal result
   // -- the repo 's canonical two-arena pack , rows via paths.range() ) as
   // they walk ( vertex-disjoint : every node rides exactly one path , so
   // edges is exactly n and the two arenas size themselves -- the jagged
@@ -549,7 +543,7 @@ MJZ_CX_FN min_path_cover_result_t<version_v> calculate_minimum_path_cover_dag(
     for (;;) {
       ret.paths.edges.push_back(u);
       const uintlen_t v = ret.succ_of[u];
-      if (v == free_v || v >= n || ++hops >= n)
+      if (v == none_v || v >= n || ++hops >= n)
         break; // path end / junk / the paranoia cap
       u = v;
     }
@@ -558,7 +552,7 @@ MJZ_CX_FN min_path_cover_result_t<version_v> calculate_minimum_path_cover_dag(
 }
 
 // ---- the plain faces -------------------------------------------------------
-template <version_t version_v>
+template <version_t version_v = version_t{}>
 MJZ_CX_FN bipartite_matching_result_t<version_v>
 calculate_maximum_bipartite_matching(const auto &left_rows,
                                      uintlen_t right_count) noexcept {
@@ -576,7 +570,7 @@ calculate_maximum_bipartite_matching(const auto &left_rows,
       [](uintlen_t, uintlen_t) noexcept {});
 }
 
-template <version_t version_v>
+template <version_t version_v = version_t{}>
 MJZ_CX_FN bipartite_matching_result_t<version_v>
 calculate_maximum_bipartite_matching_kuhn(const auto &left_rows,
                                           uintlen_t right_count) noexcept {

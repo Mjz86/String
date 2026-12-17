@@ -56,7 +56,7 @@ namespace mjz::graph_ns::opt_ns {
 // the accumulated underestimate never reaches one unit of D for
 // the largest audited dividend -- the 119M brute-force window the
 // minijzc pass ran it against.
-template <version_t version_v>
+template <version_t version_v = version_t{}>
 MJZ_CX_FN bool check_exactness(uint64_t m, uint32_t s, uint64_t D) noexcept {
   if (D == 0)
     return false; // no certificate over a zero divisor
@@ -83,7 +83,7 @@ MJZ_CX_FN bool check_exactness(uint64_t m, uint32_t s, uint64_t D) noexcept {
 // certificate. Powers of two and tiny divisors are the caller's
 // separate paths (shifts only / the guard set) -- the kernel never
 // assumes them.
-template <version_t version_v>
+template <version_t version_v = version_t{}>
 MJZ_CX_FN bool check_candidate(uint64_t m, uint32_t s, uint64_t D) noexcept {
   if (m == 0)
     return false;

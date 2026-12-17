@@ -50,7 +50,7 @@ namespace mjz::graph_ns::opt_ns {
 // preds / a dead pred / more preds than the arity bound -> dead
 // (no phi possible there); one pred or all preds on ONE route ->
 // inherit it; else a phi is BORN at the join (site id 2+k, pred
-// order preserved). OUTPUT: route[b] = route_dead_v | 0 | 1 |
+// order preserved). OUTPUT: route[b] = none_v | 0 | 1 |
 // 2+site, and the born sites -- their blocks and their pred
 // routes at birth -- in creation order (the moment the last
 // pending pred resolved, the wake order): the order the client
@@ -59,7 +59,6 @@ namespace mjz::graph_ns::opt_ns {
 // ROUTES need); an out-of-range pred is dead to the routing
 // (route's own junk rule, NOT a skip).
 inline constexpr uintlen_t route_pending_v = uintlen_t(-2);
-inline constexpr uintlen_t route_dead_v = none_v;
 inline constexpr uintlen_t route_born_base_v = 2;
 template <version_t version_v> struct route_plan_t {
   std::vector<uintlen_t> route{};
@@ -69,9 +68,9 @@ template <version_t version_v> struct route_plan_t {
   // per born site: its preds' routes at birth, pred order -- one
   // flat CSR arena for every site's row (the old per-site
   // vector pair is gone)
-  graph_ns::treversal_result_t<version_v> site_proutes{};
+  graph_ns::traversal_result_t<version_v> site_proutes{};
 };
-template <version_t version_v>
+template <version_t version_v = version_t{}>
 MJZ_CX_FN route_plan_t<version_v>
 calculate_supplier_routes(const auto &preds, const auto &dead_blocks,
                           const auto &dom0, const auto &dom1,
@@ -81,7 +80,7 @@ calculate_supplier_routes(const auto &preds, const auto &dead_blocks,
   R.route.assign(nb, route_pending_v);
   for (uintlen_t b = 0; b < nb; ++b) {
     if (b < dead_blocks.size() && dead_blocks[b]) {
-      R.route[b] = route_dead_v;
+      R.route[b] = none_v;
       continue;
     }
     const bool d0 = b < dom0.size() && dom0[b];
@@ -131,7 +130,7 @@ calculate_supplier_routes(const auto &preds, const auto &dead_blocks,
     bool any_dead = false;
     for (const auto &pp : ps) {
       const uintlen_t p = uintlen_t(pp);
-      if (p >= nb || R.route[p] == route_dead_v)
+      if (p >= nb || R.route[p] == none_v)
         any_dead = true; // out-of-range pred: dead to the routing
     }
     if (!ps.empty() && !any_dead && ps.size() <= max_join_arity) {
@@ -149,7 +148,7 @@ calculate_supplier_routes(const auto &preds, const auto &dead_blocks,
         R.route[b] = route_born_base_v + uintlen_t(R.site_block.size() - 1);
       }
     } else {
-      R.route[b] = route_dead_v;
+      R.route[b] = none_v;
     }
     // this resolution is one more pred gone for its successors:
     // the last one wakes the block (the pending flag dedups the
@@ -162,7 +161,7 @@ calculate_supplier_routes(const auto &preds, const auto &dead_blocks,
   }
   for (uintlen_t b = 0; b < nb; ++b)
     if (R.route[b] == route_pending_v)
-      R.route[b] = route_dead_v; // cycles among unresolved blocks
+      R.route[b] = none_v; // cycles among unresolved blocks
   return R;
 }
 // THE NEED CLOSURE. Given the born sites and the list of (route,
@@ -176,7 +175,7 @@ calculate_supplier_routes(const auto &preds, const auto &dead_blocks,
 // arrive as the plan's own CSR (the born site k's pred routes =
 // plan.site_proutes rows, its block = plan.site_block[k]).
 // THE CSR CANON : the born site 's val rows are the lib 's own row
-// shape ( a treversal_result_t -- one nodes_index + one edges array )
+// shape ( a traversal_result_t -- one nodes_index + one edges array )
 // , in FIRST-APPEARANCE order ( the merge order the born site must
 // keep ) . THE BUILD : the walk records each ( site , val ) first
 // appearance in ONE flat stream through a seen bitmatrix ( n_sites
@@ -188,7 +187,7 @@ MJZ_CX_FN void
 calculate_route_needs(uintlen_t n_sources, uintlen_t n_vals,
                       const route_plan_t<version_v> &plan, const auto &reads,
                       std::vector<std::vector<char>> &need,
-                      treversal_result_t<version_v> &bvals) noexcept {
+                      traversal_result_t<version_v> &bvals) noexcept {
   const auto &site_block = plan.site_block;
   const auto proute_rows = plan.site_proutes.range();
   const uintlen_t n_sites = uintlen_t(site_block.size());

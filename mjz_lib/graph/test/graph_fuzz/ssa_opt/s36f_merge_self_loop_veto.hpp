@@ -55,7 +55,7 @@ static void s36f_merge_self_loop_veto(fuzz_state_t &st) {
       { // node 1 ( not the entry ) has exactly one pred : itself ( the
         // self loop ) — the walk ' s parent == child skip fires , no
         // merge happens .
-        treversal_result_t<pi_version_v> m{};
+        traversal_result_t<pi_version_v> m{};
         m.nodes_index = {0, 0}; // node 0 empty , node 1 ' s row [ 0 , 1 )
         m.edges = {1};
         uintlen_t merge_count = 0;
@@ -76,7 +76,7 @@ static void s36f_merge_self_loop_veto(fuzz_state_t &st) {
         g_checks++;
       }
       {
-        treversal_result_t<pi_version_v> m{};
+        traversal_result_t<pi_version_v> m{};
         m.nodes_index = {0, 1, 2};
         m.edges = {1, 2};
         uintlen_t merge_count = 0;

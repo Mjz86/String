@@ -54,7 +54,7 @@ s10a_live_range_scan(fuzz_state_t &st) {
   [[maybe_unused]] auto &rr = st.rr;
   std::printf("  [s10]\n");
   std::vector<uintlen_t> head_counts(n, 0);
-  treversal_result_t<pi_version_v> after_counts{};
+  traversal_result_t<pi_version_v> after_counts{};
   after_counts.nodes_index.assign(n, 0);
   for (uintlen_t b = 0; b < n; ++b) {
     after_counts.nodes_index[b] = f.event_begin[b];

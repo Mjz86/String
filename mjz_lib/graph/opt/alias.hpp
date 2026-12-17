@@ -52,7 +52,7 @@ struct alias_def_t {
   uintlen_t src{};               // copy source (copy only)
   std::vector<uintlen_t> args{}; // phi args, raw (phi only)
 };
-template <version_t version_v>
+template <version_t version_v = version_t{}>
 MJZ_CX_FN void resolve_single_ids(const std::vector<alias_def_t> &defs,
                                   std::vector<uintlen_t> &single,
                                   uintlen_t n_vars,

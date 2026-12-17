@@ -58,8 +58,8 @@ static void s45d_callbacked_inv_forest(fuzz_state_t &st,
       std::vector<uintlen_t> nbegin{};
       std::vector<uintlen_t> nend{};
       std::vector<uintlen_t> emap{};
-      uintlen_t pram_nodes = 0;
-      uintlen_t pram_edges = 0;
+      uintlen_t param_nodes = 0;
+      uintlen_t param_edges = 0;
       const auto invc = make_basic_inv_forest_callbacked<pi_version_v>(
           g.succs, g.n,
           [&](uintlen_t old_e, uintlen_t inv_e) noexcept {
@@ -73,11 +73,11 @@ static void s45d_callbacked_inv_forest(fuzz_state_t &st,
             nsz.push_back(cnt);
           },
           [&](uintlen_t nodes, uintlen_t edges) noexcept {
-            pram_nodes = nodes;
-            pram_edges = edges;
+            param_nodes = nodes;
+            param_edges = edges;
           });
-      if (pram_nodes != g.n || pram_edges != g.succs_f.edge_count())
-        fail("inv-callback-pram", seed);
+      if (param_nodes != g.n || param_edges != g.succs_f.edge_count())
+        fail("inv-callback-param", seed);
       for (uintlen_t k = 0; k < g.n; ++k) {
         if (nsz[2 * k] != k ||
             nsz[2 * k + 1] != uintlen_t(invc.range()[k].size()))

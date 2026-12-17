@@ -39,37 +39,37 @@ MJZ_CX_FN void calculate_dominators_from_entry(
     const basic_forest_t<version_v, R2> &pred_of_node_) noexcept {
   auto adj = edge_of_node_.range();
   uintlen_t total_node_count = edge_of_node_.node_count();
-  uintlen_t ret_append_entact_sz = ret.size();
+  uintlen_t ret_append_intact_sz = ret.size();
   if (!total_node_count) {
     return;
   }
   uintlen_t timer = 0;
   uintlen_t max_size_total = total_node_count * 8;
   asserts(total_node_count <= max_size_total);
-  asserts(max_size_total <= max_size_total + ret_append_entact_sz);
+  asserts(max_size_total <= max_size_total + ret_append_intact_sz);
   //
-  ret.reserve(max_size_total + ret_append_entact_sz);
-  ret.resize(total_node_count * 4 + ret_append_entact_sz, uintlen_t(-1));
-  ret.resize(max_size_total + ret_append_entact_sz);
+  ret.reserve(max_size_total + ret_append_intact_sz);
+  ret.resize(total_node_count * 4 + ret_append_intact_sz, uintlen_t(-1));
+  ret.resize(max_size_total + ret_append_intact_sz);
   //
-  uintlen_t bumbp_alloc_ptr{ret_append_entact_sz};
+  uintlen_t bump_alloc_ptr{ret_append_intact_sz};
   auto alloc_storage_fn_ = [&](uintlen_t sz) noexcept {
-    bumbp_alloc_ptr += sz;
-    asserts(bumbp_alloc_ptr <= ret_append_entact_sz + max_size_total);
-    return bumbp_alloc_ptr - sz;
+    bump_alloc_ptr += sz;
+    asserts(bump_alloc_ptr <= ret_append_intact_sz + max_size_total);
+    return bump_alloc_ptr - sz;
   };
 
   auto alloc_ptr_fn_ = [&](uintlen_t sz) noexcept {
     return std::span(ret).subspan(alloc_storage_fn_(sz), sz);
   };
   //
-  auto immidiate_dominators = alloc_ptr_fn_(total_node_count);
+  auto immediate_dominators = alloc_ptr_fn_(total_node_count);
   //
   auto linked_list_head = alloc_ptr_fn_(total_node_count);
   auto linked_list_next = alloc_ptr_fn_(total_node_count);
   auto semi_dominator_discovery_ordinal = alloc_ptr_fn_(total_node_count);
   //
-  auto inverse_depth_first_ordenal = alloc_ptr_fn_(total_node_count);
+  auto inverse_depth_first_ordinal = alloc_ptr_fn_(total_node_count);
   auto depth_first_parent = alloc_ptr_fn_(total_node_count);
   auto disjoint_set_union_label_path = alloc_ptr_fn_(total_node_count);
   auto disjoint_set_union_parent = alloc_ptr_fn_(total_node_count);
@@ -81,14 +81,14 @@ MJZ_CX_FN void calculate_dominators_from_entry(
   {
     uintlen_t current_node = entry_node;
     asserts(current_node < total_node_count);
-    immidiate_dominators[current_node] = current_node;
+    immediate_dominators[current_node] = current_node;
     depth_first_parent[current_node] = uintlen_t(-1);
     uintlen_t call_stack_ptr{};
     bool fresh_call = true;
     uintlen_t i = 0;
     do {
       if (fresh_call) {
-        inverse_depth_first_ordenal[timer] = current_node;
+        inverse_depth_first_ordinal[timer] = current_node;
         semi_dominator_discovery_ordinal[current_node] = timer;
         i = 0;
         timer++;
@@ -153,7 +153,7 @@ MJZ_CX_FN void calculate_dominators_from_entry(
       };
   for (uintlen_t k = timer - 1; 0 < k; k--) {
 
-    uintlen_t current_ordered_node = inverse_depth_first_ordenal[k];
+    uintlen_t current_ordered_node = inverse_depth_first_ordinal[k];
 
     for (uintlen_t connection_node : pred[current_ordered_node]) {
       if (uintlen_t(-1) == semi_dominator_discovery_ordinal[connection_node])
@@ -166,7 +166,7 @@ MJZ_CX_FN void calculate_dominators_from_entry(
     }
     linked_list_next[current_ordered_node] = std::exchange(
         linked_list_head
-            [inverse_depth_first_ordenal
+            [inverse_depth_first_ordinal
                  [semi_dominator_discovery_ordinal[current_ordered_node]]],
         +current_ordered_node);
 
@@ -178,7 +178,7 @@ MJZ_CX_FN void calculate_dominators_from_entry(
          connection_node != uintlen_t(-1);
          connection_node = linked_list_next[connection_node]) {
       uintlen_t current_node = disjoint_set_union_path_find(connection_node);
-      immidiate_dominators[connection_node] =
+      immediate_dominators[connection_node] =
           semi_dominator_discovery_ordinal[current_node] <
                   semi_dominator_discovery_ordinal[connection_node]
               ? current_node
@@ -187,21 +187,21 @@ MJZ_CX_FN void calculate_dominators_from_entry(
   }
 
   for (uintlen_t i = 1; i < timer; i++) {
-    uintlen_t current_ordered_node = inverse_depth_first_ordenal[i];
+    uintlen_t current_ordered_node = inverse_depth_first_ordinal[i];
 
-    immidiate_dominators[current_ordered_node] =
-        immidiate_dominators[current_ordered_node] !=
-                inverse_depth_first_ordenal
+    immediate_dominators[current_ordered_node] =
+        immediate_dominators[current_ordered_node] !=
+                inverse_depth_first_ordinal
                     [semi_dominator_discovery_ordinal[current_ordered_node]]
-            ? immidiate_dominators[immidiate_dominators[current_ordered_node]]
-            : immidiate_dominators[current_ordered_node];
+            ? immediate_dominators[immediate_dominators[current_ordered_node]]
+            : immediate_dominators[current_ordered_node];
   }
-  ret_append_entact_sz += total_node_count;
-  const bool plese_dont_emit_realoc = ret_append_entact_sz <= ret.size();
-  asserts(plese_dont_emit_realoc);
-  MJZ_JUST_ASSUME_(plese_dont_emit_realoc);
-  if (plese_dont_emit_realoc) {
-    ret.resize(ret_append_entact_sz);
+  ret_append_intact_sz += total_node_count;
+  const bool please_dont_emit_realloc = ret_append_intact_sz <= ret.size();
+  asserts(please_dont_emit_realloc);
+  MJZ_JUST_ASSUME_(please_dont_emit_realloc);
+  if (please_dont_emit_realloc) {
+    ret.resize(ret_append_intact_sz);
   }
   return;
 }
@@ -269,15 +269,15 @@ MJZ_CX_FN std::vector<uintlen_t> calculate_post_dominators_from_exits(
 }
 
 template <version_t version_v,
-          usable_index_range_c<version_v> immidiate_dominators_t>
+          usable_index_range_c<version_v> immediate_dominators_t>
 MJZ_CX_FN basic_forest_t<version_v, std::vector<uintlen_t>>
 make_dominator_forest_given_dominators(
-    immidiate_dominators_t &&immidiate_dominators) noexcept {
+    immediate_dominators_t &&immediate_dominators) noexcept {
   return make_forest_given_parents_inludes<version_v>(
-      immidiate_dominators,
-      [](uintlen_t immidiate_dominator, uintlen_t node) noexcept {
-        return immidiate_dominator != node &&
-               immidiate_dominator != uintlen_t(-1);
+      immediate_dominators,
+      [](uintlen_t immediate_dominator, uintlen_t node) noexcept {
+        return immediate_dominator != node &&
+               immediate_dominator != uintlen_t(-1);
       });
 }
 
@@ -292,20 +292,20 @@ MJZ_CX_FN
             &scc_forest_with_topological_sequnce,
         const basic_forest_t<version_v, R2> &preds_of_node) noexcept {
   uintlen_t total_node_count = preds_of_node.node_count();
-  std::vector<uintlen_t> monotonic_dominator_ordenal(total_node_count * 2,
+  std::vector<uintlen_t> monotonic_dominator_ordinal(total_node_count * 2,
                                                      uintlen_t(-1));
-  auto frozen_ordenal = std::span<uintlen_t>(monotonic_dominator_ordenal)
+  auto frozen_ordinal = std::span<uintlen_t>(monotonic_dominator_ordinal)
                             .subspan(total_node_count);
-  uintlen_t monotonic_ordenal_counter = 0;
-  monotonic_dominator_ordenal[entry_node] = entry_node;
-  frozen_ordenal[entry_node] = monotonic_ordenal_counter++;
+  uintlen_t monotonic_ordinal_counter = 0;
+  monotonic_dominator_ordinal[entry_node] = entry_node;
+  frozen_ordinal[entry_node] = monotonic_ordinal_counter++;
   auto monotonic_scc_range =
       scc_forest_with_topological_sequnce.range() | std::views::reverse;
   for (auto &&scc : monotonic_scc_range) {
     for (uintlen_t node : scc) {
       if (node == entry_node)
         continue;
-      frozen_ordenal[node] = monotonic_ordenal_counter++;
+      frozen_ordinal[node] = monotonic_ordinal_counter++;
     }
   }
   auto preds = preds_of_node.range();
@@ -318,53 +318,53 @@ MJZ_CX_FN
         if (node_index == entry_node)
           continue;
 
-        uintlen_t monotonic_dominator_ordenal_behind = uintlen_t(-1);
+        uintlen_t monotonic_dominator_ordinal_behind = uintlen_t(-1);
 
         for (uintlen_t behind_index : preds[node_index]) {
-          bool behind_has_no_ordenal =
-              monotonic_dominator_ordenal[behind_index] == uintlen_t(-1);
-          if (behind_has_no_ordenal)
+          bool behind_has_no_ordinal =
+              monotonic_dominator_ordinal[behind_index] == uintlen_t(-1);
+          if (behind_has_no_ordinal)
             continue;
-          uintlen_t first_index_behind_monotonic_ordenal = behind_index;
-          uintlen_t second_index_behind_monotonic_ordenal =
-              monotonic_dominator_ordenal_behind;
-          if (first_index_behind_monotonic_ordenal == uintlen_t(-1)) {
-            monotonic_dominator_ordenal_behind =
-                second_index_behind_monotonic_ordenal;
-            continue;
-          }
-          if (second_index_behind_monotonic_ordenal == uintlen_t(-1)) {
-            monotonic_dominator_ordenal_behind =
-                first_index_behind_monotonic_ordenal;
+          uintlen_t first_index_behind_monotonic_ordinal = behind_index;
+          uintlen_t second_index_behind_monotonic_ordinal =
+              monotonic_dominator_ordinal_behind;
+          if (first_index_behind_monotonic_ordinal == uintlen_t(-1)) {
+            monotonic_dominator_ordinal_behind =
+                second_index_behind_monotonic_ordinal;
             continue;
           }
-          while (first_index_behind_monotonic_ordenal !=
-                 second_index_behind_monotonic_ordenal) {
-            while (frozen_ordenal[first_index_behind_monotonic_ordenal] >
-                   frozen_ordenal[second_index_behind_monotonic_ordenal])
-              first_index_behind_monotonic_ordenal = monotonic_dominator_ordenal
-                  [first_index_behind_monotonic_ordenal];
-            while (frozen_ordenal[second_index_behind_monotonic_ordenal] >
-                   frozen_ordenal[first_index_behind_monotonic_ordenal])
-              second_index_behind_monotonic_ordenal =
-                  monotonic_dominator_ordenal
-                      [second_index_behind_monotonic_ordenal];
+          if (second_index_behind_monotonic_ordinal == uintlen_t(-1)) {
+            monotonic_dominator_ordinal_behind =
+                first_index_behind_monotonic_ordinal;
+            continue;
           }
-          monotonic_dominator_ordenal_behind =
-              first_index_behind_monotonic_ordenal;
+          while (first_index_behind_monotonic_ordinal !=
+                 second_index_behind_monotonic_ordinal) {
+            while (frozen_ordinal[first_index_behind_monotonic_ordinal] >
+                   frozen_ordinal[second_index_behind_monotonic_ordinal])
+              first_index_behind_monotonic_ordinal = monotonic_dominator_ordinal
+                  [first_index_behind_monotonic_ordinal];
+            while (frozen_ordinal[second_index_behind_monotonic_ordinal] >
+                   frozen_ordinal[first_index_behind_monotonic_ordinal])
+              second_index_behind_monotonic_ordinal =
+                  monotonic_dominator_ordinal
+                      [second_index_behind_monotonic_ordinal];
+          }
+          monotonic_dominator_ordinal_behind =
+              first_index_behind_monotonic_ordinal;
         }
-        if (monotonic_dominator_ordenal[node_index] !=
-            monotonic_dominator_ordenal_behind) {
-          monotonic_dominator_ordenal[node_index] =
-              monotonic_dominator_ordenal_behind;
+        if (monotonic_dominator_ordinal[node_index] !=
+            monotonic_dominator_ordinal_behind) {
+          monotonic_dominator_ordinal[node_index] =
+              monotonic_dominator_ordinal_behind;
           changed = has_no_monotonic_progression;
         }
       }
     } while (changed);
   }
-  monotonic_dominator_ordenal.resize(total_node_count);
+  monotonic_dominator_ordinal.resize(total_node_count);
 
-  return monotonic_dominator_ordenal;
+  return monotonic_dominator_ordinal;
 }
 
 };     // namespace mjz::graph_ns

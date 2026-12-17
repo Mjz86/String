@@ -70,7 +70,7 @@ struct mem_hit_t {
   uintlen_t val{};
   bool from_store{};
 };
-template <version_t version_v, class MayKill>
+template <version_t version_v = version_t{}, class MayKill>
 MJZ_CX_FN std::vector<mem_hit_t>
 run_dom_scoped_table(const auto &dominator_tree, const auto &drop_at,
                      const auto &events_of_block,

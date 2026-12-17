@@ -1,11 +1,11 @@
 // MIT License ( same as the repo , see mjz_lib/... )
 // the unit tests for the NAMED EDGE GRAPH layer in graph/csr.hpp :
-//   graph_from_named_edges_t ( the named - edge builder : filtering ,
+//   graph_from_sparse_id_edges_t ( the named - edge builder : filtering ,
 //   renumbering , the edge / node mapping callbacks , get_index_of /
 //   checked_get_index_of / get_var_of ) , the csr edge - accessor family
 //   ( get_edge_from / to / *_opt / from_to , batchy / cyclic / acyclic
 //   ranges , the reversed range family ) and the two inverse - forest
-//   bijections ( make_inv_ibij / make_inv_fbij ) .
+//   bijections ( make_inverse_to_normal_bij / make_normal_to_inverse_bij ) .
 //
 // the oracle model : a small named graph is built by hand and every
 // callback , row and index is compared against the expected renumbered
@@ -48,7 +48,7 @@ static void build_tests() {
     std::map<uintlen_t, std::tuple<uintlen_t, uintlen_t, uintlen_t, uintlen_t,
                                    uintlen_t, uintlen_t>>
         edge_map{};
-    graph_from_named_edges_t<pv> g(
+    graph_from_sparse_id_edges_t<pv> g(
         pairs, [](edge_id_t<pv>) noexcept { return true; },
         [&](edge_id_t<pv> old_edge, edge_id_t<pv> new_edge) noexcept {
           edge_map.emplace(old_edge.index,
@@ -128,7 +128,7 @@ static void filter_tests() {
     const std::vector<edge_id_t<pv>> pairs{
         {0, 7, 3}, {1, 3, 7}, {2, 7, 3}, {3, 3, 11}};
     std::set<uintlen_t> mapped_edges{};
-    graph_from_named_edges_t<pv> g(
+    graph_from_sparse_id_edges_t<pv> g(
         pairs,
         [](edge_id_t<pv> edge_id) noexcept {
           return edge_id.from != edge_id.to &&
@@ -160,7 +160,7 @@ static void filter_tests() {
   {
     const std::vector<edge_id_t<pv>> pairs{
         {0, 4, 4}, {1, 4, 6}, {2, 6, 8}, {3, 8, 4}, {4, 6, 5}};
-    graph_from_named_edges_t<pv> g(
+    graph_from_sparse_id_edges_t<pv> g(
         pairs,
         [](edge_id_t<pv> edge_id) noexcept {
           return edge_id.from != edge_id.to;
@@ -188,7 +188,7 @@ static void filter_tests() {
   // multigraph , the pair table keeps both with their own indices .
   {
     const std::vector<edge_id_t<pv>> pairs{{0, 1, 2}, {1, 1, 2}};
-    graph_from_named_edges_t<pv> g(
+    graph_from_sparse_id_edges_t<pv> g(
         pairs, [](edge_id_t<pv>) noexcept { return true; },
         [](auto &&...) noexcept {}, [](auto &&...) noexcept {});
     MJZ_TEST_NAMED_EDGE_CHECK(g.graph.node_count() == 2);
@@ -201,7 +201,7 @@ static void filter_tests() {
   // empty and single .
   {
     std::vector<edge_id_t<pv>> pairs{};
-    graph_from_named_edges_t<pv> g(
+    graph_from_sparse_id_edges_t<pv> g(
         pairs, [](edge_id_t<pv>) noexcept { return true; },
         [](auto &&...) noexcept {}, [](auto &&...) noexcept {});
     MJZ_TEST_NAMED_EDGE_CHECK(g.graph.node_count() == 0);
@@ -210,7 +210,7 @@ static void filter_tests() {
   }
   {
     const std::vector<edge_id_t<pv>> pairs{{0, 3, 3}};
-    graph_from_named_edges_t<pv> g(
+    graph_from_sparse_id_edges_t<pv> g(
         pairs, [](edge_id_t<pv>) noexcept { return true; },
         [](auto &&...) noexcept {}, [](auto &&...) noexcept {});
     MJZ_TEST_NAMED_EDGE_CHECK(g.graph.node_count() == 1);
@@ -319,8 +319,8 @@ static void bijection_tests() {
   // the succ edge ids : 0 : 0->1 , 1 : 0->2 , 2 : 1->2 , 3 : 2->0 ,
   // 4 : 3->0 , 5 : 3->1 .
   // ibij : pred edge -> succ edge ; fbij : succ edge -> pred edge .
-  const auto [pf, ibij] = f.make_inv_ibij(n);
-  const auto [pf2, fbij] = f.make_inv_fbij(n);
+  const auto [pf, ibij] = f.make_inverse_to_normal_bij(n);
+  const auto [pf2, fbij] = f.make_normal_to_inverse_bij(n);
   MJZ_TEST_NAMED_EDGE_CHECK(pf.edge_count() == 6);
   MJZ_TEST_NAMED_EDGE_CHECK(pf.node_count() == 4);
   MJZ_TEST_NAMED_EDGE_CHECK(pf2.edge_count() == 6);
@@ -359,11 +359,11 @@ static void bijection_tests() {
   }
   // the zero - argument overloads default node_count ( ) to the source 's .
   {
-    const auto [pf3, ibij3] = f.make_inv_ibij();
+    const auto [pf3, ibij3] = f.make_inverse_to_normal_bij();
     MJZ_TEST_NAMED_EDGE_CHECK(pf3.edge_count() == 6);
     MJZ_TEST_NAMED_EDGE_CHECK(ibij3.size() == 6);
     MJZ_TEST_NAMED_EDGE_CHECK(std::ranges::size(pf3.range()[3]) == 0);
-    const auto [pf4, fbij4] = f.make_inv_fbij();
+    const auto [pf4, fbij4] = f.make_normal_to_inverse_bij();
     MJZ_TEST_NAMED_EDGE_CHECK(pf4.edge_count() == 6);
     MJZ_TEST_NAMED_EDGE_CHECK(fbij4.size() == 6);
   }

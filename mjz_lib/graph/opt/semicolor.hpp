@@ -440,7 +440,7 @@ template <version_t version_v> struct eigen_decomp_t final {
   std::vector<double> q{}; // n*n : q [ i*n + k ] = component i of eigvec k
 };
 
-template <version_t version_v>
+template <version_t version_v = version_t{}>
 MJZ_CX_FN eigen_decomp_t<version_v> run_jacobi_eigen_(std::vector<double> a,
                                                       uintlen_t n) noexcept {
   eigen_decomp_t<version_v> ed{};

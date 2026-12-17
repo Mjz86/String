@@ -472,7 +472,7 @@ calculate_gomory_hu_tree_events(const basic_forest_t<version_v, R> &graph,
       edge_of_arc[fill[v] - 1] = i;
     }
   }
-  treversal_result_t<version_v> sym_graph{};
+  traversal_result_t<version_v> sym_graph{};
   sym_graph.nodes_index = begins;
   sym_graph.edges = sym_targets;
   // the weight of a symmetrized arc: the input edge it carries
@@ -631,7 +631,7 @@ calculate_maximum_weight_closure_events(
     for (auto e : eids[u])
       if (e.to < n && e.to != e.from)
         land(u, e.to, inf);
-  treversal_result_t<version_v> aug{};
+  traversal_result_t<version_v> aug{};
   aug.nodes_index = begins;
   aug.edges = std::move(edges);
   auto cap_of_arc = [it_caps =

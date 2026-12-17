@@ -41,7 +41,7 @@ namespace mjz::graph_ns::opt_ns {
 // surviving sources keep their relative order , and
 // on_remap(old_source , new_source or uintlen_t(-1)) fires for every old
 // source id in order . returns the survivor count .
-template <version_t version_v>
+template <version_t version_v = version_t{}>
 MJZ_CX_FN uintlen_t remap_source_ids(uintlen_t source_count, auto &&keep_source,
                                      auto &&on_remap) noexcept requires
     requires(uintlen_t old_source_index, uintlen_t new_source_index) {
@@ -70,7 +70,7 @@ MJZ_CX_FN uintlen_t remap_source_ids(uintlen_t source_count, auto &&keep_source,
 // rows are caller defined : the row index is passed through untouched , so
 // the caller can point at her own debug entries ( variable , location ,
 // expression , ... ) .
-template <version_t version_v>
+template <version_t version_v = version_t{}>
 MJZ_CX_FN uintlen_t remap_debug_source_refs(const auto &source_refs,
                                             const auto &new_of_old,
                                             auto &&on_mapped,

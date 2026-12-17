@@ -75,7 +75,7 @@ struct apply_plan_t {
   uintlen_t tail{};        // the code vector's new size
 };
 
-template <version_t version_v>
+template <version_t version_v = version_t{}>
 MJZ_CX_FN apply_plan_t calculate_apply_plan(
     const auto &in_mask, const auto &clone_of_arg, uintlen_t clone_base,
     const auto &succs_rows, const auto &row_begin, const auto &row_end,

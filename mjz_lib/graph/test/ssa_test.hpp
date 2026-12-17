@@ -75,7 +75,7 @@ struct event_t {
   bool writes;
 };
 
-using forest_t = treversal_result_t<version_v>;
+using forest_t = traversal_result_t<version_v>;
 
 MJZ_CX_FN bool eq_forest(const forest_t &f, std::vector<uintlen_t> nodes,
                          std::vector<uintlen_t> edges) noexcept {

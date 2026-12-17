@@ -343,7 +343,7 @@ static void s74c_route_needs(fuzz_state_t &st) {
     reads.emplace_back(r, v);
   }
   std::vector<std::vector<char>> need{};
-  treversal_result_t<pi_version_v> bvals{};
+  traversal_result_t<pi_version_v> bvals{};
   mjz::graph_ns::opt_ns::calculate_route_needs<pi_version_v>(
       2, n_vals, plan, reads, need, bvals);
   auto bval_rows = bvals.range();

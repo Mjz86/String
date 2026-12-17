@@ -23,7 +23,7 @@ SOFTWARE.
 
 #ifndef MJZ_SRC_GRAPH_deps_FILE_
 #define MJZ_SRC_GRAPH_deps_FILE_
-#include "bdeps.hpp"
+#include "bdeps_query.hpp"
 MJZ_EXPORT
 //
 namespace mjz::graph_ns {
@@ -400,11 +400,11 @@ public:
     m.m_apply_list.resize(m.m_apply_list.size() + size_reserve_apply_list);
 
     MJZ_RAII_RELEASE {
-      const bool plese_optimize_ =
+      const bool please_optimize_ =
           size_real_apply_list_size <= m.m_apply_list.size();
-      asserts(plese_optimize_);
-      MJZ_JUST_ASSUME_(plese_optimize_);
-      if (plese_optimize_) {
+      asserts(please_optimize_);
+      MJZ_JUST_ASSUME_(please_optimize_);
+      if (please_optimize_) {
         m.m_apply_list.resize(size_real_apply_list_size);
       }
     };
@@ -426,15 +426,15 @@ public:
       prefetch_elem_at_fn(opposite_connections_span, i + prefetch_batch_v);
       uintlen_t dep_i = opposite_connections_span[i];
       node_id_t dp_id = node_id_t(dep_i);
-      node_direction_t &node_dependant_ = dependency(dp_id, direction);
-      const node_direction_t &node_dependant_opposite =
+      node_direction_t &node_dependent_ = dependency(dp_id, direction);
+      const node_direction_t &node_dependent_opposite =
           dependency(dp_id, !direction);
-      node_direction_t node_dependant = node_dependant_;
-      can_trigger_ = node_dependant.refresh_dependency_triggers(old, fresh);
+      node_direction_t node_dependent = node_dependent_;
+      can_trigger_ = node_dependent.refresh_dependency_triggers(old, fresh);
       can_trigger_ &= query_deps;
-      can_trigger_ = make_resolution_query_impl_(can_trigger_, node_dependant,
-                                                 node_dependant_opposite);
-      node_dependant_ = node_dependant;
+      can_trigger_ = make_resolution_query_impl_(can_trigger_, node_dependent,
+                                                 node_dependent_opposite);
+      node_dependent_ = node_dependent;
       speculitive_apply_list[size_real_apply_list_size] = dep_i;
       size_real_apply_list_size += can_trigger_;
     };
@@ -476,29 +476,29 @@ public:
   };
 
   MJZ_CX_FN success_t make_edge_impl2(bool direction, node_id_t dependency_i,
-                                      node_id_t dependant_i,
+                                      node_id_t dependent_i,
                                       uintlen_t extra_later) noexcept {
-    if (!dependency(dependant_i, direction)
+    if (!dependency(dependent_i, direction)
              .make_dependency(dependency(dependency_i, direction)))
       return false;
-    auto dependant = dependency(dependant_i, direction);
-    m.m_connections_list.edge_list_push_back(dependant, dependency_i.index(),
+    auto dependent = dependency(dependent_i, direction);
+    m.m_connections_list.edge_list_push_back(dependent, dependency_i.index(),
                                              extra_later);
-    dependency(dependant_i, direction) = dependant;
+    dependency(dependent_i, direction) = dependent;
     return true;
   }
 
   MJZ_CX_FN success_t make_edge_impl(bool direction, node_id_t dependency_i,
-                                     node_id_t dependant_i,
+                                     node_id_t dependent_i,
                                      uintlen_t extra_later_dependency,
-                                     uintlen_t extra_later_dependant) noexcept {
-    if (dependant_i == dependency_i)
+                                     uintlen_t extra_later_dependent) noexcept {
+    if (dependent_i == dependency_i)
       return false;
 
     if constexpr (mjz_do_prefetch_v) {
-      auto &&a1 = mjz_prefetch(dependency(dependant_i, true))
+      auto &&a1 = mjz_prefetch(dependency(dependent_i, true))
                       .get_connections(m.m_connections_list);
-      auto &&a2 = mjz_prefetch(dependency(dependant_i, false))
+      auto &&a2 = mjz_prefetch(dependency(dependent_i, false))
                       .get_connections(m.m_connections_list);
       auto &&a3 = mjz_prefetch(dependency(dependency_i, true))
                       .get_connections(m.m_connections_list);
@@ -509,9 +509,9 @@ public:
       mjz_prefetch_p(a3.data() + a3.size());
       mjz_prefetch_p(a4.data() + a4.size());
     }
-    return make_edge_impl2(direction, dependency_i, dependant_i,
-                           extra_later_dependant) &&
-           make_edge_impl2(!direction, dependant_i, dependency_i,
+    return make_edge_impl2(direction, dependency_i, dependent_i,
+                           extra_later_dependent) &&
+           make_edge_impl2(!direction, dependent_i, dependency_i,
                            extra_later_dependency);
   }
 

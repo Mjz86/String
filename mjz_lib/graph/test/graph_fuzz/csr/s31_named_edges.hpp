@@ -68,7 +68,7 @@ static void s31_named_edges(fuzz_state_t &st) {
       }
       std::map<uintlen_t, std::array<uintlen_t, 5>> edge_map{};
       std::map<uintlen_t, uintlen_t> node_map{};
-      graph_from_named_edges_t<pi_version_v> ng(
+      graph_from_sparse_id_edges_t<pi_version_v> ng(
           // the named arcs as ids : { pair index , src var , dest var }
           std::views::iota(uintlen_t(), pair_count) |
               std::views::transform([&](uintlen_t k) noexcept {
@@ -160,7 +160,7 @@ static void s31_named_edges(fuzz_state_t &st) {
       {
         std::vector<edge_id_t<pi_version_v>> no_pairs{};
         uintlen_t mapped_arcs = 0, indexed_arcs = 0;
-        graph_from_named_edges_t<pi_version_v> empty_g(
+        graph_from_sparse_id_edges_t<pi_version_v> empty_g(
             no_pairs, [](edge_id_t<pi_version_v>) noexcept { return true; },
             [&](edge_id_t<pi_version_v>, edge_id_t<pi_version_v>) noexcept {
               mapped_arcs++;

@@ -34,17 +34,17 @@ SOFTWARE.
 #include "optimize.hpp"
 #include "scc.hpp"
 #include "search.hpp"
-#include "sequence.hpp"
+#include "toposort.hpp"
 
 MJZ_EXPORT
 //
 namespace mjz::graph_ns {
 
 template <version_t version_v> struct calculate_too_much_t {
-  std::vector<uintlen_t> immidiate_dominators{};
-  treversal_result_t<version_v> edge_of_node{};
-  treversal_result_t<version_v> pred_of_node{};
-  treversal_result_t<version_v> strongly_connected_components{};
+  std::vector<uintlen_t> immediate_dominators{};
+  traversal_result_t<version_v> edge_of_node{};
+  traversal_result_t<version_v> pred_of_node{};
+  traversal_result_t<version_v> strongly_connected_components{};
   pair_t<std::vector<intlen_t>, intlen_t> sequenced_components{};
 
   MJZ_CX_AL_FN static calculate_too_much_t
@@ -72,10 +72,10 @@ template <version_t version_v> struct calculate_too_much_t {
       }
     }
 
-    ret.immidiate_dominators = calculate_dominators_from_entry(
+    ret.immediate_dominators = calculate_dominators_from_entry(
         total_node_count, ret.edge_of_node, ret.edge_of_node.make_inv());
     uintlen_t i{};
-    for (uintlen_t &id : ret.immidiate_dominators) {
+    for (uintlen_t &id : ret.immediate_dominators) {
       if (id == total_node_count) {
         id = i;
       }
@@ -83,7 +83,7 @@ template <version_t version_v> struct calculate_too_much_t {
     }
     ret.edge_of_node.edges.resize(ret.edge_of_node.nodes_index.back());
     ret.edge_of_node.nodes_index.pop_back();
-    ret.immidiate_dominators.pop_back();
+    ret.immediate_dominators.pop_back();
     return ret;
   }
 };

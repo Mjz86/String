@@ -72,7 +72,7 @@ calculate_splice_plan(const basic_forest_t<version_v, Rs> &succs_of_node,
   ret.merges_of.assign(nb, none_v);
   // the kernel 's own mutated copy ( one flat buffer , the CSR 's own
   // layout -- the client 's rows never see the rekey )
-  treversal_result_t<version_v> preds{};
+  traversal_result_t<version_v> preds{};
   preds.nodes_index.assign(preds_of_node.nodes_index.begin(),
                            preds_of_node.nodes_index.end());
   preds.edges.assign(preds_of_node.edges.begin(), preds_of_node.edges.end());

@@ -47,7 +47,7 @@ has_many_valid_indexies(index_range_of_c<version_v> auto &&range) noexcept {
   return false;
 }
 
-template <version_t version_v>
+template <version_t version_v = version_t{}>
 MJZ_CX_FN uintlen_t resolve_parallel_copies(uintlen_t pair_count,
                                             auto &&get_dst, auto &&get_src,
                                             auto &&alloc_temp,
@@ -65,7 +65,7 @@ MJZ_CX_FN uintlen_t resolve_parallel_copies(uintlen_t pair_count,
   noexcept;
 }
 {
-  graph_from_named_edges_t<version_v> assignment_graph(
+  graph_from_sparse_id_edges_t<version_v> assignment_graph(
       std::views::iota(uintlen_t(), pair_count) |
           std::views::transform([&](uintlen_t i) noexcept {
             return edge_id_t<version_v>{+i, get_src(+i), get_dst(+i)};
@@ -76,7 +76,7 @@ MJZ_CX_FN uintlen_t resolve_parallel_copies(uintlen_t pair_count,
       /*edge_maping*/ dummy_lambda_t{},
       /*node_mapping*/ dummy_lambda_t{});
   uintlen_t total_emit_count{};
-  treversal_result_t<version_v> data_flow_sccs =
+  traversal_result_t<version_v> data_flow_sccs =
       calculate_strongly_connected_components<version_v>(
           assignment_graph.graph);
   auto assignments_source_id =
@@ -242,7 +242,7 @@ MJZ_CX_FN uintlen_t calculate_edge_splits(
   return new_node_index;
 }
 template <version_t version_v, class R = std::span<const uintlen_t>>
-MJZ_CX_FN treversal_result_t<version_v>
+MJZ_CX_FN traversal_result_t<version_v>
 calculate_edge_split_graph(const basic_forest_t<version_v, R> &succs_of_node,
                            const auto &has_phi, auto &&edge_split_node_mapping,
                            auto &&edge_node_mapping) noexcept requires
@@ -254,7 +254,7 @@ calculate_edge_split_graph(const basic_forest_t<version_v, R> &succs_of_node,
   noexcept->std::same_as<void>;
 }
 {
-  treversal_result_t<version_v> ret =
+  traversal_result_t<version_v> ret =
       make_basic_forest<version_v>(succs_of_node.range());
   uintlen_t node_count_ret = calculate_edge_splits<version_v>(
       succs_of_node, has_phi,

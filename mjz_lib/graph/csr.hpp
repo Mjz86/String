@@ -138,7 +138,22 @@ weighted_edge_id_t<version_v, T>::with_pred(
     uintlen_t pred_index_) const noexcept {
   return {index, pred_index_, from, to, weight};
 }
-
+MJZ_CX_FN decltype(auto) index_range_shrink_to_impl_(auto &obj,
+                                                     uintlen_t sz) noexcept {
+  if constexpr (requires() { {obj.resize(sz)}; }) {
+    obj.resize(sz);
+    return;
+  } else if constexpr (requires() { {obj = obj.subspan(uintlen_t(), sz)}; }) {
+    obj = obj.subspan(uintlen_t(), sz);
+    return;
+  } else if constexpr (requires() {
+                         {user_index_range_shrink_to_impl_(obj, sz)};
+                       }) {
+    return user_index_range_shrink_to_impl_(sz);
+  } else {
+    return -1;
+  }
+}
 // the densest way i know to pack a graph
 template <version_t version_v, usable_index_range_c<version_v> T>
 struct MJZ_maybe_trivially_relocatable basic_forest_t {
@@ -168,6 +183,26 @@ struct MJZ_maybe_trivially_relocatable basic_forest_t {
              return begin_of_node(node_i);
            });
   }
+
+  MJZ_CX_FN auto get_toes_of_index_range(
+      basic_index_range_t<version_v> iotaview) const noexcept {
+    auto [begin_index, end_index] = iotaview.bounds();
+    return std::ranges::subrange(
+        std::ranges::begin(edges) + intlen_t(begin_index),
+        std::ranges::begin(edges) + intlen_t(end_index));
+  }
+  MJZ_CX_FN auto
+  get_toes_of_index_range(basic_index_range_t<version_v> iotaview) noexcept {
+    auto [begin_index, end_index] = iotaview.bounds();
+    return std::ranges::subrange(
+        std::ranges::begin(edges) + intlen_t(begin_index),
+        std::ranges::begin(edges) + intlen_t(end_index));
+  }
+
+  MJZ_CX_FN auto get_toes_of(uintlen_t node_i) const noexcept {
+    return get_toes_of_index_range(get_node_basic_index_range(node_i));
+  }
+
   MJZ_CX_FN bool invariant() const noexcept {
     const uintlen_t nc = node_count();
     const uintlen_t ec = edge_count();
@@ -180,6 +215,37 @@ struct MJZ_maybe_trivially_relocatable basic_forest_t {
       return false;
     }
     return std::ranges::is_sorted(begin_of_node_range());
+  }
+  MJZ_CX_FN bool is_graph() const noexcept {
+    const uintlen_t nc = node_count();
+    if (!invariant()) {
+      return false;
+    }
+    for (uintlen_t node_i : node_index_range()) {
+      if (nc <= uintlen_t(std::ranges::max_element(get_toes_of(node_i))))
+        return false;
+    }
+    return true;
+  }
+  MJZ_CX_FN bool is_canon_graph() const noexcept {
+    return is_sorted_unique_graph();
+  }
+  MJZ_CX_FN bool is_sorted_unique_graph() const noexcept {
+    const uintlen_t nc = node_count();
+    if (!invariant()) {
+      return false;
+    }
+    for (uintlen_t node_i : node_index_range()) {
+      auto &&toes = get_toes_of(node_i);
+      auto &&rtoes = toes | std::views::reverse;
+      if (std::ranges::empty(toes))
+        continue;
+      if (nc <= uintlen_t(*std::ranges::begin(rtoes)))
+        return false;
+      if (!std::ranges::is_sorted(toes, std::less_equal{}))
+        return false;
+    }
+    return true;
   }
   MJZ_CX_FN basic_index_range_t<version_v>
   get_node_basic_index_range(uintlen_t node_i) const noexcept {
@@ -197,15 +263,9 @@ struct MJZ_maybe_trivially_relocatable basic_forest_t {
       return get_node_basic_index_range(node_i);
     });
   }
-  MJZ_CX_FN auto get_toes_of_index_range(
-      basic_index_range_t<version_v> iotaview) const noexcept {
-    auto [begin_index, end_index] = iotaview.bounds();
-    return std::ranges::subrange(
-        std::ranges::begin(edges) + intlen_t(begin_index),
-        std::ranges::begin(edges) + intlen_t(end_index));
-  }
-  MJZ_CX_FN auto get_toes_of(uintlen_t node_i) const noexcept {
-    return get_toes_of_index_range(get_node_basic_index_range(node_i));
+
+  MJZ_CX_FN auto get_row_of(uintlen_t node_i) const noexcept {
+    return get_toes_of(node_i);
   }
 
   MJZ_CX_FN auto toes_of_transform() const noexcept {
@@ -336,20 +396,20 @@ struct MJZ_maybe_trivially_relocatable basic_forest_t {
 
   MJZ_CX_FN pair_t<basic_forest_t<version_v, std::vector<uintlen_t>>,
                    std::vector<uintlen_t>>
-  make_inv_ibij(const uintlen_t node_count) const noexcept;
+  make_inverse_to_normal_bij(const uintlen_t node_count) const noexcept;
   MJZ_CX_FN pair_t<basic_forest_t<version_v, std::vector<uintlen_t>>,
                    std::vector<uintlen_t>>
-  make_inv_ibij() const noexcept {
-    return make_inv_ibij(node_count());
+  make_inverse_to_normal_bij() const noexcept {
+    return make_inverse_to_normal_bij(node_count());
   }
 
   MJZ_CX_FN pair_t<basic_forest_t<version_v, std::vector<uintlen_t>>,
                    std::vector<uintlen_t>>
-  make_inv_fbij(const uintlen_t node_count) const noexcept;
+  make_normal_to_inverse_bij(const uintlen_t node_count) const noexcept;
   MJZ_CX_FN pair_t<basic_forest_t<version_v, std::vector<uintlen_t>>,
                    std::vector<uintlen_t>>
-  make_inv_fbij() const noexcept {
-    return make_inv_fbij(node_count());
+  make_normal_to_inverse_bij() const noexcept {
+    return make_normal_to_inverse_bij(node_count());
   }
 
   template <usable_index_range_c<version_v> R1,
@@ -505,15 +565,55 @@ struct MJZ_maybe_trivially_relocatable basic_forest_t {
     }
     return ret;
   }
+
+  MJZ_CX_FN uintlen_t canonicalize() noexcept requires requires(T obj) {
+    { obj[uintlen_t()] } -> std::same_as<uintlen_t &>;
+    {std::ranges::sort(obj)};
+    { index_range_shrink_to_impl_(obj, uintlen_t()) } -> std::same_as<void>;
+  }
+  {
+    const uintlen_t nc = node_count();
+    uintlen_t edge_count_{};
+    uintlen_t node_count_{};
+    for (basic_index_range_t<version_v> ir : basic_index_range()) {
+      auto &&edge_span = get_toes_of_index_range(ir);
+      std::ranges::sort(edge_span);
+      nodes_index[node_count_++] = edge_count_;
+      uintlen_t prev = uintlen_t(-1);
+      for (uintlen_t to : edge_span)
+        if (to != prev && to < nc)
+          edges[edge_count_++] = prev = to;
+    }
+    index_range_shrink_to_impl_(edges, edge_count_);
+    return edge_count_;
+  }
+
+  MJZ_CX_FN uintlen_t graphize() noexcept requires requires(T obj) {
+    { obj[uintlen_t()] } -> std::same_as<uintlen_t &>;
+    { index_range_shrink_to_impl_(obj, uintlen_t()) } -> std::same_as<void>;
+  }
+  {
+    const uintlen_t nc = node_count();
+    uintlen_t edge_count_{};
+    uintlen_t node_count_{};
+    for (basic_index_range_t<version_v> ir : basic_index_range()) {
+      nodes_index[node_count_++] = edge_count_;
+      for (uintlen_t to : get_toes_of_index_range(ir))
+        if (to < nc)
+          edges[edge_count_++] = to;
+    }
+    index_range_shrink_to_impl_(edges, edge_count_);
+    return edge_count_;
+  }
 };
 
 template <version_t version_v>
-using treversal_result_t = basic_forest_t<version_v, std::vector<uintlen_t>>;
+using traversal_result_t = basic_forest_t<version_v, std::vector<uintlen_t>>;
 
-template <version_t version_v>
+template <version_t version_v = version_t{}>
 MJZ_CX_FN basic_forest_t<version_v, std::vector<uintlen_t>>
 make_basic_forest(const auto &range_of_range) noexcept {
-  treversal_result_t<version_v> ret{};
+  traversal_result_t<version_v> ret{};
   if constexpr (requires() {
                   { range_of_range } -> std::ranges::sized_range;
                 }) {
@@ -548,11 +648,27 @@ make_basic_forest(const auto &range_of_range) noexcept {
   }
   return ret;
 }
+MJZ_CX_FN auto filtered_range_of_range(const auto &range_of_range,
+                                       auto &&pred) noexcept {
+  return range_of_range | std::views::transform([pred](auto &&r) noexcept {
+           return std::forward<decltype(r)>(r) | std::views::filter(pred);
+         });
+}
+MJZ_CX_FN auto filtered_range_of_range(const auto &range_of_range) noexcept {
+  return filtered_range_of_range(range_of_range, [](uintlen_t to) noexcept {
+    return to != uintlen_t(-1);
+  });
+}
+template <version_t version_v = version_t{}>
+MJZ_CX_FN basic_forest_t<version_v, std::vector<uintlen_t>>
+filtered_make_basic_forest(const auto &range_of_range) noexcept {
+  return make_basic_forest<version_v>(filtered_range_of_range(range_of_range));
+}
 
 template <version_t version_v>
 using edgeless_view_t = basic_forest_t<version_v, zeros_view_t<version_v>>;
 
-template <version_t version_v>
+template <version_t version_v = version_t{}>
 MJZ_CX_FN edgeless_view_t<version_v>
 make_edgeless_view(const uintlen_t node_count) noexcept {
   return edgeless_view_t<version_v>{
@@ -560,10 +676,10 @@ make_edgeless_view(const uintlen_t node_count) noexcept {
       .nodes_index{make_zeros_view<version_v>(node_count)}};
 }
 
-template <version_t version_v>
-MJZ_CX_FN treversal_result_t<version_v>
+template <version_t version_v = version_t{}>
+MJZ_CX_FN traversal_result_t<version_v>
 make_edgeless_graph(const uintlen_t node_count) noexcept {
-  treversal_result_t<version_v> ret{};
+  traversal_result_t<version_v> ret{};
   ret.nodes_index = std::vector<uintlen_t>(node_count);
   return ret;
 }
@@ -574,18 +690,18 @@ make_edgeless_view_of(const basic_forest_t<version_v, T> &primary) noexcept {
   return make_edgeless_view<version_v>(primary.node_count());
 }
 
-template <version_t version_v>
-MJZ_CX_FN treversal_result_t<version_v> make_basic_inv_forest_callbacked(
+template <version_t version_v = version_t{}>
+MJZ_CX_FN traversal_result_t<version_v> make_basic_inv_forest_callbacked(
     const auto &range_of_range, const uintlen_t node_count,
     auto &&edge_map_callback, auto &&node_begin_callback,
     auto &&node_end_callback, auto &&node_size_callback,
-    auto &&pram_callack) noexcept requires
+    auto &&param_callback) noexcept requires
     requires(uintlen_t edge_index, uintlen_t inv_edge_index,
              uintlen_t node_index, uintlen_t edge_count,
              uintlen_t node_edge_count) {
   { node_size_callback(+node_index, +node_edge_count) }
   noexcept->std::same_as<void>;
-  { pram_callack(+node_count, +edge_count) }
+  { param_callback(+node_count, +edge_count) }
   noexcept->std::same_as<void>;
   { node_begin_callback(+node_index) }
   noexcept->std::same_as<void>;
@@ -595,7 +711,7 @@ MJZ_CX_FN treversal_result_t<version_v> make_basic_inv_forest_callbacked(
   noexcept->std::same_as<void>;
 }
 {
-  treversal_result_t<version_v> ret{};
+  traversal_result_t<version_v> ret{};
   ret.nodes_index = std::vector<uintlen_t>(node_count + 1, 0);
   std::span<uintlen_t> nds = std::span(ret.nodes_index).subspan(1);
   for (auto &&range : range_of_range) {
@@ -611,7 +727,7 @@ MJZ_CX_FN treversal_result_t<version_v> make_basic_inv_forest_callbacked(
     node_index++;
   }
   ret.edges = std::vector<uintlen_t>(edge_count, 0);
-  pram_callack(+node_count, +edge_count);
+  param_callback(+node_count, +edge_count);
   node_index = 0;
   edge_count = 0;
   for (auto &&range : range_of_range) {
@@ -627,25 +743,24 @@ MJZ_CX_FN treversal_result_t<version_v> make_basic_inv_forest_callbacked(
   return ret;
 }
 
-template <version_t version_v>
+template <version_t version_v = version_t{}>
 MJZ_CX_FN basic_forest_t<version_v, std::vector<uintlen_t>>
-make_basic_undirect_forest_from_directed(const auto &range_of_range,
-                                         const uintlen_t node_count,
-                                         auto &&edge_map_callback,
-                                         auto &&node_size_callback,
-                                         auto &&pram_callack) noexcept requires
+make_basic_undirect_forest_from_directed(
+    const auto &range_of_range, const uintlen_t node_count,
+    auto &&edge_map_callback, auto &&node_size_callback,
+    auto &&param_callback) noexcept requires
     requires(uintlen_t old_edge_index, uintlen_t edge_index,
              uintlen_t inv_edge_index, uintlen_t node_index,
              uintlen_t edge_count, uintlen_t node_edge_count) {
   { node_size_callback(+node_index, +node_edge_count) }
   noexcept->std::same_as<void>;
-  { pram_callack(+node_count, +edge_count) }
+  { param_callback(+node_count, +edge_count) }
   noexcept->std::same_as<void>;
   { edge_map_callback(+old_edge_index, +edge_index, +inv_edge_index) }
   noexcept->std::same_as<void>;
 }
 {
-  treversal_result_t<version_v> ret{};
+  traversal_result_t<version_v> ret{};
   ret.nodes_index = std::vector<uintlen_t>(node_count + 1, 0);
   std::span<uintlen_t> nds = std::span(ret.nodes_index).subspan(1);
 
@@ -665,7 +780,7 @@ make_basic_undirect_forest_from_directed(const auto &range_of_range,
     node_index++;
   }
   ret.edges = std::vector<uintlen_t>(edge_count, 0);
-  pram_callack(+node_count, +edge_count);
+  param_callback(+node_count, +edge_count);
   node_index = 0;
   edge_count = 0;
   for (auto &&range : range_of_range) {
@@ -682,7 +797,7 @@ make_basic_undirect_forest_from_directed(const auto &range_of_range,
   return ret;
 }
 
-template <version_t version_v>
+template <version_t version_v = version_t{}>
 MJZ_CX_FN basic_forest_t<version_v, std::vector<uintlen_t>>
 make_basic_undirect_forest_from_directed(const auto &range_of_range,
                                          const uintlen_t node_count) noexcept {
@@ -691,13 +806,13 @@ make_basic_undirect_forest_from_directed(const auto &range_of_range,
       range_of_range, node_count, dum, dum, dum);
 }
 
-template <version_t version_v>
+template <version_t version_v = version_t{}>
 MJZ_CX_FN basic_forest_t<version_v, std::vector<uintlen_t>>
 make_basic_undirect_forest_from_directed(const auto &range_of_range) noexcept {
   return make_basic_undirect_forest_from_directed<version_v>(
       range_of_range, uintlen_t(std::ranges::size(range_of_range)));
 }
-template <version_t version_v>
+template <version_t version_v = version_t{}>
 MJZ_CX_FN basic_forest_t<version_v, std::vector<uintlen_t>>
 make_basic_inv_forest(const auto &range_of_range,
                       const uintlen_t node_count) noexcept {
@@ -705,24 +820,40 @@ make_basic_inv_forest(const auto &range_of_range,
   return make_basic_inv_forest_callbacked<version_v>(range_of_range, node_count,
                                                      dum, dum, dum, dum, dum);
 }
-template <version_t version_v>
+template <version_t version_v = version_t{}>
 MJZ_CX_FN basic_forest_t<version_v, std::vector<uintlen_t>>
 make_basic_inv_forest(const auto &range_of_range) noexcept {
   return make_basic_inv_forest<version_v>(
       range_of_range, uintlen_t(std::ranges::distance(range_of_range)));
 }
 
+template <version_t version_v = version_t{}>
+MJZ_CX_FN basic_forest_t<version_v, std::vector<uintlen_t>>
+filtered_make_basic_inv_forest(const auto &range_of_range,
+                               const uintlen_t node_count) noexcept {
+  return make_basic_inv_forest<version_v>(
+      filtered_range_of_range(
+          range_of_range,
+          [node_count](uintlen_t to) noexcept { return to < node_count; }),
+      node_count);
+}
+template <version_t version_v = version_t{}>
+MJZ_CX_FN basic_forest_t<version_v, std::vector<uintlen_t>>
+filtered_make_basic_inv_forest(const auto &range_of_range) noexcept {
+  return make_basic_inv_forest<version_v>(
+      filtered_range_of_range(range_of_range));
+}
 template <version_t version_v, usable_index_range_c<version_v> T>
 MJZ_CX_FN basic_forest_t<version_v, std::vector<uintlen_t>>
 basic_forest_t<version_v, T>::make_inv(uintlen_t node_count_) const noexcept {
   return make_basic_inv_forest<version_v>(range(), node_count_);
 }
 
-template <version_t version_v, typename T>
-MJZ_CX_FN pair_t<treversal_result_t<version_v>, std::vector<T>>
+template <version_t version_v = version_t{}, typename T>
+MJZ_CX_FN pair_t<traversal_result_t<version_v>, std::vector<T>>
 map_basic_forest_edges_data(const auto &range_of_range,
                             auto &&range_of_edge_datas) noexcept {
-  pair_t<treversal_result_t<version_v>, std::vector<T>> ret_{};
+  pair_t<traversal_result_t<version_v>, std::vector<T>> ret_{};
   auto &[ret, dret] = ret_;
   if constexpr (requires() {
                   { range_of_range } -> std::ranges::sized_range;
@@ -748,12 +879,12 @@ map_basic_forest_edges_data(const auto &range_of_range,
   }
   return ret_;
 }
-template <version_t version_v, typename T>
-MJZ_CX_FN pair_t<treversal_result_t<version_v>, std::vector<T>>
+template <version_t version_v = version_t{}, typename T>
+MJZ_CX_FN pair_t<traversal_result_t<version_v>, std::vector<T>>
 map_make_basic_inv_forest_edges_data(const auto &range_of_range,
                                      auto &&range_of_edge_datas,
                                      const uintlen_t node_count) noexcept {
-  pair_t<treversal_result_t<version_v>, std::vector<T>> ret_{};
+  pair_t<traversal_result_t<version_v>, std::vector<T>> ret_{};
   auto &[ret, dret] = ret_;
   auto itd = std::ranges::begin(range_of_edge_datas);
   optional_of_t<decltype(*itd)> drange{};
@@ -777,15 +908,15 @@ map_make_basic_inv_forest_edges_data(const auto &range_of_range,
         (void)++itd;
       },
       /*node_size_callback*/
-      dummy_lambda_t{}, /*pram_callack*/
+      dummy_lambda_t{}, /*param_callback*/
       [&](const uintlen_t, const uintlen_t edge_count) noexcept {
         dret = std::vector<T>(edge_count);
       });
   return ret_;
 }
 
-template <version_t version_v, typename T>
-MJZ_CX_FN pair_t<treversal_result_t<version_v>, std::vector<T>>
+template <version_t version_v = version_t{}, typename T>
+MJZ_CX_FN pair_t<traversal_result_t<version_v>, std::vector<T>>
 map_make_basic_inv_forest_edges_data(const auto &range_of_range,
                                      auto &&range_of_edge_datas) noexcept {
   return map_make_basic_inv_forest_edges_data<version_v, T>(
@@ -794,11 +925,11 @@ map_make_basic_inv_forest_edges_data(const auto &range_of_range,
 }
 
 template <version_t version_v>
-MJZ_CX_AL_FN pair_t<treversal_result_t<version_v>, std::vector<uintlen_t>>
+MJZ_CX_AL_FN pair_t<traversal_result_t<version_v>, std::vector<uintlen_t>>
 map_make_basic_inv_forest_edges_bijection(
     const auto &range_of_range, const uintlen_t node_count,
     const bool inverse_to_normal = false) noexcept {
-  pair_t<treversal_result_t<version_v>, std::vector<uintlen_t>> ret_{};
+  pair_t<traversal_result_t<version_v>, std::vector<uintlen_t>> ret_{};
   auto &[ret, bijective_edge_map] = ret_;
   ret = make_basic_inv_forest_callbacked<version_v>(
       range_of_range, node_count,
@@ -813,7 +944,7 @@ map_make_basic_inv_forest_edges_bijection(
       [](uintlen_t) noexcept {}, /*node_end_callback*/
       [](uintlen_t) noexcept {},
       /*node_size_callback*/
-      dummy_lambda_t{}, /*pram_callack*/
+      dummy_lambda_t{}, /*param_callback*/
       [&](const uintlen_t, const uintlen_t edge_count) noexcept {
         bijective_edge_map = std::vector<uintlen_t>(edge_count);
       });
@@ -831,7 +962,7 @@ basic_forest_t<version_v, T>::make_inv_bij(
 template <version_t version_v, usable_index_range_c<version_v> T>
 MJZ_CX_FN pair_t<basic_forest_t<version_v, std::vector<uintlen_t>>,
                  std::vector<uintlen_t>>
-basic_forest_t<version_v, T>::make_inv_ibij(
+basic_forest_t<version_v, T>::make_inverse_to_normal_bij(
     const uintlen_t node_count) const noexcept {
   return map_make_basic_inv_forest_edges_bijection<version_v>(range(),
                                                               node_count, true);
@@ -839,14 +970,14 @@ basic_forest_t<version_v, T>::make_inv_ibij(
 template <version_t version_v, usable_index_range_c<version_v> T>
 MJZ_CX_FN pair_t<basic_forest_t<version_v, std::vector<uintlen_t>>,
                  std::vector<uintlen_t>>
-basic_forest_t<version_v, T>::make_inv_fbij(
+basic_forest_t<version_v, T>::make_normal_to_inverse_bij(
     const uintlen_t node_count) const noexcept {
   return map_make_basic_inv_forest_edges_bijection<version_v>(
       range(), node_count, false);
 }
 
-template <version_t version_v>
-MJZ_CX_FN pair_t<treversal_result_t<version_v>, std::vector<uintlen_t>>
+template <version_t version_v = version_t{}>
+MJZ_CX_FN pair_t<traversal_result_t<version_v>, std::vector<uintlen_t>>
 map_make_basic_inv_forest_edges_bijection(
     const auto &range_of_range, const bool inverse_to_normal = false) noexcept {
   return map_make_basic_inv_forest_edges_bijection<version_v>(
@@ -860,7 +991,7 @@ template <usable_index_range_c<version_v> R1,
 MJZ_CX_FN basic_forest_t<version_v, std::vector<uintlen_t>>
 basic_forest_t<version_v, T>::transform_impl_(
     R1 &&index_range, R2 &&inverse_index_range) const noexcept {
-  treversal_result_t<version_v> ret{};
+  traversal_result_t<version_v> ret{};
   ret.nodes_index.reserve(uintlen_t(std::ranges::size(nodes_index)));
   ret.edges.reserve(uintlen_t(std::ranges::size(edges)));
   auto edge_view = range();
@@ -886,7 +1017,7 @@ make_forest_given_parents_inludes(parents_t &&parents,
 }
 {
   const uintlen_t total_node_count = uintlen_t(std::ranges::size(parents));
-  treversal_result_t<version_v> ret{};
+  traversal_result_t<version_v> ret{};
   ret.nodes_index = std::vector<uintlen_t>(total_node_count);
   uintlen_t node_index{};
   for (uintlen_t parent : parents) {
@@ -920,13 +1051,13 @@ make_forest_given_parents(parents_t &&parents) noexcept {
       parents, [](auto &&...) noexcept { return true; });
 }
 
-template <version_t version_v> struct graph_from_named_edges_t {
+template <version_t version_v> struct graph_from_sparse_id_edges_t {
   using tpl_t = edge_id_t<version_v>;
   std::vector<tpl_t> sorted_src_dest_pairs{};
   std::vector<uintlen_t> sorted_var_of_index{};
-  treversal_result_t<version_v> graph{};
+  traversal_result_t<version_v> graph{};
   MJZ_CX_FN
-  graph_from_named_edges_t(
+  graph_from_sparse_id_edges_t(
       auto &&edge_from_to_range, auto &&keep_edge_i, auto &&edge_maping,
       auto &&node_mapping,
       bool remove_duplicate_edges = false) noexcept requires
@@ -1004,5 +1135,6 @@ template <version_t version_v> struct graph_from_named_edges_t {
     return sorted_var_of_index[index];
   };
 };
+
 };     // namespace mjz::graph_ns
 #endif // MJZ_SRC_GRAPH_CSR_FILE_

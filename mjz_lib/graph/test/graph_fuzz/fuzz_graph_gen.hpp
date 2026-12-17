@@ -146,7 +146,7 @@ static fuzz_cfg_t make_random_cfg(std::mt19937_64 &rng, uint64_t seed) {
 struct fuzz_graph_t {
   std::vector<std::vector<uintlen_t>> succs{};
   std::vector<uintlen_t> entries{};
-  treversal_result_t<pi_version_v> succs_f{}, preds_f{};
+  traversal_result_t<pi_version_v> succs_f{}, preds_f{};
   uintlen_t n{};
 };
 

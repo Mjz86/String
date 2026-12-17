@@ -166,7 +166,7 @@ MJZ_EXPORT namespace mjz {
     uintlen_t i{};
     uintlen_t n{};
 
-    MJZ_CX_FN uintlen_t begining() const noexcept { return i; }
+    MJZ_CX_FN uintlen_t beginning() const noexcept { return i; }
     MJZ_CX_FN uintlen_t ending() const noexcept {
       asserts(asserts.assume_rn, i <= i + n);
       return i + n;

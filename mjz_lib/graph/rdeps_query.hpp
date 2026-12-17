@@ -24,7 +24,7 @@ SOFTWARE.
 
 #ifndef MJZ_SRC_GRAPH_rdeps_FILE_
 #define MJZ_SRC_GRAPH_rdeps_FILE_
-#include "udeps.hpp"
+#include "udeps_query.hpp"
 MJZ_EXPORT
 //
 namespace mjz::graph_ns {
@@ -104,11 +104,11 @@ struct MJZ_maybe_trivially_relocatable
     }
     MJZ_RAII_RELEASE {
       uintlen_t real_size = uintlen_t(apply_list_ptr - m.m_apply_list.data());
-      const bool plese_optimize_ = real_size <= m.m_apply_list.size();
+      const bool please_optimize_ = real_size <= m.m_apply_list.size();
 
-      asserts(asserts.assume_rn, plese_optimize_);
-      MJZ_JUST_ASSUME_(plese_optimize_);
-      if (plese_optimize_) {
+      asserts(asserts.assume_rn, please_optimize_);
+      MJZ_JUST_ASSUME_(please_optimize_);
+      if (please_optimize_) {
         m.m_apply_list.resize(real_size);
       }
     };
@@ -175,16 +175,16 @@ struct MJZ_maybe_trivially_relocatable
     return node_id_t(i);
   }
 
-  MJZ_CX_FN void make_edge_impl(node_id_t dependency_i, node_id_t dependant_i,
-                                uintlen_t extra_later_dependant) noexcept {
+  MJZ_CX_FN void make_edge_impl(node_id_t dependency_i, node_id_t dependent_i,
+                                uintlen_t extra_later_dependent) noexcept {
 
-    asserts(asserts.assume_rn, dependant_i != dependency_i &&
+    asserts(asserts.assume_rn, dependent_i != dependency_i &&
                                    !dependency(dependency_i).is_sentinel() &&
-                                   !dependency(dependant_i).is_sentinel());
-    dependency(dependant_i).inc_dgree();
+                                   !dependency(dependent_i).is_sentinel());
+    dependency(dependent_i).inc_dgree();
     auto dep_node = dependency(dependency_i);
-    m.m_connections_list.edge_list_push_back(dep_node, dependant_i.index(),
-                                             extra_later_dependant);
+    m.m_connections_list.edge_list_push_back(dep_node, dependent_i.index(),
+                                             extra_later_dependent);
     dependency(dependency_i) = dep_node;
   }
 
@@ -278,27 +278,27 @@ struct MJZ_maybe_trivially_relocatable
 
   MJZ_CX_FN
   void make_edges(node_id_t dependency_i,
-                  std::span<const node_id_t> dependant_ids) noexcept {
-    uintlen_t extra_later = dependant_ids.size();
+                  std::span<const node_id_t> dependent_ids) noexcept {
+    uintlen_t extra_later = dependent_ids.size();
     this->edge_reserve_impl(extra_later);
-    for (node_id_t dependant_i : dependant_ids) {
-      this->make_edge_impl(dependency_i, dependant_i, extra_later);
+    for (node_id_t dependent_i : dependent_ids) {
+      this->make_edge_impl(dependency_i, dependent_i, extra_later);
       extra_later--;
     }
   }
 
   MJZ_CX_FN void make_edges(std::span<const node_id_t> dependency_ids,
-                            node_id_t dependant_i) noexcept {
+                            node_id_t dependent_i) noexcept {
     this->edge_reserve_impl(dependency_ids.size());
     for (node_id_t dependency_i : dependency_ids) {
-      this->make_edge_impl(dependency_i, dependant_i, 0);
+      this->make_edge_impl(dependency_i, dependent_i, 0);
     }
   }
 
   MJZ_CX_FN void make_edge(node_id_t dependency_i,
-                           node_id_t dependant_i) noexcept {
+                           node_id_t dependent_i) noexcept {
     this->edge_reserve_impl(1);
-    return this->make_edge_impl(dependency_i, dependant_i, 0);
+    return this->make_edge_impl(dependency_i, dependent_i, 0);
   }
 
   MJZ_CX_FN node_id_t make_node() noexcept {
@@ -330,7 +330,7 @@ struct MJZ_maybe_trivially_relocatable
     return this->defuse_resolution(id, true);
   }
 
-  MJZ_CX_FN void defuse_and_yeild(node_id_t id) noexcept {
+  MJZ_CX_FN void defuse_and_yield(node_id_t id) noexcept {
     return this->defuse_resolution(id, false);
   }
 

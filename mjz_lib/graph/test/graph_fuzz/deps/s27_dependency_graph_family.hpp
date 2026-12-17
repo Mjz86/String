@@ -156,7 +156,7 @@ static void s27_dependency_graph_family(fuzz_state_t &st) {
         }
       }
       // (c) the uni graph : the three dynamic make_edge cases
-      {// a completed dependency takes a fresh dependant with no wait
+      {// a completed dependency takes a fresh dependent with no wait
        {signal_uni_dependency_graph_t<pi_version_v> gr{};
       std::vector<base_node_id_t<pi_version_v>> ids(2);
       gr.make_nodes(std::span(ids));
@@ -180,7 +180,7 @@ static void s27_dependency_graph_family(fuzz_state_t &st) {
         fail("uni-dyn-case1-complete", seed);
       g_checks++;
     }
-    // an incomplete dependency to an incomplete ready dependant grows
+    // an incomplete dependency to an incomplete ready dependent grows
     // the wait and still converges ( the dep is created after the first
     // wave so it is incomplete at edge time )
     {
@@ -213,9 +213,9 @@ static void s27_dependency_graph_family(fuzz_state_t &st) {
         fail("uni-dyn-case2-clean", seed);
       g_checks++;
     }
-    // an incomplete dependency to a completed dependant fails the edge
-    // and the dependant goes unrecoverable ; a self edge fails ; a
-    // completed dependency to the completed dependant is inert
+    // an incomplete dependency to a completed dependent fails the edge
+    // and the dependent goes unrecoverable ; a self edge fails ; a
+    // completed dependency to the completed dependent is inert
     {
       signal_uni_dependency_graph_t<pi_version_v> gr{};
       std::vector<base_node_id_t<pi_version_v>> ids(2);

@@ -218,14 +218,14 @@ static void s85_scc_analisis_round(fuzz_state_t &st) {
                          uintlen_t(g_div.mod(rng(), vars, seed)));
     std::set<uintlen_t> mapped_old_ids{};
     std::set<uintlen_t> dedup_old_ids{};
-    graph_from_named_edges_t<pi_version_v> plain_g(
+    graph_from_sparse_id_edges_t<pi_version_v> plain_g(
         pairs, [](edge_id_t<pi_version_v>) noexcept { return true; },
         [&](edge_id_t<pi_version_v> old_edge,
             edge_id_t<pi_version_v>) noexcept {
           mapped_old_ids.insert(old_edge.index);
         },
         [](uintlen_t, uintlen_t) noexcept {});
-    graph_from_named_edges_t<pi_version_v> dedup_g(
+    graph_from_sparse_id_edges_t<pi_version_v> dedup_g(
         pairs, [](edge_id_t<pi_version_v>) noexcept { return true; },
         [&](edge_id_t<pi_version_v> old_edge,
             edge_id_t<pi_version_v>) noexcept {

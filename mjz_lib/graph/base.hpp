@@ -72,7 +72,7 @@ template <typename T, version_t version_v>
 concept mutable_index_range_c =
     mutable_index_range_exact_c<std::remove_cvref_t<T>, version_v>;
 
-template <version_t version_v, usable_index_range_c<version_v> R>
+template <version_t version_v = version_t{}, usable_index_range_c<version_v> R>
 MJZ_CX_FN std::vector<uintlen_t> range_bijective_inv(R &&index_range) noexcept {
   uintlen_t sz = std::ranges::size(index_range);
   std::vector<uintlen_t> inverse_index_range(sz, uintlen_t(-1));
@@ -85,7 +85,8 @@ MJZ_CX_FN std::vector<uintlen_t> range_bijective_inv(R &&index_range) noexcept {
   return inverse_index_range;
 }
 
-template <version_t version_v, usable_index_range_c<version_v> interval_begin_t,
+template <version_t version_v = version_t{},
+          usable_index_range_c<version_v> interval_begin_t,
           usable_index_range_c<version_v> interval_end_t>
 MJZ_CX_FN auto
 is_superset_interval_of_fn(interval_begin_t &interval_begin,
@@ -321,7 +322,7 @@ using zeros_view_t =
     std::ranges::transform_view<std::ranges::iota_view<uintlen_t, uintlen_t>,
                                 zero_transform_of_t<version_v>>;
 
-template <version_t version_v>
+template <version_t version_v = version_t{}>
 MJZ_CX_FN zeros_view_t<version_v> make_zeros_view(uintlen_t n) noexcept {
   return zeros_view_t<version_v>{std::views::iota(uintlen_t{}, n),
                                  zero_transform_of_t<version_v>{}};

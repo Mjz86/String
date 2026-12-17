@@ -27,7 +27,7 @@ SOFTWARE.
 #include "../csr.hpp"
 #include "../dom.hpp"
 #include "../scc.hpp"
-#include "../sequence.hpp"
+#include "../toposort.hpp"
 #include "flow.hpp"
 
 MJZ_EXPORT
@@ -331,15 +331,15 @@ template <version_t version_v, class weight_t> struct reducible_fas_result_t {
 
 // the preds forest every piece below wants : ONE flat count-then-fill
 // CSR , the junk guard kept ( the transpose kernels index rows by
-// target -- junk targets must not ) . the make_inv_ibij kernel is the
-// same shape for sanitized graphs ; the guard is this one ' s price .
+// target -- junk targets must not ) . the make_inverse_to_normal_bij kernel is
+// the same shape for sanitized graphs ; the guard is this one ' s price .
 namespace detail {
 template <version_t version_v, class R>
-MJZ_CX_FN treversal_result_t<version_v>
+MJZ_CX_FN traversal_result_t<version_v>
 make_guarded_preds_(const basic_forest_t<version_v, R> &graph) noexcept {
   const uintlen_t n = uintlen_t(std::ranges::size(graph.range()));
   auto rows = graph.range();
-  treversal_result_t<version_v> preds{};
+  traversal_result_t<version_v> preds{};
   preds.nodes_index.assign(n + 1, 0);
   for (uintlen_t u = 0; u < n; ++u)
     for (uintlen_t v : rows[u])
@@ -399,7 +399,7 @@ calculate_minimum_feedback_arc_set_reducible_given_dominators_events(
     }
   // the preds forest : the flat guarded CSR ( the transpose kernels
   // above ) -- the jagged preds the port paid are gone
-  const treversal_result_t<version_v> preds =
+  const traversal_result_t<version_v> preds =
       detail::make_guarded_preds_<version_v>(graph);
   // the root-reaches-everything contract (dominators are the
   // vocabulary; the assert is the library's say-so)
@@ -616,7 +616,7 @@ calculate_minimum_feedback_arc_set_reducible_given_dominators_events(
     uintlen_t node_count{};
     uintlen_t h_out{};
     uintlen_t h_in{};
-    treversal_result_t<version_v> forest{};           // the flat CSR itself
+    traversal_result_t<version_v> forest{};           // the flat CSR itself
     std::vector<pair_t<uintlen_t, uintlen_t>> ends{}; // net edge -> (from,to)
     std::vector<uintlen_t> edge_of{};                 // net edge -> INPUT id
   };
@@ -907,7 +907,7 @@ MJZ_CX_FN auto calculate_minimum_feedback_arc_set_reducible_events(
     return calculate_minimum_feedback_arc_set_reducible_given_dominators_events<
         version_v>(root, graph, weight_of_edge, std::vector<uintlen_t>{},
                    on_remove);
-  const treversal_result_t<version_v> preds =
+  const traversal_result_t<version_v> preds =
       detail::make_guarded_preds_<version_v>(graph);
   const auto idoms =
       calculate_dominators_from_entry<version_v>(root, graph, preds);
@@ -1069,7 +1069,7 @@ calculate_minimum_equivalent_arc_set_events(
     for (uintlen_t c = 0; c < ncomp; ++c)
       cond_begin[c + 1] += cond_begin[c];
   }
-  treversal_result_t<version_v> condensed{};
+  traversal_result_t<version_v> condensed{};
   {
     // ---- the fill pass ( the dedup marks clear and re-mark -- the
     // same guard walks both passes : the junk-endpoint skip and the

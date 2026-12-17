@@ -268,7 +268,7 @@ struct MJZ_maybe_trivially_relocatable base_edge_connections_list_t {
           ~new_direct.m_connections_begin_index;
       new_direct.emplace_back_valid_impl();
       new_direct.m_connections_length = -new_direct.m_connections_length;
-      push_i = new_direct.connection_index_ids().begining();
+      push_i = new_direct.connection_index_ids().beginning();
     } else {
       push_i = edge_list_expand(new_direct, 1, force_realloc);
     }

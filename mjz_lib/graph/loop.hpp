@@ -35,13 +35,13 @@ namespace mjz::graph_ns {
 template <version_t version_v, usable_index_range_c<version_v> interval_begin_t,
           usable_index_range_c<version_v> interval_end_t,
           class R2 = std::span<const uintlen_t>>
-MJZ_CX_FN treversal_result_t<version_v>
+MJZ_CX_FN traversal_result_t<version_v>
 calculate_natural_loops_with_header_given_dominance_intervals(
     interval_begin_t &&interval_begin, interval_end_t &&interval_end,
     const basic_forest_t<version_v, R2> &preds_of_node,
     bool emit_the_empty_loop_for_non_header_block) noexcept {
   auto preds = preds_of_node.range();
-  treversal_result_t<version_v> ret{};
+  traversal_result_t<version_v> ret{};
   uintlen_t total_node_count = preds_of_node.node_count();
   uintlen_t max_natual_loop_count = preds_of_node.edge_count();
   ret.nodes_index.reserve(max_natual_loop_count);

@@ -69,7 +69,7 @@ struct cse_hit_t {
   uintlen_t site{}; // its site ordinal (client bookkeeping)
 };
 
-template <version_t version_v>
+template <version_t version_v = version_t{}>
 MJZ_CX_FN std::vector<cse_hit_t> calculate_dominator_scoped_memo_hits(
     const auto &dominator_tree, const auto &sites_of_block,
     const auto &key_args_of_site, const auto &queries_of_site) noexcept {
@@ -171,7 +171,7 @@ MJZ_CX_FN std::vector<cse_hit_t> calculate_dominator_scoped_memo_hits(
 // run_fixpoint owns the loop body -- this face is the cse
 // spelling of it ( the two contradictory quiet round definitions
 // the tree carried are one now ) .
-template <version_t version_v>
+template <version_t version_v = version_t{}>
 MJZ_CX_FN uintlen_t calculate_fixpoint_rounds(const auto &step_fn,
                                               uintlen_t max_rounds) noexcept {
   return run_fixpoint<version_v>(step_fn, max_rounds).rounds;

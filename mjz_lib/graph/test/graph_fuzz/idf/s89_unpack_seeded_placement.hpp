@@ -71,7 +71,7 @@ static void s89_unpack_seeded_placement(fuzz_state_t &st) {
     }
     const auto unpacks_f = make_basic_forest<pi_version_v>(unpack_rows);
     const auto an =
-        calculate_strongly_connected_components_cacon_analisis<pi_version_v>(
+        calculate_strongly_connected_components_cacon_analysis<pi_version_v>(
             f.df_);
     // the families once per shape ( the per-var rows then compared
     // below ) .

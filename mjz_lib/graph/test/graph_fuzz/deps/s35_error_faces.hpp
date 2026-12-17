@@ -149,7 +149,7 @@ static void s35_error_faces(fuzz_state_t &st) {
         xg.make_edge(ids[0], ids[1]);
         xg.seed_all_nodes();
         xg.run_all(1, [&](auto &&gg, auto id) noexcept {
-          gg.defuse_and_yeild(id); // the ! as_complete branch
+          gg.defuse_and_yield(id); // the ! as_complete branch
         });
         g_checks++;
       }

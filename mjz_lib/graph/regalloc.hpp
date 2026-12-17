@@ -29,7 +29,7 @@ MJZ_EXPORT
 //
 namespace mjz::graph_ns {
 
-template <version_t version_v>
+template <version_t version_v = version_t{}>
 MJZ_CX_FN pair_t<uintlen_t, uintlen_t>
 assign_locations_linear_scan_compact(const auto &live_ranges,
                                      uintlen_t register_count,
@@ -82,8 +82,8 @@ assign_locations_linear_scan_compact(const auto &live_ranges,
   return {used_registers, spilled_count};
 }
 
-template <version_t version_v>
-MJZ_CX_FN treversal_result_t<version_v>
+template <version_t version_v = version_t{}>
+MJZ_CX_FN traversal_result_t<version_v>
 build_interference_forest(const auto &live_ranges) noexcept {
   auto index_ranges = [&](uintlen_t a) noexcept {
     const auto &[source_a, begin_a, span_a] =
@@ -108,7 +108,7 @@ build_interference_forest(const auto &live_ranges) noexcept {
                });
       }));
 }
-template <version_t version_v>
+template <version_t version_v = version_t{}>
 MJZ_CX_FN pair_t<uintlen_t, uintlen_t>
 assign_locations_greedy_coloring(const auto &live_ranges,
                                  uintlen_t register_count,
@@ -125,7 +125,7 @@ assign_locations_greedy_coloring(const auto &live_ranges,
   const uintlen_t count = uintlen_t(std::ranges::size(live_ranges));
   if (!count)
     return {};
-  const treversal_result_t<version_v> interference =
+  const traversal_result_t<version_v> interference =
       build_interference_forest<version_v>(live_ranges);
   auto [colors, color_count] = color_graph_greedy<version_v>(interference);
   const uintlen_t used_registers = std::min(color_count, register_count);

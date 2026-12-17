@@ -1,19 +1,19 @@
 
-#if __has_include("deps.hpp")
-#include "deps.hpp"
+#if __has_include("deps_query.hpp")
+#include "deps_query.hpp"
 #endif
 
-#if __has_include("udeps.hpp")
-#include "udeps.hpp"
+#if __has_include("udeps_query.hpp")
+#include "udeps_query.hpp"
 #endif
-#if __has_include("rdeps.hpp")
-#include "rdeps.hpp"
+#if __has_include("rdeps_query.hpp")
+#include "rdeps_query.hpp"
 #endif
 #if __has_include("algo.hpp")
 #include "algo.hpp"
 #endif
-#if __has_include("stated.hpp")
-#include "stated.hpp"
+#if __has_include("stated_query.hpp")
+#include "stated_query.hpp"
 #endif
 #if __has_include("reach.hpp")
 #include "reach.hpp"

@@ -7,6 +7,13 @@
 ## the action items ( the head of the list , newest ask first )
 
 - [ ] the post-commit fetch loop on both repos -- the author lands task commits MID-SESSION ( the 8a63759 / 66209ff pattern : git as the messenger , the fetch is the RX ) .
+- [ ] THE OUTSIDE-USER CONFIRMATIONS ( the contextless graph_user round -- the fresh user hit what the first user hit , plus the new ones below ) :
+  - [ ] csr.hpp `make_basic_forest` ( line 513 ) : the builder TRUSTS its rows ( sentinel-padded rows copy verbatim , the junk detonates 3 calls later inside Tarjan as a span assert ) -- state the exact-rows contract at the banner ( " every row entry is a target id -- no `~0` padding " ) .
+  - [ ] sequence.hpp `calculate_acyclic_graph_topological_sort_components` : the `-1` padding is TAIL-positional ( not id-indexed -- a user reading " slot i is -1 " as " node i blocked " gets wrong names while every static fact passes ) ; the contract lives in ALGO.md only -- say it at the function banner .
+  - [ ] deps.hpp family : the name reserves " dependency " for the event/trigger state-machine family -- a one-line banner pointer to the plain CSR kernels ( csr/scc/sequence ) for the build-deps user saves the 30-minute detour .
+  - [ ] csr.hpp `graph_from_sparse_id_edges_t` : " named " = sparse uintlen_t var ids , not string names -- dashed expectation for the string user ; a banner word ("named ids , not names") fixes it .
+  - [ ] the scalar vocabulary ( `version_t` / `uintlen_t` / `pair_t` ) lives in the PARENT `mjz` namespace while the graph family lives in `graph_ns` -- the first TU a new user writes dies on `using mjz::graph_ns::version_t` ; a graph-level using or a banner note ( " `using namespace mjz ;` " ) is the author 's call .
+  - [ ] the standalone-main precedent : the battery headers have no repo-local pattern for " a header that is also a program " -- the opt-in `MJZ_GRAPH_USER_STANDALONE_MAIN` define is the user 's own convention ; bless it ( or another shape ) as the pattern .
 
 ## the per-file ledger ( the open todos , one line each , as the checklist -- the full prose lives in the round records + the ALGO entries ; the IMPORTANT rule : ONLY NOT-DONE ITEMS STAY -- paid / fixed / retired items leave the list , a partially-paid item keeps only its still-open remainder )
 
@@ -29,8 +36,8 @@
 
 ### scc.hpp -- origin: fix ( the contract-migration round over the author 's 2c586a8 )
 - [ ] calculate_strongly_connected_components_with_index ( line 209 ) : the pair materializes the map even when only the forest is wanted ( the plain face stays lighter ) ; a zero_init client-storage face for the map ...
-- [ ] calculate_strongly_connected_components_analisis ( line 249 ) : the transform / filter view is consumed TWICE ( the count walk then the fill walk ) -- a materialized ( from-scc , to-scc ) pair arena would make ...
-- [ ] calculate_strongly_connected_components_cacon_analisis ( line 288 ) : the per-row `std::ranges::sort` pays O ( m log m ) -- a bucket / counting pass over the component ids ( they are a dense [ 0 , scc-count ) key , ...
+- [ ] calculate_strongly_connected_components_analysis ( line 249 ) : the transform / filter view is consumed TWICE ( the count walk then the fill walk ) -- a materialized ( from-scc , to-scc ) pair arena would make ...
+- [ ] calculate_strongly_connected_components_cacon_analysis ( line 288 ) : the per-row `std::ranges::sort` pays O ( m log m ) -- a bucket / counting pass over the component ids ( they are a dense [ 0 , scc-count ) key , ...
 
 ### opt/biconnect.hpp -- origin: fix
 - [ ] detail::biconnect_dfs_ ( line 76 ) : delete child_count; extract the close-bcc pop loop into one lambda; record each walked arc's twin (or build a twin table) so the events-face ...
@@ -141,7 +148,7 @@
 
 ### opt/rmas.hpp -- origin: fix
 - [ ] calculate_minimum_feedback_arc_set_events ( line 106 ) : materialize weights into ONE flat nedges arena once (wof cost is paid O(2^V*E) times today); bit-pack `choice` (5 bits/entry) or fold it into f's ...
-- [ ] detail::make_guarded_preds_ ( line 343 ) : if more kernels need it, promote beside csr.hpp's `make_inv`/`make_inv_ibij` as a shared guarded face (the comment at l.336-339 already explains ...
+- [ ] detail::make_guarded_preds_ ( line 343 ) : if more kernels need it, promote beside csr.hpp's `make_inv`/`make_inverse_to_normal_bij` as a shared guarded face (the comment at l.336-339 already explains ...
 - [ ] calculate_minimum_feedback_arc_set_reducible_given_dominators_events ( line 367 ) : (1) extract build_network/net_paths into detail kernels (or a loop-network layer) with a hoisted reusable member_id scratch filled only for region ...
 - [ ] calculate_minimum_feedback_arc_set_reducible_events ( line 901 ) : pass the already-built preds through (or an optional preds param) to kill the double transpose; consider matching the other range faces' ...
 - [ ] calculate_cycle_nodes ( line 921 ) : none beyond maybe folding into scc.hpp's family.
@@ -164,7 +171,7 @@
 - [ ] merge_straight_line_blocks ( line 729 ) : (1) if edge identity is ever needed for debug info, consider emitting the child's inherited row span in on_merge (the spans are available); (2) ...
 
 ### opt/base.hpp -- origin: fix
-- [ ] for_each_dom_scoped_block<version_v, marks_t> ( line 61 ) : a multi-root seed overload if a forest (not a tree) ever reaches this; the sentinel is still one of three coexisting none_v definitions in the ...
+- [ ] for_each_dom_scoped_block<version_v, marks_t> ( line 61 ) : a multi-root seed overload if a forest (not a tree) ever reaches this .
 
 ### opt/ai.hpp -- origin: fix
 - [ ] edge_state_at ( line 51 ) : take a client out-row (uninit_* discipline) with a thin vector-returning plain face; make the junk row actually bottom or fix the comment.
@@ -228,7 +235,6 @@
 ### opt/liveness.hpp -- origin: fix
 - [ ] calculate_block_liveness<version_v> ( line 67 ) : flatten to one `std::vector<char>`/bit-packed arena of nb x n_vars (or uint64 words), OR/compare word-wise; switch to a reverse-CFG worklist ...
 - [ ] calculate_interference_rows<version_v> ( line 119 ) : word-wise live sets shared with the liveness kernel ( extract the backward scan as one for_each_site_backward helper used by both functions -- they are the same walk twice ) .
-- [ ] both adapters ( the graph_user round ) : the row args are SIZED ranges ( `.size()` on succs_rows / entry_defs ) with no requires-clause saying so -- a C-array-of-rows caller ( fine for make_basic_forest ) dies inside the kernel ; state the sized-range contract at the signature .
 
 ### opt/linform.hpp -- origin: fix
 - [ ] lin_term ( line 72 ) : optional: std::ranges::lower_bound for the find/insert point (one search instead of find-then-insert).

@@ -60,7 +60,7 @@ struct fix_result_t {
   bool changed_any{}; // did any round change something
 };
 
-template <version_t version_v, class Step_fn>
+template <version_t version_v = version_t{}, class Step_fn>
 MJZ_CX_FN fix_result_t run_fixpoint(const Step_fn &step_fn,
                                     uintlen_t max_rounds) noexcept {
   fix_result_t R{};
@@ -84,7 +84,7 @@ MJZ_CX_FN fix_result_t run_fixpoint(const Step_fn &step_fn,
 // rebuild before every step, so a fact made by round k is visible to
 // round k+1 -- the fixpoint discipline above, with the rebuild made
 // explicit (the one place the minijzc fold hand-rolls the pair).
-template <version_t version_v, class Rebuild_fn, class Step_fn>
+template <version_t version_v = version_t{}, class Rebuild_fn, class Step_fn>
 MJZ_CX_FN fix_result_t run_fixpoint_rebuild(const Rebuild_fn &rebuild_fn,
                                             const Step_fn &step_fn,
                                             uintlen_t max_rounds) noexcept {

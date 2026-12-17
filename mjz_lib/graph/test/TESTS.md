@@ -18,7 +18,7 @@ round ( scripts/gen_tests_md.py ) .
 - `deps_family_probe.hpp` -- deps.hpp / rdeps.hpp / bdeps.hpp / udeps.hpp / stated.hpp
 - `div_magic_test.hpp` -- opt/divcert.hpp
 - `graph_kernels_test.hpp` -- search / dom / loop / color / sequence / scc / idf ( + the scc-condensed faces ) / analysis_pipeline
-- `named_edge_test.hpp` -- csr.hpp ( graph_from_named_edges_t )
+- `named_edge_test.hpp` -- csr.hpp ( graph_from_sparse_id_edges_t )
 - `opt_kernels_test.hpp` -- opt/* ( the kernel KATs )
 - `scc_order_probe.hpp` -- scc.hpp ( the order contract )
 - `ssa_destruct_test.hpp` -- ssa_destruct.hpp
@@ -139,7 +139,7 @@ round ( scripts/gen_tests_md.py ) .
 - `s82` -- `graph_fuzz/csr/s82_leftovers.hpp` -- algo.hpp, base.hpp, csr.hpp, dom.hpp, scc.hpp, search.hpp, ssa.hpp
 - `s83` -- `graph_fuzz/csr/s83_events_twins.hpp` -- algo.hpp, opt/biconnect.hpp, csr.hpp, opt/cut.hpp, opt/distances.hpp, opt/euler.hpp, opt/flow.hpp, opt/matching.hpp, opt/mst.hpp, opt/rmas.hpp
 - `s84` -- `graph_fuzz/color/s84_semicolor_round.hpp` -- algo.hpp, base.hpp, csr.hpp
-- `s85` -- `graph_fuzz/scc/s85_scc_analisis_round.hpp` -- algo.hpp, csr.hpp, scc.hpp
+- `s85` -- `graph_fuzz/scc/s85_scc_analysis_round.hpp` -- algo.hpp, csr.hpp, scc.hpp
 - `s86` -- `graph_fuzz/idf/s86_idfex_round.hpp` -- algo.hpp, csr.hpp, dom.hpp, idf.hpp ( the condensed faces ) , scc.hpp
 - `s87` -- `graph_fuzz/idf/s87_idfex_callers_round.hpp` -- algo.hpp, csr.hpp, dom.hpp, idf.hpp ( the condensed faces ) , scc.hpp, ssa.hpp
 - `s88` -- `graph_fuzz/pipeline/s88_analysis_pipeline_round.hpp` -- algo.hpp, csr.hpp, dom.hpp, idf.hpp, loop.hpp, search.hpp

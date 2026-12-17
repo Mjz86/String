@@ -52,7 +52,7 @@ namespace mjz::graph_ns::opt_ns {
 // reachable set (dead-fn sweep: skip all-none). The walk rides the
 // lib's own BFS (search.hpp -- the level array IS the mask), the
 // junk discipline stays client-side in the row packing below.
-template <version_t version_v>
+template <version_t version_v = version_t{}>
 MJZ_CX_FN std::vector<char> calculate_skip_region(const auto &succs_rows,
                                                   const auto &seeds,
                                                   const auto &skip) noexcept {
@@ -67,7 +67,7 @@ MJZ_CX_FN std::vector<char> calculate_skip_region(const auto &succs_rows,
   // live in the view 's own predicate : a skipped block 's row is
   // the empty take , an out-of-range or skip-marked target never
   // passes the filter ) .
-  graph_ns::treversal_result_t<version_v> forest{};
+  graph_ns::traversal_result_t<version_v> forest{};
   {
     const auto skip_of = [&](uintlen_t b) noexcept {
       return b < skip.size() && !!skip[b];
@@ -122,7 +122,7 @@ MJZ_CX_FN std::vector<char> calculate_skip_region(const auto &succs_rows,
 // junk / out-of-range ids (skipped); the header is a member even
 // when the row is empty (a self-loop header with an empty body row
 // is still in its own loop).
-template <version_t version_v>
+template <version_t version_v = version_t{}>
 MJZ_CX_FN std::vector<char>
 calculate_loop_member_flags(uintlen_t n_blocks, uintlen_t header,
                             const auto &loop_row) noexcept {
@@ -150,7 +150,7 @@ calculate_loop_member_flags(uintlen_t n_blocks, uintlen_t header,
 // remapped universe's size. The CALLER owns the graph rewrites
 // (retargeting the rows, rebuilding the side tables): which field
 // of which record carries a node id is client knowledge.
-template <version_t version_v>
+template <version_t version_v = version_t{}>
 MJZ_CX_FN std::pair<std::vector<uintlen_t>, uintlen_t>
 calculate_dead_node_remap(const auto &survivor_mask) noexcept {
   const uintlen_t n = uintlen_t(survivor_mask.size());

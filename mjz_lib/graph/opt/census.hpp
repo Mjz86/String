@@ -72,7 +72,7 @@ struct census_t {
   std::vector<uintlen_t> const_value{};
 };
 
-template <version_t version_v>
+template <version_t version_v = version_t{}>
 MJZ_CX_FN census_t calculate_census_tables(const auto &block_sites,
                                            const auto &def_of_site,
                                            const auto &const_of_site,
@@ -104,7 +104,7 @@ MJZ_CX_FN census_t calculate_census_tables(const auto &block_sites,
 // THE REGION MASK : which vars are defined inside the region 's
 // block mask . One sweep over the census , the region mask the
 // only input ; junk block ids stay out ( def_block == none_v ) .
-template <version_t version_v>
+template <version_t version_v = version_t{}>
 MJZ_CX_FN std::vector<char>
 calculate_defs_in_region_mask(const census_t &C,
                               const auto &in_region) noexcept {
@@ -126,7 +126,7 @@ calculate_defs_in_region_mask(const census_t &C,
 // ( deepest ) first -- the walk every loop pass opens with . The
 // sort is STABLE for equal depths ( the headers enter ascending )
 // -- ids ascend within a depth , the licm walk 's own behavior .
-template <version_t version_v>
+template <version_t version_v = version_t{}>
 MJZ_CX_FN std::vector<uintlen_t>
 calculate_innermost_first_headers(const auto &inner,
                                   const auto &nest) noexcept {

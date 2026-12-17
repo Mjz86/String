@@ -48,7 +48,7 @@ family ( 73.5 % ) sits BELOW the substrate bar but ABOVE the author
 bdeps 29 % , udeps 20 % , stated 44 % , deps 71 % ) and the heuristic
 files ( optimize 43 % , regalloc 33 % , loop 0/2 , reach 68 % ) are
 the author 's own weak half , typos included ( `dgree` ,
-`speculitive` , `plese_optimize_` , `teranary` , `immidiate` ,
+`speculitive` , `please_optimize_` , `teranary` , `immediate` ,
 `eader` , `sucsuss` -- all root-side ) .
 
 the 100 %-canon file rolls : ROOT 8 ( base , dsu , dot , idf , ssa ,
@@ -163,7 +163,7 @@ CSR discipline is available everywhere .
   unexplained ) , loop.hpp ( the double-duty bit-packed work stack ,
   the misnomer flag ) , regalloc.hpp ( the O ( T^2 ) interference
   build where an endpoint sweep is O ( T log T + I ) ) ,
-  algo.hpp ( the dead immidiate_post_dominators field , the
+  algo.hpp ( the dead immediate_post_dominators field , the
   append/rollback virtual-entry trick uncommented ) .
 - the root 's own doc debt : 19.8 comment lines per kloc across the
   family -- the canon 's doc-banner rule is followed by the

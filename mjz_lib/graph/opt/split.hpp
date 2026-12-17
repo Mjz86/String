@@ -71,7 +71,7 @@ struct split_plan_t {
                                      // client's guard-allocation tail)
 };
 
-template <version_t version_v>
+template <version_t version_v = version_t{}>
 MJZ_CX_FN split_plan_t calculate_split_plan(const auto &succs_rows,
                                             const auto &in_mask,
                                             uintlen_t seed_x,
@@ -155,7 +155,7 @@ MJZ_CX_FN split_edge_kind_e classify_split_edge(const auto &in_mask,
 // uses_of_site: per-site operand rows (the event-stream face);
 // site_block_of: which block each site lives in; read sites outside
 // the region drive the classification.
-template <version_t version_v>
+template <version_t version_v = version_t{}>
 MJZ_CX_FN bool
 check_split_uses(std::vector<char> &merge_mask,
                  std::vector<uintlen_t> &bail_ids, const auto &uses_of_site,

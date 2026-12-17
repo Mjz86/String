@@ -636,7 +636,7 @@ MJZ_CX_FN uintlen_t eliminate_trivial_phis(
  */
 template <version_t version_v, class Rsu = std::span<const uintlen_t>,
           usable_index_range_c<version_v> Rt = std::span<const uintlen_t>>
-MJZ_CX_FN pair_t<treversal_result_t<version_v>, std::vector<uintlen_t>>
+MJZ_CX_FN pair_t<traversal_result_t<version_v>, std::vector<uintlen_t>>
 eliminate_unreachable_blocks(
     const basic_forest_t<version_v, Rsu> &succs_of_block, Rt &&entries,
     auto &&edge_mapping) noexcept requires
@@ -666,7 +666,7 @@ eliminate_unreachable_blocks(
  */
 template <version_t version_v, class Rsu = std::span<const uintlen_t>,
           usable_index_range_c<version_v> Rt = std::span<const uintlen_t>>
-MJZ_CX_FN pair_t<treversal_result_t<version_v>, std::vector<uintlen_t>>
+MJZ_CX_FN pair_t<traversal_result_t<version_v>, std::vector<uintlen_t>>
 eliminate_dead_blocks(const basic_forest_t<version_v, Rsu> &succs_of_block,
                       Rt &&entries, auto &&keep_block_callback,
                       auto &&edge_mapping) noexcept requires
@@ -741,7 +741,7 @@ eliminate_dead_blocks(const basic_forest_t<version_v, Rsu> &succs_of_block,
  */
 template <version_t version_v, class Rsu = std::span<const uintlen_t>,
           usable_index_range_c<version_v> Rt = std::span<const uintlen_t>>
-MJZ_CX_FN treversal_result_t<version_v>
+MJZ_CX_FN traversal_result_t<version_v>
 merge_straight_line_blocks(const basic_forest_t<version_v, Rsu> &succs_of_block,
                            Rt &&entries, auto &&merge_allowed_callback,
                            auto &&on_merge,
@@ -847,7 +847,7 @@ merge_straight_line_blocks(const basic_forest_t<version_v, Rsu> &succs_of_block,
   // two flat arenas exactly ( the filter_edges idiom ) , the fill pass
   // walks the same kept blocks in the same source order -- the rows land
   // identical to what the staging built .
-  treversal_result_t<version_v> merged_forest{};
+  traversal_result_t<version_v> merged_forest{};
   {
     uintlen_t kept_count = 0, edge_total = 0;
     for (uintlen_t block = 0; block < node_count; block++)

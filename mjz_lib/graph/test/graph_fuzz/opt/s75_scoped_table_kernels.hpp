@@ -314,7 +314,7 @@ mem_ref_(const auto &dominator_tree, MJZ_UNUSED const auto &sites_of_block,
 
 // a random dom tree : idom [ b ] in [ 0 , b ) , block 0 the root --
 // the children CSR off the jagged rows ( make_basic_forest ) .
-static treversal_result_t<pi_version_v>
+static traversal_result_t<pi_version_v>
 s75_random_dom_tree_(std::mt19937_64 &rng, uint64_t seed, uintlen_t nb) {
   std::vector<std::vector<uintlen_t>> children(nb);
   for (uintlen_t b = 1; b < nb; ++b)

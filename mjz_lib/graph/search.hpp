@@ -315,13 +315,13 @@ template <version_t version_v,
           mutable_index_range_c<version_v> zero_init_interval_begin_t,
           mutable_index_range_c<version_v> zero_init_interval_end_t,
           class R = std::span<const uintlen_t>,
-          usable_index_range_c<version_v> immidiate_dominators_t,
+          usable_index_range_c<version_v> immediate_dominators_t,
           index_range_of_c<version_v> RIR_t>
 MJZ_CX_FN uintlen_t calculate_dominance_intervals_given_dominators_and_forest(
     zero_init_interval_begin_t &&zero_init_interval_begin,
     zero_init_interval_end_t &&zero_init_interval_end,
     const basic_forest_t<version_v, R> &dominator_forest,
-    immidiate_dominators_t &&immidiate_dominators, RIR_t &&visit_order,
+    immediate_dominators_t &&immediate_dominators, RIR_t &&visit_order,
     auto &&node_entry, auto &&node_exit) noexcept requires
     requires(uintlen_t node, uintlen_t depth, uintlen_t timer) {
   { (void)node_entry(+node, +depth, +timer) }
@@ -335,10 +335,10 @@ MJZ_CX_FN uintlen_t calculate_dominance_intervals_given_dominators_and_forest(
   uintlen_t timer{};
   for (uintlen_t tree_node :
        visit_order | std::views::filter([&](uintlen_t i) noexcept -> bool {
-         return immidiate_dominators[i] == i ||
-                immidiate_dominators[i] == uintlen_t(-1);
+         return immediate_dominators[i] == i ||
+                immediate_dominators[i] == uintlen_t(-1);
        })) {
-    uintlen_t parent_tree = immidiate_dominators[tree_node];
+    uintlen_t parent_tree = immediate_dominators[tree_node];
     uintlen_t depth = 0;
     if (parent_tree == uintlen_t(-1)) {
       zero_init_interval_begin[tree_node] = ++timer;
@@ -366,7 +366,7 @@ MJZ_CX_FN uintlen_t calculate_dominance_intervals_given_dominators_and_forest(
       zero_init_interval_end[tree_node] = ++timer;
       (void)node_exit(+tree_node, +depth, +timer);
       --depth;
-      parent_tree = immidiate_dominators[tree_node];
+      parent_tree = immediate_dominators[tree_node];
       if (tree_node == parent_tree || parent_tree == uintlen_t(-1))
         break;
       tree_node = parent_tree;
@@ -381,17 +381,17 @@ template <version_t version_v,
           mutable_index_range_c<version_v> zero_init_interval_begin_t,
           mutable_index_range_c<version_v> zero_init_interval_end_t,
           class R = std::span<const uintlen_t>,
-          usable_index_range_c<version_v> immidiate_dominators_t,
+          usable_index_range_c<version_v> immediate_dominators_t,
           index_range_of_c<version_v> RIR_t>
 MJZ_CX_FN uintlen_t calculate_dominance_intervals_given_dominators_and_forest(
     zero_init_interval_begin_t &&zero_init_interval_begin,
     zero_init_interval_end_t &&zero_init_interval_end,
     const basic_forest_t<version_v, R> &dominator_forest,
-    immidiate_dominators_t &&immidiate_dominators,
+    immediate_dominators_t &&immediate_dominators,
     RIR_t &&visit_order) noexcept {
   return calculate_dominance_intervals_given_dominators_and_forest<version_v>(
       zero_init_interval_begin, zero_init_interval_end, dominator_forest,
-      immidiate_dominators, visit_order, dummy_lambda_t{}, dummy_lambda_t{});
+      immediate_dominators, visit_order, dummy_lambda_t{}, dummy_lambda_t{});
 }
 
 template <version_t version_v,
@@ -399,7 +399,7 @@ template <version_t version_v,
           mutable_index_range_c<version_v> zero_init_interval_end_t,
           mutable_index_range_c<version_v> zero_init_depth_t,
           class R = std::span<const uintlen_t>,
-          usable_index_range_c<version_v> immidiate_dominators_t,
+          usable_index_range_c<version_v> immediate_dominators_t,
           index_range_of_c<version_v> RIR_t>
 MJZ_CX_FN uintlen_t
 calculate_dominance_intervals_and_depth_given_dominators_and_forest(
@@ -407,11 +407,11 @@ calculate_dominance_intervals_and_depth_given_dominators_and_forest(
     zero_init_interval_end_t &&zero_init_interval_end,
     zero_init_depth_t &&zero_init_depth,
     const basic_forest_t<version_v, R> &dominator_forest,
-    immidiate_dominators_t &&immidiate_dominators,
+    immediate_dominators_t &&immediate_dominators,
     RIR_t &&visit_order) noexcept {
   return calculate_dominance_intervals_given_dominators_and_forest<version_v>(
       zero_init_interval_begin, zero_init_interval_end, dominator_forest,
-      immidiate_dominators, visit_order,
+      immediate_dominators, visit_order,
       [&](uintlen_t node, uintlen_t depth, uintlen_t) noexcept {
         zero_init_depth[node] = depth;
       },
@@ -419,16 +419,16 @@ calculate_dominance_intervals_and_depth_given_dominators_and_forest(
 }
 
 template <version_t version_v, class R = std::span<const uintlen_t>,
-          usable_index_range_c<version_v> immidiate_dominators_t>
+          usable_index_range_c<version_v> immediate_dominators_t>
 MJZ_CX_FN pair_t<std::vector<uintlen_t>, std::vector<uintlen_t>>
 calculate_dominance_intervals_given_dominators_and_forest(
     const basic_forest_t<version_v, R> &dominator_forest,
-    immidiate_dominators_t &&immidiate_dominatorsr) noexcept {
-  auto begin_interval = std::vector<uintlen_t>(immidiate_dominatorsr.size());
-  auto end_interval = std::vector<uintlen_t>(immidiate_dominatorsr.size());
+    immediate_dominators_t &&immediate_dominatorsr) noexcept {
+  auto begin_interval = std::vector<uintlen_t>(immediate_dominatorsr.size());
+  auto end_interval = std::vector<uintlen_t>(immediate_dominatorsr.size());
   calculate_dominance_intervals_given_dominators_and_forest(
-      begin_interval, end_interval, dominator_forest, immidiate_dominatorsr,
-      std::views::iota(uintlen_t(), uintlen_t(immidiate_dominatorsr.size())));
+      begin_interval, end_interval, dominator_forest, immediate_dominatorsr,
+      std::views::iota(uintlen_t(), uintlen_t(immediate_dominatorsr.size())));
   return {begin_interval, end_interval};
 }
 

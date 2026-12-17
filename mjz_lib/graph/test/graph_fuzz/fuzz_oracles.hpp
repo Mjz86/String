@@ -343,7 +343,7 @@ struct counted_event_t {
 // the brute transitive closure over a CSR forest 's rows ( the
 // shared oracle of the scc / loop / reach rounds ) .
 static std::vector<std::vector<uint8_t>>
-brute_reach_closure(const treversal_result_t<pi_version_v> &forest) {
+brute_reach_closure(const traversal_result_t<pi_version_v> &forest) {
   const uintlen_t n = uintlen_t(forest.node_count());
   std::vector<std::vector<uint8_t>> reach(n, std::vector<uint8_t>(n, 0));
   for (uintlen_t s = 0; s < n; ++s) {

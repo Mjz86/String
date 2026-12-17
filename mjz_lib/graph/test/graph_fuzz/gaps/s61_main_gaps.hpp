@@ -628,7 +628,7 @@ static void s61_main_gaps(fuzz_state_t &st) {
 // ---- deps : the consumer-ahead blame inside the running wave .
 // the dependency defuses to a PARTIAL state ( an advance that
 // stays below its own trigger -- the wave callback 's choice ) :
-// the dependant 's lower trigger fires , its own defuse resolves
+// the dependent 's lower trigger fires , its own defuse resolves
 // it fully and the refresh sees the provider behind -- the node
 // blames itself and the wave bails . plus the out-of-bounds
 // is_unresolved answer ( true : nothing there is resolved )

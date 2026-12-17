@@ -58,8 +58,8 @@ inline constexpr uintlen_t none_v = uintlen_t(-1);
    dominator rows are the CSR children rows ( dominator_tree.range()
    ); a junk child ( out of range or none_v ) is skipped -- the
    family's junk rule.                                          */
-template <version_t version_v, class marks_t, class DomRows, class FCapture,
-          class FEnter, class FLeave>
+template <version_t version_v = version_t{}, class marks_t, class DomRows,
+          class FCapture, class FEnter, class FLeave>
 MJZ_CX_FN void for_each_dom_scoped_block(const DomRows &dom_rows,
                                          FCapture &&capture_marks,
                                          FEnter &&on_enter,

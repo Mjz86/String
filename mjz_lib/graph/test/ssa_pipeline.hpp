@@ -125,7 +125,7 @@ struct pi_func_t {
   uintlen_t class_count_v = 1;
 
   // ------------- derived tables -------------
-  treversal_result_t<pi_version_v> succs_f{}, preds_f{}, dom_forest_{}, df_{},
+  traversal_result_t<pi_version_v> succs_f{}, preds_f{}, dom_forest_{}, df_{},
       phis_f{}, write_blocks_f{};
   std::vector<uintlen_t> succ_to_pred{}, idoms_{};
   uintlen_t source_count = 0;

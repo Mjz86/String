@@ -268,10 +268,34 @@ MJZ_CX_FN pair_t<std::vector<intlen_t>, intlen_t>
 calculate_graph_sequenced_components(
     const basic_forest_t<version_v, R1> &scc_forest_,
     const basic_forest_t<version_v, R2> &edge_of_node_) noexcept {
-  auto dumy = [](auto &&...) noexcept -> bool { return false; };
+  auto dummy = [](auto &&...) noexcept -> bool { return false; };
   return calculate_graph_sequenced_components_events(
-      scc_forest_, edge_of_node_, dumy, dumy, dumy, dumy, dumy, dumy, dumy,
-      dumy, dumy, dumy, dumy, dumy, dumy, dumy, dumy, dumy);
+      scc_forest_, edge_of_node_, dummy, dummy, dummy, dummy, dummy, dummy,
+      dummy, dummy, dummy, dummy, dummy, dummy, dummy, dummy, dummy, dummy);
+}
+
+template <version_t version_v, class R1 = std::span<const uintlen_t>,
+          class R2 = std::span<const uintlen_t>>
+MJZ_CX_FN tuple_t<std::vector<intlen_t>, std::vector<intlen_t>,
+                  std::vector<intlen_t>, intlen_t>
+calculate_graph_sequenced_components_tuple(
+    const basic_forest_t<version_v, R1> &scc_forest_,
+    const basic_forest_t<version_v, R2> &edge_of_node_) noexcept {
+  const uintlen_t total_node_count = edge_of_node_.node_count();
+  const uintlen_t total_scc_count = scc_forest_.node_count();
+  auto [sequence_number, wave_count] =
+      calculate_graph_sequenced_components<version_v>(scc_forest_,
+                                                      edge_of_node_);
+  std::vector<intlen_t> scc_indexies_compl_of_node{
+      sequence_number.begin() + intlen_t(total_node_count),
+      sequence_number.begin() + intlen_t(total_node_count * 2)};
+  std::vector<intlen_t> scc_topological_order{
+      sequence_number.begin() + intlen_t(total_node_count * 2),
+      sequence_number.begin() +
+          intlen_t(total_node_count * 2 + total_scc_count)};
+  sequence_number.resize(total_node_count);
+  return {std::move(sequence_number), std::move(scc_indexies_compl_of_node),
+          std::move(scc_topological_order), wave_count};
 }
 
 template <version_t version_v, class R = std::span<const uintlen_t>>
@@ -380,6 +404,7 @@ calculate_acyclic_graph_topological_sort_events(
     if (early_exit)
       break;
   }
+  // leftover cycles/blocked by cycles
   std::ranges::fill(std::span(wave_que).subspan(tail, total_node_count - tail),
                     uintlen_t(-1));
   wave_que.resize(total_node_count);
@@ -390,25 +415,25 @@ template <version_t version_v, class R = std::span<const uintlen_t>>
 MJZ_CX_FN pair_t<std::vector<intlen_t>, intlen_t>
 calculate_acyclic_graph_sequenced_components(
     const basic_forest_t<version_v, R> &edge_of_node_) noexcept {
-  auto dumy = [](auto &&...) noexcept -> bool { return false; };
+  auto dummy = [](auto &&...) noexcept -> bool { return false; };
   const uintlen_t total_node_count = edge_of_node_.node_count();
   std::vector<intlen_t> sequence_number(total_node_count * 2, 0);
   intlen_t wave{};
   auto [order, wave_count] =
       calculate_acyclic_graph_topological_sort_events<version_v>(
-          edge_of_node_, dumy, dumy,
+          edge_of_node_, dummy, dummy,
           /*node_entry*/
           [&](uintlen_t i) noexcept {
             sequence_number[i] = wave;
             return false;
           },
-          dumy, dumy,
+          dummy, dummy,
           /*wave_entry*/
           [&](uintlen_t w, std::span<const uintlen_t>) noexcept {
             wave = intlen_t(w);
             return false;
           },
-          dumy);
+          dummy);
   std::ranges::copy(order,
                     sequence_number.begin() + intlen_t(total_node_count));
   return {std::move(sequence_number), intlen_t(wave_count)};
@@ -418,43 +443,44 @@ template <version_t version_v, class R = std::span<const uintlen_t>>
 MJZ_CX_FN pair_t<std::vector<uintlen_t>, uintlen_t>
 calculate_acyclic_graph_topological_sort_sequenced_components(
     const basic_forest_t<version_v, R> &edge_of_node_) noexcept {
-  auto dumy = [](auto &&...) noexcept -> bool { return false; };
+  auto dummy = [](auto &&...) noexcept -> bool { return false; };
   const uintlen_t total_node_count = edge_of_node_.node_count();
   std::vector<uintlen_t> sequence_number(total_node_count * 2, 0);
   uintlen_t wave{};
   auto [order, wave_count] =
       calculate_acyclic_graph_topological_sort_events<version_v>(
-          edge_of_node_, dumy, dumy,
+          edge_of_node_, dummy, dummy,
           /*node_entry*/
           [&](uintlen_t i) noexcept {
             sequence_number[i] = wave;
             return false;
           },
-          dumy, dumy,
+          dummy, dummy,
           /*wave_entry*/
           [&](uintlen_t w, std::span<const uintlen_t>) noexcept {
             wave = w;
             return false;
           },
-          dumy);
+          dummy);
   std::ranges::copy(order,
                     sequence_number.begin() + intlen_t(total_node_count));
   return {std::move(sequence_number), wave_count};
 }
-
+// uintlen_t(-1) for leftover cycles/blocked by cycles
+// returns the non-cycle-blocked nodes in topological order with the wave count
 template <version_t version_v, class R = std::span<const uintlen_t>>
 MJZ_CX_FN pair_t<std::vector<uintlen_t>, uintlen_t>
 calculate_acyclic_graph_topological_sort_components(
     const basic_forest_t<version_v, R> &edge_of_node_) noexcept {
-  auto dumy = [](auto &&...) noexcept -> bool { return false; };
+  auto dummy = [](auto &&...) noexcept -> bool { return false; };
   return calculate_acyclic_graph_topological_sort_events<version_v>(
-      edge_of_node_, dumy, dumy, dumy, dumy, dumy, dumy, dumy);
+      edge_of_node_, dummy, dummy, dummy, dummy, dummy, dummy, dummy);
 }
 
 template <version_t version_v, class R1 = std::span<const uintlen_t>,
           class R2 = std::span<const uintlen_t>>
 MJZ_CX_FN
-    tuple_t<treversal_result_t<version_v>, std::vector<intlen_t>, intlen_t>
+    tuple_t<traversal_result_t<version_v>, std::vector<intlen_t>, intlen_t>
     calculate_graph_topo_sequenced_components(
         const basic_forest_t<version_v, R1> &scc_forest_,
         const basic_forest_t<version_v, R2> &edge_of_node_) noexcept {
@@ -466,7 +492,7 @@ MJZ_CX_FN
       std::span(sequence_number).subspan(total_node_count, total_node_count);
   auto scc_order =
       std::span(sequence_number).subspan(total_node_count * 2, total_scc_count);
-  treversal_result_t<version_v> ordered =
+  traversal_result_t<version_v> ordered =
       scc_forest_.transform_node_only(scc_order);
   sequence_number.resize(total_node_count);
   return {std::move(ordered), std::move(sequence_number), wave_count};
@@ -474,7 +500,7 @@ MJZ_CX_FN
 
 template <version_t version_v, class R1 = std::span<const uintlen_t>,
           class R2 = std::span<const uintlen_t>>
-MJZ_CX_FN treversal_result_t<version_v> calculate_graph_topo_scc_order(
+MJZ_CX_FN traversal_result_t<version_v> calculate_graph_topo_scc_order(
     const basic_forest_t<version_v, R1> &scc_forest_,
     const basic_forest_t<version_v, R2> &edge_of_node_) noexcept {
   auto [scc_ordered, _0, _1] =
@@ -498,23 +524,23 @@ node_to_scc_map(uninit_index_range_t &&uninit_scc_indexies,
 }
 
 template <version_t version_v, class R = std::span<const uintlen_t>>
-MJZ_CX_FN treversal_result_t<version_v>
+MJZ_CX_FN traversal_result_t<version_v>
 calculate_acyclic_graph_topological_sort_waves(
     const basic_forest_t<version_v, R> &edge_of_node_) noexcept {
-  auto dumy = [](auto &&...) noexcept -> bool { return false; };
-  treversal_result_t<version_v> ret{};
+  auto dummy = [](auto &&...) noexcept -> bool { return false; };
+  traversal_result_t<version_v> ret{};
   ret.nodes_index.reserve(edge_of_node_.node_count());
   uintlen_t offset{};
   MJZ_UNUSED auto [order, wave_count] =
       calculate_acyclic_graph_topological_sort_events<version_v>(
-          edge_of_node_, dumy, dumy, dumy, dumy, dumy,
+          edge_of_node_, dummy, dummy, dummy, dummy, dummy,
           /*wave_entry*/
           [&](uintlen_t, std::span<const uintlen_t> sp) noexcept {
             ret.nodes_index.push_back(offset);
             offset += uintlen_t(sp.size());
             return false;
           },
-          dumy);
+          dummy);
   ret.edges = std::move(order);
   ret.edges.resize(offset);
   return ret;

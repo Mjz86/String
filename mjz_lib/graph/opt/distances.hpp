@@ -26,7 +26,7 @@ SOFTWARE.
 #define MJZ_SRC_OPT_distances_FILE_
 #include "../csr.hpp"
 #include "../dijkstra.hpp"
-#include "../sequence.hpp"
+#include "../toposort.hpp"
 // the DAG-shortest-paths contract check rides rmas 's cycle_nodes (
 // a same-family cross-file call -- the explicit include keeps it off
 // the ADL crutch the root-namespace days used ) .
@@ -272,7 +272,6 @@ MJZ_CX_FN std::vector<int64_t> calculate_dag_shortest_paths_events(
 
 // ---- eccentricity / diameter / radius ( unweighted ) ----------------------
 template <version_t version_v> struct eccentricity_result_t {
-  static constexpr uintlen_t none_v = uintlen_t(-1);
   std::vector<uintlen_t> eccentricity{}; // per node; none_v = unreachable pair
   uintlen_t diameter{none_v};
   uintlen_t radius{none_v};
@@ -316,24 +315,24 @@ calculate_eccentricities_unweighted_events(
     for (uintlen_t u = 0; u < n; ++u)
       if (level[u] == uintlen_t(-1))
         all = false;
-    ret.eccentricity[s] = all ? far : eccentricity_result_t<version_v>::none_v;
+    ret.eccentricity[s] = all ? far : none_v;
   }
   for (uintlen_t u = 0; u < n; ++u)
     on_settle(+u, +ret.eccentricity[u]);
   for (uintlen_t u = 0; u < n; ++u)
-    if (ret.eccentricity[u] != ret.none_v)
+    if (ret.eccentricity[u] != none_v)
       ret.diameter =
-          ret.diameter == ret.none_v
+          ret.diameter == none_v
               ? ret.eccentricity[u]
               : (ret.diameter < ret.eccentricity[u] ? ret.eccentricity[u]
                                                     : ret.diameter);
   for (uintlen_t u = 0; u < n; ++u)
-    if (ret.eccentricity[u] != ret.none_v)
-      ret.radius = ret.radius == ret.none_v
+    if (ret.eccentricity[u] != none_v)
+      ret.radius = ret.radius == none_v
                        ? ret.eccentricity[u]
                        : (ret.eccentricity[u] < ret.radius ? ret.eccentricity[u]
                                                            : ret.radius);
-  if (ret.radius != ret.none_v)
+  if (ret.radius != none_v)
     for (uintlen_t u = 0; u < n; ++u)
       if (ret.eccentricity[u] == ret.radius)
         ret.center.push_back(u);

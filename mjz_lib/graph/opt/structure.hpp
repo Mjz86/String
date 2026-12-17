@@ -531,7 +531,7 @@ template <version_t version_v> struct sese_structure_t {
   // THE CLEANED SESE GRAPH ( step 5 ) : the node set unchanged , the
   // valid slots minus the removed ids ; cleaned_edge_of [ clean id ]
   // traces back to the input slot id .
-  graph_ns::treversal_result_t<version_v> cleaned{};
+  graph_ns::traversal_result_t<version_v> cleaned{};
   std::vector<uintlen_t> cleaned_edge_of{};
   // THE TABLES ( step 2 ) -- on the step-1-cleaned rows : dominance
   // intervals , immediate post-dominators ( none_v = reaches no exit )
@@ -541,21 +541,21 @@ template <version_t version_v> struct sese_structure_t {
   std::vector<uintlen_t> pdom_interval_begin{}, pdom_interval_end{};
   // THE LOOP STACK ( step 3 ) : the natural-loop rows ( dense , an
   // empty row = not a header ) plus the header nesting .
-  graph_ns::treversal_result_t<version_v> loops{};
+  graph_ns::traversal_result_t<version_v> loops{};
   std::vector<uintlen_t> inner_loop_of_node{};
   std::vector<uintlen_t> outer_loop_of_loop{};
   std::vector<uintlen_t> nest_of_loop{};
   // THE FRONTIERS : the dominance frontiers and the post-dominance
   // frontiers of the step-1-cleaned graph ( the merge map -- the
   // structure source the author 's direction names ) .
-  graph_ns::treversal_result_t<version_v> frontiers{};
-  graph_ns::treversal_result_t<version_v> post_frontiers{};
+  graph_ns::traversal_result_t<version_v> frontiers{};
+  graph_ns::traversal_result_t<version_v> post_frontiers{};
   // THE SUBGRAPH STACK ( step 5 ) : the SESE regions , outermost
   // first ( the biggest member row at index 0 ) ; pop it back to front
   // for the innermost-first emission walk . The members ride the
   // region_members rows ( ascending ) .
   std::vector<sese_region_t> regions{};
-  graph_ns::treversal_result_t<version_v> region_members{};
+  graph_ns::traversal_result_t<version_v> region_members{};
   MJZ_CX_FN bool dominates(uintlen_t dom, uintlen_t sub) const noexcept {
     if (dom >= interval_begin.size() || sub >= interval_end.size())
       return false;
@@ -589,7 +589,7 @@ MJZ_CX_FN sese_structure_t<version_v> calculate_sese_structure(
   auto in_eids = succs_of_node.edge_range();
   // ---- the step-0 pack : the clean CSR over the VALID slots with the
   // id trace ( succs1 , edge1_of [ succs1 id ] = the input slot id )
-  graph_ns::treversal_result_t<version_v> succs1{};
+  graph_ns::traversal_result_t<version_v> succs1{};
   std::vector<uintlen_t> edge1_of{};
   {
     succs1.nodes_index.assign(nb, 0);
@@ -699,7 +699,7 @@ MJZ_CX_FN sese_structure_t<version_v> calculate_sese_structure(
   // ---- the step-1-cleaned graph ( succs2 , edge2_of traces to the
   // input ids ) -- packed BY ROWS : the row owns its `from` for
   // free , no get_edge_from binary search walks , the CSR discipline .
-  graph_ns::treversal_result_t<version_v> succs2{};
+  graph_ns::traversal_result_t<version_v> succs2{};
   std::vector<uintlen_t> edge2_of{};
   {
     auto eids1 = succs1.edge_range();
@@ -1109,7 +1109,7 @@ MJZ_CX_FN structure_plan_t<version_v> calculate_structure_plan(
   // join table , the barrier = the enclosing loop headers
   plan.if_form_of.assign(nb, if_form_t{});
   {
-    graph_ns::treversal_result_t<version_v> enclosing{}; // block -> headers
+    graph_ns::traversal_result_t<version_v> enclosing{}; // block -> headers
     enclosing.nodes_index.assign(nb + 1, 0);
     {
       auto loop_rows = loops.range();

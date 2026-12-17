@@ -23,8 +23,8 @@ template <version_t version_v> struct reachability_checker_t {
   std::vector<uintlen_t> forward_hyper_log_log_representitive_front{};
   std::vector<uintlen_t> backward_hyper_log_log_representitive_behind{};
   std::vector<bool> traversed_roots{};
-  treversal_result_t<version_v> m_node_to_edge_{};
-  treversal_result_t<version_v> m_node_to_pred_{};
+  traversal_result_t<version_v> m_node_to_edge_{};
+  traversal_result_t<version_v> m_node_to_pred_{};
   disjoint_set_union_t<version_v, std::vector<uintlen_t>> scc_dsu{};
   disjoint_set_union_t<version_v, std::vector<uintlen_t>> undirected_dsu{};
 
@@ -109,12 +109,12 @@ template <version_t version_v> struct reachability_checker_t {
     }
     mjz_uint128_t_ card =
         mjz_uint128_t_(f_cardinality) * mjz_uint128_t_(b_cardinality);
-    mjz_uint128_t_ harmonic_mean_aprox =
+    mjz_uint128_t_ harmonic_mean_approx =
         card >>
         (bit_width(mjz_uint128_t_(1) | (mjz_uint128_t_(f_cardinality) +
                                         mjz_uint128_t_(b_cardinality))) -
          1);
-    return tuple_t{harmonic_mean_aprox, bottleneck_score, card, wave_score};
+    return tuple_t{harmonic_mean_approx, bottleneck_score, card, wave_score};
   }
 
   MJZ_CX_FN static auto
@@ -288,10 +288,10 @@ template <version_t version_v> struct reachability_checker_t {
                                 });
 
     auto dom_forest = make_dominator_forest_given_dominators<version_v>(
-        too_much.immidiate_dominators);
+        too_much.immediate_dominators);
     auto [dom_begin, dom_end] =
         calculate_dominance_intervals_given_dominators_and_forest<version_v>(
-            dom_forest, too_much.immidiate_dominators);
+            dom_forest, too_much.immediate_dominators);
     dominance_interval_begin = std::move(dom_begin);
     dominance_interval_end = std::move(dom_end);
 

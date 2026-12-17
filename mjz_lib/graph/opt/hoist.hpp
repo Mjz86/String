@@ -77,7 +77,7 @@ struct hoist_plan_t {
   // the per-planned-site const-dup rows ( a Const defined INSIDE the
   // loop -- the preheader clone ) : dup row i = the CSR row of
   // planned site i ( one allocation , the count-prefix-fill build )
-  treversal_result_t<version_t{}> dup_args{};
+  traversal_result_t<version_t{}> dup_args{};
 };
 
 template <version_t version_v, class Rsi = std::span<const uintlen_t>,

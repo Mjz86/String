@@ -26,7 +26,7 @@ SOFTWARE.
 // lookups ( get_edge_from / get_edge_to / the _opt forms
 // get_edge_from_to ) against the brute CSR , make_basic_inv_forest
 // ( + the callbacked form : the node_size / node_begin / node_end
-// edge_map / pram contract ) against the brute inverse , and the
+// edge_map / param contract ) against the brute inverse , and the
 // two in-place reorder_range primitives ( the index map and the
 // iterator map ) : the gather contract new [ p ] == old [ map [ p ] ]
 // with the map left the identity .

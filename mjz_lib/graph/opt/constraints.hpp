@@ -41,7 +41,7 @@ namespace mjz::graph_ns::opt_ns {
 // a system with a negative cycle is infeasible : the greatest solution does
 // not exist and the returned witness is the cycle ' s node walk ( the sum of
 // its edge weights is negative ) .
-template <version_t version_v, class dist_t>
+template <version_t version_v = version_t{}, class dist_t>
 MJZ_CX_FN dist_t constraint_inf() noexcept {
   static_assert(std::signed_integral<dist_t>);
   return dist_t(std::numeric_limits<dist_t>::max() / 4);

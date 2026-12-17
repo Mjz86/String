@@ -75,18 +75,18 @@ color_graph_greedy(const basic_forest_t<version_v, T> &graph) noexcept {
 }
 
 template <
-    version_t version_v, bool packed_keys = false,
+    version_t version_v = version_t{}, bool packed_keys = false,
     usable_type_range_c<basic_index_range_t<version_v>, version_v> timelines_t>
 MJZ_CX_FN pair_t<std::vector<uintlen_t>, uintlen_t>
 color_timeline(const timelines_t &timelines) noexcept {
   const uintlen_t tsize{std::ranges::size(timelines)};
   // empty timelines get colored with  uintlen_t(-1)
   std::vector<uintlen_t> ret(tsize * 4, uintlen_t(-1));
-  uintlen_t bumbp_alloc_ptr{tsize};
+  uintlen_t bump_alloc_ptr{tsize};
   auto alloc_ptr_fn_ = [&](uintlen_t sz) noexcept {
-    bumbp_alloc_ptr += sz;
-    asserts(bumbp_alloc_ptr <= ret.size());
-    return std::span(ret).subspan(bumbp_alloc_ptr - sz, sz);
+    bump_alloc_ptr += sz;
+    asserts(bump_alloc_ptr <= ret.size());
+    return std::span(ret).subspan(bump_alloc_ptr - sz, sz);
   };
   auto free_list = alloc_ptr_fn_(tsize);
   auto intersected_time = alloc_ptr_fn_(tsize * 2);
@@ -157,7 +157,7 @@ color_chordal_graph(const basic_forest_t<version_v, T> &graph) noexcept {
       graph, optimize_maximum_cardinality_search_ordering(graph));
 }
 
-template <version_t version_v>
+template <version_t version_v = version_t{}>
 MJZ_CX_FN pair_t<uintlen_t, uintlen_t>
 assign_locations_linear_scan(const auto &live_ranges, uintlen_t register_count,
                              auto &&on_assignment) noexcept requires

@@ -51,7 +51,7 @@ struct soft_edge_t {
 // callee is hard alive; the pending flag dedups the ring while
 // alive itself is the ever-marked face (an alive param is never
 // rescanned).
-template <version_t version_v>
+template <version_t version_v = version_t{}>
 MJZ_CX_FN void
 calculate_live_params(const auto &eligible, const auto &softs,
                       std::vector<std::vector<char>> &alive) noexcept {
@@ -135,19 +135,19 @@ calculate_live_params(const auto &eligible, const auto &softs,
 // ascending within the caller -- the code order) is preserved
 // inside every group: the passes' own deterministic walks ride it.
 // THE CSR CANON : the per-callee rows are the lib 's own row shape
-// ( a treversal_result_t -- one nodes_index + one edges array , the
+// ( a traversal_result_t -- one nodes_index + one edges array , the
 // count-prefix-fill the census order already is ) , not a per-callee
 // little-vector family .
 struct ipa_census_t {
   // the sites, in (caller, site) order: (caller, site, callee)
   std::vector<std::array<uintlen_t, 3>> sites{};
   // per callee: its site indices into `sites` (in census order)
-  treversal_result_t<version_t{}> sites_of{};
+  traversal_result_t<version_t{}> sites_of{};
   // per callee: the distinct callers (ascending, deduped)
-  treversal_result_t<version_t{}> callers_of{};
+  traversal_result_t<version_t{}> callers_of{};
 };
 
-template <version_t version_v>
+template <version_t version_v = version_t{}>
 MJZ_CX_FN ipa_census_t calculate_call_site_census(
     const auto &site_rows, uintlen_t n_callees) noexcept {
   ipa_census_t C{};

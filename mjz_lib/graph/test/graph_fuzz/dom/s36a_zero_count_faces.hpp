@@ -58,7 +58,7 @@ static void s36a_zero_count_faces(fuzz_state_t &st) {
     // linear scan , the orderings .
     {
       std::vector<uintlen_t> dom_ret{};
-      treversal_result_t<pi_version_v> empty{};
+      traversal_result_t<pi_version_v> empty{};
       empty.nodes_index = {0};
       empty.nodes_index.clear();
       calculate_dominators_from_entry<pi_version_v>(dom_ret, 0, empty, empty);

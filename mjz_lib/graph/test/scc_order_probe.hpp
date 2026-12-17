@@ -83,8 +83,8 @@ static void check_fail() {
 
 // ---------- the helpers ----------
 
-static treversal_result_t<pi_version_v>
-scc_of(const treversal_result_t<pi_version_v> &forest,
+static traversal_result_t<pi_version_v>
+scc_of(const traversal_result_t<pi_version_v> &forest,
        const std::vector<uintlen_t> &entry_order) {
   return calculate_strongly_connected_components_with_order<pi_version_v>(
       forest, entry_order);
@@ -92,7 +92,7 @@ scc_of(const treversal_result_t<pi_version_v> &forest,
 
 // canonical partition : members sorted inside a row , rows sorted
 static std::vector<std::vector<uintlen_t>>
-canonical_partition(const treversal_result_t<pi_version_v> &sccs) {
+canonical_partition(const traversal_result_t<pi_version_v> &sccs) {
   std::vector<std::vector<uintlen_t>> rows{};
   for (auto &&row : sccs.range()) {
     if (std::ranges::empty(row))
@@ -108,7 +108,7 @@ canonical_partition(const treversal_result_t<pi_version_v> &sccs) {
 
 // node -> row index
 static std::vector<uintlen_t>
-row_index_of(const treversal_result_t<pi_version_v> &sccs, uintlen_t n) {
+row_index_of(const traversal_result_t<pi_version_v> &sccs, uintlen_t n) {
   std::vector<uintlen_t> row_of(n, uintlen_t(-1));
   uintlen_t row_i = 0;
   for (auto &&row : sccs.range()) {
@@ -468,10 +468,10 @@ static void probe_too_much_and_reach(std::mt19937_64 &rng) {
     g_checks++;
     for (uintlen_t v = 0; v < g.n; ++v) {
       g_checks++;
-      if (too_much.immidiate_dominators[v] != ref_idoms[v]) {
+      if (too_much.immediate_dominators[v] != ref_idoms[v]) {
         check_fail();
         std::printf("  idom v=%u got=%u want=%u\n", unsigned(v),
-                    unsigned(too_much.immidiate_dominators[v]),
+                    unsigned(too_much.immediate_dominators[v]),
                     unsigned(ref_idoms[v]));
       }
     }

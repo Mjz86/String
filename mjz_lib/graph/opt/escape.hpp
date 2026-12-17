@@ -61,13 +61,13 @@ namespace mjz::graph_ns::opt_ns {
 // different flags, not a different kernel). none_v and junk operands
 // are invisible: they are never members of a well-formed closure.
 
-template <version_t version_v>
+template <version_t version_v = version_t{}>
 MJZ_CX_FN std::vector<char>
 calculate_copy_closure(const auto &copy_src, const auto &copy_dst,
                        const auto &seeds, uintlen_t n_vars) noexcept {
   std::vector<char> ali(n_vars, 0);
   const uintlen_t n_copies = uintlen_t(copy_src.size());
-  const graph_ns::graph_from_named_edges_t<version_v> copy_graph(
+  const graph_ns::graph_from_sparse_id_edges_t<version_v> copy_graph(
       std::views::iota(uintlen_t(), n_copies) |
           std::views::transform([&](uintlen_t i) noexcept {
             return graph_ns::edge_id_t<version_v>{+i, +uintlen_t(copy_src[i]),

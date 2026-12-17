@@ -57,7 +57,7 @@ static int fails = 0;
 
 static bool transform_tests() {
   // 0 -> {1,2} ; 1 -> {3} ; 2 -> {3} ; 3 -> {} ; 4 ( dropped ) -> {0}
-  treversal_result_t<pi_version_v> succs{};
+  traversal_result_t<pi_version_v> succs{};
   succs.nodes_index = {0, 2, 3, 4, 4};
   succs.edges = {1, 2, 3, 3, 0};
   // transform_remap : the fix branch's count changing transform . the
@@ -146,7 +146,7 @@ static bool transform_tests() {
 
 static bool multi_entry_tests() {
   // 0 -> 1 -> 3 ; 2 -> 3 ; 4 unreachable
-  treversal_result_t<pi_version_v> succs{};
+  traversal_result_t<pi_version_v> succs{};
   succs.nodes_index = {0, 1, 2, 3, 3};
   succs.edges = {1, 3, 3};
   auto preds = succs.make_inv(5);

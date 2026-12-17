@@ -646,7 +646,7 @@ static void frontier_tests() {
       MJZ_TEST_KERNELS_CHECK(
           (std::set<uintlen_t>{cback.begin(), cback.end()} == want_u));
       const auto an =
-          calculate_strongly_connected_components_cacon_analisis<pv>(df_forest);
+          calculate_strongly_connected_components_cacon_analysis<pv>(df_forest);
       std::vector<uintlen_t> buf3(2 * n, 0);
       std::vector<uintlen_t> condensed{};
       const uintlen_t count_cond =
@@ -1365,9 +1365,9 @@ static void sequence_tests() {
   }
 }
 
-// ---------- 10b . the scc analisis family ( scc.hpp 's index / analisis
+// ---------- 10b . the scc analysis family ( scc.hpp 's index / analysis
 // faces ) + the csr joined_edge_range + the named-edge dedup knob ----------
-static void scc_analisis_tests() {
+static void scc_analysis_tests() {
   // the shared hand shape : 0 <-> 1 ( a cycle ) , 1 -> 2 -- the sccs are
   // { 2 } then { 0 , 1 } ( the reverse topological partial order ) , so
   // node -> scc reads { 1 , 1 , 0 } .
@@ -1392,13 +1392,13 @@ static void scc_analisis_tests() {
     std::set<uintlen_t> ids{scc_of[0], scc_of[1], scc_of[2]};
     MJZ_TEST_KERNELS_CHECK(ids.size() == 2);
   }
-  // ---- the mechanical analisis : row u lists the successor scc id of
+  // ---- the mechanical analysis : row u lists the successor scc id of
   // every CROSSING edge whose source sits in u -- the parallel arcs
   // preserved , the intra-scc arcs dropped at the build ( the condensation
   // dag carries no self loops ) , the slot order the original edge order
   // ----
   {
-    auto a = calculate_strongly_connected_components_analisis<pv>(f);
+    auto a = calculate_strongly_connected_components_analysis<pv>(f);
     MJZ_TEST_KERNELS_CHECK(a.dag_of_sccs.node_count() == 2);
     MJZ_TEST_KERNELS_CHECK(a.dag_of_sccs.edge_count() == 1);
     // row 0 ( the { 2 } component ) : no source edges . row 1 ( the
@@ -1411,10 +1411,10 @@ static void scc_analisis_tests() {
                                 a.dag_of_sccs.range()[1].end()) ==
          std::vector<uintlen_t>{0}));
   }
-  // ---- the canonical cacon analisis : the condensation DAG -- every row
+  // ---- the canonical cacon analysis : the condensation DAG -- every row
   // sorted , duplicate-free , self-loop-free ----
   {
-    auto a = calculate_strongly_connected_components_cacon_analisis<pv>(f);
+    auto a = calculate_strongly_connected_components_cacon_analysis<pv>(f);
     MJZ_TEST_KERNELS_CHECK(a.dag_of_sccs.node_count() == 2);
     MJZ_TEST_KERNELS_CHECK(a.dag_of_sccs.edge_count() == 1);
     // the crossing edge only : row 1 = { 0 } .
@@ -1431,12 +1431,12 @@ static void scc_analisis_tests() {
   {
     const std::vector<std::vector<uintlen_t>> r2{{0, 1}, {2}, {0}};
     auto f2 = make_basic_forest<pv>(r2);
-    auto m = calculate_strongly_connected_components_analisis<pv>(f2);
+    auto m = calculate_strongly_connected_components_analysis<pv>(f2);
     MJZ_TEST_KERNELS_CHECK(m.sccs.node_count() == 1);
     MJZ_TEST_KERNELS_CHECK(m.dag_of_sccs.node_count() == 1);
     MJZ_TEST_KERNELS_CHECK(m.dag_of_sccs.edge_count() == 0);
     MJZ_TEST_KERNELS_CHECK(m.dag_of_sccs.range()[0].size() == 0);
-    auto c = calculate_strongly_connected_components_cacon_analisis<pv>(f2);
+    auto c = calculate_strongly_connected_components_cacon_analysis<pv>(f2);
     MJZ_TEST_KERNELS_CHECK(c.dag_of_sccs.edge_count() == 0);
     MJZ_TEST_KERNELS_CHECK(c.dag_of_sccs.range()[0].size() == 0);
     MJZ_TEST_KERNELS_CHECK(c.dag_of_sccs.invariant());
@@ -1449,7 +1449,7 @@ static void scc_analisis_tests() {
   {
     const std::vector<std::vector<uintlen_t>> r3{{2, 2}, {0}, {}};
     auto f3 = make_basic_forest<pv>(r3);
-    auto m = calculate_strongly_connected_components_analisis<pv>(f3);
+    auto m = calculate_strongly_connected_components_analysis<pv>(f3);
     MJZ_TEST_KERNELS_CHECK(m.sccs.node_count() == 3);
     MJZ_TEST_KERNELS_CHECK(m.dag_of_sccs.edge_count() == 3);
     // the mechanical rows : row 1 ( node 0 's scc ) carries the two
@@ -1464,7 +1464,7 @@ static void scc_analisis_tests() {
         (std::vector<uintlen_t>(m.dag_of_sccs.range()[2].begin(),
                                 m.dag_of_sccs.range()[2].end()) ==
          std::vector<uintlen_t>{1}));
-    auto c = calculate_strongly_connected_components_cacon_analisis<pv>(f3);
+    auto c = calculate_strongly_connected_components_cacon_analysis<pv>(f3);
     // the canonical rows : the parallel pair collapses to one entry .
     MJZ_TEST_KERNELS_CHECK(c.dag_of_sccs.edge_count() == 2);
     MJZ_TEST_KERNELS_CHECK(c.dag_of_sccs.range()[1].size() == 1 &&
@@ -1480,10 +1480,10 @@ static void scc_analisis_tests() {
     auto [sccs, scc_of] =
         calculate_strongly_connected_components_with_index<pv>(f4);
     MJZ_TEST_KERNELS_CHECK(sccs.node_count() == 0 && scc_of.empty());
-    auto m = calculate_strongly_connected_components_analisis<pv>(f4);
+    auto m = calculate_strongly_connected_components_analysis<pv>(f4);
     MJZ_TEST_KERNELS_CHECK(m.dag_of_sccs.node_count() == 0);
     MJZ_TEST_KERNELS_CHECK(m.dag_of_sccs.edge_count() == 0);
-    auto c = calculate_strongly_connected_components_cacon_analisis<pv>(f4);
+    auto c = calculate_strongly_connected_components_cacon_analysis<pv>(f4);
     MJZ_TEST_KERNELS_CHECK(c.dag_of_sccs.node_count() == 0);
     MJZ_TEST_KERNELS_CHECK(c.dag_of_sccs.edge_count() == 0);
   }
@@ -1504,8 +1504,8 @@ static void scc_analisis_tests() {
     constexpr auto kat = [&] {
       const std::vector<std::vector<uintlen_t>> r{{1, 2, 2}, {0, 3}, {}, {}};
       auto ff = make_basic_forest<pv>(r);
-      auto a = calculate_strongly_connected_components_analisis<pv>(ff);
-      auto c = calculate_strongly_connected_components_cacon_analisis<pv>(ff);
+      auto a = calculate_strongly_connected_components_analysis<pv>(ff);
+      auto c = calculate_strongly_connected_components_cacon_analysis<pv>(ff);
       auto [sccs, scc_of] =
           calculate_strongly_connected_components_with_index<pv>(ff);
       return kat_t{a.dag_of_sccs.edge_count(), c.dag_of_sccs.edge_count(),
@@ -1549,7 +1549,7 @@ static void scc_analisis_tests() {
     const std::vector<edge_id_t<pv>> pairs{
         {0, 5, 2}, {1, 5, 2}, {2, 5, 9}, {3, 2, 9}, {4, 5, 2}};
     std::set<uintlen_t> mapped_edges{};
-    graph_from_named_edges_t<pv> g(
+    graph_from_sparse_id_edges_t<pv> g(
         pairs, [](edge_id_t<pv>) noexcept { return true; },
         [&](edge_id_t<pv> old_edge, edge_id_t<pv> new_edge) noexcept {
           mapped_edges.insert(old_edge.index * 1000 + new_edge.index);
@@ -1774,7 +1774,7 @@ static void idfex_tests() {
   const std::vector<std::vector<uintlen_t>> rows{{1}, {0, 2}, {2, 3}, {}};
   auto df = make_basic_forest<pv>(rows);
   // ---- the condensation the experiment rides ----
-  auto an = calculate_strongly_connected_components_cacon_analisis<pv>(df);
+  auto an = calculate_strongly_connected_components_cacon_analysis<pv>(df);
   MJZ_TEST_KERNELS_CHECK(an.sccs.node_count() == 3);
   MJZ_TEST_KERNELS_CHECK((std::vector<uintlen_t>(an.sccs.range()[0].begin(),
                                                  an.sccs.range()[0].end()) ==
@@ -2157,7 +2157,7 @@ inline int run_graph_kernels_test_impl() {
   ordering_tests();
   constraint_tests();
   sequence_tests();
-  scc_analisis_tests();
+  scc_analysis_tests();
   idfex_tests();
   analysis_pipeline_tests();
   ssa_var_tests();

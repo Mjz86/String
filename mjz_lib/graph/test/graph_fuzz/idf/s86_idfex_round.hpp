@@ -53,7 +53,7 @@ static void s86_idfex_round(fuzz_state_t &st) {
   std::printf("  [s86]\n");
   // ---- the experiment face : the df forest + the def row in , the
   // answer set + the buffer discipline out ----
-  auto idfex_face_ = [&](const treversal_result_t<pi_version_v> &df_,
+  auto idfex_face_ = [&](const traversal_result_t<pi_version_v> &df_,
                          const std::vector<uintlen_t> &defs, const char *tag) {
     const uintlen_t fn = df_.node_count();
     // the oracle : the plain kernel 's own answer ( the discovery order )
@@ -64,9 +64,9 @@ static void s86_idfex_round(fuzz_state_t &st) {
       want.push_back(node);
     });
     std::ranges::sort(want);
-    // the condensation prepass ( the cacon analisis the experiment rides )
+    // the condensation prepass ( the cacon analysis the experiment rides )
     const auto an =
-        calculate_strongly_connected_components_cacon_analisis<pi_version_v>(
+        calculate_strongly_connected_components_cacon_analysis<pi_version_v>(
             df_);
     // the has_cycle bit : the brute intra-arc scan over the joined edges
     // ( an arc with both ends inside the same component sets its bit )

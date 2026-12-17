@@ -35,7 +35,8 @@ namespace mjz::graph_ns::opt_ns {
    live ranges : every range is one half open point interval [ begin , end )
    plus its use points ( the forest ' s row = the range ' s uses ) . the
    profile counts the ranges covering every point .                        */
-template <version_t version_v, usable_index_range_c<version_v> begins_t,
+template <version_t version_v = version_t{},
+          usable_index_range_c<version_v> begins_t,
           usable_index_range_c<version_v> ends_t>
 MJZ_CX_FN std::vector<uintlen_t>
 calculate_pressure_profile(uintlen_t point_count, uintlen_t range_count,

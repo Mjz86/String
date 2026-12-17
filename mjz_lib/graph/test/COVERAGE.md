@@ -1,8 +1,8 @@
 # the line/code coverage analysis ( the 7cfc78b ask , the increase round )
 
-the ask : " give the line/code covrage analisis in the download ,
+the ask : " give the line/code coverage analysis in the download ,
 every non-consteval line should run prefarably " -- then : " try to
-increse ur covrage " . this report is the fuzz corpus ' line
+increse ur coverage " . this report is the fuzz corpus ' line
 coverage of the graph lib ( gcov counters , ` --coverage ` at -O0 ,
 the instrumented fuzz TU , TWO 200-iteration runs , seeds 424242 +
 31337 -- 1,155,094 + 1,142,496 checks , 0 fails ) .
@@ -97,16 +97,16 @@ in the download .
   reachable set , no deterministic feed lands there ) . classified ,
   not chased .
 
-## the scc analisis addition ( this round )
+## the scc analysis addition ( this round )
 
 - scc.hpp stays in the 100 % club after the canonicalize() reface :
-  the whole file ( kernel + the with_index / analisis / cacon family +
+  the whole file ( kernel + the with_index / analysis / cacon family +
   the struct 's own canonicalize member ) runs at **100.00 % of 516
   line-instances , 100 % of 120 branches executed** in the fuzz TU (
   the same --coverage at -O0 discipline , one 60-iteration seed-1 run ,
   345,459 checks , 0 fails ) -- the s85 round 's degenerate rides ( the
   empty graph , the lone node through the SAME lambdas as the live draw
-  ) are what light the analisis family 's empty arms , and the
+  ) are what light the analysis family 's empty arms , and the
   canonicalize member rides every cacon call the round makes .
 - the s85 round 's own components all sit at 100 % : the with_index map
   fill , the mechanical count / prefix / fill ( now over the
@@ -140,7 +140,7 @@ in the download .
 - scc.hpp re-checked with the has_cycle build on the tree : **100.00 %
   of 518 line-instances , 100 % of 124 branches** -- the from == to
   branch pair ( the crossing count / fill vs the has_cycle bit ) rides
-  every analisis call the s86 round makes ( the cacon prepass per df
+  every analysis call the s86 round makes ( the cacon prepass per df
   forest ) , and the s85 round 's own degenerate rides still light the
   empty arms .
 - the s86 fuzz section itself runs 94.81 % of 77 and the s87 section

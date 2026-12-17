@@ -75,9 +75,9 @@ calculate_block_frequencies(entries_t &&entry_nodes, uintlen_t entry_weight,
   // monotone grow to cap , so the least fixpoint — and the answer — is
   // identical .
   // the multiplier is a SUCC edge id , so the pred forest rides with the
-  // pred edge -> succ edge bijection ( make_inv_ibij ) .
+  // pred edge -> succ edge bijection ( make_inverse_to_normal_bij ) .
   const auto [preds, pred_edge_to_succ_edge] =
-      succs_of_node_.make_inv_ibij(node_count);
+      succs_of_node_.make_inverse_to_normal_bij(node_count);
 
   std::vector<uintlen_t> is_entry(node_count, 0);
   for (uintlen_t entry : std::forward<entries_t>(entry_nodes))

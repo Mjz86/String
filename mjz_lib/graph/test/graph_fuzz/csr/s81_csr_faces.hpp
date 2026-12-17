@@ -23,8 +23,8 @@ SOFTWARE.
 
 // the s81 round ( the aaf57dd coverage ask ) : csr.hpp 's direct
 // faces the audit found unfuzzed -- the bijection twins
-// ( make_inv_bij / make_inv_ibij / make_inv_fbij and the two
-// map_make_basic_inv_forest_edges_bijection faces ) , the data map
+// ( make_inv_bij / make_inverse_to_normal_bij / make_normal_to_inverse_bij and
+// the two map_make_basic_inv_forest_edges_bijection faces ) , the data map
 // family ( map_basic_forest_edges_data + the two
 // map_make_basic_inv_forest_edges_data faces ) , the row rekeys
 // ( transform_node_only / inv_transform_node_only / filter_edges )
@@ -69,8 +69,8 @@ static void s81_csr_faces(fuzz_state_t &st) {
 
     // ---- s81a : the bijection twins --------------------------------
     {
-      const auto [fbij_f, map_f] = g.make_inv_fbij(nb);
-      const auto [ibij_f, map_i] = g.make_inv_ibij(nb);
+      const auto [fbij_f, map_f] = g.make_normal_to_inverse_bij(nb);
+      const auto [ibij_f, map_i] = g.make_inverse_to_normal_bij(nb);
       // both forests are the plain inverse
       const auto plain = g.make_inv(nb);
       if (fbij_f.nodes_index != plain.nodes_index ||
@@ -218,7 +218,7 @@ static void s81_csr_faces(fuzz_state_t &st) {
               return want;
             });
         // the replay : row-by-row rebuild
-        treversal_result_t<pi_version_v> want{};
+        traversal_result_t<pi_version_v> want{};
         const auto rows_in = g.range();
         for (uintlen_t b = 0; b < nb; ++b) {
           want.nodes_index.push_back(uintlen_t(want.edges.size()));

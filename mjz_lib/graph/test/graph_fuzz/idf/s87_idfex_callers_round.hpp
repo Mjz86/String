@@ -66,7 +66,7 @@ static void s87_idfex_callers_round(fuzz_state_t &st) {
         calculate_dominance_frontiers_given_dominators<pi_version_v>(idoms,
                                                                      g.preds_f);
     const auto an =
-        calculate_strongly_connected_components_cacon_analisis<pi_version_v>(
+        calculate_strongly_connected_components_cacon_analysis<pi_version_v>(
             df);
     std::vector<uintlen_t> defs{};
     const uintlen_t dcount = uintlen_t(g_div.mod(rng(), g.n + 1, seed));
@@ -104,7 +104,7 @@ static void s87_idfex_callers_round(fuzz_state_t &st) {
   // scc-grouped order ) , the live cfg-derived df and the
   // random-forest df ----
   {
-    auto caller_face_ = [&](const treversal_result_t<pi_version_v> &df_,
+    auto caller_face_ = [&](const traversal_result_t<pi_version_v> &df_,
                             const char *tag) {
       std::vector<std::vector<uintlen_t>> wrows{};
       const uintlen_t vars = 2 + uintlen_t(g_div.mod(rng(), 2, seed));

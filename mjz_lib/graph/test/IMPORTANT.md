@@ -3,7 +3,7 @@
 
 
 ## MUST FOLLOW( DO NOT REMOVE):
-pull the https://github.com/Mjz86/String , we work on the fix branch , after each session you: commit  , step-loop: and if theere is somthing in upstream , inspect that and then after the correction , redo the step-loop until no upstream changes  come after corrections,  finish session with, write a summary and continue file markdown , and archive everything in the repo including .git as 7z ( the standing form , the 34b5eb8 ask ) , after archiving do one last check of loop
+pull the https://github.com/Mjz86/String , we work on the fix branch , after each session you: commit  , step-loop: and if there is something in upstream , inspect that and then after the correction , redo the step-loop until no upstream changes  come after corrections,  finish session with, write a summary and continue file markdown , and archive everything in the repo including .git as 7z ( the standing form , the 34b5eb8 ask ) , after archiving do one last check of loop
 context is in String/mjz_lib/graph/test/CONTINUE.md , IMPORTANT.md , SESSION_SUMMARY.md, ALGO.md , TESTS.md , lessons.md , TODO.md
 
  - ALGO.md: 
@@ -30,10 +30,10 @@ context is in String/mjz_lib/graph/test/CONTINUE.md , IMPORTANT.md , SESSION_SUM
  write the code in repositories own style  , modern , generic , version_v, callback driven, index , allocation optimization , constexpr ,c++20 ranges and views , ect ,
  also , when wanting to write a CSR use the existing one!
 
-any change that is commited by you or author must be acconyed for in algo.md
+any change that is commited by you or author must be accompanied for in algo.md
 
-a rutine  task is , revieing the non-test files and writing fuzzing covrage for 100% meaningful covrage of fuzz testing , in the graph file. and improve the quality of the code to match the authors style , the author style is the files from main branch ,
-to effectively do this , first catalog ALL non test functions in graph lib  and put it in a ALGO.md file in the graph/test folder, write a descrptive summary , the time complexity , weaknesses and strenghth and author stule alignment , ( not all autjor written files are 100% alugned , somthimes they r just low levl)   and for the non test branch ones , things to do as improvment , such as style , time/memory complexity , using canonical CSR or stack or que and extracting sub algorithms or using existing ones
+a routine  task is , reviewing the non-test files and writing fuzzing coverage for 100% meaningful coverage of fuzz testing , in the graph file. and improve the quality of the code to match the authors style , the author style is the files from main branch ,
+to effectively do this , first catalog ALL non test functions in graph lib  and put it in a ALGO.md file in the graph/test folder, write a descrptive summary , the time complexity , weaknesses and strenghth and author stule alignment , ( not all author written files are 100% aligned , somthimes they r just low levl)   and for the non test branch ones , things to do as improvment , such as style , time/memory complexity , using canonical CSR or stack or que and extracting sub algorithms or using existing ones
 
 
  when removing existing unreachable code files , replace the content with empty, do not remove the file itself
@@ -43,11 +43,11 @@ YOU MUST CHECK UPSTREAM LOOP AT:
  - session end
  - each commit
  - before each fuzz round ( dont retry fuzz till integration)
- - optionally , when confused u can ask me somthing and go on your work.
+ - optionally , when confused u can ask me something and go on your work.
  
  * i may respond with an empty commit with the diff massage as prompt
 
- * you may commit before vrification then ammend later
+ * you may commit before verification then ammend later
 
  * do extra stuff when doing long fuzz checks ( put every runner , like tests/selftests/compile/build in background) , and try to not do long(+5min) fuzz unless needed/told
 
@@ -67,6 +67,16 @@ UNCOMMON traps and their full stories live in lessons.md ( the archive
 -- a trap that repeats gets promoted back ) . newest at the top ; the
 CAPS title names the trap , the round tag names the session that hit
 it , the body is the trap and the rule .
+
+THE COMMENT-MINIMAL RULING ( the author 's 53b628a ) : " i dont like
+comments , i like minimal , and names being the explanation , but ,
+algo.md is where i have a catalog of the things comments would do " --
+in the graph lib files the comment is the LAST resort : the name states
+it , the requires-clause states the contract , ALGO.md carries the
+catalog . the comments the 31ea88a round added ( the sized-range notes ,
+the tuple-face banner , the apply twin note ) were trimmed the same
+hour -- write the explanation into the name or the catalog , never the
+comment .
 
 THE UPSTREAM CHECK ( frequent -- the author 's 8a63759 scolding ) :
 " just rn u fuzzed without checking upstream and thats annoying " --

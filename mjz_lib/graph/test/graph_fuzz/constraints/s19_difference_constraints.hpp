@@ -150,7 +150,7 @@ static void s19_difference_constraints(fuzz_state_t &st) {
           fail("constraints-checked-face", seed);
         auto zero_w = [](uintlen_t) noexcept { return int64_t(0); };
         const auto b3 = calculate_difference_constraint_bounds_checked<
-            pi_version_v, int64_t>(treversal_result_t<pi_version_v>{}, zero_w);
+            pi_version_v, int64_t>(traversal_result_t<pi_version_v>{}, zero_w);
         if (!b3.empty())
           fail("constraints-zero-vars", seed);
         {

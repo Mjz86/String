@@ -161,7 +161,7 @@ inline int run_deps_family_probe_impl() {
   }
 
   // ---------- 1c . the uni graph : dynamic edges ----------
-  {// completed dep -> fresh dependant : ok , no wait , completes wave 1
+  {// completed dep -> fresh dependent : ok , no wait , completes wave 1
    {signal_uni_dependency_graph_t<ver_t> g{};
   std::vector<uni_id_t> ids(2);
   g.make_nodes(std::span(ids));
@@ -180,7 +180,7 @@ inline int run_deps_family_probe_impl() {
   check(g.is_complete(fresh), "dyn case 1 completes");
   check(!g.is_unrecoverable(fresh), "dyn case 1 clean");
 }
-// incomplete dep -> incomplete ( ready , not yet triggered ) dependant :
+// incomplete dep -> incomplete ( ready , not yet triggered ) dependent :
 // ok , the wait grows , everything still converges . the extra dep is
 // created after the first wave so it is incomplete at edge time .
 {
@@ -211,8 +211,8 @@ inline int run_deps_family_probe_impl() {
   for (uintlen_t v = 0; v < 5; ++v)
     check(!g.is_unrecoverable(ids[v]), "dyn case 2 clean");
 }
-// incomplete dep -> completed dependant : make_edge fails , the
-// dependant goes unrecoverable ( the premature completion contract )
+// incomplete dep -> completed dependent : make_edge fails , the
+// dependent goes unrecoverable ( the premature completion contract )
 {
   signal_uni_dependency_graph_t<ver_t> g{};
   std::vector<uni_id_t> ids(2);
@@ -228,7 +228,7 @@ inline int run_deps_family_probe_impl() {
   check(g.is_unrecoverable(ids[0]), "dyn case 3 unrecoverable");
   // self edge
   check(!bool(g.make_edge(ids[1], ids[1])), "self edge fails");
-  // completed dep -> completed dependant : silently accepted , no wait
+  // completed dep -> completed dependent : silently accepted , no wait
   check(bool(g.make_edge(ids[1], ids[0])) || g.is_unrecoverable(ids[0]),
         "dyn case 3 inert edge");
 }

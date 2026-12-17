@@ -136,7 +136,7 @@ struct lin_absorb_t {
 // dissolved are the client's to record (it drives the callback, so
 // it sees every dissolve as it happens -- the minijzc `absorbed` list
 // is one push_back away in the lambda).
-template <version_t version_v, class Const_fn, class Absorb_fn>
+template <version_t version_v = version_t{}, class Const_fn, class Absorb_fn>
 MJZ_CX_FN void lin_expand(lin_form_t &L, int64_t k, uintlen_t v,
                           const Const_fn &const_fn,
                           const Absorb_fn &absorb_fn) noexcept {

@@ -91,7 +91,7 @@ struct dse_dead_t {
 inline constexpr uintlen_t dse_overwrite_v = 0;
 inline constexpr uintlen_t dse_same_v = 1;
 
-template <version_t version_v>
+template <version_t version_v = version_t{}>
 MJZ_CX_FN std::vector<dse_dead_t>
 calculate_dead_stores(const auto &events_of_block) noexcept {
   std::vector<dse_dead_t> dead{};

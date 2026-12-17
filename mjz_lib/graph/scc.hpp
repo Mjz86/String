@@ -40,18 +40,18 @@ calculate_strongly_connected_components_with_order_get_scc_count(
 
   auto edge_of_node = edge_of_node_.range();
   uintlen_t total_node_count = edge_of_node_.node_count();
-  uintlen_t ret_append_entact_sz = ret.size();
+  uintlen_t ret_append_intact_sz = ret.size();
   uintlen_t max_size_total = total_node_count * 7;
   asserts(total_node_count <= max_size_total);
-  asserts(max_size_total <= max_size_total + ret_append_entact_sz);
+  asserts(max_size_total <= max_size_total + ret_append_intact_sz);
   //
-  ret.resize(max_size_total + ret_append_entact_sz);
+  ret.resize(max_size_total + ret_append_intact_sz);
   //
-  uintlen_t bumbp_alloc_ptr{ret_append_entact_sz};
+  uintlen_t bump_alloc_ptr{ret_append_intact_sz};
   auto alloc_storage_fn_ = [&](uintlen_t sz) noexcept {
-    bumbp_alloc_ptr += sz;
-    asserts(bumbp_alloc_ptr <= ret_append_entact_sz + max_size_total);
-    return bumbp_alloc_ptr - sz;
+    bump_alloc_ptr += sz;
+    asserts(bump_alloc_ptr <= ret_append_intact_sz + max_size_total);
+    return bump_alloc_ptr - sz;
   };
 
   //
@@ -66,17 +66,17 @@ calculate_strongly_connected_components_with_order_get_scc_count(
   uintlen_t scc_count{};
   uintlen_t scc_elem_count{};
   //
-  auto frozen_ordenal = alloc_ptr_fn_(total_node_count);
+  auto frozen_ordinal = alloc_ptr_fn_(total_node_count);
   auto monotone_lowest_ahead = alloc_ptr_fn_(total_node_count);
   auto active_stack = alloc_ptr_fn_(total_node_count);
   auto call_stack = alloc_ptr_fn_(total_node_count * 2);
   uintlen_t call_stack_ptr{};
   uintlen_t active_stack_ptr{};
-  uintlen_t monotonic_ordenal_counter = 0;
+  uintlen_t monotonic_ordinal_counter = 0;
 
   for (uintlen_t parent_node_i : std::forward<RIR_t>(entry_node_order)) {
     asserts(parent_node_i < total_node_count);
-    if (frozen_ordenal[parent_node_i] != uintlen_t())
+    if (frozen_ordinal[parent_node_i] != uintlen_t())
       continue;
     uintlen_t u = parent_node_i;
     bool fresh_call{true};
@@ -84,37 +84,37 @@ calculate_strongly_connected_components_with_order_get_scc_count(
     uintlen_t i{};
     do {
       if (fresh_call) {
-        frozen_ordenal[u] = monotone_lowest_ahead[u] =
-            ++monotonic_ordenal_counter;
+        frozen_ordinal[u] = monotone_lowest_ahead[u] =
+            ++monotonic_ordinal_counter;
         active_stack[active_stack_ptr++] = u;
         i = 0;
       }
       fresh_call = false;
       if (i < edge_of_node[u].size()) {
         uintlen_t candidate_node_index = edge_of_node[u][intlen_t(i)];
-        if (frozen_ordenal[candidate_node_index] == uintlen_t()) {
+        if (frozen_ordinal[candidate_node_index] == uintlen_t()) {
           call_stack[call_stack_ptr++] = u;
           call_stack[call_stack_ptr++] = i;
           u = candidate_node_index;
           fresh_call = true;
           continue;
-        } else if (0 < intlen_t(frozen_ordenal[candidate_node_index])) {
+        } else if (0 < intlen_t(frozen_ordinal[candidate_node_index])) {
           monotone_lowest_ahead[u] = std::min(
-              monotone_lowest_ahead[u], frozen_ordenal[candidate_node_index]);
+              monotone_lowest_ahead[u], frozen_ordinal[candidate_node_index]);
         }
         i++;
         fresh_call = false;
         continue;
       }
 
-      if (monotone_lowest_ahead[u] == frozen_ordenal[u]) {
+      if (monotone_lowest_ahead[u] == frozen_ordinal[u]) {
         uintlen_t active_base_ptr = active_stack_ptr;
         while (active_stack[--active_base_ptr] != u)
           ;
         scc_index_span[scc_count++] = scc_elem_count;
         for (uintlen_t j = active_base_ptr; j < active_stack_ptr; j++) {
           uintlen_t node = scc_elem_span[scc_elem_count++] = active_stack[j];
-          frozen_ordenal[node] = 1 + ~frozen_ordenal[node];
+          frozen_ordinal[node] = 1 + ~frozen_ordinal[node];
         }
         active_stack_ptr = active_base_ptr;
       }
@@ -133,12 +133,12 @@ calculate_strongly_connected_components_with_order_get_scc_count(
     ret_reserve_span[i + scc_count] = scc_elem_span[i];
   }
 
-  ret_append_entact_sz += scc_count + scc_elem_count;
-  const bool plese_dont_emit_realoc = ret_append_entact_sz <= ret.size();
-  asserts(plese_dont_emit_realoc);
-  MJZ_JUST_ASSUME_(plese_dont_emit_realoc);
-  if (plese_dont_emit_realoc) {
-    ret.resize(ret_append_entact_sz);
+  ret_append_intact_sz += scc_count + scc_elem_count;
+  const bool please_dont_emit_realloc = ret_append_intact_sz <= ret.size();
+  asserts(please_dont_emit_realloc);
+  MJZ_JUST_ASSUME_(please_dont_emit_realloc);
+  if (please_dont_emit_realloc) {
+    ret.resize(ret_append_intact_sz);
   }
   return scc_count;
 }
@@ -164,11 +164,11 @@ calculate_strongly_connected_components_with_order_iota(
 
 template <version_t version_v, class R = std::span<const uintlen_t>,
           index_range_of_c<version_v> RIR_t>
-MJZ_CX_FN treversal_result_t<version_v>
+MJZ_CX_FN traversal_result_t<version_v>
 calculate_strongly_connected_components_with_order(
     const basic_forest_t<version_v, R> &edge_of_node_,
     RIR_t &&entry_node_order) noexcept {
-  treversal_result_t<version_v> ret{};
+  traversal_result_t<version_v> ret{};
   uintlen_t base_offset = ret.nodes_index.size();
   uintlen_t scc_count =
       calculate_strongly_connected_components_with_order_get_scc_count(
@@ -182,7 +182,7 @@ calculate_strongly_connected_components_with_order(
 }
 
 template <version_t version_v, class R = std::span<const uintlen_t>>
-MJZ_CX_FN treversal_result_t<version_v>
+MJZ_CX_FN traversal_result_t<version_v>
 calculate_strongly_connected_components_with_entry(
     uintlen_t entry_node,
     const basic_forest_t<version_v, R> &edge_of_node_) noexcept {
@@ -197,7 +197,7 @@ calculate_strongly_connected_components_with_entry(
 
 // the SSC order is in reverse topological partial order
 template <version_t version_v, class R = std::span<const uintlen_t>>
-MJZ_CX_FN treversal_result_t<version_v> calculate_strongly_connected_components(
+MJZ_CX_FN traversal_result_t<version_v> calculate_strongly_connected_components(
     const basic_forest_t<version_v, R> &edge_of_node_) noexcept {
   uintlen_t total_node_count = edge_of_node_.node_count();
   return calculate_strongly_connected_components_with_order(
@@ -206,11 +206,11 @@ MJZ_CX_FN treversal_result_t<version_v> calculate_strongly_connected_components(
 }
 
 template <version_t version_v, class R = std::span<const uintlen_t>>
-MJZ_CX_FN pair_t<treversal_result_t<version_v>, std::vector<uintlen_t>>
+MJZ_CX_FN pair_t<traversal_result_t<version_v>, std::vector<uintlen_t>>
 calculate_strongly_connected_components_with_index(
     const basic_forest_t<version_v, R> &edge_of_node_) noexcept {
   uintlen_t total_node_count = edge_of_node_.node_count();
-  pair_t<treversal_result_t<version_v>, std::vector<uintlen_t>> ret_{};
+  pair_t<traversal_result_t<version_v>, std::vector<uintlen_t>> ret_{};
   auto &[sccs, scc_indexies] = ret_;
   scc_indexies = std::vector<uintlen_t>(total_node_count);
   sccs = calculate_strongly_connected_components_with_order<version_v>(
@@ -221,27 +221,15 @@ calculate_strongly_connected_components_with_index(
   return ret_;
 }
 
-template <version_t version_v> struct scc_analisis_t {
-  treversal_result_t<version_v> sccs{};
+template <version_t version_v> struct scc_analysis_t {
+  traversal_result_t<version_v> sccs{};
   // the DAG is in reverse topological partial order
-  treversal_result_t<version_v> dag_of_sccs{};
+  traversal_result_t<version_v> dag_of_sccs{};
   std::vector<uintlen_t> scc_indexies_of_node{};
   std::vector<bool> scc_has_cycle{};
   MJZ_CX_FN void canonicalize() noexcept {
     // the edge order will be in reverse topological partial order
-    uintlen_t edge_count{};
-    uintlen_t scc_index{};
-    for (basic_index_range_t<version_v> ir : dag_of_sccs.basic_index_range()) {
-      std::span<uintlen_t> edge_span =
-          std::span(dag_of_sccs.edges).subspan(ir.i, ir.n);
-      std::ranges::sort(edge_span);
-      dag_of_sccs.nodes_index[scc_index++] = edge_count;
-      uintlen_t prev = uintlen_t(-1);
-      for (uintlen_t target_scc : edge_span)
-        if (target_scc != prev)
-          dag_of_sccs.edges[edge_count++] = prev = target_scc;
-    }
-    dag_of_sccs.edges.resize(edge_count);
+    dag_of_sccs.canonicalize();
   }
 
   MJZ_CX_FN uintlen_t partial_node_order(uintlen_t node) const noexcept {
@@ -266,10 +254,10 @@ template <version_t version_v> struct scc_analisis_t {
 };
 
 template <version_t version_v, class R = std::span<const uintlen_t>>
-MJZ_CX_FN scc_analisis_t<version_v>
-calculate_strongly_connected_components_analisis(
+MJZ_CX_FN scc_analysis_t<version_v>
+calculate_strongly_connected_components_analysis(
     const basic_forest_t<version_v, R> &edge_of_node_) noexcept {
-  scc_analisis_t<version_v> ret{};
+  scc_analysis_t<version_v> ret{};
   {
     auto [sccs, scc_indexies] =
         calculate_strongly_connected_components_with_index(edge_of_node_);
@@ -305,20 +293,20 @@ calculate_strongly_connected_components_analisis(
 }
 
 template <version_t version_v, class R = std::span<const uintlen_t>>
-MJZ_CX_FN scc_analisis_t<version_v>
-calculate_strongly_connected_components_cacon_analisis(
+MJZ_CX_FN scc_analysis_t<version_v>
+calculate_strongly_connected_components_cacon_analysis(
     const basic_forest_t<version_v, R> &edge_of_node_) noexcept {
-  scc_analisis_t<version_v> ret =
-      calculate_strongly_connected_components_analisis<version_v>(
+  scc_analysis_t<version_v> ret =
+      calculate_strongly_connected_components_analysis<version_v>(
           edge_of_node_);
   ret.canonicalize();
   return ret;
 }
 
 template <version_t version_v, class R = std::span<const uintlen_t>>
-MJZ_CX_FN scc_analisis_t<version_v> make_condensation_dag(
+MJZ_CX_FN scc_analysis_t<version_v> make_condensation_dag(
     const basic_forest_t<version_v, R> &edge_of_node_) noexcept {
-  return calculate_strongly_connected_components_cacon_analisis<version_v>(
+  return calculate_strongly_connected_components_cacon_analysis<version_v>(
       edge_of_node_);
 }
 

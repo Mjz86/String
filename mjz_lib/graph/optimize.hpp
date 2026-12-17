@@ -60,7 +60,7 @@ trim_to_directed_graph_edges(
   noexcept;
 }
 {
-  treversal_result_t<version_v> ret{};
+  traversal_result_t<version_v> ret{};
   const uintlen_t sz = graph.node_count();
   ret.nodes_index.reserve(sz);
   ret.edges.reserve(graph.edge_count());
@@ -85,7 +85,7 @@ organize_graph_edges(const basic_forest_t<version_v, T> &graph,
   noexcept;
 }
 {
-  treversal_result_t<version_v> ret{};
+  traversal_result_t<version_v> ret{};
   const uintlen_t sz = graph.node_count();
   ret.nodes_index.reserve(sz);
   ret.edges.reserve(graph.edge_count());

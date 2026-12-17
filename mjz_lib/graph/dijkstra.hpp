@@ -30,7 +30,7 @@ MJZ_EXPORT
 //
 namespace mjz::graph_ns {
 
-template <version_t version_v, class dist_t>
+template <version_t version_v = version_t{}, class dist_t>
 MJZ_CX_FN dist_t distance_inf() noexcept {
   static_assert(std::floating_point<dist_t> || std::unsigned_integral<dist_t> ||
                 requires() {

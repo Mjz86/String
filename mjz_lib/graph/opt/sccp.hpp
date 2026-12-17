@@ -97,20 +97,20 @@ MJZ_CX_FN void sccp_meet(uint8_t a, int64_t av, uint8_t b, int64_t bv,
 
 // THE CSR CANON : the three row families ( the RAW succ rows , the
 // block->sites rows , the var->uses rows ) are the lib 's own row
-// shape ( treversal_result_t -- one nodes_index + one edges array
+// shape ( traversal_result_t -- one nodes_index + one edges array
 // each ) , not per-node little-vector families the client allocates
 // node by node -- the client fills them with the same
 // count-prefix-fill the rest of the lib speaks .
 template <version_t version_v> struct sccp_engine_t {
   // ---- inputs (client sets these before run) ----
-  treversal_result_t<version_v> succs{}; // RAW slot rows, none_v holes
-  treversal_result_t<version_v> sites_of_block{};
+  traversal_result_t<version_v> succs{}; // RAW slot rows, none_v holes
+  traversal_result_t<version_v> sites_of_block{};
   std::vector<sccp_site_t<version_v>> sites{};
   std::vector<uintlen_t> phi_block{};
   std::vector<uintlen_t> phi_entry_begin{}; // n_phis + 1
   std::vector<uintlen_t> phi_entry_pred{};
   std::vector<uintlen_t> phi_entry_arg{};
-  treversal_result_t<version_v> uses{}; // var -> use sites
+  traversal_result_t<version_v> uses{}; // var -> use sites
   uintlen_t entry_block{};
   std::vector<uint8_t> lat{}; // initial states (client pre-filled)
   std::vector<int64_t> cval{};

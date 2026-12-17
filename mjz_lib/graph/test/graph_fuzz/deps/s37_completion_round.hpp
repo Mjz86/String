@@ -119,7 +119,7 @@ static void s37_completion_round(fuzz_state_t &st) {
         if (ug.make_edge(ids[0], bad) || ug.make_edge(bad, ids[0]))
           fail("uni-edge-oob", seed);
         // the premature completion : the incomplete dep into the completed
-        // dependant taints it unrecoverable ( the probe ' s dyn case 3 ) .
+        // dependent taints it unrecoverable ( the probe ' s dyn case 3 ) .
         (void)ug.query(ids[0]);
         (void)ug.query(ids[1]);
         ug.run_all(9, [&](auto &&gg, auto id) noexcept {

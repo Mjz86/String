@@ -40,7 +40,7 @@ namespace mjz::graph_ns::opt_ns {
    question without any search . returns true when the test PROVES that no
    dependence can exist ( the classic exact answer for the pure affine
    model ) .                                                         */
-template <version_t version_v, class A_t, class B_t>
+template <version_t version_v = version_t{}, class A_t, class B_t>
 MJZ_CX_FN bool gcd_dependence_impossible(A_t &&coefs_a, B_t &&coefs_b,
                                          int64_t delta) noexcept {
   A_t &&a = std::forward<A_t>(coefs_a);

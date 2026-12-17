@@ -147,7 +147,7 @@ static pi_func_t make_unpack_func() {
 // the ordinary merges at BM . global phi ids ( block-major rows ) :
 //   p0 = Un 's x ( the normal unpack ) , p1 = Ut 's x ( the throw unpack )
 //   p2 = BM 's x ( the merge ) , p3 = BM 's y ( the ordinary merge )
-static treversal_result_t<pi_version_v>
+static traversal_result_t<pi_version_v>
 make_unpack_phi_forest(uintlen_t node_count) {
   std::vector<std::vector<uintlen_t>> rows(node_count);
   rows[Un] = {x};

@@ -143,7 +143,7 @@ static void s80_opt_table_faces(fuzz_state_t &st) {
         std::vector<uintlen_t> entry_defs{};
         if (nv > 1 && rng() % 2)
           entry_defs.push_back(uintlen_t(rng() % nv));
-        const treversal_result_t<pi_version_v> adj =
+        const traversal_result_t<pi_version_v> adj =
             calculate_interference_rows<pi_version_v>(
                 block_sites, args_of_site, def_of_site, skip_site, liv, nv,
                 entry, entry_defs);

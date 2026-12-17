@@ -65,13 +65,13 @@ namespace mjz::graph_ns {
 template <version_t version_v> struct analysis_pipeline_t {
   // the inverse of the successor CSR ( the predecessor rows -- the
   // transpose the dominator / loop / frontier stages all read ) .
-  treversal_result_t<version_v> preds_of_node{};
+  traversal_result_t<version_v> preds_of_node{};
   // the immediate dominators : the entry ( each entry ) self-idomed ,
   // the unreachable -1 , the rest the unique closest dominator .
   std::vector<uintlen_t> idoms_of_node{};
   // the dominator TREE as children rows ( idom -> its children ; the
   // roots are the entries and the unreachable ) .
-  treversal_result_t<version_v> dominator_forest{};
+  traversal_result_t<version_v> dominator_forest{};
   // the DFS interval pair : d dominates s iff begin[d] <= begin[s] &&
   // end[d] >= end[s] ( 0 = never entered , the unreachable marker ) .
   std::vector<uintlen_t> dominance_interval_begin{};
@@ -79,7 +79,7 @@ template <version_t version_v> struct analysis_pipeline_t {
   // the natural-loop member rows keyed by header ( [ header , the
   // back-edge sources , the rest of the loop ] , the zero-sized
   // headers counted ) .
-  treversal_result_t<version_v> natural_loops{};
+  traversal_result_t<version_v> natural_loops{};
   // the nesting ranks : inner-most loop per NODE ( -1 = in no loop ) ,
   // outer-most loop + nesting depth per LOOP ( the first loops-count
   // slots , sized node_count to mirror the driver the family ships ) .
@@ -88,7 +88,7 @@ template <version_t version_v> struct analysis_pipeline_t {
   std::vector<uintlen_t> nest_of_loop{};
   // the dominance frontiers keyed by block ( DF ( d ) = the join
   // blocks first reachable from d without passing through d ) .
-  treversal_result_t<version_v> dominance_frontiers{};
+  traversal_result_t<version_v> dominance_frontiers{};
   uintlen_t node_count{};
 };
 
@@ -98,7 +98,7 @@ template <version_t version_v> struct analysis_pipeline_t {
 template <version_t version_v, class R = std::span<const uintlen_t>>
 MJZ_CX_FN analysis_pipeline_t<version_v>
 run_analysis_pipeline_(const basic_forest_t<version_v, R> &succs_of_node,
-                       treversal_result_t<version_v> &&preds_of_node,
+                       traversal_result_t<version_v> &&preds_of_node,
                        std::vector<uintlen_t> &&idoms_of_node) noexcept {
   analysis_pipeline_t<version_v> ret{};
   ret.node_count = succs_of_node.node_count();

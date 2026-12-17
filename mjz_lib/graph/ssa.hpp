@@ -95,12 +95,12 @@ MJZ_CX_FN uintlen_t for_each_phi_block_of_var(
 template <version_t version_v, class Rdf = std::span<const uintlen_t>,
           class Rvdf = std::span<const uintlen_t>,
           class Rudf = std::span<const uintlen_t>>
-MJZ_CX_FN treversal_result_t<version_v> calculate_blocks_of_phis(
+MJZ_CX_FN traversal_result_t<version_v> calculate_blocks_of_phis(
     const basic_forest_t<version_v, Rdf> &dominance_frontiers,
     const basic_forest_t<version_v, Rvdf> &write_blocks_of_var,
     const basic_forest_t<version_v, Rudf> &unpack_blocks_of_var) noexcept {
   uintlen_t total_node_count = dominance_frontiers.node_count();
-  treversal_result_t<version_v> inv_ret{};
+  traversal_result_t<version_v> inv_ret{};
   inv_ret.nodes_index.reserve(write_blocks_of_var.node_count());
   inv_ret.edges.reserve(total_node_count + dominance_frontiers.edges.size());
   std::vector<uintlen_t> buf =
@@ -124,16 +124,16 @@ MJZ_CX_FN treversal_result_t<version_v> calculate_blocks_of_phis(
 template <version_t version_v, class Rdf = std::span<const uintlen_t>,
           class Rvdf = std::span<const uintlen_t>,
           class Rudf = std::span<const uintlen_t>>
-MJZ_CX_FN treversal_result_t<version_v> calculate_blocks_of_phis_scc_condenced(
+MJZ_CX_FN traversal_result_t<version_v> calculate_blocks_of_phis_scc_condenced(
     const basic_forest_t<version_v, Rdf> &dominance_frontiers,
     const basic_forest_t<version_v, Rvdf> &write_blocks_of_var,
     const basic_forest_t<version_v, Rudf> &unpack_blocks_of_var) noexcept {
   uintlen_t total_node_count = dominance_frontiers.node_count();
-  treversal_result_t<version_v> inv_ret{};
+  traversal_result_t<version_v> inv_ret{};
   inv_ret.nodes_index.reserve(write_blocks_of_var.node_count());
   inv_ret.edges.reserve(total_node_count + dominance_frontiers.edges.size());
-  scc_analisis_t<version_v> dominance_frontiers_sccs =
-      calculate_strongly_connected_components_cacon_analisis<version_v>(
+  scc_analysis_t<version_v> dominance_frontiers_sccs =
+      calculate_strongly_connected_components_cacon_analysis<version_v>(
           dominance_frontiers);
   std::vector<uintlen_t> buf =
       std::vector<uintlen_t>(dominance_frontiers_sccs.dag_of_sccs.node_count());
@@ -158,7 +158,7 @@ MJZ_CX_FN treversal_result_t<version_v> calculate_blocks_of_phis_scc_condenced(
 template <version_t version_v, class Rdf = std::span<const uintlen_t>,
           class Rvdf = std::span<const uintlen_t>,
           class Rudf = std::span<const uintlen_t>>
-MJZ_CX_FN treversal_result_t<version_v> calculate_phis_of_block_scc_condenced(
+MJZ_CX_FN traversal_result_t<version_v> calculate_phis_of_block_scc_condenced(
     const basic_forest_t<version_v, Rdf> &dominance_frontiers,
     const basic_forest_t<version_v, Rvdf> &write_blocks_of_var,
     const basic_forest_t<version_v, Rudf> &unpack_blocks_of_var) noexcept {
@@ -170,7 +170,7 @@ MJZ_CX_FN treversal_result_t<version_v> calculate_phis_of_block_scc_condenced(
 template <version_t version_v, class Rdf = std::span<const uintlen_t>,
           class Rvdf = std::span<const uintlen_t>,
           class Rudf = std::span<const uintlen_t>>
-MJZ_CX_FN treversal_result_t<version_v> calculate_phis_of_block(
+MJZ_CX_FN traversal_result_t<version_v> calculate_phis_of_block(
     const basic_forest_t<version_v, Rdf> &dominance_frontiers,
     const basic_forest_t<version_v, Rvdf> &write_blocks_of_var,
     const basic_forest_t<version_v, Rudf> &unpack_blocks_of_var) noexcept {
@@ -179,8 +179,8 @@ MJZ_CX_FN treversal_result_t<version_v> calculate_phis_of_block(
       .make_inv(dominance_frontiers.node_count());
 }
 
-template <version_t version_v>
-MJZ_CX_FN treversal_result_t<version_v>
+template <version_t version_v = version_t{}>
+MJZ_CX_FN traversal_result_t<version_v>
 calculate_pred_blocks_of_var(uintlen_t var_count, const auto &events_of_block,
                              auto &&rw_pred) noexcept requires
     requires(bool read, bool write) {
@@ -204,16 +204,16 @@ calculate_pred_blocks_of_var(uintlen_t var_count, const auto &events_of_block,
       var_count);
 }
 
-template <version_t version_v>
-MJZ_CX_FN treversal_result_t<version_v>
+template <version_t version_v = version_t{}>
+MJZ_CX_FN traversal_result_t<version_v>
 calculate_read_blocks_of_var(uintlen_t var_count,
                              const auto &events_of_block) noexcept {
   return calculate_pred_blocks_of_var<version_v>(
       var_count, events_of_block,
       [](bool read, bool) noexcept { return read; });
 }
-template <version_t version_v>
-MJZ_CX_FN treversal_result_t<version_v>
+template <version_t version_v = version_t{}>
+MJZ_CX_FN traversal_result_t<version_v>
 calculate_write_blocks_of_var(uintlen_t var_count,
                               const auto &events_of_block) noexcept {
   return calculate_pred_blocks_of_var<version_v>(
@@ -221,8 +221,8 @@ calculate_write_blocks_of_var(uintlen_t var_count,
       [](bool, bool write) noexcept { return write; });
 }
 
-template <version_t version_v>
-MJZ_CX_FN treversal_result_t<version_v>
+template <version_t version_v = version_t{}>
+MJZ_CX_FN traversal_result_t<version_v>
 calculate_noop_blocks_of_var(uintlen_t var_count,
                              const auto &events_of_block) noexcept {
   return calculate_pred_blocks_of_var<version_v>(
@@ -230,8 +230,8 @@ calculate_noop_blocks_of_var(uintlen_t var_count,
       [](bool read, bool write) noexcept { return !(read || write); });
 }
 
-template <version_t version_v>
-MJZ_CX_FN treversal_result_t<version_v>
+template <version_t version_v = version_t{}>
+MJZ_CX_FN traversal_result_t<version_v>
 calculate_read_and_write_blocks_of_var(uintlen_t var_count,
                                        const auto &events_of_block) noexcept {
   return calculate_pred_blocks_of_var<version_v>(
@@ -239,8 +239,8 @@ calculate_read_and_write_blocks_of_var(uintlen_t var_count,
       [](bool read, bool write) noexcept { return read && write; });
 }
 
-template <version_t version_v>
-MJZ_CX_FN treversal_result_t<version_v>
+template <version_t version_v = version_t{}>
+MJZ_CX_FN traversal_result_t<version_v>
 calculate_read_or_write_blocks_of_var(uintlen_t var_count,
                                       const auto &events_of_block) noexcept {
   return calculate_pred_blocks_of_var<version_v>(
@@ -248,8 +248,8 @@ calculate_read_or_write_blocks_of_var(uintlen_t var_count,
       [](bool read, bool write) noexcept { return read || write; });
 }
 
-template <version_t version_v>
-MJZ_CX_FN treversal_result_t<version_v>
+template <version_t version_v = version_t{}>
+MJZ_CX_FN traversal_result_t<version_v>
 calculate_read_xor_write_blocks_of_var(uintlen_t var_count,
                                        const auto &events_of_block) noexcept {
   return calculate_pred_blocks_of_var<version_v>(
@@ -357,7 +357,7 @@ MJZ_CX_FN void rename_ssa_callbacks(
   auto scratch_buffer =
       std::views::iota(var_count, call_stack_sz) | scratch_begin_transformer;
   word_call_stack_t call_stack{std::ranges::begin(scratch_buffer)};
-  auto dominated_childs = dom_forest.range();
+  auto dominated_children = dom_forest.range();
   auto phi_index_range = phis_of_block.index_range();
 
   auto frame = [&]() noexcept {
@@ -395,7 +395,7 @@ MJZ_CX_FN void rename_ssa_callbacks(
     while (true) {
       const uintlen_t block_index = current_block_index;
       if (frame().child_idx != uintlen_t(-1)) {
-        auto &&dominated_row_ = dominated_childs[block_index];
+        auto &&dominated_row_ = dominated_children[block_index];
         if (frame().child_idx != uintlen_t(std::ranges::size(dominated_row_))) {
           push_block_frame(*(std::ranges::begin(dominated_row_) +
                              intlen_t(frame().child_idx++)));
@@ -489,8 +489,9 @@ calculate_reflow_plan(const Rhc &head_count_of_block,
   return ret;
 }
 
-template <version_t version_v, usable_index_range_c<version_v> phi_args_t =
-                                   std::span<const uintlen_t>>
+template <
+    version_t version_v = version_t{},
+    usable_index_range_c<version_v> phi_args_t = std::span<const uintlen_t>>
 MJZ_CX_FN uintlen_t calculate_trivial_phi_picked(
     const phi_args_t &phi_args, uintlen_t dst = uintlen_t(-1)) noexcept {
   uintlen_t pick = uintlen_t(-1);
@@ -706,7 +707,7 @@ MJZ_CX_FN void rename_ssa(
 }
 
 template <version_t version_v> struct edge_class_grouped_t {
-  treversal_result_t<version_v> result{};
+  traversal_result_t<version_v> result{};
   std::vector<uintlen_t> old_edge_to_new{};
   std::vector<uintlen_t> class_start{};
   uintlen_t class_count{};

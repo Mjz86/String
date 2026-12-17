@@ -412,7 +412,7 @@ static bool cfg_tests() {
   }
   // dead blocks : a mini cfg A->B , C isolated ( no preds , not an entry ) .
   {
-    treversal_result_t<pi_version_v> mini{};
+    traversal_result_t<pi_version_v> mini{};
     mini.nodes_index = {0, 1};
     mini.edges = {1};
     auto kept = eliminate_dead_blocks<pi_version_v>(
@@ -423,7 +423,7 @@ static bool cfg_tests() {
     MJZ_TEST_SSA_OPT_CHECK((kept.first.edges == std::vector<uintlen_t>{1}));
     // cascading : entry E0 -> X ; side chain D -> E where D has no preds :
     // D is dead and that orphans E ( the cascade ) .
-    treversal_result_t<pi_version_v> casc{};
+    traversal_result_t<pi_version_v> casc{};
     casc.nodes_index = {0, 1, 1, 2};
     casc.edges = {1, 3};
     auto kept2 = eliminate_dead_blocks<pi_version_v>(
@@ -441,7 +441,7 @@ static bool cfg_tests() {
   }
   // merging : E0->A->B->C : B merges into E0 , C chains into E0 too
   {
-    treversal_result_t<pi_version_v> m{};
+    traversal_result_t<pi_version_v> m{};
     m.nodes_index = {0, 1, 2, 3};
     m.edges = {1, 2, 3};
     std::vector<std::pair<uintlen_t, uintlen_t>> merges{};
@@ -468,7 +468,7 @@ static bool cfg_tests() {
   }
   // merging refuses multi succ preds : A->{B,C} , nothing merges :
   {
-    treversal_result_t<pi_version_v> m{};
+    traversal_result_t<pi_version_v> m{};
     m.nodes_index = {0, 2, 2};
     m.edges = {1, 2};
     uintlen_t merge_count = 0;
@@ -490,7 +490,7 @@ static bool regalloc_tests() {
   // reflow plan : every block holds its events , no insertions .
   {
     std::vector<uintlen_t> head_counts(f.node_count, 0);
-    treversal_result_t<pi_version_v> after_counts{};
+    traversal_result_t<pi_version_v> after_counts{};
     after_counts.nodes_index.assign(f.node_count, 0);
     for (uintlen_t b = 0; b < f.node_count; ++b) {
       after_counts.nodes_index[b] = f.event_begin[b];
