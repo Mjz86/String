@@ -41,9 +41,15 @@ SOFTWARE.*/
 // discipline ( usage_*.hpp + reports/*.md , every fact self-
 // verified , -Wall -Wextra clean ) .
 //
+// the other-components round ( the author 's 9973b94 ask : " now do
+// the tests but with other components diversely " ) : the dependency-
+// query family ( stated / rdeps / udeps ) , the SSA family ( ssa +
+// idf , ssa_destruct ) , regalloc , the profiler pair ( loop + cd )
+// , and the export pair ( dot + bijective ) -- the same discipline .
+//
 // the suite face : run_graph_users_suite ( ) calls every entry in
-// order and answers the count of FAILING usages ( 0 = all sixteen
-// verified ) . the programs are print-loud by their own design --
+// order and answers the count of FAILING usages ( 0 = all twenty-
+// four verified ) . the programs are print-loud by their own design --
 // the battery output carries their demos .
 // ------------------------------------------------------------------
 
@@ -67,6 +73,15 @@ SOFTWARE.*/
 #include "graph_users/usage_oncall.hpp"    // matching
 #include "graph_users/usage_roadnet.hpp"   // dijkstra
 #include "graph_users/usage_shipnet.hpp"   // flow
+// the other-components round ( the untouched families )
+#include "graph_users/usage_deploy.hpp"     // stated_query
+#include "graph_users/usage_hotloops.hpp"   // loop + cd
+#include "graph_users/usage_lowering.hpp"   // ssa_destruct
+#include "graph_users/usage_phis.hpp"       // ssa + idf
+#include "graph_users/usage_recalc.hpp"     // udeps_query
+#include "graph_users/usage_recycle.hpp"    // rdeps_query
+#include "graph_users/usage_registers.hpp"  // regalloc
+#include "graph_users/usage_servicemap.hpp" // dot + bijective
 
 namespace mjz::graph_ns::test_ns {
 
@@ -96,6 +111,15 @@ inline int run_graph_users_suite() noexcept {
       {"shipnet", [] { return run_shipnet(); }},
       {"mailroute", [] { return run_mailroute(); }},
       {"backbone", [] { return run_backbone(); }},
+      // the other-components round
+      {"deploy", [] { return run_deploy(); }},
+      {"recycle", [] { return run_recycle(); }},
+      {"recalc", [] { return run_recalc(); }},
+      {"phis", [] { return run_phis(); }},
+      {"lowering", [] { return run_lowering(); }},
+      {"registers", [] { return run_registers(); }},
+      {"hotloops", [] { return run_hotloops(); }},
+      {"servicemap", [] { return run_servicemap(); }},
   };
   int failed = 0;
   for (const usage_t &u : usages) {

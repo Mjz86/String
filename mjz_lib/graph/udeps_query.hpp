@@ -85,23 +85,23 @@ struct MJZ_trivially_relocatable uni_dependency_node_base_t {
     set_state(active_v);
     asserts(asserts.assume_rn, is_actively_triggered());
   }
-  MJZ_CX_AL_FN uintlen_t speculative_dec_degree(bool &exeute) noexcept {
-    exeute &= !is_sentinel();
+  MJZ_CX_AL_FN uintlen_t speculative_dec_degree(bool &execute) noexcept {
+    execute &= !is_sentinel();
     node_in_degree_and_mask -=
-        bit_branchless_teranary(exeute, mask_v + 1, uintlen_t());
+        bit_branchless_teranary(execute, mask_v + 1, uintlen_t());
     return in_degree();
   }
 
-  MJZ_CX_AL_FN bool speculative_actively_trigger(bool exeute) noexcept {
-    exeute &= can_trigger();
-    set_state(bit_branchless_teranary(exeute, active_v, state()));
-    return exeute;
+  MJZ_CX_AL_FN bool speculative_actively_trigger(bool execute) noexcept {
+    execute &= can_trigger();
+    set_state(bit_branchless_teranary(execute, active_v, state()));
+    return execute;
   }
-  MJZ_CX_FN bool speculative_error(bool exeute, auto &&) noexcept {
+  MJZ_CX_FN bool speculative_error(bool execute, auto &&) noexcept {
     node_in_degree_and_mask += bit_branchless_teranary(
-        operator_and(exeute, !in_degree()), mask_v + 1, uintlen_t());
-    set_state(bit_branchless_teranary(exeute, sentinel_v, state()));
-    return !exeute;
+        operator_and(execute, !in_degree()), mask_v + 1, uintlen_t());
+    set_state(bit_branchless_teranary(execute, sentinel_v, state()));
+    return !execute;
   }
 
   MJZ_CX_AL_FN void passively_trigger() noexcept {
@@ -265,13 +265,13 @@ struct MJZ_maybe_trivially_relocatable basic_uni_dependency_graph_base_t {
       dependency_base_t &dep_node_ref =
           *static_cast<dependency_base_t *>(dependency_ptrs + dep_id.index());
       dependency_base_t dep_node = dep_node_ref;
-      bool exeute = dep_node.speculative_error(dep_node.is_sentinel(),
-                                               "premature completion");
-      exeute &= dep_node.speculative_dec_degree(exeute) == 0;
+      bool execute = dep_node.speculative_error(dep_node.is_sentinel(),
+                                                "premature completion");
+      execute &= dep_node.speculative_dec_degree(execute) == 0;
       if (query_deps) {
-        exeute = dep_node.speculative_actively_trigger(exeute);
+        execute = dep_node.speculative_actively_trigger(execute);
         *apply_list_ptr = dep_id.index();
-        apply_list_ptr += exeute;
+        apply_list_ptr += execute;
       }
       dep_node_ref = dep_node;
     }

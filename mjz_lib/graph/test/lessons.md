@@ -408,3 +408,35 @@ THE PURE-DEFINITION ORACLE TRAP ( the pipeline round ) : an oracle
   bad-but-compiling call away from a wrong answer ; the cheap fix is
   the quickstart warning line , the honest one is the mirror builder
   riding the doc .
+
+- **the stale-fuzz-oracle class ( the 12-18 round )** : when the
+  author CHANGES a face 's semantics ( the 9973b94 canon flag --
+  is_canon_graph now allows parallel arcs by default ) the fuzz
+  pins written against the OLD semantics go stale the same minute .
+  symptom : one fuzz window fails on a seed nobody touched . fix :
+  the oracle mirrors the NEW contract ( two oracles -- canon =
+  sorted-with-parallels , strict = sorted-AND-unique -- checked
+  against their own faces ) , never one oracle against two faces .
+- **the lying requires-clause ( the 12-18 round )** : a clause can
+  name an argument type the body never passes -- a clause-typed
+  callback passes the concept check and dies ~100 lines deep in the
+  instantiation . you cannot fix it with a placeholder ( requires-
+  expression parameters reject `auto` -- gcc says "placeholder type
+  not allowed in this context" ) ; the only honest fix is making
+  the BODY pass a spellable type ( the span-buffer ) so the clause
+  can tell the truth . the tell : every in-tree caller spells
+  `auto&&` because the documented type never worked .
+- **the include-set blind spot of the aggregates** : a header that
+  only ever compiled behind alllib_import.hpp ( the fuzz harness )
+  hides its missing includes the same way the battery TU hides
+  them -- the STANDALONE one-include TU is the only gate that
+  catches the class ( dot.hpp , matching.hpp -- now two sightings ) .
+  every new component gets the lone-include check in its round .
+- **the subagent deadline discipline ( the 12-18 round )** : eight
+  heavy contextless agents launched at once -- two finished in
+  budget , six hit the wall with their CODE done and their REPORTS
+  missing . the continuation pattern ( a focused agent inheriting
+  the file : verify + mutation check + standalone check + write the
+  report ) recovered all six honestly -- the discovery trail rides
+  the file 's own comments . the budget lesson : one agent = one
+  usage = one report ; split the session when the wall approaches .

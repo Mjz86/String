@@ -83,8 +83,11 @@ assign_locations_linear_scan_compact(const auto &live_ranges,
 }
 
 template <version_t version_v = version_t{}>
-MJZ_CX_FN traversal_result_t<version_v>
-build_interference_forest(const auto &live_ranges) noexcept {
+
+MJZ_DEPRECATED_R(
+    " this is not rarely needed when color_timeline is better in every way")
+MJZ_CX_FN traversal_result_t<version_v> build_interference_forest(
+    const auto &live_ranges) noexcept {
   auto index_ranges = [&](uintlen_t a) noexcept {
     const auto &[source_a, begin_a, span_a] =
         *(std::ranges::begin(live_ranges) + intlen_t(a));
@@ -109,10 +112,11 @@ build_interference_forest(const auto &live_ranges) noexcept {
       }));
 }
 template <version_t version_v = version_t{}>
-MJZ_CX_FN pair_t<uintlen_t, uintlen_t>
-assign_locations_greedy_coloring(const auto &live_ranges,
-                                 uintlen_t register_count,
-                                 auto &&on_assignment) noexcept requires
+MJZ_DEPRECATED_R(" this is not rarely needed when "
+                 "assign_locations_linear_scan_compact is better in every way")
+MJZ_CX_FN pair_t<uintlen_t, uintlen_t> assign_locations_greedy_coloring(
+    const auto &live_ranges, uintlen_t register_count,
+    auto &&on_assignment) noexcept requires
     requires(uintlen_t reg_count, uintlen_t spill_count, uintlen_t source_index,
              uintlen_t location_index) {
   {

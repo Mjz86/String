@@ -27,6 +27,7 @@ SOFTWARE.
 #define MJZ_SRC_GRAPH_bdeps_FILE_
 #include "../byte_str/formatting/basic_formatters.hpp"
 #include "../byte_str/formatting/format.hpp"
+#include "base.hpp"
 MJZ_EXPORT
 //
 namespace mjz::graph_ns {

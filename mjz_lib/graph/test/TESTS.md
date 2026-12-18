@@ -27,7 +27,7 @@ round ( scripts/gen_tests_md.py ) .
 - `ssa_test.hpp` -- ssa.hpp / dom.hpp
 - `uvec_test.hpp` -- unordered_vector.hpp ( the base module )
 - `graph_user.hpp` -- the graph lib as a user sees it ( mini-ninja )
-- `graph_users.hpp` -- the SIXTEEN real-world usages ( graph_users/usage_*.hpp -- the 5896cfe round : pkgmgr / ciorch / social / deadlock / sheet / gitdag / blastradius / curriculum ; the diverse round : roadnet ( dijkstra ) / islands ( dsu ) / exams ( coloring ) / oncall ( matching ) / fiber ( mst ) / shipnet ( flow ) / mailroute ( euler ) / backbone ( biconnect ) -- zero toposort )
+- `graph_users.hpp` -- the TWENTY-FOUR real-world usages ( graph_users/usage_*.hpp -- the 5896cfe round : pkgmgr / ciorch / social / deadlock / sheet / gitdag / blastradius / curriculum ; the diverse round : roadnet ( dijkstra ) / islands ( dsu ) / exams ( coloring ) / oncall ( matching ) / fiber ( mst ) / shipnet ( flow ) / mailroute ( euler ) / backbone ( biconnect ) ; the other-components round ( the 9973b94 ask ) : deploy ( stated_query ) / recycle ( rdeps_query ) / recalc ( udeps_query ) / phis ( ssa + idf ) / lowering ( ssa_destruct ) / registers ( regalloc ) / hotloops ( loop + cd ) / servicemap ( dot + bijective ) -- the query + SSA + export families , all core graph/*.hpp )
 
 ## the fuzz corpus ( the sNN sections , in run order )
 

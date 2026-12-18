@@ -289,7 +289,7 @@ MJZ_CX_FN
     std::vector<uintlen_t> calculate_dominators_given_sorted_sccs_from_entry(
         uintlen_t entry_node,
         const basic_forest_t<version_v, R1>
-            &scc_forest_with_topological_sequnce,
+            &scc_forest_with_topological_sequence,
         const basic_forest_t<version_v, R2> &preds_of_node) noexcept {
   uintlen_t total_node_count = preds_of_node.node_count();
   std::vector<uintlen_t> monotonic_dominator_ordinal(total_node_count * 2,
@@ -300,7 +300,7 @@ MJZ_CX_FN
   monotonic_dominator_ordinal[entry_node] = entry_node;
   frozen_ordinal[entry_node] = monotonic_ordinal_counter++;
   auto monotonic_scc_range =
-      scc_forest_with_topological_sequnce.range() | std::views::reverse;
+      scc_forest_with_topological_sequence.range() | std::views::reverse;
   for (auto &&scc : monotonic_scc_range) {
     for (uintlen_t node : scc) {
       if (node == entry_node)

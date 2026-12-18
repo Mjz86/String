@@ -25,6 +25,7 @@ SOFTWARE.
 #define MJZ_SRC_GRAPH_dot_FILE_
 #include "../byte_str/formatting/basic_formatters.hpp"
 #include "../byte_str/formatting/format.hpp"
+#include "../byte_str/formatting/range_formatters.hpp"
 #include "algo.hpp"
 MJZ_EXPORT
 //

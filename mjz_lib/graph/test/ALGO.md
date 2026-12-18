@@ -114,6 +114,8 @@ NOTE : the user-facing entry doc is graph/QUICKSTART.md ( the eight-user round '
 
 NOTE : the line refs below are the CURRENT files ( re-anchored this round over csr / scc / the deps family renames -- the author 's 5896cfe reshuffle of the struct head + the *_query / toposort file renames had drifted them ).
 
+NOTE ( the author 's 9973b94 , per his 711c07e " btw document stuff! " ) : the round 's own tree changes beyond the graph slice -- ` basic_index_range_t ` gained the default template argument ( ` version_v = version_t{} ` , versions.hpp -- the ` basic_index_range_t<> ` spelling now compiles , closing the same class as the traversal_result_t / scc_analysis_t defaults the b39eb3c round paid ) ; ` import_std_.hpp ` gained ` <compare> ` + ` <initializer_list> ` + ` <iostream> ` ( the usage TUs ' std needs now ride the lib 's own import -- the graph/test files include ONLY graph/*.hpp headers , the author himself stripped the direct std includes from every usage file + graph_user.hpp in 9973b94 ) ; the color.hpp family 's ` graph ` parameters renamed ` undirected_graph ` ( the undirected-mirror contract carried in the name -- the entries below note it ) ; the is_canon_graph / is_sorted_unique_graph pair gained the ` can_have_equal_edges ` flag ( the entry below ) . his .gitignore kept its ` # ` line-count churn ( the 557169d sweep then deleted the 26 trailing ones ) .
+
 #### `basic_forest_t::invariant()` -- line 206
 - summary: the CSR shape predicate in one pass: an empty node list answers "no edges"; `nodes_index[0] == 0`; the LAST offset never exceeds `edge_count`; the offsets are sorted ( `std::ranges::is_sorted` ) -- together exactly the row-start discipline every kernel here assumes. Added by the author ( 9bf443d " invariant " ) after the catalog 's first pass.
 - complexity: O(V) ( one is_sorted sweep over `nodes_index` ).
@@ -137,13 +139,13 @@ NOTE : the line refs below are the CURRENT files ( re-anchored this round over c
 - style: canon.
 - verified: s90 ( the brute junk scan vs the predicate on the dirty draws : junk targets + none_v padding + dups , the degenerate shapes ).
 
-#### `basic_forest_t::is_canon_graph()` / `is_sorted_unique_graph()` -- lines 233 / 236 ( the author 's 5896cfe )
-- summary: `is_canon_graph` forwards to `is_sorted_unique_graph` : `invariant()` AND every entry a valid target AND every row STRICTLY increasing -- the strictness rides the comparator trick : `is_sorted(row, std::less_equal{})` rejects equal neighbors ( `less_equal(b, a)` is true for `b == a` , so one sweep answers sorted-AND-unique without the adjacent_find second pass ) ; the reversed-view head read is the row 's max for the junk check.
+#### `basic_forest_t::is_canon_graph(bool can_have_equal_edges = true)` / `is_sorted_unique_graph(bool can_have_equal_edges = false)` -- lines 233 / 236 ( the author 's 5896cfe , the parallel-arc flag his 9973b94 )
+- summary: `is_canon_graph` forwards to `is_sorted_unique_graph` : `invariant()` AND every entry a valid target AND every row sorted -- the strictness rides the comparator trick : with `can_have_equal_edges == false` ( is_sorted_unique_graph 's default ) `is_sorted(row, std::less_equal{})` rejects equal neighbors ( one sweep answers sorted-AND-unique without the adjacent_find second pass ) ; with `can_have_equal_edges == true` ( is_canon_graph 's default ) `is_sorted(row, std::less{})` allows equal neighbors -- sorted-WITH-parallels counts as canonical , answering the fiber user 's flag . the reversed-view head read is the row 's max for the junk check.
 - complexity: O(V+E).
-- strengths: the predicate states exactly what `canonicalize()` produces -- the producer / checker pair ; the comparator trick is one sweep.
-- weaknesses: the `less_equal` comparator reads duplicates-tolerant at a glance -- this entry is the note that it is the strict one.
+- strengths: the predicate states exactly what `canonicalize()` produces -- the producer / checker pair ; the comparator trick is one sweep ; the 9973b94 flag makes the canon verdict parallel-arc-honest ( a canonicalized graph with duplicate arcs IS canon under the new default ) .
+- weaknesses: the two defaults point OPPOSITE ways ( canon allows parallels by default , the strict face does not ) -- the entry is the note that says so.
 - style: canon.
-- verified: s90 ( the strictly-increasing brute oracle on the dirty draws , the post-canonicalize flag pair ).
+- verified: s90 ( the strictly-increasing brute oracle on the dirty draws , the post-canonicalize flag pair ) + the 9973b94 re-read of the flag 's semantics .
 
 #### `basic_forest_t::get_row_of(node_i)` -- line 270 ( the author 's 5896cfe )
 - summary: the row read in the graph vocabulary -- forwards to `get_toes_of`.
@@ -1240,6 +1242,8 @@ A single-header DSU (disjoint set union) over a client-provided mutable index ra
 ### dot.hpp -- origin: main
 DOT (graphviz) export: formats a `basic_forest_t` digraph through the lib's own `format` engine using nested range transforms; styled face + iota-named plain face. Style verdict: **canon** — version_v first, requires-clause on the name array, MJZ_CX_ND_FN, noexcept; it's a thin formatting leaf and reads like one.
 
+**the 12-18 other-components round 's finding ( PAID )** : the header did NOT compile from its own include set at the CALL SITE -- the emitters stream ` tuple_t ` rows but the tuple/range formatters ( ` byte_str/formatting/range_formatters.hpp ` ) were never included ( the in-tree fuzz only compiled via the alllib_import aggregate ) ; the servicemap user 's first emission died ~100 lines deep in ` format_to_pv ` . the include landed ; the lone-include TU verified ( the second of the matching.hpp class ) .
+
 **variable one-liner:** `directed_graph_to_dot_style_v_<version_v>` (line 33): constexpr inline static string_view — default node/edge styling string.
 
 #### `directed_graph_to_dot_styled<version_v>(edge_of_node_, edge_name_array, name, style)` -- line 41
@@ -1639,6 +1643,8 @@ Shared storage backend for the family: `base_node_id_t` handle, `base_edges_ids_
 ---
 
 ### udeps_query.hpp -- origin: main
+
+> the 12-18 other-components round : the `exeute` parameter typos fixed ( -> execute , udeps + rdeps , 19 sites ) ; the recalc user pinned the family 's folklore contracts ( is_unresolved = not-finished not broken ; error() silently bumps the degree ; run_all_callback answers the REMAINING limit ; no cycle detection ) in usage_recalc.hpp -- header-side notes are the author 's call .
 Unidirectional dependency graph: `uni_dependency_node_base_t` packs a 2-bit state mask + in-degree into ONE uintlen_t (in-degree counts DOWN from edges-added to 0, opposite of deps_query.hpp's counting-up `active_connections`), `uni_dependency_node_t` adds the edge slab, and `basic_uni_dependency_graph_base_t` is the full graph with the same wave machinery as deps_query.hpp. Overall: mechanically canon like deps_query.hpp (same macros, requires-clause callbacks, views, bounds-checked faces), the packed node is elegant and cache-friendly, but it is textually ~70% duplicated with deps_query.hpp/rdeps_query.hpp (run_resolution_queries, run_one/all_callback, format_*, reserve family) with no shared base, the file has zero doc banner, and "dependency" vs "dependency" spellings coexist. Verdict: partial.
 
 **struct `uni_dependency_node_base_t<version_v>`** (line 31): data-only layout — `uintlen_t node_in_degree_and_mask` with `state_mask_e {sentinel=0b00, ready=0b01, active=0b10, passive=0b11}` in low 2 bits, in-degree in the high bits.
@@ -1724,6 +1730,8 @@ Unidirectional dependency graph: `uni_dependency_node_base_t` packs a 2-bit stat
 ---
 
 ### rdeps_query.hpp -- origin: main
+
+> the 12-18 other-components round : the recycle user pinned the recycling session ( zero-growth slot reuse , wave orders matching a naive Kahn oracle exactly ) and flagged is_failed ≡ is_unresolved + the no-bounds-checking contract ( usage_recycle.hpp ) .
 "Unsafe unidirectional DAG variant, it does node recycling" (line 32): extends the udeps design with an `m_free_list` of node slots; `defuse_and_free` returns nodes to the pool and deletes their edge slabs. Overall: the weakest file of the family on canon voice — it is a fork of udeps_query.hpp (dependency/dependency_base/prefetch/run_resolution_queries/format_node_state/run_one_callback/run_all_callback/make_edges×2/make_edge/reserve family/clear are all clones), but the clone *diverged on error handling*: where udeps returns false, rdeps `asserts(asserts.assume_rn, false)` and keeps going, i.e. release builds silently continue after contract violations. It also drops all bounds checking (no is_inbounds), drops format_graph_state/dot, operator<<, and the range views, renames defuse to `defuse_and_free`/`defuse_and_yield` (misspelled "yield"), and `is_failed` silently means `is_unresolved` (line 349-351) with a different semantic than udeps' is_failed. Verdict: partial-to-off.
 
 #### `dependency(me)` / `dependency_base(me)` (×2 each) -- lines 52-66
@@ -1799,6 +1807,8 @@ Unidirectional dependency graph: `uni_dependency_node_base_t` packs a 2-bit stat
 ---
 
 ### stated_query.hpp -- origin: main
+
+> the 12-18 other-components round : the deploy user rode the whole engine ( states , failure defusal , complete-cancellation , waves -- 58/58 vs a naive simulation , usage_deploy.hpp ) and flagged : dummy_lambda_t unreachable from this chain ( the QUICKSTART now says so -- the structural routes are the author 's call ) , the {current,trigger} state lattice undocumented at the faces , dependency( me , !direction ) footgun , the banner 's chat-log register .
 Facade and provenance file ("from my compiler project", line 31): pairs the two graph bases with event-driven execution (`basic_dependency_graph_t` materializes an `event_list` per wave and dispatches ignite/join/defuse; `signal_*` variants stream one callback per signal), plus the MCC SEMA state enum via X-macro and the `stated_dependency_graph_t`/`infinite_dependency_graph_t` aliases. Overall: the only file in the family with a real doc banner — and it's a genuinely good one (multithreading constraints, wave complexity O(K+E_K), determinism/OR-parallelism notes, graph-coloring parallel-defuse sketch) which is squarely canon. But the wave machinery is duplicated between the bidirectional and uni graph-of templates (identical `execute_resolution_wave` bodies modulo signal type), the X-macro enum is compiler-specific vocabulary living in the core library, `state_to_str` has two overloads with different return *kinds* (string view vs int32_t), and the "please optimize" capacity check idiom is an assert-trap in waiting. Verdict: partial, best-documented file of the family.
 
 #### `ignite_join_defuse_all_impl<version_v, event_t>(self_, ev, param...)` -- line 197
@@ -1857,6 +1867,8 @@ Facade and provenance file ("from my compiler project", line 31): pairs the two 
 ## group 3 -- the walk / order classics ( dom / search / scc / sequence / reach / loop / idf )
 
 ### dom.hpp -- origin: main
+
+> the 12-18 other-components round : the `scc_forest_with_topological_sequnce` parameter 's typo fixed ( -> sequence ) .
 Dominator machinery. The core is **not** CHK iterative dataflow as the family blurb assumed: it is a Lengauer–Tarjan-style semi-dominator kernel (iterative DFS numbering + sdom min via DSU eval + bucket-on-sdom + deferred-idom fixup) implemented as an 8-words-per-node bump arena carved out of the caller's `ret` vector — pure arena discipline, zero extra allocations. Verdict: mechanically very canon (arena, `version_v` first, `MJZ_CX_FN noexcept`, `uintlen_t(-1)` sentinels), but "just low level": no doc banners, no callback events, junk tolerance is asserts-only, and one deprecated O(passes·edges·chain) SCC variant is still shipped.
 
 #### `calculate_dominators_from_entry(std::vector<uintlen_t>& ret, entry_node, edge_of_node_, pred_of_node_)` -- line 36
@@ -2303,6 +2315,8 @@ A heuristic approximate-reachability oracle (`may_bool_t`: yes/no/idk) built on 
 - style: canon.
 
 ### loop.hpp -- origin: main
+
+> the 12-18 other-components round : the `max_natual_loop_count` local 's typo fixed ( natual -> natural ) ; the hotloops user pinned the preds-forest + the from-three-headers-away intervals + the index-space coupling ( usage_hotloops.hpp , the round 's report ) .
 Natural loops from dominance intervals + loop-nesting computation via size-bucketed linked lists. Verdict: correct, dense, allocation-conscious — but the densest unreadable bit-packing of the family and completely unbannered.
 
 #### `calculate_natural_loops_with_header_given_dominance_intervals(interval_begin, interval_end, preds_of_node, emit_the_empty_loop_for_non_header_block)` -- line 37
@@ -2322,6 +2336,8 @@ Natural loops from dominance intervals + loop-nesting computation via size-bucke
 **No data-only structs.**
 
 ### idf.hpp -- origin: main
+
+> the 12-18 other-components round : the `definion_range` / `definion_range_t` template-parameter typos fixed ( -> definition_range , ~20 sites ) ; the phis user rode the whole family against a naive worklist oracle ( usage_phis.hpp ) and flagged the version_t{} first-param non-deducibility + the discovery-vs-sorted row-order duality across sibling faces .
 Dominance frontiers via the CHK "runner" algorithm, computed as inverse-DF and inverted (CSR `make_inv`) to get DF; iterated DF via an in-place bit-packed worklist. Verdict: the most algorithmically tidy file — filter-callback kernels + plain faces, none_v/`-1` junk tolerance, and the family's densest arena trick (queue and visited-marks packed into one u32 array), but with a stricter callback form than the canon's.
 
 #### `calculate_inverse_dominance_frontiers_given_dominators(immediate_dominators, preds_of_node, keep_idf)` -- line 38
@@ -2568,7 +2584,8 @@ SSA destruction: parallel-copy sequentialization (swap-cycle breaking via SCC of
 - summary: classic parallel-copy resolution: builds the assignment digraph on the NAMED-EDGE ID face -- `iota | transform` mints `{ i , get_src ( i ) , get_dst ( i ) }` arcs into `graph_from_sparse_id_edges_t` ( the keep filter reads `from != to` off the id , the structured bindings read `{ op_index , src_var , dest_var }` off the sorted table ) ; computes SCCs (`calculate_strongly_connected_components`), emits moves in reverse topological SCC order; each cycle (len ≥ 2) gets ONE temp from `alloc_temp` (over the cycle's vars) — head var saved to temp, the rest assigned, then temp lands in head's dsts; returns total emitted moves. THE MOVE AS AN ARC ( the author 's e48768b ask ) : `emit_move ( arc , sequence )` -- the arc is ` edge_id_t { assignment index | none_v , from = the move ' s source , to = the move ' s dest } ` ( the save / restore ride the none / assignment pseudo arcs ) , the flat ( dst , src , index ) triplet retired.
 - complexity: derived -- O(P log P) time (named-edge graph construction sorts; Tarjan SCC O(V+E)), O(P) extra space.
 - strengths: swap-cycle correctness with one temp per cycle; client mints temps and emits (pure callback kernel, requires-clause contract); debug-only invariant check that SSA vars have ≤1 assignment via inv-graph `batchy_range` (lines 92-99); deterministic (fixed SCC order).
-- weaknesses: pays graph-build + SCC + sort on EVERY call, even the common acyclic/chain case (a union-find/deforestation walk would be O(P)); the debug check admits `a=a; a=b;` slips through (comment at line 93: "just no assert :/"); heavy machinery for tiny rows (destroy_ssa calls it per edge).
+- weaknesses: pays graph-build + SCC + sort on EVERY call, even the common acyclic/chain case (a union-find/deforestation walk would be O(P)); the debug check admits `a=a; a=b;` slips through (comment at line 93: "just no assert :/") AND is compiled out in plain client builds ( `MJZ_IN_DEBUG_MODE` needs -D_DEBUG -- the lowering user pinned it ) ; heavy machinery for tiny rows (destroy_ssa calls it per edge).
+- the 12-18 other-components round 's finding ( PAID ) : the requires-clause LIED about alloc_temp 's argument -- it said ` std::ranges::iota_view<uintlen_t , uintlen_t> ` but the kernel passed an unnameable lazy gather view ( a clause-typed callback passes the concept check then dies deep in the no-match-for-call ) ; the kernel now materializes the cycle into ONE reused span-buffer ( the round 's only body change -- one allocation per call , matching the kernel 's existing profile ) and the clause says ` std::span<const uintlen_t> ` . verified against the 104-pin lowering usage + the in-tree destruction tests .
 - style: canon
 
 #### `destroy_ssa(succs, preds, succ_edge_to_pred_bijective_map, phis, phi_operand_source_of, phi_source_of, critical_edge_callback, copy_callback, temp_callback, remove_phi_callback)` -- line 137 ( the bi face )
@@ -2576,6 +2593,7 @@ SSA destruction: parallel-copy sequentialization (swap-cycle breaking via SCC of
 - complexity: derived -- O(Σ over phi-bearing edges of P_to·log P_to) + O(N + E); extra space O(max phi row) per edge (inside resolve_parallel_copies).
 - strengths: THE PHI VERSION 's pred / succ canonicalization -- one id where the paired edge_id_ts went ( the author 's 0fb483a sketch made the kind for exactly this ) ; callbacks carry full context (phi index, slot via phis_of_block.edges, from/to, sequence); counts returned.
 - weaknesses: critical-edge predicate is the CONJUNCTION of three notions (succ row n>1, pred row >1, AND ≥2 distinct valid targets) — the duplicate-edge subtlety (same target twice is not "multi_dest") is real but unexplained here; phi removal runs over ALL blocks including ones no edge ever reached (copies never emitted for them — consistent only under the preds-coverage contract); the classical critical gate vs the unpack homes ( single-pred targets -- the silent case ) is documented in the banner but the rule asymmetry with calculate_edge_splits deserves its own line .
+- the 12-18 other-components round : temp_callback 's clause rode the same fix ( it forwarded the same lazy view ) -- it now says ` std::span<const uintlen_t> ` too . the round also PINNED the pseudo-arc stream ( the none_v save/restore arcs ) and the debug-gate ( compiled out without -D_DEBUG ) in usage_lowering.hpp .
 - style: canon
 
 #### `calculate_edge_splits(succs_of_node, has_phi, edge_split_node_mapping, edge_node_mapping)` -- line 219
@@ -2612,15 +2630,15 @@ Control dependence as two thin faces over idf.hpp's dominance-frontier machinery
 ### color.hpp -- origin: main
 Coloring family: greedy first-fit by arbitrary order, interval/timeline coloring (sweep + free-list), chordal coloring (MCS + greedy), and the linear-scan location-assigner. Verdict: canon — single-arena allocation discipline in `color_timeline` is the file's showpiece; weaknesses are un-commented bit tricks, a misnomer (`assign_locations_linear_scan` is interval coloring, not linear scan), and an O(N·C) worst case in greedy.
 
-#### `color_graph_greedy_by_order(graph, order)` -- line 37
-- summary: greedy first-fit where the color array doubles as the neighbor-used bitmap: colors stored shifted left 1 with a tag bit (uncolored = none_v so `(x|1)==uintlen_t(-1)` skips); per node: clear neighbors' tags, first untagged color, restore tags, assign.
+#### `color_graph_greedy_by_order(undirected_graph, order)` -- line 37 ( the author 's 5896cfe ; the param rename `graph` -> `undirected_graph` his 9973b94 )
+- summary: greedy first-fit where the color array doubles as the neighbor-used bitmap: colors stored shifted left 1 with a tag bit (uncolored = none_v so `(x|1)==uintlen_t(-1)` skips); per node: clear neighbors' tags, first untagged color, restore tags, assign. the 9973b94 param rename states the undirected-mirror contract AT the signature ( the family takes undirected graphs ).
 - complexity: derived -- O(E + N·C) worst time (per-node scan over color_count), O(N) space.
-- strengths: single O(N) allocation, no per-node bitmap; order-generic (chordal input via MCS gives optimal coloring).
+- strengths: single O(N) allocation, no per-node bitmap; order-generic (chordal input via MCS gives optimal coloring); the rename carries the caller-only convention into the name.
 - weaknesses: O(color_count) scan per node can go quadratic on dense graphs; the shift/tag encoding is clever but has zero comments; no doc banner.
 - style: partial -- structure and names are canon, but the undocumented bit-trick and missing banner drop it below the ssa.hpp bar.
 
-#### `color_graph_greedy(graph)` -- line 72
-- summary: iota-order face.
+#### `color_graph_greedy(undirected_graph)` -- line 72
+- summary: iota-order face ( the 9973b94 rename applies here too ).
 - complexity: same as above.
 - strengths: thin.
 - weaknesses: none.
@@ -2633,8 +2651,8 @@ Coloring family: greedy first-fit by arbitrary order, interval/timeline coloring
 - weaknesses: the old `bumbp_alloc_ptr` spelling ( fixed in the 31ea88a sweep ); magic constants 33/32/`1<<32` with asserts but no explanation; unpacked comparator recomputes bounds per comparison (fine, but the packed mode exists precisely to avoid it — say so).
 - style: canon (allocation discipline outweighs the typos)
 
-#### `color_chordal_graph(graph)` -- line 155
-- summary: MCS ordering (optimize.hpp:104) + greedy = optimal coloring for chordal graphs; one-line composition.
+#### `color_chordal_graph(undirected_graph)` -- line 155
+- summary: MCS ordering (optimize.hpp:104) + greedy = optimal coloring for chordal graphs; one-line composition ( the 9973b94 rename applies ).
 - complexity: derived -- O(N + E) MCS + O(E + N·C) greedy.
 - strengths: textbook composition of two in-tree kernels.
 - weaknesses: none (no chordality check — caller's contract).
@@ -2700,6 +2718,8 @@ Orderings and edge reorganization: transformer-ordering graph, edge trim/sort, m
 - style: partial
 
 ### regalloc.hpp -- origin: main
+
+> the 12-18 other-components round : the registers user ( usage_registers.hpp , 33/33 vs a brute k-coloring oracle ) flagged : pair_t::second undercounts spilled ranges ( surplus colors , the true slot count std::ignore d ) , the two faces disagree on never-used ranges , spill callbacks arrive out of timeline order , the interference build is O(T^2) while an in-tree linear ordering helper sits unused -- each pinned , each the author 's call .
 Register-allocation faces over color.hpp: compact two-pass linear scan (registers, then packed spill slots), an interference-graph builder, and greedy-coloring allocation. Verdict: mixed — the two timeline-based allocators are canon, but `build_interference_forest` is O(T²) brute force (the file's real hot spot) and `assign_locations_greedy_coloring` ignores the in-tree orderings (MCS/degree) when feeding greedy.
 
 #### `assign_locations_linear_scan_compact(live_ranges, register_count, on_assignment)` -- line 34

@@ -92,6 +92,52 @@ MJZ_CX_FN std::vector<uintlen_t> range_bijective_inv(R &&index_range) noexcept {
   return inverse_index_range;
 }
 
+template <version_t version_v = version_t{}, index_range_of_c<version_v> R>
+MJZ_CX_FN uintlen_t make_view_vector_range(std::vector<uintlen_t> &vec,
+                                           R &&range_) noexcept {
+  uintlen_t old_sz = vec.size();
+  if constexpr (requires() {
+                  {vec.insert(vec.end(),
+                              std::ranges::begin(std::forward<R>(range_)),
+                              std::ranges::end(std::forward<R>(range_)))};
+                }) {
+    vec.insert(vec.end(), std::ranges::begin(std::forward<R>(range_)),
+               std::ranges::end(std::forward<R>(range_)));
+    return old_sz;
+  } else if constexpr (requires() {
+                         {vec.insert(vec.end(), std::ranges::begin(range_),
+                                     std::ranges::end(range_))};
+                       }) {
+    vec.insert(vec.end(), std::ranges::begin(range_), std::ranges::end(range_));
+    return old_sz;
+  }
+  if constexpr (requires() { {uintlen_t(std::ranges::size(range_))}; }) {
+    vec.reserve(old_sz + uintlen_t(std::ranges::size(range_)));
+  }
+  for (auto &&u : range_) {
+    vec.push_back(uintlen_t(u));
+  }
+  return old_sz;
+}
+
+template <version_t version_v = version_t{}, index_range_of_c<version_v> R>
+MJZ_CX_FN std::vector<uintlen_t> make_view_vector_range(R &&range_) noexcept {
+  std::vector<uintlen_t> vec{};
+  make_view_vector_range<version_v>(vec, std::forward<R>(range_));
+  return vec;
+}
+
+template <version_t version_v = version_t{}, index_range_of_c<version_v> R>
+MJZ_CX_FN std::vector<uintlen_t> to_index_vec(R &&range_) noexcept {
+  return make_view_vector_range<version_v>(std::forward<R>(range_));
+}
+
+template <version_t version_v = version_t{}>
+MJZ_CX_FN std::vector<uintlen_t>
+make_index_vector_range(const uintlen_t sz) noexcept {
+  return make_view_vector_range<version_v>(
+      std::views::iota(uintlen_t(0), uintlen_t(sz)));
+}
 template <version_t version_v = version_t{},
           usable_index_range_c<version_v> interval_begin_t,
           usable_index_range_c<version_v> interval_end_t>
@@ -335,6 +381,10 @@ MJZ_CX_FN zeros_view_t<version_v> make_zeros_view(uintlen_t n) noexcept {
                                  zero_transform_of_t<version_v>{}};
 }
 
+template <version_t version_v>
+using generic_index_range_placeholder_t =
+    std::ranges::transform_view<std::ranges::iota_view<uintlen_t, uintlen_t>,
+                                zero_transform_of_t<version_v>>;
 }; // namespace mjz::graph_ns
 
 #endif // MJZ_SRC_GRAPH_base_FILE_

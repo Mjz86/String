@@ -151,12 +151,12 @@ struct MJZ_maybe_trivially_relocatable
 
       asserts(asserts.assume_rn, !dep_node.is_unrecoverable());
       asserts(asserts.assume_rn, !dep_node.is_sentinel());
-      bool exeute = true;
-      exeute &= dep_node.speculative_dec_degree(exeute) == 0;
+      bool execute = true;
+      execute &= dep_node.speculative_dec_degree(execute) == 0;
       if (query_deps) {
-        exeute = dep_node.speculative_actively_trigger(exeute);
+        execute = dep_node.speculative_actively_trigger(execute);
         *apply_list_ptr = dep_id.index();
-        apply_list_ptr += exeute;
+        apply_list_ptr += execute;
       }
       dep_node_ref = dep_node;
     }

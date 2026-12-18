@@ -54,12 +54,12 @@ MJZ_CX_FN uintlen_t resolve_parallel_copies(uintlen_t pair_count,
                                             auto &&emit_move) noexcept requires
     requires(edge_id_t<version_v> arc, uintlen_t pair_index,
              uintlen_t sequence_index,
-             std::ranges::iota_view<uintlen_t, uintlen_t> cycle_locs) {
+             generic_index_range_placeholder_t<version_v> cycle_locations) {
   { get_dst(+pair_index) }
   noexcept->std::same_as<uintlen_t>;
   { get_src(+pair_index) }
   noexcept->std::same_as<uintlen_t>;
-  { alloc_temp(std::move(cycle_locs)) }
+  { alloc_temp(std::move(cycle_locations)) }
   noexcept->std::same_as<uintlen_t>;
   { emit_move(+arc, +sequence_index) }
   noexcept;
@@ -119,6 +119,7 @@ MJZ_CX_FN uintlen_t resolve_parallel_copies(uintlen_t pair_count,
         cycle | std::views::transform([&](uintlen_t src_id) noexcept {
           return +assignment_graph.get_var_of(src_id);
         }));
+
     const uintlen_t head_var = assignment_graph.get_var_of(beg_src_id);
     emit_move(edge_id_t<version_v>{uintlen_t(-1), head_var, temp},
               total_emit_count++);
@@ -147,7 +148,8 @@ destroy_ssa(const basic_forest_t<version_v, Rsu> &succs_of_block,
     requires(uintlen_t phi_index, uintlen_t location_index,
              bi_edge_id_t<version_v> edge, uintlen_t block_index,
              uintlen_t var_index, uintlen_t sequence_index,
-             std::ranges::iota_view<uintlen_t, uintlen_t> cycle_sources) {
+
+             generic_index_range_placeholder_t<version_v> cycle_sources) {
   { phi_operand_source_of(+phi_index, edge) }
   noexcept->std::same_as<uintlen_t>;
   { phi_source_of(+phi_index) }

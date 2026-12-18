@@ -58,6 +58,10 @@ auto waves = calculate_acyclic_graph_topological_sort_waves(g);
 kernels are callback-driven and the callbacks must be ` noexcept ` --
 the requires-clause at every kernel states the exact arity . a no-op
 is ` graph_ns::dummy_lambda_t{}` ( or ` [](auto&&...) noexcept {}` ).
+note : `dummy_lambda_t` rides `graph/base.hpp` , which the
+csr/search/bijective/dsu chains pull in -- the dependency-query family
+( stated/deps/rdeps/udeps/bdeps ) keeps its own concept vocabulary and
+does NOT reach it , spell the plain lambda there .
 
 ## the honest warnings
 
