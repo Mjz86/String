@@ -81,6 +81,9 @@
 #if __has_include("graph_user.hpp")
 #include "graph_user.hpp"
 #endif
+#if __has_include("graph_users.hpp")
+#include "graph_users.hpp"
+#endif
 
 namespace mjz::graph_ns::test_ns {
 
@@ -105,6 +108,7 @@ inline int run_all_graph_tests() {
       {"deps_family_probe", [] { return run_deps_family_probe(); }},
       {"scc_order_probe", [] { return run_scc_order_probe(); }},
       {"graph_user", [] { return run_graph_user(true); }},
+      {"graph_users", [] { return run_graph_users_suite(); }},
   };
   int failed = 0;
   for (const suite_t &s : suites) {

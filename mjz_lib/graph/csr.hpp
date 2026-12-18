@@ -608,7 +608,7 @@ struct MJZ_maybe_trivially_relocatable basic_forest_t {
   }
 };
 
-template <version_t version_v>
+template <version_t version_v = version_t{}>
 using traversal_result_t = basic_forest_t<version_v, std::vector<uintlen_t>>;
 
 template <version_t version_v = version_t{}>

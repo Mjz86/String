@@ -221,7 +221,7 @@ calculate_strongly_connected_components_with_index(
   return ret_;
 }
 
-template <version_t version_v> struct scc_analysis_t {
+template <version_t version_v = version_t{}> struct scc_analysis_t {
   traversal_result_t<version_v> sccs{};
   // the DAG is in reverse topological partial order
   traversal_result_t<version_v> dag_of_sccs{};

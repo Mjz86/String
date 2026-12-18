@@ -11,6 +11,33 @@ title names the trap , the round tag names the session that hit it ,
 the body is the trap and the rule ( what to do next time ) . entries
 are never removed -- a trap 's value is its story , not its summary .
 
+THE OUTPUT-DISPLAY BRACKET-EATER ( the eight-user round ) : the tool
+  reads of ` [[maybe_unused]] ` rendered `[aybe_unused]]` -- one bracket
+  swallowed by the display layer , not the file -- and a WORKING fuzz
+  header almost went into the record as " broken syntax " ( the file
+  compiles clean , od -c shows both brackets ). the rule : a claimed
+  syntax error in a file that the BUILD already accepts is a DISPLAY
+  artifact until od -c ( or the raw byte read ) says otherwise -- never
+  report a broken file the gate did not break on .
+
+THE ORACLE-MUST-RIDE-THE-FACE ( the s90 round ) : the dirty-rows edge
+  count was checked against the JUNK-DROPPED sum ( the oracle filtered
+  , the face copies verbatim ) -- a fail that was the TEST 's bug , not
+  the kernel 's . the rule : every oracle in a fuzz round must ride
+  the SAME face it checks ( verbatim count for the verbatim builder ,
+  filtered count for the filtered face ) -- a mismatch of filters
+  between the two sides is always the oracle 's fault first .
+
+THE PARALLEL-AGENTS DIFF ( the eight-user round ) : eight contextless
+  agents writing eight files in ONE folder is safe ( disjoint files ,
+  no shared state ) , but the non-inline-definitions trap is the ONE
+  thing every agent missed -- a header with a plain ` int run_x ( ) `
+  is a single-TU program today and a multiple-definition link bomb the
+  day a second TU includes it ( the battery is one TU ; the ODR probe
+  with two TUs is what caught it ) . the rule : the integration gate
+  for agent-written headers is the TWO-TU ODR probe ( include-everything
+  TU x one-caller TU , link ) , not the single harness run .
+
 THE ORDERING-INTUITION TRAP ( the idfex round , measured twice ) : " i
 think pq makes it so that we avoid visiting unwanted edges " -- the
 intuition is about ORDER , the cost is a SET : the entered-row set of

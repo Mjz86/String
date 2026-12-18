@@ -346,6 +346,7 @@ SOFTWARE.
 #include "graph_fuzz/csr/s81_csr_faces.hpp"
 #include "graph_fuzz/csr/s82_leftovers.hpp"
 #include "graph_fuzz/csr/s83_events_twins.hpp"
+#include "graph_fuzz/csr/s90_csr_canon_round.hpp"
 #include "graph_fuzz/cuts/s49_cut_family.hpp"
 #include "graph_fuzz/degenerate/s59_degenerate_family.hpp"
 #include "graph_fuzz/dependence/s17_gcd_distribution.hpp"
@@ -709,6 +710,17 @@ static void fuzz_iteration(std::mt19937_64 &rng, uint64_t seed) {
   // duplicate + out-of-range tolerance . appended , the stream stays
   // put .
   s89_unpack_seeded_placement(st);
+  // the s90 round : the author 's new csr faces ( the 5896cfe collect )
+  // -- canonicalize / graphize against the per-row oracles ( sort +
+  // dedup + junk drop vs the junk drop alone ) , the predicate family
+  // ( is_graph / is_sorted_unique_graph / is_canon_graph ) against the
+  // brute scans , get_row_of , the filtered builders ( both inv faces )
+  // against the hand-filtered oracles , the span-backed forest through
+  // the subspan branch of the shrink hook , the shrink hook 's four
+  // faces ( resize / subspan / the user hook / the -1 fallback ) + the
+  // degenerate shapes on the same lambdas . appended , the stream stays
+  // put .
+  s90_csr_canon_round(st);
 }
 
 } // namespace fuzz_ns

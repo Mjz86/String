@@ -1,4 +1,118 @@
-# the session summary ( fix branch , 2026-12-18 , the 31ea88a task round : the typo sweep + the sized-range clause + the tuple face + the none_v canonicalization + the default version_v family , then the CONTEXTLESS user-experience redo , then the 53b628a comment ruling )
+# the session summary ( fix branch , 2026-12-18 , the 5896cfe task round : the author 's fixes integrated + doced , the s90 coverage round , then the EIGHT-USER real-world usage test , then the 1952f6b answer )
+
+## the round record ( the 5896cfe collect + the eight-user round + the 1952f6b review )
+
+- the asks : the author 's 5896cfe task ( " make many parralell agents
+  write many diffrent real world usages like maybe 8 diffrent ones " ,
+  carrying his own concern fixes : the deps-family + toposort + the
+  bijection-twin renames , the new csr faces -- canonicalize /
+  graphize / the predicate family / get_row_of / the filtered builders
+  / the shrink hook , the scc canonicalize now riding the member , the
+  graph_user reformat ) , the user 's session asks ( " i never really
+  asked for a 'MJZ_MAIN' style ??" -- the agents were directed with
+  NO main-style convention imposed , the TODO item retired ;
+  " doc the changes i made " ; " make sure it compiles and fix " ;
+  " then test it 's UX " ) , and the mid-session 1952f6b ( " r these ok
+  fixes " -- the shrink hook call + the is_graph loop , BOTH correct ,
+  reviewed + taken verbatim over the same-bug local fixes ) .
+- THE INTEGRATION : the local 4-session commits were already squashed
+  into the author 's 5896cfe ( verified : the tuple face + the
+  renames + the fuzz corpus all present ) -- the branch reset onto it
+  , his tree + fixes kept , nothing of the local work lost . the
+  session-start fetch answered 5896cfe ; the pre-commit fetch
+  answered 1952f6b ( the mid-session-commit pattern again ) ; the
+  post-commit fetches answered nothing .
+- THE AUTHOR 'S CHANGES DOCED ( the " doc the changes i made " ask ) :
+  ALGO.md gained the new-face entries ( index_range_shrink_to_impl_ '
+  four-face ladder , is_graph / is_canon_graph /
+  is_sorted_unique_graph -- the less_equal strictness trick stated ,
+  get_row_of , canonicalize / graphize -- the lazy-view + write-cursor
+  compaction with the read-before-write ordering , the filtered
+  builder family ) ; the line refs re-anchored over the struct
+  reshuffle ; the *_query / toposort renames carried through ALGO.md +
+  TESTS.md tree-wide ; the scc_analysis_t + make_condensation_dag
+  entries now speak the one-line forward to the csr member ; the
+  partial_node_order determinism note ( the author 's own ) kept .
+- THE COMPILE-AND-FIX GATES ( the " make sure it compiles and fix "
+  ask ) : the author 's draft carried the two breaks his 1952f6b then
+  fixed ( the shrink hook 's missing obj in the call , the is_graph
+  iterator cast ) -- both verified , his versions taken ; the new
+  faces scratch ( all four shrink-hook faces + the predicate family +
+  the compaction pair + the filtered family + the span-backed
+  storage + the scc member , correctness-checked , ASan-clean ) ; the
+  s90 fuzz round wired ( the dirty-draw oracles , the brute predicate
+  scans , the degenerate shapes , the per-face filtered builders ) ;
+  the dead s85_scc_analisis_round.hpp emptied ( the unreachable-file
+  protocol ) .
+- THE EIGHT-USER ROUND ( the 5896cfe task , the " test it 's UX " ask )
+  : EIGHT contextless agents ( no session context , direction only ,
+  the scenario + the box facts + the two-file contract + the honesty
+  rules -- NO main-style convention imposed ) each wrote ONE
+  real-world usage as a first-time user -- the package manager , the
+  CI orchestrator ( riding the EVENTS face unprompted ) , the social
+  network ( the order face + the undirected mirror + canonicalize ) ,
+  the deadlock monitor ( scc_analysis 's cycle bit as the deadlock
+  predicate ) , the spreadsheet ( the sparse-id builder ) , the git
+  DAG ( can_reach cross-checked 144 pairs ) , the blast radius ( the
+  dominator face as the SPOF chain ) , the curriculum ( the negated
+  wave semester encoding ) . ALL EIGHT : compiled clean at
+  -Wall -Wextra , ran exit 0 , self-verified every pinned fact ,
+  shipped honest UX reports ( graph_users/reports/*.md + the
+  summary.md aggregate ) . three shipped compile-time KATs
+  ( static_assert 'd whole solver chains ) .
+- THE INTEGRATION OF THE EIGHT : the graph_users.hpp battery suite
+  ( all eight entries , one suite ) wired into alllib.hpp ( the
+  battery now 15 suites ) ; the ODR probe ( the two-TU link ) caught
+  the one thing every agent missed ( non-inline definitions in a
+  header -- curriculum 's five + pkgmgr 's entry , all inlined ) ; the
+  one strict-face diagnostic ( an unused named parameter ) fixed .
+- THE UX VERDICT ( summary.md ) : all eight would use it again ; the
+  convergent friction : NO entry document ( 8/8 -- the quickstart ask
+  ) , the scalar-namespace split ( 4/8 hard errors ) , the noexcept
+  concept wall ( 4/8 ) , the return-layout contracts living only in
+  the catalog ( 5/8 ) , the name tax ( 6/8 ) ; the NEW library-side
+  footguns ( each a real bite , each in TODO.md now ) : the .range ( )
+  LIFETIME TRAP ( a temporary 's views capture this -- the round 's
+  only SIGABRT ) , the multi-seed BFS levels reading " the first
+  seed 's drain " , make_forest_given_parents ' -1-root OOB ( the
+  _inludes variant is the guarded one ) , the version_v footgun pair
+  . the convergent wins : constexpr everything ( 3 compile-time KATs )
+  , the requires-clause contracts ( " best contract spelling I 've
+  seen in header-only C++ " ) , scc_analysis_t by name ( 3/8 ) , one
+  idiom everywhere , zero warnings tree-wide .
+- THE TRIAGE ROUND ( the mid-session 26df7df / e35025c / b39eb3c
+  asks , answered after the eight-user round ) : the PEDANTRY AUDIT
+  ( summary.md 's new section ) separates the REAL bites ( the
+  .range ( ) lifetime trap , the multi-seed BFS first-seed-drain
+  levels , the -1-root OOB face pair , the scalar split , the two
+  missing defaults , the missing entry doc -- six of the whole
+  round ) from the vocabulary discomfort a glance + the catalog
+  resolves ( the name-tax asks RETIRED per the author 's e35025c
+  ruling -- base.hpp / basic_forest_t are fine names , no name
+  changed ) . the SIMPLE ones PAID ( the b39eb3c ask ) : the scalar
+  re-export block at graph_ns 's head ( base.hpp -- 4/8 first-TU
+  hard errors gone , using namespace mjz::graph_ns now sufficient )
+  , the defaulted version_v on traversal_result_t + scc_analysis_t
+  ( the <> spelling works ) , mjz_lib/graph/QUICKSTART.md ( the 8/8
+  ask -- the 40-line entry doc , its three examples compile-and-run
+  verified by a probe TU ) , the catalog notes for the three real
+  traps ( the range entry sharpened , the BFS entry states the
+  multi-seed semantics , the parents entry names the guarded face ) .
+  the gates re-run green : the strict face 0 diagnostics , the
+  pipeline green ( 15 suites 0 failed , 4 windows x 60 iters clean )
+  . the mid-session rebase note : his three task commits landed on
+  the OLD base ( the reset-then-rebase dance -- the session commits
+  rebased onto his tip , nothing lost ) .
+- the gates this round: the strict face 0 diagnostics (three times --
+  the integration commit, the eight-user wiring, and the triage
+  round's lib changes); the one-call
+  pipeline green THREE times ( the s90 round : 60 iters , 355002
+  checks / 0 fails , div magic 1319414 / 0 ; the graph_users suite
+  wired : battery + 4 windows clean ) ; the new-faces scratch
+  ASan-clean ; the eight-usages harness TU exit 0 ; the two-TU ODR
+  probe clean ; this box : NO clang ( g++ 14.2 only ) .
+
+# the PRIOR-session records follow ( fix branch , 2026-12-18 , the 31ea88a task round : the typo sweep + the sized-range clause + the tuple face + the none_v canonicalization + the default version_v family , then the CONTEXTLESS user-experience redo , then the 53b628a comment ruling )
 
 ## the round record ( the 31ea88a task round + the contextless user redo + the 53b628a ruling )
 

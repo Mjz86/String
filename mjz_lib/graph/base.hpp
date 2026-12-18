@@ -29,6 +29,13 @@ MJZ_EXPORT
 //
 namespace mjz::graph_ns {
 
+using mjz::intlen_t;
+using mjz::pair_t;
+using mjz::success_t;
+using mjz::tuple_t;
+using mjz::uintlen_t;
+using mjz::version_t;
+
 using dummy_lambda_t = decltype([](auto &&...) noexcept {});
 template <typename T>
 concept random_access_iterator_c =

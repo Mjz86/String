@@ -7,13 +7,16 @@
 ## the action items ( the head of the list , newest ask first )
 
 - [ ] the post-commit fetch loop on both repos -- the author lands task commits MID-SESSION ( the 8a63759 / 66209ff pattern : git as the messenger , the fetch is the RX ) .
-- [ ] THE OUTSIDE-USER CONFIRMATIONS ( the contextless graph_user round -- the fresh user hit what the first user hit , plus the new ones below ) :
-  - [ ] csr.hpp `make_basic_forest` ( line 513 ) : the builder TRUSTS its rows ( sentinel-padded rows copy verbatim , the junk detonates 3 calls later inside Tarjan as a span assert ) -- state the exact-rows contract at the banner ( " every row entry is a target id -- no `~0` padding " ) .
-  - [ ] sequence.hpp `calculate_acyclic_graph_topological_sort_components` : the `-1` padding is TAIL-positional ( not id-indexed -- a user reading " slot i is -1 " as " node i blocked " gets wrong names while every static fact passes ) ; the contract lives in ALGO.md only -- say it at the function banner .
-  - [ ] deps.hpp family : the name reserves " dependency " for the event/trigger state-machine family -- a one-line banner pointer to the plain CSR kernels ( csr/scc/sequence ) for the build-deps user saves the 30-minute detour .
-  - [ ] csr.hpp `graph_from_sparse_id_edges_t` : " named " = sparse uintlen_t var ids , not string names -- dashed expectation for the string user ; a banner word ("named ids , not names") fixes it .
-  - [ ] the scalar vocabulary ( `version_t` / `uintlen_t` / `pair_t` ) lives in the PARENT `mjz` namespace while the graph family lives in `graph_ns` -- the first TU a new user writes dies on `using mjz::graph_ns::version_t` ; a graph-level using or a banner note ( " `using namespace mjz ;` " ) is the author 's call .
-  - [ ] the standalone-main precedent : the battery headers have no repo-local pattern for " a header that is also a program " -- the opt-in `MJZ_GRAPH_USER_STANDALONE_MAIN` define is the user 's own convention ; bless it ( or another shape ) as the pattern .
+- [ ] THE EIGHT-USER ROUND 's LEDGER ( after the 26df7df / e35025c / b39eb3c triage -- the real bites kept , the pedantry retired , the simple ones PAID ) :
+  - [x] THE QUICKSTART ASK ( 8/8 ) : PAID -- mjz_lib/graph/QUICKSTART.md ( the three live examples , the callback rule , the honest warnings ) .
+  - [x] the scalar re-export : PAID -- the ` using mjz::* ` block at graph_ns 's head ( base.hpp ) ; ` using namespace mjz::graph_ns ; ` is now sufficient .
+  - [x] traversal_result_t + scc_analysis_t without defaults : PAID -- both defaulted ( ` <> ` works ) .
+  - [ ] csr.hpp the `.range ( )` lifetime trap : documented ( QUICKSTART + the catalog entry ) ; the views-capture-this hazard on TEMPORARIES is stated -- a structural fix ( owning views ) stays the author 's call .
+  - [ ] search.hpp MULTI-SEED BFS LEVELS : documented ( the catalog entry + the quickstart warning state the first-seed-drain semantics ) ; a true distance-to-the-set face is the author 's call .
+  - [ ] csr.hpp `make_forest_given_parents` -1-root OOB : documented ( the catalog + quickstart name the `_inludes` face as the guarded one ) ; the guard in the plain face is the author 's call .
+  - [ ] the return-layout contracts header-side ( the 53b628a ruling may already answer this NO -- the catalog is the doc ) : the author 's call .
+  - [x] the name tax ( base.hpp / basic_forest_t / traversal_result_t / toes / the typos / scheduler.md / dot.hpp ) : RETIRED by the author 's e35025c ruling -- the names stand , the reports stay as experience notes .
+- [ ] the author-call doc notes the eight users still leave open ( each now covered by QUICKSTART.md + the catalog on my side ; the header-side banners are the 53b628a question ) : the exact-rows contract at make_basic_forest 's face ( the filtered builders are the builder-side answer ) , the -1 TAIL note at the topo faces , the deps_query banner pointer to the plain CSR kernels .
 
 ## the per-file ledger ( the open todos , one line each , as the checklist -- the full prose lives in the round records + the ALGO entries ; the IMPORTANT rule : ONLY NOT-DONE ITEMS STAY -- paid / fixed / retired items leave the list , a partially-paid item keeps only its still-open remainder )
 
