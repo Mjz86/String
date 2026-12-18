@@ -86,3 +86,44 @@
 - the delivery : the 7z archive ( everything incl .git + the
   decompiled/ artifacts ) in the delivery dir ; NO push credentials
   ( the archive is the vehicle ) .
+
+
+
+# the outputless session masage :
+The working tree is clean and the last commit is `a0ee995` — let me look at the two implementations and any TODO notes.
+Both calls were too broad — let me narrow them.
+`make_copy_rename` isn't in the working tree — it must live on another branch/upstream commit (the probe cites `e4644fa`). Let me check the branches.
+The local branches don't contain `make_copy_rename` — let me check the upstream commits (`e4644fa`) and remote refs.
+The upstream `fix` branch moved: `cc686a1..e727fcb`, and it contains `e4644fa` plus `4b616e9` which add `make_copy_rename`. Let me see the upstream changes and the new implementation.
+Now let me look at the upstream tip's version (4b616e9 touched `ssa.hpp` too) and the TODO state.
+The `bool`→`auto` compile fix already landed in 4b616e9. Now the TODO side — let me read the upstream TODO/CONTINUE and check for fuzzers of the new components (e727fcb's ask).
+Let me check the newest ask (`e727fcb` — fuzzers for the new components) and what CONTINUE.md says at the tip.
+One more check — whether the tip has any fuzzer for the new components (the `e727fcb` ask):
+The docs confirm it: no fuzzer exists yet at tip for the new components. Let me re-run the agreement probe against the upstream tip to give fresh verified numbers.
+The probe fails 1098/26070 on the raw comparison — before answering, let me characterize that disagreement class properly (raw map vs resolved answer) and check what ALGO.md already records.
+ALGO.md records the earlier 2265/26070 result, but my fresh run of the archived probe (which now has the SSA-shaped single-def guard) shows 1098 fails all in the `none_v` class. Let me characterize that class precisely with an instrumented copy.
+The disagreement class is confirmed — let me verify it's all capture-then-redefine by checking the remaining per-file TODO entries at the tip for `ren.hpp`/`ssa.hpp`.
+Pulled the upstream before answering — `origin/fix` moved `cc686a1 → e727fcb` (your squashed `a0ee995` round landed inside it). Here's the state of things.
+
+## `make_copy_rename` (new, `graph/ssa.hpp`) vs `build_copy_rename` (old, `opt/ren.hpp`)
+
+| | old `build_copy_rename` | new `make_copy_rename` |
+|---|---|---|
+| **rename discipline** | name-indexed map, resolved through the *latest* state — conflates SSA versions (a chain captured before a var's redefinition follows the *redefined* target) | every pair mints a fresh def slot anchored at the source's *capture-time* top — version-honest SSA |
+| **junk src** | pair skipped, dest keeps its previous name | dest gets a fresh slot ≥ `var_count` — a kill IS a name (your "-1 thing") |
+| **junk dest** | skipped | still skipped — the seam you flagged yourself ("i dont like that dest=junk is just ignored") |
+| **crossed pair** | refuses to record (phi-degenerate hazard, fuzz 7406) | cycle/budget guard returns the dest itself; version-anchoring dissolves most of those "cycles" anyway |
+| **result contract** | forest of one-step entries, `none_v` = no rename, caller walks it with `resolve_capped` | final tops directly (path-compressing DSU built in), identity = keep your name, answers can exceed `var_count` (killed chains) — a caller contract still unstated |
+| **owner** | `opt_ns` (not your review focus, per your ruling) | your own promotion into `graph/ssa.hpp` |
+
+I re-ran the agreement probe fresh against the tip (`e727fcb`) to be sure: on the SSA-shaped single-def domain it's **1098/26070 raw / 5205/26070 resolved** disagreements — all the same capture-then-redefine class (e.g. `pairs (2,0)(3,1)(1,0)(0,3)`: var3 captured var1 *before* var1 was redefined → old answers `3→0`, new answers `3→1`). They agree exactly when no captured var is ever redefined later in the stream. So: the semantically better rename, but **not a drop-in replacement** — which matches what ALGO.md records. (The `bool`→`auto` compile fix on the root finder is in, via `4b616e9`.)
+
+## Todos left (tip `e727fcb`, newest first)
+
+1. **Your newest ask (`e727fcb`) — not yet in TODO.md: fuzzers for the new components.** Verified: `make_copy_rename` and `calculate_live_defs` have zero test coverage at the tip — only doc files mention them. This is the immediate task.
+2. **The e4644fa open seam — three author-calls:** the s65 oracle still pins the old latest-transitive contract (migrating it is your call); the junk-dest meaning (cheap = debug assert, semantic = fresh-slot spelling like your -1 for sources); the result-domain widening past `var_count` needs a stated caller contract.
+3. **The per-file ledger** (~40 one-liners: ren.hpp's shared path-compressing resolver for the *old* faces, dom/scc/biconnect/cut/flow/euler/mst/regalloc kernel notes).
+4. **The non-graph author-call ledger** (allocs/threads/byte_str/big-number/tuple/containers pinned bugs, awaiting your rulings).
+5. Standing process: the post-commit fetch loop + your carry-forever rulings.
+
+The tip worktree is staged at `build/wt_e727fcb` for it. Want me to write the two fuzzers now (the `e727fcb` ask)?

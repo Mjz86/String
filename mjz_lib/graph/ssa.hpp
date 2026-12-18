@@ -831,8 +831,11 @@ make_copy_rename(uintlen_t var_count,
     ssa_top_of_var[dest] = def_of_ssa.size();
     def_of_ssa.push_back(def);
   }
-  for (uintlen_t &top : ssa_top_of_var)
+  for (uintlen_t &top : ssa_top_of_var) {
     top = dsu_root_of_ssa_def(top);
+    if (var_count <= top)
+      top = uintlen_t(-1);
+  }
   return ssa_top_of_var;
 }
 
