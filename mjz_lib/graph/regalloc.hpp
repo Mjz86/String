@@ -83,9 +83,8 @@ assign_locations_linear_scan_compact(const auto &live_ranges,
 }
 
 template <version_t version_v = version_t{}>
-
 MJZ_DEPRECATED_R(
-    " this is not rarely needed when color_timeline is better in every way")
+    " this is rarely needed when color_timeline is better in every way")
 MJZ_CX_FN traversal_result_t<version_v> build_interference_forest(
     const auto &live_ranges) noexcept {
   auto index_ranges = [&](uintlen_t a) noexcept {
@@ -112,7 +111,7 @@ MJZ_CX_FN traversal_result_t<version_v> build_interference_forest(
       }));
 }
 template <version_t version_v = version_t{}>
-MJZ_DEPRECATED_R(" this is not rarely needed when "
+MJZ_DEPRECATED_R(" this is rarely needed when "
                  "assign_locations_linear_scan_compact is better in every way")
 MJZ_CX_FN pair_t<uintlen_t, uintlen_t> assign_locations_greedy_coloring(
     const auto &live_ranges, uintlen_t register_count,
