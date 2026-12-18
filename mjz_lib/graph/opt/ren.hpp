@@ -73,6 +73,5 @@ MJZ_CX_FN uintlen_t resolve_capped(const std::vector<uintlen_t> &ren,
   }
   return v;
 }
-
 };     // namespace mjz::graph_ns::opt_ns
 #endif // MJZ_SRC_OPT_ren_FILE_
