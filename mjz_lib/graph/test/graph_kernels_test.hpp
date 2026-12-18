@@ -623,8 +623,8 @@ static void frontier_tests() {
               std::vector<uintlen_t>{3});
       MJZ_TEST_KERNELS_CHECK(count_plain == want_u.size());
       MJZ_TEST_KERNELS_CHECK(
-          (std::set<uintlen_t>{buf.begin(), buf.begin() + count_plain} ==
-           want_u));
+          (std::set<uintlen_t>{buf.begin(),
+                               buf.begin() + intlen_t(count_plain)} == want_u));
       const auto idf_u =
           calculate_iterated_dominance_frontiers_given_dominance_frontiers<pv>(
               df_forest, std::vector<uintlen_t>{2}, std::vector<uintlen_t>{3});
@@ -1063,8 +1063,13 @@ static void semicolor_tests() {
           MJZ_TEST_KERNELS_CHECK(srep.colors[u] != srep.colors[v]);
           MJZ_TEST_KERNELS_CHECK(srep.colors[u] < srep.count);
         }
-      // the one-hot seed : every edge dot exactly zero , F0 == | E |
+        // the one-hot seed : every edge dot exactly zero , F0 == | E |
+        // ( the pin pair is exact ON PURPOSE -- the float-equal face
+        // stays off for it )
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Wfloat-equal"
       MJZ_TEST_KERNELS_CHECK(srep.initial_potential == double(edges));
+#pragma GCC diagnostic pop
       // the ramp : the full cap , no quiet exit , the end at alpha_high
       MJZ_TEST_KERNELS_CHECK(srep.rounds == 16 && !srep.converged);
       MJZ_TEST_KERNELS_CHECK(srep.alpha == 20.0);
@@ -1075,9 +1080,12 @@ static void semicolor_tests() {
           f, 0, dum, 7, 5.0, 0.05, 16, 1e-6,
           opt_ns::exp_init_e::greedy_one_hot_v,
           opt_ns::exp_alpha_schedule_e::low_to_high_v);
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Wfloat-equal"
       MJZ_TEST_KERNELS_CHECK(srep2.colors == srep.colors &&
                              srep2.count == srep.count &&
                              srep2.potential == srep.potential);
+#pragma GCC diagnostic pop
       // the reverse ramp : the walk ends at alpha_low
       auto hrep = opt_ns::color_graph_sdp_exponential_events<pv>(
           f, 0, dum, 7, 5.0, 0.05, 16, 1e-6,

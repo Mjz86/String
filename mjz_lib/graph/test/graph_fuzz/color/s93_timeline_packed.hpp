@@ -84,11 +84,9 @@ static void s93_timeline_packed(fuzz_state_t &st) {
       // the brute oracle : the max point overlap == the sweep 's count
       // ( only over non-empty timelines )
       std::vector<std::pair<uintlen_t, int>> evts{};
-      uintlen_t non_empty{};
       for (const auto &t : tls) {
         if (!t.n)
           continue;
-        non_empty++;
         evts.emplace_back(t.i, +1);
         evts.emplace_back(t.i + t.n, -1);
       }

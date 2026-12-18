@@ -849,6 +849,7 @@ MJZ_EXPORT namespace mjz {
   }
   MJZ_MCONSTANT(double)
   PI_num_{3.1415926535897932384626433832795};
+  MJZ_CX_FN auto mjz_cos(std::floating_point auto x) noexcept->decltype(x);
   MJZ_CX_FN auto mjz_sin(std::floating_point auto x) noexcept->decltype(x) {
     MJZ_IFN_CONSTEVAL { return decltype(x)(std::sin((double)(x))); }
     if (x < 0) {

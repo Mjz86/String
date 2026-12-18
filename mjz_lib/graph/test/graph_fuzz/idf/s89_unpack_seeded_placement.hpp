@@ -126,7 +126,7 @@ static void s89_unpack_seeded_placement(fuzz_state_t &st) {
         const uintlen_t count =
             calculate_iterated_dominance_frontiers_given_dominance_frontiers<
                 pi_version_v>(buf, f.df_, D, Uv);
-        std::set<uintlen_t> got{buf.begin(), buf.begin() + count};
+        std::set<uintlen_t> got{buf.begin(), buf.begin() + intlen_t(count)};
         if (got != want_a) {
           fail("unpack-placement-plain", seed);
           if (g_dump)

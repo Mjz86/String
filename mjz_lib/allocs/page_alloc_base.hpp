@@ -53,10 +53,10 @@ MJZ_EXPORT namespace mjz ::allocs_ns {
       page_mask <<= range.blk_count;
       page_mask--;
       page_mask <<= range.blk_index;
-      page &= page_mask;
+      page &= ~page_mask;
     }
     MJZ_CX_FN block_range allocate(uintlen_t blk_count) const noexcept {
-      if (val_page < blk_count) {
+      if (val_page <= blk_count) {
         return {};
       }
       uintlen_t page_mask = 1;
@@ -68,7 +68,7 @@ MJZ_EXPORT namespace mjz ::allocs_ns {
           bool bad{page_room <= i};
           uintlen_t page_mask_shift =
               branchless_teranary<uintlen_t>(!bad, page_mask, 0) << i;
-          bad |= uintlen_t(page_mask_shift & page) != page_mask_shift;
+          bad |= uintlen_t(page_mask_shift & page) != 0;
           if (bad) {
             continue;
           }
@@ -383,7 +383,7 @@ MJZ_EXPORT namespace mjz ::allocs_ns {
                             MJZ_MAYBE_UNUSED const uintlen_t align_,
                             const bool bad_ = false) const noexcept {
       bool ret =
-          memory_is_inside(stack_begin, uintlen_t(stack_ptr - stack_left),
+          memory_is_inside(stack_begin, uintlen_t(stack_ptr - stack_begin),
                            blk.data(), blk.size());
       ret &= can_use_stack;
       ret &= !bad_;

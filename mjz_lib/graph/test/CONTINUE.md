@@ -1,7 +1,7 @@
-# CONTINUE -- next-session state ( fix branch , THE ALL-GRAPH-LIB round paid : the 29-usage battery + the 24h fixes )
+# CONTINUE -- next-session state ( fix branch , THE OTHER-COMPONENTS round paid : the build repair + the six non-graph usages + the minijzc vendor )
 
 > **IMPORTANT.md IS A MUST READ -- EXAMINED FULLY , not a glance or a
-> 100-line view** ( the author 's 79deb7b ruling + his 5f95353 ask ) :
+> 100-line view** ( the author 's 79deb7b ruling + his 404349a reminder ) :
 > every session starts there , every line of it -- the pitfalls + the
 > loop + the archive contract + the command blocks are not optional .
 
@@ -12,98 +12,126 @@ the protocol , then the compact one-line ledger .
 ## where the work stands
 
 - repo : https://github.com/Mjz86/String , branch fix , local commits
-  past the author 's 8c1a4d9 ( SIX of his messenger commits landed
-  mid-round -- the fetch answered them one by one ) ; NO push
-  credentials on this box -- the 7z archive IS the delivery vehicle
-  ( the author pulls from it , squashes , and lands ) .
-- THE ALL-GRAPH-LIB ROUND ( his 4d268e2 ask ) : the usage battery now
-  stands at TWENTY-NINE programs , every graph/*.hpp family + every
-  24h face with a DIRECT usage -- the five new ones : zeroedge (
-  the edgeless family , 106 ) , filterworks ( the filtered builders
-  + graphize , 107 ) , filmset ( the toposort tuple wrapper , 110 ) ,
-  netlist ( deps_query + bdeps_query direct , 91 ) , dishes (
-  color_timeline both spellings + the current regalloc face , 63 ) .
-  29/29 verified in the final battery ; the per-user reports in
-  reports/*.md , the aggregate in reports/summary.md .
-- THE 24H REVIEW/FIX/DOC/FUZZ paid : the uncounted filtered inverse
-  ( ASAN OOB -- now delegates to the counted face ) ; the arena 's
-  stale-implicit_field sign flip ( one line , the flag clears
-  before the early return ) ; edge_list_delete by-ref + nulling ( the
-  stale-slab hazard gone , the rdeps exchange dance retired ) ; the
-  toposort early-exit guard + the node-first clause order + the junk
-  asserts + the guard rename ; the state_to_str ADL relocation INTO
-  states_ns ( the debug names are back ) ; the honest
-  node_id_view_t_ clauses across deps/udeps/rdeps ; the macro cue
-  understood + restored ( MJZ_VIEW_AS_CODE expands to NOTHING by
-  design -- the author 's in-code auto&& cue , his 1556295 ; the trap
-  catalogued , auto&& is the safe callback spelling ) ; the
-  unpack-alignment asserts reinstated ; the s91/s92/
-  s93 differential fuzz rounds ( the tuple wrapper , the
-  condensation dag , the packed timeline ) -- the suite at 124
-  sections , the final gate 4 x 60 iters , 0 fails .
-- THE RELATIVE-INCLUDE CONTRACT ( his 12582f7 ) : every header is
-  reachable by its own relative path -- a TU anywhere includes
-  anything with NO -I flags ( the standalone TUs verified ) . the
-  pitfall is recorded ; keep every new include relative .
-- the final gates : the pipeline PASSED ( battery + 4 windows clean )
-  ; the strict face 13/13 touched headers clean under 18 gcc warning
-  flags ( the aggregate TU OOMs on this box -- the per-header split
-  is the spell ) .
-- the author 's RULINGS to carry forever : opt/*.hpp is NOT his
-  responsibility yet ( promotion opt->graph = passed his bar ) ; i
-  may NOT create NEW graph/*.hpp files on my own -- only CHANGE
-  existing ones , he reviews ; the graph/test usage files include
-  ONLY graph/*.hpp headers ; comments in graph lib files are the
-  LAST resort ( the names + the requires-clauses + ALGO.md carry
-  the meaning ) .
-- this box : NO clang ( g++ 14.2 only -- the strict face runs the
-  per-header gcc spelling ) ; NO push credentials ; the aes TU needs
-  -lcrypto and stays separate by contract .
+  past the author 's 404349a ; NO push credentials on this box -- the
+  7z archive IS the delivery vehicle ( the author pulls from it ,
+  squashes , and lands ) .
+- THE BUILD REPAIR : the author 's 9e57c9d regalloc retirement left
+  11 errors + 35 warnings on his clang build -- ALL paid ( the four
+  callers migrated to the current faces , the registers usage
+  recomposes the retired greedy allocator from build_interference_
+  undirected_graph + color_graph_greedy + the packed spill pass ) . a
+  PORTABLE CLANG-19 NOW LIVES ON THIS BOX at /tmp/clang19/root/usr/
+  lib/llvm-19/bin/clang++ ( the apt.llvm.org debs , dpkg-deb -x --
+  rootless ; NOTE : /tmp dies with the box , re-bootstrap from
+  apt.llvm.org/bookworm/pool/main/l/llvm-toolchain-19/ if needed :
+  clang-19 + libclang-cpp19 + libllvm19 + libclang-common-19-dev ) --
+  THE FULL STRICT AGGREGATE TU COMPILES UNDER IT ( g++ still OOMs ) ,
+  that is the new standing full-gate spell .
+- THE OTHER-COMPONENTS ROUND ( the non-graph side ) : SIX first-time-
+  user programs -- slotcar ( allocs ) , dumbwaiter ( threads ) ,
+  bakery ( byte_str + formatting ) , observatory ( uintN/uintdyn/
+  uintconv/maths ) , patchbay ( the tuple family ) , aquarium (
+  containers + lifetime + id ) -- 290/290 facts PASS , zero warnings
+  on g++ AND clang-19 strict , the reports + the aggregate in
+  mjz_lib/test_users/reports/ , the aggregator all_users.hpp ( THE
+  INCLUDE ORDER IS LOAD-BEARING -- patchbay first , the lifetimes
+  trace knobs before any lib include ) . eight compile/safety lib
+  riders paid ( page_alloc_base x3 , pool_alloc , the uintN/uintdyn
+  swaps , the mjz_cos fwd-decl , lock_guard declval , two
+  standalone-include fixes ) ; the semantic findings are pinned
+  author-call in TODO.md + the reports .
+- THE MINIJZC VENDOR ( his 50fd18a ) : PAID on all three branches (
+  main/lox/qhi ) against the String tip -- the three rename riders +
+  the missing src/mjz_lib bridge on lox ; all five gates green ; the
+  whole minijzc repo ( incl .git + the vendored clone ) in the 7z in
+  the delivery dir . minijzc lives at /home/z/my-project/minijzc_repo
+  on this box ( the clone is gitignored in String 's archive -- it
+  has its own 7z ) .
+- the standing state : the box 's own g++ is 14.2 ( the aggregate TU
+  OOMs under g++ -- the per-header split remains the g++ spell , the
+  clang aggregate is the full gate ) ; NO push credentials ; the aes
+  TU needs -lcrypto and stays separate by contract ; the author 's
+  RULINGS to carry forever : opt/*.hpp is not his responsibility yet
+  ; no NEW graph/*.hpp files from me ( change existing only ) ; the
+  usage files include ONLY their component headers via true-relative
+  paths ; comments in lib files are the LAST resort ( ALGO.md carries
+  the graph catalog , the six test_users reports carry the non-graph
+  catalog ) .
+
+## the tools on this box ( the fc9357f + db45b5a summary -- the full pathways live in lessons.md )
+
+- clang-19 : /tmp/clang19/root/usr/lib/llvm-19/bin/clang++ ( the
+  apt.llvm.org deb route , rootless dpkg-deb -x -- /tmp DIES WITH THE
+  BOX , the re-bootstrap spell is in lessons.md , the float.h trap
+  rides it : libclang-common-19-dev is NOT optional ) . THE FULL
+  STRICT AGGREGATE RUNS UNDER IT ( g++ still OOMs the aggregate --
+  the clang aggregate is the standing full gate ) .
+- pip route ( no root ) : cmake ( the minijzc build ) , clang-format
+  ( the binary ) , py7zr ( the 7z archives -- no p7zip on this box ) .
+- the driver pattern ( the 0066d10 mandate ) : the three-line .cpp
+  wrapper , the recipe in lessons.md + IMPORTANT.md .
+
+## the PREPARED next-session round ( the author 's 58abc2a , held back
+per his b054428 -- the agent-running part , ready to launch )
+
+- THE BINARY-INSPECTION ROUND : using ghidra / pdb / similar ,
+  inspect the compiled binary of the graph lib functions in
+  graph/*.hpp ( BOTH the gcc build AND the clang build ) , and add a
+  NEW ENTRY IN EVERY algo.md SECTION : the memory-access pattern ,
+  predictability , performance expectation vs the theoretical best ,
+  + an HONEST assessment of good-or-not -- the constraint : do NOT
+  lose the generic-ness of the library by microoptimization of the
+  codegen ( the author 's own words ) . the tool installation for
+  ghidra / the disassembler suite is the FIRST task of that session
+  ( the mandate applies -- document the pathway in lessons.md ) .
+- the shape : the per-file ALGO entries gain a " codegen : " line
+  ( the access pattern + predictability + vs-theoretical verdict )
+  ; the agent fleet : one agent per graph-file family ( the same
+  split as the usage rounds ) , each compiling its kernels +
+  disassembling + writing its entries -- the main session runs the
+  spot-checks ( the objdump ground truth vs the entries ) .
 
 ## the next steps
 
 1. the post-archive loop check -- the author lands task commits
-   MID-SESSION ( six landed during this round ) ; re-fetch until a
-   post-correction fetch answers nothing .
-2. the TODO.md head items -- the all-graph-lib round 's author-call
-   remainders ( the placeholder-clause full cure , the
-   edge_list_push_back overload rename , the is_undirected_graph
-   complexity , the toposort twins dedup , to_index_vec , the alignas
-   pin , the packed-ceiling bound ) are all author-call items ; the
-   UX verdicts + the catalog entries are the supporting records .
-3. the standing String-side follow-ups ( the per-file ledger in
-   TODO.md ) + the qhi/lox sides ( their own honest lists ,
-   UNCHANGED this round ) .
-4. a coverage refresh ( COVERAGE.md still carries the 95.21 % fuzz
-   snapshot -- the s91/s92/s93 rounds + the new faces moved it ; a
-   gcov rerun is a standalone ask , not a rider ) .
+   MID-SESSION ; re-fetch until a post-correction fetch answers
+   nothing .
+2. the TODO.md head items -- the non-graph author-call ledger ( the
+   vformatln newline loss , the consteval/runtime sin-cos
+   disagreement , the allocs default-upstream escape , the
+   mutex_ref RAII underflow , the aggregate knob-ON hard errors ,
+   the id story ... ) + the all-graph-lib remainders ( the
+   placeholder-clause cure , the toposort twins , the is_undirected
+   complexity ... ) are all author-call items ; the UX verdicts +
+   the reports + the ALGO entries are the supporting records .
+3. a gcov coverage refresh stays a standalone ask ( COVERAGE.md still
+   carries the 95.21 % snapshot ) .
+4. the minijzc side : the author may land his own fixes on the 3
+   branches ( the 7z delivery is the vehicle ) -- fetch his repo
+   before touching it again .
 
 ## the standing protocol ( unchanged + the rulings )
 
-- fetch origin PERIODICALLY mid-round ( his bf23a82 + fa23f27 ) --
-  not only at the gates , ALWAYS before any long compile ( the
-  author watches + answers mid-session -- his cc686a1/552fc6b notes ) ;
-  if upstream moved , check the diff , fix , redo the batteries ,
-  RE-FETCH -- the loop only ends when a post-correction fetch answers
-  nothing .
-- WORK IN PARALLEL while agents run ( his c4a1ef1 -- THE WAY now ) :
-  the docs , fixes , fuzz writing + gates all ride the agents ' window ,
-  never idle-wait one .
-- THE COMMENT RULE ( the author 's 53b628a ) : in the graph lib
-  files the comment is the LAST resort ; ALGO.md carries the
-  catalog . the test headers ( graph/test/ ) are exempt .
-- THE 9973b94 RULINGS : no NEW graph/*.hpp files from me ( change
-  existing only , he reviews ) ; opt/*.hpp promotion is his bar .
-- THE USAGE-FILE SHAPE : graph/*.hpp includes only ( the std rides
-  import_std_ ) ; TRUE RELATIVE includes ( the no-I contract ) ;
-  the first-time-user discipline ( hand-derivation + independent
-  oracle + honest friction notes ) ; the reports land in
-  graph_users/reports/ .
-- THE PIPELINE GATE ( g++ -std=c++2a -O0 -w -I String/mjz_lib ,
-  include graph/test/pipeline.hpp + call run_graph_test_pipeline --
-  the battery + K fuzz windows + one verdict ) ; the AES TU stays
-  SEPARATE by contract ; the strict face is the per-header -O1
-  -fsyntax-only run ( the aggregate OOMs on this box ) .
+- fetch origin PERIODICALLY mid-round ( the author watches + answers
+  mid-session -- the git-as-messenger commits ) ; ALWAYS before any
+  long compile ; if upstream moved , inspect the diff , fix , redo
+  the batteries , RE-FETCH -- the loop only ends when a
+  post-correction fetch answers nothing .
+- WORK IN PARALLEL while agents run -- the docs , fixes , fuzz
+  writing + gates all ride the agents ' window , never idle-wait .
+- THE COMMENT RULE : in the lib files the comment is the LAST resort
+  ; the test headers ( graph/test + test_users ) are exempt .
+- THE 9973b94 RULINGS : no NEW graph/*.hpp files from me ; opt/*.hpp
+  promotion is his bar .
+- THE USAGE-FILE SHAPE : TRUE RELATIVE includes ( the no-I contract ,
+  now verified on BOTH sides of the lib ) ; the first-time-user
+  discipline ( hand-derivation + independent oracle + honest friction
+  notes ) ; the reports land in the reports/ dir of their tree .
+- THE GATES ( this box ) : the clang-19 strict aggregate ( 0/0 is the
+  bar ) + the users suite ( mjz_lib/test_users/all_users.hpp ->
+  run_test_users_suite ) + the graph battery ( graph/test/alllib.hpp
+  -> run_all_graph_tests ) + a fuzz window ( run_graph_fuzz ) + the
+  aes TU ( -lcrypto , separate ) .
 - IMPORTANT.md 's checklist discipline : TODO.md keeps ONLY not-done
   items ( paid / fixed / retired items LEAVE the list ) .
 - finish : commit , the fetch loop until it answers nothing ,

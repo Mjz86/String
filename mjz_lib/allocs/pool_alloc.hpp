@@ -111,7 +111,7 @@ MJZ_EXPORT namespace mjz ::allocs_ns {
       }
 
     public:
-      MJZ_CX_ND_FN obj_t(alloc_t a) noexcept {
+      MJZ_CX_ND_FN obj_t(alloc_t a, alloc_base &) noexcept {
         if (!(a.data_ptr && a.byte_count))
           return;
         constexpr uintlen_t align_v{pow_of_2(N - 1)};
@@ -124,7 +124,7 @@ MJZ_EXPORT namespace mjz ::allocs_ns {
           if (a.byte_count <= delta)
             return;
           a.byte_count -= delta;
-          a.data_ptr += a.byte_count;
+          a.data_ptr += delta;
         }
         a.data_ptr = MJZ_ASSUME_ALIGNESV_GET(a.data_ptr, align_v);
 

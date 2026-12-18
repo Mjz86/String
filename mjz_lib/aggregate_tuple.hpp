@@ -21,6 +21,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 */
 #include "memories.hpp"
+#include "traits.hpp"
 #ifndef MJZ_aggregate_tuple_LIB_HPP_FILE_
 #define MJZ_aggregate_tuple_LIB_HPP_FILE_
 

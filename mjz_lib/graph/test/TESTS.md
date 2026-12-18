@@ -236,7 +236,7 @@ extractor `s prefixes ( stated once , stable ) :
 - opt/ren.hpp -- s65 ( resolve_capped / build_copy_rename ) ( not a gap )
 - opt/sccp.hpp -- s79 ( sccp_meet `s exhaustive lattice table ) + the engine members ride s08 `s propagation ( not a gap )
 - optimize.hpp -- the include aggregator -- no functions ( not a gap )
-- regalloc.hpp -- the s10a / s10b rounds ( the interference / coloring family over the liveness faces ) ( not a gap )
+- regalloc ( the fuzz DIRECTORY graph_fuzz/regalloc/ ) -- the s10a / s10b / s30b rounds ( the interference / coloring family over the liveness faces -- the lib header retired , the faces live in color.hpp ) ( not a gap )
 - ssa_rename.hpp -- the RETIRED empty carrier ( the table face lives in the consumer tree ) ( not a gap )
 
 the remaining true gaps ( none today : the corpus reaches every file

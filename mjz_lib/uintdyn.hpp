@@ -950,14 +950,14 @@ MJZ_EXPORT namespace mjz {
     MJZ_CX_AL_FN void to_byteswap() noexcept requires(!is_const_v) {
       // mem_byteswap(words.data(),words.byte_size())
       for (uint64_t &w : words) {
-        w = byteswap(w);
+        w = mjz::byteswap(w);
       }
       std::ranges::reverse(words);
     }
     MJZ_CX_AL_FN void to_bitswap() noexcept requires(!is_const_v) {
       // mem_bitswap(words.data(),words.byte_size())
       for (uint64_t &w : words) {
-        w = bitswap(w);
+        w = mjz::bitswap(w);
       }
       std::ranges::reverse(words);
     }

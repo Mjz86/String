@@ -35,11 +35,11 @@ SOFTWARE.
 
 #include "../fuzz_common.hpp"
 #include "../fuzz_state.hpp"
-// the author 's 4a45ef9 deprecated these two faces ( " color_timeline is
-// better in every way " ) -- they still ship , so this test keeps them
-// pinned on purpose while they do .
-#pragma GCC diagnostic push
-#pragma GCC diagnostic ignored "-Wdeprecated-declarations"
+// the author 's 9e57c9d retired the deprecated greedy-coloring
+// allocator ( regalloc.hpp is gone ) -- the section now walks the
+// two CURRENT callback-driven location faces from color.hpp ( the
+// compact sweep + the plain linear scan ) over the same zero-count
+// shapes .
 
 namespace mjz::graph_ns::test_ns {
 namespace graph_fuzz_detail_ns {
@@ -101,19 +101,19 @@ static void s36a_zero_count_faces(fuzz_state_t &st) {
       // counts must stay zero . the closures are HOISTED : the SAME
       // instantiations also walk live ranges below ( the empty-only
       // faces keep the kernels ' whole bodies dark ) .
-      uintlen_t scan_calls = 0, greedy_calls = 0;
+      uintlen_t scan_calls = 0, plain_calls = 0;
       auto on_scan = [&](uintlen_t, uintlen_t, uintlen_t, bool,
                          uintlen_t) noexcept { ++scan_calls; };
-      auto on_greedy = [&](uintlen_t, uintlen_t, uintlen_t, bool,
-                           uintlen_t) noexcept { ++greedy_calls; };
+      auto on_plain = [&](uintlen_t, uintlen_t, uintlen_t, bool,
+                          uintlen_t) noexcept { ++plain_calls; };
       auto scan = assign_locations_linear_scan_compact<pi_version_v>(
           std::vector<std::array<uintlen_t, 3>>{}, 2, on_scan);
       if (scan.first || scan.second || scan_calls)
         fail("scan-zero-ranges", seed);
-      auto greedy = assign_locations_greedy_coloring<pi_version_v>(
-          std::vector<std::array<uintlen_t, 3>>{}, 2, on_greedy);
-      if (greedy.first || greedy.second || greedy_calls)
-        fail("greedy-zero-ranges", seed);
+      auto plain = assign_locations_linear_scan<pi_version_v>(
+          std::vector<std::array<uintlen_t, 3>>{}, 2, on_plain);
+      if (plain.first || plain.second || plain_calls)
+        fail("plain-zero-ranges", seed);
       g_checks += 2;
       // the same closures over LIVE overlapping pairs : [ 0 , 4 )
       // and [ 2 , 5 ) interfere -- two colors ; two registers fit
@@ -132,16 +132,16 @@ static void s36a_zero_count_faces(fuzz_state_t &st) {
         if (scan_calls != 2 || scan1.first != 1 || scan1.second != 1)
           fail("scan-live-pair-spills", seed);
         g_checks++;
-        greedy_calls = 0;
-        const auto greedy2 = assign_locations_greedy_coloring<pi_version_v>(
-            pair_ranges, 2, on_greedy);
-        if (greedy_calls != 2 || greedy2.first != 2 || greedy2.second)
-          fail("greedy-live-pair-fits", seed);
-        greedy_calls = 0;
-        const auto greedy1 = assign_locations_greedy_coloring<pi_version_v>(
-            pair_ranges, 1, on_greedy);
-        if (greedy_calls != 2 || greedy1.first != 1 || greedy1.second != 1)
-          fail("greedy-live-pair-spills", seed);
+        plain_calls = 0;
+        const auto plain2 = assign_locations_linear_scan<pi_version_v>(
+            pair_ranges, 2, on_plain);
+        if (plain_calls != 2 || plain2.first != 2 || plain2.second)
+          fail("plain-live-pair-fits", seed);
+        plain_calls = 0;
+        const auto plain1 = assign_locations_linear_scan<pi_version_v>(
+            pair_ranges, 1, on_plain);
+        if (plain_calls != 2 || plain1.first != 1 || plain1.second != 1)
+          fail("plain-live-pair-spills", seed);
         g_checks++;
       }
       g_checks++;
@@ -207,7 +207,5 @@ static void s36a_zero_count_faces(fuzz_state_t &st) {
 } // namespace fuzz_ns
 } // namespace graph_fuzz_detail_ns
 } // namespace mjz::graph_ns::test_ns
-
-#pragma GCC diagnostic pop
 
 #endif

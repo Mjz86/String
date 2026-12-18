@@ -28,6 +28,67 @@ THE ORACLE-MUST-RIDE-THE-FACE ( the s90 round ) : the dirty-rows edge
   filtered count for the filtered face ) -- a mismatch of filters
   between the two sides is always the oracle 's fault first .
 
+## the tool pathways ( the other-components round -- the author 's
+fc9357f / db45b5a + 0066d10 asks : every tool bootstrapped on this
+box , its install pathway documented -- the future session must not
+rediscover them )
+
+### clang-19 ( the author 's own compiler -- THE strict-face tool )
+
+the box : Debian bookworm , NO root , NO apt access ( the dpkg
+frontend lock is root-only ) , network UP . the spell : the
+apt.llvm.org bookworm pool carries the .debs -- download + rootless
+extract :
+
+  B="19.1.7~%2B%2B20250114103228%2Bcd708029e0b2-1~exp1~20250114103334.78"
+  mkdir -p /tmp/clang19 && cd /tmp/clang19
+  for p in clang-19 libclang-cpp19 libllvm19 libclang-common-19-dev; do
+    curl -sLO "https://apt.llvm.org/bookworm/pool/main/l/llvm-toolchain-19/${p}_${B}_amd64.deb"
+  done
+  mkdir root && for d in *.deb; do dpkg-deb -x "$d" root/; done
+  root/usr/lib/llvm-19/bin/clang++ --version
+
+THE TRAP : clang-19 alone is NOT enough -- the first compile dies at
+cfloat:42 " float.h file not found " ( the resource headers :
+stddef.h / stdarg.h / float.h wrappers live in
+libclang-common-19-dev , NOT in the clang-19 package ) . extract all
+four debs into ONE prefix . the LLVM 19 github releases have NO
+x86_64-linux tarball ( only aarch64-linux / armv7a / x86_64-windows )
+-- the deb route is the only one . clang works against the system
+libstdc++ ( -lstdc++ like the author 's own line ) ; the aggregate TU
+that OOMs g++ on this box compiles under it -- the full strict gate
+now runs here .
+
+### cmake + clang-format + 7z ( the pip route -- no root needed )
+
+- cmake : ` pip install cmake ` ( 4.5.1 ) -- needed by the minijzc
+  CMake build ; the hand-rolled lox/qhi Makefiles do not need it .
+- clang-format : ` pip install clang-format ` -- the binary ; the box
+  does not ship one ( minijzc 's cmake warns exactly this ) .
+- 7z : NO p7zip binary on this box -- ` pip install py7zr ` ( 1.1.4 )
+  then the python archive spell :
+    import py7zr ; py7zr.pack_7zarchive ( "<name>.7z" , "<dir>" )
+  ( or the CLI ) -- the session archives in the delivery dir come
+  from it .
+
+### the driver pattern ( the author 's 0066d10 : the repo keeps .hpp
+only -- the tiny .cpp wrapper is never kept -- the minimal recipe )
+
+every suite header carries a run function ( the shape the aggregate
+documents ) ; the driver TU is THREE lines and lives OUTSIDE the
+tree ( /tmp ) -- an absolute include keeps the repo clean :
+
+  printf '#include "/path/to/repo/mjz_lib/graph/test/alllib.hpp"\nint main(){return mjz::graph_ns::test_ns::run_all_graph_tests();}\n' > /tmp/probe/agg.cpp
+  clang++ -std=c++2a -O2 <the strict flag set> /tmp/probe/agg.cpp -o /tmp/probe/agg && /tmp/probe/agg
+
+the same shape runs ONE usage header ( include the one you want ,
+call its run function ) or the users aggregator (
+mjz::users_ns::run_test_users_suite ) . the quoted include is a TRUE
+RELATIVE path from the TU when the TU sits inside the repo , an
+absolute path when it sits in /tmp -- either way NO -I flags ( the
+no-I contract holds at the TU level too ) .
+
+
 THE PARALLEL-AGENTS DIFF ( the eight-user round ) : eight contextless
   agents writing eight files in ONE folder is safe ( disjoint files ,
   no shared state ) , but the non-inline-definitions trap is the ONE

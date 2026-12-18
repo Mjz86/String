@@ -399,7 +399,8 @@ inline void phase1_initial(checks_t &c) noexcept {
                              "{A1,A2,A3,A4}: every cell starts in the "
                              "ready MASK, can_trigger() = deg-0 AND ready, "
                              "only the 4 sources pass it");
-  c.ok_i64(h.g.seed_all_nodes(), 4, "seed_all_nodes == 4 (the four sources)");
+  c.ok_i64(int64_t(h.g.seed_all_nodes()), 4,
+           "seed_all_nodes == 4 (the four sources)");
   h.run_all(16);
   c.ok(h.run_all_rem == 11 && h.empty_waves == 1,
        "run_all_callback(16) == 11 (the 5 waves burn 5 of the limit, the "
@@ -574,7 +575,7 @@ inline void phase4_error_cell(checks_t &c) noexcept {
   c.label = "P4";
   std::array<bool, cell_count_v> pre{};
   auto [h, sim] = make_phase({10, 20, 30, 5}, pre, /*fail=*/2);
-  c.ok_i64(h.g.seed_all_nodes(), 4, "full rebuild: 4 seeds");
+  c.ok_i64(int64_t(h.g.seed_all_nodes()), 4, "full rebuild: 4 seeds");
   h.run_waves(8);
   c.ok_waves(h.waves, {{0, 3, 6, 9}, {1, 4}, {7, 2, 5}, {10}, {}},
              "wave sequence with the error (pinned): waves stop at B4, C3/C4 "
@@ -650,7 +651,7 @@ inline void phase5_cycle_and_edges(checks_t &c) noexcept {
        "detection "
        "or flag; keep sheets acyclic (use the scc/toposort family to find "
        "rings)");
-  c.ok_i64(g.run_all_callback(3, [](auto &&...) noexcept {}), 3,
+  c.ok_i64(int64_t(g.run_all_callback(3, [](auto &&...) noexcept {})), 3,
            "run_all_callback(3, [](auto&&...) noexcept {}) == 3 (the "
            "documented no-op form)");
   const uintlen_t xword = g.dependency(X).node_in_degree_and_mask;

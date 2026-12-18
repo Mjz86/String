@@ -59,7 +59,7 @@ inline int gitdag_entry() {
   // ---- build the commit graph: rows of children, edges parent -> child ----
   std::array<std::vector<uintlen_t>, node_count> child_rows{};
   for (uintlen_t i = 0; i < node_count; ++i)
-    for (int j = 0; j < commits[i].parent_count; ++j)
+    for (uintlen_t j = 0; j < uintlen_t(commits[i].parent_count); ++j)
       child_rows[commits[i].parents[j]].push_back(i);
 
   const auto dag = g::make_basic_forest(child_rows);

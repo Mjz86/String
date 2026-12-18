@@ -1,5 +1,6 @@
 // usage_registers.hpp -- "registers": a bytecode interpreter's register
-// allocator over graph/regalloc.hpp. first-time user; every expected answer
+// allocator over graph/color.hpp ( the author 's 9e57c9d folded the
+// retired regalloc.hpp faces into it ). first-time user; every expected answer
 // was hand-derived on paper BEFORE the library ran.
 //
 // scenario: 14 straight-line instructions over vregs v0..v8. a live range is
@@ -21,13 +22,11 @@
 #ifndef MJZ_GRAPH_USERS_USAGE_REGISTERS_FILE_
 #define MJZ_GRAPH_USERS_USAGE_REGISTERS_FILE_
 
-#include "../../color.hpp" // oracle faces only (non-compact linear scan)
-#include "../../color.hpp" // THE component under test
-// the author 's 4a45ef9 deprecated these two faces ( " color_timeline is
-// better in every way " ) -- they still ship , so this test keeps them
-// pinned on purpose while they do .
-#pragma GCC diagnostic push
-#pragma GCC diagnostic ignored "-Wdeprecated-declarations"
+#include "../../color.hpp" // THE component under test ( the author 's
+// 9e57c9d retired the greedy-coloring + interference-forest faces with
+// regalloc.hpp itself -- the walk below keeps them via the CURRENT faces :
+// the undirected interference graph takes the overlap predicate , the
+// greedy allocator recomposes from the current coloring faces ) .
 
 namespace registers_demo {
 using namespace mjz;
@@ -257,11 +256,48 @@ inline void print_answer(const char *tag,
   std::printf("  %s: {used=%llu, spilled=%llu}\n", tag, (ull)ans.first,
               (ull)ans.second);
 }
+// the retired greedy-coloring location face , recomposed from the CURRENT
+// faces ( the interference graph + the iota greedy coloring + the packed
+// spill pass -- exactly what the deleted regalloc.hpp face was ) : every
+// hand table below keeps its answer .
+inline traversal_result_t<> my_interference(const auto &ranges) noexcept {
+  return build_interference_undirected_graph(
+      uintlen_t(ranges.size()), [&ranges](uintlen_t a_, uintlen_t b_) noexcept {
+        return basic_index_range_t<>{.i = ranges[a_][1], .n = ranges[a_][2]}
+            .overlaps(
+                basic_index_range_t<>{.i = ranges[b_][1], .n = ranges[b_][2]});
+      });
+}
+inline pair_t<uintlen_t, uintlen_t>
+my_greedy_coloring(const auto &ranges, uintlen_t k, auto &&on_assignment) {
+  const traversal_result_t<> interference = my_interference(ranges);
+  const auto [colors, color_count] = color_graph_greedy(interference);
+  const uintlen_t used = std::min(color_count, k);
+  std::vector<basic_index_range_t<>> spilled{};
+  std::vector<uintlen_t> spilled_source{};
+  for (uintlen_t p = 0; p < uintlen_t(ranges.size()); ++p) {
+    if (colors[p] < k) {
+      on_assignment(used, color_count - used, ranges[p][0], true, colors[p]);
+    } else {
+      spilled.push_back(
+          basic_index_range_t<>{.i = ranges[p][1], .n = ranges[p][2]});
+      spilled_source.push_back(ranges[p][0]);
+    }
+  }
+  if (!spilled.empty()) {
+    const auto [slot_colors, slot_count] = color_timeline(spilled);
+    std::ignore = slot_count;
+    for (uintlen_t p = 0; p < uintlen_t(spilled.size()); ++p)
+      on_assignment(used, color_count - used, spilled_source[p], false,
+                    slot_colors[p]);
+  }
+  return {used, color_count - used};
+}
 
 // ------------------------------ the run --------------------------------
 inline int run_registers() noexcept {
   std::printf("=== registers: a bytecode interpreter's register allocator "
-              "(graph/regalloc.hpp) ===\n");
+              "(graph/color.hpp) ===\n");
   // 0. print the scenario: the hand-drawn interval graph ('#'=live)
   std::printf("\nthe hand-drawn interval graph (row = vreg, col = I0..I13,"
               " '#'=live):\n      ");
@@ -332,9 +368,18 @@ inline int run_registers() noexcept {
   std::printf("  brute force: k=1..3 infeasible (K4 clique), min k = %llu\n",
               (ull)min_k);
   check("brute-force minimum == 4 (all 1-,2-,3-colorings fail)", min_k == 4);
-  // 3. build_interference_forest
+  // 3. build_interference_undirected_graph
   std::printf("\n== 3. the library's interference structure ==\n");
-  const traversal_result_t<> forest = build_interference_forest(hand_ranges);
+  // the current interference face takes the overlap predicate itself :
+  // the {source, begin, span} rows answer it through the lib 's own
+  // half-open overlap ( span-0 never interferes ) .
+  const traversal_result_t<> forest = build_interference_undirected_graph(
+      N_VREG, [](uintlen_t a_, uintlen_t b_) noexcept {
+        return basic_index_range_t<>{.i = hand_ranges[a_][1],
+                                     .n = hand_ranges[a_][2]}
+            .overlaps(basic_index_range_t<>{.i = hand_ranges[b_][1],
+                                            .n = hand_ranges[b_][2]});
+      });
   check("forest.is_graph() && node_count == 9",
         forest.is_graph() && forest.node_count() == N_VREG);
   check("forest.edge_count == 34 slots (17 undirected interference edges)",
@@ -474,10 +519,10 @@ inline int run_registers() noexcept {
             rec2.per[5].loc == rec2.per[7].loc &&
             rec2.per[2].loc != rec2.per[7].loc && !rec2.per[2].is_reg);
   // 6. greedy coloring, K=5
-  std::printf("\n== 6. assign_locations_greedy_coloring, K=5 ==\n");
+  std::printf("\n== 6. greedy interference coloring (recomposed), K=5 ==\n");
   recorder_t rec3;
   const pair_t<uintlen_t, uintlen_t> ans3 =
-      assign_locations_greedy_coloring(hand_ranges, 5, rec3);
+      my_greedy_coloring(hand_ranges, 5, rec3);
   print_assignment("assignment", rec3);
   print_answer("pair_t answer", ans3);
   check("pair_t == {used=4, spilled=0}; greedy assignment == hand-traced iota"
@@ -499,7 +544,7 @@ inline int run_registers() noexcept {
   std::printf("\n== 7. greedy, K=2 ==\n");
   recorder_t rec4;
   const pair_t<uintlen_t, uintlen_t> ans4 =
-      assign_locations_greedy_coloring(hand_ranges, 2, rec4);
+      my_greedy_coloring(hand_ranges, 2, rec4);
   print_assignment("assignment", rec4);
   print_answer("pair_t answer", ans4);
   check("pair_t == {used=2, spilled=2}; assignment == hand table (v0/v3/v6=r0,"
@@ -521,7 +566,7 @@ inline int run_registers() noexcept {
   std::printf("\n== 8. the same ranges REVERSED, greedy K=5 ==\n");
   recorder_t rec5;
   const pair_t<uintlen_t, uintlen_t> ans5 =
-      assign_locations_greedy_coloring(hand_ranges_rev, 5, rec5);
+      my_greedy_coloring(hand_ranges_rev, 5, rec5);
   print_assignment("assignment", rec5);
   print_answer("pair_t answer", ans5);
   check("reversed-vector greedy: pair_t == {used=4, spilled=0} (count stable "
@@ -536,7 +581,7 @@ inline int run_registers() noexcept {
   // 9. degenerates
   std::printf("\n== 9. degenerates: never-used vreg (span 0), single-"
               "instruction range, two identical ranges ==\n");
-  const traversal_result_t<> dforest = build_interference_forest(degen_ranges);
+  const traversal_result_t<> dforest = my_interference(degen_ranges);
   {
     bool ok = dforest.is_graph() && dforest.node_count() == 4 &&
               dforest.edge_count() == 2;
@@ -589,7 +634,7 @@ inline int run_registers() noexcept {
   }
   {
     const pair_t<uintlen_t, uintlen_t> ga =
-        assign_locations_greedy_coloring(degen_ranges, 3, grec);
+        my_greedy_coloring(degen_ranges, 3, grec);
     print_answer("greedy K=3", ga);
     std::printf("  d20: is_reg=%d loc=%llu\n", int(grec.per[20].is_reg),
                 (ull)grec.per[20].loc);
@@ -640,7 +685,5 @@ inline int run_registers() noexcept {
 } // namespace registers_demo
 
 using registers_demo::run_registers;
-
-#pragma GCC diagnostic pop
 
 #endif // MJZ_GRAPH_USERS_USAGE_REGISTERS_FILE_

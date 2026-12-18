@@ -136,8 +136,8 @@ static void s92_condensation_dag(fuzz_state_t &st) {
         if (got != want)
           fail("condensation-row", seed);
         bool want_cycle = want.size() > 1;
-        for (uintlen_t m : want) // a self loop cycles a singleton too
-          if (std::ranges::find(ssuccs[m], m) != ssuccs[m].end())
+        for (uintlen_t w : want) // a self loop cycles a singleton too
+          if (std::ranges::find(ssuccs[w], w) != ssuccs[w].end())
             want_cycle = true;
         if (bool(an.scc_has_cycle[r]) != want_cycle)
           fail("condensation-cycle-bit", seed);

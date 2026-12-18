@@ -232,7 +232,9 @@ struct harness_t {
     job_event_t(signal_t s, harness_t *hh) noexcept : prev(s), h(hh) {}
     void ignite(harness_t *) noexcept { h->on_ignite(prev); }
     void join(harness_t *) noexcept { h->on_join(prev); }
-    void defuse(graph_t &g, harness_t *) noexcept { h->on_defuse(g, prev.id); }
+    void defuse(graph_t &gr, harness_t *) noexcept {
+      h->on_defuse(gr, prev.id);
+    }
   };
 
   graph_t g{};

@@ -49,6 +49,8 @@ MJZ_EXPORT namespace mjz ::allocs_ns {
       };
       m_t m{};
       MJZ_NO_MV_NO_CPY(obj_t);
+      MJZ_CX_FN obj_t(alloc_t &&o, alloc_base &) noexcept
+          : obj_t(std::move(o)) {}
       MJZ_CX_FN obj_t(alloc_t &&o) noexcept {
         if (!o.ptr) {
           return;

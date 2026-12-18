@@ -22,6 +22,7 @@ SOFTWARE.
 */
 
 #include "aggregate_tuple.hpp"
+#include "memories.hpp"
 #include "traits.hpp"
 #include "tuple.hpp"
 #include "versions.hpp"
@@ -781,11 +782,11 @@ MJZ_EXPORT namespace mjz {
       return ret;
     }
 
-    MJZ_CX_AL_FN uintN_t byteswap() const noexcept { return byteswap(*this); }
-    MJZ_CX_AL_FN uintN_t bitswap() const noexcept { return bitswap(*this); }
+    MJZ_CX_AL_FN uintN_t byteswap() const noexcept { return mjz::byteswap(*this); }
+    MJZ_CX_AL_FN uintN_t bitswap() const noexcept { return mjz::bitswap(*this); }
 
     MJZ_CX_AL_FN std::array<char, n_bits / 8> native_bitcast() const noexcept {
-      return make_bitcast(*this);
+      return mjz::make_bitcast(*this);
     }
     MJZ_CX_AL_FN std::array<char, n_bits / 8>
     other_endian_bitcast() const noexcept {

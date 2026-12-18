@@ -52,6 +52,15 @@ YOU MUST CHECK UPSTREAM LOOP AT:
  * do extra stuff when doing long fuzz checks ( put every runner , like tests/selftests/compile/build in background) , and try to not do long(+5min) fuzz unless needed/told
 
  * write fuzz for every graph component u found not fuzzed
+
+ * TOOL INSTALLATION IS A MANDATE ( the 0066d10 ruling ) : every tool
+   a session bootstraps gets its install pathway + workarounds written
+   into lessons.md THE SAME SESSION ( the summary rides CONTINUE.md ) --
+   the future session must find the spell , not rediscover it . the
+   DRIVER PATTERN rides the same ruling : the repo keeps .hpp only --
+   the run shape is the three-line .cpp wrapper ( the recipe in
+   lessons.md ) , include via a true-relative-or-absolute path , NO -I
+   flags , call the suite 's run function .
 # commands:
 
 

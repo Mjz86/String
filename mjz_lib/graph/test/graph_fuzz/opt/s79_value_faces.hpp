@@ -221,7 +221,7 @@ static void s79_opt_value_faces(fuzz_state_t &st) {
         return uint64_t((u128(nn) * u128(m)) >> uintlen_t(s));
       };
       for (int k = 0; k < 64; ++k) {
-        const uint64_t nn = k * D;
+        const uint64_t nn = uint64_t(k) * D;
         for (int64_t d = -1; d <= 1; ++d) {
           if (d < 0 && nn == 0)
             continue;
@@ -277,7 +277,7 @@ static void s79_opt_value_faces(fuzz_state_t &st) {
         // the refined pred exits ( + the entry rule ) , exit ( b )
         // == transfer ( entry ( b ) ) -- recomputed off R 's tables
         for (uintlen_t b = 0; b < nb; ++b) {
-          std::vector<iv_t> st(nv, iv_t{0, 0, true});
+          std::vector<iv_t> hull(nv, iv_t{0, 0, true});
           for (const auto &pp : preds[b]) {
             const uintlen_t p = uintlen_t(pp);
             std::vector<iv_t> edge(nv);
@@ -285,14 +285,14 @@ static void s79_opt_value_faces(fuzz_state_t &st) {
               edge[v] = R.exit_[size_t(p) * nv + v];
             cb.refine_edge(p, b, edge);
             for (uintlen_t v = 0; v < nv; ++v)
-              st[v] = iv_join(st[v], edge[v]);
+              hull[v] = iv_join(hull[v], edge[v]);
           }
           if (b == entry)
-            cb.entry_top(st);
+            cb.entry_top(hull);
           for (uintlen_t v = 0; v < nv; ++v)
-            if (!iv_equal(st[v], R.entry[size_t(b) * nv + v]))
+            if (!iv_equal(hull[v], R.entry[size_t(b) * nv + v]))
               fail("ai-fixpoint", seed);
-          std::vector<iv_t> ex(st);
+          std::vector<iv_t> ex(hull);
           cb.transfer(b, ex);
           for (uintlen_t v = 0; v < nv; ++v)
             if (!iv_equal(ex[v], R.exit_[size_t(b) * nv + v]))

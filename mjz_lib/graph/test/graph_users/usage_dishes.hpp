@@ -1,7 +1,7 @@
 // usage_dishes.hpp -- "dishes": a ground-station operator scheduling
 // satellite downlink passes over the graph lib's TIMELINE-COLORING family
 // (graph/color.hpp `color_timeline` -- BOTH template faces, packed and
-// unpacked -- + graph/regalloc.hpp `assign_locations_linear_scan_compact`).
+// unpacked -- + graph/color.hpp `assign_locations_linear_scan_compact`).
 // first-time user; every expected answer below was hand-derived on paper
 // BEFORE the library ran. `color_graph_greedy` appears ONLY as an oracle
 // cross-check (the older undirected face); the answer path is the timeline
@@ -618,7 +618,7 @@ static_assert([]() constexpr {
 // ------------------------------ the run --------------------------------
 inline int run_dishes() noexcept {
   std::printf("=== dishes: ground-station downlink scheduling "
-              "(color.hpp color_timeline + regalloc.hpp) ===\n");
+              "(color.hpp: color_timeline + the compact assigner) ===\n");
 
   // 0. print the schedule (row = pass, col = minute 0..35, '#'=tracking):
   std::printf("\nthe schedule (hand table; P6 is a zero-length pass):\n"
@@ -1201,7 +1201,7 @@ inline int run_dishes() noexcept {
           ok);
   }
   {
-    std::array<std::array<uintlen_t, 3>, 1> one{{90, 7, 3}};
+    std::array<std::array<uintlen_t, 3>, 1> one{{{90, 7, 3}}};
     recorder_t r1;
     auto a1 = assign_locations_linear_scan_compact(one, 1, r1);
     recorder_t r0;

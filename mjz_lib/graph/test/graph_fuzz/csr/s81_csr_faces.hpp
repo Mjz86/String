@@ -127,10 +127,10 @@ static void s81_csr_faces(fuzz_state_t &st) {
       // map_basic_forest_edges_data : the FORWARD forest + the data
       // through , row for row
       {
-        const auto [f, d] =
+        const auto [f0, d] =
             map_basic_forest_edges_data<pi_version_v, uintlen_t>(rows, data);
         const auto plain = make_basic_forest<pi_version_v>(rows);
-        if (f.nodes_index != plain.nodes_index || f.edges != plain.edges)
+        if (f0.nodes_index != plain.nodes_index || f0.edges != plain.edges)
           fail("data-forward", seed);
         uintlen_t k = 0;
         for (uintlen_t b = 0; b < rows.size(); ++b)
@@ -224,7 +224,7 @@ static void s81_csr_faces(fuzz_state_t &st) {
           want.nodes_index.push_back(uintlen_t(want.edges.size()));
           for (uintlen_t k = 0; k < rows_in[b].size(); ++k)
             if (keep[g.nodes_index[b] + k])
-              want.edges.push_back(uintlen_t(rows_in[b][k]));
+              want.edges.push_back(uintlen_t(rows_in[b][intlen_t(k)]));
         }
         if (t.nodes_index != want.nodes_index || t.edges != want.edges)
           fail("filter-rows", seed);
@@ -255,7 +255,7 @@ static void s81_csr_faces(fuzz_state_t &st) {
           if (uintlen_t(toes.size()) != end_b - begin_b)
             fail("view-toes-size", seed);
           for (uintlen_t k = 0; k < toes.size(); ++k)
-            if (uintlen_t(toes[k]) != g.get_edge_to(begin_b + k))
+            if (uintlen_t(toes[intlen_t(k)]) != g.get_edge_to(begin_b + k))
               fail("view-toes", seed);
         }
         // get_edge_of : the full id triples
@@ -293,7 +293,8 @@ static void s81_csr_faces(fuzz_state_t &st) {
         b = 0;
         for (const auto &row : g.node_index_range() | g.toes_of_transform()) {
           for (uintlen_t k = 0; k < row.size(); ++k)
-            if (uintlen_t(row[k]) != g.get_edge_to(g.begin_of_node(b) + k))
+            if (uintlen_t(row[intlen_t(k)]) !=
+                g.get_edge_to(g.begin_of_node(b) + k))
               fail("view-toes-transform", seed);
           ++b;
         }

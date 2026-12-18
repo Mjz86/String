@@ -83,20 +83,6 @@ static void s90_csr_canon_round(fuzz_state_t &st) {
                                  : uintlen_t(rng() % nbn));
     }
   }
-  // ---- the per-row oracles ----
-  std::vector<std::vector<uintlen_t>> canon_want(nbn), graph_want(nbn);
-  uintlen_t canon_ec{}, graph_ec{};
-  for (uintlen_t b = 0; b < nbn; ++b) {
-    for (uintlen_t to : rows[b])
-      if (to < nbn)
-        graph_want[b].push_back(to);
-    graph_ec += uintlen_t(graph_want[b].size());
-    canon_want[b] = graph_want[b];
-    std::ranges::sort(canon_want[b]);
-    canon_want[b].erase(std::unique(canon_want[b].begin(), canon_want[b].end()),
-                        canon_want[b].end());
-    canon_ec += uintlen_t(canon_want[b].size());
-  }
   // the degenerate shapes ride the same lambdas ( the empty-dead
   // instantiation lesson )
   auto faces_ = [&](const std::vector<std::vector<uintlen_t>> &rows_in,

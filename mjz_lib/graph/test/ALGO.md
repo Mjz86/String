@@ -68,7 +68,7 @@ dependency-graph family ( deps_query.hpp / stated_query.hpp ).
 
 - main ( 26 ) : algo , alllib , base , bdeps , bijective , cd , color ,
  csr , deps , dijkstra , dom , dot , dsu , idf , loop , optimize ,
- rdeps , reach , regalloc , scc , search , sequence , ssa ,
+ rdeps , reach , scc , search , sequence , ssa ,
  ssa_destruct , stated , udeps ( + scheduler.md ).
 - fix ( 53 , ALL under `graph/opt/` ) : ai , alias , alllib , apply ,
  base , biconnect , bits , census , cfg , constraints , cse , cut ,
@@ -2447,7 +2447,7 @@ The SCC-condensed twin of the callbacked iterated-DF kernel ( the faces live her
 - style: canon ( the zero-breakage forwarding discipline ) .
 - verified: the whole inherited corpus ( every existing rider 's own gates re-run green this round ) .
 
-## group 4 -- the SSA + coloring + alloc family ( ssa / ssa_destruct / cd / color / optimize / regalloc / dijkstra ) -- ssa_rename RETIRED ( the table face is the consumer 's own , see its note )
+## group 4 -- the SSA + coloring + alloc family ( ssa / ssa_destruct / cd / color / optimize / dijkstra ) -- ssa_rename RETIRED ( the table face is the consumer 's own , see its note ) -- regalloc RETIRED ( the faces live in color.hpp )
 
 ### ssa.hpp -- origin: main
 SSA construction: phi placement over iterated dominance frontiers (IDF), event→block classification predicates, the callback-driven Cytron rename engine (iterative, explicit word stack, client arena), trivial-phi detection, uninitialized-read detection (engine reuse), a reflow plan, and edge-class regrouping. Verdict: the canon flagship — callback kernels + thin faces, CSR discipline, single-arena scratch, junk tolerated by contract; only blemishes are the kept `traversal_result_t` coinage + the repo-wide `indexies` spelling ( fixed in the 12-18 typo round ) and a cross-namespace `calculate_reflow_plan` name collision (see ssa_rename.hpp).
@@ -2649,7 +2649,7 @@ Control dependence as two thin faces over idf.hpp's dominance-frontier machinery
 - style: canon
 
 ### color.hpp -- origin: main
-Coloring family: greedy first-fit by arbitrary order, interval/timeline coloring (sweep + free-list), chordal coloring (MCS + greedy), and the linear-scan location-assigner. Verdict: canon — single-arena allocation discipline in `color_timeline` is the file's showpiece; weaknesses are un-commented bit tricks, a misnomer (`assign_locations_linear_scan` is interval coloring, not linear scan), and an O(N·C) worst case in greedy.
+Coloring family: greedy first-fit by arbitrary order, interval/timeline coloring (sweep + free-list), chordal coloring (MCS + greedy), the linear-scan location-assigners (plain + compact), and the predicate-driven interference-graph builder. Verdict: canon — single-arena allocation discipline in `color_timeline` is the file's showpiece; weaknesses are un-commented bit tricks, a misnomer (`assign_locations_linear_scan` is interval coloring, not linear scan), and an O(N·C) worst case in greedy.
 
 #### `color_graph_greedy_by_order(undirected_graph, order)` -- line 37 ( the author 's 5896cfe ; the param rename `graph` -> `undirected_graph` his 9973b94 )
 - summary: greedy first-fit where the color array doubles as the neighbor-used bitmap: colors stored shifted left 1 with a tag bit (uncolored = none_v so `(x|1)==uintlen_t(-1)` skips); per node: clear neighbors' tags, first untagged color, restore tags, assign. the 9973b94 param rename states the undirected-mirror contract AT the signature ( the family takes undirected graphs ).
@@ -2680,12 +2680,28 @@ Coloring family: greedy first-fit by arbitrary order, interval/timeline coloring
 - weaknesses: none (no chordality check — caller's contract).
 - style: canon
 
-#### `assign_locations_linear_scan(live_ranges, register_count, on_assignment)` -- line 162
+#### `assign_locations_linear_scan(live_ranges, register_count, on_assignment)` -- line 163
 - summary: location assignment over live ranges {source, begin, span}: `color_timeline` colors the ranges; colors < register_count → registers (flag true), the rest → spill slots renumbered from 0 (flag false); returns {reg_count, spill_count}.
 - complexity: derived -- O(T log T) time, O(T) space.
-- strengths: requires-clause documents the 5-arg callback; one sort for the whole allocation.
+- strengths: requires-clause documents the 5-arg callback; one sort for the whole allocation; spill callbacks arrive INLINE in timeline order.
 - weaknesses: NAME IS WRONG — this is interval coloring with a threshold split, not Poletto linear scan (misleading in a register-allocation context); spill slot ids restart at 0 per pass so they can collide with register ids in client bookkeeping unless the bool flag is respected.
 - style: partial (algorithm canon, naming misleading)
+
+#### `assign_locations_linear_scan_compact(live_ranges, register_count, on_assignment)` -- line 204
+- summary: like the plain assigner but spilled ranges get a SECOND `color_timeline` pass so spill slots are shared/compacted (non-overlapping spills reuse slots).
+- complexity: derived -- O(T log T) time (two sort passes), O(T) space per pass.
+- strengths: two-pass compaction is the right memory discipline for stack slots; same 5-arg callback contract as the plain face; the deferred spill stream lets the slot pass answer after every register event.
+- weaknesses: reports `spilled_count` as (color_count − registers) from the FIRST pass while the second pass's `slot_count` is `std::ignore`d — the reported spill-slot count is not the compacted one; a span-0 range takes the spill callback with no location (the two faces disagree on never-used ranges); spill callbacks arrive after ALL register callbacks (out of timeline order); each `color_timeline` call allocates its own arena (two allocations per allocation call).
+- style: canon
+- verified: s30b / s36a ( the zero-count + live-pair tables over BOTH faces ) + the dishes usage ( the current-face experience round ) + the registers usage ( the K=5/K=2 hand traces + the spill-ordinal pins ) + the ssa opt oracle block .
+
+#### `build_interference_undirected_graph(node_count, has_interference)` -- line 257
+- summary: undirected interference CSR over a caller-supplied overlap predicate: all ordered pairs (a,b) with a<b kept when `has_interference(a,b)` — a nested iota|iota|filter|transform pipeline into `make_basic_undirect_forest_from_directed`; the requires-clause demands predicate symmetry.
+- complexity: derived -- O(N²) predicate calls (all pairs visited), O(I) output.
+- strengths: pure views pipeline, zero extra storage beyond output; predicate-generic — the {source, begin, span} rows answer it through `basic_index_range_t::overlaps`.
+- weaknesses: quadratic by construction — interval-shaped interference should ride `color_timeline` directly; the symmetry requirement is contract-only (no static check possible).
+- style: canon-shaped (views + the undirect builder)
+- verified: s10b ( the greedy-coloring legality walk ) + the registers usage 's recomposition ( the retired greedy allocator rebuilt as this face + `color_graph_greedy` + the packed spill pass , every hand table holding ) .
 
 ### optimize.hpp -- origin: main
 Orderings and edge reorganization: transformer-ordering graph, edge trim/sort, maximum-cardinality search (MCS), bucket/degree orderings. Verdict: structurally canon (single-arena MCS, MJZ_RAII_RELEASE trims, requires-clauses) but the file has ZERO comments — the complement-encoding and bucket tricks go unexplained, which is off the canon's doc-banner standard.
@@ -2737,32 +2753,6 @@ Orderings and edge reorganization: transformer-ordering graph, edge trim/sort, m
 - complexity: O(N + E) time, O(2N + E) single arena.
 - strengths: maximal-degree heuristic ordering in linear time.
 - weaknesses: same undocumented bucket arena.
-- style: partial
-
-### regalloc.hpp -- origin: main
-
-> the 12-18 other-components round : the registers user ( usage_registers.hpp , 33/33 vs a brute k-coloring oracle ) flagged : pair_t::second undercounts spilled ranges ( surplus colors , the true slot count std::ignore d ) , the two faces disagree on never-used ranges , spill callbacks arrive out of timeline order , the interference build is O(T^2) while an in-tree linear ordering helper sits unused -- each pinned , each the author 's call . the author 's 4a45ef9 then DEPRECATED the two interference-graph faces ( " this is rarely needed when color_timeline is better in every way " ) -- they still ship ( the registers usage keeps them pinned as the oracle while they do ) ; the dishes usage ( 63/63 ) is the current-face experience round over assign_locations_linear_scan_compact + color_timeline .
-Register-allocation faces over color.hpp: compact two-pass linear scan (registers, then packed spill slots), an interference-graph builder, and greedy-coloring allocation. Verdict: mixed — the timeline-based allocator is canon (the current face); `build_interference_forest` is O(T²) brute force and now DEPRECATED (the author's 4a45ef9, with `assign_locations_greedy_coloring` -- "rarely needed when color_timeline is better in every way").
-
-#### `assign_locations_linear_scan_compact(live_ranges, register_count, on_assignment)` -- line 34
-- summary: like color.hpp's assigner but spilled ranges get a SECOND `color_timeline` pass so spill slots are shared/compacted (non-overlapping spills reuse slots).
-- complexity: derived -- O(T log T) time (two sort passes), O(T) space per pass.
-- strengths: two-pass compaction is the right memory discipline for stack slots; same callback contract as the non-compact face.
-- weaknesses: reports `spilled_count` as (color_count − registers) from the FIRST pass while the second pass's `slot_count` is `std::ignore`d — the reported spill-slot count is not the compacted one; each `color_timeline` call allocates its own arena (two allocations per allocation call).
-- style: canon
-
-#### `build_interference_forest(live_ranges)` -- line 88 -- DEPRECATED ( the author 's 4a45ef9 )
-- summary: interference CSR by scanning ALL ordered pairs (i,j) and keeping overlaps (`basic_index_range_t::overlaps`) — nested iota|iota|filter|transform pipeline into `make_basic_forest`. carries `MJZ_DEPRECATED_R(" this is rarely needed when color_timeline is better in every way ")` -- the author 's own verdict ; the in-tree callers pin it while it ships ( the s10b fuzz + the registers usage 's oracle ride the deprecation pragmas by design ) .
-- complexity: derived -- O(T²) time (all pairs visited), O(I) output.
-- strengths: pure views pipeline, zero extra storage beyond output; correct interval overlap semantics.
-- weaknesses: quadratic by construction — a sweep over endpoint events (or the interval tree the timeline colorer already implicitly does) would be O(T log T + I); regalloc on large T (many vregs) pays the square; the deprecation is the author 's own answer to exactly this .
-- style: partial -- canon-shaped (views, make_basic_forest) but the algorithm choice is brute force .
-
-#### `assign_locations_greedy_coloring(live_ranges, register_count, on_assignment)` -- line 116 -- DEPRECATED ( the author 's 4a45ef9 )
-- summary: interference graph (O(T²) build) + `color_graph_greedy` (iota order); colors < K → registers, spilled ranges packed into slots by a second `color_timeline` pass. carries `MJZ_DEPRECATED_R(" this is rarely needed when assign_locations_linear_scan_compact is better in every way ")` .
-- complexity: derived -- O(T² + T·C + T log T) time, O(T²) interference build traffic + O(T) space.
-- strengths: greedy on a true interference graph (unlike the pure-interval faces) handles non-interval shapes; spill-slot compaction pass shared with the linear-scan face's pattern.
-- weaknesses: iota ordering for the greedy pass — optimize.hpp's `optimize_maximum_degree_ordering` (linear time, exists in-tree, and is what `color_chordal_graph` demonstrates) is not used; inherits the O(T²) interference build; the deprecation answers both .
 - style: partial
 
 ### dijkstra.hpp -- origin: main
@@ -4555,5 +4545,5 @@ biconnect.hpp, bits.hpp, constraints.hpp, cut.hpp, dependence.hpp, distances.hpp
 
 - The files that originate in MAIN (author style, but may have been modified in fix):
 
-algo.hpp, alllib.hpp, base.hpp, bdeps_query.hpp, bijective.hpp, cd.hpp, color.hpp, csr.hpp, deps_query.hpp, dijkstra.hpp, dom.hpp, dot.hpp, dsu.hpp, idf.hpp, loop.hpp, optimize.hpp, rdeps_query.hpp, reach.hpp, regalloc.hpp, scc.hpp, search.hpp, toposort.hpp, ssa.hpp, ssa_destruct.hpp, stated_query.hpp, udeps_query.hpp
+algo.hpp, alllib.hpp, base.hpp, bdeps_query.hpp, bijective.hpp, cd.hpp, color.hpp, csr.hpp, deps_query.hpp, dijkstra.hpp, dom.hpp, dot.hpp, dsu.hpp, idf.hpp, loop.hpp, optimize.hpp, rdeps_query.hpp, reach.hpp, scc.hpp, search.hpp, toposort.hpp, ssa.hpp, ssa_destruct.hpp, stated_query.hpp, udeps_query.hpp
 

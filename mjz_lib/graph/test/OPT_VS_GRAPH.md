@@ -162,8 +162,7 @@ CSR discipline is available everywhere .
   stateful fixed-seed PRNG -- the catalog 's " off " style call .
 - optimize.hpp ( zero comments , the complement-encoded MCS priority
   unexplained ) , loop.hpp ( the double-duty bit-packed work stack ,
-  the misnomer flag ) , regalloc.hpp ( the O ( T^2 ) interference
-  build where an endpoint sweep is O ( T log T + I ) ) ,
+  the misnomer flag ) ,
   algo.hpp ( the dead immediate_post_dominators field , the
   append/rollback virtual-entry trick uncommented ) .
 - the root 's own doc debt : 19.8 comment lines per kloc across the

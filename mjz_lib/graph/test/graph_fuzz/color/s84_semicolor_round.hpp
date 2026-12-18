@@ -55,6 +55,11 @@ SOFTWARE.
 
 #include "../fuzz_common.hpp"
 #include "../fuzz_state.hpp"
+// the answer pins compare doubles EXACTLY on purpose ( the one-hot
+// F0 == | E | identity , the ramp 's last-alpha blend , the same-seed
+// bit equality ) -- the float-equal face stays off for the section .
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Wfloat-equal"
 
 namespace mjz::graph_ns::test_ns {
 namespace graph_fuzz_detail_ns {
@@ -125,10 +130,10 @@ static void s84_semicolor_round(fuzz_state_t &st) {
     {
       std::vector<std::vector<uintlen_t>> isolated(
           uintlen_t(1 + g_div.mod(rng(), 5, seed)), std::vector<uintlen_t>{});
-      const auto f = make_basic_forest<pi_version_v>(isolated);
-      auto [c1, n1] = color_graph_sdp<pi_version_v>(f, sdp_seed);
+      const auto g = make_basic_forest<pi_version_v>(isolated);
+      auto [c1, n1] = color_graph_sdp<pi_version_v>(g, sdp_seed);
       auto [e1, en1] =
-          color_graph_sdp_exponential<pi_version_v>(f, 0, sdp_seed);
+          color_graph_sdp_exponential<pi_version_v>(g, 0, sdp_seed);
       if (n1 != 1 || en1 != 1)
         fail("semicolor-isolated", seed);
       check_legal("semicolor-isolated-legal", c1, n1, isolated, seed);
@@ -137,10 +142,10 @@ static void s84_semicolor_round(fuzz_state_t &st) {
     }
     { // the single edge : both faces 2-color it
       std::vector<std::vector<uintlen_t>> rows{{1}, {0}};
-      const auto f = make_basic_forest<pi_version_v>(rows);
-      auto [c1, n1] = color_graph_sdp<pi_version_v>(f, sdp_seed);
+      const auto g = make_basic_forest<pi_version_v>(rows);
+      auto [c1, n1] = color_graph_sdp<pi_version_v>(g, sdp_seed);
       auto [e1, en1] =
-          color_graph_sdp_exponential<pi_version_v>(f, 0, sdp_seed);
+          color_graph_sdp_exponential<pi_version_v>(g, 0, sdp_seed);
       if (n1 != 2 || en1 != 2)
         fail("semicolor-single-edge", seed);
       check_legal("semicolor-single-edge", c1, n1, rows, seed);
@@ -162,26 +167,26 @@ static void s84_semicolor_round(fuzz_state_t &st) {
         adj[u].push_back(v);
         adj[v].push_back(u);
       }
-      const auto f = make_basic_forest<pi_version_v>(adj);
-      auto [cols, cnt] = color_graph_sdp<pi_version_v>(f, sdp_seed);
+      const auto g = make_basic_forest<pi_version_v>(adj);
+      auto [cols, cnt] = color_graph_sdp<pi_version_v>(g, sdp_seed);
       auto [ecols, ecnt] =
-          color_graph_sdp_exponential<pi_version_v>(f, 0, sdp_seed);
+          color_graph_sdp_exponential<pi_version_v>(g, 0, sdp_seed);
       check_legal("semicolor-kms", cols, cnt, adj, seed);
       check_legal("semicolor-exp", ecols, ecnt, adj, seed);
       if (!(cnt >= 1 && cnt <= cn && ecnt >= 1 && ecnt <= cn))
         fail("semicolor-count-bounds", seed);
       // the determinism gate : the same seed , the same bits
-      auto [cols2, cnt2] = color_graph_sdp<pi_version_v>(f, sdp_seed);
+      auto [cols2, cnt2] = color_graph_sdp<pi_version_v>(g, sdp_seed);
       auto [ecols2, ecnt2] =
-          color_graph_sdp_exponential<pi_version_v>(f, 0, sdp_seed);
+          color_graph_sdp_exponential<pi_version_v>(g, 0, sdp_seed);
       if (cols2 != cols || cnt2 != cnt || ecols2 != ecols || ecnt2 != ecnt)
         fail("semicolor-determinism", seed);
       g_checks++;
       // the events face ( the named local above ) : both phase streams
       // fire , the report matches the plain pair
-      auto rep = color_graph_sdp_events<pi_version_v>(f, on_progress, sdp_seed);
+      auto rep = color_graph_sdp_events<pi_version_v>(g, on_progress, sdp_seed);
       auto erep = color_graph_sdp_exponential_events<pi_version_v>(
-          f, 0, on_progress, sdp_seed);
+          g, 0, on_progress, sdp_seed);
       if (pairs && (!pocs_events || !exp_events))
         fail("semicolor-events", seed);
       if (rep.colors != cols || rep.count != cnt || erep.colors != ecols ||
@@ -196,19 +201,19 @@ static void s84_semicolor_round(fuzz_state_t &st) {
       // rounds / tol variants -- every face rounds legally
       for (uintlen_t k_case : {uintlen_t(1), uintlen_t(2), uintlen_t(cn)}) {
         auto [kcols, kcnt] =
-            color_graph_sdp_exponential<pi_version_v>(f, k_case, sdp_seed);
+            color_graph_sdp_exponential<pi_version_v>(g, k_case, sdp_seed);
         check_legal("semicolor-exp-k", kcols, kcnt, adj, seed);
         if (!(kcnt >= 1 && kcnt <= cn))
           fail("semicolor-exp-k-count", seed);
       }
       for (double alpha_case : {1.0, 5.0, 20.0}) {
         auto arep = color_graph_sdp_exponential_events<pi_version_v>(
-            f, 0, dummy_lambda_t{}, sdp_seed, alpha_case, 0.05, 24, 1e-6);
+            g, 0, dummy_lambda_t{}, sdp_seed, alpha_case, 0.05, 24, 1e-6);
         check_legal("semicolor-exp-alpha", arep.colors, arep.count, adj, seed);
       }
       // the exp descent itself : the potential never rises past its start
       auto erep2 = color_graph_sdp_exponential_events<pi_version_v>(
-          f, 0, dummy_lambda_t{}, sdp_seed, 5.0, 0.05, 24, 1e-6);
+          g, 0, dummy_lambda_t{}, sdp_seed, 5.0, 0.05, 24, 1e-6);
       if (pairs && !(erep2.potential <= erep2.initial_potential))
         fail("semicolor-exp-monotone", seed);
       if (pairs && !erep2.rounds)
@@ -222,7 +227,7 @@ static void s84_semicolor_round(fuzz_state_t &st) {
       // is the DSATUR count ( the kernel face 's own answer ) .
       {
         const auto [glabels, gcount] =
-            semicolor_detail_ns::greedy_saturation_color_<pi_version_v>(f);
+            semicolor_detail_ns::greedy_saturation_color_<pi_version_v>(g);
         // the seed kernel 's own oracle : the labels legal on the clean arcs
         // , the count in [ 1 , n ]
         for (uintlen_t u = 0; u < cn; ++u)
@@ -239,7 +244,7 @@ static void s84_semicolor_round(fuzz_state_t &st) {
                 exp_alpha_schedule_e::high_to_low_v,
                 exp_alpha_schedule_e::low_to_high_v}) {
             auto rrep = color_graph_sdp_exponential_events<pi_version_v>(
-                f, 0, dummy_lambda_t{}, sdp_seed, 5.0, 0.05, 24, 1e-6,
+                g, 0, dummy_lambda_t{}, sdp_seed, 5.0, 0.05, 24, 1e-6,
                 init_case, sched_case);
             check_legal("semicolor-exp-seed-ramp", rrep.colors, rrep.count, adj,
                         seed);
@@ -280,7 +285,7 @@ static void s84_semicolor_round(fuzz_state_t &st) {
         // ( the empty-dead discipline : the dummy calls alone leave this
         // closure 's seeded branch dark )
         auto nrep = color_graph_sdp_exponential_events<pi_version_v>(
-            f, 0, on_progress, sdp_seed, 5.0, 0.05, 24, 1e-6,
+            g, 0, on_progress, sdp_seed, 5.0, 0.05, 24, 1e-6,
             exp_init_e::greedy_one_hot_v, exp_alpha_schedule_e::low_to_high_v,
             0.1);
         check_legal("semicolor-exp-seed-noise", nrep.colors, nrep.count, adj,
@@ -290,11 +295,11 @@ static void s84_semicolor_round(fuzz_state_t &st) {
         // own face ( the greedy seed + the low_to_high ramp + the noise
         // draws -- the stream 's every bit decides the answer )
         auto r1 = color_graph_sdp_exponential_events<pi_version_v>(
-            f, 0, dummy_lambda_t{}, sdp_seed, 5.0, 0.05, 24, 1e-6,
+            g, 0, dummy_lambda_t{}, sdp_seed, 5.0, 0.05, 24, 1e-6,
             exp_init_e::greedy_one_hot_v, exp_alpha_schedule_e::low_to_high_v,
             0.1);
         auto r2 = color_graph_sdp_exponential_events<pi_version_v>(
-            f, 0, dummy_lambda_t{}, sdp_seed, 5.0, 0.05, 24, 1e-6,
+            g, 0, dummy_lambda_t{}, sdp_seed, 5.0, 0.05, 24, 1e-6,
             exp_init_e::greedy_one_hot_v, exp_alpha_schedule_e::low_to_high_v,
             0.1);
         if (r1.colors != r2.colors || r1.count != r2.count ||
@@ -345,10 +350,10 @@ static void s84_semicolor_round(fuzz_state_t &st) {
       };
       const uintlen_t sizes[7] = {5, 4, 6, 10, k8, k16, 20};
       for (uintlen_t s{}; s < 7; ++s) {
-        const auto f = make_basic_forest<pi_version_v>(shapes[s]);
-        auto [cols, cnt] = color_graph_sdp<pi_version_v>(f, sdp_seed);
+        const auto g = make_basic_forest<pi_version_v>(shapes[s]);
+        auto [cols, cnt] = color_graph_sdp<pi_version_v>(g, sdp_seed);
         auto [ecols, ecnt] =
-            color_graph_sdp_exponential<pi_version_v>(f, 0, sdp_seed);
+            color_graph_sdp_exponential<pi_version_v>(g, 0, sdp_seed);
         check_legal("semicolor-shape-kms", cols, cnt, shapes[s], seed);
         check_legal("semicolor-shape-exp", ecols, ecnt, shapes[s], seed);
         if (!(cnt >= 1 && cnt <= sizes[s] && ecnt >= 1 && ecnt <= sizes[s]))
@@ -410,17 +415,17 @@ static void s84_semicolor_round(fuzz_state_t &st) {
       adj[1] = {0, 2};
       adj[2] = {1, 3};
       adj[3] = {2};
-      const auto f = make_basic_forest<pi_version_v>(adj);
-      auto [cols, cnt] = color_graph_sdp<pi_version_v>(f, sdp_seed);
+      const auto g = make_basic_forest<pi_version_v>(adj);
+      auto [cols, cnt] = color_graph_sdp<pi_version_v>(g, sdp_seed);
       auto [ecols, ecnt] =
-          color_graph_sdp_exponential<pi_version_v>(f, 0, sdp_seed);
+          color_graph_sdp_exponential<pi_version_v>(g, 0, sdp_seed);
       // the seeded face on the same junk rows : the DSATUR kernel skips
       // the junk target outright ( the labels legal on the clean arcs ) ,
       // the seeded descent + rounding ride the clean pairs only
       auto [glabels, gcount] =
-          semicolor_detail_ns::greedy_saturation_color_<pi_version_v>(f);
+          semicolor_detail_ns::greedy_saturation_color_<pi_version_v>(g);
       auto jrep = color_graph_sdp_exponential_events<pi_version_v>(
-          f, 0, dummy_lambda_t{}, sdp_seed, 5.0, 0.05, 24, 1e-6,
+          g, 0, dummy_lambda_t{}, sdp_seed, 5.0, 0.05, 24, 1e-6,
           exp_init_e::greedy_one_hot_v, exp_alpha_schedule_e::low_to_high_v);
       // the clean arcs stay legal ; the junk arc never colors anything
       if (cols[0] == cols[1] || cols[1] == cols[2] || cols[2] == cols[3] ||
@@ -443,5 +448,7 @@ static void s84_semicolor_round(fuzz_state_t &st) {
 } // namespace fuzz_ns
 } // namespace graph_fuzz_detail_ns
 } // namespace mjz::graph_ns::test_ns
+
+#pragma GCC diagnostic pop
 
 #endif

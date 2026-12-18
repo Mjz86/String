@@ -576,17 +576,21 @@ static bool regalloc_tests() {
         }
       }
     }
-    // greedy interference coloring agrees on validity :
+    // the compact linear-scan face agrees on validity ( the second
+    // current location face -- the one-pass sweep above , the packed
+    // spill-slot pass here ) :
     {
       std::vector<std::tuple<uintlen_t, bool, uintlen_t>> assigned2{};
-      auto [regs2, spills2] = assign_locations_greedy_coloring<pi_version_v>(
-          ranges, 2,
-          [&](uintlen_t, uintlen_t, uintlen_t source, bool is_reg,
-              uintlen_t idx) noexcept {
-            assigned2.emplace_back(source, is_reg, idx);
-          });
+      auto [regs2, spills2] =
+          assign_locations_linear_scan_compact<pi_version_v>(
+              ranges, 2,
+              [&](uintlen_t, uintlen_t, uintlen_t source, bool is_reg,
+                  uintlen_t idx) noexcept {
+                assigned2.emplace_back(source, is_reg, idx);
+              });
       MJZ_TEST_SSA_OPT_CHECK(assigned2.size() == ranges.size());
       MJZ_TEST_SSA_OPT_CHECK(regs2 <= 2);
+      std::ignore = spills2;
     }
     // debug remap : keep only the sources that stay live ( say , the even
     // ids ) , remap and check the compaction + the row remapping .

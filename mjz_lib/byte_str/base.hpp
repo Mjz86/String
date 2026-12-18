@@ -21,6 +21,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 */
 
+#include "../optional_ref.hpp"
 #include "../restricted_arguments.hpp"
 #include "../versions.hpp"
 #ifndef MJZ_BYTE_STRING_base_LIB_HPP_FILE_

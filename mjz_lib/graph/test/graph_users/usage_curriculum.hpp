@@ -228,8 +228,8 @@ inline int run_curriculum_planner() {
   for (uintlen_t v = 0; v < k_course_count; ++v)
     if (!cyclic[v] && int(seq[v]) != memo[v])
       schedule_matches_oracle = false;
-  for (int s = 1; s <= noncircular_semesters; ++s) {
-    std::printf("    semester %d:", s);
+  for (size_t s = 1; s <= size_t(noncircular_semesters); ++s) {
+    std::printf("    semester %zu:", s);
     for (uintlen_t v : semesters[s])
       std::printf(" %s", name(v));
     std::printf("\n");

@@ -199,10 +199,10 @@ static void s80_opt_table_faces(fuzz_state_t &st) {
         for (uintlen_t v = 0; v < nv; ++v) {
           const auto row = rows[v];
           for (uintlen_t k = 0; k + 1 < row.size(); ++k)
-            if (uintlen_t(row[k]) >= uintlen_t(row[k + 1]))
+            if (uintlen_t(row[intlen_t(k)]) >= uintlen_t(row[intlen_t(k) + 1]))
               fail("interference-sorted", seed);
           for (uintlen_t k = 0; k < row.size(); ++k)
-            got.insert({v, uintlen_t(row[k])});
+            got.insert({v, uintlen_t(row[intlen_t(k)])});
         }
         if (got != want)
           fail("interference-twin", seed);
