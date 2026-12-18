@@ -278,12 +278,14 @@ MJZ_CX_FN void rename_ssa_callbacks(
     auto &&observe_node_event_begin_view, auto &&observe_node_event_end_view,
     auto &&observe_edge_view, auto &&start_block, auto &&children_block,
     auto &&end_block, auto &&push_log, auto &&pop_log) noexcept requires
-    requires(const generic_index_range_placeholder_t<version_v> &top_view,
-             bi_edge_id_t<version_v> edge, uintlen_t source_index,
-             uintlen_t phi_index, uintlen_t block_index, uintlen_t event_index,
-             uintlen_t reach, uintlen_t var_index, uintlen_t pred_slot,
-             uintlen_t new_source_index, uintlen_t old_source_index,
-             uintlen_t word_count) {
+    requires(
+        MJZ_IGNORE_CODE(const generic_index_range_placeholder_t<version_v> &)
+            MJZ_VIEW_AS_CODE(auto &&) top_view,
+        bi_edge_id_t<version_v> edge, uintlen_t source_index,
+        uintlen_t phi_index, uintlen_t block_index, uintlen_t event_index,
+        uintlen_t reach, uintlen_t var_index, uintlen_t pred_slot,
+        uintlen_t new_source_index, uintlen_t old_source_index,
+        uintlen_t word_count) {
   { allocate_zeroinit_words(+word_count) }
   noexcept->mutable_index_iter_c;
   { deallocate_words(allocate_zeroinit_words(+word_count), +word_count) }
@@ -650,7 +652,8 @@ MJZ_CX_FN void rename_ssa(
     auto &&observe_node_event_begin_view, auto &&observe_node_event_end_view,
     auto &&observe_edge_view, auto &&start_block, auto &&children_block,
     auto &&end_block, auto &&push_log, auto &&pop_log) noexcept requires
-    requires(generic_index_range_placeholder_t<version_v> top_view,
+    requires(MJZ_IGNORE_CODE(generic_index_range_placeholder_t<version_v>)
+                 MJZ_VIEW_AS_CODE(auto &&) top_view,
              bi_edge_id_t<version_v> edge, uintlen_t source_index,
              uintlen_t phi_index, uintlen_t block_index, uintlen_t event_index,
              uintlen_t reach, uintlen_t var_index, uintlen_t pred_slot,

@@ -54,7 +54,8 @@ MJZ_CX_FN uintlen_t resolve_parallel_copies(uintlen_t pair_count,
                                             auto &&emit_move) noexcept requires
     requires(edge_id_t<version_v> arc, uintlen_t pair_index,
              uintlen_t sequence_index,
-             generic_index_range_placeholder_t<version_v> cycle_locations) {
+             MJZ_IGNORE_CODE(generic_index_range_placeholder_t<version_v>)
+                 MJZ_VIEW_AS_CODE(auto &&) cycle_locations) {
   { get_dst(+pair_index) }
   noexcept->std::same_as<uintlen_t>;
   { get_src(+pair_index) }
@@ -148,8 +149,8 @@ destroy_ssa(const basic_forest_t<version_v, Rsu> &succs_of_block,
     requires(uintlen_t phi_index, uintlen_t location_index,
              bi_edge_id_t<version_v> edge, uintlen_t block_index,
              uintlen_t var_index, uintlen_t sequence_index,
-
-             generic_index_range_placeholder_t<version_v> cycle_sources) {
+             MJZ_IGNORE_CODE(generic_index_range_placeholder_t<version_v>)
+                 MJZ_VIEW_AS_CODE(auto &&) cycle_sources) {
   { phi_operand_source_of(+phi_index, edge) }
   noexcept->std::same_as<uintlen_t>;
   { phi_source_of(+phi_index) }

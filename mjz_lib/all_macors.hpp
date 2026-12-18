@@ -1385,6 +1385,10 @@ use when "ccoro.hpp" is included
 #define MJZ_MCC_assert(expression_E)                                           \
   MJZ_MCC_ugly_cerr_assert_impl(expression_E, false)
 
+#define MJZ_IGNORE_CODE(X) X
+
+#define MJZ_VIEW_AS_CODE(X)
+
 }; // namespace mjz
 
 #endif // !MJZ_string_lib_macros_HPP_FILE_

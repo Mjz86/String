@@ -382,6 +382,7 @@ MJZ_CX_FN zeros_view_t<version_v> make_zeros_view(uintlen_t n) noexcept {
 }
 
 template <version_t version_v>
+// NOT A REAL TYPE ARG , use auto&& index_range
 using generic_index_range_placeholder_t =
     std::ranges::transform_view<std::ranges::iota_view<uintlen_t, uintlen_t>,
                                 zero_transform_of_t<version_v>>;
