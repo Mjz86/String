@@ -71,6 +71,159 @@ now runs here .
   ( or the CLI ) -- the session archives in the delivery dir come
   from it .
 
+### the binary-inspection suite ( the 58abc2a round : ghidra + objdump + the stats spell )
+
+- the disassembler floor : binutils objdump ships on the box ( the
+  per-kernel stats spell : objdump -d -l --no-show-raw-insn + a
+  python pass over the k_* symbols -- insns / loads / stores / jcc
+  / backjumps / calls / vector / muldiv ; the spell lives at
+  scripts/bininspect/extract_stats.py in the session archive ,
+  the harness pattern at scripts/bininspect/g1_substrate.cpp :
+  extern "C" noinline wrappers , an LCG so nothing folds , a
+  volatile sink so nothing elides ) .
+- llvm-objdump : rides the LLVM debs ( the llvm-19 PACKAGE is
+  the one that carries it -- clang-19 + libclang-cpp19 +
+  libclang-common-19-dev alone do NOT ; add llvm-19 to the
+  four-deb spell ) .
+- ghidra 12.2 ( the decompiler ) : the github release zip (
+  570 MB ) + a JDK 25 ( ghidra 12 REQUIRES 25+ ; the box 's
+  openjdk-21 is " unsupported " -- the Temurin 25 tarball via
+  the adoptium API , rootless ) :
+
+    curl -sL -o ghidra.zip "https://github.com/NationalSecurityAgency/ghidra/releases/download/Ghidra_12.2_build/ghidra_12.2_PUBLIC_20261016.zip"
+    unzip -q ghidra.zip
+    curl -sL -o jdk25.tar.gz "https://api.adoptium.net/v3/binary/latest/25/ga/linux/x64/jdk/hotspot/normal/eclipse"
+    mkdir jdk && tar -xzf jdk25.tar.gz -C jdk --strip-components=1
+    JAVA_HOME=$PWD/jdk ./ghidra_12.2_PUBLIC/support/analyzeHeadless <projdir> <name> \
+      -import <binary> -scriptPath <dir> -postScript DecompK.java <out.c>
+
+  ( DecompK.java decompiles every k_* kernel to C -- it rides
+  the session archive at scripts/bininspect/DecompK.java ) .
+  NOTE the box 's 3 GB RAM : headless analysis of a 5 MB binary
+  takes ~2 min ALONE -- never alongside a compile ; the github
+  /releases page is JS-rendered ( the asset URL comes from the
+  expanded_assets/<tag> endpoint , not the page HTML ) .
+- the honest tool verdict : objdump + the stats tables answered
+  every codegen question the round asked ( the entries cite them )
+  ; ghidra 's decompiler earned its keep on ONE spot-check per
+  family at most -- install it for the decompiled-C view , not
+  for the counts .
+
+### the decompile PROCESS ( the 216cbe9 prettified-artifacts round -- the
+full pipeline , end to end , so a future session can redo it )
+
+THE PIPELINE ( six stations ) :
+
+1. THE HARNESS ( per lib family ) : one .cpp per family in
+   scripts/bininspect/ -- ` extern "C" __attribute__((noinline))
+   uint64_t k_<name>(...) ` wrappers , each calling 1-2 lib faces
+   with CONCRETE types ; the inputs built at RUNTIME by an LCG (
+   ` lcg_s = lcg_s * 6364136223846793005ull +
+   1442695040888963407ull ; return lcg_s >> 33 ` -- the compiler
+   cannot fold them ) ; every result lands in a global
+   ` volatile uint64_t ` sink ( nothing elides ) ; thin predicates
+   looped rep 8+ . the k_ names ARE the symbol table handles --
+   everything downstream keys off them .
+
+2. THE BUILD ( both compilers ) : g++ -std=c++2a -O3 -g
+   -march=native AND the clang-19 spell ( -fconstexpr-steps
+   -fexperimental-library -lstdc++ ) . the -g IS the payload ( the
+   DWARF feeds ghidra 's types + the objdump line info ) . the
+   binaries must RUN exit 0 ( a parity exit 1 from the sink '
+   s checksum is FINE -- it is data , not a crash ; do not let a
+   ` && ` chain mistake it for a failure and skip the next build
+   -- this exact slip once cost the gcc side a whole rebuild ) .
+
+3. THE STATS PASS : python3 scripts/bininspect/extract_stats.py
+   <binary> <outdir> -- the per-kernel table ( insns / loads /
+   stores / jcc / backjumps / calls / vector / muldiv ) + one
+   raw .asm per kernel . CAVEAT : the table counts only the
+   k_ WRAPPER 's own body -- both compilers outline big template
+   faces into weak bodies the wrapper calls ; when an entry needs
+   the true kernel numbers , walk the call graph ( the agents '
+   merge_outlined.py / face_stats.py shape ) or disassemble the
+   outlined symbol directly .
+
+4. THE GHIDRA PASS ( the raw C ) : analyzeHeadless per binary
+   into a FRESH project dir ( mkdir it first -- analyzeHeadless
+   aborts on a missing dir ) with DecompK.java as the postScript
+   ( it decompiles every k_* function to C ) :
+     rm -rf projX && mkdir projX && JAVA_HOME=/tmp/ghidra/jdk \
+       ./ghidra_12.2_PUBLIC/support/analyzeHeadless /tmp/ghidra/projX pX \
+       -import <binary> -scriptPath <the scripts dir> \
+       -postScript DecompK.java /tmp/ghidra/gN_decomp.c
+   THE 60-SECOND TRAP : DecompK decompiles with a 60s-per-function
+   budget -- the WIDEST kernel of the round ( k_use_lists , 1382
+   insns ) was silently LOST to it ( the file came back 12/13 ,
+   no error ) ; the re-decompile with the budget raised to 900s
+   recovered it . CHECK THE KERNEL COUNT against the harness 's
+   k_ count -- a silent missing kernel is a missing kernel .
+   RUN IT ALONE ( 3 GB box : ~2 min per 5 MB binary ; never
+   alongside a compile ) .
+
+5. THE SPLIT : the raw decomp .c is megabytes -- ONE FILE PER
+   KERNEL or nothing downstream can read it :
+     re.split(r'(?m)^// ==== (\w+) \(', text)  ->  <family>__<k>.c
+   ( the split script rides scripts/bininspect/ ; the same split
+   feeds the prettify agents AND any future re-pass ) .
+
+6. THE PRETTIFY PASS ( the author 's actual ask : " fixing the
+   naming and stuff , so its actual C " + comments ) : agents ,
+   ONE FAMILY FILE PER AGENT , reading the SPLIT files one at a
+   time ( the multi-MB unsplit files are what killed the first
+   fleet -- an agent that reads a 2 MB file dies on its own
+   context ) . the pass : rename the uVar/local junk to names
+   derived from what each variable DOES + the harness 's own names
+   + surviving DWARF names ; undefined -> uint64_t/int64_t/size_t
+   ; int bools -> bool ; STL internals as /* comments */ ; gotos
+   kept when the knot resists a clean spelling ; NOTHING invented
+   ( uncertain names get /* name? */ ) . the agent ALSO writes the
+   per-kernel header : what it measures , the lib faces , the
+   one-line ALGO codegen verdict .
+
+THE VERIFICATION STATION ( do not skip ) : the prettify pass is
+generative -- it WRITES C , so it can mis-prettify . this round '
+s audit pass found real defects in the prior agents ' files :
+reserve-block sizes off by n+1 , wave-loop entry tests inverted ,
+DSU union-by-rank tie directions flipped , an MCS bucket
+off-by-one that wrote past the arena , a missing symmetric-mirror
+store , a NULL-dereference spelling , wrong stack-frame arity .
+the discipline : every file re-verified kernel-by-kernel against
+the raw dump + the harness source + the lib header BEFORE it
+ships ; the C files compile ( gcc -std=c11 -fsyntax-only ) as
+the smoke test ; the folder README carries the provenance + the
+kernel->face map . the artifacts ride the 7z UNCOMMITTED ( the
+author 's own ruling : he strips them from history ; the folder
+is gitignored ) .
+
+### gcov ( the author 's 7f85367 ask : the install + usage tip )
+
+- install : NOTHING to install -- the box 's g++ 14.2 SHIPS the
+  gcov suite ( /usr/bin/gcov + gcov-dump + gcov-tool , the
+  gcc-14 package carries them ; a rootless pip/apt fallback does
+  not exist for gcov -- it rides the compiler ) . clang 's twin
+  rides the llvm debs ( llvm-profdata + llvm-cov ) -- the same
+  /tmp/clang19 prefix carries them .
+- usage ( the header-only-lib spell , gcc side ) : compile the
+  driver TU with ` --coverage ` at -O0 ( line attribution is
+  honest there ; -O2 merges lines and the per-line counts lie ) ,
+  run it once , then read the .gcda :
+
+    g++ -std=c++2a -O0 -g --coverage /tmp/probe/agg.cpp -o /tmp/probe/agg
+    /tmp/probe/agg                       # writes agg-agg.gcda next to the binary
+    cd /tmp/probe && gcov agg-agg.gcda   # the TU 's own report ;
+                                         # every included lib header gets its
+                                         # own <header>.hpp.gcov line report
+
+- the header-only caveat : the .gcov files land in the RUN
+  directory named after the INCLUDED headers ( mjz_lib/graph/...
+  paths in the notes file ) -- ` gcov -o . ` from the run dir
+  picks them all up ; the COVERAGE.md snapshot ( 95.21 % ) came
+  from exactly this spell over the aggregate TU .
+- the no-clean-run trap : a stale .gcda from a PREVIOUS run
+  silently merges into the next report ( --coverage APPENDS ) --
+  ` rm -f *.gcda *.gcno ` between runs or the counts lie .
+
 ### the driver pattern ( the author 's 0066d10 : the repo keeps .hpp
 only -- the tiny .cpp wrapper is never kept -- the minimal recipe )
 

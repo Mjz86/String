@@ -800,9 +800,8 @@ template <version_t version_v = version_t{}>
 MJZ_CX_FN std::vector<uintlen_t>
 make_copy_rename(uintlen_t var_count,
                  const auto &ordered_dest_src_pair_range) noexcept {
-  // isomorphic to build_copy_rename unless given junk
   std::vector<uintlen_t> def_of_ssa = make_index_vector_range(var_count);
-  bool dsu_root_of_ssa_def =
+  auto dsu_root_of_ssa_def =
       [&](const uintlen_t dest_var) noexcept -> uintlen_t {
     auto is_unreducibles_def_ssa = [&](uintlen_t var) noexcept {
       return var == uintlen_t(-1) || def_of_ssa[var] == uintlen_t(-1) ||
@@ -843,7 +842,6 @@ template <
 MJZ_CX_FN std::vector<uintlen_t>
 calculate_live_defs(const graph_ns::basic_forest_t<version_v, R> &args_of_def,
                     const root_sites_t &root_defs) noexcept {
-  // isomorphic to calculate_live_sites
   return calculate_iterated_dominance_frontiers_given_dominance_frontiers<
       version_v>(args_of_def, std::span<const uintlen_t>{}, root_defs);
 }

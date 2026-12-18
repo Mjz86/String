@@ -31,7 +31,7 @@
 #include "usage_bakery.hpp"
 #include "usage_dumbwaiter.hpp"
 #include "usage_observatory.hpp"
-#include "usage_patchbay.hpp"
+#include "usage_patchbay.hpp" // FIRST ( the knob rule above )
 #include "usage_slotcar.hpp"
 
 namespace mjz::users_ns {

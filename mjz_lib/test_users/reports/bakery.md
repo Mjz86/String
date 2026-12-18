@@ -110,11 +110,13 @@ session re-derived all of them first and they held.
    view of the stack buffer. Every implace substring comes back **silently
    EMPTY** (length 0, `is_error()` false). Workaround in the demo:
    `roster.get()(5,9)` (the plain `basic_str_t` slice) works fine.
-2. `byte_str/formatting/print.hpp:391-395` — free `vformatln_to` forwards to
+2. `byte_str/formatting/print.hpp:391-395` — free `vformatln_to` forwarded to
    `print_t::vformat_to` instead of `print_t::vformatln_to`, so the promised
-   newline is **lost** in the runtime spelling (`vformatln_to` → `"x1"`,
-   `formatln_to` → `"x1\n"`). Same family: `vformatlna_to` (:416-422) forwards
-   to `vformata_to` (:420). Both pinned as checks 38-39 of the demo.
+   newline was **lost** in the runtime spelling (`vformatln_to` → `"x1"`,
+   `formatln_to` → `"x1\n"`). Same family: `vformatlna_to` (:416-422) forwarded
+   to `vformata_to` (:420). **FIXED** (the 12-19 session: both free v faces
+   now forward to their ln members; the two checks flipped from BUG PINNED to
+   FIXED and pin `"x1\n"` on all four faces).
 3. Divergence, not bug-graded: `byte_str/traits.hpp:3688-3697` strips trailing
    zeros (and a dangling '.') in the fixed float path, so `"{:.2f}"` of 3.5 is
    `"3.5"`, not `"3.50"` (std::format/printf say `"3.50"`). Pinned as the

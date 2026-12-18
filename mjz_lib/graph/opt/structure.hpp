@@ -24,6 +24,7 @@ SOFTWARE.
 #ifndef MJZ_SRC_OPT_structure_FILE_
 #define MJZ_SRC_OPT_structure_FILE_
 #include "../dom.hpp"
+#include "../idf.hpp"
 #include "../loop.hpp"
 #include "../search.hpp"
 #include "base.hpp"

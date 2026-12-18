@@ -608,32 +608,30 @@ inline int run_bakery() noexcept {
             "the ostream face",
             good && file_bytes == "ORDER ORD01  items= 7 total=$22.20\n");
     }
-    // print.hpp's free faces: formatln_to appends the newline; vformatln_to
-    // does NOT -- a real bug (print.hpp:391-395: vformatln_to forwards to
-    // vformat_to instead of print_t::vformatln_to). this check PINS the
-    // actual (buggy) behavior.
+    // print.hpp's free faces: the vformatln_to / vformatlna_to newline bug
+    // is PAID ( they now forward to the ln members -- print.hpp:391-396 /
+    // :417-423 , the fix of the 12-18 finding ) . these checks PIN the
+    // corrected behavior : every ln face appends the newline .
     {
       str_t o1{}, o2{};
       std::ignore = formatln_to(o1, "x{}"_fmt, 1);
       std::ignore = vformatln_to<version_v>(o2, view_t{"x{}", 3}, 1);
-      check("BUG PINNED (print.hpp:394): formatln_to -> \"x1\\n\" (newline "
-            "added) but vformatln_to -> \"x1\" (newline LOST)",
-            bytes_of(o1) == "x1\n" && bytes_of(o2) == "x1");
+      check("FIXED (print.hpp:394): formatln_to and vformatln_to both -> "
+            "\"x1\\n\" ( the ln contract holds on the free v face )",
+            bytes_of(o1) == "x1\n" && bytes_of(o2) == "x1\n");
     }
-    // the alloc-flavored twin of the same bug (print.hpp:416-422):
-    // vformatlna_to forwards to vformata_to, so its newline is lost too,
-    // while formatlna_to (print.hpp:424-428) keeps it. pinned the same way.
+    // the alloc-flavored twin of the same family -- fixed the same way
+    // ( vformatlna_to now forwards to the ln member ) . pinned the same
+    // way : both faces keep the newline .
     {
       str_t q1{}, q2{};
       std::ignore = formatlna_to<version_v>(
           allocs_ns::alloc_base_ref_t<version_v>{}, q1, "x{}"_fmt, 1);
       std::ignore = vformatlna_to<version_v>(
           allocs_ns::alloc_base_ref_t<version_v>{}, q2, view_t{"x{}", 3}, 1);
-      check(
-          "BUG PINNED (print.hpp:420, same family): formatlna_to -> \"x1\\n\" "
-          "but vformatlna_to -> \"x1\" (newline lost; forwards to "
-          "vformata_to)",
-          bytes_of(q1) == "x1\n" && bytes_of(q2) == "x1");
+      check("FIXED (print.hpp:420, same family): formatlna_to and "
+            "vformatlna_to both -> \"x1\\n\"",
+            bytes_of(q1) == "x1\n" && bytes_of(q2) == "x1\n");
     }
     // the error face of vformat: a field with no argument materializes the
     // error text as the result (encoding stays ascii, is_error()==false).
@@ -661,8 +659,8 @@ inline int run_bakery() noexcept {
   std::printf("\n== 7. formatting faces: numbers, ranges, named args ==\n");
   {
     char o1[16]{}, o2[16]{}, o3[16]{}, o4[16]{}, o5[16]{};
-    std::snprintf(o1, sizeof(o1), "%#x", 255);
-    std::snprintf(o2, sizeof(o2), "%x", 255);
+    std::snprintf(o1, sizeof(o1), "%#x", 255u);
+    std::snprintf(o2, sizeof(o2), "%x", 255u);
     std::snprintf(o3, sizeof(o3), "%+.0d", -5);
     std::snprintf(o4, sizeof(o4), "%+.0d", 5);
     std::snprintf(o5, sizeof(o5), "% .0d", 5);

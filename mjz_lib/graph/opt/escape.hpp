@@ -23,6 +23,7 @@ SOFTWARE.
 
 #ifndef MJZ_SRC_OPT_escape_FILE_
 #define MJZ_SRC_OPT_escape_FILE_
+#include "../search.hpp"
 #include "base.hpp"
 
 MJZ_EXPORT

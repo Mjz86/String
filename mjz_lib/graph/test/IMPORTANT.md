@@ -70,6 +70,18 @@ clang++ -std=c++2a -O3   -g   -fconstexpr-steps=55555555 -fexperimental-library 
 
 ## common pitfalls ( DO NOT REMOVE)( MAY ADD ENTRIES):
 
+THE SUBAGENT-LAUNCH FETCH RULE ( the author 's 5dc1465 + b9ce9e8 asks ,
+enforced after his 8c5738b scolding -- " i told u to pull upstream before
+and after agent launch , why did u ignore me :( " ) : FETCH ORIGIN
+IMMEDIATELY BEFORE EVERY SUBAGENT LAUNCH AND AGAIN RIGHT AFTER THE FLEET
+RETURNS -- the author watches the sessions live and lands task commits
+DURING the agents ' window ; a fleet that launches stale answers asks that
+arrived before it started , and the scolding was earned by exactly that
+( the binary-inspection round 's first four agents ran while 13 upstream
+commits sat unread ) . the gate fetches ( session start / end / each
+commit / before fuzz ) do NOT cover the fleet 's window -- the launch +
+return fetches are their own separate obligation .
+
 THE ABSOLUTE-INCLUDE BAN ( the author 's 12582f7 ask ) : a quoted
 include must be a TRUE RELATIVE path from the including file --
 `graph/csr.hpp` from a test header only resolves with an -I flag ( the
