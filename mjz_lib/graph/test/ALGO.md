@@ -147,6 +147,22 @@ NOTE ( the author 's 9973b94 , per his 711c07e " btw document stuff! " ) : the r
 - style: canon.
 - verified: s90 ( the strictly-increasing brute oracle on the dirty draws , the post-canonicalize flag pair ) + the 9973b94 re-read of the flag 's semantics .
 
+#### `basic_forest_t::is_undirected_graph(bool can_have_equal_edges = false)` -- line 259 ( the author 's 5896cfe )
+- summary: the symmetric-mirror predicate : `invariant()` AND every arc u -> to has its reverse incidence in to 's row -- `count(get_toes_of(to), u)` over the raw ( unsorted ) row ; a zero count answers false ( the missing mirror ) , and with `can_have_equal_edges == false` a count over one answers false too ( the multiplicity mismatch -- u -> to twice mirrored once is NOT simple-undirected ) . every junk target answers false first ( the row walk checks `to < node_count` before the reverse probe ).
+- complexity: O ( V + E · max-deg ) worst case -- the reverse probe walks the FULL target row every time ( a star graph pays O ( V · E ) ) ; the early exit on the first missing mirror keeps the typical case one walk per arc.
+- strengths: works on UNSORTED rows ( the plain mirror check the mechanical builders answer ) ; the multiplicity-honest simple-undirected verdict ( the default ) ; the junk check rides the same loop.
+- weaknesses: the reverse probe is a linear count -- the make_inv + lockstep-merge spell ( one O ( V+E ) transpose , both rows walked in step , multiplicity-honest ) is the O ( V+E ) answer the sorted twin approximates ; zero in-tree callers today ( the author 's 557169d question -- the design call is his ) .
+- style: canon -- the predicate family 's plain member.
+- verified: the s90 round 's mirror oracle on the symmetric shapes ( the plain builders ' symmetric-closure answers answer true , one-sided deletions answer false ) .
+
+#### `basic_forest_t::is_canon_undirected_graph(bool can_have_equal_edges = false)` / `is_sorted_unique_undirected_graph(bool can_have_equal_edges = false)` -- lines 281 / 284 ( the author 's 5896cfe )
+- summary: the canonical twin : forwards to `is_sorted_unique_graph` ( every row sorted -- with the parallel-arc flag choosing the comparator ) then the same mirror walk with `equal_range` over the SORTED target row ( the binary-search reverse probe , no full-row count ) ; the same zero / multiplicity verdicts as the plain face.
+- complexity: O ( V + E · log ( max-deg ) ) worst case ( the sortedness sweep + the per-arc equal_range probes ) -- the sorted rows ' discount over the plain face 's linear count.
+- strengths: the probe the canonical form buys ( equal_range vs count ) ; the same parallel-arc flag contract as the directed pair.
+- weaknesses: the sortedness precondition ( the plain face answers the UNSORTED build -- this pair does not ) ; zero in-tree callers today ( the design call is the author 's ) .
+- style: canon -- the forwarder + the sorted twin , the directed pair 's own shape.
+- verified: the s90 round 's mirror oracle on the canonicalized symmetric shapes ( the pair answers what the directed pair answers plus the mirror ) .
+
 #### `basic_forest_t::get_row_of(node_i)` -- line 270 ( the author 's 5896cfe )
 - summary: the row read in the graph vocabulary -- forwards to `get_toes_of`.
 - complexity: O(1) view construction.
@@ -628,12 +644,12 @@ NOTE ( the author 's 9973b94 , per his 711c07e " btw document stuff! " ) : the r
 - verified: s90 ( vs `make_basic_forest` over the hand-filtered rows , byte-identical edges + nodes_index ).
 
 #### `filtered_make_basic_inv_forest<version_v>(range_of_range[, node_count])` -- lines 835 / 845 ( the author 's 5896cfe )
-- summary: the transpose builders over filtered rows : the no-count face drops `none_v` only , the counted face drops every `to >= node_count` -- the junk guard the plain transpose lacks , folded into the filter.
+- summary: the transpose builders over filtered rows : both faces drop every junk target -- the counted face by the explicit `to < node_count` pred , the no-count face by delegating to the counted one with `distance(range_of_range)` ( every target at or past the row count is junk , the none sentinel included ) .
 - complexity: the transpose cost over the filtered rows.
-- strengths: the counted face IS the guarded transpose ( junk targets must never ride a kernel that indexes rows by target ) ; both ride the same callback kernel.
-- weaknesses: the no-count face leaves the junk discipline to the caller -- the trap the counted face exists to avoid ( this entry is the note ).
+- strengths: BOTH faces are the guarded transpose ( junk targets must never ride a kernel that indexes rows by target ) -- the no-count face 's delegation closes the OOB the default `none_v`-only pred once left ( the ASAN-confirmed write past the arena ) ; both ride the same callback kernel.
+- weaknesses: none material ( the delegation pays one `distance` walk ).
 - style: canon.
-- verified: s90 ( both faces vs the hand-filtered oracles , the degenerate shapes ).
+- verified: s90 ( both faces vs the hand-filtered oracles , the degenerate shapes ) + the ASAN repro of the old no-count face ( rows `{{0,5}}` wrote past the arena ) now answers the guarded build .
 
 #### `make_basic_undirect_forest_from_directed<version_v>(range_of_range, node_count, edge_map_callback, node_size_callback, param_callback)` -- line 655 ( the author 's 0f4fd3a family , the plain faces 51b4242 )
 - summary: the symmetric-closure CSR kernel : every directed edge u -> v materializes TWICE -- v in u 's row and u in v 's row -- by the counting-fill discipline ( the degree pass counts both incidences , the exchange-prefix pass turns degrees into row begins , the fill pass writes both slots per edge ) . the callback contract : node_size_callback( node , degree ) walks nodes 0..n-1 in order ; param_callback( node_count , 2 * edge_count ) fires once with the whole shape ; edge_map_callback( old_e , fwd_e , inv_e ) fires per directed edge in row-major scan order -- old_e the scan ordinal , fwd_e the flat slot where v landed in u 's row , inv_e the flat slot where u landed in v 's row ( a self loop u -> u : the inv slot first , the fwd slot second , both in u 's row ) .
@@ -1547,7 +1563,7 @@ Bidirectional, two-direction-slot dependency graph: each node stores `directed_s
 - converts an applied id into a `previous_states_t` signal by passively latching both directions. O(1). style: canon.
 
 #### `run_one_callback(fn)` -- line 871 / `run_all_callback(limit, fn)` -- lines 883
-- requires-clause'd faces over run_resolution_queries; run_all loops while limit and events pending, returns remaining limit.
+- requires-clause'd faces over run_resolution_queries; run_all loops while limit and events pending, returns remaining limit. THE CLAUSE now spells the kernel 's REAL argument type -- `node_id_view_t_<version_v>` ( the to_node_id_fn_ transform view over the applied list , the zero_transform_of_t pattern ) , not the span the old clause claimed ( a span-typed callback passed the clause then died inside run_resolution_queries ' static_assert -- the lying-clause class ; the same honest spelling landed in udeps and rdeps ) .
 - complexity: O(waves × (K+E_K)).
 - style: canon — requires-clause callback contract exactly per canon; but verbatim duplicated in udeps:585/597 and rdeps:361/373.
 
@@ -1605,15 +1621,16 @@ Shared storage backend for the family: `base_node_id_t` handle, `base_edges_ids_
 - summary: bump-allocate at arena end (resize by exact_cap) or pop smallest fitting free bucket (`mask & ~(cap_ceil-1)` countr_zero); returns signed index (negative = explicit capacity field); writes capacity-1 field when needed.
 - complexity: O(1) amortized (vector resize), O(1) free-list path.
 - strengths: exact-fit bump allocation avoids bucket waste; mask compare at 177 correctly detects "no bucket >= cap_ceil".
-- weaknesses: overflow assert at 180-181 (`0 < intlen_t(size+1)`) is the only guard; three return paths with different index sign conventions.
+- weaknesses: the assert pair ( the size wrap + the exact_cap <= 2^63 ceiling -- the bit_ceil overflow boundary would walk connections_free_list_heads[64] OOB ) is the only guard; three return paths with different index sign conventions.
 - style: partial.
 
 #### `reserve_edge_list(extra_later)` -- line 204 / `reserve_connections_list(reserve_val)` -- line 212 / `edge_reserve_all(v)` -- line 215 / `get_expected_edges_per_node()` -- line 218
 - vector reserve with `*2+2` growth heuristic and +32 pad; per-node edge expectation setter/getter. O(n). style: canon (allocation optimization).
 
 #### `reserve_edge_list_impl(&new_direct, new_capacity, &implicit_field)` -- line 222
-- summary: grow a slab: allocate new, copy elements one-by-one through the arena (loop 235-238), deallocate old.
+- summary: grow a slab: allocate new, copy elements one-by-one through the arena (loop 235-238), deallocate old. THE EARLY-RETURN branch ( new_capacity <= old_capacity -- no allocation happens ) now clears the by-ref `implicit_field` BEFORE returning : the caller 's negation ( edge_list_expand 's tail ) then never re-encodes a slab that kept its standing capacity -- the stale-flag sign flip that once turned a live slab 's length negative ( the capacity field disagrees , the delete frees the wrong span , a later push walks the promotion branch into an EMPTY connections view ) .
 - complexity: O(old_count) time (derived from copy loop).
+- strengths: one line answers the arena 's worst corruption path ( forced pushes with standing capacity ) ; the engines ' 3-arg path never hit it ( the exchange-bumped heuristic forces a real realloc ) , the arena 's public face did .
 - weaknesses: `prefer_cap` (230) is assigned but only used in the `implicit_field &= prefer_cap == new_capacity` line 239 — new_capacity is never modified, so that clause is dead-ish/always-true as written; suspicious code, flagged not fixed.
 - style: partial.
 
@@ -1622,19 +1639,23 @@ Shared storage backend for the family: `base_node_id_t` handle, `base_edges_ids_
 - complexity: O(count) on realloc path, else O(1). style: partial.
 
 #### `edge_list_push_back(&direct, push_val, force_realloc=false)` -- line 259
-- summary: fast path (263-271): when exactly full and count+1 is a pow2, flip to explicit capacity field in place via `~begin` — no realloc; else edge_list_expand.
+- summary: fast path (263-271): when exactly full and count+1 is a pow2, flip to explicit capacity field in place via `~begin` — no realloc; else edge_list_expand. THE PROMOTION PREPENDS : the field slot becomes data[0] and the pushed value lands at the FRONT of the slab ( connection lists are UNORDERED SETS -- the span order after a promotion is [ new , old... ] , pinned by the netlist usage 's E-series ) .
 - complexity: O(1) amortized.
 - strengths: the in-place implicit→explicit capacity promotion is genuinely clever arena work.
 - weaknesses: the `~begin` trick is one comment-free line (268).
 - style: partial.
 
-#### `edge_list_delete(old_direct)` -- line 277
-- deallocate_connections passthrough. O(1). style: canon.
+#### `edge_list_delete(&old_direct)` -- line 277
+- summary: the delete takes the descriptor BY REFERENCE and resets it ( begin = 0 , length = 0 ) after returning the slab to the free list -- the caller 's stale descriptor can never alias a recycled block again ( the double-delete / stale-slab hazard the by-value spelling pushed onto every caller ; the rdeps engine 's std::exchange dance is retired with it ) .
+- complexity: O(1).
+- strengths: the null-after-delete contract is one line pair ; the in-tree caller simplifies to the plain call .
+- weaknesses: none material.
+- style: canon.
 
 #### `edge_list_push_back(&direct, push_val, extra_later)` -- line 282
 - summary: heuristic overload: force realloc if `extra_later > 2` and remaining capacity < extra_later; temporarily raises the global `expected_edges_per_node_v` via std::exchange, then restores.
 - complexity: O(count) worst case.
-- weaknesses: mutates and restores shared mutable heuristic state per push — re-entrancy hazard and invisible coupling; the `force_realloc &= !!extra_later` line 294 is redundant.
+- weaknesses: mutates and restores shared mutable heuristic state per push -- re-entrancy hazard and invisible coupling; the `force_realloc &= !!extra_later` line 294 is redundant; the OVERLOAD PAIR is AMBIGUOUS on an integer literal ( `push_back(node , v , 7)` -- bool vs uintlen_t , a hard error not a silent wrong ; spell `false` or `uintlen_t(7)` explicitly -- the rename is the author 's call ) .
 - style: partial.
 
 #### `clear()` -- line 298 / `operator std::span<const uintlen_t>()` -- line 305
@@ -1722,7 +1743,7 @@ Unidirectional dependency graph: `uni_dependency_node_base_t` packs a 2-bit stat
 - checked predicates + iota|transform|filter view. O(1)…O(V)-eval. canon.
 
 #### `run_one_callback(fn)` -- line 585 / `run_all_callback(limit, fn)` -- line 597
-- requires-clause'd faces; verbatim duplicate of deps_query.hpp:871/883 and rdeps_query.hpp:361/373. style: canon per-entry, family-level duplication.
+- requires-clause'd faces; verbatim duplicate of deps_query.hpp:871/883 and rdeps_query.hpp:361/373 ( the honest node_id_view_t_ clause spelling landed in all three ) . style: canon per-entry, family-level duplication.
 
 #### `get_range_index_view()` -- line 610 / `get_range_id_view()` -- line 619 / `basic_format_specs_formatted_pv_fn_` -- line 628 / `get_connections_view()` -- line 632 / `clear()` -- line 636
 - range views over flat arena; clear asserts !events_running(). O(1) construction. canon.
@@ -1768,7 +1789,7 @@ Unidirectional dependency graph: `uni_dependency_node_base_t` packs a 2-bit stat
 - third copy of the node printer. O(deg). style: partial (duplication).
 
 #### `events_running()` -- line 221 / `run_resolution_queries(fn)` -- line 225 / `run_one_callback(fn)` -- line 361 / `run_all_callback(limit, fn)` -- line 373
-- third verbatim copies of the wave machinery (udeps version, single direction). O(K)+callback. style: partial (duplication; individually canon-shaped).
+- third verbatim copies of the wave machinery (udeps version, single direction; the honest node_id_view_t_ clause spelling landed in all three). O(K)+callback. style: partial (duplication; individually canon-shaped).
 
 #### `get_node(i)` -- line 264 / `get_node_cref(i)` -- line 275
 - returns by value / by ref with NO optional and NO bounds check — asymmetry vs deps/udeps which return optional. O(1). style: partial.
@@ -1847,13 +1868,13 @@ Facade and provenance file ("from my compiler project", line 31): pairs the two 
 
 **namespace `states_ns`** (lines 444-462): X-macro `MJZ_MCC_SRC_DAG_STATES_ALL_` enum `states_e_impl_ {none, AST_v, type_check_v, codegen_v, eval_v, max_invalid_v}` and `inf_states_e {invalid = uint32_t(-1)}` — compiler-SEMA vocabulary in the core library (the banner says to prefer basic_dependency_graph_t outside mcc, but the states still ship here). style: partial.
 
-#### `state_to_str(states_ns::states_e state)` -- line 464 (default `version_t{}`)
-- summary: X-macro switch returning the enumerator name as a static string view, "unknown" default.
+#### `state_to_str(states_e state)` -- inside namespace states_ns ( the ADL relocation round )
+- summary: X-macro switch returning the enumerator name as a static string view, "unknown" default. THE RELOCATION : the overload now lives INSIDE states_ns ( with the enum it names ) -- in the parent namespace the ADL lookup of `state_to_str(e)` for a `states_ns::states_e` argument found NOTHING ( the associated namespace of a scoped enum is its innermost enclosing one ) , every debug face of the flagship graph printed bare numbers while user enums co-located with their hooks worked -- the netlist usage pinned the fallback face , the relocation restores the names .
 - complexity: O(1) time/space (static strings).
-- strengths: satisfies `state_to_str_impl_`'s formattable hook so all debug printers show names.
+- strengths: satisfies `state_to_str_impl_`'s formattable hook so all debug printers show names -- and the ADL now actually finds it .
 - style: canon mechanics; X-macro is voice-specific.
 
-#### `state_to_str(states_ns::inf_states_e state)` -- line 478
+#### `state_to_str(inf_states_e state)` -- inside namespace states_ns ( the ADL relocation round )
 - summary: returns `int32_t(state)` — the "infinite" (numeric) state space formats as a number, not a string.
 - complexity: O(1).
 - weaknesses: same function name, two different return *kinds* (string view vs integer); intentional (numeric state space) but asymmetry is undocumented.
@@ -2105,67 +2126,67 @@ Tarjan SCC, iterative, with the 7-words-per-node arena carved from the caller's 
 **No data-only structs.**
 
 ### toposort.hpp -- origin: main
-Wave ("layered Kahn") topological sequencing, both on plain DAGs and on SCC-condensed graphs, with a 16-callback events kernel for the condensed case. Verdict: the events kernel itself is canon (callback-driven, early-exit protocol, flat arena doubling as the output, none_v padding); but the file ships **five near-identical Kahn bodies** (plain, sequenced, components, events, waves) that could ride one canonical kernel — the family's biggest duplication finding.
+Wave ("layered Kahn") topological sequencing, both on plain DAGs and on SCC-condensed graphs, with a 16-callback events kernel for the condensed case. Verdict: the events kernel itself is canon (callback-driven, early-exit protocol, flat arena doubling as the output, none_v padding); the rework consolidated the plain side to ONE Kahn body ( the acyclic events kernel -- every plain face rides it ) , the two sequenced twins remain a byte-identical pair differing only in the result element type ( the int/uint twin wrappers , the dedup is the author 's call ) .
 
 #### `calculate_graph_sequenced_components_events(scc_forest_, edge_of_node_, <16 event callbacks>)` -- line 36
-- summary: layered topological sequencing of the SCC condensation. Arena = the returned `std::vector<intlen_t> sequence_number`, size (2n+2s), split into: `[0,n)` per-node wave (negated if the node sits in a multi-node/self-sequenced SCC), `[n,2n)` node→SCC map stored **complemented** (`~scc_id`, so 0 = none — this is the junk sentinel), `[2n,2n+s)` wave queue (later: SCC topological order, tail padded with `-1`). Phases: map build; degree-count pass firing edge/node-found events (each returns bool = early-exit); zero-in-degree seeding; Kahn waves firing wave/scc/node entry+exit and edge-remove events. Every callback result ORs into an `early_exit` protocol.
+- summary: layered topological sequencing of the SCC condensation. Arena = the returned `std::vector<intlen_t> sequence_number`, size (2n+2s), split into: `[0,n)` per-node wave (negated if the node sits in a multi-node/self-sequenced SCC), `[n,2n)` node→SCC map stored **complemented** (`~scc_id`, so 0 = none — this is the junk sentinel), `[2n,2n+s)` wave queue (later: SCC topological order, tail padded with `-1`). Phases: map build; degree-count pass firing edge/node-found events (each returns bool = early-exit); zero-in-degree seeding (a discovery-phase early exit now stops the seeding loop -- the wave phase never runs on partial in-degrees); Kahn waves firing wave/scc/node entry+exit and edge-remove events. Every callback result ORs into an `early_exit` protocol. the `node_entry`/`node_exit` callbacks receive ( node_index , from_scc_index ) -- node FIRST , the scc second ( the clause states the kernel 's real order ) ; the wave callbacks receive `std::span<const intlen_t>` of the live wave row .
 - complexity: O(n + m + s) time, single allocation which is the returned value — derived.
-- strengths: one flat arena that *is* the output; the complemented scc map makes "node not in any SCC" a representable, tested state (junk tolerance done right); early-exit protocol documented inside the requires-clause via the unusual `early_exit == bool(cb(...)) noexcept;` form; deterministic given CSR order.
+- strengths: one flat arena that *is* the output; the complemented scc map makes "node not in any SCC" a representable, tested state (junk tolerance done right); early-exit protocol documented inside the requires-clause via the unusual `early_exit == bool(cb(...)) noexcept;` form; deterministic given CSR order; junk node/target ids assert at the kernel's own boundary checks ( the acyclic twin 's discipline ).
 - weaknesses: 16 callbacks is a contract-explosion — the plain face must pass 16 dummies (`dummy`, sic); the requires-clause deviates from the family's `{ cb(+a,+b) } noexcept;` canon form; on early exit the final `fill` clobbers the in-flight wave from `tail` onward, so partial-state semantics are implicit; the speculative branch-free enqueue needs +1 slack slots which here are simply part of `wave_que` sizing with no comment.
 - style: canon -- despite the arity, this is the family's flagship callback kernel.
 
-#### `calculate_graph_sequenced_components(scc_forest_, edge_of_node_)` -- line 267
+#### `calculate_graph_sequenced_components(scc_forest_, edge_of_node_)` -- line 272
 - summary: plain face — 16 `dummy` callbacks returning false.
 - complexity: O(n + m + s).
 - strengths: exactly the canon dummy-face pattern.
 - weaknesses: 16 arguments of noise (a tagged/event-struct or grouped callbacks would scale better); the ONE packed arena the answer carries ( 2n + s words : waves , complemented map , order ) has no plain-face doc line saying which span is which .
 - style: canon.
 
-#### `calculate_graph_sequenced_components_tuple(scc_forest_, edge_of_node_)` -- line 284
+#### `calculate_graph_sequenced_components_tuple(scc_forest_, edge_of_node_)` -- line 288
 - summary: THE TUPLE FACE : the plain pair 's packed arena answered as its three named regions plus the wave count -- `tuple_t` of ( the per-node wave numbers , negated on a multi-node or self-sequenced component ; the complemented node -> scc map , ~scc_id so 0 means " in no scc " ; the scc topological order , -1 padded past the sequenced prefix ; the wave count ) -- a caller structured-binds the parts instead of decoding the packing . the arena 's first region moves into the answer ( one resize ) , the two tail regions copy out .
 - complexity: O ( n + m + s ) over the plain face + O ( n + s ) for the two region copies .
 - strengths: the packing the plain face leaves implicit becomes the RETURN TYPE -- each span 's meaning is its member 's name ; structured bindings at the call site ( `auto [ waves , map , order , wc ] = ...` ) ; the plain pair stays for the arena-owning clients .
 - weaknesses: two region copies vs holding the arena ( the price of the parts-as-vectors shape ) .
 - style: canon ( the parts-tuple answer pattern -- the topo_sequenced composite 's own spelling ) .
-- verified: the battery 's hand shape ( the cyclic pair 's negated waves , the complemented map , the row order vs the partition , the count ) .
+- verified: the battery 's hand shape ( the cyclic pair 's negated waves , the complemented map , the row order vs the partition , the count ) + the s91 fuzz ( the four regions vs the pair face 's packed arena element-for-element on every random DAG/cyclic shape , the wave count vs the brute unit schedule , the empty and the full-cycle seats ) .
 
-#### `calculate_acyclic_graph_sequenced_components(edge_of_node_)` -- line 386
+#### `calculate_acyclic_graph_sequenced_components(edge_of_node_)` -- line 421
 - summary: the events kernel ride: node_entry writes the int wave number (the current wave captured at wave_entry) into the pre-allocated [0,n) half, the returned order is copied into [n,2n) -- the same output the private body built. Cyclic nodes keep wave 0 (never processed); unconsumed queue slots padded -1.
 - complexity: O(n + m) time, two allocations (the kernel's queue+degree arena, the 2n result) -- derived.
 - strengths: graceful degradation on cyclic input (partial order + -1 padding, no failure); the byte-identical output is pinned by the Kahn fuzz rounds.
 - weaknesses: the order copy into the result's tail is n words (the price of keeping the API byte-identical -- the old body carved both halves out of one arena).
 - style: canon (the plain-face ride).
-#### `calculate_acyclic_graph_topological_sort_sequenced_components(edge_of_node_)` -- line 417
+#### `calculate_acyclic_graph_topological_sort_sequenced_components(edge_of_node_)` -- line 449
 - summary: the events kernel ride (the uint twin of the previous face): node_entry writes the wave number, the returned order lands in [n,2n) -- {[0,n) waves, [n,2n+1) queue} as before (queue = topo order + -1 padding).
 - complexity: O(n + m) -- derived.
 - strengths: the +1 sentinel-slot trick (the branch-free speculative enqueue `wave_que[head] = next; head += !--in_degree[next];`) lives in the ONE kernel now, stated there once.
 - weaknesses: the order copy into the result's tail (the same API-preservation price as the int face).
 - style: canon (the plain-face ride).
-#### `calculate_acyclic_graph_topological_sort_components(edge_of_node_)` -- line 448
+#### `calculate_acyclic_graph_topological_sort_components(edge_of_node_)` -- line 478
 - summary: the all-dummy ride of the events kernel: its return IS this face's return (the same arena, the same branch-free speculative enqueue, the same -1 padding) -- the order vector (2n+1) resized to n, -1 tail for cyclic leftovers.
 - complexity: O(n + m).
 - strengths: -1 padding = none_v junk sentinel for unsortable nodes -- good contract; zero private body left to drift.
 - style: canon (the dummy-face pattern, verbatim).
-#### `calculate_acyclic_graph_topological_sort_events(edge_of_node_, 8 callbacks)` -- line 276
+#### `calculate_acyclic_graph_topological_sort_events(edge_of_node_, 8 callbacks)` -- line 308
 - summary: THE plain-graph Kahn kernel (the file's one body): edge_found (degree count), node_found (seeding), wave_entry/exit, node_entry/exit, edge_remove; same early-exit protocol; arena = one vector [0,n] queue | [n] sentinel | [n+1,2n+1) in_degree; branch-free speculative enqueue; every plain face in the file rides it.
 - complexity: O(n + m) time, single allocation -- derived.
 - strengths: queue+degree packed in one buffer with the sentinel slot absorbing the speculative dead write; the sequenced (both flavors), the components and the waves faces ride it with dummy or capturing callbacks -- one engine, no drift.
 - weaknesses: `asserts(to_index < total_node_count)` only.
 - style: canon.
-#### `calculate_graph_topo_sequenced_components(scc_forest_, edge_of_node_)` -- line 554
+#### `calculate_graph_topo_sequenced_components(scc_forest_, edge_of_node_)` -- line 485
 - summary: composite face: sequenced components, then `transform_node_only(scc_order)` — reorders the SCC forest rows into topological order; returns `{ordered forest, per-node waves, wave_count}`.
 - complexity: O(n + m + s) + the transform's O(n + m) copy — derived.
 - strengths: the wave-queue region doubling as the topological permutation is a nice arena reuse; clean tuple result.
 - weaknesses: `MJZ_UNUSED auto scc_indices_compl =...` — a span bound and then ignored (self-documentation or dead code, unclear).
 - style: canon.
 
-#### `calculate_graph_topo_scc_order(scc_forest_, edge_of_node_)` -- line 573
+#### `calculate_graph_topo_scc_order(scc_forest_, edge_of_node_)` -- line 505
 - summary: face returning only the topologically ordered SCC forest.
 - complexity: same as the composite.
 - strengths/weaknesses: none material.
 - style: canon.
 
-#### `node_to_scc_map(uninit_scc_indices, scc_forest_)` -- line 584
+#### `node_to_scc_map(uninit_scc_indices, scc_forest_)` -- line 516
 - summary: fills node→scc-id by iterating forest rows; nodes absent from every row are **left uninitialized** (the `uninit_` contract), and there is no none_v encoding — unlike the complemented map in the events kernel.
 - complexity: O(n).
 - strengths: minimal.
@@ -2173,7 +2194,7 @@ Wave ("layered Kahn") topological sequencing, both on plain DAGs and on SCC-cond
 - style: partial.
 - verified: s82c ( the aaf57dd coverage round : the per-row membership walk )
 
-#### `calculate_acyclic_graph_topological_sort_waves(edge_of_node_)` -- line 506
+#### `calculate_acyclic_graph_topological_sort_waves(edge_of_node_)` -- line 530
 - summary: the events kernel ride: wave_entry pushes the running offset as the next row start (the wave spans ARE the rows), the returned order IS the arena -- resized to the processed count, the rows are exactly the old body's waves.
 - complexity: O(n + m).
 - strengths: the CSR builds itself from the kernel's own wave spans -- zero private Kahn code; nodes_index via the row-start callback, edges via the moved arena.
@@ -2497,7 +2518,7 @@ The SCC-condensed drivers ( the faces live here , over idf.hpp 's condensed kern
 - verified: s82a ( the aaf57dd coverage round : the brute transpose twin per predicate , the read/write pair direct )
 
 #### `rename_ssa_callbacks(allocate_zeroinit_words, deallocate_words, var_count, source_count, write_count, idom_of_block, dom_forest, succs, preds, succ_edge_to_pred_bijective_map, phis, events_of_block, set_phi_source, set_phi_slot, set_read_source, set_write_source, observe_node_event_begin_view, observe_node_event_end_view, observe_edge_view, start_block, children_block, end_block, push_log, pop_log)` -- line 267
-- summary: THE Cytron rename engine. Iterative DFS over the dominator forest with explicit `word_call_stack_t` frames (no recursion); per block: push phi defs, stream events (reads see current var top, writes push), seed successor phis' positional slots via the succ-edge→pred-edge bijection; unwind defs on frame exit. Roots = idom-self nodes; idom-NONE never walked. Client supplies the exact-size zero-init scratch via allocate/deallocate callbacks (word budget: frames + write log + var tops). EVERY SEAT TAKES THE LIVE CURRENT-DEFS VIEW FIRST — the var-top pipeline over the scratch arena (`iota | transform` reading the words through the complement encoding), a random-access uintlen_t range the requires-clause stands in as `std::ranges::iota_view<uintlen_t, uintlen_t>` (the nameable representative of the view family — callbacks take the seat generically); the walk's state is readable at every firing without a client-side mirror. THE EDGE SEATS RIDE ONE `bi_edge_id_t` (`succ_edge.with_pred(bij[succ_edge.index])`, the 3b40b19 id discipline): `set_phi_slot(view, phi, edge, pred_slot, reach, var)` and `observe_edge_view(view, edge, pred_slot)` see the paired succ/pred arc at zero cost. THE OBSERVER SEATS: `observe_node_event_begin_view`/`observe_node_event_end_view` bracket each block's event stream; `observe_edge_view` fires per succ edge before the phi-slot seeding. `push_log` fires BEFORE the top flips so the live view still shows the pre-push tops; `pop_log` after the restore.
+- summary: THE Cytron rename engine. Iterative DFS over the dominator forest with explicit `word_call_stack_t` frames (no recursion); per block: push phi defs, stream events (reads see current var top, writes push), seed successor phis' positional slots via the succ-edge→pred-edge bijection; unwind defs on frame exit. Roots = idom-self nodes; idom-NONE never walked. Client supplies the exact-size zero-init scratch via allocate/deallocate callbacks (word budget: frames + write log + var tops). EVERY SEAT TAKES THE LIVE CURRENT-DEFS VIEW FIRST — the var-top pipeline over the scratch arena (`iota | transform` reading the words through the complement encoding), a random-access uintlen_t range the requires-clause stands in as `generic_index_range_placeholder_t<version_v>` ( the zeros_view_t alias -- the nameable representative of the view family , wrapped in the author 's MJZ_IGNORE_CODE / MJZ_VIEW_AS_CODE cue : the macro expands to nothing , it SHOWS that the seat wants an auto&& callback -- his 1556295 ; a CONCRETE placeholder-typed callback passes the clause then dies at instantiation , the body passes its own lazily-generated transform view -- THE PLACEHOLDER-CLAUSE TRAP , this entry is the note ); the walk's state is readable at every firing without a client-side mirror. THE EDGE SEATS RIDE ONE `bi_edge_id_t` (`succ_edge.with_pred(bij[succ_edge.index])`, the 3b40b19 id discipline): `set_phi_slot(view, phi, edge, pred_slot, reach, var)` and `observe_edge_view(view, edge, pred_slot)` see the paired succ/pred arc at zero cost. THE OBSERVER SEATS: `observe_node_event_begin_view`/`observe_node_event_end_view` bracket each block's event stream; `observe_edge_view` fires per succ edge before the phi-slot seeding. `push_log` fires BEFORE the top flips so the live view still shows the pre-push tops; `pop_log` after the restore.
 - complexity: derived -- O(N + E + P + events + W) time (each block/event/edge visited once); O(N + W + P + V) words scratch.
 - strengths: no recursion (deep-CFG safe); exact single arena; 12-hook observability with the live-defs view at every seat; the bi edge gives from/to/both arcs in one value (no 4-scalar unpack); multi-entry virtual-root model; complement-encoded var tops (~x) make none_v work with zero-init words; determinism throughout.
 - weaknesses: 12 positional callbacks make call sites unreadable (callers need slot-label comments; the requires-clause view stand-in vs the actual transform-view type is a named-representative contract, not a same-type one); complement encoding undocumented here; frame-size arithmetic mixes sizeof ratios with word counts (correct but unit-dense).
@@ -2585,7 +2606,7 @@ SSA destruction: parallel-copy sequentialization (swap-cycle breaking via SCC of
 - complexity: derived -- O(P log P) time (named-edge graph construction sorts; Tarjan SCC O(V+E)), O(P) extra space.
 - strengths: swap-cycle correctness with one temp per cycle; client mints temps and emits (pure callback kernel, requires-clause contract); debug-only invariant check that SSA vars have ≤1 assignment via inv-graph `batchy_range` (lines 92-99); deterministic (fixed SCC order).
 - weaknesses: pays graph-build + SCC + sort on EVERY call, even the common acyclic/chain case (a union-find/deforestation walk would be O(P)); the debug check admits `a=a; a=b;` slips through (comment at line 93: "just no assert :/") AND is compiled out in plain client builds ( `MJZ_IN_DEBUG_MODE` needs -D_DEBUG -- the lowering user pinned it ) ; heavy machinery for tiny rows (destroy_ssa calls it per edge).
-- the 12-18 other-components round 's finding ( PAID ) : the requires-clause LIED about alloc_temp 's argument -- it said ` std::ranges::iota_view<uintlen_t , uintlen_t> ` but the kernel passed an unnameable lazy gather view ( a clause-typed callback passes the concept check then dies deep in the no-match-for-call ) ; the kernel now materializes the cycle into ONE reused span-buffer ( the round 's only body change -- one allocation per call , matching the kernel 's existing profile ) and the clause says ` std::span<const uintlen_t> ` . verified against the 104-pin lowering usage + the in-tree destruction tests .
+- the clause story ( the three-round arc ) : the other-components round materialized the cycle into a span + spelled the clause ` std::span<const uintlen_t> ` ; the author 's 395f2b2 replaced it with the `MJZ_IGNORE_CODE(...) MJZ_VIEW_AS_CODE(auto &&)` macro spelling -- which the preprocessor proves EXPANDS TO NOTHING ( the placeholder stays the active constraint , the auto&& tokens never reach the TU ; C++20 forbids placeholder types in requires-expression parameters ) ; the author 's 1556295 then explained the design -- MJZ_VIEW_AS_CODE is SUPPOSED to expand to nothing , it is the in-code cue that the seat wants an auto&& callback ( the placeholder stays the active constraint by design ) -- and the macro spelling is restored . THE TRAP STANDS EITHER WAY : alloc_temp receives the kernel 's own lazy gather view -- a callback typed to the placeholder passes the clause then dies deep in the no-match-for-call ; `auto&&` is the safe spelling ( the macro 's own message ) ; materializing the view so the clause can tell the whole truth is the author 's call .
 - style: canon
 
 #### `destroy_ssa(succs, preds, succ_edge_to_pred_bijective_map, phis, phi_operand_source_of, phi_source_of, critical_edge_callback, copy_callback, temp_callback, remove_phi_callback)` -- line 137 ( the bi face )
@@ -2593,7 +2614,7 @@ SSA destruction: parallel-copy sequentialization (swap-cycle breaking via SCC of
 - complexity: derived -- O(Σ over phi-bearing edges of P_to·log P_to) + O(N + E); extra space O(max phi row) per edge (inside resolve_parallel_copies).
 - strengths: THE PHI VERSION 's pred / succ canonicalization -- one id where the paired edge_id_ts went ( the author 's 0fb483a sketch made the kind for exactly this ) ; callbacks carry full context (phi index, slot via phis_of_block.edges, from/to, sequence); counts returned.
 - weaknesses: critical-edge predicate is the CONJUNCTION of three notions (succ row n>1, pred row >1, AND ≥2 distinct valid targets) — the duplicate-edge subtlety (same target twice is not "multi_dest") is real but unexplained here; phi removal runs over ALL blocks including ones no edge ever reached (copies never emitted for them — consistent only under the preds-coverage contract); the classical critical gate vs the unpack homes ( single-pred targets -- the silent case ) is documented in the banner but the rule asymmetry with calculate_edge_splits deserves its own line .
-- the 12-18 other-components round : temp_callback 's clause rode the same fix ( it forwarded the same lazy view ) -- it now says ` std::span<const uintlen_t> ` too . the round also PINNED the pseudo-arc stream ( the none_v save/restore arcs ) and the debug-gate ( compiled out without -D_DEBUG ) in usage_lowering.hpp .
+- temp_callback 's clause rode the same three-round arc as alloc_temp 's ( the span spelling , the author 's 395f2b2 macro -- the intentional expands-to-nothing auto&& cue , restored ) ; the same auto&&-is-the-safe-spelling trap . the round also PINNED the pseudo-arc stream ( the none_v save/restore arcs ) and the debug-gate ( compiled out without -D_DEBUG ) in usage_lowering.hpp .
 - style: canon
 
 #### `calculate_edge_splits(succs_of_node, has_phi, edge_split_node_mapping, edge_node_mapping)` -- line 219
@@ -2645,11 +2666,12 @@ Coloring family: greedy first-fit by arbitrary order, interval/timeline coloring
 - style: canon
 
 #### `color_timeline(timelines)` -- line 81
-- summary: interval-graph coloring by sweep: 2 endpoint events per non-empty timeline (packed_keys mode packs (bound, id, is-begin) into one 64-bit key: 33/32/1-bit split), sort, free-list stack of recycled colors; empty timelines get none_v; colors = max overlap.
+- summary: interval-graph coloring by sweep: 2 endpoint events per non-empty timeline (packed_keys mode packs (bound, id, is-begin) into one 64-bit key: 33/32/1-bit split), sort, free-list stack of recycled colors; empty timelines get none_v; colors = max overlap ( the sweep 's optimality -- the s93 brute max-overlap oracle pins it ) .
 - complexity: derived -- O(T log T) time (sort dominates; unpacked mode sorts with a bounds-projecting comparator), O(T) space in ONE arena (`ret` = tsize·4 words: colors + bump-allocated free_list + event buffer), trimmed to tsize at the end.
-- strengths: single-allocation bump arena — the canon's allocation optimization done right; packed_keys mode is a genuine constant-factor win (plain sort, no projection); free-list recycling gives the classic optimal interval coloring.
-- weaknesses: the old `bumbp_alloc_ptr` spelling ( fixed in the 31ea88a sweep ); magic constants 33/32/`1<<32` with asserts but no explanation; unpacked comparator recomputes bounds per comparison (fine, but the packed mode exists precisely to avoid it — say so).
+- strengths: single-allocation bump arena — the canon's allocation optimization done right; packed_keys mode is a genuine constant-factor win (plain sort, no projection); free-list recycling gives the classic optimal interval coloring; BOTH spellings answer the same colors and the same count under the packed face 's 2^31 bound ( the s93 differential ).
+- weaknesses: the packed face 's 2^31 LEGALITY CEILING ( `endi < (1<<31)` and the id must fit 32 bits -- assert-level , UB past it in release ; the default face is unbound ) ; the magic constants 33/32/`1<<32` with asserts but no explanation; unpacked comparator recomputes bounds per comparison (fine, but the packed mode exists precisely to avoid it — say so).
 - style: canon (allocation discipline outweighs the typos)
+- verified: s44 / s10b / s36a ( the sweep 's tables ) + s93 ( the packed-vs-default differential on every random shape under the ceiling , the brute max-overlap count , the empty-timeline sentinel , the all-empty set , the overlap-conflict scan ) + the dishes usage ( the 63-fact hand-derived schedule round ) .
 
 #### `color_chordal_graph(undirected_graph)` -- line 155
 - summary: MCS ordering (optimize.hpp:104) + greedy = optimal coloring for chordal graphs; one-line composition ( the 9973b94 rename applies ).
@@ -2719,8 +2741,8 @@ Orderings and edge reorganization: transformer-ordering graph, edge trim/sort, m
 
 ### regalloc.hpp -- origin: main
 
-> the 12-18 other-components round : the registers user ( usage_registers.hpp , 33/33 vs a brute k-coloring oracle ) flagged : pair_t::second undercounts spilled ranges ( surplus colors , the true slot count std::ignore d ) , the two faces disagree on never-used ranges , spill callbacks arrive out of timeline order , the interference build is O(T^2) while an in-tree linear ordering helper sits unused -- each pinned , each the author 's call .
-Register-allocation faces over color.hpp: compact two-pass linear scan (registers, then packed spill slots), an interference-graph builder, and greedy-coloring allocation. Verdict: mixed — the two timeline-based allocators are canon, but `build_interference_forest` is O(T²) brute force (the file's real hot spot) and `assign_locations_greedy_coloring` ignores the in-tree orderings (MCS/degree) when feeding greedy.
+> the 12-18 other-components round : the registers user ( usage_registers.hpp , 33/33 vs a brute k-coloring oracle ) flagged : pair_t::second undercounts spilled ranges ( surplus colors , the true slot count std::ignore d ) , the two faces disagree on never-used ranges , spill callbacks arrive out of timeline order , the interference build is O(T^2) while an in-tree linear ordering helper sits unused -- each pinned , each the author 's call . the author 's 4a45ef9 then DEPRECATED the two interference-graph faces ( " this is rarely needed when color_timeline is better in every way " ) -- they still ship ( the registers usage keeps them pinned as the oracle while they do ) ; the dishes usage ( 63/63 ) is the current-face experience round over assign_locations_linear_scan_compact + color_timeline .
+Register-allocation faces over color.hpp: compact two-pass linear scan (registers, then packed spill slots), an interference-graph builder, and greedy-coloring allocation. Verdict: mixed — the timeline-based allocator is canon (the current face); `build_interference_forest` is O(T²) brute force and now DEPRECATED (the author's 4a45ef9, with `assign_locations_greedy_coloring` -- "rarely needed when color_timeline is better in every way").
 
 #### `assign_locations_linear_scan_compact(live_ranges, register_count, on_assignment)` -- line 34
 - summary: like color.hpp's assigner but spilled ranges get a SECOND `color_timeline` pass so spill slots are shared/compacted (non-overlapping spills reuse slots).
@@ -2729,18 +2751,18 @@ Register-allocation faces over color.hpp: compact two-pass linear scan (register
 - weaknesses: reports `spilled_count` as (color_count − registers) from the FIRST pass while the second pass's `slot_count` is `std::ignore`d — the reported spill-slot count is not the compacted one; each `color_timeline` call allocates its own arena (two allocations per allocation call).
 - style: canon
 
-#### `build_interference_forest(live_ranges)` -- line 86
-- summary: interference CSR by scanning ALL ordered pairs (i,j) and keeping overlaps (`basic_index_range_t::overlaps`) — nested iota|iota|filter|transform pipeline into `make_basic_forest`.
+#### `build_interference_forest(live_ranges)` -- line 88 -- DEPRECATED ( the author 's 4a45ef9 )
+- summary: interference CSR by scanning ALL ordered pairs (i,j) and keeping overlaps (`basic_index_range_t::overlaps`) — nested iota|iota|filter|transform pipeline into `make_basic_forest`. carries `MJZ_DEPRECATED_R(" this is rarely needed when color_timeline is better in every way ")` -- the author 's own verdict ; the in-tree callers pin it while it ships ( the s10b fuzz + the registers usage 's oracle ride the deprecation pragmas by design ) .
 - complexity: derived -- O(T²) time (all pairs visited), O(I) output.
 - strengths: pure views pipeline, zero extra storage beyond output; correct interval overlap semantics.
-- weaknesses: quadratic by construction — a sweep over endpoint events (or the interval tree the timeline colorer already implicitly does) would be O(T log T + I); regalloc on large T (many vregs) pays the square.
-- style: partial -- canon-shaped (views, make_basic_forest) but the algorithm choice is brute force.
+- weaknesses: quadratic by construction — a sweep over endpoint events (or the interval tree the timeline colorer already implicitly does) would be O(T log T + I); regalloc on large T (many vregs) pays the square; the deprecation is the author 's own answer to exactly this .
+- style: partial -- canon-shaped (views, make_basic_forest) but the algorithm choice is brute force .
 
-#### `assign_locations_greedy_coloring(live_ranges, register_count, on_assignment)` -- line 113
-- summary: interference graph (O(T²) build) + `color_graph_greedy` (iota order); colors < K → registers, spilled ranges packed into slots by a second `color_timeline` pass.
+#### `assign_locations_greedy_coloring(live_ranges, register_count, on_assignment)` -- line 116 -- DEPRECATED ( the author 's 4a45ef9 )
+- summary: interference graph (O(T²) build) + `color_graph_greedy` (iota order); colors < K → registers, spilled ranges packed into slots by a second `color_timeline` pass. carries `MJZ_DEPRECATED_R(" this is rarely needed when assign_locations_linear_scan_compact is better in every way ")` .
 - complexity: derived -- O(T² + T·C + T log T) time, O(T²) interference build traffic + O(T) space.
 - strengths: greedy on a true interference graph (unlike the pure-interval faces) handles non-interval shapes; spill-slot compaction pass shared with the linear-scan face's pattern.
-- weaknesses: iota ordering for the greedy pass — optimize.hpp's `optimize_maximum_degree_ordering` (linear time, exists in-tree, and is what `color_chordal_graph` demonstrates) is not used; inherits the O(T²) interference build.
+- weaknesses: iota ordering for the greedy pass — optimize.hpp's `optimize_maximum_degree_ordering` (linear time, exists in-tree, and is what `color_chordal_graph` demonstrates) is not used; inherits the O(T²) interference build; the deprecation answers both .
 - style: partial
 
 ### dijkstra.hpp -- origin: main

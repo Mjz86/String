@@ -44,6 +44,8 @@ MJZ_CX_FN uintlen_t for_each_phi_blocks_of_var(
   noexcept;
 }
 {
+  asserts(asserts.assume_rn, unpack_blocks_of_var.node_count() ==
+                                 write_blocks_of_var.node_count());
   std::vector<uintlen_t> idf =
       std::vector<uintlen_t>(dominance_frontiers.node_count());
   uintlen_t total_pair_count{};
@@ -75,6 +77,8 @@ MJZ_CX_FN uintlen_t for_each_phi_block_of_var(
   noexcept;
 }
 {
+  asserts(asserts.assume_rn, unpack_blocks_of_var.node_count() ==
+                                 write_blocks_of_var.node_count());
   std::vector<uintlen_t> buf =
       std::vector<uintlen_t>(dominance_frontiers.node_count());
   uintlen_t total_pair_count{};
@@ -99,24 +103,24 @@ MJZ_CX_FN traversal_result_t<version_v> calculate_blocks_of_phis(
     const basic_forest_t<version_v, Rdf> &dominance_frontiers,
     const basic_forest_t<version_v, Rvdf> &write_blocks_of_var,
     const basic_forest_t<version_v, Rudf> &unpack_blocks_of_var) noexcept {
+  asserts(asserts.assume_rn, unpack_blocks_of_var.node_count() ==
+                                 write_blocks_of_var.node_count());
   uintlen_t total_node_count = dominance_frontiers.node_count();
   traversal_result_t<version_v> inv_ret{};
   inv_ret.nodes_index.reserve(write_blocks_of_var.node_count());
   inv_ret.edges.reserve(total_node_count + dominance_frontiers.edges.size());
   std::vector<uintlen_t> buf =
       std::vector<uintlen_t>(dominance_frontiers.node_count());
-  uintlen_t total_pair_count{};
   auto write_rows = write_blocks_of_var.range();
   auto unpack_rows = unpack_blocks_of_var.range();
   for (uintlen_t var_index : write_blocks_of_var.node_index_range()) {
     inv_ret.nodes_index.push_back(inv_ret.edges.size());
-    total_pair_count +=
-        calculate_iterated_dominance_frontiers_given_dominance_frontiers_callbacked<
-            version_v>(buf, dominance_frontiers, write_rows[var_index],
-                       unpack_rows[var_index],
-                       [&](uintlen_t block_index, uintlen_t) noexcept {
-                         inv_ret.edges.push_back(block_index);
-                       });
+    calculate_iterated_dominance_frontiers_given_dominance_frontiers_callbacked<
+        version_v>(buf, dominance_frontiers, write_rows[var_index],
+                   unpack_rows[var_index],
+                   [&](uintlen_t block_index, uintlen_t) noexcept {
+                     inv_ret.edges.push_back(block_index);
+                   });
   }
   return inv_ret;
 }
@@ -128,6 +132,8 @@ MJZ_CX_FN traversal_result_t<version_v> calculate_blocks_of_phis_scc_condensed(
     const basic_forest_t<version_v, Rdf> &dominance_frontiers,
     const basic_forest_t<version_v, Rvdf> &write_blocks_of_var,
     const basic_forest_t<version_v, Rudf> &unpack_blocks_of_var) noexcept {
+  asserts(asserts.assume_rn, unpack_blocks_of_var.node_count() ==
+                                 write_blocks_of_var.node_count());
   uintlen_t total_node_count = dominance_frontiers.node_count();
   traversal_result_t<version_v> inv_ret{};
   inv_ret.nodes_index.reserve(write_blocks_of_var.node_count());
@@ -137,20 +143,18 @@ MJZ_CX_FN traversal_result_t<version_v> calculate_blocks_of_phis_scc_condensed(
           dominance_frontiers);
   std::vector<uintlen_t> buf =
       std::vector<uintlen_t>(dominance_frontiers_sccs.dag_of_sccs.node_count());
-  uintlen_t total_pair_count{};
   auto write_rows = write_blocks_of_var.range();
   auto unpack_rows = unpack_blocks_of_var.range();
   for (uintlen_t var_index : write_blocks_of_var.node_index_range()) {
     inv_ret.nodes_index.push_back(inv_ret.edges.size());
-    total_pair_count +=
-        calculate_iterated_dominance_frontiers_given_dominance_frontiers_callbacked_scc_condensed<
-            version_v>(buf, dominance_frontiers_sccs, write_rows[var_index],
-                       unpack_rows[var_index],
-                       [&](uintlen_t scc, uintlen_t) noexcept {
-                         for (uintlen_t block_index :
-                              dominance_frontiers_sccs.sccs.range()[scc])
-                           inv_ret.edges.push_back(block_index);
-                       });
+    calculate_iterated_dominance_frontiers_given_dominance_frontiers_callbacked_scc_condensed<
+        version_v>(buf, dominance_frontiers_sccs, write_rows[var_index],
+                   unpack_rows[var_index],
+                   [&](uintlen_t scc, uintlen_t) noexcept {
+                     for (uintlen_t block_index :
+                          dominance_frontiers_sccs.sccs.range()[scc])
+                       inv_ret.edges.push_back(block_index);
+                   });
   }
   return inv_ret;
 }

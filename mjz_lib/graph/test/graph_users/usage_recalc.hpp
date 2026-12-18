@@ -7,7 +7,7 @@
 // cross-check the engine at every step.
 #ifndef MJZ_GRAPH_USERS_USAGE_RECALC_FILE_
 #define MJZ_GRAPH_USERS_USAGE_RECALC_FILE_
-#include "graph/udeps_query.hpp"
+#include "../../udeps_query.hpp"
 
 namespace recalc_demo {
 using namespace mjz;

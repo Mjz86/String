@@ -65,14 +65,19 @@ SOFTWARE.*/
 #include "graph_users/usage_sheet.hpp"
 #include "graph_users/usage_social.hpp"
 // the diverse round ( zero toposort )
-#include "graph_users/usage_backbone.hpp"  // biconnect
-#include "graph_users/usage_exams.hpp"     // coloring
-#include "graph_users/usage_fiber.hpp"     // mst
+#include "graph_users/usage_backbone.hpp" // biconnect
+#include "graph_users/usage_dishes.hpp" // color_timeline + the current regalloc face
+#include "graph_users/usage_exams.hpp" // coloring
+#include "graph_users/usage_fiber.hpp" // mst
+#include "graph_users/usage_filmset.hpp" // the toposort tuple face + the shoot-day waves
+#include "graph_users/usage_filterworks.hpp" // the filtered builders + the closed-bridge week
 #include "graph_users/usage_islands.hpp"   // dsu
 #include "graph_users/usage_mailroute.hpp" // euler
-#include "graph_users/usage_oncall.hpp"    // matching
-#include "graph_users/usage_roadnet.hpp"   // dijkstra
-#include "graph_users/usage_shipnet.hpp"   // flow
+#include "graph_users/usage_netlist.hpp" // deps/bdeps_query direct + the PCB revision churn
+#include "graph_users/usage_oncall.hpp"  // matching
+#include "graph_users/usage_roadnet.hpp" // dijkstra
+#include "graph_users/usage_shipnet.hpp" // flow
+#include "graph_users/usage_zeroedge.hpp" // the edgeless family + the maintenance-mode domain
 // the other-components round ( the untouched families )
 #include "graph_users/usage_deploy.hpp"     // stated_query
 #include "graph_users/usage_hotloops.hpp"   // loop + cd
@@ -111,6 +116,11 @@ inline int run_graph_users_suite() noexcept {
       {"shipnet", [] { return run_shipnet(); }},
       {"mailroute", [] { return run_mailroute(); }},
       {"backbone", [] { return run_backbone(); }},
+      {"zeroedge", [] { return zeroedge_demo::run_zeroedge(); }},
+      {"filterworks", [] { return filterworks_demo::run_filterworks(); }},
+      {"filmset", [] { return filmset_demo::run_filmset(); }},
+      {"netlist", [] { return netlist_demo::run_netlist(); }},
+      {"dishes", [] { return dishes_demo::run_dishes(); }},
       // the other-components round
       {"deploy", [] { return run_deploy(); }},
       {"recycle", [] { return run_recycle(); }},

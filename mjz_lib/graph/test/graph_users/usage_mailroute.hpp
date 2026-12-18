@@ -41,7 +41,7 @@
        edge_count()/2 .
 */
 
-#include "graph/opt/euler.hpp" // the Euler family: plain + events faces
+#include "../../opt/euler.hpp" // the Euler family: plain + events faces
 
 namespace mailroute_usage {
 

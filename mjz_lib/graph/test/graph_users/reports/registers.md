@@ -127,7 +127,7 @@ redirect `#include "color.hpp"`); and my first typo-sweep regex was too noisy
 - Driver TU (`/tmp/regcheck/drv.cpp`: include usage + `int main(){return
   run_registers();}`), `g++ -std=c++2a -O0 -Wall -Wextra -I .../mjz_lib`:
   **zero warnings, zero errors, ~3.0 s wall** (user 2.9 s).
-- Standalone TU (`#include "graph/regalloc.hpp"` + empty main), same flags:
+- Standalone TU (`#include "graph/color.hpp"` + empty main), same flags:
   **zero warnings, ~1.9 s wall**.
 
 ## pinned-fact count + PASS count
@@ -148,7 +148,7 @@ that face never touches the interference builder. The harness catches mutations.
 
 ## standalone-header result
 
-`#include "graph/regalloc.hpp"` + empty `main`, `-I .../mjz_lib`, same flags:
+`#include "graph/color.hpp"` + empty `main`, `-I .../mjz_lib`, same flags:
 **compiles and links clean, zero warnings, exit 0.** `regalloc.hpp` does NOT have
 the standalone-include bug class that a previous round found in `matching.hpp`
 (that one reportedly dragged in unresolved includes; here `color.hpp` → `csr.hpp` →

@@ -18,8 +18,8 @@
 // max-overlap sweep) re-verify the library's answers. The entry returns 0
 // iff every pinned fact holds.
 
-#include "graph/color.hpp"
-#include "graph/csr.hpp"
+#include "../../color.hpp"
+#include "../../csr.hpp"
 
 inline int run_exams() {
   namespace g = mjz::graph_ns;

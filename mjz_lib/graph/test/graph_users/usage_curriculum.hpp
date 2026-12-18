@@ -14,10 +14,10 @@
 #ifndef MJZ_GRAPH_USERS_usage_curriculum_HPP_FILE_
 #define MJZ_GRAPH_USERS_usage_curriculum_HPP_FILE_
 
-#include "graph/csr.hpp"
-#include "graph/scc.hpp"
-#include "graph/search.hpp"
-#include "graph/toposort.hpp"
+#include "../../csr.hpp"
+#include "../../scc.hpp"
+#include "../../search.hpp"
+#include "../../toposort.hpp"
 
 namespace curriculum_usage {
 

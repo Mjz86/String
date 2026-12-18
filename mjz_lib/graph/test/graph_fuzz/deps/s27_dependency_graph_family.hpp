@@ -53,15 +53,15 @@ static void s27_dependency_graph_family(fuzz_state_t &st) {
   [[maybe_unused]] auto &rr = st.rr;
   std::printf("  [s27]\n");
   {
-    // 27. the dependency graph family ( deps.hpp , udeps.hpp , rdeps.hpp ,
-    //     stated.hpp , bdeps.hpp ) : the uni graph 's Kahn waves ( the wave
-    //     count is the DAG height + 1 , everything completes ) , the cycle
-    //     taint set stays incomplete with no unrecoverables , the three
-    //     dynamic make_edge cases , the unsafe variant 's free list
-    //     recycling rounds , the bidirectional signal graph 's seed set +
-    //     convergence , and the event driven graph 's per wave event
-    //     accounting ( every passively triggered id makes one event , every
-    //     event ignites joins and defuses exactly once ) .
+    // 27. the dependency graph family ( deps_query.hpp , udeps_query.hpp ,
+    //     rdeps_query.hpp , stated_query.hpp , bdeps_query.hpp ) : the uni
+    //     graph 's Kahn waves ( the wave count is the DAG height + 1 ,
+    //     everything completes ) , the cycle taint set stays incomplete with no
+    //     unrecoverables , the three dynamic make_edge cases , the unsafe
+    //     variant 's free list recycling rounds , the bidirectional signal
+    //     graph 's seed set + convergence , and the event driven graph 's per
+    //     wave event accounting ( every passively triggered id makes one event
+    //     , every event ignites joins and defuses exactly once ) .
     {
       // (a) the uni graph : a random DAG ( edges only u -> v with u < v ,
       // duplicates allowed ) resolved by the all at once completion driver

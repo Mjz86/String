@@ -56,8 +56,8 @@
 #ifndef MJZ_GRAPH_USERS_USAGE_BACKBONE_FILE_
 #define MJZ_GRAPH_USERS_USAGE_BACKBONE_FILE_
 
-#include "graph/csr.hpp"
-#include "graph/opt/biconnect.hpp"
+#include "../../csr.hpp"
+#include "../../opt/biconnect.hpp"
 
 namespace backbone_audit_ns {
 using namespace mjz;                   // the scalars (uintlen_t, version_t)

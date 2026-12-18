@@ -11,10 +11,10 @@
 #ifndef MJZ_GRAPH_USERS_usage_deadlock_FILE_
 #define MJZ_GRAPH_USERS_usage_deadlock_FILE_
 
-#include "graph/csr.hpp"
-#include "graph/scc.hpp"
-#include "graph/search.hpp"
-#include "graph/toposort.hpp"
+#include "../../csr.hpp"
+#include "../../scc.hpp"
+#include "../../search.hpp"
+#include "../../toposort.hpp"
 
 namespace mjz_usage_deadlock_ns {
 

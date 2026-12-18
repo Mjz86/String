@@ -15,7 +15,7 @@
 #ifndef MJZ_GRAPH_USERS_USAGE_ISLANDS_FILE_
 #define MJZ_GRAPH_USERS_USAGE_ISLANDS_FILE_
 
-#include "graph/dsu.hpp"
+#include "../../dsu.hpp"
 
 namespace islands_demo {
 using namespace mjz;           // the scalars ( uintlen_t , version_t ... )

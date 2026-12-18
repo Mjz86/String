@@ -12,10 +12,10 @@
 //
 // Every claimed fact is self-verified; the entry returns 0 iff all pass.
 
-#include "graph/csr.hpp"
-#include "graph/reach.hpp"
-#include "graph/scc.hpp"
-#include "graph/search.hpp"
+#include "../../csr.hpp"
+#include "../../reach.hpp"
+#include "../../scc.hpp"
+#include "../../search.hpp"
 
 inline int social_follow_graph_demo() {
   namespace g = mjz::graph_ns;

@@ -57,8 +57,8 @@
 #ifndef MJZ_GRAPH_USERS_USAGE_ROADNET_FILE_
 #define MJZ_GRAPH_USERS_USAGE_ROADNET_FILE_
 
-#include "graph/csr.hpp"
-#include "graph/dijkstra.hpp"
+#include "../../csr.hpp"
+#include "../../dijkstra.hpp"
 
 namespace roadnet_demo {
 using namespace mjz;           // the scalars (uintlen_t, version_t, ...)

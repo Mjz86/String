@@ -13,10 +13,10 @@
 #ifndef MJZ_GRAPH_USERS_USAGE_PKGMGR_HPP_
 #define MJZ_GRAPH_USERS_USAGE_PKGMGR_HPP_
 
-#include "graph/csr.hpp"
-#include "graph/scc.hpp"
-#include "graph/search.hpp"
-#include "graph/toposort.hpp"
+#include "../../csr.hpp"
+#include "../../scc.hpp"
+#include "../../search.hpp"
+#include "../../toposort.hpp"
 
 namespace pkgmgr_demo {
 using mjz::uintlen_t;

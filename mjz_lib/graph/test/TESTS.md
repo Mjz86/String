@@ -27,7 +27,7 @@ round ( scripts/gen_tests_md.py ) .
 - `ssa_test.hpp` -- ssa.hpp / dom.hpp
 - `uvec_test.hpp` -- unordered_vector.hpp ( the base module )
 - `graph_user.hpp` -- the graph lib as a user sees it ( mini-ninja )
-- `graph_users.hpp` -- the TWENTY-FOUR real-world usages ( graph_users/usage_*.hpp -- the 5896cfe round : pkgmgr / ciorch / social / deadlock / sheet / gitdag / blastradius / curriculum ; the diverse round : roadnet ( dijkstra ) / islands ( dsu ) / exams ( coloring ) / oncall ( matching ) / fiber ( mst ) / shipnet ( flow ) / mailroute ( euler ) / backbone ( biconnect ) ; the other-components round ( the 9973b94 ask ) : deploy ( stated_query ) / recycle ( rdeps_query ) / recalc ( udeps_query ) / phis ( ssa + idf ) / lowering ( ssa_destruct ) / registers ( regalloc ) / hotloops ( loop + cd ) / servicemap ( dot + bijective ) -- the query + SSA + export families , all core graph/*.hpp )
+- `graph_users.hpp` -- the TWENTY-NINE real-world usages ( graph_users/usage_*.hpp -- the 5896cfe round : pkgmgr / ciorch / social / deadlock / sheet / gitdag / blastradius / curriculum ; the diverse round : roadnet ( dijkstra ) / islands ( dsu ) / exams ( coloring ) / oncall ( matching ) / fiber ( mst ) / shipnet ( flow ) / mailroute ( euler ) / backbone ( biconnect ) ; the other-components round ( the 9973b94 ask ) : deploy ( stated_query ) / recycle ( rdeps_query ) / recalc ( udeps_query ) / phis ( ssa + idf ) / lowering ( ssa_destruct ) / registers ( regalloc ) / hotloops ( loop + cd ) / servicemap ( dot + bijective ) ; the all-graph-lib round ( the 4d268e2 ask ) : zeroedge ( the edgeless family ) / filterworks ( the filtered builders + graphize ) / filmset ( the toposort tuple face ) / netlist ( deps_query + bdeps_query direct ) / dishes ( color_timeline + the current regalloc face ) -- every graph/*.hpp family has a direct usage )
 
 ## the fuzz corpus ( the sNN sections , in run order )
 
@@ -147,6 +147,9 @@ round ( scripts/gen_tests_md.py ) .
 - `s88` -- `graph_fuzz/pipeline/s88_analysis_pipeline_round.hpp` -- algo.hpp, csr.hpp, dom.hpp, idf.hpp, loop.hpp, search.hpp
 - `s89` -- `graph_fuzz/idf/s89_unpack_seeded_placement.hpp` -- algo.hpp, csr.hpp, dom.hpp, idf.hpp ( the condensed faces ) , scc.hpp, ssa.hpp
 - `s90` -- `graph_fuzz/csr/s90_csr_canon_round.hpp` -- csr.hpp ( canonicalize / graphize / the predicate family / get_row_of / the filtered builders / the shrink hook )
+- `s91` -- `graph_fuzz/sequence/s91_sequenced_tuple.hpp` -- toposort.hpp ( the tuple face vs the pair face , the brute unit-wave count )
+- `s92` -- `graph_fuzz/scc/s92_condensation_dag.hpp` -- scc.hpp ( make_condensation_dag vs the brute closure partition + the crossing rows + the cycle bits )
+- `s93` -- `graph_fuzz/color/s93_timeline_packed.hpp` -- color.hpp ( the packed vs the default timeline sweep , the brute max-overlap , the empty sentinel )
 
 ## the per-lib-file map ( the file -> the rounds / suites that call its kernels )
 
@@ -205,10 +208,10 @@ round ( scripts/gen_tests_md.py ) .
 - rdeps_query.hpp -- `battery:deps_family_probe.hpp`, `s27`, `s35`, `s37`, `s59`, `s61`
 - reach.hpp -- `battery:scc_order_probe.hpp`, `s25`, `s38`, `s60`, `s63`, `s64`
 - opt/rmas.hpp -- `s55`, `s59`, `s62`, `s83`
-- scc.hpp -- `battery:graph_kernels_test.hpp`, `battery:named_edge_test.hpp`, `battery:scc_order_probe.hpp`, `s12a`, `s25`, `s34`, `s46b`, `s55`, `s61` , ... +5 more ( the shared substrate -- called everywhere )
+- scc.hpp -- `battery:graph_kernels_test.hpp`, `battery:named_edge_test.hpp`, `battery:scc_order_probe.hpp`, `s12a`, `s25`, `s34`, `s46b`, `s55`, `s61`, `s92` , ... +5 more ( the shared substrate -- called everywhere )
 - opt/schedule.hpp -- `battery:opt_kernels_test.hpp`, `s18`
 - search.hpp -- `battery:csr_transform_test.hpp`, `battery:graph_kernels_test.hpp`, `s02`, `s12b`, `s36b`, `s36c`, `s36h`, `s39`, `s40` , ... +5 more ( the shared substrate -- called everywhere )
-- toposort.hpp -- `battery:graph_kernels_test.hpp`, `battery:scc_order_probe.hpp`, `s25`, `s34`, `s47`, `s61`
+- toposort.hpp -- `battery:graph_kernels_test.hpp`, `battery:scc_order_probe.hpp`, `s25`, `s34`, `s47`, `s61`, `s91`
 - opt/shrinkwrap.hpp -- `battery:opt_kernels_test.hpp`, `s22`
 - ssa.hpp ( + the scc-condensed drivers ) -- `battery:graph_kernels_test.hpp`, `battery:ssa_destruct_test.hpp`, `battery:ssa_opt_test.hpp`, `battery:ssa_test.hpp`, `s03`, `s06`, `s10a`, `s76`, `s82`, `s89` , ... +1 more ( the shared substrate -- called everywhere )
 - opt/ssa_debug.hpp -- `battery:ssa_opt_test.hpp`, `s10a`
@@ -224,7 +227,7 @@ the hand notes first -- the files whose face names do not ride the
 extractor `s prefixes ( stated once , stable ) :
 
 - base.hpp -- the substrate macros / traits -- exercised by every TU by construction ( not a gap )
-- color.hpp -- the battery KATs ( graph_kernels_test `s color_tests / semicolor_tests ) + s84 ( the SDP family ) ( not a gap )
+- color.hpp -- the battery KATs ( graph_kernels_test `s color_tests / semicolor_tests ) + s44 + s10b + s36a + s84 ( the SDP family ) + s93 ( not a gap )
 - dot.hpp -- the debug printer -- excluded by design ( the coverage ruling ) ( not a gap )
 - inverse.hpp -- the RETIRED empty carrier ( the unreachable-file protocol ) ( not a gap )
 - opt/divcert.hpp -- the battery `s div_magic_test suite ( not a gap )

@@ -24,9 +24,6 @@
 #if __has_include("ssa_destruct.hpp")
 #include "ssa_destruct.hpp"
 #endif
-#if __has_include("regalloc.hpp")
-#include "regalloc.hpp"
-#endif
 #if __has_include("ssa.hpp")
 #include "ssa.hpp"
 #endif

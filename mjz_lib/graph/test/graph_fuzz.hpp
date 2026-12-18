@@ -332,6 +332,7 @@ SOFTWARE.
 #include "graph_fuzz/cd/s46d_post_dominance_frontiers.hpp"
 #include "graph_fuzz/color/s44_coloring_round.hpp"
 #include "graph_fuzz/color/s84_semicolor_round.hpp"
+#include "graph_fuzz/color/s93_timeline_packed.hpp"
 #include "graph_fuzz/constraints/s19_difference_constraints.hpp"
 #include "graph_fuzz/csr/s11_compress_nodes.hpp"
 #include "graph_fuzz/csr/s31_named_edges.hpp"
@@ -417,6 +418,7 @@ SOFTWARE.
 #include "graph_fuzz/scc/s25_scc_order_contract.hpp"
 #include "graph_fuzz/scc/s46b_scc_with_entry.hpp"
 #include "graph_fuzz/scc/s85_scc_analysis_round.hpp"
+#include "graph_fuzz/scc/s92_condensation_dag.hpp"
 #include "graph_fuzz/schedule/s18_critical_path_mii.hpp"
 #include "graph_fuzz/search/s02_dominance_intervals.hpp"
 #include "graph_fuzz/search/s36h_duplicate_visit_order.hpp"
@@ -425,6 +427,7 @@ SOFTWARE.
 #include "graph_fuzz/search/s41_unreducibles.hpp"
 #include "graph_fuzz/sequence/s34_sequenced_components_events.hpp"
 #include "graph_fuzz/sequence/s47_acyclic_kahn.hpp"
+#include "graph_fuzz/sequence/s91_sequenced_tuple.hpp"
 #include "graph_fuzz/shrinkwrap/s22_shrink_wrapping.hpp"
 #include "graph_fuzz/ssa/s04_rename.hpp"
 #include "graph_fuzz/ssa/s05_phi_operand_correspondence.hpp"
@@ -512,6 +515,7 @@ static void fuzz_iteration(std::mt19937_64 &rng, uint64_t seed) {
   }
   s33_early_exit(st);
   s34_sequenced_components_events(st);
+  s91_sequenced_tuple(st);
   s35_error_faces(st);
   s36a_zero_count_faces(st);
   s36b_zero_sized_headers(st);
@@ -529,6 +533,7 @@ static void fuzz_iteration(std::mt19937_64 &rng, uint64_t seed) {
   s42_use_lists(st);
   s43_debug_remap(st);
   s44_coloring_round(st);
+  s93_timeline_packed(st);
   s84_semicolor_round(st);
   { // the s45 round : the forest part draws its own shape
     std::printf("  [s45]\n");
@@ -677,6 +682,7 @@ static void fuzz_iteration(std::mt19937_64 &rng, uint64_t seed) {
   // and the named-edge builder 's remove_duplicate_edges knob against
   // the kept-pair oracle . appended , the stream stays put .
   s85_scc_analysis_round(st);
+  s92_condensation_dag(st);
   // the s86 round : the author 's idf experiment ( the condensed
   // faces in idf.hpp ) -- the condensed iterated-df face over the
   // df-graph 's cacon condensation ( the pq walk GONE in the collect --

@@ -18,10 +18,10 @@
 #ifndef MJZ_GRAPH_USERS_USAGE_SHEET_FILE_GUARD_
 #define MJZ_GRAPH_USERS_USAGE_SHEET_FILE_GUARD_
 
-#include "graph/csr.hpp"      // basic_forest_t / graph_from_sparse_id_edges_t
-#include "graph/scc.hpp"      // SCC + condensation analysis
-#include "graph/search.hpp"   // BFS kernel
-#include "graph/toposort.hpp" // layered Kahn
+#include "../../csr.hpp"      // basic_forest_t / graph_from_sparse_id_edges_t
+#include "../../scc.hpp"      // SCC + condensation analysis
+#include "../../search.hpp"   // BFS kernel
+#include "../../toposort.hpp" // layered Kahn
 
 namespace sheet_recalc_usage_ns {
 namespace g = ::mjz::graph_ns;

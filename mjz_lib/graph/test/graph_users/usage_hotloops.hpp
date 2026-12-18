@@ -30,11 +30,11 @@
 #ifndef MJZ_GRAPH_USERS_USAGE_HOTLOOPS_FILE_
 #define MJZ_GRAPH_USERS_USAGE_HOTLOOPS_FILE_
 
-#include "graph/cd.hpp"
-#include "graph/csr.hpp"
-#include "graph/dom.hpp"
-#include "graph/loop.hpp"
-#include "graph/search.hpp"
+#include "../../cd.hpp"
+#include "../../csr.hpp"
+#include "../../dom.hpp"
+#include "../../loop.hpp"
+#include "../../search.hpp"
 
 namespace hotloops_demo {
 using namespace mjz;           // the scalars

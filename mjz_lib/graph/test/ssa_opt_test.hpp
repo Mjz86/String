@@ -39,6 +39,11 @@ SOFTWARE.
 #define MJZ_SRC_GRAPH_TEST_ssa_opt_test_FILE_
 
 #include "ssa_pipeline.hpp"
+// the author 's 4a45ef9 deprecated these two faces ( " color_timeline is
+// better in every way " ) -- they still ship , so this test keeps them
+// pinned on purpose while they do .
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Wdeprecated-declarations"
 
 namespace mjz::graph_ns::test_ns {
 namespace ssa_opt_test_detail_ns {
@@ -641,5 +646,7 @@ inline int run_ssa_opt_test() {
 } // namespace mjz::graph_ns::test_ns
 
 #undef MJZ_TEST_SSA_OPT_CHECK
+
+#pragma GCC diagnostic pop
 
 #endif // MJZ_SRC_GRAPH_TEST_ssa_opt_test_FILE_

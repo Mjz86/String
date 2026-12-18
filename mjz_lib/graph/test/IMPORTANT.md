@@ -61,6 +61,43 @@ clang++ -std=c++2a -O3   -g   -fconstexpr-steps=55555555 -fexperimental-library 
 
 ## common pitfalls ( DO NOT REMOVE)( MAY ADD ENTRIES):
 
+THE ABSOLUTE-INCLUDE BAN ( the author 's 12582f7 ask ) : a quoted
+include must be a TRUE RELATIVE path from the including file --
+`graph/csr.hpp` from a test header only resolves with an -I flag ( the
+author 's standalone TU died on exactly that ) . every header is now
+reachable by its own relative path ( from graph_users/ that is
+`../../csr.hpp` , from graph_fuzz/<fam>/ that is `../../../csr.hpp` ) ;
+a TU anywhere can include any header with NO -I flags -- keep it that
+way , and verify with a no-I standalone compile when adding headers .
+
+THE PERIODIC UPSTREAM VISIT ( the author 's bf23a82 + fa23f27 asks ) :
+fetch origin PERIODICALLY mid-round , not only at the gates -- and
+ALWAYS before any long compile ( a multi-minute build is exactly the
+window the author 's next ask lands in ) -- the author lands task
+commits DURING a round ( this round alone : four at the start , two
+mid-round , four more at the protocol ) and the fetch is the only RX .
+a long round that never fetches answers the author hours late .
+
+THE PARALLEL-WHILE-AGENTS-RUN WAY ( the author 's c4a1ef1 ask ) :
+work in PARALLEL while the agents run -- the docs , the fixes , the
+fuzz writing , the gates all happen during the agents ' window ( this
+round : ALGO.md + the library fixes landed while five usage agents
+ran ) . this is THE WAY now : never idle-wait an agent , always carry
+the next own-work item into the window .
+
+THE AUTHOR CAN SEE + ANSWER MID-SESSION ( his cc686a1 + 552fc6b notes )
+: the author views the session 's text box and answers DURING the
+round ( the git-as-messenger commits arriving mid-session are that
+channel ) -- fetch often , answer everything , expect him to be
+watching the long compiles too .
+
+THE OUTPUT-DISPLAY ARTIFACT ( the all-graph-lib round ) : the tool
+output pipeline can EAT a literal `[h` sequence ( `wave_que[head++]`
+rendered as `wave_queead++]` ) -- the bytes are FINE ( od proves it )
+but the display lies . verify suspected file corruption with the Read
+tool or `od` , NEVER with a plain cat/grep echo -- a " corrupted "
+line in tool output is a display artifact until od says otherwise .
+
 the list 's shape ( the 2026-12-12 rework , the author 's asks ) : the
 FREQUENT traps live HERE , compact and low-effort to read ; the
 UNCOMMON traps and their full stories live in lessons.md ( the archive

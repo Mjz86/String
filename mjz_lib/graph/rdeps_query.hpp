@@ -22,8 +22,8 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 */
 
-#ifndef MJZ_SRC_GRAPH_rdeps_FILE_
-#define MJZ_SRC_GRAPH_rdeps_FILE_
+#ifndef MJZ_SRC_GRAPH_rdeps_query_FILE_
+#define MJZ_SRC_GRAPH_rdeps_query_FILE_
 #include "udeps_query.hpp"
 MJZ_EXPORT
 //
@@ -165,7 +165,7 @@ struct MJZ_maybe_trivially_relocatable
     dependency_base_t &base_ = node_;
     base_ = dependency_base_t{};
     base_.as_sentinel();
-    m.m_connections_list.edge_list_delete(std::exchange(edge_, {}));
+    m.m_connections_list.edge_list_delete(edge_);
     m.m_free_list.push_back(id.index());
   }
 
@@ -361,7 +361,7 @@ struct MJZ_maybe_trivially_relocatable
   template <class execute_resolution_wave_fnt>
   MJZ_CX_FN bool run_one_callback(
       execute_resolution_wave_fnt &&execute_resolution_wave_fn) noexcept
-      requires requires(std::span<const node_id_t> id_range) {
+      requires requires(node_id_view_t_<version_v> id_range) {
     { execute_resolution_wave_fn(std::move(id_range)) }
     noexcept;
   }
@@ -374,7 +374,7 @@ struct MJZ_maybe_trivially_relocatable
   MJZ_CX_FN uintlen_t run_all_callback(
       uintlen_t limit,
       execute_resolution_wave_fnt &&execute_resolution_wave_fn) noexcept
-      requires requires(std::span<const node_id_t> id_range) {
+      requires requires(node_id_view_t_<version_v> id_range) {
     { execute_resolution_wave_fn(std::move(id_range)) }
     noexcept;
   }
@@ -398,4 +398,4 @@ struct MJZ_maybe_trivially_relocatable
   }
 };
 };     // namespace mjz::graph_ns
-#endif // MJZ_SRC_GRAPH_rdeps_FILE_
+#endif // MJZ_SRC_GRAPH_rdeps_query_FILE_

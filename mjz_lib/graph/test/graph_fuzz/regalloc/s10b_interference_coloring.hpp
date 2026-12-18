@@ -32,6 +32,11 @@ SOFTWARE.
 
 #include "../fuzz_common.hpp"
 #include "../fuzz_state.hpp"
+// the author 's 4a45ef9 deprecated these two faces ( " color_timeline is
+// better in every way " ) -- they still ship , so the fuzz keeps them
+// pinned on purpose while they do .
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Wdeprecated-declarations"
 
 namespace mjz::graph_ns::test_ns {
 namespace graph_fuzz_detail_ns {

@@ -38,9 +38,9 @@
 #ifndef MJZ_GRAPH_USERS_USAGE_SERVICEMAP_FILE_
 #define MJZ_GRAPH_USERS_USAGE_SERVICEMAP_FILE_
 
-#include "graph/bijective.hpp" // the index-reorder family under test
-#include "graph/csr.hpp"       // make_basic_forest: the glue
-#include "graph/dot.hpp"       // the dot emitter under test
+#include "../../bijective.hpp" // the index-reorder family under test
+#include "../../csr.hpp"       // make_basic_forest: the glue
+#include "../../dot.hpp"       // the dot emitter under test
 
 namespace servicemap_demo {
 

@@ -374,3 +374,67 @@ kernel bodies -- the same " the catalog does the missing manual 's job
 hand-derivation , every independent oracle , and every brute-force
 check the eight wrote . the entry tax stays discovery ; correctness
 stays a non-issue .
+
+# THE ALL-GRAPH-LIB ROUND ( the author 's 4d268e2 ask : " redo the
+# usage for all graph lib " + the review/fix/doc/fuzz of the 24h
+# components )
+
+## the round ( all compiled clean at -Wall -Wextra , no -I flags , ran exit 0 )
+
+five new usages close the battery 's coverage gaps -- every graph/*.hpp
+family and every NEW face of the last 24h now has a direct usage :
+
+| usage | scenario | the faces it rode |
+|---|---|---|
+| zeroedge | the maintenance-mode ops dashboard over a severed 6-service mesh | make_edgeless_graph / make_edgeless_view / make_edgeless_view_of ( the owning build AND the O(1) view answering identically ) , scc , topo waves , BFS , dominators , the 0/1 degenerate seats -- 106 facts + the constexpr replay |
+| filterworks | the freight dispatcher 's closed-bridge week | filtered_range_of_range / filtered_make_basic_forest / filtered_make_basic_inv_forest , graphize , is_graph , get_toes_of , graph_from_sparse_id_edges_t , the edgeless trio as the all-bridges-closed contrast -- 107 facts + 8 static_asserts |
+| filmset | the film production scheduler ( scenes -> shoot days ) | calculate_graph_sequenced_components_tuple ( the NEW wrapper , all four regions decoded + pinned vs the pair face ) , the events face , the acyclic orders/waves , the -1-tail contract , the non-sticky early-exit -- 110 facts + 9 static_asserts |
+| netlist | the PCB assembly revision tracker ( part churn + the state lattice ) | deps_query + bdeps_query DIRECT ( the bases no prior usage touched ) : base_edge_connections_list_t 's insert/delete/reuse free-list cycle , the state lattice + its ADL string faces , the sentinel node ids -- 91 facts + the constexpr churn replay |
+| dishes | the ground-station pass scheduler | color_timeline BOTH spellings ( the default + packed_keys , pinned to agree under the 2^31 ceiling ) , assign_locations_linear_scan_compact ( the CURRENT regalloc face ) , the empty-pass sentinel , the spill-slot stream -- 63 facts + 42 static_asserts |
+
+the battery now stands at TWENTY-NINE usages , 394 + 371 + 106 = the
+full-graph-lib coverage ; every family 's folklore contract is pinned
+somewhere in graph_users/ .
+
+## the round 's library-side bites ( PAID this round )
+
+1. THE UNCOUNTED FILTERED INVERSE ( ASAN-confirmed ) : the no-count
+   filtered_make_basic_inv_forest let junk targets through to the
+   transpose kernel 's row-indexed write -- now delegates to the
+   counted face ( the s59/s82 pins + the filterworks round ) .
+2. THE ARENA 'S STALE-FLAG SIGN FLIP : reserve_edge_list_impl 's
+   early return kept the caller 's implicit_field set -- the
+   forced-push path flipped a live slab 's length negative ( the
+   delete then freed the wrong span ) . one line ( the flag clears
+   before the return ) .
+3. edge_list_delete now takes the descriptor BY REFERENCE and nulls
+   it -- the stale-slab aliasing hazard is gone ( the netlist usage
+   pins the new contract ; the rdeps call site simplifies ) .
+4. THE TOPoSORT EARLY-EXIT GUARD : the scc seeding loop lacked the
+   !early_exit check its acyclic twin has -- a discovery-phase exit
+   let the wave phase run on partial in-degrees ( adjacent nodes in
+   one wave ) . plus the swapped ( node , scc ) clause order fixed to
+   the kernel 's real node-first order , the span<const intlen_t>
+   spellings , the junk asserts , the stale guard rename .
+5. THE ADL RELOCATION : state_to_str for the flagship states_e now
+   lives INSIDE states_ns -- every debug face printed bare numbers
+   ( the netlist usage pinned the fallback ; the names are back ) .
+6. THE HONEST QUERY CLAUSES : run_one/run_all_callback now spell
+   node_id_view_t_ ( the kernel 's real transform view ) across
+   deps/udeps/rdeps -- the span claim was the lying-clause class .
+7. THE MACRO THEATER REMOVED : MJZ_IGNORE_CODE/MJZ_VIEW_AS_CODE
+   expand to nothing ( the preprocessor proof ) -- the ssa/
+   ssa_destruct clauses spell the placeholder alias literally again
+   and the TRAP is catalogued ( auto&& is the safe callback spelling ;
+   the materializing fix is the author 's call ) .
+8. THE UNPACK-ALIGNMENT ASSERTS reinstated on the four ssa faces ( a
+   misaligned unpack forest was a silent OOB read ) .
+
+## the honest bottom line ( the all-graph-lib round )
+
+five more would-use-it-again verdicts , zero library-side failures in
+the new-face usages themselves ( the three memory-safety bites were
+paid by the review agents ' probes before any usage hit them ) . the
+newest faces ( the edgeless family , the tuple wrapper , the packed
+timeline , the query bases ) are the friendliest of the battery : the
+frictions are the doc-side traps the catalog now states .

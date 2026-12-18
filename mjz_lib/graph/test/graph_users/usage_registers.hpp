@@ -21,8 +21,13 @@
 #ifndef MJZ_GRAPH_USERS_USAGE_REGISTERS_FILE_
 #define MJZ_GRAPH_USERS_USAGE_REGISTERS_FILE_
 
-#include "graph/color.hpp"    // oracle faces only (non-compact linear scan)
-#include "graph/regalloc.hpp" // THE component under test
+#include "../../color.hpp" // oracle faces only (non-compact linear scan)
+#include "../../color.hpp" // THE component under test
+// the author 's 4a45ef9 deprecated these two faces ( " color_timeline is
+// better in every way " ) -- they still ship , so this test keeps them
+// pinned on purpose while they do .
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Wdeprecated-declarations"
 
 namespace registers_demo {
 using namespace mjz;
@@ -635,5 +640,7 @@ inline int run_registers() noexcept {
 } // namespace registers_demo
 
 using registers_demo::run_registers;
+
+#pragma GCC diagnostic pop
 
 #endif // MJZ_GRAPH_USERS_USAGE_REGISTERS_FILE_

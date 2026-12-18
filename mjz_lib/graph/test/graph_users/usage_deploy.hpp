@@ -19,9 +19,9 @@
 #ifndef MJZ_GRAPH_USERS_USAGE_DEPLOY_FILE_
 #define MJZ_GRAPH_USERS_USAGE_DEPLOY_FILE_
 
-#include "graph/base.hpp" /* the documented no-op callback type lives here;
+#include "../../base.hpp" /* the documented no-op callback type lives here;
                               * stated_query.hpp's own chain never pulls it in */
-#include "graph/stated_query.hpp"
+#include "../../stated_query.hpp"
 
 namespace deploy_demo {
 using namespace mjz;           // scalars

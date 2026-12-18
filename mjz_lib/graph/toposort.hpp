@@ -46,9 +46,9 @@ calculate_graph_sequenced_components_events(
     auto &&scc_node_found_exit_event) noexcept requires
     requires(edge_id_t<version_v> edge_id, uintlen_t node_index,
              uintlen_t from_scc_index, uintlen_t to_scc_index,
-             intlen_t degree_index, bool early_exit,
+             uintlen_t degree_index, bool early_exit,
              std::span<const intlen_t> scc_wave_que,
-             intlen_t wave_index_sequence, bool was_self_sequencal) {
+             uintlen_t wave_index_sequence, bool was_self_sequencal) {
   //
   {
     early_exit ==
@@ -68,12 +68,12 @@ calculate_graph_sequenced_components_events(
   //
   {
     early_exit ==
-        bool(node_exit_event(+from_scc_index, +node_index, bool(early_exit),
+        bool(node_exit_event(+node_index, +from_scc_index, bool(early_exit),
                              bool(was_self_sequencal)))
   }
   noexcept;
 
-  { early_exit == bool(node_entry_event(+from_scc_index, +node_index)) }
+  { early_exit == bool(node_entry_event(+node_index, +from_scc_index)) }
   noexcept;
   //
   { early_exit == bool(scc_entry_event(+from_scc_index)) }
@@ -135,6 +135,7 @@ calculate_graph_sequenced_components_events(
   uintlen_t monotonic_id_counter{};
   for (auto &&scc : scc_forest) {
     for (uintlen_t node : scc) {
+      asserts(node < total_node_count);
       scc_indices_compl[node] = intlen_t(~monotonic_id_counter);
     }
     monotonic_id_counter++;
@@ -157,6 +158,7 @@ calculate_graph_sequenced_components_events(
 
     for (auto edge_id : node_eids) {
       uintlen_t to_index{edge_id.to};
+      asserts(to_index < total_node_count);
       uintlen_t dst_scc = ~uintlen_t(scc_indices_compl[to_index]);
       if (dst_scc == uintlen_t(-1)) {
         early_exit = bool(null_scc_edge_found_event(+edge_id, +src_scc));
@@ -181,7 +183,7 @@ calculate_graph_sequenced_components_events(
       break;
   }
 
-  for (uintlen_t i{}; i < in_degree.size(); i++) {
+  for (uintlen_t i{}; !early_exit && i < in_degree.size(); i++) {
     if (!in_degree[i])
       wave_que[head++] = intlen_t(i);
     early_exit = bool(scc_found_event(+i, +uintlen_t(in_degree[i])));
@@ -194,8 +196,8 @@ calculate_graph_sequenced_components_events(
     wave_index_sequence++;
     auto sp = wave_que.subspan(tail, head - tail);
 
-    early_exit =
-        bool(wave_entry_event(+uintlen_t(wave_index_sequence), std::span(sp)));
+    early_exit = bool(wave_entry_event(+uintlen_t(wave_index_sequence),
+                                       std::span<const intlen_t>(sp)));
     if (early_exit)
       break;
 
@@ -215,6 +217,7 @@ calculate_graph_sequenced_components_events(
 
         for (auto edge_id : eids[node]) {
           uintlen_t next{edge_id.to};
+          asserts(next < total_node_count);
           uintlen_t dst_scc = ~uintlen_t(scc_indices_compl[next]);
           if (dst_scc == uintlen_t(-1)) {
             early_exit = bool(null_scc_edge_remove_event(+edge_id, +i));
@@ -250,8 +253,9 @@ calculate_graph_sequenced_components_events(
       if (early_exit)
         break;
     }
-    early_exit = bool(wave_exit_event(+uintlen_t(wave_index_sequence),
-                                      std::span(sp), bool(early_exit)));
+    early_exit =
+        bool(wave_exit_event(+uintlen_t(wave_index_sequence),
+                             std::span<const intlen_t>(sp), bool(early_exit)));
     if (early_exit)
       break;
   }
@@ -488,8 +492,6 @@ MJZ_CX_FN
   uintlen_t total_scc_count = scc_forest_.node_count();
   auto [sequence_number, wave_count] =
       calculate_graph_sequenced_components(scc_forest_, edge_of_node_);
-  MJZ_UNUSED auto scc_indices_compl =
-      std::span(sequence_number).subspan(total_node_count, total_node_count);
   auto scc_order =
       std::span(sequence_number).subspan(total_node_count * 2, total_scc_count);
   traversal_result_t<version_v> ordered =
@@ -547,4 +549,4 @@ calculate_acyclic_graph_topological_sort_waves(
 }
 
 } // namespace mjz::graph_ns
-#endif // MJZ_SRC_GRAPH_sequence_FILE_
+#endif // MJZ_SRC_GRAPH_toposort_FILE_

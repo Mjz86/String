@@ -35,9 +35,9 @@ SOFTWARE.
 // only the include paths moved .
 
 #include "../../alllib_import.hpp"
+#include "../color.hpp"
 #include "../opt/ssa_debug.hpp"
 #include "../opt/ssa_opt.hpp"
-#include "../regalloc.hpp"
 #include "../ssa.hpp"
 #include "../ssa_destruct.hpp"
 

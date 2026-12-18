@@ -16,7 +16,7 @@
 // cycles , temps = cycles ) .
 #ifndef MJZ_GRAPH_USERS_USAGE_LOWERING_FILE_
 #define MJZ_GRAPH_USERS_USAGE_LOWERING_FILE_
-#include "graph/ssa_destruct.hpp"
+#include "../../ssa_destruct.hpp"
 namespace lowering_demo {
 using namespace mjz;
 using namespace mjz::graph_ns;

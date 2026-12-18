@@ -41,8 +41,8 @@
 #ifndef MJZ_GRAPH_USERS_USAGE_FIBER_FILE_
 #define MJZ_GRAPH_USERS_USAGE_FIBER_FILE_
 
-#include "graph/csr.hpp"     /* make_basic_forest / traversal_result_t */
-#include "graph/opt/mst.hpp" /* the three MSF engines (opt_ns) */
+#include "../../csr.hpp"     /* make_basic_forest / traversal_result_t */
+#include "../../opt/mst.hpp" /* the three MSF engines (opt_ns) */
 
 namespace fiber_usage_ns {
 namespace g = ::mjz::graph_ns;

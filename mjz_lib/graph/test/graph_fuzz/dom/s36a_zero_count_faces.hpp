@@ -35,6 +35,11 @@ SOFTWARE.
 
 #include "../fuzz_common.hpp"
 #include "../fuzz_state.hpp"
+// the author 's 4a45ef9 deprecated these two faces ( " color_timeline is
+// better in every way " ) -- they still ship , so this test keeps them
+// pinned on purpose while they do .
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Wdeprecated-declarations"
 
 namespace mjz::graph_ns::test_ns {
 namespace graph_fuzz_detail_ns {
@@ -73,8 +78,8 @@ static void s36a_zero_count_faces(fuzz_state_t &st) {
         auto one_shot = [&](uintlen_t b) noexcept {
           return b < 3 && ++runs[b] == 1; // moves exactly once
         };
-        run_monotone_block_dataflow<pi_version_v>(empty, empty, false,
-                                                  one_shot);
+        opt_ns::run_monotone_block_dataflow<pi_version_v>(empty, empty, false,
+                                                          one_shot);
         std::vector<std::vector<uintlen_t>> l_rows(3);
         l_rows[0] = {1};
         l_rows[1] = {2};
@@ -84,8 +89,8 @@ static void s36a_zero_count_faces(fuzz_state_t &st) {
         p_rows[2] = {1};
         const auto l_pred = make_basic_forest<pi_version_v>(p_rows);
         runs[0] = runs[1] = runs[2] = 0;
-        run_monotone_block_dataflow<pi_version_v>(l_succ, l_pred, false,
-                                                  one_shot);
+        opt_ns::run_monotone_block_dataflow<pi_version_v>(l_succ, l_pred, false,
+                                                          one_shot);
         if (!runs[0] || !runs[1] || !runs[2] || runs[0] > 3 || runs[1] > 3 ||
             runs[2] > 3)
           fail("dataflow-live-chain", seed);
@@ -202,5 +207,7 @@ static void s36a_zero_count_faces(fuzz_state_t &st) {
 } // namespace fuzz_ns
 } // namespace graph_fuzz_detail_ns
 } // namespace mjz::graph_ns::test_ns
+
+#pragma GCC diagnostic pop
 
 #endif

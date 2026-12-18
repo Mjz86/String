@@ -13,7 +13,7 @@
 #ifndef MJZ_GRAPH_USERS_USAGE_RECYCLE_FILE_
 #define MJZ_GRAPH_USERS_USAGE_RECYCLE_FILE_
 
-#include "graph/rdeps_query.hpp"
+#include "../../rdeps_query.hpp"
 
 namespace recycle_demo {
 using namespace mjz;

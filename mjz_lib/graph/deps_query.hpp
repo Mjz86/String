@@ -21,8 +21,8 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 */
 
-#ifndef MJZ_SRC_GRAPH_deps_FILE_
-#define MJZ_SRC_GRAPH_deps_FILE_
+#ifndef MJZ_SRC_GRAPH_deps_query_FILE_
+#define MJZ_SRC_GRAPH_deps_query_FILE_
 #include "bdeps_query.hpp"
 MJZ_EXPORT
 //
@@ -385,7 +385,7 @@ public:
         !node_dependency.defuse(space))
       MJZ_MAYBE_UNLIKELY { return false; }
 
-    //   Kahn's Algorithm , section of in-degree re-initilization of node.
+    //   Kahn's Algorithm , section of in-degree re-initialization of node.
     const state_space_t fresh{node_dependency};
     for (uintlen_t i{}; i < connections_span.size(); i++) {
       prefetch_elem_at_fn(connections_span, i + prefetch_batch_v);
@@ -458,10 +458,8 @@ public:
       bool backward_active = dependency(id, false).passively_trigger();
       asserts(asserts.assume_rn, forward_active || backward_active);
     }
-    auto id_view = m.m_applied_list |
-                   std::views::transform([](uintlen_t j) noexcept -> node_id_t {
-                     return node_id_t(j);
-                   });
+    auto id_view =
+        m.m_applied_list | std::views::transform(to_node_id_fn_<version_v>{});
     static_assert(requires() {
       {
         std::forward<execute_resolution_wave_fnt>(execute_resolution_wave_fn)(
@@ -861,7 +859,7 @@ public:
     std::optional<states_e> backward{};
   };
   MJZ_CX_FN previous_states_t passive_trigger(node_id_t id) noexcept {
-    asserts(is_inbounds(id));
+    asserts(asserts.assume_rn, is_inbounds(id));
     auto &node_forward = this->dependency(id, true);
     auto &node_backward = this->dependency(id, false);
     return previous_states_t{.id = id,
@@ -871,7 +869,7 @@ public:
   template <class execute_resolution_wave_fnt>
   MJZ_CX_FN bool run_one_callback(
       execute_resolution_wave_fnt &&execute_resolution_wave_fn) noexcept
-      requires requires(std::span<const node_id_t> id_range) {
+      requires requires(node_id_view_t_<version_v> id_range) {
     { execute_resolution_wave_fn(std::move(id_range)) }
     noexcept;
   }
@@ -884,7 +882,7 @@ public:
   MJZ_CX_FN uintlen_t run_all_callback(
       uintlen_t limit,
       execute_resolution_wave_fnt &&execute_resolution_wave_fn) noexcept
-      requires requires(std::span<const node_id_t> id_range) {
+      requires requires(node_id_view_t_<version_v> id_range) {
     { execute_resolution_wave_fn(std::move(id_range)) }
     noexcept;
   }
@@ -933,4 +931,4 @@ using previous_states_t = typename basic_dependency_graph_base_t<
 
 }; // namespace mjz::graph_ns
 
-#endif // MJZ_SRC_GRAPH_deps_FILE_
+#endif // MJZ_SRC_GRAPH_deps_query_FILE_

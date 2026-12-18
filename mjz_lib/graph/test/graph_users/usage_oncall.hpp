@@ -42,9 +42,9 @@
 #ifndef MJZ_GRAPH_USERS_USAGE_ONCALL_FILE_
 #define MJZ_GRAPH_USERS_USAGE_ONCALL_FILE_
 
-#include "graph/opt/base.hpp" // none_v lives here (mjz::graph_ns::opt_ns);
+#include "../../opt/base.hpp" // none_v lives here (mjz::graph_ns::opt_ns);
                               // matching.hpp uses it without including it
-#include "graph/opt/matching.hpp"
+#include "../../opt/matching.hpp"
 
 namespace mjz_usage_oncall_ns {
 

@@ -199,5 +199,85 @@ assign_locations_linear_scan(const auto &live_ranges, uintlen_t register_count,
   return {reg_count, spill_count};
 }
 
+template <version_t version_v = version_t{}>
+MJZ_CX_FN pair_t<uintlen_t, uintlen_t>
+assign_locations_linear_scan_compact(const auto &live_ranges,
+                                     uintlen_t register_count,
+                                     auto &&on_assignment) noexcept requires
+    requires(uintlen_t reg_count, uintlen_t spill_count, uintlen_t source_index,
+             uintlen_t location_index) {
+  {
+    on_assignment(+reg_count, +spill_count, +source_index, true,
+                  +location_index)
+  }
+  noexcept;
+}
+{
+  auto timelines =
+      live_ranges | std::views::transform([](auto &&live_range) noexcept {
+        const auto &[source, begin, span] = live_range;
+        return basic_index_range_t<version_v>{.i = uintlen_t(begin),
+                                              .n = uintlen_t(span)};
+      });
+  auto sources =
+      live_ranges | std::views::transform([](auto &&live_range) noexcept {
+        const auto &[source, begin, span] = live_range;
+        return uintlen_t(source);
+      });
+  auto [colors, color_count] = color_timeline<version_v>(timelines);
+  const uintlen_t used_registers = std::min(color_count, register_count);
+  uintlen_t spilled_count = color_count - used_registers;
+  std::vector<basic_index_range_t<version_v>> spilled{};
+  std::vector<uintlen_t> spilled_source{};
+  const auto sources_begin_ = std::ranges::begin(sources);
+  const auto timelines_begin_ = std::ranges::begin(timelines);
+  for (uintlen_t i : std::views::iota(
+           uintlen_t(), uintlen_t(std::ranges::size(live_ranges)))) {
+    const uintlen_t source_ = uintlen_t(*(sources_begin_ + intlen_t(i)));
+    if (colors[i] < register_count) {
+      on_assignment(+used_registers, +spilled_count, +source_, true,
+                    +colors[i]);
+    } else {
+      spilled.push_back(*(timelines_begin_ + intlen_t(i)));
+      spilled_source.push_back(source_);
+    }
+  }
+  if (!spilled.empty()) {
+    auto [slot_colors, slot_count] = color_timeline<version_v>(spilled);
+    for (uintlen_t i : std::views::iota(uintlen_t(), uintlen_t(spilled.size())))
+      on_assignment(+used_registers, +spilled_count, +spilled_source[i], false,
+                    +slot_colors[i]);
+    std::ignore = slot_count;
+  }
+  return {used_registers, spilled_count};
+}
+
+template <version_t version_v = version_t{}>
+MJZ_CX_FN traversal_result_t<version_v>
+build_interference_undirected_graph(const uintlen_t node_count,
+                                    auto &&has_interference) noexcept requires
+    requires(uintlen_t var_a, uintlen_t var_b) {
+  {
+    bool(has_interference(var_a, var_b)) == bool(has_interference(var_b, var_a))
+  }
+  noexcept;
+}
+{
+  auto indices = std::views::iota(uintlen_t(), node_count);
+  return make_basic_undirect_forest_from_directed<version_v>(
+      indices | std::views::transform([&](uintlen_t a_) noexcept {
+        return indices | std::views::transform([a_](uintlen_t b_) noexcept {
+                 return pair_t{a_, b_};
+               }) |
+               std::views::filter([&has_interference](auto a_b) noexcept {
+                 auto [a, b] = a_b;
+                 return a < b && bool(has_interference(+a, +b));
+               }) |
+               std::views::transform([](auto a_b) noexcept {
+                 auto [a, b] = a_b;
+                 return b;
+               });
+      }));
+}
 };     // namespace mjz::graph_ns
 #endif // MJZ_SRC_GRAPH_color_FILE_

@@ -1,6 +1,9 @@
 # QUICKSTART -- the graph lib in 40 lines ( the eight-user round 's #1 ask )
 
 the lib is header-only C++20 : ` g++ -std=c++2a -I <repo>/mjz_lib your.cpp ` .
+every header also compiles STANDALONE with NO -I flags -- the includes
+are true relative paths ( include what you need by its own path and any
+TU anywhere sees it ) .
 include what you need ( ` graph/csr.hpp` , ` graph/scc.hpp ` ,
 ` graph/toposort.hpp` , ` graph/search.hpp ` ... ) or the aggregate
 ` graph/alllib.hpp ` . the scalars ( ` uintlen_t` , ` version_t ` ,

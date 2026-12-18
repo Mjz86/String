@@ -25,8 +25,8 @@
 #ifndef MJZ_GRAPH_USERS_USAGE_PHIS_FILE_
 #define MJZ_GRAPH_USERS_USAGE_PHIS_FILE_
 
-#include "graph/scc.hpp" // the cacon analysis ( the condensed twins' prepass )
-#include "graph/ssa.hpp" // pulls csr.hpp + dom.hpp + idf.hpp
+#include "../../scc.hpp" // the cacon analysis ( the condensed twins' prepass )
+#include "../../ssa.hpp" // pulls csr.hpp + dom.hpp + idf.hpp
 
 namespace phis_demo {
 using namespace mjz;           // the scalars ( uintlen_t , version_t ... )

@@ -893,8 +893,8 @@ filtered_make_basic_inv_forest(const auto &range_of_range,
 template <version_t version_v = version_t{}>
 MJZ_CX_FN basic_forest_t<version_v, std::vector<uintlen_t>>
 filtered_make_basic_inv_forest(const auto &range_of_range) noexcept {
-  return make_basic_inv_forest<version_v>(
-      filtered_range_of_range(range_of_range));
+  return filtered_make_basic_inv_forest<version_v>(
+      range_of_range, uintlen_t(std::ranges::distance(range_of_range)));
 }
 template <version_t version_v, usable_index_range_c<version_v> T>
 MJZ_CX_FN basic_forest_t<version_v, std::vector<uintlen_t>>

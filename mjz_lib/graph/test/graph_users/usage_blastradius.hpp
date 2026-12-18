@@ -6,11 +6,11 @@
 #ifndef MJZ_GRAPH_USERS_USAGE_BLASTRADIUS_FILE_
 #define MJZ_GRAPH_USERS_USAGE_BLASTRADIUS_FILE_
 
-#include "graph/csr.hpp"
-#include "graph/dom.hpp"
-#include "graph/reach.hpp"
-#include "graph/scc.hpp"
-#include "graph/search.hpp"
+#include "../../csr.hpp"
+#include "../../dom.hpp"
+#include "../../reach.hpp"
+#include "../../scc.hpp"
+#include "../../search.hpp"
 
 namespace blast_radius_ns {
 namespace gns = mjz::graph_ns;

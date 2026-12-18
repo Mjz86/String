@@ -90,8 +90,8 @@
        Depot is the engine's choice; not pinned.)
 */
 
-#include "graph/csr.hpp"      /* make_basic_forest: rows-of-successors -> CSR */
-#include "graph/opt/flow.hpp" /* calculate_maximum_flow(_events),
+#include "../../csr.hpp"      /* make_basic_forest: rows-of-successors -> CSR */
+#include "../../opt/flow.hpp" /* calculate_maximum_flow(_events),
                                   calculate_st_min_cut(_events) */
 
 namespace shipnet_usage {
