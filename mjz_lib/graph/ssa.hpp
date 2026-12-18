@@ -800,6 +800,7 @@ template <version_t version_v = version_t{}>
 MJZ_CX_FN std::vector<uintlen_t>
 make_copy_rename(uintlen_t var_count,
                  const auto &ordered_dest_src_pair_range) noexcept {
+  // isomorphic to build_copy_rename unless given junk
   std::vector<uintlen_t> def_of_ssa = make_index_vector_range(var_count);
   bool dsu_root_of_ssa_def =
       [&](const uintlen_t dest_var) noexcept -> uintlen_t {
@@ -836,6 +837,16 @@ make_copy_rename(uintlen_t var_count,
   return ssa_top_of_var;
 }
 
+template <
+    version_t version_v, class R = std::span<const uintlen_t>,
+    usable_index_range_c<version_v> root_sites_t = std::span<const uintlen_t>>
+MJZ_CX_FN std::vector<uintlen_t>
+calculate_live_defs(const graph_ns::basic_forest_t<version_v, R> &args_of_def,
+                    const root_sites_t &root_defs) noexcept {
+  // isomorphic to calculate_live_sites
+  return calculate_iterated_dominance_frontiers_given_dominance_frontiers<
+      version_v>(args_of_def, std::span<const uintlen_t>{}, root_defs);
+}
 }; // namespace mjz::graph_ns
 
 #endif // MJZ_SRC_GRAPH_ssa_FILE_
