@@ -211,13 +211,13 @@ calculate_strongly_connected_components_with_index(
     const basic_forest_t<version_v, R> &edge_of_node_) noexcept {
   uintlen_t total_node_count = edge_of_node_.node_count();
   pair_t<traversal_result_t<version_v>, std::vector<uintlen_t>> ret_{};
-  auto &[sccs, scc_indexies] = ret_;
-  scc_indexies = std::vector<uintlen_t>(total_node_count);
+  auto &[sccs, scc_indices] = ret_;
+  scc_indices = std::vector<uintlen_t>(total_node_count);
   sccs = calculate_strongly_connected_components_with_order<version_v>(
       edge_of_node_,
       std::views::iota(total_node_count ^ total_node_count, total_node_count));
   for (edge_id_t<version_v> scc_member : sccs.joined_edge_range())
-    scc_indexies[scc_member.to] = scc_member.from;
+    scc_indices[scc_member.to] = scc_member.from;
   return ret_;
 }
 
@@ -225,7 +225,7 @@ template <version_t version_v = version_t{}> struct scc_analysis_t {
   traversal_result_t<version_v> sccs{};
   // the DAG is in reverse topological partial order
   traversal_result_t<version_v> dag_of_sccs{};
-  std::vector<uintlen_t> scc_indexies_of_node{};
+  std::vector<uintlen_t> scc_indices_of_node{};
   std::vector<bool> scc_has_cycle{};
   MJZ_CX_FN void canonicalize() noexcept {
     // the edge order will be in reverse topological partial order
@@ -233,11 +233,11 @@ template <version_t version_v = version_t{}> struct scc_analysis_t {
   }
 
   MJZ_CX_FN uintlen_t partial_node_order(uintlen_t node) const noexcept {
-    return dag_of_sccs.node_count() - scc_indexies_of_node[node] - 1;
+    return dag_of_sccs.node_count() - scc_indices_of_node[node] - 1;
   }
   MJZ_CX_FN std::partial_ordering
   three_way_compare_order(uintlen_t lhs, uintlen_t rhs) const noexcept {
-    return scc_indexies_of_node[rhs] <=> scc_indexies_of_node[lhs];
+    return scc_indices_of_node[rhs] <=> scc_indices_of_node[lhs];
   }
   MJZ_CX_FN auto three_way_compare_fn() const noexcept {
     return
@@ -259,9 +259,9 @@ calculate_strongly_connected_components_analysis(
     const basic_forest_t<version_v, R> &edge_of_node_) noexcept {
   scc_analysis_t<version_v> ret{};
   {
-    auto [sccs, scc_indexies] =
+    auto [sccs, scc_indices] =
         calculate_strongly_connected_components_with_index(edge_of_node_);
-    ret.scc_indexies_of_node = std::move(scc_indexies);
+    ret.scc_indices_of_node = std::move(scc_indices);
     ret.sccs = std::move(sccs);
   }
 
@@ -272,8 +272,8 @@ calculate_strongly_connected_components_analysis(
   auto scc_edges =
       edge_of_node_.joined_edge_range() |
       std::views::transform([&](edge_id_t<version_v> edge) noexcept {
-        return pair_t{ret.scc_indexies_of_node[edge.from],
-                      ret.scc_indexies_of_node[edge.to]};
+        return pair_t{ret.scc_indices_of_node[edge.from],
+                      ret.scc_indices_of_node[edge.to]};
       });
   for (auto &&[from, to] : scc_edges)
     if (from != to) {

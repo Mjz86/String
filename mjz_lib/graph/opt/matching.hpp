@@ -25,6 +25,7 @@ SOFTWARE.
 #ifndef MJZ_SRC_OPT_matching_FILE_
 #define MJZ_SRC_OPT_matching_FILE_
 #include "../csr.hpp"
+#include "base.hpp"
 
 MJZ_EXPORT
 //

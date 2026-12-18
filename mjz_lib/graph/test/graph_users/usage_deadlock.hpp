@@ -11,10 +11,6 @@
 #ifndef MJZ_GRAPH_USERS_usage_deadlock_FILE_
 #define MJZ_GRAPH_USERS_usage_deadlock_FILE_
 
-#include <algorithm>
-#include <cstdio>
-#include <vector>
-
 #include "graph/csr.hpp"
 #include "graph/scc.hpp"
 #include "graph/search.hpp"
@@ -85,8 +81,8 @@ inline int deadlock_monitor_run() {
   check(cyclic_components == 1, "exactly ONE deadlock cycle exists");
   check(deadlocked == std::vector<uintlen_t>({0, 1, 2}),
         "deadlock members are T0, T1, T2");
-  check(!scc.scc_has_cycle[scc.scc_indexies_of_node[3]] &&
-            !scc.scc_has_cycle[scc.scc_indexies_of_node[4]] &&
+  check(!scc.scc_has_cycle[scc.scc_indices_of_node[3]] &&
+            !scc.scc_has_cycle[scc.scc_indices_of_node[4]] &&
             !wf.get_toes_of(3).empty() && !wf.get_toes_of(4).empty(),
         "T3 and T4 are waiting but NOT deadlocked");
 
@@ -113,7 +109,7 @@ inline int deadlock_monitor_run() {
   // seeding the node-level BFS with ALL cycle members does NOT give
   // distance-to-the-cycle -- the members reach each other, so the first
   // seed's drain assigns their levels.  Node BFS = membership, this = hops.
-  const uintlen_t cycle_row = scc.scc_indexies_of_node[deadlocked.front()];
+  const uintlen_t cycle_row = scc.scc_indices_of_node[deadlocked.front()];
   const uintlen_t comp_count = scc.sccs.node_count();
   std::vector<uintlen_t> comp_level(comp_count, 0), comp_order(comp_count, 0);
   const auto inv_dag_of_sccs = scc.dag_of_sccs.make_inv();
@@ -125,14 +121,14 @@ inline int deadlock_monitor_run() {
       "stall analysis (BFS on inverse wait-for graph, seeded with cycle):\n");
   std::vector<uintlen_t> stalled;
   for (uintlen_t t = 0; t < N; ++t) {
-    const uintlen_t comp = scc.scc_indexies_of_node[t];
+    const uintlen_t comp = scc.scc_indices_of_node[t];
     if (scc.scc_has_cycle[comp]) {
       std::printf("  T%llu: DEADLOCKED\n", ull(t));
     } else if (stall_level[t] != 0) {
       stalled.push_back(t);
       const uintlen_t target = wf.get_toes_of(t).front();
       const bool target_in_cycle =
-          scc.scc_has_cycle[scc.scc_indexies_of_node[target]];
+          scc.scc_has_cycle[scc.scc_indices_of_node[target]];
       std::printf("  T%llu: STALLED behind deadlock (%llu hop%s), waits on "
                   "T%llu (%s)\n",
                   ull(t), ull(comp_level[comp] - 1),
@@ -149,11 +145,11 @@ inline int deadlock_monitor_run() {
   check(stalled == std::vector<uintlen_t>({3, 4}),
         "exactly T3 and T4 are transitively stalled");
   check(wf.get_toes_of(3).front() == 1 &&
-            scc.scc_has_cycle[scc.scc_indexies_of_node[1]],
+            scc.scc_has_cycle[scc.scc_indices_of_node[1]],
         "T3 stalls behind T1 (a cycle member)");
   check(wf.get_toes_of(4).front() == 3 &&
-            comp_level[scc.scc_indexies_of_node[3]] == 2 &&
-            comp_level[scc.scc_indexies_of_node[4]] == 3,
+            comp_level[scc.scc_indices_of_node[3]] == 2 &&
+            comp_level[scc.scc_indices_of_node[4]] == 3,
         "T4 stalls behind T3 (itself stalled), one hop farther out");
 
   // ---- 4. recovery: virtually kill the victim ------------------------------

@@ -159,7 +159,7 @@ template <version_t version_v, usable_index_range_c<version_v> T>
 struct MJZ_maybe_trivially_relocatable basic_forest_t {
   // the to
   T edges{};
-  // the indexies of where node's edges begin
+  // the indices of where node's edges begin
   T nodes_index{};
 
   MJZ_CX_FN uintlen_t node_count() const noexcept {
@@ -228,10 +228,12 @@ struct MJZ_maybe_trivially_relocatable basic_forest_t {
     }
     return true;
   }
-  MJZ_CX_FN bool is_canon_graph() const noexcept {
-    return is_sorted_unique_graph();
+  MJZ_CX_FN bool
+  is_canon_graph(bool can_have_equal_edges = true) const noexcept {
+    return is_sorted_unique_graph(can_have_equal_edges);
   }
-  MJZ_CX_FN bool is_sorted_unique_graph() const noexcept {
+  MJZ_CX_FN bool is_sorted_unique_graph(
+      const bool can_have_equal_edges = false) const noexcept {
     const uintlen_t nc = node_count();
     if (!invariant()) {
       return false;
@@ -243,8 +245,13 @@ struct MJZ_maybe_trivially_relocatable basic_forest_t {
         continue;
       if (nc <= uintlen_t(*std::ranges::begin(rtoes)))
         return false;
-      if (!std::ranges::is_sorted(toes, std::less_equal{}))
-        return false;
+      if (can_have_equal_edges) {
+        if (!std::ranges::is_sorted(toes, std::less{}))
+          return false;
+      } else {
+        if (!std::ranges::is_sorted(toes, std::less_equal{}))
+          return false;
+      }
     }
     return true;
   }

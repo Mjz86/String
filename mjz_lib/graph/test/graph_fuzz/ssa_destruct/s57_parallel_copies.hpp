@@ -269,7 +269,7 @@ static void s57_parallel_copies(fuzz_state_t &st) {
     // edge reports through edge_split_node_mapping ( from , to ,
     // edge_i , fresh ) , every other edge through edge_node_mapping
     // ( from , to , edge_i ) , the return the next fresh node id .
-    // the fan-out gate itself ( has_many_valid_indexies ) rides the
+    // the fan-out gate itself ( has_many_valid_indices ) rides the
     // same rounds against its own definitional count ( two or more
     // DISTINCT valid targets ) .
     for (uintlen_t round = 0; round < 40; round++) {
@@ -319,9 +319,9 @@ static void s57_parallel_copies(fuzz_state_t &st) {
           if (t != fuzz_none_v && !std::ranges::count(seen, t))
             seen.push_back(t);
         // the kernel 's own gate face , on the forest 's row itself .
-        if (has_many_valid_indexies<pi_version_v>(forest.range()[p]) !=
+        if (has_many_valid_indices<pi_version_v>(forest.range()[p]) !=
             (seen.size() >= 2))
-          fail("many-valid-indexies", seed);
+          fail("many-valid-indices", seed);
         const bool needs_split = seen.size() >= 2;
         for (uintlen_t j = 0; j < row.size(); j++) {
           const uintlen_t t = row[j];
@@ -603,7 +603,7 @@ static void s57_parallel_copies(fuzz_state_t &st) {
         std::vector<std::array<uintlen_t, 4>> want{};
         for (uintlen_t from : succs_f.node_index_range()) {
           const bool multi_dest =
-              has_many_valid_indexies<pi_version_v>(succs_f.range()[from]);
+              has_many_valid_indices<pi_version_v>(succs_f.range()[from]);
           const auto succ_edges = succs_f.basic_index_range()[from];
           for (uintlen_t succ_edge : succ_edges.iota()) {
             const uintlen_t to = succs_f.edges[succ_edge];

@@ -352,12 +352,12 @@ template <version_t version_v> struct reachability_checker_t {
                                               depth_first_interval_end)(u, v))
       return may_bool_t::yes;
 
-    const mjz_uint128_t_ tighest_u = hyper_log_log[u];
-    const mjz_uint128_t_ tighest_v = hyper_log_log[v];
+    const mjz_uint128_t_ tightest_u = hyper_log_log[u];
+    const mjz_uint128_t_ tightest_v = hyper_log_log[v];
 
-    const mjz_uint128_t_ expected_u = tighten_forward(tighest_u, tighest_v);
-    const mjz_uint128_t_ expected_v = tighten_backward(tighest_v, tighest_u);
-    if (tighest_u != expected_u || tighest_v != expected_v)
+    const mjz_uint128_t_ expected_u = tighten_forward(tightest_u, tightest_v);
+    const mjz_uint128_t_ expected_v = tighten_backward(tightest_v, tightest_u);
+    if (tightest_u != expected_u || tightest_v != expected_v)
       return may_bool_t::no;
 
     if (reachability_cache.find(bijective_mix(u, v)).has_value())

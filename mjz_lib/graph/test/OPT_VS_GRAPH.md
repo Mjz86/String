@@ -47,9 +47,10 @@ family ( 73.5 % ) sits BELOW the substrate bar but ABOVE the author
 's own application layer ( 50 % ) -- the deps family ( rdeps 0/13 ,
 bdeps 29 % , udeps 20 % , stated 44 % , deps 71 % ) and the heuristic
 files ( optimize 43 % , regalloc 33 % , loop 0/2 , reach 68 % ) are
-the author 's own weak half , typos included ( `dgree` ,
-`speculitive` , `please_optimize_` , `teranary` , `immediate` ,
-`eader` , `sucsuss` -- all root-side ) .
+the author 's own weak half , typos included ( the `dgree` / `speculitive` /
+`sucsuss` spellings -- the graph-side ones , fixed in the 12-18 typo round ;
+`teranary` lives in the vendored byte_str root and STAYS per the author 's
+29700b7 ruling ; `please_optimize_` kept , the author 's whimsy ) .
 
 the 100 %-canon file rolls : ROOT 8 ( base , dsu , dot , idf , ssa ,
 ssa_destruct , cd , dijkstra -- csr 98.6 % at 70 entries ) ; OPT 16

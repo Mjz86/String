@@ -32,7 +32,7 @@ namespace mjz::graph_ns {
 
 template <version_t version_v>
 MJZ_CX_FN bool
-has_many_valid_indexies(index_range_of_c<version_v> auto &&range) noexcept {
+has_many_valid_indices(index_range_of_c<version_v> auto &&range) noexcept {
   uintlen_t prev = uintlen_t(-1);
   for (uintlen_t i : range) {
     if (i == uintlen_t(-1))
@@ -180,7 +180,7 @@ destroy_ssa(const basic_forest_t<version_v, Rsu> &succs_of_block,
         continue;
       if (uintlen_t(std::ranges::size(succ_eid)) > 1 &&
           uintlen_t(std::ranges::size(pred_rows[to])) > 1 &&
-          has_many_valid_indexies<version_v>(succs_of_block.range()[from])) {
+          has_many_valid_indices<version_v>(succs_of_block.range()[from])) {
         critical_edge_callback(edge);
       }
       auto &&phi_row = phi_rows[to];
@@ -229,7 +229,7 @@ MJZ_CX_FN uintlen_t calculate_edge_splits(
   uintlen_t new_node_index = succs_of_node.node_count();
   for (uintlen_t from : succs_of_node.node_index_range()) {
     const bool needs_split_from =
-        has_many_valid_indexies<version_v>(succs_rows[from]);
+        has_many_valid_indices<version_v>(succs_rows[from]);
     for (auto edge_id : eids[from]) {
       if (!needs_split_from || succs_of_node.node_count() <= edge_id.to ||
           !has_phi[edge_id.to]) {

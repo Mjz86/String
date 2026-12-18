@@ -333,10 +333,10 @@ static bool edgeless_view_tests() {
     MJZ_TEST_CSR_TRANSFORM_CHECK(by_view.nodes_index == by_owning.nodes_index);
     MJZ_TEST_CSR_TRANSFORM_CHECK(by_view.edges == by_owning.edges);
     const auto by_view_scc =
-        calculate_blocks_of_phis_scc_condenced<pi_version_v>(
+        calculate_blocks_of_phis_scc_condensed<pi_version_v>(
             df, wr, make_edgeless_view_of<pi_version_v>(wr));
     const auto by_owning_scc =
-        calculate_blocks_of_phis_scc_condenced<pi_version_v>(
+        calculate_blocks_of_phis_scc_condensed<pi_version_v>(
             df, wr, make_edgeless_graph<pi_version_v>(wr.node_count()));
     MJZ_TEST_CSR_TRANSFORM_CHECK(by_view_scc.nodes_index ==
                                  by_owning_scc.nodes_index);

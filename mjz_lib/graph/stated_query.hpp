@@ -33,8 +33,8 @@ namespace mjz::graph_ns {
 /*
 context:
 this is the engine that i plan to use for my compiler SEMA ,
-it is prremoted to my core library utilities beacuse in my view its a useful
-data structure, i recommened using 'basic_dependency_graph_t' instead of
+it is promoted to my core library utilities because in my view its a useful
+data structure, i recommended using 'basic_dependency_graph_t' instead of
 'stated_dependency_graph_t' if its outside my mcc compiler.
 
 
@@ -51,19 +51,19 @@ data structure, i recommened using 'basic_dependency_graph_t' instead of
 
  almost always we want to defuse the node to trigger the next events ,
  defuse is a graph mutating operation,
- to have a syncronous after the last node ends (without writing destructor
+ to have a synchronous after the last node ends (without writing destructor
  boiler-plate) one can use defuse and call graph handle on it.
 
  note:
- btw theres a little qurirk in the engine and i love it :
+ btw theres a little quirk in the engine and i love it :
  trigger freedom , assuming we dont go backward, defuse
  can launch a node from ast into code gen in 1 event, or make it stay in ast
- , if it doesnt chage the current and puts trigger as next state of current ,
- it will automatically retrigger itself in the next event ( becuze it
+ , if it doesnt change the current and puts trigger as next state of current ,
+ it will automatically retrigger itself in the next event ( because it
  already was ready ) lol.
  it will just spin us until were bored , but notice , this is as if were
- waiting for an infinitley far behind dependency to catch us , so the
- dependats are ok
+ waiting for an infinitely far behind dependency to catch us , so the
+ dependents are ok
 
 
  note:
@@ -72,7 +72,7 @@ data structure, i recommened using 'basic_dependency_graph_t' instead of
  and flush the modification buffer of each batch in defuse,
  this way no lock is introduced,
  also , if any worker event does heavy work , it can yield via my quirk of
- trigger, this way each wave is bounded to end pridictably and the thread
+ trigger, this way each wave is bounded to end predictably and the thread
  pool will not be waiting that much. however this graph structure is thread
  agnostic.
 
@@ -97,8 +97,8 @@ data structure, i recommened using 'basic_dependency_graph_t' instead of
     for the love all all determinism ,
     ban anything atomic related other than reference counting and or
  deterministic OS-independent atomic operations ( A and B share a wave ,   A
- happens before B, vs B happens before A, i.e aquire relese  , it must be
- equivlent. imagine something like , f(A,B) == f(B,A) ,  f(f(A,B),C) ==
+ happens before B, vs B happens before A, i.e acquire release  , it must be
+ equivalent. imagine something like , f(A,B) == f(B,A) ,  f(f(A,B),C) ==
  f(A,f(B,C)) , and so on , the order of execution shall not matter in a wave,
      even the sequential defuse order is icky(tho technically OS-independent )
  to rely on  ).
@@ -107,38 +107,38 @@ data structure, i recommened using 'basic_dependency_graph_t' instead of
  cause order divergence , its far more deterministic and OS independent ,
  what i
  mean is : we need OR ( A1,A2,...) we do and (ASP1,ASP2,...) where ASP is a
- minimal suspention point ( a yield/defuse at a node is a suspention point of
- that node  ), during defuse , if sibling tasks got done , we know at suspention
+ minimal suspension point ( a yield/defuse at a node is a suspension point of
+ that node  ), during defuse , if sibling tasks got done , we know at suspension
  that were unneeded , and tell children to cancel as well , while this needs
  every
- node to be chopped up into fine grained suspention cancel checks , it is the
+ node to be chopped up into fine grained suspension cancel checks , it is the
  way i found to manage OR parallel semi-determinism ( OS independent ).
 
 
      - inner note :
       explicit cancel is logic driven , for example the OR thing from above,
-      however, for a node U to be considered transitivly cancelled ,
+      however, for a node U to be considered transitively cancelled ,
       all of the nodes that depend on U must be cancelled,
       this can be enforced by local cancel counter and local propagation ,
- similar to the active counter. however becuz canclation is heavily state
+ similar to the active counter. however because cancellation is heavily state
  machine dependent, i will not make it a native node construct. also, a node
- that has all of its dependancies complete-canceled can get complete-canceled ,
-      complete-canclation will make it complete , so no one will be able depend
- on it anymore.
+ that has all of its dependencies complete-canceled can get complete-canceled ,
+      complete-cancellation will make it complete , so no one will be able
+ depend on it anymore.
 
 
 
  */
 
 /*
- technical way to make the defuse phase be as parrellel as pssible, however it
+ technical way to make the defuse phase be as parallel as possible, however it
 has some overhead , so use at your on expense:
 
 
 
  let the set of all memory regions in the compiler represent  [M1,M2,...]
 
- a parrellel defuse operation is a defuse function that can be unsequenced
+ a parallel defuse operation is a defuse function that can be unsequenced
 inside a wave with a deterministic mutation on a set of memory regions
 [OM1,OM2,...]
 
@@ -165,22 +165,22 @@ the worklist. ( duplicate edges are deduplicated )
 
 
 now with the graph in hand we can now color the graph with any deterministic
-coloring algoritm we wish to use.
+coloring algorithm we wish to use.
 
 
 
 and finally ,
 for each color C we used ,
 for the set of all nodes/operations with color C,
-we run them in parrelel,
+we run them in parallel,
 then we do the same for C+1 , until we run out of colors.
 
 
-and for the non parrelel defuse operations (eg, the actual graph updates) , we
+and for the non parallel defuse operations (eg, the actual graph updates) , we
 just run them in a deterministic sequence.
 
 note that in a custom implementation of defuse_all ,
-the event defuse operation will be split to as many diffrent fine grained
+the event defuse operation will be split to as many different fine grained
 operations as it can. a one-to-many mapping.
 
 

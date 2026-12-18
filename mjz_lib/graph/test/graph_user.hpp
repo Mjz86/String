@@ -40,11 +40,6 @@
 #include "../../graph/toposort.hpp"
 #include "cmdline.hpp"
 
-#include <array>
-#include <cstdio>
-#include <string_view>
-#include <vector>
-
 namespace mjz::graph_ns::test_ns {
 namespace graph_user_detail_ns {
 using namespace mjz;

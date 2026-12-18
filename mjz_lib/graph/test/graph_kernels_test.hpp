@@ -650,7 +650,7 @@ static void frontier_tests() {
       std::vector<uintlen_t> buf3(2 * n, 0);
       std::vector<uintlen_t> condensed{};
       const uintlen_t count_cond =
-          calculate_iterated_dominance_frontiers_given_dominance_frontiers_callbacked_scc_condenced<
+          calculate_iterated_dominance_frontiers_given_dominance_frontiers_callbacked_scc_condensed<
               pv>(buf3, an, std::vector<uintlen_t>{2},
                   std::vector<uintlen_t>{3},
                   [&](uintlen_t scc, uintlen_t) noexcept {
@@ -689,7 +689,7 @@ static void frontier_tests() {
             (std::set<uintlen_t>{phis.range()[0].begin(),
                                  phis.range()[0].end()} == want_u));
         MJZ_TEST_KERNELS_CHECK(phis.range()[1].empty());
-        const auto phis_c = calculate_blocks_of_phis_scc_condenced<pv>(
+        const auto phis_c = calculate_blocks_of_phis_scc_condensed<pv>(
             df_forest, writes_f, unpacks_f);
         MJZ_TEST_KERNELS_CHECK(
             (std::set<uintlen_t>{phis_c.range()[0].begin(),
@@ -1722,11 +1722,11 @@ static void bijective_tests() {
     const std::vector<uintlen_t> map{1, 2, 0};
     const std::vector<uintlen_t> data{10, 20, 30};
     const auto out =
-        make_reorder_bijective_transform_indexies<pv>(map, data.begin());
+        make_reorder_bijective_transform_indices<pv>(map, data.begin());
     MJZ_TEST_KERNELS_CHECK((out == std::vector<uintlen_t>{20, 30, 10}));
     // the inverse direction .
     const auto inv_out =
-        make_reorder_inv_bijective_transform_indexies<pv>(map, data.begin());
+        make_reorder_inv_bijective_transform_indices<pv>(map, data.begin());
     MJZ_TEST_KERNELS_CHECK((inv_out == std::vector<uintlen_t>{30, 10, 20}));
   }
   // the in - place reorder : data [ i ] < = data [ map [ i ] ] , the map
@@ -1735,7 +1735,7 @@ static void bijective_tests() {
     const std::vector<uintlen_t> want{20, 30, 10};
     std::vector<uintlen_t> map{1, 2, 0};
     std::vector<uintlen_t> data{10, 20, 30};
-    reorder_range_bijective_transform_indexies<pv>(map, data.begin());
+    reorder_range_bijective_transform_indices<pv>(map, data.begin());
     MJZ_TEST_KERNELS_CHECK(data == want);
     MJZ_TEST_KERNELS_CHECK((map == std::vector<uintlen_t>{0, 1, 2}));
   }
@@ -1804,7 +1804,7 @@ static void idfex_tests() {
                    std::vector<uintlen_t> &got) {
     got.clear();
     const uintlen_t emissions =
-        calculate_iterated_dominance_frontiers_given_dominance_frontiers_callbacked_scc_condenced<
+        calculate_iterated_dominance_frontiers_given_dominance_frontiers_callbacked_scc_condensed<
             pv>(buf, an, defs, [&](uintlen_t scc, uintlen_t) noexcept {
           for (uintlen_t m : an.sccs.range()[scc])
             got.push_back(m);
@@ -1869,7 +1869,7 @@ static void idfex_tests() {
       make_basic_forest<pv>(std::vector<std::vector<uintlen_t>>{{0}, {2}, {3}});
   auto plain =
       calculate_blocks_of_phis<pv>(df, wr, make_edgeless_view_of<pv>(wr));
-  auto exp = calculate_blocks_of_phis_scc_condenced<pv>(
+  auto exp = calculate_blocks_of_phis_scc_condensed<pv>(
       df, wr, make_edgeless_view_of<pv>(wr));
   MJZ_TEST_KERNELS_CHECK(exp.edge_count() == plain.edge_count());
   for (uintlen_t v = 0; v < 3; ++v) {
@@ -1883,7 +1883,7 @@ static void idfex_tests() {
   // ( var 0 reaches blocks 0 1 2 3 , var 1 reaches 2 3 , var 2 nothing )
   // ----
   auto pin = calculate_phis_of_block<pv>(df, wr, make_edgeless_view_of<pv>(wr));
-  auto pexp = calculate_phis_of_block_scc_condenced<pv>(
+  auto pexp = calculate_phis_of_block_scc_condensed<pv>(
       df, wr, make_edgeless_view_of<pv>(wr));
   MJZ_TEST_KERNELS_CHECK(pexp.edge_count() == pin.edge_count());
   MJZ_TEST_KERNELS_CHECK(

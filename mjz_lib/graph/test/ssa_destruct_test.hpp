@@ -506,7 +506,7 @@ static bool run_resolver_tests() {
     MJZ_TEST_SSA_DESTRUCT_CHECK(plain.size() == 2 && plain[0] == 0 &&
                                 plain[1] == 2);
     // the all-arms-one-target pred never splits ( one distinct valid
-    // index -- has_many_valid_indexies says no ) : both edges report
+    // index -- has_many_valid_indices says no ) : both edges report
     // through the plain face , no fresh id is minted .
     const auto same = make_basic_forest<pi_version_v>(
         std::vector<std::vector<uintlen_t>>{{1, 1}, {}});

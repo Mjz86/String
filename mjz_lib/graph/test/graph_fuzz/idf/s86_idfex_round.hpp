@@ -23,7 +23,7 @@ SOFTWARE.
 
 // the s86 round of the graph fuzz campaign : the author 's idf experiment
 // ( the condensed faces in idf.hpp , once test/idfex.hpp , now the
-// _scc_condenced names ) -- the condensed iterated-df face over the
+// _scc_condensed names ) -- the condensed iterated-df face over the
 // df-graph 's cacon condensation ( the pq walk GONE in the collect -- the
 // pq verdict rode : the reads are the fifo 's ) , the scc_has_cycle
 // emission bit . the oracle : the plain callbacked kernel 's own answer
@@ -73,8 +73,8 @@ static void s86_idfex_round(fuzz_state_t &st) {
     {
       std::vector<uint8_t> brute(an.sccs.node_count(), 0);
       for (edge_id_t<pi_version_v> e : df_.joined_edge_range())
-        if (an.scc_indexies_of_node[e.from] == an.scc_indexies_of_node[e.to])
-          brute[an.scc_indexies_of_node[e.from]] = 1;
+        if (an.scc_indices_of_node[e.from] == an.scc_indices_of_node[e.to])
+          brute[an.scc_indices_of_node[e.from]] = 1;
       for (uintlen_t k = 0; k < an.sccs.node_count(); ++k)
         if (brute[k] != an.scc_has_cycle[k])
           fail("s86-has-cycle", seed);
@@ -87,7 +87,7 @@ static void s86_idfex_round(fuzz_state_t &st) {
     std::vector<uintlen_t> buf(2 * fn, 0);
     auto ride_ = [&](std::vector<uintlen_t> &got) noexcept {
       got.clear();
-      return calculate_iterated_dominance_frontiers_given_dominance_frontiers_callbacked_scc_condenced<
+      return calculate_iterated_dominance_frontiers_given_dominance_frontiers_callbacked_scc_condensed<
           pi_version_v>(buf, an, defs, [&](uintlen_t scc, uintlen_t) noexcept {
         for (uintlen_t m : an.sccs.range()[scc])
           got.push_back(m);

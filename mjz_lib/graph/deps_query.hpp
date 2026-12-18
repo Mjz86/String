@@ -58,8 +58,8 @@ struct MJZ_trivially_relocatable base_state_space_t {
   MJZ_CX_FN bool is_asleep() const noexcept {
     /*
     is_unrecoverable : latch forever error
-    not is_incomplete: latch forever sucsuss
-    is_triggered active : in-dgree became 0 , activate event.
+    not is_incomplete: latch forever success
+    is_triggered active : in-degree became 0 , activate event.
     is_triggered passive: latch till we call defuse.
     is_asleep : non of the above
     */
@@ -124,7 +124,7 @@ struct MJZ_trivially_relocatable directed_state_space_t
 
   // active_connections is latched to one of -2 or -1  when is_triggered,
   // no amount of connection_count()  will go up to uintlen_t(-3).
-  // active_connections grows until reinitilized.
+  // active_connections grows until reinitialized.
   uintlen_t active_connections{};
 
   MJZ_CX_AL_FN bool refresh_dependency_triggers(base old, base fresh) noexcept {
@@ -133,7 +133,7 @@ struct MJZ_trivially_relocatable directed_state_space_t
     const self_t cme = *this;
     self_t me = cme;
     bad |= (fresh.current < me.trigger || me.trigger <= old.current);
-    bool good = me.dec_zero_in_dgree();
+    bool good = me.dec_zero_in_degree();
     *this = bit_branchless_teranary(bad, cme, me);
     return !bad && good;
   }
@@ -149,7 +149,7 @@ struct MJZ_trivially_relocatable directed_state_space_t
     self_t me = cme;
     bool bad = fresh.is_unrecoverable();
     self_t lessme = me;
-    lessme.dec_zero_in_dgree();
+    lessme.dec_zero_in_degree();
     self_t badme = me;
     bool baded = fresh.current < me.current;
     std::ignore = badme.error(
@@ -166,7 +166,7 @@ struct MJZ_trivially_relocatable directed_state_space_t
     if (fresh.is_unrecoverable())
       MJZ_MOSTLY_UNLIKELY { return false; }
     if (!fresh.is_incomplete()) {
-      dec_zero_in_dgree();
+      dec_zero_in_degree();
       return true;
     }
     if (fresh.current < me.current)
@@ -177,7 +177,7 @@ struct MJZ_trivially_relocatable directed_state_space_t
     if (fresh.current < me.trigger) {
       return true;
     }
-    dec_zero_in_dgree();
+    dec_zero_in_degree();
     return true;
   }
   MJZ_CX_FN bool is_actively_triggered() const noexcept {
@@ -211,15 +211,15 @@ struct MJZ_trivially_relocatable directed_state_space_t
     bool bad = fresh.is_triggered();
     std::ignore =
         mer.error(" any ignite must be eventually call defuse before the node "
-                  "or its dependancies can update , calling defuse with "
-                  "exepectation of an ignite is not allowed ");
+                  "or its dependencies can update , calling defuse with "
+                  "expectation of an ignite is not allowed ");
 
     me.active_connections = 0;
     bool good = me.refresh(fresh);
     *this = bit_branchless_teranary(bad, mer, me);
     return !bad && good;
   }
-  MJZ_CX_AL_FN bool dec_zero_in_dgree() noexcept {
+  MJZ_CX_AL_FN bool dec_zero_in_degree() noexcept {
     const self_t cme = *this;
     self_t me = cme;
     bool bad = me.is_triggered();
@@ -385,7 +385,7 @@ public:
         !node_dependency.defuse(space))
       MJZ_MAYBE_UNLIKELY { return false; }
 
-    //   Kahn's Algorithm , section of in-dgree re-initilization of node.
+    //   Kahn's Algorithm , section of in-degree re-initilization of node.
     const state_space_t fresh{node_dependency};
     for (uintlen_t i{}; i < connections_span.size(); i++) {
       prefetch_elem_at_fn(connections_span, i + prefetch_batch_v);
@@ -408,19 +408,19 @@ public:
         m.m_apply_list.resize(size_real_apply_list_size);
       }
     };
-    auto speculitive_apply_list = std::span(m.m_apply_list);
+    auto speculative_apply_list = std::span(m.m_apply_list);
 
     bool can_trigger_{query_me};
     can_trigger_ = make_resolution_query_impl_(can_trigger_, node_dependency,
                                                node_opposite);
-    speculitive_apply_list[size_real_apply_list_size] = id.index();
+    speculative_apply_list[size_real_apply_list_size] = id.index();
     size_real_apply_list_size += can_trigger_;
 
     if (node_dependency.is_unrecoverable())
       MJZ_MAYBE_UNLIKELY { return false; }
 
-    //   Kahn's Algorithm , section of in-dgree 0  ( opposite direction  )
-    //   dgree propagation.
+    //   Kahn's Algorithm , section of in-degree 0  ( opposite direction  )
+    //   degree propagation.
 
     for (uintlen_t i{}; i < opposite_connections_span.size(); i++) {
       prefetch_elem_at_fn(opposite_connections_span, i + prefetch_batch_v);
@@ -435,7 +435,7 @@ public:
       can_trigger_ = make_resolution_query_impl_(can_trigger_, node_dependent,
                                                  node_dependent_opposite);
       node_dependent_ = node_dependent;
-      speculitive_apply_list[size_real_apply_list_size] = dep_i;
+      speculative_apply_list[size_real_apply_list_size] = dep_i;
       size_real_apply_list_size += can_trigger_;
     };
     return !node_dependency.is_unrecoverable();

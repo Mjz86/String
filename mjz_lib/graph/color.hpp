@@ -33,12 +33,11 @@ MJZ_EXPORT
 namespace mjz::graph_ns {
 
 template <version_t version_v, class T, usable_index_range_c<version_v> R>
-MJZ_CX_FN pair_t<std::vector<uintlen_t>, uintlen_t>
-color_graph_greedy_by_order(const basic_forest_t<version_v, T> &graph,
-                            R &&order) noexcept {
+MJZ_CX_FN pair_t<std::vector<uintlen_t>, uintlen_t> color_graph_greedy_by_order(
+    const basic_forest_t<version_v, T> &undirected_graph, R &&order) noexcept {
   uintlen_t color_count{};
-  auto adjs = graph.range();
-  uintlen_t sz = graph.node_count();
+  auto adjs = undirected_graph.range();
+  uintlen_t sz = undirected_graph.node_count();
   std::vector<uintlen_t> graph_color(sz, uintlen_t(-1));
   for (uintlen_t i : std::forward<R>(order)) {
     uintlen_t selected_color{color_count};
@@ -68,10 +67,11 @@ color_graph_greedy_by_order(const basic_forest_t<version_v, T> &graph,
 }
 
 template <version_t version_v, class T>
-MJZ_CX_FN pair_t<std::vector<uintlen_t>, uintlen_t>
-color_graph_greedy(const basic_forest_t<version_v, T> &graph) noexcept {
+MJZ_CX_FN pair_t<std::vector<uintlen_t>, uintlen_t> color_graph_greedy(
+    const basic_forest_t<version_v, T> &undirected_graph) noexcept {
   return color_graph_greedy_by_order(
-      graph, std::views::iota(uintlen_t(0), graph.node_count()));
+      undirected_graph,
+      std::views::iota(uintlen_t(0), undirected_graph.node_count()));
 }
 
 template <
@@ -151,10 +151,11 @@ color_timeline(const timelines_t &timelines) noexcept {
 }
 
 template <version_t version_v, class T>
-MJZ_CX_FN pair_t<std::vector<uintlen_t>, uintlen_t>
-color_chordal_graph(const basic_forest_t<version_v, T> &graph) noexcept {
+MJZ_CX_FN pair_t<std::vector<uintlen_t>, uintlen_t> color_chordal_graph(
+    const basic_forest_t<version_v, T> &undirected_graph) noexcept {
   return color_graph_greedy_by_order(
-      graph, optimize_maximum_cardinality_search_ordering(graph));
+      undirected_graph,
+      optimize_maximum_cardinality_search_ordering(undirected_graph));
 }
 
 template <version_t version_v = version_t{}>

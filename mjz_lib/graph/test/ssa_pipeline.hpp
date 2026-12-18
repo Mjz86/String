@@ -502,7 +502,7 @@ struct pi_func_t {
       std::vector<std::array<uintlen_t, 4>> want{};
       for (uintlen_t from : succs_f.node_index_range()) {
         const bool multi_dest =
-            has_many_valid_indexies<pi_version_v>(succs_f.range()[from]);
+            has_many_valid_indices<pi_version_v>(succs_f.range()[from]);
         const auto succ_edges = succs_f.basic_index_range()[from];
         for (uintlen_t succ_edge : succ_edges.iota()) {
           const uintlen_t to = succs_f.edges[succ_edge];

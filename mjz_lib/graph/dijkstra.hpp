@@ -46,7 +46,7 @@ MJZ_CX_FN dist_t distance_inf() noexcept {
 
 template <version_t version_v, class T>
 MJZ_CX_AL_FN void calculate_shortest_positive_path_entry_edge_distance_events(
-    usable_range_exact_c<version_v> auto &&inf_initilized_distance_range,
+    usable_range_exact_c<version_v> auto &&inf_initialized_distance_range,
     uintlen_t entry_index, const basic_forest_t<version_v, T> &graph,
     auto &&weight_of_edge,
 
@@ -97,15 +97,15 @@ MJZ_CX_AL_FN void calculate_shortest_positive_path_entry_edge_distance_events(
   using dist_t =
       std::remove_cvref_t<decltype(weight_of_edge(edge_id_t<version_v>{}))>;
   auto dv_ = std::views::transform(
-      [iidrit = std::ranges::begin(inf_initilized_distance_range)](
+      [iidrit = std::ranges::begin(inf_initialized_distance_range)](
           uintlen_t i) noexcept -> decltype(auto) {
         return *(iidrit + intlen_t(i));
       });
   asserts(entry_index < nsz);
   //
-  uintlen_t *heap_strotage = std::allocator<uintlen_t>().allocate(esz);
+  uintlen_t *heap_storage = std::allocator<uintlen_t>().allocate(esz);
   MJZ_RAII_RELEASE {
-    std::allocator<uintlen_t>().deallocate(heap_strotage, esz);
+    std::allocator<uintlen_t>().deallocate(heap_storage, esz);
   };
   //
 
@@ -145,8 +145,8 @@ MJZ_CX_AL_FN void calculate_shortest_positive_path_entry_edge_distance_events(
           break;
       }
       node_distance[target_node] = edge_dist;
-      heap_strotage[heap_count++] = edge_id.index;
-      std::ranges::push_heap(std::span(heap_strotage, heap_count), comp);
+      heap_storage[heap_count++] = edge_id.index;
+      std::ranges::push_heap(std::span(heap_storage, heap_count), comp);
     }
     early_exit = bool(node_exit_event(+node_i, bool(early_exit)));
     if (early_exit)
@@ -157,8 +157,8 @@ MJZ_CX_AL_FN void calculate_shortest_positive_path_entry_edge_distance_events(
     uintlen_t edge_i{};
     bool stale{};
     do {
-      std::ranges::pop_heap(std::span(heap_strotage, heap_count), comp);
-      edge_i = heap_strotage[--heap_count];
+      std::ranges::pop_heap(std::span(heap_storage, heap_count), comp);
+      edge_i = heap_storage[--heap_count];
       node_i = graph.get_edge_to(edge_i);
       stale = make_bitcast(+edge_distance[edge_i]) !=
               make_bitcast(+node_distance[node_i]);
@@ -193,89 +193,91 @@ MJZ_CX_AL_FN void calculate_shortest_positive_path_entry_edge_distance_events(
 }
 
 template <version_t version_v, class T,
-          usable_range_exact_c<version_v> edge_wights_t>
+          usable_range_exact_c<version_v> edge_weights_t>
 MJZ_CX_FN
-    std::vector<std::remove_cvref_t<std::ranges::range_value_t<edge_wights_t>>>
+    std::vector<std::remove_cvref_t<std::ranges::range_value_t<edge_weights_t>>>
     calculate_shortest_positive_path_distanced_impl_(
         uintlen_t entry_index, const basic_forest_t<version_v, T> &graph,
-        edge_wights_t &&weight_of_adjust,
+        edge_weights_t &&weight_of_adjust,
         auto &&edge_select_event) noexcept requires
-    requires(edge_id_t<version_v> edge_id,
-             weighted_edge_id_t<
-                 version_v,
-                 std::remove_cvref_t<std::ranges::range_value_t<edge_wights_t>>>
-                 weighted_edge,
-             bool early_exit) {
+    requires(
+        edge_id_t<version_v> edge_id,
+        weighted_edge_id_t<
+            version_v,
+            std::remove_cvref_t<std::ranges::range_value_t<edge_weights_t>>>
+            weighted_edge,
+        bool early_exit) {
   { early_exit == bool(edge_select_event(+weighted_edge)) }
   noexcept;
 }
 {
   auto dummy = [](auto &&...) noexcept { return false; };
-  using dist_t = std::remove_cvref_t<std::ranges::range_value_t<edge_wights_t>>;
-  std::vector<dist_t> distance_metic_(graph.edge_count() + graph.node_count(),
-                                      distance_inf<version_v, dist_t>());
+  using dist_t =
+      std::remove_cvref_t<std::ranges::range_value_t<edge_weights_t>>;
+  std::vector<dist_t> distance_metric_(graph.edge_count() + graph.node_count(),
+                                       distance_inf<version_v, dist_t>());
   calculate_shortest_positive_path_entry_edge_distance_events(
-      distance_metic_, entry_index, graph,
+      distance_metric_, entry_index, graph,
       [it_weights = std::ranges::begin(weight_of_adjust)](
           edge_id_t<version_v> edge_id) noexcept {
         return *(it_weights + intlen_t(edge_id.index));
       },
       dummy, dummy, dummy, edge_select_event, dummy, dummy);
 
-  return distance_metic_;
+  return distance_metric_;
 }
 
 template <version_t version_v, class T,
-          usable_range_exact_c<version_v> edge_wights_t>
+          usable_range_exact_c<version_v> edge_weights_t>
 MJZ_CX_FN
-    std::vector<std::remove_cvref_t<std::ranges::range_value_t<edge_wights_t>>>
+    std::vector<std::remove_cvref_t<std::ranges::range_value_t<edge_weights_t>>>
     calculate_shortest_positive_path_entry_edge_distance(
         uintlen_t entry_index, const basic_forest_t<version_v, T> &graph,
-        edge_wights_t &&weight_of_adjust) noexcept {
+        edge_weights_t &&weight_of_adjust) noexcept {
   return calculate_shortest_positive_path_distanced_impl_(
       entry_index, graph, weight_of_adjust,
       [](auto &&...) noexcept { return false; });
 }
 
 template <version_t version_v, class T,
-          usable_range_exact_c<version_v> edge_wights_t>
-MJZ_CX_FN tuple_t<
-    std::vector<uintlen_t>,
-    std::vector<std::remove_cvref_t<std::ranges::range_value_t<edge_wights_t>>>>
+          usable_range_exact_c<version_v> edge_weights_t>
+MJZ_CX_FN tuple_t<std::vector<uintlen_t>,
+                  std::vector<std::remove_cvref_t<
+                      std::ranges::range_value_t<edge_weights_t>>>>
 calculate_shortest_positive_path_distanced(
     uintlen_t entry_index, const basic_forest_t<version_v, T> &graph,
-    edge_wights_t &&weight_of_adjust) noexcept {
+    edge_weights_t &&weight_of_adjust) noexcept {
   auto node_parents = std::vector<uintlen_t>(graph.node_count(), uintlen_t(-1));
-  auto distance_metic_ = calculate_shortest_positive_path_distanced_impl_(
+  auto distance_metric_ = calculate_shortest_positive_path_distanced_impl_(
       entry_index, graph, weight_of_adjust,
       [&](weighted_edge_id_t<
           version_v,
-          std::remove_cvref_t<std::ranges::range_value_t<edge_wights_t>>>
+          std::remove_cvref_t<std::ranges::range_value_t<edge_weights_t>>>
               weighted_edge) noexcept {
         node_parents[weighted_edge.to] = weighted_edge.from;
         return false;
       });
-  return {std::move(node_parents), std::move(distance_metic_)};
+  return {std::move(node_parents), std::move(distance_metric_)};
 }
 
 template <version_t version_v, class T,
-          usable_range_exact_c<version_v> edge_wights_t>
+          usable_range_exact_c<version_v> edge_weights_t>
 MJZ_CX_FN std::vector<uintlen_t>
 calculate_shortest_positive_path(uintlen_t entry_index,
                                  const basic_forest_t<version_v, T> &graph,
-                                 edge_wights_t &&edge_wight_) noexcept {
+                                 edge_weights_t &&edge_weight_) noexcept {
   auto [ret, dist] = calculate_shortest_positive_path_distanced(
-      entry_index, graph, edge_wight_);
+      entry_index, graph, edge_weight_);
   return (std::move(ret));
 }
 
 template <version_t version_v, class T,
-          usable_range_exact_c<version_v> edge_wights_t,
+          usable_range_exact_c<version_v> edge_weights_t,
           usable_range_exact_c<version_v> node_potential_t>
 MJZ_CX_FN void calculate_shortest_positive_path_entry_edge_distance_reweight(
-    usable_range_exact_c<version_v> auto &&inf_initilized_distance_range,
+    usable_range_exact_c<version_v> auto &&inf_initialized_distance_range,
     uintlen_t entry_index, const basic_forest_t<version_v, T> &graph,
-    edge_wights_t &&weight_of_adjust, node_potential_t &&potential_nodes,
+    edge_weights_t &&weight_of_adjust, node_potential_t &&potential_nodes,
 
     auto &&node_entry_event, auto &&node_exit_event,
 
@@ -291,7 +293,7 @@ MJZ_CX_FN void calculate_shortest_positive_path_entry_edge_distance_reweight(
   requires(
       requires(weighted_edge_id_t<
                version_v,
-               std::remove_cvref_t<std::ranges::range_value_t<edge_wights_t>>>
+               std::remove_cvref_t<std::ranges::range_value_t<edge_weights_t>>>
                    weighted_edge) {
         { early_exit == bool(edge_drop_event(+weighted_edge)) }
         noexcept;
@@ -316,7 +318,7 @@ MJZ_CX_FN void calculate_shortest_positive_path_entry_edge_distance_reweight(
   auto it_weights = std::ranges::begin(weight_of_adjust);
   auto it_potential = std::ranges::begin(potential_nodes);
   return calculate_shortest_positive_path_entry_edge_distance_events(
-      inf_initilized_distance_range, entry_index, graph,
+      inf_initialized_distance_range, entry_index, graph,
       [&](edge_id_t<version_v> edge_id) noexcept {
         return *(it_weights + intlen_t(edge_id.index)) +
                *(it_potential + intlen_t(edge_id.to)) -
@@ -327,19 +329,20 @@ MJZ_CX_FN void calculate_shortest_positive_path_entry_edge_distance_reweight(
 }
 
 template <version_t version_v, class T,
-          usable_range_exact_c<version_v> edge_wights_t,
+          usable_range_exact_c<version_v> edge_weights_t,
           usable_range_exact_c<version_v> node_potential_t>
 MJZ_CX_FN std::vector<uintlen_t>
 calculate_A_start_path(uintlen_t entry_index, uintlen_t exit_index,
                        const basic_forest_t<version_v, T> &graph,
-                       edge_wights_t &&weight_of_adjust,
+                       edge_weights_t &&weight_of_adjust,
                        node_potential_t &&potential_nodes) noexcept {
   if (entry_index == exit_index)
     return {};
   auto it_weights = std::ranges::begin(weight_of_adjust);
   auto it_potential = std::ranges::begin(potential_nodes);
 
-  using dist_t = std::remove_cvref_t<std::ranges::range_value_t<edge_wights_t>>;
+  using dist_t =
+      std::remove_cvref_t<std::ranges::range_value_t<edge_weights_t>>;
   uintlen_t node_sz = graph.node_count();
   uintlen_t distance_count = graph.edge_count() + node_sz;
   std::byte *calloc_ptr{};
@@ -391,7 +394,7 @@ calculate_A_start_path(uintlen_t entry_index, uintlen_t exit_index,
     }
   };
 
-  auto inf_initilized_distance_range =
+  auto inf_initialized_distance_range =
       std::span(ptr, distance_count) |
       std::views::transform([](dist_t &ref) noexcept {
         struct proxy {
@@ -429,7 +432,7 @@ calculate_A_start_path(uintlen_t entry_index, uintlen_t exit_index,
   auto dum = [](auto &&...) noexcept { return false; };
 
   calculate_shortest_positive_path_entry_edge_distance_events(
-      inf_initilized_distance_range, entry_index, graph,
+      inf_initialized_distance_range, entry_index, graph,
       [&](edge_id_t<version_v> edge_id) noexcept {
         return *(it_weights + intlen_t(edge_id.index)) +
                *(it_potential + intlen_t(edge_id.to)) -

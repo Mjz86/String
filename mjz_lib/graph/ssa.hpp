@@ -39,8 +39,8 @@ MJZ_CX_FN uintlen_t for_each_phi_blocks_of_var(
     const basic_forest_t<version_v, Rvdf> &write_blocks_of_var,
     const basic_forest_t<version_v, Rudf> &unpack_blocks_of_var,
     auto &&phi_blocks_callback) noexcept requires
-    requires(uintlen_t var_index, std::span<uintlen_t> block_indexies) {
-  { phi_blocks_callback(+var_index, std::span<uintlen_t>(block_indexies)) }
+    requires(uintlen_t var_index, std::span<uintlen_t> block_indices) {
+  { phi_blocks_callback(+var_index, std::span<uintlen_t>(block_indices)) }
   noexcept;
 }
 {
@@ -50,14 +50,14 @@ MJZ_CX_FN uintlen_t for_each_phi_blocks_of_var(
   auto write_rows = write_blocks_of_var.range();
   auto unpack_rows = unpack_blocks_of_var.range();
   for (uintlen_t var_index : write_blocks_of_var.node_index_range()) {
-    std::span<uintlen_t> block_indexies(
+    std::span<uintlen_t> block_indices(
         idf.data(),
         calculate_iterated_dominance_frontiers_given_dominance_frontiers<
             version_v>(idf, dominance_frontiers, write_rows[var_index],
                        unpack_rows[var_index]));
-    total_pair_count += block_indexies.size();
-    phi_blocks_callback(+var_index, std::span<uintlen_t>(block_indexies));
-    std::ranges::fill(block_indexies, uintlen_t());
+    total_pair_count += block_indices.size();
+    phi_blocks_callback(+var_index, std::span<uintlen_t>(block_indices));
+    std::ranges::fill(block_indices, uintlen_t());
   }
   return total_pair_count;
 }
@@ -124,7 +124,7 @@ MJZ_CX_FN traversal_result_t<version_v> calculate_blocks_of_phis(
 template <version_t version_v, class Rdf = std::span<const uintlen_t>,
           class Rvdf = std::span<const uintlen_t>,
           class Rudf = std::span<const uintlen_t>>
-MJZ_CX_FN traversal_result_t<version_v> calculate_blocks_of_phis_scc_condenced(
+MJZ_CX_FN traversal_result_t<version_v> calculate_blocks_of_phis_scc_condensed(
     const basic_forest_t<version_v, Rdf> &dominance_frontiers,
     const basic_forest_t<version_v, Rvdf> &write_blocks_of_var,
     const basic_forest_t<version_v, Rudf> &unpack_blocks_of_var) noexcept {
@@ -143,7 +143,7 @@ MJZ_CX_FN traversal_result_t<version_v> calculate_blocks_of_phis_scc_condenced(
   for (uintlen_t var_index : write_blocks_of_var.node_index_range()) {
     inv_ret.nodes_index.push_back(inv_ret.edges.size());
     total_pair_count +=
-        calculate_iterated_dominance_frontiers_given_dominance_frontiers_callbacked_scc_condenced<
+        calculate_iterated_dominance_frontiers_given_dominance_frontiers_callbacked_scc_condensed<
             version_v>(buf, dominance_frontiers_sccs, write_rows[var_index],
                        unpack_rows[var_index],
                        [&](uintlen_t scc, uintlen_t) noexcept {
@@ -158,11 +158,11 @@ MJZ_CX_FN traversal_result_t<version_v> calculate_blocks_of_phis_scc_condenced(
 template <version_t version_v, class Rdf = std::span<const uintlen_t>,
           class Rvdf = std::span<const uintlen_t>,
           class Rudf = std::span<const uintlen_t>>
-MJZ_CX_FN traversal_result_t<version_v> calculate_phis_of_block_scc_condenced(
+MJZ_CX_FN traversal_result_t<version_v> calculate_phis_of_block_scc_condensed(
     const basic_forest_t<version_v, Rdf> &dominance_frontiers,
     const basic_forest_t<version_v, Rvdf> &write_blocks_of_var,
     const basic_forest_t<version_v, Rudf> &unpack_blocks_of_var) noexcept {
-  return calculate_blocks_of_phis_scc_condenced<version_v>(
+  return calculate_blocks_of_phis_scc_condensed<version_v>(
              dominance_frontiers, write_blocks_of_var, unpack_blocks_of_var)
       .make_inv(dominance_frontiers.node_count());
 }

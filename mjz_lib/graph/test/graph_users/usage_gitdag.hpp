@@ -11,15 +11,6 @@
                                      ( == Kahn wave index - 1 ).
 */
 
-#include <algorithm>
-#include <array>
-#include <cstdint>
-#include <iostream>
-#include <ranges>
-#include <string_view>
-#include <utility>
-#include <vector>
-
 #include "../../csr.hpp" // make_basic_forest, traversal_result_t, make_forest_given_parents_inludes
 #include "../../reach.hpp" // reachability_checker_t (pulls in algo.hpp = whole family)
 #include "../../search.hpp" // calculate_breadth_first_levels_and_parent, calculate_depth_first_intervals

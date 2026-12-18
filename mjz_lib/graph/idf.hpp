@@ -270,7 +270,7 @@ template <version_t version_v, mutable_index_range_c<version_v> zero_init_ret_t,
           index_range_of_c<version_v> definion_range_t,
           index_range_of_c<version_v> unpack_range_t>
 MJZ_CX_FN uintlen_t
-calculate_iterated_dominance_frontiers_given_dominance_frontiers_callbacked_scc_condenced(
+calculate_iterated_dominance_frontiers_given_dominance_frontiers_callbacked_scc_condensed(
     zero_init_ret_t &&zero_init_zero_out_buf,
     const scc_analysis_t<version_v> &dominance_frontiers_scc,
     definion_range_t &&definion_range, unpack_range_t &&unpack_range,
@@ -302,12 +302,12 @@ calculate_iterated_dominance_frontiers_given_dominance_frontiers_callbacked_scc_
     work_que[work_tail++] |= node << 2;
   };
   for (uintlen_t scc_member : std::forward<definion_range_t>(definion_range))
-    if (scc_member < dominance_frontiers_scc.scc_indexies_of_node.size())
-      enq_work(dominance_frontiers_scc.scc_indexies_of_node[scc_member], false);
+    if (scc_member < dominance_frontiers_scc.scc_indices_of_node.size())
+      enq_work(dominance_frontiers_scc.scc_indices_of_node[scc_member], false);
 
   for (uintlen_t scc_member : std::forward<unpack_range_t>(unpack_range))
-    if (scc_member < dominance_frontiers_scc.scc_indexies_of_node.size())
-      enq_work(dominance_frontiers_scc.scc_indexies_of_node[scc_member], true);
+    if (scc_member < dominance_frontiers_scc.scc_indices_of_node.size())
+      enq_work(dominance_frontiers_scc.scc_indices_of_node[scc_member], true);
 
   while (work_head < work_tail)
     for (uintlen_t node : dominance_frontiers_range[deq_work()])
@@ -357,11 +357,11 @@ template <version_t version_v, mutable_index_range_c<version_v> zero_init_ret_t,
           class R = std::span<const uintlen_t>,
           index_range_of_c<version_v> definion_range_t>
 MJZ_CX_FN uintlen_t
-calculate_iterated_dominance_frontiers_given_dominance_frontiers_callbacked_scc_condenced(
+calculate_iterated_dominance_frontiers_given_dominance_frontiers_callbacked_scc_condensed(
     zero_init_ret_t &&zero_init_zero_out_buf,
     const scc_analysis_t<version_v> &dominance_frontiers_scc,
     definion_range_t &&definion_range, auto &&found_idf) noexcept {
-  return calculate_iterated_dominance_frontiers_given_dominance_frontiers_callbacked_scc_condenced<
+  return calculate_iterated_dominance_frontiers_given_dominance_frontiers_callbacked_scc_condensed<
       version_v>(std::forward<zero_init_ret_t>(zero_init_zero_out_buf),
                  dominance_frontiers_scc,
                  std::forward<definion_range_t>(definion_range),

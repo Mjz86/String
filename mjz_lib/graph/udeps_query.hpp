@@ -29,7 +29,7 @@ MJZ_EXPORT
 namespace mjz::graph_ns {
 
 template <version_t version_v>
-struct MJZ_trivially_relocatable uni_dependancy_node_base_t {
+struct MJZ_trivially_relocatable uni_dependency_node_base_t {
   enum state_mask_e : uintlen_t {
     sentinel_v = 0b00,
     ready_v = 0b01,
@@ -39,27 +39,27 @@ struct MJZ_trivially_relocatable uni_dependancy_node_base_t {
     mask_width_v = 2,
   };
 
-  uintlen_t node_in_dgree_and_mask{ready_v};
+  uintlen_t node_in_degree_and_mask{ready_v};
 
-  MJZ_CX_FN uintlen_t in_dgree() const noexcept {
-    return node_in_dgree_and_mask >> mask_width_v;
+  MJZ_CX_FN uintlen_t in_degree() const noexcept {
+    return node_in_degree_and_mask >> mask_width_v;
   }
-  MJZ_CX_AL_FN uintlen_t inc_dgree() noexcept {
+  MJZ_CX_AL_FN uintlen_t inc_degree() noexcept {
     asserts(asserts.assume_rn, !is_sentinel());
-    node_in_dgree_and_mask += mask_v + 1;
-    return in_dgree();
+    node_in_degree_and_mask += mask_v + 1;
+    return in_degree();
   }
-  MJZ_CX_AL_FN uintlen_t dec_dgree() noexcept {
+  MJZ_CX_AL_FN uintlen_t dec_degree() noexcept {
     asserts(asserts.assume_rn, !is_sentinel());
-    node_in_dgree_and_mask -= mask_v + 1;
-    return in_dgree();
+    node_in_degree_and_mask -= mask_v + 1;
+    return in_degree();
   }
   MJZ_CX_FN state_mask_e state() const noexcept {
-    return state_mask_e(node_in_dgree_and_mask & mask_v);
+    return state_mask_e(node_in_degree_and_mask & mask_v);
   }
   MJZ_CX_FN void set_state(state_mask_e s) noexcept {
-    node_in_dgree_and_mask &= ~mask_v;
-    node_in_dgree_and_mask |= uintlen_t(s);
+    node_in_degree_and_mask &= ~mask_v;
+    node_in_degree_and_mask |= uintlen_t(s);
   }
 
   MJZ_CX_FN bool is_sentinel() const noexcept { return state() == sentinel_v; }
@@ -71,13 +71,13 @@ struct MJZ_trivially_relocatable uni_dependancy_node_base_t {
     return state() == active_v;
   }
   MJZ_CX_FN bool can_trigger() const noexcept {
-    return operator_and(!in_dgree(), is_ready());
+    return operator_and(!in_degree(), is_ready());
   }
   MJZ_CX_FN bool is_complete() const noexcept {
-    return operator_and(!in_dgree(), is_sentinel());
+    return operator_and(!in_degree(), is_sentinel());
   }
   MJZ_CX_FN bool is_unrecoverable() const noexcept {
-    return operator_and(in_dgree(), is_sentinel());
+    return operator_and(in_degree(), is_sentinel());
   }
 
   MJZ_CX_AL_FN void actively_trigger() noexcept {
@@ -85,11 +85,11 @@ struct MJZ_trivially_relocatable uni_dependancy_node_base_t {
     set_state(active_v);
     asserts(asserts.assume_rn, is_actively_triggered());
   }
-  MJZ_CX_AL_FN uintlen_t speculative_dec_dgree(bool &exeute) noexcept {
+  MJZ_CX_AL_FN uintlen_t speculative_dec_degree(bool &exeute) noexcept {
     exeute &= !is_sentinel();
-    node_in_dgree_and_mask -=
+    node_in_degree_and_mask -=
         bit_branchless_teranary(exeute, mask_v + 1, uintlen_t());
-    return in_dgree();
+    return in_degree();
   }
 
   MJZ_CX_AL_FN bool speculative_actively_trigger(bool exeute) noexcept {
@@ -98,8 +98,8 @@ struct MJZ_trivially_relocatable uni_dependancy_node_base_t {
     return exeute;
   }
   MJZ_CX_FN bool speculative_error(bool exeute, auto &&) noexcept {
-    node_in_dgree_and_mask += bit_branchless_teranary(
-        operator_and(exeute, !in_dgree()), mask_v + 1, uintlen_t());
+    node_in_degree_and_mask += bit_branchless_teranary(
+        operator_and(exeute, !in_degree()), mask_v + 1, uintlen_t());
     set_state(bit_branchless_teranary(exeute, sentinel_v, state()));
     return !exeute;
   }
@@ -114,8 +114,8 @@ struct MJZ_trivially_relocatable uni_dependancy_node_base_t {
     set_state(sentinel_v);
   }
   MJZ_CX_FN bool error(auto &&) noexcept {
-    if (!in_dgree()) {
-      node_in_dgree_and_mask += mask_v + 1;
+    if (!in_degree()) {
+      node_in_degree_and_mask += mask_v + 1;
     }
     set_state(sentinel_v);
     return false;
@@ -128,15 +128,15 @@ struct MJZ_trivially_relocatable uni_dependancy_node_base_t {
 };
 
 template <version_t version_v>
-struct MJZ_trivially_relocatable uni_dependancy_node_t
+struct MJZ_trivially_relocatable uni_dependency_node_t
     : base_edges_ids_t<version_v>,
-      uni_dependancy_node_base_t<version_v> {
+      uni_dependency_node_base_t<version_v> {
   MJZ_CX_AL_FN mjz::bstr_ns::basic_str_t<version_v> format_node_state_direct(
       std::span<const uintlen_t> connections_list_) const noexcept {
     return mjz::bstr_ns::format_ns::format(
         bstr_ns::format_ns::fmt_litteral_ns::operator_fmt<
             version_v, "state({}),in_degree({}),connections({})">(),
-        intlen_t(this->state()), this->in_dgree(),
+        intlen_t(this->state()), this->in_degree(),
         this->get_connections(connections_list_));
   }
   MJZ_CX_AL_FN mjz::bstr_ns::basic_str_t<version_v>
@@ -144,7 +144,7 @@ struct MJZ_trivially_relocatable uni_dependancy_node_t
     return mjz::bstr_ns::format_ns::format(
         bstr_ns::format_ns::fmt_litteral_ns::operator_fmt<
             version_v, "state:{}\nin_degree:{}">(),
-        intlen_t(this->state()), this->in_dgree());
+        intlen_t(this->state()), this->in_degree());
   }
   MJZ_CX_FN mjz::bstr_ns::basic_str_t<version_v>
   basic_format_specs_formatted_pv_fn_(auto &&) const noexcept {
@@ -155,8 +155,8 @@ struct MJZ_trivially_relocatable uni_dependancy_node_t
 template <version_t version_v>
 struct MJZ_maybe_trivially_relocatable basic_uni_dependency_graph_base_t {
   using node_id_t = base_node_id_t<version_v>;
-  using dependency_node_t = uni_dependancy_node_t<version_v>;
-  using dependency_base_t = uni_dependancy_node_base_t<version_v>;
+  using dependency_node_t = uni_dependency_node_t<version_v>;
+  using dependency_base_t = uni_dependency_node_base_t<version_v>;
   using dependency_edges_t = base_edges_ids_t<version_v>;
 
   static_assert(std::is_trivially_move_constructible_v<dependency_node_t>);
@@ -267,7 +267,7 @@ struct MJZ_maybe_trivially_relocatable basic_uni_dependency_graph_base_t {
       dependency_base_t dep_node = dep_node_ref;
       bool exeute = dep_node.speculative_error(dep_node.is_sentinel(),
                                                "premature completion");
-      exeute &= dep_node.speculative_dec_dgree(exeute) == 0;
+      exeute &= dep_node.speculative_dec_degree(exeute) == 0;
       if (query_deps) {
         exeute = dep_node.speculative_actively_trigger(exeute);
         *apply_list_ptr = dep_id.index();
@@ -314,7 +314,7 @@ struct MJZ_maybe_trivially_relocatable basic_uni_dependency_graph_base_t {
                              extra_later_dependent);
     }
     if (!dependency(dependent_i).is_sentinel()) {
-      dependency(dependent_i).inc_dgree();
+      dependency(dependent_i).inc_degree();
       return make_edge_impl2(true, dependency_i, dependent_i,
                              extra_later_dependent);
     }

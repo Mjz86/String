@@ -34,8 +34,8 @@ template <version_t version_v>
 struct MJZ_maybe_trivially_relocatable
     basic_unsafe_uni_dependency_graph_base_t {
   using node_id_t = base_node_id_t<version_v>;
-  using dependency_node_t = uni_dependancy_node_t<version_v>;
-  using dependency_base_t = uni_dependancy_node_base_t<version_v>;
+  using dependency_node_t = uni_dependency_node_t<version_v>;
+  using dependency_base_t = uni_dependency_node_base_t<version_v>;
   using dependency_edges_t = base_edges_ids_t<version_v>;
 
   static_assert(std::is_trivially_move_constructible_v<dependency_node_t>);
@@ -152,7 +152,7 @@ struct MJZ_maybe_trivially_relocatable
       asserts(asserts.assume_rn, !dep_node.is_unrecoverable());
       asserts(asserts.assume_rn, !dep_node.is_sentinel());
       bool exeute = true;
-      exeute &= dep_node.speculative_dec_dgree(exeute) == 0;
+      exeute &= dep_node.speculative_dec_degree(exeute) == 0;
       if (query_deps) {
         exeute = dep_node.speculative_actively_trigger(exeute);
         *apply_list_ptr = dep_id.index();
@@ -181,7 +181,7 @@ struct MJZ_maybe_trivially_relocatable
     asserts(asserts.assume_rn, dependent_i != dependency_i &&
                                    !dependency(dependency_i).is_sentinel() &&
                                    !dependency(dependent_i).is_sentinel());
-    dependency(dependent_i).inc_dgree();
+    dependency(dependent_i).inc_degree();
     auto dep_node = dependency(dependency_i);
     m.m_connections_list.edge_list_push_back(dep_node, dependent_i.index(),
                                              extra_later_dependent);

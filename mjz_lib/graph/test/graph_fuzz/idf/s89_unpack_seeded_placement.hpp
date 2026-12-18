@@ -77,7 +77,7 @@ static void s89_unpack_seeded_placement(fuzz_state_t &st) {
     // below ) .
     const auto phis_new = calculate_blocks_of_phis<pi_version_v>(
         f.df_, f.write_blocks_f, unpacks_f);
-    const auto phis_cond = calculate_blocks_of_phis_scc_condenced<pi_version_v>(
+    const auto phis_cond = calculate_blocks_of_phis_scc_condensed<pi_version_v>(
         f.df_, f.write_blocks_f, unpacks_f);
     const auto phis_old = calculate_blocks_of_phis<pi_version_v>(
         f.df_, f.write_blocks_f,
@@ -167,7 +167,7 @@ static void s89_unpack_seeded_placement(fuzz_state_t &st) {
       {
         std::vector<uintlen_t> buf(2 * n, 0);
         std::set<uintlen_t> got{};
-        calculate_iterated_dominance_frontiers_given_dominance_frontiers_callbacked_scc_condenced<
+        calculate_iterated_dominance_frontiers_given_dominance_frontiers_callbacked_scc_condensed<
             pi_version_v>(buf, an, D, Uv,
                           [&](uintlen_t scc, uintlen_t) noexcept {
                             for (uintlen_t m : an.sccs.range()[scc])

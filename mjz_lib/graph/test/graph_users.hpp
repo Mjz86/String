@@ -21,20 +21,28 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.*/
 
 // ------------------------------------------------------------------
-// graph_users.hpp : the battery suite wrapper for the EIGHT
+// graph_users.hpp : the battery suite wrapper for the SIXTEEN
 // real-world usages ( the author 's 5896cfe ask : " make many
 // parralell agents write many diffrent real world usages like maybe
-// 8 diffrent ones " ) . eight contextless agents -- no session
-// context , direction only -- each wrote ONE usage program with the
-// library as a first-time user : the package manager , the CI
-// orchestrator , the social network , the deadlock monitor , the
-// spreadsheet , the git DAG , the blast radius , the curriculum
-// planner ( graph_users/usage_*.hpp , one header each , every
-// expected fact self-verified , the honest UX reports in
-// graph_users/reports/*.md ) .
+// 8 diffrent ones " + the diverse-round ask : " try agents again
+// but with diverse tasks , not just toposort " ) . EIGHT contextless
+// agents -- no session context , direction only -- each wrote ONE
+// usage program with the library as a first-time user : the package
+// manager , the CI orchestrator , the social network , the deadlock
+// monitor , the spreadsheet , the git DAG , the blast radius , the
+// curriculum planner ( graph_users/usage_*.hpp , one header each ,
+// every expected fact self-verified , the honest UX reports in
+// graph_users/reports/*.md ) . THE DIVERSE ROUND : eight more
+// contextless agents , eight DIFFERENT algorithm families ( zero
+// toposort ) : the road network ( dijkstra ) , the archipelago ( dsu
+// ) , the exam week ( coloring ) , the on-call roster ( matching )
+// , the fiber rollout ( mst ) , the shipping day ( flow ) , the
+// mail route ( euler ) , the backbone ( biconnect ) -- the same
+// discipline ( usage_*.hpp + reports/*.md , every fact self-
+// verified , -Wall -Wextra clean ) .
 //
 // the suite face : run_graph_users_suite ( ) calls every entry in
-// order and answers the count of FAILING usages ( 0 = all eight
+// order and answers the count of FAILING usages ( 0 = all sixteen
 // verified ) . the programs are print-loud by their own design --
 // the battery output carries their demos .
 // ------------------------------------------------------------------
@@ -50,6 +58,15 @@ SOFTWARE.*/
 #include "graph_users/usage_pkgmgr.hpp"
 #include "graph_users/usage_sheet.hpp"
 #include "graph_users/usage_social.hpp"
+// the diverse round ( zero toposort )
+#include "graph_users/usage_backbone.hpp"  // biconnect
+#include "graph_users/usage_exams.hpp"     // coloring
+#include "graph_users/usage_fiber.hpp"     // mst
+#include "graph_users/usage_islands.hpp"   // dsu
+#include "graph_users/usage_mailroute.hpp" // euler
+#include "graph_users/usage_oncall.hpp"    // matching
+#include "graph_users/usage_roadnet.hpp"   // dijkstra
+#include "graph_users/usage_shipnet.hpp"   // flow
 
 namespace mjz::graph_ns::test_ns {
 
@@ -70,6 +87,15 @@ inline int run_graph_users_suite() noexcept {
       {"blastradius",
        [] { return blast_radius_ns::run_blastradius_analysis(); }},
       {"curriculum", [] { return curriculum_usage::run_curriculum_planner(); }},
+      // the diverse round
+      {"roadnet", [] { return run_roadnet(); }},
+      {"islands", [] { return run_islands(); }},
+      {"exams", [] { return run_exams(); }},
+      {"oncall", [] { return run_oncall(); }},
+      {"fiber", [] { return run_fiber(); }},
+      {"shipnet", [] { return run_shipnet(); }},
+      {"mailroute", [] { return run_mailroute(); }},
+      {"backbone", [] { return run_backbone(); }},
   };
   int failed = 0;
   for (const usage_t &u : usages) {

@@ -194,3 +194,82 @@ gaps ( both fixed ) , and ONE missing 40-line doc ( fixed ) . the
 rest is vocabulary discomfort that a glance + the catalog resolves
 -- the author 's instinct on his names is correct , and no name
 needs to change .
+
+---
+
+# THE DIVERSE ROUND ( the follow-up ask : " try agents again but with
+# diverse tasks , not just toposort " )
+
+eight MORE contextless agents ( same discipline : no session context ,
+direction only , first-time user , every fact self-verified , -Wall
+-Wextra clean , honest reports ) -- eight DIFFERENT algorithm
+families , ZERO toposort : dijkstra ( roadnet ) , dsu ( islands ) ,
+coloring ( exams ) , matching ( oncall ) , mst ( fiber ) , flow (
+shipnet ) , euler ( mailroute ) , biconnect ( backbone ) .
+
+## the round ( all compiled clean at -Wall -Wextra , ran exit 0 )
+
+| usage | scenario | the faces it rode | facts |
+|---|---|---|---|
+| roadnet | delivery routes , one-way city , travel-minute weights | calculate_shortest_positive_path_distanced ( parents + distances ) , the thin face , the events kernel 's early exit , A* ( `calculate_A_start_path` ) + a consistent-heuristic check | 14/14 |
+| islands | archipelago land-raise log , 4x3 grid | dsu.hpp ranked + rankless modes + `is_united` + a COMPILE-TIME replay ( the whole DSU is constexpr -- the round 's showpiece ) + a flood-fill oracle | 19/19 |
+| exams | exam-week slots + same-day room intervals | color_graph_greedy_by_order + custom order + the chordal composition ( MCS trace pinned ) + color_timeline + packed_keys + assign_locations_linear_scan | 16/16 |
+| oncall | hospital on-call roster | BOTH bipartite engines ( HK + Kuhn , agreement pinned ) + the events faces + König 's minimum vertex cover + a recursive-backtracking maximum oracle | 17/17 |
+| fiber | 7-neighborhood fiber rollout , parallel link pair | ALL THREE mst engines ( kruskal + prim + boruvka , totals agree ) + the weighted-pick events + a 2^11 brute-force spanning oracle | 28/28 |
+| shipnet | warehouse -> hubs -> retailers shipping day | calculate_maximum_flow + calculate_st_min_cut ( both configs ) + conservation audit + a 32-cut brute force , the duality pinned twice | 21/21 |
+| mailroute | mail carrier : circuit + impossible + undirected path | calculate_eulerian_circuit_directed ( + events ) , the ok=false contract on the impossible district , calculate_eulerian_path_undirected , exact hand-traced tours | 24/24 |
+| backbone | 9-router network resilience | calculate_bridges + calculate_articulation_points + calculate_biconnectivity + the events ride , vs edge/router-removal BFS oracles | 20/20 |
+
+## the convergent findings ( how many of the eight hit it )
+
+1. **THE opt_ns GAP ( 5/8 hard errors ).** the combinatorics family
+   lives one namespace deeper ( `mjz::graph_ns::opt_ns`) and the
+   QUICKSTART 's " whole preamble " does not reach it . every opt-
+   riding agent hit the same wall ( g++ 's " did you mean
+   ...opt_ns::... " saved them ) . PAID : the QUICKSTART now says it
+   explicitly ( the preamble section ) .
+2. **matching.hpp DID NOT COMPILE STANDALONE ( 1/8 , a real bug ).**
+   it uses `none_v` 30 times but never includes `graph/opt/base.hpp`
+   ( its only include was csr.hpp ) . the oncall agent 's FIRST TU
+   died inside the library before his code was ever at fault . PAID :
+   the include added , the standalone compile verified .
+3. **ALGO.md IS A REVIEW LEDGER , NOT A MANUAL ( 8/8 , again ).** the
+   entries document by line number and verdict-flavored prose ; the
+   load-bearing contracts live in the header banners ( which ARE
+   excellent -- every agent said so ) . the recurring path : QUICKSTART
+   -> grep ALGO.md -> read the header . works , but each agent
+   estimated 15-45 min to first compiling line on this path .
+4. **the undirected convention is caller-only ( 4/8 ).** " both
+   directions in the rows " is learned from fuzz comments , not any
+   doc ; a one-direction graph yields plausible-but-wrong answers (
+   the exams agent verified the wrong-coloring failure mode ) . a
+   QUICKSTART warning-line candidate .
+5. **NEW face asks ( author-call ) :** the timeline interval type is
+   `{start, length}` ( not `{start, end}` -- silent wrong answers if
+   guessed ) ; `basic_index_range_t` has no defaulted version_v (
+   `basic_index_range_t<>` fails -- the same class as the traversal
+   _result_t ask ) ; the DSU lacks a component-count / set-size face (
+   the islands agent hand-counted self-roots ) ; `is_canon_graph`
+   answers 0 for legitimate parallel arcs ( correct per the sorted-
+   unique definition -- but a doc line would prevent the confusion ) ;
+   the dijkstra weight layout is per-flat-arc with no (from,to,w)
+   builder ( a silent-wrong-answer trap if rows and weights desync ) .
+6. **the wins the eight named :** the constexpr DSU ( a whole scenario
+   as a static_assert ) , the events surfaces ( early-exit dijkstra ,
+   streamed MST picks with the full triple , the augmentation and
+   bridge/articulation streams ) , deterministic answers everywhere (
+   every agent 's hand-derivation matched exactly on first run ) ,
+   zero-warning compiles across the board .
+
+## the honest bottom line ( the diverse round )
+
+the eight diverse users ' REAL aggregate : ONE library compile bug (
+matching.hpp 's missing include -- fixed ) , ONE doc gap ( the opt_ns
+preamble line -- fixed ) , and ONE recurring caller-only contract (
+the undirected mirror convention -- a doc-line ask ) . the algorithm
+core matched every hand-derivation and every brute-force oracle the
+eight wrote ( 159 pinned facts total , 159 PASS ) . all eight would
+use the library again for their family . the entry tax is discovery
+( the QUICKSTART + header-banner path ) , not correctness -- the same
+verdict as the first round , now over ten algorithm families instead
+of the toposort cluster .

@@ -122,7 +122,7 @@ calculate_graph_sequenced_components_events(
   uintlen_t total_scc_count = scc_forest_.node_count();
   std::vector<intlen_t> sequence_number((total_node_count + total_scc_count) *
                                         2);
-  auto scc_indexies_compl =
+  auto scc_indices_compl =
       std::span(sequence_number).subspan(total_node_count, total_node_count);
   auto wave_que =
       std::span(sequence_number).subspan(total_node_count * 2, total_scc_count);
@@ -135,7 +135,7 @@ calculate_graph_sequenced_components_events(
   uintlen_t monotonic_id_counter{};
   for (auto &&scc : scc_forest) {
     for (uintlen_t node : scc) {
-      scc_indexies_compl[node] = intlen_t(~monotonic_id_counter);
+      scc_indices_compl[node] = intlen_t(~monotonic_id_counter);
     }
     monotonic_id_counter++;
   }
@@ -143,7 +143,7 @@ calculate_graph_sequenced_components_events(
   monotonic_id_counter = 0;
   for (auto &&node_eids : eids) {
     const uintlen_t node_index_ = monotonic_id_counter++;
-    uintlen_t src_scc = ~uintlen_t(scc_indexies_compl[node_index_]);
+    uintlen_t src_scc = ~uintlen_t(scc_indices_compl[node_index_]);
     if (src_scc == uintlen_t(-1)) {
       early_exit = bool(null_scc_node_found_event(+node_index_));
       if (early_exit)
@@ -157,7 +157,7 @@ calculate_graph_sequenced_components_events(
 
     for (auto edge_id : node_eids) {
       uintlen_t to_index{edge_id.to};
-      uintlen_t dst_scc = ~uintlen_t(scc_indexies_compl[to_index]);
+      uintlen_t dst_scc = ~uintlen_t(scc_indices_compl[to_index]);
       if (dst_scc == uintlen_t(-1)) {
         early_exit = bool(null_scc_edge_found_event(+edge_id, +src_scc));
         if (early_exit)
@@ -215,7 +215,7 @@ calculate_graph_sequenced_components_events(
 
         for (auto edge_id : eids[node]) {
           uintlen_t next{edge_id.to};
-          uintlen_t dst_scc = ~uintlen_t(scc_indexies_compl[next]);
+          uintlen_t dst_scc = ~uintlen_t(scc_indices_compl[next]);
           if (dst_scc == uintlen_t(-1)) {
             early_exit = bool(null_scc_edge_remove_event(+edge_id, +i));
             if (early_exit)
@@ -286,7 +286,7 @@ calculate_graph_sequenced_components_tuple(
   auto [sequence_number, wave_count] =
       calculate_graph_sequenced_components<version_v>(scc_forest_,
                                                       edge_of_node_);
-  std::vector<intlen_t> scc_indexies_compl_of_node{
+  std::vector<intlen_t> scc_indices_compl_of_node{
       sequence_number.begin() + intlen_t(total_node_count),
       sequence_number.begin() + intlen_t(total_node_count * 2)};
   std::vector<intlen_t> scc_topological_order{
@@ -294,7 +294,7 @@ calculate_graph_sequenced_components_tuple(
       sequence_number.begin() +
           intlen_t(total_node_count * 2 + total_scc_count)};
   sequence_number.resize(total_node_count);
-  return {std::move(sequence_number), std::move(scc_indexies_compl_of_node),
+  return {std::move(sequence_number), std::move(scc_indices_compl_of_node),
           std::move(scc_topological_order), wave_count};
 }
 
@@ -488,7 +488,7 @@ MJZ_CX_FN
   uintlen_t total_scc_count = scc_forest_.node_count();
   auto [sequence_number, wave_count] =
       calculate_graph_sequenced_components(scc_forest_, edge_of_node_);
-  MJZ_UNUSED auto scc_indexies_compl =
+  MJZ_UNUSED auto scc_indices_compl =
       std::span(sequence_number).subspan(total_node_count, total_node_count);
   auto scc_order =
       std::span(sequence_number).subspan(total_node_count * 2, total_scc_count);
@@ -511,13 +511,13 @@ MJZ_CX_FN traversal_result_t<version_v> calculate_graph_topo_scc_order(
 template <version_t version_v, class R1 = std::span<const uintlen_t>,
           mutable_index_range_c<version_v> uninit_index_range_t>
 MJZ_CX_FN void
-node_to_scc_map(uninit_index_range_t &&uninit_scc_indexies,
+node_to_scc_map(uninit_index_range_t &&uninit_scc_indices,
                 const basic_forest_t<version_v, R1> &scc_forest_) noexcept {
   uintlen_t scc_index{};
-  auto uninit_scc_indexies_it = std::ranges::begin(uninit_scc_indexies);
+  auto uninit_scc_indices_it = std::ranges::begin(uninit_scc_indices);
   for (auto &&scc : scc_forest_.range()) {
     for (uintlen_t node : scc) {
-      *(uninit_scc_indexies_it + intlen_t(node)) = scc_index;
+      *(uninit_scc_indices_it + intlen_t(node)) = scc_index;
     }
     scc_index++;
   }

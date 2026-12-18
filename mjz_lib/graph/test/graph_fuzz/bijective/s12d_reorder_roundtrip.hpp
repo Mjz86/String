@@ -59,9 +59,9 @@ static void s12d_reorder_roundtrip(fuzz_state_t &st) {
       auto perm = make_index_vector_range<pi_version_v>(n);
       for (uintlen_t i = 0; i < n && i < order.size(); ++i)
         perm[size_t(i)] = order[i];
-      auto reordered = make_reorder_bijective_transform_indexies<pi_version_v>(
+      auto reordered = make_reorder_bijective_transform_indices<pi_version_v>(
           perm, data.begin());
-      auto back = make_reorder_inv_bijective_transform_indexies<pi_version_v>(
+      auto back = make_reorder_inv_bijective_transform_indices<pi_version_v>(
           perm, reordered.begin());
       for (uintlen_t i = 0; i < n; ++i)
         if (back[i] != data[i])

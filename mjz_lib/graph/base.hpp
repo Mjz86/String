@@ -226,7 +226,7 @@ template <mutable_index_iter_c iter_t> struct word_call_stack_t {
     return abs_object<T>(offset + base_pointer);
   };
 
-  // the storage is untouched so refrences in T r valid until next push
+  // the storage is untouched so references in T r valid until next push
   template <class T> MJZ_CX_FN T pop_object() noexcept {
     return object<T>(sized_pop(sizeof(T) / sizeof(uintlen_t *)));
   }

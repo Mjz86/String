@@ -92,10 +92,10 @@ build_interference_forest(const auto &live_ranges) noexcept {
                                           .n = uintlen_t(span_a)};
   };
   const uintlen_t count = uintlen_t(std::ranges::size(live_ranges));
-  auto indexies = std::views::iota(uintlen_t(), count);
+  auto indices = std::views::iota(uintlen_t(), count);
   return make_basic_forest<version_v>(
-      indexies | std::views::transform([&](uintlen_t a_) noexcept {
-        return indexies | std::views::transform([a_](uintlen_t b_) noexcept {
+      indices | std::views::transform([&](uintlen_t a_) noexcept {
+        return indices | std::views::transform([a_](uintlen_t b_) noexcept {
                  return pair_t{a_, b_};
                }) |
                std::views::filter([&index_ranges](auto a_b) noexcept {

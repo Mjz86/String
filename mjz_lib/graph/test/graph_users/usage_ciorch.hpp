@@ -10,14 +10,6 @@
 // build+lint); package(4,build); integration(11,package+unittest);
 // deploy(3,package); announce(2,deploy). Wall times in seconds.
 
-#include <algorithm>
-#include <cstdio>
-#include <ranges>
-#include <span>
-#include <string>
-#include <utility>
-#include <vector>
-
 #include "graph/scc.hpp"      // CSR + strongly-connected components
 #include "graph/toposort.hpp" // wave (layered Kahn) topological sorts + events
 

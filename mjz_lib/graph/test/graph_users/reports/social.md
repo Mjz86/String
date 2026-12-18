@@ -33,7 +33,7 @@ There is no manual except `graph/test/ALGO.md`, so my process was:
    nodes_index}` CSR out; `invariant()`/`is_graph()` sanity faces included.
 3. **SCC / condensation / order face (scc.hpp)** — read the whole file (313
    lines). `make_condensation_dag()` returns `scc_analysis_t` with everything
-   I needed: `sccs` (component→members forest), `scc_indexies_of_node`,
+   I needed: `sccs` (component→members forest), `scc_indices_of_node`,
    `dag_of_sccs`, `partial_node_order()`, `three_way_compare_order()`.
    Cross-checked semantics with the ALGO.md `scc_analysis_t` entry ("the
    ORDER FACE", reverse-topological row ids flipped into an ascending rank).

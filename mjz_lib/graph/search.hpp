@@ -423,12 +423,12 @@ template <version_t version_v, class R = std::span<const uintlen_t>,
 MJZ_CX_FN pair_t<std::vector<uintlen_t>, std::vector<uintlen_t>>
 calculate_dominance_intervals_given_dominators_and_forest(
     const basic_forest_t<version_v, R> &dominator_forest,
-    immediate_dominators_t &&immediate_dominatorsr) noexcept {
-  auto begin_interval = std::vector<uintlen_t>(immediate_dominatorsr.size());
-  auto end_interval = std::vector<uintlen_t>(immediate_dominatorsr.size());
+    immediate_dominators_t &&immediate_dominators) noexcept {
+  auto begin_interval = std::vector<uintlen_t>(immediate_dominators.size());
+  auto end_interval = std::vector<uintlen_t>(immediate_dominators.size());
   calculate_dominance_intervals_given_dominators_and_forest(
-      begin_interval, end_interval, dominator_forest, immediate_dominatorsr,
-      std::views::iota(uintlen_t(), uintlen_t(immediate_dominatorsr.size())));
+      begin_interval, end_interval, dominator_forest, immediate_dominators,
+      std::views::iota(uintlen_t(), uintlen_t(immediate_dominators.size())));
   return {begin_interval, end_interval};
 }
 

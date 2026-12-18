@@ -1,4 +1,4 @@
-# CONTINUE -- next-session state ( fix branch , the 5896cfe task round + the eight-user UX round + the 1952f6b review + the 26df7df/e35025c/b39eb3c triage round )
+# CONTINUE -- next-session state ( fix branch , the typo round + the scope rulings + the diverse-user round )
 
 > **IMPORTANT.md IS A MUST READ** -- every session starts there ( the
 > author 's 79deb7b ruling ) ; its pitfalls + its loop + its archive
@@ -11,49 +11,45 @@ the protocol , then the compact one-line ledger .
 ## where the work stands
 
 - repo : https://github.com/Mjz86/String , branch fix , local commits
-  past the author 's 26df7df ( the 5896cfe integration + doc round ,
-  the s90 coverage round , the eight-user round , the triage round ) ;
-  the loop is QUIET ( the last post-commit fetch answered nothing ) .
-- THE 5896cfe COLLECT : the author 's own concern fixes ( the
-  deps-family / toposort / bijection-twin renames , the new csr faces
-  -- canonicalize / graphize / the predicate family / get_row_of /
-  the filtered builders / the shrink hook ) integrated , doced in
-  ALGO.md ( the entries + the line-ref re-anchor + the rename sweep
-  through ALGO/TESTS ) , and fuzzed ( the s90 round : the per-row
-  oracles + the brute predicate scans + the shrink hook 's four faces
-  + the degenerate shapes ) . his 1952f6b " r these ok fixes " was
-  answered : both fixes correct , taken verbatim ( the commit message
-  carries the verdict ) .
-- THE EIGHT-USER ROUND ( the 5896cfe task ) : eight contextless
-  agents wrote eight DIFFERENT real-world usages ( graph_users/ --
-  pkgmgr / ciorch / social / deadlock / sheet / gitdag / blastradius
-  / curriculum , one header each , every pinned fact self-verified ,
-  all compiled clean at -Wall -Wextra and ran exit 0 ) + the honest
-  reports ( graph_users/reports/*.md + the summary.md aggregate ) .
-  NO main-style convention was imposed on them ( the user 's ruling :
-  the MJZ_MAIN-style was never asked for -- the TODO item retired ) .
-  the eight now ride the battery as the graph_users suite ( allib.hpp
-  , 15 suites ) after the ODR probe forced the non-inline fixes .
-- THE UX VERDICT ( reports/summary.md + its PEDANTRY AUDIT section )
-  : all eight would use it again . the REAL bites ( kept ) : the
-  .range ( ) lifetime trap , the multi-seed BFS first-seed-drain
-  levels , the -1-root OOB face pair , the scalar split , the two
-  missing defaults , the missing entry doc -- the LAST THREE are PAID
-  ( the re-export block at graph_ns 's head , the defaulted
-  traversal_result_t + scc_analysis_t , mjz_lib/graph/QUICKSTART.md )
-  , the first three are DOCUMENTED ( quickstart + catalog ) with the
-  structural fixes the author 's call . the NAME-TAX asks RETIRED (
-  the author 's e35025c ruling : basic_forest / base.hpp are fine
-  names , a glance suffices -- no name changed ) . the wins :
-  constexpr everything ( three compile-time KATs ) , the
-  requires-clause contracts , scc_analysis_t , zero warnings
-  tree-wide .
-- the gates this round : the strict face 0 diagnostics twice ; the
-  one-call pipeline green three times ( the latest with s90 + the
-  graph_users suite wired : battery + 4 windows x 60 iters clean ,
-  355002 checks / 0 fails , div magic 1319414 / 0 ) ; the new-faces
-  scratch ASan-clean ; the eight-usages harness + the two-TU ODR
-  probe clean .
+  past the author 's 6e4bf11 ( the typo round + its scope correction
+  + the diverse round ) ; the loop is QUIET unless the post-commit
+  fetch answers .
+- THE TYPO ROUND ( corrected scope ) : the graph/* slice of the
+  agents ' complained typos is FIXED ( dgree/speculitive/sucsuss ,
+  the ssa _condenced family , the dijkstra wight/strotage/metic ,
+  indexies -> indices , dependancy -> dependency , the stated/deps
+  prose ) ; the vendored non-graph tree keeps its own spellings PER
+  THE AUTHOR 'S RULINGS ( 29700b7 " leave the non graph lib to have
+  its typos ... more vendored " + cfb27df " for excample all macro "
+  + 6e4bf11 " prefarable only graph/* file/folder edits " ) -- the
+  all_macros.hpp / choose_include_macro_.hpp / formatted_stream.hpp
+  renames were UNDONE , the cross-boundary call sites (
+  bit_branchless_teranary , litteral_ns , the devide/devision faces )
+  restored to the vendored names . 1fc5a72 : basic_forest_t stands .
+- THE DIVERSE ROUND ( the user 's " try agents again but with diverse
+  tasks , not just toposort " ) : EIGHT new contextless first-time
+  users , eight DIFFERENT families , ZERO toposort -- roadnet (
+  dijkstra ) , islands ( dsu ) , exams ( coloring ) , oncall (
+  matching ) , fiber ( mst ) , shipnet ( flow ) , mailroute ( euler )
+  , backbone ( biconnect ) -- all in graph_users/ with reports/*.md ,
+  159/159 pinned facts PASS , -Wall -Wextra clean , all would use it
+  again . TWO BITES PAID : matching.hpp 's missing none_v include (
+  the standalone-compile bug -- fixed + verified ) and the opt_ns
+  QUICKSTART line ( 5/8 hit the namespace wall ) . the open asks are
+  in TODO.md 's diverse-round ledger ( the undirected mirror doc line
+  , the {start,length} interval note , basic_index_range_t 's
+  default , the DSU component-count face , is_canon_graph 's
+  parallel-arc note , the dijkstra weight builder , the A_start
+  name ) .
+- the battery suite is now SIXTEEN usages ( graph_users.hpp -- the
+  5896cfe eight + the diverse eight ) ; the aggregate verdict lives
+  in reports/summary.md 's diverse-round section .
+- the gates this round : the strict face 0 diagnostics twice ( the
+  wide + the scoped tree -- the -O1 solo spelling after the -O2 oom )
+  ; the one-call pipeline green ( 355002 checks / 0 fails , div magic
+  1319414 / 0 ) with all 16 usages wired ; the 16-usage TU
+  zero-warning + all-verified ; the author 's tests/main.cpp compiled
+  clean mid-round ( the -fconstexpr-ops-limit gcc spelling ) .
 - this box : NO clang ( g++ 14.2 only -- the strict face runs the gcc
   spelling ) ; the aes TU needs -lcrypto and stays separate by
   contract .
@@ -112,13 +108,17 @@ the protocol , then the compact one-line ledger .
 
 ## the compact ledger ( the one-line state )
 
-- String fix : the 5896cfe collect integrated + doced + fuzzed ( the
-  new csr faces in ALGO.md + the s90 round ) + the 1952f6b answer (
-  both fixes ok , taken ) + the EIGHT-USER round ( the eight usages
-  in the battery , the reports + the summary verdict : would-use-again
-  ) + the triage round ( the pedantry audit , the quickstart + the
-  re-export + the defaults PAID , the name-tax RETIRED by the ruling ) .
+- String fix : THE TYPO ROUND ( graph-scoped after the rulings : the
+  graph slice fixed , the vendored root untouched , the file renames
+  undone , the cross-boundary call sites restored ) + THE
+  DIVERSE-USER round ( eight non-toposort usages : dijkstra / dsu /
+  coloring / matching / mst / flow / euler / biconnect -- 159/159
+  facts PASS , matching.hpp 's standalone-include bug + the opt_ns
+  doc line PAID , the open asks in TODO.md 's diverse ledger ) + the
+  earlier rounds ( the 5896cfe collect , the s90 round , the
+  eight-user round + triage ) .
 - minijzc main / lox / qhi : UNCHANGED this round .
-- the gates : the strict face 0 diagnostics ; the pipeline green with
-  s90 + graph_users wired ( 355002 / 0 , div magic 1319414 / 0 ) ;
-  the loop quiet .
+- the gates : the strict face 0 diagnostics ( twice ) ; the pipeline
+  green with all SIXTEEN usages wired ( 355002 / 0 , div magic
+  1319414 / 0 ) ; the loop quiet unless the post-commit fetch
+  answers .

@@ -18,12 +18,6 @@
 #ifndef MJZ_GRAPH_USERS_USAGE_SHEET_FILE_GUARD_
 #define MJZ_GRAPH_USERS_USAGE_SHEET_FILE_GUARD_
 
-#include <algorithm>
-#include <array>
-#include <cstdio>
-#include <map>
-#include <vector>
-
 #include "graph/csr.hpp"      // basic_forest_t / graph_from_sparse_id_edges_t
 #include "graph/scc.hpp"      // SCC + condensation analysis
 #include "graph/search.hpp"   // BFS kernel

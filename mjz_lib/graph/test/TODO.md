@@ -7,6 +7,16 @@
 ## the action items ( the head of the list , newest ask first )
 
 - [ ] the post-commit fetch loop on both repos -- the author lands task commits MID-SESSION ( the 8a63759 / 66209ff pattern : git as the messenger , the fetch is the RX ) .
+- [ ] THE DIVERSE ROUND 's LEDGER ( the eight non-toposort users -- dijkstra / dsu / coloring / matching / mst / flow / euler / biconnect , 159/159 facts PASS , the aggregate in reports/summary.md ) :
+  - [x] matching.hpp standalone compile : PAID -- the `none_v` include ( graph/opt/base.hpp ) was missing , a lone include of the header died inside the lib ; added + the standalone TU verified .
+  - [x] THE opt_ns GAP ( 5/8 hard errors ) : PAID -- the QUICKSTART preamble now states the one-deeper ` mjz::graph_ns::opt_ns ` family explicitly .
+  - [ ] the undirected mirror convention is caller-only ( 4/8 hit it ; a one-direction graph yields plausible-but-wrong answers -- the exams user verified the failure mode ) : a QUICKSTART warning-line is the cheap ask ; the author 's call .
+  - [ ] the timeline interval type is `{start, length}` not `{start, end}` ( silent wrong answers if guessed -- the exams user ) : a signature-side note is the 53b628a question ; the author 's call .
+  - [ ] `basic_index_range_t` has no defaulted version_v ( `basic_index_range_t<>` fails to compile -- the same class as the traversal_result_t ask the b39eb3c round paid ) : the author 's call .
+  - [ ] the DSU lacks a component-count / set-size face ( the islands user hand-counted self-roots ) : an author-call feature ask .
+  - [ ] `is_canon_graph` answers 0 for legitimate parallel arcs ( correct per the sorted-unique definition -- the fiber user flagged the confusion ) : a doc-line ask .
+  - [ ] the dijkstra weight layout is per-flat-arc with no (from,to,w) builder ( a silent-wrong-answer trap if rows and weights desync -- the roadnet user ) : an author-call builder ask .
+  - [ ] `calculate_A_start_path` : the A* name ( grep "A*" finds nothing -- the roadnet user ) : the author 's coinage , his call .
 - [ ] THE EIGHT-USER ROUND 's LEDGER ( after the 26df7df / e35025c / b39eb3c triage -- the real bites kept , the pedantry retired , the simple ones PAID ) :
   - [x] THE QUICKSTART ASK ( 8/8 ) : PAID -- mjz_lib/graph/QUICKSTART.md ( the three live examples , the callback rule , the honest warnings ) .
   - [x] the scalar re-export : PAID -- the ` using mjz::* ` block at graph_ns 's head ( base.hpp ) ; ` using namespace mjz::graph_ns ; ` is now sufficient .
@@ -124,10 +134,10 @@
 
 ### idf.hpp -- origin: main
 - [ ] calculate_iterated_dominance_frontiers_given_dominance_frontiers_callbacked ( line 225 ) : state the found_idf contract in a requires-clause ( the family 's other callback kernels carry one -- the plain kernel 's banner does not name the ...
-- [ ] calculate_iterated_dominance_frontiers_given_dominance_frontiers_callbacked_scc_condenced ( line 273 ) : the found_idf contract is not stated in a requires-clause ( the same gap the callbacked kernel above carries ) ; the returned count is COMPONENT ...
+- [ ] calculate_iterated_dominance_frontiers_given_dominance_frontiers_callbacked_scc_condensed ( line 273 ) : the found_idf contract is not stated in a requires-clause ( the same gap the callbacked kernel above carries ) ; the returned count is COMPONENT ...
 
 ### ssa.hpp -- origin: main ( the condensed drivers re-seated here )
-- [ ] calculate_blocks_of_phis_scc_condenced ( line 127 ) : the `total_pair_count` accumulator counts component emissions then dies unused ( the plain family 's own vestige -- drop it or count the expanded ...
+- [ ] calculate_blocks_of_phis_scc_condensed ( line 127 ) : the `total_pair_count` accumulator counts component emissions then dies unused ( the plain family 's own vestige -- drop it or count the expanded ...
 
 ### opt/layoutb.hpp -- origin: fix
 - [ ] calculate_block_frequencies ( line 45 ) : state the (pseudo-polynomial worst case / near-linear typical) complexity in the banner; if cap is small, consider iterating in rounds with an ...

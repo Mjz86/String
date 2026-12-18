@@ -558,10 +558,10 @@ static void s82_leftovers(fuzz_state_t &st) {
             by_view.edges != by_owning.edges)
           fail("edgeless-view-phi-plain", seed);
         const auto by_view_scc =
-            calculate_blocks_of_phis_scc_condenced<pi_version_v>(
+            calculate_blocks_of_phis_scc_condensed<pi_version_v>(
                 df, wb, make_edgeless_view_of<pi_version_v>(wb));
         const auto by_owning_scc =
-            calculate_blocks_of_phis_scc_condenced<pi_version_v>(
+            calculate_blocks_of_phis_scc_condensed<pi_version_v>(
                 df, wb, make_edgeless_graph<pi_version_v>(wb.node_count()));
         if (by_view_scc.nodes_index != by_owning_scc.nodes_index ||
             by_view_scc.edges != by_owning_scc.edges)

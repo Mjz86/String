@@ -385,3 +385,26 @@ THE PURE-DEFINITION ORACLE TRAP ( the pipeline round ) : an oracle
   DF self-member , the timed-not-zero unreachable intervals , the
   loop-count-vs-node-count ) : pin against the brute oracle 's
   OUTPUT , never from memory .
+
+## the diverse round 's lessons ( the eight non-toposort users )
+
+- **the standalone-include discipline** : matching.hpp used `none_v`
+  30 times but never included `graph/opt/base.hpp` ( its only include
+  was csr.hpp ) -- every OTHER opt/ header either includes base.hpp or
+  never names `none_v` . a header that uses a sibling's coin ALWAYS
+  includes the sibling itself -- the battery 's aggregate TU can mask
+  the gap for years ( it never failed there ) . the probe that catches
+  it : compile the lone include , not the aggregate .
+- **the opt_ns namespace wall** : five of the eight users hit
+  ' calculate_X was not declared in this scope ; did you mean ...
+  mjz::graph_ns::opt_ns::calculate_X ? ' -- the QUICKSTART preamble
+  ( `using namespace mjz::graph_ns`) is honest for the core family
+  and silently insufficient for the whole opt/ half of the lib . the
+  doc line is paid ; the re-export question is the author 's call .
+- **the caller-only mirror convention** : " undirected = both
+  directions in the rows " lives in fuzz comments , not docs -- and
+  a one-direction graph does not fail loudly , it answers a DIFFERENT
+  ( plausible ) question . every undirected-consumer face is one
+  bad-but-compiling call away from a wrong answer ; the cheap fix is
+  the quickstart warning line , the honest one is the mirror builder
+  riding the doc .

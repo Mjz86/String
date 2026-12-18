@@ -81,8 +81,8 @@ template <version_t version_v = version_t{},
           usable_index_range_c<version_v> index_range_t,
           random_access_iterator_c it_t>
 MJZ_CX_FN std::vector<std::iter_value_t<it_t>>
-make_reorder_bijective_transform_indexies(index_range_t &&map,
-                                          it_t &&data) noexcept {
+make_reorder_bijective_transform_indices(index_range_t &&map,
+                                         it_t &&data) noexcept {
   std::vector<std::iter_value_t<it_t>> ret{};
   auto v =
       map | std::views::transform([&](uintlen_t i) noexcept -> decltype(auto) {
@@ -97,18 +97,17 @@ template <version_t version_v = version_t{},
           usable_index_range_c<version_v> index_range_t,
           random_access_iterator_c it_t>
 MJZ_CX_FN std::vector<std::iter_value_t<it_t>>
-make_reorder_inv_bijective_transform_indexies(index_range_t &&map,
-                                              it_t &&data) noexcept {
-  return make_reorder_bijective_transform_indexies<version_v>(
+make_reorder_inv_bijective_transform_indices(index_range_t &&map,
+                                             it_t &&data) noexcept {
+  return make_reorder_bijective_transform_indices<version_v>(
       range_bijective_inv<version_v>(map), std::forward<it_t>(data));
 }
 
 template <version_t version_v = version_t{},
           mutable_index_range_c<version_v> index_range_t,
           random_access_iterator_c it_t>
-MJZ_CX_FN void
-reorder_range_bijective_transform_indexies(index_range_t &&map,
-                                           it_t &&data) noexcept {
+MJZ_CX_FN void reorder_range_bijective_transform_indices(index_range_t &&map,
+                                                         it_t &&data) noexcept {
   intlen_t sz = intlen_t(std::ranges::distance(map));
   auto mp = std::ranges::begin(map);
   for (intlen_t i{}; i < sz; i++) {

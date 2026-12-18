@@ -119,7 +119,7 @@ in the download .
   are the sortedness / early-exit arms the random shapes rarely flip --
   classified , not chased .
 
-## the idfex round + the s87 caller completion round ( the collect 's faces now live in idf.hpp + ssa.hpp under the _scc_condenced names -- the measurements below were taken at the file 's own home )
+## the idfex round + the s87 caller completion round ( the collect 's faces now live in idf.hpp + ssa.hpp under the _scc_condensed names -- the measurements below were taken at the file 's own home )
 
 - idfscc.hpp ( the author 's collect of the idf experiment : the
   condensed iterated-df kernel + the two caller faces ) lands at

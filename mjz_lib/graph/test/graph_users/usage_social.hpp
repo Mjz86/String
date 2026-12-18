@@ -12,16 +12,6 @@
 //
 // Every claimed fact is self-verified; the entry returns 0 iff all pass.
 
-#include <algorithm>
-#include <array>
-#include <compare>
-#include <iostream>
-#include <ranges>
-#include <string>
-#include <string_view>
-#include <utility>
-#include <vector>
-
 #include "graph/csr.hpp"
 #include "graph/reach.hpp"
 #include "graph/scc.hpp"
@@ -160,7 +150,7 @@ inline int social_follow_graph_demo() {
         "orders them (linear extension of the condensation)");
 
   // ---- 5) undirected mutual-follow adjacency ----------------------------
-  auto circle_of = [&](u64 u) { return scc.scc_indexies_of_node[u]; };
+  auto circle_of = [&](u64 u) { return scc.scc_indices_of_node[u]; };
   auto in_circle = [&](u64 u) {
     return std::ranges::size(scc.sccs.get_row_of(circle_of(u))) >= 2;
   };

@@ -95,7 +95,8 @@ Everything after that: ~30 min, including one real compile error (friction
 9. Papercuts: `uintlen_t(-1)` sentinel tails are documented by comment only;
    the topological-sort `pair_t` return has unnamed halves (structured
    bindings help locally, but at a distance you must remember which half is
-   the order); typos in identifiers (`sucsuss`, `dgree` — visible even from
+   the order); typos in identifiers (`sucsuss`, `dgree` — both since fixed in the
+12-18 typo round — visible even from
    ALGO.md) don't inspire confidence.
 
 ## What was pleasant

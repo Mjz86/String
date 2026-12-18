@@ -12,6 +12,11 @@ using namespace mjz;          // the scalars
 using namespace mjz::graph_ns; // the graph family
 ```
 
+the combinatorics family ( mst / flow / matching / euler / biconnect /
+cut ... ) lives in ` graph/opt/*.hpp ` ONE NAMESPACE DEEPER :
+` mjz::graph_ns::opt_ns ` -- the plain preamble above does NOT reach it
+, spell it or add ` using namespace mjz::graph_ns::opt_ns ; ` .
+
 ## 1 -- build a graph ( the CSR ) , flip it , check it
 
 ```cpp

@@ -34,7 +34,7 @@ SOFTWARE.
 // returned emission-count oracle : the count equals the callback rides
 // on the same live shape . appended , the stream stays put .
 // ( the collect dropped the pq ( the faces live in idf.hpp / ssa.hpp
-// -- the names are the _scc_condenced ones , the ride is the single-buf
+// -- the names are the _scc_condensed ones , the ride is the single-buf
 // fifo discipline . )
 #ifndef MJZ_SRC_GRAPH_TEST_graph_fuzz_idf_s87_idfex_callers_round_FILE_
 #define MJZ_SRC_GRAPH_TEST_graph_fuzz_idf_s87_idfex_callers_round_FILE_
@@ -86,7 +86,7 @@ static void s87_idfex_callers_round(fuzz_state_t &st) {
     std::vector<uintlen_t> got{};
     uintlen_t rides{};
     const uintlen_t emissions =
-        calculate_iterated_dominance_frontiers_given_dominance_frontiers_callbacked_scc_condenced<
+        calculate_iterated_dominance_frontiers_given_dominance_frontiers_callbacked_scc_condensed<
             pi_version_v>(buf, an, defs,
                           [&](uintlen_t scc, uintlen_t) noexcept {
                             ++rides;
@@ -123,7 +123,7 @@ static void s87_idfex_callers_round(fuzz_state_t &st) {
       };
       const auto plain_b = calculate_blocks_of_phis<pi_version_v>(
           df_, wr, make_edgeless_view_of<pi_version_v>(wr));
-      const auto exp_b = calculate_blocks_of_phis_scc_condenced<pi_version_v>(
+      const auto exp_b = calculate_blocks_of_phis_scc_condensed<pi_version_v>(
           df_, wr, make_edgeless_view_of<pi_version_v>(wr));
       if (plain_b.edge_count() != exp_b.edge_count())
         fail(tag, seed);
@@ -134,7 +134,7 @@ static void s87_idfex_callers_round(fuzz_state_t &st) {
       g_checks++;
       const auto plain_p = calculate_phis_of_block<pi_version_v>(
           df_, wr, make_edgeless_view_of<pi_version_v>(wr));
-      const auto exp_p = calculate_phis_of_block_scc_condenced<pi_version_v>(
+      const auto exp_p = calculate_phis_of_block_scc_condensed<pi_version_v>(
           df_, wr, make_edgeless_view_of<pi_version_v>(wr));
       if (plain_p.edge_count() != exp_p.edge_count())
         fail(tag, seed);

@@ -600,7 +600,7 @@ static void s68e_destruct_faces(const fuzz_state_t &st) {
         // the multi-valid rule by the definition : two DISTINCT
         // non-none targets ( junk >= nb is a VALID target -- the
         // none-hole rule only skips the none id ; equal arms are NOT
-        // multi ) -- has_many_valid_indexies itself
+        // multi ) -- has_many_valid_indices itself
         const bool multi = [&]() noexcept {
           uintlen_t prev = uintlen_t(-1);
           for (uintlen_t i : rows[b]) {

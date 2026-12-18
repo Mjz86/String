@@ -66,8 +66,8 @@ static void s45e_reorder_range(fuzz_state_t &st) {
       std::vector<uintlen_t> expected(rn);
       for (uintlen_t p = 0; p < rn; ++p)
         expected[p] = data[map[p]];
-      reorder_range_bijective_transform_indexies<pi_version_v>(map,
-                                                               data.begin());
+      reorder_range_bijective_transform_indices<pi_version_v>(map,
+                                                              data.begin());
       for (uintlen_t p = 0; p < rn; ++p) {
         if (data[p] != expected[p])
           fail("reorder-idx-gather", seed);

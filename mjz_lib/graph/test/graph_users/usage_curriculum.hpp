@@ -14,11 +14,6 @@
 #ifndef MJZ_GRAPH_USERS_usage_curriculum_HPP_FILE_
 #define MJZ_GRAPH_USERS_usage_curriculum_HPP_FILE_
 
-#include <algorithm>
-#include <array>
-#include <cstdio>
-#include <vector>
-
 #include "graph/csr.hpp"
 #include "graph/scc.hpp"
 #include "graph/search.hpp"

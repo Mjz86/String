@@ -161,7 +161,7 @@ MJZ_EXPORT namespace mjz {
     }
   };
 
-  template <version_t version_v>
+  template <version_t version_v = version_t{}>
   struct MJZ_trivially_relocatable basic_index_range_t {
     uintlen_t i{};
     uintlen_t n{};
