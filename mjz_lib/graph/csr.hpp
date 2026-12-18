@@ -283,7 +283,6 @@ struct MJZ_maybe_trivially_relocatable basic_forest_t {
   }
   MJZ_CX_FN bool is_sorted_unique_undirected_graph(
       const bool can_have_equal_edges = false) const noexcept {
-    const uintlen_t nc = node_count();
     if (!is_sorted_unique_graph(can_have_equal_edges)) {
       return false;
     }
