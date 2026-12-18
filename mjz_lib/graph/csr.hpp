@@ -255,6 +255,52 @@ struct MJZ_maybe_trivially_relocatable basic_forest_t {
     }
     return true;
   }
+
+  MJZ_CX_FN bool
+  is_undirected_graph(const bool can_have_equal_edges = false) const noexcept {
+    const uintlen_t nc = node_count();
+    if (!invariant()) {
+      return false;
+    }
+    for (uintlen_t node_i : node_index_range()) {
+      for (uintlen_t to : get_toes_of(node_i)) {
+        if (nc <= to)
+          return false;
+        uintlen_t to_count = std::ranges::count(get_toes_of(to), node_i);
+        if (!to_count)
+          return false;
+        if (!can_have_equal_edges && to_count != 1) {
+          return false;
+        }
+      }
+    }
+    return true;
+  }
+
+  MJZ_CX_FN bool
+  is_canon_undirected_graph(bool can_have_equal_edges = false) const noexcept {
+    return is_sorted_unique_undirected_graph(can_have_equal_edges);
+  }
+  MJZ_CX_FN bool is_sorted_unique_undirected_graph(
+      const bool can_have_equal_edges = false) const noexcept {
+    const uintlen_t nc = node_count();
+    if (!is_sorted_unique_graph(can_have_equal_edges)) {
+      return false;
+    }
+    for (uintlen_t node_i : node_index_range()) {
+      for (uintlen_t to : get_toes_of(node_i)) {
+        uintlen_t to_count = uintlen_t(std::ranges::size(
+            std::ranges::equal_range(get_toes_of(to), node_i)));
+        if (!to_count)
+          return false;
+        if (!can_have_equal_edges && to_count != 1) {
+          return false;
+        }
+      }
+    }
+    return true;
+  }
+
   MJZ_CX_FN basic_index_range_t<version_v>
   get_node_basic_index_range(uintlen_t node_i) const noexcept {
     uintlen_t nodes_index_sz = node_count();
