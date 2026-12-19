@@ -125,7 +125,7 @@ template <version_t version_v = version_t{}>
 struct MJZ_trivially_relocatable to_node_id_fn_ {
   MJZ_CX_FN base_node_id_t<version_v> operator()(uintlen_t j) const noexcept {
     return base_node_id_t<version_v>(j);
-  }
+  } // namespace mjz::graph_ns
 };
 template <version_t version_v = version_t{}>
 using node_id_view_t_ =

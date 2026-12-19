@@ -215,9 +215,9 @@ no finding here .
   graph/udeps_query.hpp:91 , 97 , 101 , 103 ; graph/deps_query.hpp:94 , 95 ,
   137 , 157 , 158 , 159 , 160 , 198 , 204 , 219 , 227 , 350 , 370 , 371 ;
   graph/csr.hpp:265 .
-- `inludes` for " includes " — graph/csr.hpp:1020
-  `make_forest_given_parents_inludes` ( the misspelled name QUICKSTART.md:73
-  tells users to call ) and its `inludes_edge_fn` parameter at csr.hpp:1021 ,
+- `includes` for " includes " — graph/csr.hpp:1020
+  `make_forest_given_parents_includes` ( the misspelled name QUICKSTART.md:73
+  tells users to call ) and its `includes_edge_fn` parameter at csr.hpp:1021 ,
   1023 , 1032 , 1047 .
 - `litteral` for " literal " — the namespace `fmt_litteral_ns` ( defined at
   mjz_lib/byte_str/formatting/base.hpp:1183 , also formated_stream.hpp:67 ,

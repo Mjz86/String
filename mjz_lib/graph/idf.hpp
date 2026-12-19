@@ -115,17 +115,17 @@ MJZ_CX_FN traversal_result_t<version_v>
 calculate_dominance_frontiers_given_dominators(
     immediate_dominators_t &&immediate_dominators,
     const basic_forest_t<version_v, R> &preds_of_node,
-    auto &&keep_idf) noexcept requires requires(uintlen_t dest, uintlen_t src) {
-  { keep_idf(+dest, +src) }
+    auto &&keep_idf) noexcept requires
+    requires(uintlen_t df_owner, uintlen_t frontier) {
+  { keep_idf(+df_owner, +frontier) }
   noexcept->std::same_as<bool>;
 }
 {
   return calculate_inverse_dominance_frontiers_given_dominators<version_v>(
              std::forward<immediate_dominators_t>(immediate_dominators),
              preds_of_node,
-             [&](uintlen_t dest, uintlen_t, uintlen_t src, uintlen_t) noexcept {
-               return keep_idf(+src, +dest);
-             })
+             [&](uintlen_t frontier, uintlen_t, uintlen_t df_owner,
+                 uintlen_t) noexcept { return keep_idf(+df_owner, +frontier); })
       .make_inv();
 }
 

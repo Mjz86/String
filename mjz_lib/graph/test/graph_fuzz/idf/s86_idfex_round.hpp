@@ -24,7 +24,7 @@ SOFTWARE.
 // the s86 round of the graph fuzz campaign : the author 's idf experiment
 // ( the condensed faces in idf.hpp , once test/idfex.hpp , now the
 // _scc_condensed names ) -- the condensed iterated-df face over the
-// df-graph 's cacon condensation ( the pq walk GONE in the collect -- the
+// df-graph 's canon condensation ( the pq walk GONE in the collect -- the
 // pq verdict rode : the reads are the fifo 's ) , the scc_has_cycle
 // emission bit . the oracle : the plain callbacked kernel 's own answer
 // SET on the same df forest and the same def rows ( the sets must match ,
@@ -64,9 +64,9 @@ static void s86_idfex_round(fuzz_state_t &st) {
       want.push_back(node);
     });
     std::ranges::sort(want);
-    // the condensation prepass ( the cacon analysis the experiment rides )
+    // the condensation prepass ( the canon analysis the experiment rides )
     const auto an =
-        calculate_strongly_connected_components_cacon_analysis<pi_version_v>(
+        calculate_strongly_connected_components_canon_analysis<pi_version_v>(
             df_);
     // the has_cycle bit : the brute intra-arc scan over the joined edges
     // ( an arc with both ends inside the same component sets its bit )

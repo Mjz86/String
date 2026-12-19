@@ -166,10 +166,10 @@ header in it : `graph tests : 14 suites , 0 failed` .
    var ids . not a bug , but a dashed expectation ; I mapped my names myself
    ( one small table , no algorithm ) and used `make_basic_forest` .
 
-8. **vocabulary decoding : `toes` , `ibij` , `cacon` .** `get_toes_of(node)`
+8. **vocabulary decoding : `toes` , `ibij` , `canon` .** `get_toes_of(node)`
    is " the targets of one row " -- once decoded it is actually a great name
    ( toes of a leg/row ) , but I needed the catalog to decode it .
-   `make_inverse_to_normal_bij` / `cacon_analysis` I simply avoided after reading their
+   `make_inverse_to_normal_bij` / `canon_analysis` I simply avoided after reading their
    catalog entries . smaller obstacle , still a first-read tax .
 
 9. **compile-time of the aggregate .** the four headers I actually include

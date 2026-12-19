@@ -946,7 +946,7 @@ MJZ_EXPORT namespace mjz::bstr_ns {
           }
           const int offset = (i_1000modolo--) * 3;
           asserts(asserts.assume_rn, 0 <= offset);
-          std ::array<char, 4> div_res =
+          std::array<char, 4> div_res =
               details_ns::iota_forward_3digits(uint32_t(modolos));
           modolo10[offset] = div_res[0];
           modolo10[offset + 1] = div_res[1];
@@ -3050,8 +3050,7 @@ MJZ_EXPORT namespace mjz::bstr_ns {
           number.nth_word(1) = 0;
           number *= ten_p2;
           cpy_bitcast(
-              ptr,
-              details_ns ::radix_ascii_p2_v_[uint32_t(number.nth_word(1))]);
+              ptr, details_ns::radix_ascii_p2_v_[uint32_t(number.nth_word(1))]);
           ptr += 2;
         }
       }
@@ -3609,8 +3608,7 @@ MJZ_EXPORT namespace mjz::bstr_ns {
         for (uintlen_t i{}; i < nfc.num_numeric_before_dot; i++) {
           number.nth_word(1) = 0;
           number *= ten_p2;
-          push_buf(
-              details_ns ::radix_ascii_p2_v_[uint32_t(number.nth_word(1))]);
+          push_buf(details_ns::radix_ascii_p2_v_[uint32_t(number.nth_word(1))]);
           uint16_t b_{};
           pop_buf(b_);
           cpy_bitcast(ptr, b_);
@@ -3642,8 +3640,7 @@ MJZ_EXPORT namespace mjz::bstr_ns {
         for (uintlen_t i{}; i < nfc.num_numeric_after_dot; i++) {
           number.nth_word(1) = 0;
           number *= ten_p2;
-          push_buf(
-              details_ns ::radix_ascii_p2_v_[uint32_t(number.nth_word(1))]);
+          push_buf(details_ns::radix_ascii_p2_v_[uint32_t(number.nth_word(1))]);
           uint16_t b_{};
           pop_buf(b_);
           cpy_bitcast(ptr, b_);

@@ -28,7 +28,7 @@ SOFTWARE.
 #include "base.hpp"
 #ifndef MJZ_BYTE_FORMATTING_formatters_abi_HPP_FILE_
 #define MJZ_BYTE_FORMATTING_formatters_abi_HPP_FILE_
-MJZ_EXPORT namespace mjz ::bstr_ns::format_ns {
+MJZ_EXPORT namespace mjz::bstr_ns::format_ns {
   template <version_t version_v, partial_same_as<void_struct_t> T>
   struct default_formatter_t<version_v, T, 20> {
     MJZ_MCONSTANT(bool) no_perfect_forwarding_v = true;

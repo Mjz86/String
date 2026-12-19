@@ -68,7 +68,7 @@ Builds with `g++ -std=c++2a -O0`, **0 errors / 0 warnings** (one benign ABI *not
    correctly, but for a first-time user the "reachability" feature is the
    most expensive thing in the box relative to what I needed.
 7. **Vocabulary:** `get_toes_of` (toes = out-neighbors), `traversal_result_t`
-   (it's a CSR, not a traversal), `forest` for arbitrary graphs, `inludes`/`maping`
+   (it's a CSR, not a traversal), `forest` for arbitrary graphs, `includes`/`maping`
    typos in public names. Amusing, not blocking.
 
 ## What was pleasant

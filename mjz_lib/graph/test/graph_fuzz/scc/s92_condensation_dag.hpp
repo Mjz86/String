@@ -22,7 +22,7 @@ SOFTWARE.*/
 
 // part of the split of the graph_fuzz monolith ; the s92 round : THE
 // CONDENSATION-DAG FACE -- make_condensation_dag ( the alias face over
-// the cacon analysis ) pinned against a brute condensation : the
+// the canon analysis ) pinned against a brute condensation : the
 // partition ( every node lands in exactly one scc row , the row of the
 // node it can reach-and-be-reached-from ) , the dag rows ( unit u -> v
 // iff some arc crosses , no self arcs , sorted-unique ) and the
@@ -143,7 +143,7 @@ static void s92_condensation_dag(fuzz_state_t &st) {
           fail("condensation-cycle-bit", seed);
       }
       // the dag rows : row u lists the successor row of every crossing
-      // arc from u 's members ( cacon = sorted + unique )
+      // arc from u 's members ( canon = sorted + unique )
       std::vector<std::vector<uintlen_t>> unit_rows(an.sccs.node_count());
       for (uintlen_t m = 0; m < sn; ++m)
         for (uintlen_t v : ssuccs[m]) {
@@ -164,12 +164,12 @@ static void s92_condensation_dag(fuzz_state_t &st) {
         if (got != unit_rows[u])
           fail("condensation-dag-row", seed);
       }
-      // the alias-face intent : byte-for-byte the cacon analysis
-      const scc_analysis_t<pi_version_v> cacon =
-          calculate_strongly_connected_components_cacon_analysis<pi_version_v>(
+      // the alias-face intent : byte-for-byte the canon analysis
+      const scc_analysis_t<pi_version_v> canon =
+          calculate_strongly_connected_components_canon_analysis<pi_version_v>(
               sf);
-      if (an.dag_of_sccs.nodes_index != cacon.dag_of_sccs.nodes_index ||
-          an.dag_of_sccs.edges != cacon.dag_of_sccs.edges)
+      if (an.dag_of_sccs.nodes_index != canon.dag_of_sccs.nodes_index ||
+          an.dag_of_sccs.edges != canon.dag_of_sccs.edges)
         fail("condensation-alias-face", seed);
       g_checks++;
     }

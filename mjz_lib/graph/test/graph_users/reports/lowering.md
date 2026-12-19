@@ -232,7 +232,7 @@ needed " , not " the graph/ directory is relocatable on its own " .
   contract " -> "it's" ; stray double space in " self assigned  a=a; " .
 - Still present from my earlier pass ( verified this session by grep ,
   predecessor 's list confirmed ) : csr.hpp:1020-1058 ( + dom.hpp:276 )
-  `make_forest_given_parents_inludes` / `inludes_edge_fn` ->
+  `make_forest_given_parents_includes` / `includes_edge_fn` ->
   "includes" ; dom.hpp:292/303 `scc_forest_with_topological_sequnce` ->
   "sequence" ; idf.hpp:177-367 `definion_range_t` / `definion_range` ->
   "definition" ( ~20 occurrences ) .

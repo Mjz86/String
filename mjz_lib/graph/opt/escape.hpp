@@ -110,12 +110,15 @@ MJZ_CX_FN bool scan_position_escapes(const auto &args_of_site,
   const uintlen_t n_vars = uintlen_t(std::ranges::size(alias));
   for (uintlen_t s = 0; s < n_sites; ++s) {
     const auto &args = args_of_site[s];
-    const auto &safe = arg_safe_of_site[s];
+    const bool row_present = s < uintlen_t(std::ranges::size(arg_safe_of_site));
+    const uintlen_t safe_sz =
+        row_present ? uintlen_t(std::ranges::size(arg_safe_of_site[s]))
+                    : uintlen_t(0);
     uintlen_t j = 0;
     for (const auto &vv : args) {
       const uintlen_t v = uintlen_t(vv);
       const bool is_safe =
-          (j < uintlen_t(std::ranges::size(safe))) ? bool(safe[j]) : false;
+          (row_present && j < safe_sz) ? bool(arg_safe_of_site[s][j]) : false;
       if (!is_safe && v < n_vars && alias[v])
         return true; // a closure member observed at an unsafe position
       ++j;

@@ -25,7 +25,7 @@
 #ifndef MJZ_GRAPH_USERS_USAGE_PHIS_FILE_
 #define MJZ_GRAPH_USERS_USAGE_PHIS_FILE_
 
-#include "../../scc.hpp" // the cacon analysis ( the condensed twins' prepass )
+#include "../../scc.hpp" // the canon analysis ( the condensed twins' prepass )
 #include "../../ssa.hpp" // pulls csr.hpp + dom.hpp + idf.hpp
 
 namespace phis_demo {
@@ -352,7 +352,7 @@ inline int run_phis() noexcept {
 
   // 9 -- the SCC-condensed twins ( " condensed " hand-checked )
   const scc_analysis_t<> scca =
-      calculate_strongly_connected_components_cacon_analysis<version_t{}>(df);
+      calculate_strongly_connected_components_canon_analysis<version_t{}>(df);
   {
     bool ok = scca.sccs.node_count() == 8 && scca.dag_of_sccs.edge_count() == 3;
     uintlen_t cyclic{};

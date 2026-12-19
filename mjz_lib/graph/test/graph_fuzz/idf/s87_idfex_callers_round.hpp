@@ -66,7 +66,7 @@ static void s87_idfex_callers_round(fuzz_state_t &st) {
         calculate_dominance_frontiers_given_dominators<pi_version_v>(idoms,
                                                                      g.preds_f);
     const auto an =
-        calculate_strongly_connected_components_cacon_analysis<pi_version_v>(
+        calculate_strongly_connected_components_canon_analysis<pi_version_v>(
             df);
     std::vector<uintlen_t> defs{};
     const uintlen_t dcount = uintlen_t(g_div.mod(rng(), g.n + 1, seed));

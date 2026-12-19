@@ -16,7 +16,7 @@
 | social | follow-graph analytics : mutual circles , separation , tiers , mutual mirror | scc_analysis_t + three_way_compare_order ( the tiers ) , BFS levels/parents , the undirected-mirror builder + canonicalize |
 | deadlock | wait-for-graph monitor : cycles , victim , recovery , stall set | scc_analysis ( scc_has_cycle as the deadlock bit ) , make_inv , BFS on the inverse condensation , the recovery drain |
 | sheet | spreadsheet recalculation with sparse cell ids | graph_from_sparse_id_edges_t ( the sparse-id CSR builder ) , scc , layered Kahn , BFS on the transpose |
-| gitdag | commit DAG : ancestry , merge-base , generations | can_reach ( the 144-pair cross-check ) , Kahn waves as generations , BFS ancestor masks , make_forest_given_parents_inludes |
+| gitdag | commit DAG : ancestry , merge-base , generations | can_reach ( the 144-pair cross-check ) , Kahn waves as generations , BFS ancestor masks , make_forest_given_parents_includes |
 | blastradius | SRE failure analysis : closures , callers , SPOFs | make_basic_forest / make_inv , BFS closures , calculate_dominators_from_entry , can_reach cross-check |
 | curriculum | course planner : circular prereqs , semesters , chains | make_basic_inv_forest , scc_analysis , sequenced components ( the negated-wave semester encoding ) , topo waves , BFS closure , a compile-time SCC static_assert |
 
@@ -44,7 +44,7 @@
    reading kernel bodies , never in the headers.
 5. **THE NAME TAX ( 6/8 ).** base.hpp is a trap name ( the container
    is in csr.hpp ) ; basic_forest_t / traversal_result_t sound
-   narrower than they are ; get_toes_of ; the inludes/maping/cacon
+   narrower than they are ; get_toes_of ; the includes/maping/canon
    typos ; scheduler.md is a red herring ; dot.hpp returns the
    internal string type ; deps_query still reads domain-shaped to a
    spreadsheet user ( the 5896cfe renames helped , the false-friend
@@ -64,7 +64,7 @@
   single-seed BFS on the inverse condensation. nothing warns about
   this reading of the level array.
 - **make_forest_given_parents OOB ON -1 ROOTS ( gitdag ).** the plain
-  face writes out of bounds for a -1 root parent ; the `_inludes`
+  face writes out of bounds for a -1 root parent ; the `_includes`
   variant is the guarded one. the trap is name-only.
 - **THE version_v FOOTGUN PAIR ( gitdag , sheet ).**
   traversal_result_t has no default ; spelling `<version_t{}>`
@@ -127,7 +127,7 @@ new items , each one agent , each a real runtime or correctness bite ).
   the catalog entry states the first-seed-drain semantics + the
   quickstart warning .
 - **make_forest_given_parents ' -1-root OOB** -- REAL : an out-of-bounds
-  WRITE on a natural input . the guarded `_inludes` face exists ;
+  WRITE on a natural input . the guarded `_includes` face exists ;
   the catalog + quickstart now say which face is which . the guard
   in the plain face stays the author 's call ( his coinage , his
   face split ) .
@@ -170,9 +170,9 @@ new items , each one agent , each a real runtime or correctness bite ).
 - **" traversal_result_t narrower than it is " / " get_toes_of " /
   the toes coinage** -- RETIRED : house vocabulary , learnable at a
   glance , documented in the catalog .
-- **the typo litany ( inludes / maping / cacon )** -- RETIRED as
+- **the typo litany ( includes / maping / canon )** -- RETIRED as
   asks : the author 's coinages , the 31ea88a sweep already ruled
-  ` cacon ` his call ; the catalog documents each with the standard
+  ` canon ` his call ; the catalog documents each with the standard
   spelling beside it .
 - **scheduler.md red herring** -- RETIRED : it is the author 's own
   notes file , not a lib promise .

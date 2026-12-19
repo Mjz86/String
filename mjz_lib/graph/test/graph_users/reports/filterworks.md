@@ -55,7 +55,7 @@ exit 0 iff every pin passes, standalone build with NO `-I` flags.
 | row reads for every table pin | `get_toes_of`, `get_row_of`'s vocabulary cousin, `get_edge_from_to` |
 | the named-station registry (sparse ids 100..611) | `graph_from_sparse_id_edges_t` ctor + `keep_edge_i` (close a bridge by pair index) + `edge_maping` / `node_mapping` captures + `remove_duplicate_edges` knob |
 | station id <-> compact id | `get_index_of` / `checked_get_index_of` / `get_var_of` |
-| which cities stay mutually reachable (circles) | `scc.hpp`: `calculate_strongly_connected_components[_with_index]`, `..._cacon_analysis` (`sccs` rows, `scc_has_cycle`, `dag_of_sccs`, `partial_node_order`, `three_way_compare_order`) |
+| which cities stay mutually reachable (circles) | `scc.hpp`: `calculate_strongly_connected_components[_with_index]`, `..._canon_analysis` (`sccs` rows, `scc_has_cycle`, `dag_of_sccs`, `partial_node_order`, `three_way_compare_order`) |
 | what delivery order stays legal | `toposort.hpp`: `calculate_acyclic_graph_topological_sort_components` (the -1-padded order), `..._sort_waves` (the wave CSR) |
 | the circles' own legal order | `calculate_graph_sequenced_components` (negated circle waves + the scc order region), `calculate_graph_topo_scc_order` (the ordered forest) |
 | the depot's legs from the open network | `search.hpp`: `calculate_breadth_first_levels_and_parent` (1-based levels) |
@@ -205,13 +205,13 @@ one hand-table pin (the open flat edges `{1,6,2,3,4,6,5,7,8}` ->
 ## Typos noticed in graph/*.hpp (not fixed, per instructions)
 
 - `csr.hpp` — the ruled coinages ride on: `edge_maping` (the ctor param),
-  `make_forest_given_parents_inludes` / `inludes_edge_fn`,
+  `make_forest_given_parents_includes` / `includes_edge_fn`,
   `bit_branchless_teranary` (defined outside graph/, every graph call site
   spells it too), `param_callback`.
 - `scc.hpp:198` — the comment reads "the SSC order is in reverse
   topological partial order": SSC should be SCC (the acronym is correct
   everywhere else in the file).
-- `calculate_strongly_connected_components_cacon_analysis` — "cacon" (the
+- `calculate_strongly_connected_components_canon_analysis` — "canon" (the
   canonical-analysis spelling QUICKSTART itself carries); the alias face
   `make_condensation_dag` is the fresh-user-friendly one.
 - `toposort.hpp`'s `calculate_acyclic_graph_topological_sort_events` and

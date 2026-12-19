@@ -25,16 +25,15 @@ SOFTWARE.*/
 // calculate_live_defs ( the live-defs closure ) get their first in-tree
 // fuzz . the renamer runs against the independent value-table
 // interpreter ( capture-time anchoring by construction : every pair
-// copies the source 's CURRENT value , junk sources copy the kill )
-// plus the single-version differential vs opt/ren.hpp 's
-// build_copy_rename -- the agreement domain the e4644fa review recorded
-// , pinned hard : junk-free streams with no capture-then-redefine pair
-// answer identically through both faces . the closure runs against the
-// brute BFS closure over random def-use rows ( duplicates , self loops
-// , junk row entries and junk roots tolerated ) plus the identity
-// bridge differential vs opt/mark.hpp 's calculate_live_sites ( the
-// promotion probe , now in-tree ) . the degenerate shapes ride the
-// same lambdas as the live draws . appended , the stream stays put .
+// copies the source 's CURRENT value , junk sources copy the kill ) .
+// the closure runs against the brute BFS closure over random def-use
+// rows ( duplicates , self loops , junk row entries and junk roots
+// tolerated ) plus the identity bridge differential vs opt/mark.hpp 's
+// calculate_live_sites ( the promotion probe , now in-tree ) . the
+// degenerate shapes ride the same lambdas as the live draws . the
+// old-face differential retired with opt/ren.hpp 's faces ( the
+// author 's 2d806e3 removal -- the sole rename face is this one ) .
+// appended , the stream stays put .
 #ifndef MJZ_SRC_GRAPH_TEST_graph_fuzz_ssa_s94_copy_rename_live_defs_FILE_
 #define MJZ_SRC_GRAPH_TEST_graph_fuzz_ssa_s94_copy_rename_live_defs_FILE_
 
@@ -52,11 +51,8 @@ using namespace mjz::graph_ns;
 
 // make_copy_rename : the version-honest SSA copy rename against the
 // value-table interpreter ( an original-var id or the kill , -1 ) ,
-// then the old-face differential : on junk-free streams where no
-// captured var is later re-defined the two faces must answer
-// identically ( the disagreement classes -- junk sources , junk dests
-// and capture-then-redefine -- stay outside the hard domain , the
-// review 's 2265/26070 record ) .
+// the sole rename face since the old opt/ren.hpp pair retired ( the
+// author 's 2d806e3 removal ) .
 static void s94a_copy_rename(fuzz_state_t &st) {
   [[maybe_unused]] auto &rng = st.rng;
   [[maybe_unused]] const uint64_t seed = st.seed;
@@ -90,29 +86,6 @@ static void s94a_copy_rename(fuzz_state_t &st) {
   const auto got = make_copy_rename<pi_version_v>(n_vars, pairs);
   if (got != val_of_var)
     fail("s94a-copy-rename-value", seed);
-  g_checks++;
-  // the stream flags : junk anywhere , or a captured var re-defined
-  // later ( the two disagreement classes the review recorded ) .
-  bool junk_stream = false;
-  bool capture_then_redefine = false;
-  for (uintlen_t i = 0; i < n_pairs; ++i) {
-    const uintlen_t di = uintlen_t(pairs[size_t(i)].first);
-    const uintlen_t si = uintlen_t(pairs[size_t(i)].second);
-    if (n_vars <= di || n_vars <= si) {
-      junk_stream = true;
-      continue;
-    }
-    for (uintlen_t j = i + 1; j < n_pairs; ++j)
-      if (uintlen_t(pairs[size_t(j)].first) == si)
-        capture_then_redefine = true;
-  }
-  const auto ren = mjz::graph_ns::opt_ns::build_copy_rename(n_vars, pairs);
-  uint64_t disagree = 0;
-  for (uintlen_t v = 0; v < n_vars; ++v)
-    if (mjz::graph_ns::opt_ns::resolve_capped(ren, v) != got[size_t(v)])
-      disagree++;
-  if (disagree && !junk_stream && !capture_then_redefine)
-    fail("s94a-single-version-agreement", seed);
   g_checks++;
 }
 

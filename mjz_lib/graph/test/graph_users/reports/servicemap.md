@@ -142,8 +142,8 @@ expectation — the argsort pin `k_pinned_P {2,5,0,1,6,3,4}` ->
 
 ## Typos noticed in graph/*.hpp (not fixed, per instructions)
 
-- `csr.hpp:1020,1021,1023,1032,1047,1058` — `make_forest_given_parents_inludes`
-  and the parameter `inludes_edge_fn`: "inludes" should be "includes" (also
+- `csr.hpp:1020,1021,1023,1032,1047,1058` — `make_forest_given_parents_includes`
+  and the parameter `includes_edge_fn`: "includes" should be "includes" (also
   called at `dom.hpp:276`; the same spelling appears in QUICKSTART.md line 73).
 - `csr.hpp:265`, `deps_query.hpp:94-371`, `udeps_query.hpp:91-103`,
   `bdeps_query.hpp:76,97` — `bit_branchless_teranary` should be

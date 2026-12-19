@@ -90,7 +90,7 @@ static void s45a_forest_given_parents(fuzz_state_t &st) {
           return (((p * 31u + cld * 17u) ^ uintlen_t(seed)) % 3u) != 0u;
         };
         const auto pforest2 =
-            make_forest_given_parents_inludes<pi_version_v>(parents, incl);
+            make_forest_given_parents_includes<pi_version_v>(parents, incl);
         // the rows come out in DESCENDING child order here too
         std::vector<std::vector<uintlen_t>> want_rows(pn);
         for (uintlen_t i = 0; i < pn; ++i)

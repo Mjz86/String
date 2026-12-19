@@ -62,9 +62,9 @@ rather than asserting the stated 6 against my own data.
   ("what exactly is in the return?") had to be answered by reading headers.
   Workable, but it front-loads ~40 min of reading for a first-timer.
 - **Long, inconsistent, misspelled names.**
-  `calculate_strongly_connected_components_cacon_analysis` ("cacon" =
+  `calculate_strongly_connected_components_canon_analysis` ("canon" =
   canonical condensation, allegedly). ALGO.md itself notes the
-  partition-vs-condensation naming trap. Misspellings ("cacon",
+  partition-vs-condensation naming trap. Misspellings ("canon",
   "sequencedal") actively break grep-discovery — I missed the canonical face
   on my first `grep canonical`.
 - **Packed return layouts, undocumented at the plain faces.**

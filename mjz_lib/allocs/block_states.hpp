@@ -24,7 +24,7 @@ SOFTWARE.
 
 #ifndef MJZ_ALLOCS_block_states_FILE_HPP_
 #define MJZ_ALLOCS_block_states_FILE_HPP_
-MJZ_EXPORT namespace mjz ::allocs_ns {
+MJZ_EXPORT namespace mjz::allocs_ns {
   template <version_t version_v> struct blk_state_t {
     char *bits_of_block_aliveness_metadata_ptr{};
     uintlen_t num_blocks{};

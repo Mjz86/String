@@ -233,7 +233,7 @@ No missing-include bug of the class a previous round found in matching.hpp .
   graph/ — memories.hpp / byte_str/string_abi.hpp — but every graph use
   carries the misspelling ) .
 - csr.hpp:1020, 1021, 1023, 1032, 1047, 1058 ( + the caller dom.hpp:276 ) —
-  `make_forest_given_parents_inludes` / `inludes_edge_fn` → " includes "
+  `make_forest_given_parents_includes` / `includes_edge_fn` → " includes "
   ( load-bearing PUBLIC name ; already flagged in the phis round ,
   re-confirmed ) .
 - stated_query.hpp:270, 273-275, 357, 359-361 — `please_optimize_emplaceback`

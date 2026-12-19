@@ -273,7 +273,7 @@ template <version_t version_v,
 MJZ_CX_FN basic_forest_t<version_v, std::vector<uintlen_t>>
 make_dominator_forest_given_dominators(
     immediate_dominators_t &&immediate_dominators) noexcept {
-  return make_forest_given_parents_inludes<version_v>(
+  return make_forest_given_parents_includes<version_v>(
       immediate_dominators,
       [](uintlen_t immediate_dominator, uintlen_t node) noexcept {
         return immediate_dominator != node &&

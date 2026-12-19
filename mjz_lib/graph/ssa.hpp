@@ -139,7 +139,7 @@ MJZ_CX_FN traversal_result_t<version_v> calculate_blocks_of_phis_scc_condensed(
   inv_ret.nodes_index.reserve(write_blocks_of_var.node_count());
   inv_ret.edges.reserve(total_node_count + dominance_frontiers.edges.size());
   scc_analysis_t<version_v> dominance_frontiers_sccs =
-      calculate_strongly_connected_components_cacon_analysis<version_v>(
+      calculate_strongly_connected_components_canon_analysis<version_v>(
           dominance_frontiers);
   std::vector<uintlen_t> buf =
       std::vector<uintlen_t>(dominance_frontiers_sccs.dag_of_sccs.node_count());

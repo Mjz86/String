@@ -1400,7 +1400,7 @@ MJZ_EXPORT namespace mjz::allocs_ns {
           return stack_alloc->fn_dealloca(std::span{blk.ptr, blk.length});
         }
       }
-      return dealloca_bytes(std ::move(blk), align);
+      return dealloca_bytes(std::move(blk), align);
     }
 
     /*CATION !!!!!!!!!!!!!

@@ -36,7 +36,7 @@ MJZ_EXPORT namespace mjz {
   };
 
 } // namespace mjz
-MJZ_EXPORT namespace mjz ::bstr_ns::format_ns {
+MJZ_EXPORT namespace mjz::bstr_ns::format_ns {
   template <version_t version_v>
   MJZ_CX_FN std::optional<uintlen_t>
   parse_context_t<version_v>::parse_starting_ulen() noexcept {

@@ -25,6 +25,7 @@ SOFTWARE.
 
 #ifndef MJZ_SRC_GRAPH_optimize_FILE_
 #define MJZ_SRC_GRAPH_optimize_FILE_
+#include "bijective.hpp"
 #include "csr.hpp"
 
 MJZ_EXPORT

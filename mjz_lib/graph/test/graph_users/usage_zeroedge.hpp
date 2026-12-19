@@ -235,7 +235,7 @@ constexpr bool cx_replay() noexcept {
     // the kernels at compile time , over the VIEW ( the weaker seat )
     const auto vw = make_edgeless_view(6);
     const auto an =
-        calculate_strongly_connected_components_cacon_analysis<>(vw);
+        calculate_strongly_connected_components_canon_analysis<>(vw);
     ok &= an.sccs.node_count() == 6 && an.sccs.edge_count() == 6;
     ok &= an.sccs.nodes_index[3] == 3 && an.sccs.edges[3] == 3;
     ok &= an.dag_of_sccs.node_count() == 6 && an.dag_of_sccs.edge_count() == 0;
@@ -284,7 +284,7 @@ inline int run_zeroedge() noexcept {
 
   // -- A. the live baseline ( before maintenance ) ------------------
   const auto an_live =
-      calculate_strongly_connected_components_cacon_analysis<>(live);
+      calculate_strongly_connected_components_canon_analysis<>(live);
   chk(an_live.sccs.node_count() == 4, "live",
       "4 islands (the 3-cycle + 3 singletons)");
   chk(uintlen_t(std::ranges::count(an_live.scc_has_cycle, true)) == 1, "live",
@@ -371,9 +371,9 @@ inline int run_zeroedge() noexcept {
     chk(an.dag_of_sccs.invariant(), w, "the condensation invariant holds");
   };
   const auto an_own =
-      calculate_strongly_connected_components_cacon_analysis<>(own);
+      calculate_strongly_connected_components_canon_analysis<>(own);
   const auto an_vw =
-      calculate_strongly_connected_components_cacon_analysis<>(vw);
+      calculate_strongly_connected_components_canon_analysis<>(vw);
   scc_facts(an_own, "owning");
   scc_facts(an_vw, "view");
   chk(an_own.sccs.nodes_index == an_vw.sccs.nodes_index &&
@@ -515,7 +515,7 @@ inline int run_zeroedge() noexcept {
       "the view: 0 nodes, 0 edges, invariant holds");
   {
     const auto an0 =
-        calculate_strongly_connected_components_cacon_analysis<>(own0);
+        calculate_strongly_connected_components_canon_analysis<>(own0);
     const auto [order0, wc0] =
         calculate_acyclic_graph_topological_sort_components<>(own0);
     const auto waves0 = calculate_acyclic_graph_topological_sort_waves<>(vw0);
@@ -526,7 +526,7 @@ inline int run_zeroedge() noexcept {
   }
   {
     const auto an1 =
-        calculate_strongly_connected_components_cacon_analysis<>(vw1);
+        calculate_strongly_connected_components_canon_analysis<>(vw1);
     const auto [order1, wc1] =
         calculate_acyclic_graph_topological_sort_components<>(vw1);
     const auto waves1 = calculate_acyclic_graph_topological_sort_waves<>(vw1);

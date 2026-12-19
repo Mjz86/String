@@ -27,7 +27,7 @@ against the code this session):
 1. `test/QUICKSTART.md` (40 lines) — the build line, the namespace preamble, the
    callback wall (`noexcept` callbacks, `dummy_lambda_t`), and the "honest warnings"
    (builders copy rows verbatim; lazy views of temporaries; the guarded
-   `make_forest_given_parents_inludes` spelling).
+   `make_forest_given_parents_includes` spelling).
 2. `test/ALGO.md` grep `### regalloc.hpp` — the three-face catalog: the verdict
    ("mixed — the two timeline-based allocators are canon, but
    `build_interference_forest` is O(T²) brute force and greedy ignores the in-tree
@@ -156,7 +156,7 @@ the standalone-include bug class that a previous round found in `matching.hpp`
 
 ## typos noticed in graph/*.hpp (NOT fixed — the author collects these)
 
-- `graph/csr.hpp:1020` — **`make_forest_given_parents_inludes`** ("inludes" for
+- `graph/csr.hpp:1020` — **`make_forest_given_parents_includes`** ("includes" for
   "includes"). This is the real exported API name, also visible at `csr.hpp:1058`,
   `dom.hpp:276`, and spelled the same way in QUICKSTART.md — a load-bearing typo
   every caller must reproduce.

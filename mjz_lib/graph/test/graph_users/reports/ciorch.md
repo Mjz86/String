@@ -98,9 +98,9 @@ all pinned checks pass.
   `wave_batch_start`-style contract would match reality better. Wave
   numbering is 1-based (fine, just know it).
 - **Cosmetic but real:** pervasive typos in comments/identifiers
-  ("sequencal", "expantion", "bump", "inludes") hurt greppability and
+  ("sequencal", "expantion", "bump", "includes") hurt greppability and
   confidence. (the misspelled ones -- sequencal/expantion -- were fixed
-  in the 12-18 typo round; `inludes` is the author's kept coinage.) The graph lib also is not standalone — it drags the parent
+  in the 12-18 typo round; `includes` is the author's kept coinage.) The graph lib also is not standalone — it drags the parent
   `mjz` scalar/macro base (`all_macors.hpp` is 1391 lines) via relative
   includes; single `-I` works, but it is one big framework, not a drop-in
   graph header.

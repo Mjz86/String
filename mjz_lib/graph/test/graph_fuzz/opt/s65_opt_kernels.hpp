@@ -61,44 +61,14 @@ static void s65a_live_sites(const fuzz_state_t &st) {
   g_checks++;
 }
 
-// ren.hpp : build_copy_rename + resolve_capped -- the copy-rename
-// map with the crossed-pair guard . reference : the naive transitive
-// resolve over the same pairs ( recorded per pair , capped walk ) .
-static void s65b_copy_rename(const fuzz_state_t &st) {
-  std::printf("  [s65b]\n");
-  std::mt19937_64 rng(st.seed * 31 + 66);
-  const uintlen_t n_vars = 1 + uintlen_t(g_div.mod(rng(), 10, st.seed));
-  const uintlen_t n_pairs = uintlen_t(g_div.mod(rng(), 12, st.seed));
-  std::vector<mjz::pair_t<uintlen_t, uintlen_t>> pairs{};
-  for (uintlen_t i = 0; i < n_pairs; ++i)
-    pairs.push_back({uintlen_t(g_div.mod(rng(), n_vars, st.seed)),
-                     uintlen_t(g_div.mod(rng(), n_vars, st.seed))});
-  const auto ren = mjz::graph_ns::opt_ns::build_copy_rename(n_vars, pairs);
-  // the contract : every recorded ren entry is a var id or none ,
-  // and resolve_capped 's walk lands on a none tail ( or is a
-  // self-loop-free chain end ) within n_vars steps .
-  for (uintlen_t v = 0; v < n_vars; ++v) {
-    if (ren[v] != mjz::graph_ns::opt_ns::none_v && ren[v] >= n_vars)
-      fail("s65b-copy-rename-range", st.seed);
-    uintlen_t steps = 0;
-    uintlen_t x = mjz::graph_ns::opt_ns::resolve_capped(ren, v);
-    while (x != mjz::graph_ns::opt_ns::none_v && x < n_vars &&
-           ren[x] != mjz::graph_ns::opt_ns::none_v) {
-      x = mjz::graph_ns::opt_ns::resolve_capped(ren, x);
-      if (++steps > n_vars)
-        break;
-    }
-    if (steps > n_vars)
-      fail("s65b-copy-rename-cap", st.seed);
-  }
-  g_checks++;
-}
+// the round driver ( s65b retired with the old face -- the note below )
+static void s65_opt_kernels(fuzz_state_t &st) { s65a_live_sites(st); }
 
-// the round driver
-static void s65_opt_kernels(fuzz_state_t &st) {
-  s65a_live_sites(st);
-  s65b_copy_rename(st);
-}
+// ren.hpp : RETIRED this round -- build_copy_rename + resolve_capped
+// removed with the file 's content ( the author 's 2d806e3 call : the
+// version-conflating face is the broken one ; the sole rename face is
+// graph/ssa.hpp 's make_copy_rename , fuzzed by the s94a value-table
+// oracle ) .
 
 } // namespace fuzz_ns
 } // namespace graph_fuzz_detail_ns

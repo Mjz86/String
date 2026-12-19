@@ -545,12 +545,10 @@ struct MJZ_maybe_trivially_relocatable basic_forest_t {
     asserts(asserts.assume_rn, sz == node_count());
     uintlen_t new_count{};
     for (uintlen_t old_i : std::views::iota(uintlen_t(0), sz)) {
-      uintlen_t new_i = old_to_new[old_i];
-      if (uintlen_t(-1) == new_i)
-        continue;
-      new_count = std::max(new_i, new_count);
+      uintlen_t new_len_or_zero_on_wrap = uintlen_t(old_to_new[old_i]) + 1;
+      new_count = std::max(new_len_or_zero_on_wrap, new_count);
     }
-    new_to_old = std::vector<uintlen_t>(++new_count, uintlen_t(-1));
+    new_to_old = std::vector<uintlen_t>(new_count, uintlen_t(-1));
     for (uintlen_t old_i : std::views::iota(uintlen_t(0), sz)) {
       uintlen_t new_i = old_to_new[old_i];
       if (uintlen_t(-1) == new_i)
@@ -769,6 +767,8 @@ MJZ_CX_FN traversal_result_t<version_v> make_basic_inv_forest_callbacked(
   std::span<uintlen_t> nds = std::span(ret.nodes_index).subspan(1);
   for (auto &&range : range_of_range) {
     for (uintlen_t edge : range) {
+      if (node_count <= edge)
+        continue;
       nds[edge]++;
     }
   }
@@ -786,9 +786,12 @@ MJZ_CX_FN traversal_result_t<version_v> make_basic_inv_forest_callbacked(
   for (auto &&range : range_of_range) {
     node_begin_callback(+node_index);
     for (uintlen_t edge : range) {
+      uintlen_t edge_index_ = edge_count++;
+      if (node_count <= edge)
+        continue;
       uintlen_t edge_inv_index = nds[edge]++;
       ret.edges[edge_inv_index] = node_index;
-      edge_map_callback(edge_count++, +edge_inv_index);
+      edge_map_callback(+edge_index_, +edge_inv_index);
     }
     node_end_callback(node_index++);
   }
@@ -1062,10 +1065,10 @@ basic_forest_t<version_v, T>::transform_impl_(
 
 template <version_t version_v, usable_index_range_c<version_v> parents_t>
 MJZ_CX_FN basic_forest_t<version_v, std::vector<uintlen_t>>
-make_forest_given_parents_inludes(parents_t &&parents,
-                                  auto &&inludes_edge_fn) noexcept requires
+make_forest_given_parents_includes(parents_t &&parents,
+                                   auto &&includes_edge_fn) noexcept requires
     requires(uintlen_t parent, uintlen_t child) {
-  { inludes_edge_fn(+parent, +child) }
+  { includes_edge_fn(+parent, +child) }
   noexcept->std::same_as<bool>;
 }
 {
@@ -1074,7 +1077,7 @@ make_forest_given_parents_inludes(parents_t &&parents,
   ret.nodes_index = std::vector<uintlen_t>(total_node_count);
   uintlen_t node_index{};
   for (uintlen_t parent : parents) {
-    if (inludes_edge_fn(+parent, +node_index)) {
+    if (includes_edge_fn(+parent, +node_index)) {
       ret.nodes_index[parent]++;
     }
     node_index++;
@@ -1089,7 +1092,7 @@ make_forest_given_parents_inludes(parents_t &&parents,
   ret.edges = std::vector<uintlen_t>(accumulate);
   node_index = 0;
   for (uintlen_t parent : parents) {
-    if (inludes_edge_fn(+parent, +node_index)) {
+    if (includes_edge_fn(+parent, +node_index)) {
       ret.edges[--ret.nodes_index[parent]] = node_index;
     }
     node_index++;
@@ -1100,7 +1103,7 @@ make_forest_given_parents_inludes(parents_t &&parents,
 template <version_t version_v, usable_index_range_c<version_v> parents_t>
 MJZ_CX_FN basic_forest_t<version_v, std::vector<uintlen_t>>
 make_forest_given_parents(parents_t &&parents) noexcept {
-  return make_forest_given_parents_inludes<version_v>(
+  return make_forest_given_parents_includes<version_v>(
       parents, [](auto &&...) noexcept { return true; });
 }
 

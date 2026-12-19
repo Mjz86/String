@@ -84,7 +84,7 @@ namespace filterworks_demo {
 //           flat = {8,7,6,4,5,1,2,3,0} , nodes_index = {0,1,2,3,5,8}
 //           node->row = {5,4,4,4,3,3,2,1,0}
 //           the two circle rows : row3 = {4,5} , row4 = {1,2,3}
-//           dag_of_sccs ( cacon ) : row1:{0} row2:{1} row4:{2,3} row5:{2,4}
+//           dag_of_sccs ( canon ) : row1:{0} row2:{1} row4:{2,3} row5:{2,4}
 //           flat = {0,1,2,3,2,4} ; has_cycle = {F,F,F,T,T,F}
 //           partial_node_order(node) = 6 - row(node) - 1 = {0,1,1,1,2,2,3,4,5}
 //   OPEN  : rows {8} {7} {6} {3} {5} {4} {2} {1} {0}
@@ -134,7 +134,7 @@ namespace filterworks_demo {
 //   with the DEDUP knob : (100,205) keeps pair 0 ( lowest index wins ) :
 //         row0 = {1,2} , flat = {1,2,3,3,4,5,3} ( 7 edges )
 //   named SCC ( all arcs ) : circle {412,500,611} = compact {3,4,5} -> 4 rows
-//         {3,4,5} {1} {2} {0} ; dag rows 0:{} 1:{0} 2:{0} 3:{1} ( cacon )
+//         {3,4,5} {1} {2} {0} ; dag rows 0:{} 1:{0} 2:{0} 3:{1} ( canon )
 // ---------------------------------------------------------------------------
 
 inline constexpr uintlen_t NPOS = uintlen_t(-1);
@@ -438,7 +438,7 @@ static_assert(edgeless_kernels_ok(),
 
 // the SCC condensation replay on the live registry
 inline constexpr bool live_scc_ok() {
-  auto an = calculate_strongly_connected_components_cacon_analysis(
+  auto an = calculate_strongly_connected_components_canon_analysis(
       make_basic_forest(live_rows()));
   if (an.sccs.node_count() != 6 || an.dag_of_sccs.edge_count() != 6)
     return false;
@@ -630,7 +630,7 @@ inline int run_filterworks() noexcept {
 
   // -- SCC circles ( scc.hpp over the filtered builds ) ---------------------
   const auto live_an =
-      calculate_strongly_connected_components_cacon_analysis(live_g);
+      calculate_strongly_connected_components_canon_analysis(live_g);
   check(live_an.sccs.node_count() == 6,
         "C.01 live SCC : 6 components ( the two circles merge 5 cities )");
   check(flat_is(live_an.sccs, {8, 7, 6, 4, 5, 1, 2, 3, 0}),
@@ -700,7 +700,7 @@ inline int run_filterworks() noexcept {
           "C.17 open SCC partition == the oracle ( 9 singletons -- mutual "
           "reachability gone )");
     const auto open_an =
-        calculate_strongly_connected_components_cacon_analysis(open_g);
+        calculate_strongly_connected_components_canon_analysis(open_g);
     bool none = open_an.scc_has_cycle.size() == 9;
     for (bool b : open_an.scc_has_cycle)
       none = none && !b;
@@ -908,7 +908,7 @@ inline int run_filterworks() noexcept {
   }
   {
     const auto named_an =
-        calculate_strongly_connected_components_cacon_analysis(
+        calculate_strongly_connected_components_canon_analysis(
             named_full.graph);
     check(named_an.sccs.node_count() == 4,
           "N.18 named SCC : 4 components ( the station circle merges 3 )");
@@ -923,7 +923,7 @@ inline int run_filterworks() noexcept {
         named_arcs, [](const eid_t &e) noexcept { return e.index != 6; },
         [](const eid_t &, const eid_t &) noexcept {},
         [](uintlen_t, uintlen_t) noexcept {}, false};
-    const auto an = calculate_strongly_connected_components_cacon_analysis(
+    const auto an = calculate_strongly_connected_components_canon_analysis(
         named_open.graph);
     bool none = an.scc_has_cycle.size() == 6;
     for (bool b : an.scc_has_cycle)
@@ -982,7 +982,7 @@ inline int run_filterworks() noexcept {
     }
     {
       const auto an =
-          calculate_strongly_connected_components_cacon_analysis(empty_owning);
+          calculate_strongly_connected_components_canon_analysis(empty_owning);
       bool dag_empty =
           an.dag_of_sccs.node_count() == 9 && an.dag_of_sccs.edge_count() == 0;
       for (uintlen_t r = 0; r < 9; ++r)

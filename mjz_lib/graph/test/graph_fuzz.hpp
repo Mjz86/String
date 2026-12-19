@@ -677,7 +677,7 @@ static void fuzz_iteration(std::mt19937_64 &rng, uint64_t seed) {
   std::printf("  [s83]\n");
   s83_events_twins(st);
   // the s85 round : the author 's new components -- the scc analysis
-  // family ( with_index / the mechanical analysis / the canonical cacon
+  // family ( with_index / the mechanical analysis / the canonical canon
   // analysis ) against the brute condensation oracles + the degenerate
   // shapes on the same lambdas , the csr joined_edge_range flat walk ,
   // and the named-edge builder 's remove_duplicate_edges knob against
@@ -686,7 +686,7 @@ static void fuzz_iteration(std::mt19937_64 &rng, uint64_t seed) {
   s92_condensation_dag(st);
   // the s86 round : the author 's idf experiment ( the condensed
   // faces in idf.hpp ) -- the condensed iterated-df face over the
-  // df-graph 's cacon condensation ( the pq walk GONE in the collect --
+  // df-graph 's canon condensation ( the pq walk GONE in the collect --
   // the pq verdict rode : the reads are the fifo 's ) , the scc_has_cycle
   // emission bit -- against the plain kernel 's answer-set oracle + the
   // has_cycle brute scan + the buffer reuse / zero-out discipline + the
@@ -730,12 +730,11 @@ static void fuzz_iteration(std::mt19937_64 &rng, uint64_t seed) {
   s90_csr_canon_round(st);
   // the s94 round : the author 's two new faces ( his e727fcb + 1d333b1
   // asks ) -- graph/ssa.hpp 's make_copy_rename against the value-table
-  // interpreter + the single-version differential vs opt/ren.hpp 's
-  // build_copy_rename ( junk-free capture-redefine-free streams must
-  // agree through both faces ) , and calculate_live_defs against the
-  // brute BFS closure + the identity bridge vs opt/mark.hpp 's
-  // calculate_live_sites ( the e4644fa promotion probe in-tree ) , the
-  // junk guards and the degenerate shapes on the same lambdas .
+  // interpreter ( the old-face differential retired with opt/ren.hpp 's
+  // removal , the author 's 2d806e3 call ) , and calculate_live_defs
+  // against the brute BFS closure + the identity bridge vs opt/mark.hpp
+  // 's calculate_live_sites ( the e4644fa promotion probe in-tree ) ,
+  // the junk guards and the degenerate shapes on the same lambdas .
   // appended , the stream stays put .
   s94_copy_rename_live_defs(st);
 }

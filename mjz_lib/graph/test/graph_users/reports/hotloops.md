@@ -21,7 +21,7 @@ Continuation session (this one):
 
 1. `graph/test/QUICKSTART.md` — the preamble, the CSR build (`make_basic_forest`,
    `make_inv`, `is_graph`), the callback rule, the honest-warnings list (the
-   `make_forest_given_parents_inludes` spelling is even in there — see typos).
+   `make_forest_given_parents_includes` spelling is even in there — see typos).
 2. `graph/test/ALGO.md` — grepped `### loop.hpp` and `### cd.hpp`, read both
    sections. The loop.hpp verdict ("densest unreadable bit-packing of the
    family", the `[header | back-edge sources | rest]` layout, the `uninit_*`
@@ -38,7 +38,7 @@ Continuation session (this one):
    loop.hpp consumes), `graph/base.hpp` (`is_superset_interval_of_fn`, line 99:
    containment = domination, 0 = unset sentinel), `graph/idf.hpp` (the runner
    machinery cd.hpp delegates to), and `graph/csr.hpp` around
-   `make_forest_given_parents_inludes` (line 1020).
+   `make_forest_given_parents_includes` (line 1020).
 
 The usage file's own header comment records the earlier session's discovery
 trail: the CFG, the hand-pinned expectations (back edges, loop member sets,
@@ -184,8 +184,8 @@ their own dependencies (`csr.hpp` + `search.hpp` for loop.hpp, `csr.hpp` +
   "definion" -> "definition" (the parameter name throughout the whole iterated-DF
   family, ~20 occurrences; ALGO.md spells it the same way, so the typo is
   load-bearing in the docs too).
-- `graph/csr.hpp:1020-1021` — `make_forest_given_parents_inludes` /
-  `inludes_edge_fn`: "inludes" -> "includes" (a PUBLIC API name; propagated to
+- `graph/csr.hpp:1020-1021` — `make_forest_given_parents_includes` /
+  `includes_edge_fn`: "includes" -> "includes" (a PUBLIC API name; propagated to
   `graph/dom.hpp:276` and acknowledged verbatim in QUICKSTART.md:72, so every
   caller has to type it).
 - `graph/dom.hpp:292,303` — `scc_forest_with_topological_sequnce`:

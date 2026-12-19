@@ -156,7 +156,9 @@ static void s79_opt_value_faces(fuzz_state_t &st) {
         for (int av = 0; av < 2; ++av)
           for (int bv = 0; bv < 2; ++bv) {
             const uint8_t ta = uint8_t(a), tb = uint8_t(b);
-            const int64_t va = av * 7 - 3, vb = bv * 5 - 2;
+            // the pools must SHARE a value : the equal arm ( av == vb )
+            // stayed dark while the two pools were disjoint sets
+            const int64_t va = av * 7 - 3, vb = bv * 5 - 3;
             uint8_t r = 9;
             int64_t rc = -99;
             sccp_meet(ta, va, tb, vb, r, rc);
@@ -317,21 +319,35 @@ static void s79_opt_value_faces(fuzz_state_t &st) {
     {
       const uintlen_t nv = 6;
       std::vector<alias_def_t> defs{};
-      for (uintlen_t d = 0; d < 6; ++d) {
+      for (uintlen_t d = 0; d < 7; ++d) {
         alias_def_t def{};
-        def.var = uintlen_t(rng() % nv);
-        if (rng() % 2) {
-          def.kind = alias_copy_v;
-          def.src = uintlen_t(rng() % nv);
-        } else {
+        // UNIQUE vars ( + the one junk-def draw lights the var>=n_vars
+        // skip ) , and the references are STRICTLY LOWER than the var
+        // ( the topological draw ) : a def cycle has NO fixpoint -- the
+        // kernel oscillates until the guard exits mid-state , and the
+        // per-def verification is only a valid oracle when a fixpoint
+        // exists ( the repro : phi v1<-v3<-v5<-{v2,v4}<-v5 ... )
+        def.var = d < nv ? d : nv;
+        if (!def.var || rng() % 2) {
           def.kind = alias_phi_v;
-          const uintlen_t na = 1 + uintlen_t(rng() % 2);
+          const uintlen_t na = def.var ? 1 + uintlen_t(rng() % 2) : 0;
           for (uintlen_t a = 0; a < na; ++a)
-            def.args.push_back(uintlen_t(rng() % nv));
+            def.args.push_back(uintlen_t(rng() % def.var));
+        } else {
+          def.kind = alias_copy_v;
+          def.src = uintlen_t(rng() % def.var);
         }
         defs.push_back(def);
       }
+      // the caller-seeded table : some vars carry their OWN id before
+      // the fixpoint ( the face 's contract -- the callers seed the
+      // known-single vars , the fixpoint propagates ) . the all-none
+      // start left every phi arm dark ( nothing can ever become
+      // single ) -- the empty-dead instantiation 's cousin .
       std::vector<uintlen_t> single(nv, none_v);
+      for (uintlen_t v = 0; v < nv; ++v)
+        if (rng() % 2)
+          single[v] = v;
       resolve_single_ids<pi_version_v>(defs, single, nv, 96);
       // the fixpoint verification : every def 's rule HOLDS on the
       // final table ( copies agree with src , phis single iff all

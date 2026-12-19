@@ -154,7 +154,7 @@ MJZ_CX_FN bool ssa_idoms_stage_impl() noexcept {
 MJZ_CX_FN bool ssa_dom_forest_stage_impl() noexcept {
   const ssa_test_fixture_t fx_{};
   // B0:{B1} B1:{B4,B2} B2:{B3} B3:{} B4:{} B5:{}
-  // (make_forest_given_parents_inludes fills children rows backwards
+  // (make_forest_given_parents_includes fills children rows backwards
   //  so B1's children come out as {B4,B2})
   if (!eq_forest(fx_.dom_forest, {0, 1, 3, 4, 4, 4}, {1, 4, 2, 3})) {
     return false;
@@ -247,7 +247,7 @@ MJZ_CX_FN bool ssa_rename_stage_impl() noexcept {
   }
 
   // dfs pre order of the dominator tree ; B5 is unreachable
-  // (children rows are filled backwards by make_forest_given_parents_inludes
+  // (children rows are filled backwards by make_forest_given_parents_includes
   //  so B1's children come out as {B4,B2})
   if (starts != std::vector<uintlen_t>{0, 1, 4, 2, 3}) {
     return false;

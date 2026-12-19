@@ -24,7 +24,7 @@ SOFTWARE.
 #include "generic_alloc.hpp"
 #ifndef MJZ_ALLOCS_bump_alloc_FILE_HPP_
 #define MJZ_ALLOCS_bump_alloc_FILE_HPP_
-MJZ_EXPORT namespace mjz ::allocs_ns {
+MJZ_EXPORT namespace mjz::allocs_ns {
   template <version_t version_v, bool has_lock = true> struct stack_alloc_t {
     using alloc_t = stack_alloc_t;
     using alloc_base = alloc_base_t<version_v>;

@@ -35,7 +35,7 @@ frontier definition .
    ( 793 lines , the whole file ) , then the glue as needed : `graph/csr.hpp`
    ( basic_forest_t , make_basic_forest/make_inv/make_edgeless_view_of ) ,
    `graph/dom.hpp` ( calculate_dominators_from_entry / _from_exit ) ,
-   `graph/scc.hpp` ( scc_analysis_t , the cacon analysis ) , `graph/base.hpp`
+   `graph/scc.hpp` ( scc_analysis_t , the canon analysis ) , `graph/base.hpp`
    ( the concepts , dummy_lambda_t , edge_id_t ) , plus a peek at
    `asserts.hpp` to learn what ` asserts(...) ` does at trust level 0 .
 
@@ -52,7 +52,7 @@ frontier definition .
 | write/read rows from the IR | `calculate_write_blocks_of_var` / `_read_` / `_read_or_write_` ( ssa.hpp ) |
 | per-block phi view | `calculate_phis_of_block` ( ssa.hpp ) |
 | the forced-phi ( edge-def ) seat | the third " unpack " forest param of the phi family ( ssa.hpp ) |
-| condensed twins | `calculate_blocks_of_phis_scc_condensed` / `calculate_phis_of_block_scc_condensed` ( ssa.hpp ) over idf.hpp 's condensed kernel ; prepass `calculate_strongly_connected_components_cacon_analysis` ( scc.hpp ) |
+| condensed twins | `calculate_blocks_of_phis_scc_condensed` / `calculate_phis_of_block_scc_condensed` ( ssa.hpp ) over idf.hpp 's condensed kernel ; prepass `calculate_strongly_connected_components_canon_analysis` ( scc.hpp ) |
 | trivial-phi elimination check | `calculate_trivial_phi_picked` ( ssa.hpp ) |
 | regroup the branch's arms by " redefines t ? " | `make_edge_class_grouped_forest` + `class_of_slot` / `slot_in_class` ( ssa.hpp ) |
 | the one-buffer arena contract | the in-place + callbacked iterated-DF kernels ( idf.hpp ) |
@@ -180,7 +180,7 @@ The pristine header in `agents_stage/` still passes 46/46 with exit 0 .
 ## typos noticed in graph/*.hpp ( not fixed — the author collects these )
 
 - csr.hpp:1020-1058 ( and the caller dom.hpp:276 ) : `make_forest_given_parents_
-  **inludes**` / `inludes_edge_fn` — "inludes" -> "includes" ( a load-bearing
+  **includes**` / `includes_edge_fn` — "includes" -> "includes" ( a load-bearing
   PUBLIC name ; QUICKSTART documents the name as-is ) .
 - dom.hpp:292-303 : `scc_forest_with_topological_**sequnce**` — "sequnce" ->
   "sequence" ( parameter name ) .
@@ -188,7 +188,7 @@ The pristine header in `agents_stage/` still passes 46/46 with exit 0 .
   `definion_range` — "definion" -> "definition" ( template parameter names of
   the whole iterated-DF family ) .
 - scc.hpp:297 , scc.hpp:309 , ssa.hpp:136 :
-  `calculate_strongly_connected_components_**cacon**_analysis` — "cacon"
+  `calculate_strongly_connected_components_**canon**_analysis` — "canon"
   ( intended "canon"/"canonical" ? a suspicious coinage , also public ) .
 - dom.hpp:76 : comment " lifetimes **dont** overlap " -> "don't" .
 - ssa_destruct.hpp:92 : comment " **doesnt** check " -> "doesn't" , plus a

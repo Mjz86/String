@@ -999,7 +999,7 @@ template <size_t align_v> MJZ_CX_FN auto *assume_aligned(auto *ptr) noexcept {
 #define MJZ_random_access_interface_of(Range_t)                                \
   using const_iterator =                                                       \
       ::mjz::bstr_ns::random_access_iterator_of_t<const Range_t>;              \
-  using iterator = ::mjz::bstr_ns ::random_access_iterator_of_t<Range_t>;      \
+  using iterator = ::mjz::bstr_ns::random_access_iterator_of_t<Range_t>;       \
   using reference = typename iterator::value_type;                             \
   using const_reference = typename const_iterator::reference;                  \
   using const_reverse_iterator = std::reverse_iterator<const_iterator>;        \

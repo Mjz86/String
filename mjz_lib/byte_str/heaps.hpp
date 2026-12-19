@@ -26,7 +26,7 @@ SOFTWARE.
 #include "../threads/atomic_ref.hpp"
 #ifndef MJZ_BYTE_STRING_heap_LIB_HPP_FILE_
 #define MJZ_BYTE_STRING_heap_LIB_HPP_FILE_
-MJZ_EXPORT namespace mjz ::bstr_ns {
+MJZ_EXPORT namespace mjz::bstr_ns {
 
   template <version_t version_v>
   static constexpr inline uintlen_t str_heap_manager_threaded_rf_block_align_v =

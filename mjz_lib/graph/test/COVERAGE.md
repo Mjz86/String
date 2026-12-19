@@ -1,5 +1,39 @@
 # the line/code coverage analysis ( the 7cfc78b ask , the increase round )
 
+## THE REFRESH ( this round , 2026-12-19 -- the author 's 04f91f0 " improving fuzz test covrage " )
+
+the corpus : the fuzz TU at -O0 --coverage , TWO 200-iteration runs ,
+seeds 424242 + 31337 ( 1,201,874 + 1,187,068 checks , 0 fails ) .
+the numbers : **74 graph-lib files carry counters , 26,205
+line-instances , 95.34 % ran** ( was 95.21 % / 21,928 instances --
+the corpus grew ~4k instances with the new fuzz rounds since ; missed
+1,220 ; 22 files at 100 % ) .
+
+the two coverage fixes this round ( both the empty-dead class ) :
+
+- **alias.hpp 63.64 % -> 87.50 %** : the s79g fuzz called
+  resolve_single_ids with an ALL-NONE single table -- nothing can
+  ever BECOME single , so the phi arm 's whole body sat dark . the
+  fix : the caller-seeded table ( some vars carry their own id
+  before the fixpoint -- the face 's real contract ) + the junk-def
+  draw + the strictly-lower reference draw ( THE LESSON : a per-def
+  fixpoint verification is only an oracle when the def graph HAS a
+  fixpoint -- random cyclic defs oscillate and the guard exits
+  mid-state ; the topological draw restores the oracle ) .
+- **sccp.hpp 82.35 % -> 100 %** : the s79c meet table drew the two
+  value pools DISJOINT ( va in {-3,4} , vb in {-2,3} -- no shared
+  value , so the av == bv arm never fired ) . the fix : the pools
+  share a value .
+
+the standing dark map ( the deepest 10 ) : edge 82.61 % ( the
+refine-callback exit arms ) , ai 82.83 % ( the widen grow-sides arms
+) , divcert 83.33 % ( the overflow-shift rejects ) , deps_query
+86.31 % , constraints 86.53 % ( the self-loop witness arm ) , opt
+base 86.56 % , toposort 87.80 % , matching 88.54 % , ssa_opt
+89.05 % , lcm 89.77 % . the missed lines are the same classes the
+7cfc78b round named -- callback arms , error paths , extreme-value
+saturations the corpus never reaches .
+
 the ask : " give the line/code coverage analysis in the download ,
 every non-consteval line should run prefarably " -- then : " try to
 increse ur coverage " . this report is the fuzz corpus ' line
@@ -100,19 +134,19 @@ in the download .
 ## the scc analysis addition ( this round )
 
 - scc.hpp stays in the 100 % club after the canonicalize() reface :
-  the whole file ( kernel + the with_index / analysis / cacon family +
+  the whole file ( kernel + the with_index / analysis / canon family +
   the struct 's own canonicalize member ) runs at **100.00 % of 516
   line-instances , 100 % of 120 branches executed** in the fuzz TU (
   the same --coverage at -O0 discipline , one 60-iteration seed-1 run ,
   345,459 checks , 0 fails ) -- the s85 round 's degenerate rides ( the
   empty graph , the lone node through the SAME lambdas as the live draw
   ) are what light the analysis family 's empty arms , and the
-  canonicalize member rides every cacon call the round makes .
+  canonicalize member rides every canon call the round makes .
 - the s85 round 's own components all sit at 100 % : the with_index map
   fill , the mechanical count / prefix / fill ( now over the
   crossing-only view -- every arm fed : the self-loop filter fires on
   the random named pairs ' intra arcs , the duplicates live in the
-  parallel arcs ) , the cacon sort / compaction , the
+  parallel arcs ) , the canon sort / compaction , the
   joined_edge_range flat walk , the named-edge dedup knob ( BOTH arms :
   the plain face and the dedup face ride one section ) .
 - the residual branch-taken misses ( 6.6 % of the scc.hpp branches )
@@ -140,7 +174,7 @@ in the download .
 - scc.hpp re-checked with the has_cycle build on the tree : **100.00 %
   of 518 line-instances , 100 % of 124 branches** -- the from == to
   branch pair ( the crossing count / fill vs the has_cycle bit ) rides
-  every analysis call the s86 round makes ( the cacon prepass per df
+  every analysis call the s86 round makes ( the canon prepass per df
   forest ) , and the s85 round 's own degenerate rides still light the
   empty arms .
 - the s86 fuzz section itself runs 94.81 % of 77 and the s87 section

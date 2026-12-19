@@ -51,9 +51,10 @@ MJZ_CX_FN std::pair<uintlen_t, uintlen_t>
 find_unique_outside_pred(const auto &preds_of_header,
                          const auto &in_loop) noexcept {
   uintlen_t pre = none_v, outside = 0;
+  const uintlen_t loop_mask_sz = uintlen_t(std::ranges::size(in_loop));
   for (const auto &pp : preds_of_header) {
     const uintlen_t p = uintlen_t(pp);
-    if (!in_loop[p]) {
+    if (loop_mask_sz <= p || !in_loop[p]) {
       pre = p;
       ++outside;
     }

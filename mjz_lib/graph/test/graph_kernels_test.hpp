@@ -646,7 +646,7 @@ static void frontier_tests() {
       MJZ_TEST_KERNELS_CHECK(
           (std::set<uintlen_t>{cback.begin(), cback.end()} == want_u));
       const auto an =
-          calculate_strongly_connected_components_cacon_analysis<pv>(df_forest);
+          calculate_strongly_connected_components_canon_analysis<pv>(df_forest);
       std::vector<uintlen_t> buf3(2 * n, 0);
       std::vector<uintlen_t> condensed{};
       const uintlen_t count_cond =
@@ -1419,10 +1419,10 @@ static void scc_analysis_tests() {
                                 a.dag_of_sccs.range()[1].end()) ==
          std::vector<uintlen_t>{0}));
   }
-  // ---- the canonical cacon analysis : the condensation DAG -- every row
+  // ---- the canonical canon analysis : the condensation DAG -- every row
   // sorted , duplicate-free , self-loop-free ----
   {
-    auto a = calculate_strongly_connected_components_cacon_analysis<pv>(f);
+    auto a = calculate_strongly_connected_components_canon_analysis<pv>(f);
     MJZ_TEST_KERNELS_CHECK(a.dag_of_sccs.node_count() == 2);
     MJZ_TEST_KERNELS_CHECK(a.dag_of_sccs.edge_count() == 1);
     // the crossing edge only : row 1 = { 0 } .
@@ -1444,7 +1444,7 @@ static void scc_analysis_tests() {
     MJZ_TEST_KERNELS_CHECK(m.dag_of_sccs.node_count() == 1);
     MJZ_TEST_KERNELS_CHECK(m.dag_of_sccs.edge_count() == 0);
     MJZ_TEST_KERNELS_CHECK(m.dag_of_sccs.range()[0].size() == 0);
-    auto c = calculate_strongly_connected_components_cacon_analysis<pv>(f2);
+    auto c = calculate_strongly_connected_components_canon_analysis<pv>(f2);
     MJZ_TEST_KERNELS_CHECK(c.dag_of_sccs.edge_count() == 0);
     MJZ_TEST_KERNELS_CHECK(c.dag_of_sccs.range()[0].size() == 0);
     MJZ_TEST_KERNELS_CHECK(c.dag_of_sccs.invariant());
@@ -1472,7 +1472,7 @@ static void scc_analysis_tests() {
         (std::vector<uintlen_t>(m.dag_of_sccs.range()[2].begin(),
                                 m.dag_of_sccs.range()[2].end()) ==
          std::vector<uintlen_t>{1}));
-    auto c = calculate_strongly_connected_components_cacon_analysis<pv>(f3);
+    auto c = calculate_strongly_connected_components_canon_analysis<pv>(f3);
     // the canonical rows : the parallel pair collapses to one entry .
     MJZ_TEST_KERNELS_CHECK(c.dag_of_sccs.edge_count() == 2);
     MJZ_TEST_KERNELS_CHECK(c.dag_of_sccs.range()[1].size() == 1 &&
@@ -1491,7 +1491,7 @@ static void scc_analysis_tests() {
     auto m = calculate_strongly_connected_components_analysis<pv>(f4);
     MJZ_TEST_KERNELS_CHECK(m.dag_of_sccs.node_count() == 0);
     MJZ_TEST_KERNELS_CHECK(m.dag_of_sccs.edge_count() == 0);
-    auto c = calculate_strongly_connected_components_cacon_analysis<pv>(f4);
+    auto c = calculate_strongly_connected_components_canon_analysis<pv>(f4);
     MJZ_TEST_KERNELS_CHECK(c.dag_of_sccs.node_count() == 0);
     MJZ_TEST_KERNELS_CHECK(c.dag_of_sccs.edge_count() == 0);
   }
@@ -1504,7 +1504,7 @@ static void scc_analysis_tests() {
   {
     struct kat_t {
       uintlen_t mech_edges;
-      uintlen_t cacon_edges;
+      uintlen_t canon_edges;
       uintlen_t scc_count;
       uintlen_t scc_of_2;
       bool map_is_partition;
@@ -1513,7 +1513,7 @@ static void scc_analysis_tests() {
       const std::vector<std::vector<uintlen_t>> r{{1, 2, 2}, {0, 3}, {}, {}};
       auto ff = make_basic_forest<pv>(r);
       auto a = calculate_strongly_connected_components_analysis<pv>(ff);
-      auto c = calculate_strongly_connected_components_cacon_analysis<pv>(ff);
+      auto c = calculate_strongly_connected_components_canon_analysis<pv>(ff);
       auto [sccs, scc_of] =
           calculate_strongly_connected_components_with_index<pv>(ff);
       return kat_t{a.dag_of_sccs.edge_count(), c.dag_of_sccs.edge_count(),
@@ -1522,7 +1522,7 @@ static void scc_analysis_tests() {
                        scc_of[0] != scc_of[3]};
     }();
     static_assert(kat.mech_edges == uintlen_t(3));  // the mechanical dag
-    static_assert(kat.cacon_edges == uintlen_t(2)); // the canonical dag
+    static_assert(kat.canon_edges == uintlen_t(2)); // the canonical dag
     static_assert(kat.scc_count == uintlen_t(3));   // three components
     static_assert(kat.scc_of_2 == uintlen_t(1));    // node 2 sits in scc 1
     static_assert(kat.map_is_partition);
@@ -1772,7 +1772,7 @@ static void bijective_tests() {
 
 static void idfex_tests() {
   // the author 's idf experiment ( idfex.hpp ) : the condensed iterated-df
-  // faces over the df-graph 's cacon condensation + the push_heap /
+  // faces over the df-graph 's canon condensation + the push_heap /
   // pop_heap priority queue , the scc_has_cycle emission bit . the hand
   // df shape : 0 <-> 1 ( a 2-cycle ) , 1 -> 2 ( crossing ) , 2 -> 2 ( the
   // self loop of a loop header ) , 2 -> 3 ( crossing ) -- the sccs are
@@ -1782,7 +1782,7 @@ static void idfex_tests() {
   const std::vector<std::vector<uintlen_t>> rows{{1}, {0, 2}, {2, 3}, {}};
   auto df = make_basic_forest<pv>(rows);
   // ---- the condensation the experiment rides ----
-  auto an = calculate_strongly_connected_components_cacon_analysis<pv>(df);
+  auto an = calculate_strongly_connected_components_canon_analysis<pv>(df);
   MJZ_TEST_KERNELS_CHECK(an.sccs.node_count() == 3);
   MJZ_TEST_KERNELS_CHECK((std::vector<uintlen_t>(an.sccs.range()[0].begin(),
                                                  an.sccs.range()[0].end()) ==

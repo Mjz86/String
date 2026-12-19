@@ -11,6 +11,20 @@ title names the trap , the round tag names the session that hit it ,
 the body is the trap and the rule ( what to do next time ) . entries
 are never removed -- a trap 's value is its story , not its summary .
 
+THE FIXPOINT-ORACLE VALIDITY ( the coverage-refresh round ) : a per-def
+  fixpoint verification is only an oracle when the def graph HAS a
+  fixpoint -- a random CYCLIC def set ( phi v1<-v3<-v5<-{v2,v4}<-v5 )
+  oscillates forever and the round cap exits MID-STATE , so the
+  " every def 's rule holds " check fails on healthy kernels ( the
+  first two fixes -- duplicate vars , then cyclic refs -- both failed
+  exactly here ) . the rule : the fuzz draws references STRICTLY
+  LOWER than the def 's own var ( the topological draw ) and the
+  oracle is honest again . the cousin trap in the same round : two
+  " shared value " pools drawn disjoint ( av in {-3,4} vs vb in
+  {-2,3} -- no shared value , so the meet 's equal arm never fired
+  and sat dark ) -- when a coverage target is an EQUALITY arm , the
+  two pools must intersect by construction .
+
 THE OUTPUT-DISPLAY BRACKET-EATER ( the eight-user round ) : the tool
   reads of ` [[maybe_unused]] ` rendered `[aybe_unused]]` -- one bracket
   swallowed by the display layer , not the file -- and a WORKING fuzz
@@ -61,8 +75,11 @@ now runs here .
 
 ### cmake + clang-format + 7z ( the pip route -- no root needed )
 
-- cmake : ` pip install cmake ` ( 4.5.1 ) -- needed by the minijzc
-  CMake build ; the hand-rolled lox/qhi Makefiles do not need it .
+- cmake : ` pip install cmake ` -- the binary lands in the venv ( /home/z/.venv/bin/cmake
+  , reachable as ` cmake ` on PATH ; ` python3 -m cmake --version ` also answers ) ;
+  needed by the minijzc CMake build ( the fresh-box rediscovery : the venv survives ,
+  the PATH may not -- spell the full path if ` which cmake ` answers nothing ) ; the
+  hand-rolled lox/qhi Makefiles do not need it .
 - clang-format : ` pip install clang-format ` -- the binary ; the box
   does not ship one ( minijzc 's cmake warns exactly this ) .
 - 7z : NO p7zip binary on this box -- ` pip install py7zr ` ( 1.1.4 )
@@ -285,7 +302,7 @@ THE UNTESTED ADDITION LADEN ( the s85 round ) : the author 's 76ba63e
   count keyed on `edge.to` while the fill buckets by `edge.from` (
   row sizes = in-degrees , fills = out-degrees -- an OOB heap write on
   any graph whose component in-degree differs from its out-degree ,
-  i.e. nearly every graph ) , plus a missing return in the cacon face
+  i.e. nearly every graph ) , plus a missing return in the canon face
   kept alive only by a discarded `ranges::remove` and the -1 sentinel
   fill . the signature of the pattern : the commit 's diff ADDS
   template bodies with zero new tests -- instantiate FIRST ( the

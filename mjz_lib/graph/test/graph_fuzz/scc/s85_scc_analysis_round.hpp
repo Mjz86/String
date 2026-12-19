@@ -22,7 +22,7 @@ SOFTWARE.*/
 
 // the s85 round of the graph fuzz campaign : the author 's new components
 // -- the scc analysis family ( with_index , the mechanical analysis , the
-// canonical cacon analysis ) against the brute condensation oracles , the
+// canonical canon analysis ) against the brute condensation oracles , the
 // csr joined_edge_range flat walk against the per-row walk , and the
 // named-edge builder 's remove_duplicate_edges knob against the kept-pair
 // oracle . the degenerate shapes ( the empty graph , the lone node ) ride
@@ -121,7 +121,7 @@ static void s85_scc_analysis_round(fuzz_state_t &st) {
                              const std::vector<uintlen_t> &of_node,
                              const char *tag) {
     const auto m = calculate_strongly_connected_components_analysis(f);
-    const auto c = calculate_strongly_connected_components_cacon_analysis(f);
+    const auto c = calculate_strongly_connected_components_canon_analysis(f);
     const uintlen_t k = m.sccs.node_count();
     if (c.sccs.node_count() != k || m.dag_of_sccs.node_count() != k ||
         c.dag_of_sccs.node_count() != k)
@@ -146,15 +146,15 @@ static void s85_scc_analysis_round(fuzz_state_t &st) {
     g_checks++;
     // the canonical dag rows : the sorted duplicate-free self-loop-free
     // successor sets of the crossing edges .
-    std::vector<std::set<uintlen_t>> cacon_want(k);
+    std::vector<std::set<uintlen_t>> canon_want(k);
     for (edge_id_t<pi_version_v> e : f.joined_edge_range())
       if (of_node[e.from] != of_node[e.to])
-        cacon_want[of_node[e.from]].insert(of_node[e.to]);
+        canon_want[of_node[e.from]].insert(of_node[e.to]);
     for (uintlen_t u = 0; u < k; ++u) {
       std::vector<uintlen_t> row_got(c.dag_of_sccs.range()[u].begin(),
                                      c.dag_of_sccs.range()[u].end());
-      std::vector<uintlen_t> row_want(cacon_want[u].begin(),
-                                      cacon_want[u].end());
+      std::vector<uintlen_t> row_want(canon_want[u].begin(),
+                                      canon_want[u].end());
       if (row_got != row_want)
         fail(tag, seed);
       // the row discipline : sorted , unique , no self loop .

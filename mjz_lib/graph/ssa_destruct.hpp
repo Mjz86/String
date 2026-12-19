@@ -146,9 +146,10 @@ destroy_ssa(const basic_forest_t<version_v, Rsu> &succs_of_block,
             auto &&phi_operand_source_of, auto &&phi_source_of,
             auto &&critical_edge_callback, auto &&copy_callback,
             auto &&temp_callback, auto &&remove_phi_callback) noexcept requires
-    requires(uintlen_t phi_index, uintlen_t location_index,
-             bi_edge_id_t<version_v> edge, uintlen_t block_index,
-             uintlen_t var_index, uintlen_t sequence_index,
+    requires(uintlen_t phi_index, uintlen_t destination_index,
+             uintlen_t source_index, bi_edge_id_t<version_v> edge,
+             uintlen_t block_index, uintlen_t var_index,
+             uintlen_t sequence_index,
              MJZ_IGNORE_CODE(generic_index_range_placeholder_t<version_v>)
                  MJZ_VIEW_AS_CODE(auto &&) cycle_sources) {
   { phi_operand_source_of(+phi_index, edge) }
@@ -158,7 +159,7 @@ destroy_ssa(const basic_forest_t<version_v, Rsu> &succs_of_block,
   { critical_edge_callback(edge) }
   noexcept;
   {
-    copy_callback(+location_index, +location_index, edge, +phi_index,
+    copy_callback(+destination_index, +source_index, edge, +phi_index,
                   +var_index, +sequence_index)
   }
   noexcept;

@@ -25,7 +25,7 @@ SOFTWARE.
 #include "views.hpp"
 #ifndef MJZ_BYTE_STRING_basic_lazy_str_LIB_HPP_FILE_
 #define MJZ_BYTE_STRING_basic_lazy_str_LIB_HPP_FILE_
-MJZ_EXPORT namespace mjz ::bstr_ns {
+MJZ_EXPORT namespace mjz::bstr_ns {
   namespace lazy_abi_ {
   template <class T, version_t version_v>
   concept lazy_reader_fn_c =

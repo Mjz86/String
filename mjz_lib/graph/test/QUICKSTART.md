@@ -37,7 +37,7 @@ uintlen_t n = g.node_count(), m = g.edge_count();
 ```cpp
 // one call : the partition + the member rows + the condensation DAG +
 // the per-component cycle bit + the order face
-scc_analysis_t<> an = calculate_strongly_connected_components_cacon_analysis(g);
+scc_analysis_t<> an = calculate_strongly_connected_components_canon_analysis(g);
 for (uintlen_t c = 0; c < an.sccs.node_count(); ++c)
   if (an.scc_has_cycle[c]) { /* c 's members are one circle */ }
 auto before = an.three_way_compare_fn(); // ( lhs , rhs ) : a tier order
@@ -76,7 +76,7 @@ does NOT reach it , spell the plain lambda there .
   first ) .
 - BFS levels are 1-based ( 0 = unvisited ) ; a multi-seed BFS walk
   answers the FIRST seed 's drain order , not distance-to-the-set .
-- ` make_forest_given_parents_inludes ` ( not the plain face ) is the
+- ` make_forest_given_parents_includes ` ( not the plain face ) is the
   guarded one for parent arrays with `-1` roots .
 
 the full catalog ( every kernel , its complexity , its contracts ) is

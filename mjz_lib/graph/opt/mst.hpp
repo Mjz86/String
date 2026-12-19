@@ -49,7 +49,10 @@ namespace mjz::graph_ns::opt_ns {
    disconnected inputs produce a minimum spanning FOREST ( every
    component gets its own tree ) , the total is the sum over
    components . self loops never enter a forest , they are skipped
-   outright .
+   outright . rows carry the UNDIRECTED twin convention : every edge
+   must appear as BOTH arcs ( the mirror pair ) -- a one-arc row feeds
+   the kernels a half-edge world where prim counts the lone arc while
+   kruskal / boruvka collapse the endpoint pair .
    the weights : weight_t is an unsigned integer ( or a uintN width )
    -- totals accumulate in weight_t , so pick a width where the
    forest ' s total fits .

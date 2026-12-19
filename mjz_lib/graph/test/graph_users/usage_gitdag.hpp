@@ -11,7 +11,7 @@
                                      ( == Kahn wave index - 1 ).
 */
 
-#include "../../csr.hpp" // make_basic_forest, traversal_result_t, make_forest_given_parents_inludes
+#include "../../csr.hpp" // make_basic_forest, traversal_result_t, make_forest_given_parents_includes
 #include "../../reach.hpp" // reachability_checker_t (pulls in algo.hpp = whole family)
 #include "../../search.hpp" // calculate_breadth_first_levels_and_parent, calculate_depth_first_intervals
 #include "../../toposort.hpp" // calculate_acyclic_graph_sequenced_components
@@ -152,10 +152,11 @@ inline int gitdag_entry() {
   std::array<uintlen_t, node_count> first_parent{};
   for (uintlen_t i = 0; i < node_count; ++i)
     first_parent[i] = commits[i].parent_count ? commits[i].parents[0] : none;
-  const auto fp_forest = g::make_forest_given_parents_inludes<mjz::version_t{}>(
-      first_parent, [](uintlen_t p, uintlen_t) noexcept {
-        return p != none; // roots have no first parent
-      });
+  const auto fp_forest =
+      g::make_forest_given_parents_includes<mjz::version_t{}>(
+          first_parent, [](uintlen_t p, uintlen_t) noexcept {
+            return p != none; // roots have no first parent
+          });
   std::vector<uintlen_t> dfs_begin(node_count, 0), dfs_end(node_count, 0),
       dfs_parent(node_count, 0);
   std::ignore = g::calculate_depth_first_intervals(

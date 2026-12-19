@@ -1553,9 +1553,9 @@ MJZ_EXPORT namespace mjz {
       return 1;
     }
     using uintn_t_ = uintN_t<version_v, n_bits>;
-    uintN_t<version_v, (((uintn_t_ ::max_dec_width + 7) / 8)) * 64> buffer{};
+    uintN_t<version_v, (((uintn_t_::max_dec_width + 7) / 8)) * 64> buffer{};
     std::span<uint64_t> vals = buffer.words;
-    conert_extended_uint_to_base10p8_u64<version_v, uintn_t_ ::max_dec_width,
+    conert_extended_uint_to_base10p8_u64<version_v, uintn_t_::max_dec_width,
                                          n_bits>(vals, var, bw);
     while (!vals[0])
       vals = vals.subspan(1);

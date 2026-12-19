@@ -294,7 +294,7 @@ calculate_strongly_connected_components_analysis(
 
 template <version_t version_v, class R = std::span<const uintlen_t>>
 MJZ_CX_FN scc_analysis_t<version_v>
-calculate_strongly_connected_components_cacon_analysis(
+calculate_strongly_connected_components_canon_analysis(
     const basic_forest_t<version_v, R> &edge_of_node_) noexcept {
   scc_analysis_t<version_v> ret =
       calculate_strongly_connected_components_analysis<version_v>(
@@ -306,7 +306,7 @@ calculate_strongly_connected_components_cacon_analysis(
 template <version_t version_v, class R = std::span<const uintlen_t>>
 MJZ_CX_FN scc_analysis_t<version_v> make_condensation_dag(
     const basic_forest_t<version_v, R> &edge_of_node_) noexcept {
-  return calculate_strongly_connected_components_cacon_analysis<version_v>(
+  return calculate_strongly_connected_components_canon_analysis<version_v>(
       edge_of_node_);
 }
 

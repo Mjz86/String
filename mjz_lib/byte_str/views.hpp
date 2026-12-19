@@ -578,7 +578,7 @@ MJZ_EXPORT namespace mjz::bstr_ns {
     using size_type = uintlen_t;
     using difference_type = intlen_t;
     MJZ_CX_ND_FN encodings_e get_encoding() const noexcept {
-      return was_unicode ? encodings_e ::utf8 : encodings_e::ascii;
+      return was_unicode ? encodings_e::utf8 : encodings_e::ascii;
     }
     MJZ_CX_ND_FN const_iterator begin() const noexcept {
       return const_iterator(*this, 0);

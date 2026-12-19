@@ -52,7 +52,7 @@ the recalc order; "what must recalc when A1 changes" = forward BFS from A1;
 1. **No entry point / no quickstart.** Discovery is grep + read-the-requires-
    clauses. The scenario told me where to look; a cold user would need a day.
 2. **Typos are load-bearing API names.** `edge_maping`, `traversal_result_t`
-   ("traversal"?), `inludes`, `maping`. I had to *type* `edge_maping` correctly
+   ("traversal"?), `includes`, `maping`. I had to *type* `edge_maping` correctly
    — as a first-timer you keep second-guessing your own spelling.
 3. **Five near-identical Kahn faces** (`..._components`, `..._sequenced_components`
    (int and uint twins), `..._events`, `..._waves`, plus the SCC-condensed

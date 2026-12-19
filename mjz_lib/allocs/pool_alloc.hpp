@@ -23,7 +23,7 @@ SOFTWARE.
 #include "blocks_alloc.hpp"
 #ifndef MJZ_ALLOCS_pool_alloc_FILE_HPP_
 #define MJZ_ALLOCS_pool_alloc_FILE_HPP_
-MJZ_EXPORT namespace mjz ::allocs_ns {
+MJZ_EXPORT namespace mjz::allocs_ns {
   template <version_t version_v, uintlen_t N, bool has_lock = true>
   requires requires() { requires(!!N && N <= ((sizeof(uintlen_t) * 8) - 3)); }
   struct pool_alloc_info_t {

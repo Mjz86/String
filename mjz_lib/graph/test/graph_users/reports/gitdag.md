@@ -29,7 +29,7 @@ mismatches). Compile time ~3.0 s at -O0 (~2.3 s syntax-only) despite
 4. `ALGO.md` entries that mattered: `calculate_breadth_first_levels_and_parent`
    ("levels start at 1, 0 = unvisited — client-facing quirk, undocumented" in
    the header, at least stated here), `calculate_depth_first_intervals`,
-   the Kahn events kernel, `make_forest_given_parents_inludes` ("junk parent
+   the Kahn events kernel, `make_forest_given_parents_includes` ("junk parent
    (>= n) is an OOB write" — this warning saved me), and the whole
    `reachability_checker_t` section including `can_reach(u,v)` semantics.
 
@@ -42,7 +42,7 @@ mismatches). Compile time ~3.0 s at -O0 (~2.3 s syntax-only) despite
 | ancestor sets | `calculate_breadth_first_levels_and_parent` on `dag.make_inv()` — `level[i] != 0` is the visited mask |
 | merge-base | intersect the two ancestor masks, keep max-Kahn-wave node |
 | generation numbers | `calculate_acyclic_graph_sequenced_components(dag)`, `gen[i] = waves[i] - 1` |
-| first-parent history | `make_forest_given_parents_inludes(fp, pred)` → `calculate_depth_first_intervals` → walk `dfs_parent` up from c9 |
+| first-parent history | `make_forest_given_parents_includes(fp, pred)` → `calculate_depth_first_intervals` → walk `dfs_parent` up from c9 |
 
 ## Friction (chronological, honest)
 
@@ -58,7 +58,7 @@ mismatches). Compile time ~3.0 s at -O0 (~2.3 s syntax-only) despite
    `make_forest_given_parents(parents)`. With root parents encoded as
    `uintlen_t(-1)` that is an **out-of-bounds write** (`nodes_index[parent]++`
    with parent = −1). You must know to use the predicate variant
-   `make_forest_given_parents_inludes` (typo in the name) and filter
+   `make_forest_given_parents_includes` (typo in the name) and filter
    `p != none` yourself. The header says nothing; only `ALGO.md` warns. Also
    the only `none_v` constant lives in `opt/base.hpp` — not reachable from
    the root headers, so I defined my own sentinel.
@@ -123,7 +123,7 @@ vocabulary test. Two changes would remove most of the pain: (1) re-export
 the scalars (`uintlen_t`, `version_t`, `none_v`, `pair_t`) from
 `graph_ns` and give `traversal_result_t` its documented default; (2) a
 10-line "concepts → calls" cheat-sheet at the top of `ALGO.md`
-(ancestry→reach, levels/waves are 1-based, parents-array→`_inludes` variant,
+(ancestry→reach, levels/waves are 1-based, parents-array→`_includes` variant,
 what each returned array layout is). A "git DAG" sized job took me 5 compile
 iterations: 3 were library-ergonomics (namespace/default-arg/sentinel traps),
 2 were my own data bugs that the pins caught immediately. Final binary:

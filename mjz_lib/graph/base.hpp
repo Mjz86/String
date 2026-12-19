@@ -29,6 +29,7 @@ MJZ_EXPORT
 //
 namespace mjz::graph_ns {
 
+using mjz::basic_index_range_t;
 using mjz::intlen_t;
 using mjz::pair_t;
 using mjz::success_t;

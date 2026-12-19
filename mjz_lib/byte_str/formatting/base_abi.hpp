@@ -30,7 +30,7 @@ SOFTWARE.
 #ifndef MJZ_BYTE_FORMATTING_base_abi_LIB_HPP_FILE_
 #define MJZ_BYTE_FORMATTING_base_abi_LIB_HPP_FILE_
 
-MJZ_EXPORT namespace mjz ::bstr_ns::format_ns {
+MJZ_EXPORT namespace mjz::bstr_ns::format_ns {
   template <version_t version_v> struct typeless_arg_ref_t;
   template <version_t version_v> struct basic_arg_ref_t;
   template <version_t version_v> struct typeid_arg_ref_t;
@@ -104,12 +104,12 @@ MJZ_EXPORT namespace mjz ::bstr_ns::format_ns {
   template <typename F_t, typename T, version_t version_v>
   concept named_arg_c = requires(const std::remove_reference_t<T> &s,
                                  hash_context_t<version_v> &ctx) {
-    { F_t ::arg_name(s, ctx) }
+    { F_t::arg_name(s, ctx) }
     noexcept->std::same_as<success_t>;
   };
   template <typename F_t, typename T, version_t version_v>
   concept sname_arg_c = requires(hash_context_t<version_v> & ctx) {
-    { F_t ::arg_name(ctx) }
+    { F_t::arg_name(ctx) }
     noexcept->std::same_as<success_t>;
   };
 

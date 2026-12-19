@@ -24,7 +24,7 @@ SOFTWARE.
 #ifndef MJZ_ALLOCS_page_alloc_FILE_HPP_
 #define MJZ_ALLOCS_page_alloc_FILE_HPP_
 
-MJZ_EXPORT namespace mjz ::allocs_ns {
+MJZ_EXPORT namespace mjz::allocs_ns {
   namespace stack_alloc_ns {
   template <version_t version_v, uintlen_t align_v_ = 16> struct stack_alloc_t {
     using alloc_t = stack_alloc_t;
