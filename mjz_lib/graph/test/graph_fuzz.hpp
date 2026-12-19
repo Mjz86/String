@@ -433,6 +433,7 @@ SOFTWARE.
 #include "graph_fuzz/ssa/s05_phi_operand_correspondence.hpp"
 #include "graph_fuzz/ssa/s06_uninitialized_reads.hpp"
 #include "graph_fuzz/ssa/s56_rename_tables.hpp"
+#include "graph_fuzz/ssa/s94_copy_rename_live_defs.hpp"
 #include "graph_fuzz/ssa_debug/s43_debug_remap.hpp"
 #include "graph_fuzz/ssa_destruct/s07_destruct_semantics.hpp"
 #include "graph_fuzz/ssa_destruct/s57_parallel_copies.hpp"
@@ -727,6 +728,16 @@ static void fuzz_iteration(std::mt19937_64 &rng, uint64_t seed) {
   // degenerate shapes on the same lambdas . appended , the stream stays
   // put .
   s90_csr_canon_round(st);
+  // the s94 round : the author 's two new faces ( his e727fcb + 1d333b1
+  // asks ) -- graph/ssa.hpp 's make_copy_rename against the value-table
+  // interpreter + the single-version differential vs opt/ren.hpp 's
+  // build_copy_rename ( junk-free capture-redefine-free streams must
+  // agree through both faces ) , and calculate_live_defs against the
+  // brute BFS closure + the identity bridge vs opt/mark.hpp 's
+  // calculate_live_sites ( the e4644fa promotion probe in-tree ) , the
+  // junk guards and the degenerate shapes on the same lambdas .
+  // appended , the stream stays put .
+  s94_copy_rename_live_defs(st);
 }
 
 } // namespace fuzz_ns

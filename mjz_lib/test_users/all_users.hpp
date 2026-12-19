@@ -27,12 +27,16 @@
 #ifndef MJZ_USERS_all_users_FILE_
 #define MJZ_USERS_all_users_FILE_
 
+// clang-format off
+// ( the include block is order-sensitive : the LLVM style would re-sort
+// patchbay back to the middle and the aggregate dies on aggregate_ns_ )
+#include "usage_patchbay.hpp" // FIRST ( the knob rule above )
 #include "usage_aquarium.hpp"
 #include "usage_bakery.hpp"
 #include "usage_dumbwaiter.hpp"
 #include "usage_observatory.hpp"
-#include "usage_patchbay.hpp" // FIRST ( the knob rule above )
 #include "usage_slotcar.hpp"
+// clang-format on
 
 namespace mjz::users_ns {
 

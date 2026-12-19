@@ -67,9 +67,11 @@ now runs here .
   does not ship one ( minijzc 's cmake warns exactly this ) .
 - 7z : NO p7zip binary on this box -- ` pip install py7zr ` ( 1.1.4 )
   then the python archive spell :
-    import py7zr ; py7zr.pack_7zarchive ( "<name>.7z" , "<dir>" )
-  ( or the CLI ) -- the session archives in the delivery dir come
-  from it .
+    import py7zr ; py7zr.pack_7zarchive ( "<name-withOUT-.7z>" , "<dir>" )
+  ( the function APPENDS the .7z itself -- passing a name that already
+  ends in .7z answers "<name>.7z.7z" , the new-components-fuzz round 's
+  own stumble ) . verify the archive with SevenZipFile ( name ) .
+  getnames ( ) + test ( ) before trusting it .
 
 ### the binary-inspection suite ( the 58abc2a round : ghidra + objdump + the stats spell )
 

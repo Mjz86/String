@@ -150,6 +150,7 @@ round ( scripts/gen_tests_md.py ) .
 - `s91` -- `graph_fuzz/sequence/s91_sequenced_tuple.hpp` -- toposort.hpp ( the tuple face vs the pair face , the brute unit-wave count )
 - `s92` -- `graph_fuzz/scc/s92_condensation_dag.hpp` -- scc.hpp ( make_condensation_dag vs the brute closure partition + the crossing rows + the cycle bits )
 - `s93` -- `graph_fuzz/color/s93_timeline_packed.hpp` -- color.hpp ( the packed vs the default timeline sweep , the brute max-overlap , the empty sentinel )
+- `s94` -- `graph_fuzz/ssa/s94_copy_rename_live_defs.hpp` -- ssa.hpp ( make_copy_rename / calculate_live_defs ) + opt/ren.hpp + opt/mark.hpp ( the value-table oracle , the single-version differential , the brute BFS closure , the identity bridge )
 
 ## the per-lib-file map ( the file -> the rounds / suites that call its kernels )
 
@@ -195,7 +196,7 @@ round ( scripts/gen_tests_md.py ) .
 - opt/layout.hpp -- `s80`
 - opt/linform.hpp -- `s67`, `s79`
 - opt/liveness.hpp -- `s80`
-- opt/mark.hpp -- `s65`, `s73`
+- opt/mark.hpp -- `s65`, `s73`, `s94`
 - opt/mem.hpp -- `s75`
 - opt/region.hpp -- `s66`
 - opt/route.hpp -- `s74`
@@ -213,7 +214,7 @@ round ( scripts/gen_tests_md.py ) .
 - search.hpp -- `battery:csr_transform_test.hpp`, `battery:graph_kernels_test.hpp`, `s02`, `s12b`, `s36b`, `s36c`, `s36h`, `s39`, `s40` , ... +5 more ( the shared substrate -- called everywhere )
 - toposort.hpp -- `battery:graph_kernels_test.hpp`, `battery:scc_order_probe.hpp`, `s25`, `s34`, `s47`, `s61`, `s91`
 - opt/shrinkwrap.hpp -- `battery:opt_kernels_test.hpp`, `s22`
-- ssa.hpp ( + the scc-condensed drivers ) -- `battery:graph_kernels_test.hpp`, `battery:ssa_destruct_test.hpp`, `battery:ssa_opt_test.hpp`, `battery:ssa_test.hpp`, `s03`, `s06`, `s10a`, `s76`, `s82`, `s89` , ... +1 more ( the shared substrate -- called everywhere )
+- ssa.hpp ( + the scc-condensed drivers ) -- `battery:graph_kernels_test.hpp`, `battery:ssa_destruct_test.hpp`, `battery:ssa_opt_test.hpp`, `battery:ssa_test.hpp`, `s03`, `s06`, `s10a`, `s76`, `s82`, `s89` , ... +2 more ( the shared substrate -- called everywhere )
 - opt/ssa_debug.hpp -- `battery:ssa_opt_test.hpp`, `s10a`
 - ssa_destruct.hpp -- `battery:ssa_destruct_test.hpp`, `s57`, `s68`
 - opt/ssa_opt.hpp -- `battery:ssa_opt_test.hpp`, `s08`
@@ -233,7 +234,7 @@ extractor `s prefixes ( stated once , stable ) :
 - opt/divcert.hpp -- the battery `s div_magic_test suite ( not a gap )
 - opt/equi.hpp -- s65 / s71 ( the key-refinement / refaced rounds over refine_by_keys ) ( not a gap )
 - opt/interval.hpp -- the iv_ns lattice -- s79 `s value faces + the ai driver rides it ( not a gap )
-- opt/ren.hpp -- s65 ( resolve_capped / build_copy_rename ) ( not a gap )
+- opt/ren.hpp -- s65 ( resolve_capped / build_copy_rename ) + s94 ( the single-version differential ) ( not a gap )
 - opt/sccp.hpp -- s79 ( sccp_meet `s exhaustive lattice table ) + the engine members ride s08 `s propagation ( not a gap )
 - optimize.hpp -- the include aggregator -- no functions ( not a gap )
 - regalloc ( the fuzz DIRECTORY graph_fuzz/regalloc/ ) -- the s10a / s10b / s30b rounds ( the interference / coloring family over the liveness faces -- the lib header retired , the faces live in color.hpp ) ( not a gap )

@@ -70,6 +70,27 @@ clang++ -std=c++2a -O3   -g   -fconstexpr-steps=55555555 -fexperimental-library 
 
 ## common pitfalls ( DO NOT REMOVE)( MAY ADD ENTRIES):
 
+THE FORMAT-SORT EATS LOAD-BEARING INCLUDES ( the new-components-fuzz
+round , the all_users.hpp story ) : clang-format --style=LLVM SORTS
+INCLUDES -- a load-bearing include order ( the patchbay knob ) gets
+silently re-sorted by the author 's own format command , and a
+worktree fix " vanishes " between the edit and the commit ( the
+previous session 's patchbay-FIRST reorder was eaten EXACTLY so --
+upstream kept the comment , the order itself reverted ) . the rule :
+an order-sensitive include block gets the ` // clang-format off/on `
+guard ( all_users.hpp carries it ) -- verify a format pass did not
+reorder your includes before committing .
+
+THE BACKGROUND-PROCESS KILL ( the new-components-fuzz round , the
+author 's c2eef5b ask ) : this sandbox kills background processes
+between tool calls -- it can occur sometimes when multiple tools run
+or under backend load ( the nohup+& chain and the long fuzz both died
+mid-run this round : the gates chain vanished with no log , the fuzz
+stopped ~650 iters in ) . the rule : launch + wait INSIDE one tool
+call with a generous timeout ( each long gate -- compile , battery ,
+fuzz window -- rides its own call ) ; a background runner 's output
+is only trustworthy from the call it ran in .
+
 THE SUBAGENT-LAUNCH FETCH RULE ( the author 's 5dc1465 + b9ce9e8 asks ,
 enforced after his 8c5738b scolding -- " i told u to pull upstream before
 and after agent launch , why did u ignore me :( " ) : FETCH ORIGIN

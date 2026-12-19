@@ -1,4 +1,4 @@
-# CONTINUE -- next-session state ( fix branch , THE BINARY-INSPECTION round paid : the codegen catalog + the prettified artifacts + his promotion review )
+# CONTINUE -- next-session state ( fix branch , THE NEW-COMPONENTS-FUZZ round paid : the two e4644fa faces fuzzed + the copy-prop verdict )
 
 > **IMPORTANT.md IS A MUST READ -- EXAMINED FULLY , not a glance or a
 > 100-line view** ( the author 's 79deb7b ruling + his 404349a reminder ) :
@@ -12,40 +12,33 @@ the protocol , then the compact one-line ledger .
 ## where the work stands
 
 - repo : https://github.com/Mjz86/String , branch fix , local commits
-  past the author 's 46388b4 ; NO push credentials on this box -- the
+  past the author 's c2eef5b ; NO push credentials on this box -- the
   7z archive IS the delivery vehicle ( the author pulls from it ,
   squashes , and lands ) .
-- THE BINARY-INSPECTION ROUND : PAID -- a codegen paragraph in EVERY
-  ALGO.md section ( 79/79 , gcc-14 -O3 + clang-19 -O3 , both compilers '
-  shapes + the honest verdict ) . the harnesses + the stats spell +
-  the ghidra suite + the agreement probes live in the session archive
-  at scripts/bininspect/ ; THE DECOMPILE PROCESS is documented
-  EXTENSIVELY in lessons.md ( the six stations + the traps -- the 60s
-  budget that silently drops kernels , the multi-MB files that kill
-  agents , the verification station ) .
-- THE PRETTIFIED DECOMPILED ARTIFACTS : decompiled/ ( 135 kernels , 10
-  C11 files + README , audited kernel-by-kernel ) -- GITIGNORED by the
-  author 's own ruling ( he strips it from history , he wants the
-  artifacts ) ; they ride the 7z ONLY .
-- HIS e4644fa PROMOTION : the two new faces land entries in ALGO 's
-  ssa.hpp section -- calculate_live_defs agrees EXACTLY with
-  opt/mark.hpp 's calculate_live_sites ( promotable as-is ) ;
-  make_copy_rename is the version-honest rename but NOT a drop-in for
-  build_copy_rename ( the capture-then-redefine disagreement class --
-  the old conflates SSA versions ) ; the open author-calls live in
-  TODO 's head item ( the s65 oracle migration , the junk-dest
-  meaning , the result-domain widening ) .
-- THE REAL LIB FIXES this session : opt/structure.hpp + ../idf.hpp +
-  opt/escape.hpp + ../search.hpp ( the lone-include wall class ) ; the
-  free vformatln_to / vformatlna_to newline loss ( print.hpp -- the
-  bakery checks now pin the FIXED behavior ) ; all_users.hpp 's
-  patchbay-FIRST order restored ; the author 's make_copy_rename
-  compile fix ( bool -> auto ) .
+- THE NEW-COMPONENTS-FUZZ ROUND : PAID -- his e727fcb + 1d333b1 asks
+  ( the two graph/ssa.hpp faces ) . the s94 round
+  ( graph_fuzz/ssa/s94_copy_rename_live_defs.hpp , appended-only ) :
+  make_copy_rename vs the value-table interpreter + the
+  single-version differential vs the old build_copy_rename ( the
+  agreement domain hard-pinned ) ; calculate_live_defs vs the brute
+  BFS closure + the identity bridge vs calculate_live_sites ( the
+  promotion probe in-tree ) . his 1467f77 copy-prop question
+  ANSWERED ( the verdict rides the ALGO entry : correct copy prop ,
+  the probe 's shapes recorded ) . his c2eef5b pitfall ask landed
+  ( IMPORTANT.md 's THE BACKGROUND-PROCESS KILL ) .
+- THE GATE REPAIR this round : all_users.hpp 's patchbay-FIRST
+  reorder -- the previous session 's fix landed upstream as the
+  comment only ( the 4b616e9 squash lost the reorder -- the ROOT
+  CAUSE : clang-format 's include SORTING ate it , see IMPORTANT.md 's
+  pitfalls ) ; restored here BEHIND the ` // clang-format off/on `
+  guard , the users suite green again .
 - the standing state : the box 's g++ 14.2 OOMs the AGGREGATE TU ( the
-  per-family split is the g++ spell , the clang-19 aggregate is the
-  full gate -- the re-bootstrap spell is in lessons.md ; /tmp dies
-  with the box ) ; the aes TU needs -lcrypto and stays separate by
-  contract ; NO push credentials .
+  clang-19 aggregate is the full gate -- the re-bootstrap spell is in
+  lessons.md ; /tmp dies with the box ) ; the aes TU needs
+  -fconstexpr-steps=55555555 + -lcrypto and stays separate by
+  contract ; THIS sandbox kills background processes between tool
+  calls ( the IMPORTANT.md pitfall -- launch + wait inside one call ) ;
+  NO push credentials .
 - the author 's RULINGS to carry forever : opt/*.hpp is not his
   responsibility yet ( promotion opt->graph = passed his bar ) ; no NEW
   graph/*.hpp files from me ( change existing only , he reviews ) ; the
@@ -60,28 +53,26 @@ the protocol , then the compact one-line ledger .
 
 - clang-19 : the apt.llvm.org deb route ( rootless dpkg-deb -x ; the
   llvm-19 PACKAGE carries llvm-objdump -- the other four debs do NOT ) .
-- ghidra 12.2 + JDK 25 ( Temurin tarball ) : the release-zip +
-  adoptium spells in lessons.md ; ~2 min per 5 MB binary ALONE .
+- pip route ( no root ) : cmake , clang-format , py7zr ( the 7z spell ) .
 - gcov : ships with the gcc package ( the --coverage spell + the
   stale-.gcda trap in lessons.md ) .
-- pip route ( no root ) : cmake , clang-format , py7zr ( the 7z spell ) .
 - the driver pattern : the three-line .cpp wrapper ( lessons.md +
-  IMPORTANT.md ) .
+  IMPORTANT.md ) -- launch + wait INSIDE one tool call ( the
+  background-kill pitfall ) .
 
 ## the next steps
 
 1. the post-archive loop check -- the author lands task commits
-   MID-SESSION ( this round alone : fourteen ) ; re-fetch until a
-   post-correction fetch answers nothing .
-2. the TODO.md head items : the e4644fa open seams ( his three calls )
-   + the non-graph author-call ledger ( the vformatln PAID note rides
-   the byte_str line ; the rest stand ) + the all-graph-lib remainders
-   -- all author-call items ; the UX verdicts + the reports + the ALGO
-   entries are the supporting records .
-3. a gcov coverage refresh stays a standalone ask ( COVERAGE.md still
-   carries the 95.21 % snapshot ; the spell is now in lessons.md ) .
-4. the minijzc side : fetch his repo before touching it again ( the 7z
-   delivery is the vehicle ) .
+   MID-SESSION ( this round : two ) ; re-fetch until a post-correction
+   fetch answers nothing .
+2. the TODO.md head items : the e4644fa open seams ( his three calls :
+   the s65 oracle migration , the junk-dest meaning , the
+   result-domain caller contract ) + the non-graph author-call ledger
+   + the all-graph-lib remainders -- all author-call items .
+3. the author 's next asks ride his git-as-messenger commits ( the
+   empty .gitignore-# commits with the message as the prompt ) .
+4. a gcov coverage refresh stays a standalone ask ( COVERAGE.md still
+   carries the 95.21 % snapshot ; the spell is in lessons.md ) .
 
 ## the standing protocol ( unchanged + the rulings )
 
@@ -100,12 +91,12 @@ the protocol , then the compact one-line ledger .
   ; the first-time-user discipline ; the reports land in reports/ .
 - THE GATES ( this box ) : the clang-19 strict aggregate ( 0/0 is the
   bar ) + the users suite ( mjz_lib/test_users/all_users.hpp ->
-  run_test_users_suite ) + the graph battery ( graph/test/alllib.hpp
-  -> run_all_graph_tests ) + a fuzz window ( run_graph_fuzz ) + the
-  aes TU ( -lcrypto , separate ) .
+  run_test_users_suite , patchbay FIRST ) + the graph battery (
+  graph/test/alllib.hpp -> run_all_graph_tests ) + a fuzz window (
+  run_graph_fuzz ) + the aes TU ( -lcrypto + -fconstexpr-steps
+  , separate ) .
 - IMPORTANT.md 's checklist discipline : TODO.md keeps ONLY not-done
   items ( paid / fixed / retired items LEAVE the list ) .
 - finish : commit , the fetch loop until it answers nothing ,
   SESSION_SUMMARY.md + CONTINUE.md rewritten , the 7z archive (
-  everything incl .git + the gitignored decompiled/ artifacts ) , one
-  last loop check .
+  everything incl .git ) , one last loop check .
