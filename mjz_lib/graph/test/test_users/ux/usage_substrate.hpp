@@ -7,15 +7,6 @@
 #include "../../graph/base.hpp" // true relative path from mjz_lib/test_users/ux/
 #include "../../graph/csr.hpp"  // (pulls base.hpp itself, too)
 
-#include <algorithm>
-#include <array>
-#include <cstdio>
-#include <optional>
-#include <ranges>
-#include <type_traits>
-#include <utility>
-#include <vector>
-
 inline int ux_substrate() {
   using namespace mjz::graph_ns;
   using mjz::basic_index_range_t; // NOT in graph_ns! lives in mjz via ring.hpp

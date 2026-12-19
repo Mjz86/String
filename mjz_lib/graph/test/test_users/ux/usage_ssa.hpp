@@ -9,13 +9,6 @@
 #include "../../graph/ssa.hpp"
 #include "../../graph/ssa_destruct.hpp"
 
-#include <algorithm>
-#include <array>
-#include <cstdio>
-#include <span>
-#include <utility>
-#include <vector>
-
 namespace ux_ssa_ns {
 
 using mjz::graph_ns::bi_edge_id_t;

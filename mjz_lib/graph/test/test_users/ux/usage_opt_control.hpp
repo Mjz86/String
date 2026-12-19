@@ -11,11 +11,6 @@
 #include "../../graph/opt/route.hpp"
 #include "../../graph/opt/vn.hpp"
 
-#include <cstdint>
-#include <cstdio>
-#include <utility>
-#include <vector>
-
 namespace ux_opt_control_ns {
 
 namespace uxg = mjz::graph_ns;

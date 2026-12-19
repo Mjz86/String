@@ -8,10 +8,6 @@
 #ifndef MJZ_UX_TRAVERSAL_USAGE_FILE_
 #define MJZ_UX_TRAVERSAL_USAGE_FILE_
 
-#include <algorithm>
-#include <cstdio>
-#include <vector>
-
 #include "../../graph/csr.hpp" // make_basic_forest / basic_forest_t (CSR builder)
 #include "../../graph/dijkstra.hpp" // shortest-path faces
 #include "../../graph/dsu.hpp"      // disjoint_set_union_t

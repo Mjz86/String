@@ -14,9 +14,9 @@
 #ifndef MJZ_UX_LOOPS_USAGE_FILE_
 #define MJZ_UX_LOOPS_USAGE_FILE_
 
-#include <algorithm> // std::sort
-#include <cstdio>    // std::printf
-#include <vector>    // std::vector
+// std::sort
+// std::printf
+// std::vector
 
 // True-relative includes from mjz_lib/test_users/ux/ :
 #include "../../graph/cd.hpp"   // control dependence + live control deps

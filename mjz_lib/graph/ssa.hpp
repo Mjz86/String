@@ -23,6 +23,7 @@ SOFTWARE.
 
 #ifndef MJZ_SRC_GRAPH_ssa_FILE_
 #define MJZ_SRC_GRAPH_ssa_FILE_
+#include "bijective.hpp"
 #include "csr.hpp"
 #include "dom.hpp"
 #include "idf.hpp"
@@ -285,7 +286,7 @@ MJZ_CX_FN void rename_ssa_callbacks(
     requires(
         MJZ_IGNORE_CODE(const generic_index_range_placeholder_t<version_v> &)
             MJZ_VIEW_AS_CODE(auto &&) top_view,
-        bi_edge_id_t<version_v> edge, uintlen_t source_index,
+        bi_edge_id_t<version_v> succ_edge, uintlen_t source_index,
         uintlen_t phi_index, uintlen_t block_index, uintlen_t event_index,
         uintlen_t reach, uintlen_t var_index, uintlen_t pred_slot,
         uintlen_t new_source_index, uintlen_t old_source_index,
@@ -299,7 +300,10 @@ MJZ_CX_FN void rename_ssa_callbacks(
                    +var_index)
   }
   noexcept;
-  { set_phi_slot(top_view, +phi_index, edge, +pred_slot, +reach, +var_index) }
+  {
+    set_phi_slot(top_view, +phi_index, succ_edge, +pred_slot, +reach,
+                 +var_index)
+  }
   noexcept;
   {
     set_read_source(top_view, +source_index, +event_index, +block_index, +reach,
@@ -315,7 +319,7 @@ MJZ_CX_FN void rename_ssa_callbacks(
   noexcept;
   { observe_node_event_end_view(top_view, +block_index) }
   noexcept;
-  { observe_edge_view(top_view, edge, +pred_slot) }
+  { observe_edge_view(top_view, succ_edge, +pred_slot) }
   noexcept;
   { start_block(top_view, +block_index) }
   noexcept;

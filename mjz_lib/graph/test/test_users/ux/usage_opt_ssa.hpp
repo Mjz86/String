@@ -35,10 +35,6 @@
 #include "../../graph/opt/alllib.hpp"
 #include "../../graph/optimize.hpp"
 
-#include <cstdio>
-#include <span>
-#include <vector>
-
 namespace ux_opt_ssa_ns {
 namespace g = mjz::graph_ns;
 namespace o = mjz::graph_ns::opt_ns;

@@ -4,13 +4,6 @@
 #ifndef MJZ_UX_ORDERING_USAGE_FILE_
 #define MJZ_UX_ORDERING_USAGE_FILE_
 
-#include <algorithm>
-#include <compare>
-#include <cstdio>
-#include <ranges>
-#include <span>
-#include <vector>
-
 #include "../../graph/scc.hpp"
 #include "../../graph/toposort.hpp"
 

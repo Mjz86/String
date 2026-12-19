@@ -15,12 +15,6 @@
  *                              calculate_recurrence_mii
  * every value below was hand-computed before running. */
 
-#include <algorithm>
-#include <array>
-#include <cstdio>
-#include <utility>
-#include <vector>
-
 #include "../../graph/opt/base.hpp"
 #include "../../graph/opt/liveness.hpp"
 #include "../../graph/opt/mark.hpp"

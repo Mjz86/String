@@ -7,11 +7,6 @@
 // Every public calculate_* face (+ gomory_hu_query + the two edge queries)
 // is driven on a small hand-checkable input, degenerates included.
 
-#include <algorithm>
-#include <cstdint>
-#include <cstdio>
-#include <vector>
-
 // true-relative includes from mjz_lib/test_users/ux/:
 #include "../../graph/opt/biconnect.hpp"
 #include "../../graph/opt/cut.hpp"

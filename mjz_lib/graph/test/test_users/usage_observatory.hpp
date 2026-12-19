@@ -178,12 +178,6 @@
 #include "../mjz_uintconv.hpp" // int_to_dec : integers -> decimal ascii
 #include "../uintdyn.hpp"      // the span-backed dynamic-width integers
 
-#include <array>
-#include <bit>
-#include <cstdint>
-#include <cstdio>
-#include <cstring>
-
 namespace observatory_demo {
 using namespace mjz;
 using ull = unsigned long long;

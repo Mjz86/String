@@ -98,18 +98,6 @@
 #include "../ring.hpp"             // water-quality index ring
 #include "../unordered_vector.hpp" // census + interning containers
 
-#include <algorithm>
-#include <array>
-#include <cstdio>
-#include <cstring>
-#include <deque>
-#include <optional>
-#include <sstream>
-#include <string>
-#include <string_view>
-#include <utility>
-#include <vector>
-
 #if !(MJZ_DO_DEBUG_COUT && MJZ_WITH_iostream)
 #error "usage_aquarium.hpp must be included FIRST (it pre-defines " \
        "MJZ_DO_DEBUG_COUT=1 for its lifetimes trace checks)"

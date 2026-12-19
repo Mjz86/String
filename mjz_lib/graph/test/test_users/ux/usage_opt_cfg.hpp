@@ -7,11 +7,6 @@
 #ifndef MJZ_TEST_USERS_UX_usage_opt_cfg_FILE_
 #define MJZ_TEST_USERS_UX_usage_opt_cfg_FILE_
 
-#include <array>
-#include <cstdio>
-#include <utility>
-#include <vector>
-
 // true-relative includes from mjz_lib/test_users/ux/ :
 #include "../../graph/opt/apply.hpp"
 #include "../../graph/opt/cfg.hpp"

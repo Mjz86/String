@@ -62,16 +62,6 @@
 #ifndef MJZ_USERS_USAGE_BAKERY_FILE_
 #define MJZ_USERS_USAGE_BAKERY_FILE_
 
-#include <array>
-#include <cstdio>
-#include <cstring>
-#include <span>
-#include <sstream>
-#include <string>
-#include <string_view>
-#include <unordered_set>
-#include <vector>
-
 // ONLY the string family, by true relative path (no graph/, no full lib).
 // note: this include alone used NOT to compile -- byte_str/base.hpp was missing
 // #include "../optional_ref.hpp" (no_type_ns); a one-line minimal fix was

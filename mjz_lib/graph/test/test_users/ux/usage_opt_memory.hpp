@@ -7,9 +7,6 @@
 #ifndef MJZ_UX_USAGE_OPT_MEMORY_FILE_
 #define MJZ_UX_USAGE_OPT_MEMORY_FILE_
 
-#include <cstdio>
-#include <vector>
-
 #include "../../graph/opt/alias.hpp"
 #include "../../graph/opt/cse.hpp"
 #include "../../graph/opt/dse.hpp"

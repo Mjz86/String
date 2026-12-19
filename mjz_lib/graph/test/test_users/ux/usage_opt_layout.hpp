@@ -1,10 +1,6 @@
 /* UX usage driver for the opt/layout family (task 2-g).
    First-time-user style: every public face of the six assigned headers,
    small hand-checkable inputs, PASS/FAIL per check.  */
-#include <cstdint>
-#include <cstdio>
-#include <utility>
-#include <vector>
 
 #include "../../graph/csr.hpp" /* the CSR builders my inputs need */
 #include "../../graph/opt/bits.hpp"

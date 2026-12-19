@@ -15,13 +15,6 @@
 #ifndef MJZ_UX_OPT_ABSTRACT_FILE_
 #define MJZ_UX_OPT_ABSTRACT_FILE_
 
-#include <array>
-#include <cstdint>
-#include <cstdio>
-#include <limits>
-#include <span>
-#include <vector>
-
 // first-time-user include guesses: the six faces themselves (true relative
 // paths from THIS file); everything else arrives through their own chains.
 #include "../../graph/opt/ai.hpp"

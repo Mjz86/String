@@ -10,10 +10,6 @@
 #include "../../graph/dom.hpp"
 #include "../../graph/idf.hpp"
 
-#include <cstddef>
-#include <cstdio>
-#include <vector>
-
 namespace mjz_ux_dominance_ns {
 
 using uvec = std::vector<mjz::graph_ns::uintlen_t>;

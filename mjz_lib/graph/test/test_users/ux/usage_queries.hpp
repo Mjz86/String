@@ -4,13 +4,6 @@
 #ifndef MJZ_UX_usage_queries_FILE_
 #define MJZ_UX_usage_queries_FILE_
 
-#include <cstdint>
-#include <cstdio>
-#include <optional>
-#include <ranges>
-#include <span>
-#include <vector>
-
 #include "../../graph/algo.hpp"
 #include "../../graph/bdeps_query.hpp"
 #include "../../graph/deps_query.hpp"

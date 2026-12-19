@@ -1074,17 +1074,18 @@ make_forest_given_parents_includes(parents_t &&parents,
 {
   const uintlen_t total_node_count = uintlen_t(std::ranges::size(parents));
   traversal_result_t<version_v> ret{};
-  ret.nodes_index = std::vector<uintlen_t>(total_node_count);
+  ret.nodes_index = std::vector<uintlen_t>(total_node_count + 1);
+  std::span<uintlen_t> nd = std::span<uintlen_t>(ret.nodes_index).subspan(1);
   uintlen_t node_index{};
   for (uintlen_t parent : parents) {
     if (includes_edge_fn(+parent, +node_index)) {
-      ret.nodes_index[parent]++;
+      nd[parent]++;
     }
     node_index++;
   }
 
   uintlen_t accumulate{};
-  for (uintlen_t &index_ : ret.nodes_index) {
+  for (uintlen_t &index_ : nd) {
     accumulate += index_;
     index_ = accumulate;
   }
@@ -1093,10 +1094,11 @@ make_forest_given_parents_includes(parents_t &&parents,
   node_index = 0;
   for (uintlen_t parent : parents) {
     if (includes_edge_fn(+parent, +node_index)) {
-      ret.edges[--ret.nodes_index[parent]] = node_index;
+      ret.edges[nd[parent]++] = node_index;
     }
     node_index++;
   }
+  ret.nodes_index.pop_back();
   return ret;
 }
 

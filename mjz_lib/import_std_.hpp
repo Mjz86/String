@@ -396,14 +396,17 @@ SOFTWARE.
 #include <limits>
 #include <map>
 #include <numeric>
+#include <optional>
 #include <random>
 #include <ranges>
 #include <set>
 #include <span>
+#include <sstream>
 #include <string>
 #include <string_view>
 #include <tuple>
 #include <type_traits>
+#include <unordered_set>
 #include <utility>
 #include <vector>
 #endif

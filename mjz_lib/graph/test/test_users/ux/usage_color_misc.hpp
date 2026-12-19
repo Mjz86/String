@@ -16,12 +16,6 @@
 // Includes are TRUE-RELATIVE from this file's directory
 // (mjz_lib/test_users/ux/):  ../../graph/*.hpp  ->  mjz_lib/graph/*.hpp
 
-#include <cstdio>
-#include <cstring>
-#include <initializer_list>
-#include <string>
-#include <vector>
-
 #include "../../graph/bijective.hpp"
 #include "../../graph/color.hpp"
 #include "../../graph/dot.hpp"

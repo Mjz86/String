@@ -248,7 +248,7 @@ print/println/println_FE discipline through a user-supplied always-on sink.
   formatting static-data machinery); this family has none of that — the
   swap-and-pop moves, the ring index math and the ccoro frame re-entry are
   exactly the places ASan would bite, and all three are clean.
-- Standalone-include probe: each of the seven headers alone (`#include <it>` +
+- Standalone-include probe: each of the seven headers alone (`` +
   empty `main`), `-Wall -Wextra -Wshadow`: **7/7 compile clean** — no missing
   include of the class the bakery round found in `byte_str/base.hpp`.
 - Mutation check (harness sensitivity): in a copied tree, inverting the
