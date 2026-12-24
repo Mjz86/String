@@ -30,5 +30,8 @@ tests/uvec
 *.pdb
 *.pch
 mjz_lib/graph/test/cmd.log
-#
+mjz_lib/graph/test/cmd.session.context.json
+mjz_lib/graph/test/bg.log
+mjz_lib/graph/test/bg.pid
+
 #
