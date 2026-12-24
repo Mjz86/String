@@ -26,7 +26,6 @@ SOFTWARE.
 #include "csr.hpp"
 #include "dom.hpp"
 #include "idf.hpp"
-#include "opt/ssa_linear_analysis.hpp"
 #include "ssa_copy_propagate.hpp"
 #include "ssa_edge_class.hpp"
 #include "ssa_events.hpp"
