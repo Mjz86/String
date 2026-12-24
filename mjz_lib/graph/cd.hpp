@@ -46,15 +46,15 @@ MJZ_CX_FN treversal_result_t<version_v> make_control_dependence_forest(
 template <version_t version_v, class R = std::span<const uintlen_t>>
 MJZ_CX_FN std::vector<uintlen_t> calculate_live_control_dependences(
     const basic_forest_t<version_v, R> &control_dependence_of_block_,
-    auto &&is_observable) noexcept requires requires(uintlen_t block_index) {
-  { is_observable(+block_index) }
-  noexcept->std::same_as<bool>;
-}
+    auto &&is_observable) noexcept
+  requires requires(uintlen_t block_index) {
+    { is_observable(+block_index) } noexcept -> std::same_as<bool>;
+  }
 {
   return calculate_iterated_dominance_frontiers_given_dominance_frontiers<
       version_v>(control_dependence_of_block_,
                  control_dependence_of_block_.node_index_range() |
                      std::views::filter(is_observable));
 }
-};     // namespace mjz::graph_ns
+}; // namespace mjz::graph_ns
 #endif // MJZ_SRC_GRAPH_cd_FILE_

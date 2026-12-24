@@ -43,78 +43,77 @@ calculate_graph_sequenced_components_events(
     auto &&null_scc_edge_remove_event, auto &&edge_found_event,
     auto &&same_scc_edge_found_event, auto &&null_scc_edge_found_event,
     auto &&null_scc_node_found_event, auto &&scc_node_found_entry_event,
-    auto &&scc_node_found_exit_event) noexcept requires
-    requires(edge_id_t<version_v> edge_id, uintlen_t node_index,
-             uintlen_t from_scc_index, uintlen_t to_scc_index,
-             intlen_t degree_index, bool early_exit,
-             std::span<const intlen_t> scc_wave_que,
-             intlen_t wave_index_sequence, bool was_self_sequencal) {
-  //
-  {
-    early_exit ==
-        bool(wave_exit_event(+wave_index_sequence, std::span(scc_wave_que),
-                             bool(early_exit)))
-  }
-  noexcept;
-  {
-    early_exit ==
-        bool(wave_entry_event(+wave_index_sequence, std::span(scc_wave_que)))
-  }
-  noexcept;
+    auto &&scc_node_found_exit_event) noexcept
+  requires requires(edge_id_t<version_v> edge_id, uintlen_t node_index,
+                    uintlen_t from_scc_index, uintlen_t to_scc_index,
+                    intlen_t degree_index, bool early_exit,
+                    std::span<const intlen_t> scc_wave_que,
+                    intlen_t wave_index_sequence, bool was_self_sequencal) {
+    //
+    {
+      early_exit ==
+          bool(wave_exit_event(+wave_index_sequence, std::span(scc_wave_que),
+                               bool(early_exit)))
+    } noexcept;
+    {
+      early_exit ==
+          bool(wave_entry_event(+wave_index_sequence, std::span(scc_wave_que)))
+    } noexcept;
 
-  //
-  { early_exit == bool(scc_found_event(+from_scc_index, +degree_index)) }
-  noexcept;
-  //
-  {
-    early_exit ==
-        bool(node_exit_event(+from_scc_index, +node_index, bool(early_exit),
-                             bool(was_self_sequencal)))
-  }
-  noexcept;
+    //
+    {
+      early_exit == bool(scc_found_event(+from_scc_index, +degree_index))
+    } noexcept;
+    //
+    {
+      early_exit ==
+          bool(node_exit_event(+from_scc_index, +node_index, bool(early_exit),
+                               bool(was_self_sequencal)))
+    } noexcept;
 
-  { early_exit == bool(node_entry_event(+from_scc_index, +node_index)) }
-  noexcept;
-  //
-  { early_exit == bool(scc_entry_event(+from_scc_index)) }
-  noexcept;
-  { early_exit == bool(scc_exit_event(+from_scc_index, bool(early_exit))) }
-  noexcept;
-  //
-  {
-    early_exit == bool(edge_remove_event(+edge_id, +from_scc_index,
-                                         +to_scc_index, +degree_index))
-  }
-  noexcept;
-  { early_exit == bool(same_scc_edge_remove_event(+edge_id, +from_scc_index)) }
-  noexcept;
-  { early_exit == bool(null_scc_edge_remove_event(+edge_id, +from_scc_index)) }
-  noexcept;
-  //
+    {
+      early_exit == bool(node_entry_event(+from_scc_index, +node_index))
+    } noexcept;
+    //
+    { early_exit == bool(scc_entry_event(+from_scc_index)) } noexcept;
+    {
+      early_exit == bool(scc_exit_event(+from_scc_index, bool(early_exit)))
+    } noexcept;
+    //
+    {
+      early_exit == bool(edge_remove_event(+edge_id, +from_scc_index,
+                                           +to_scc_index, +degree_index))
+    } noexcept;
+    {
+      early_exit == bool(same_scc_edge_remove_event(+edge_id, +from_scc_index))
+    } noexcept;
+    {
+      early_exit == bool(null_scc_edge_remove_event(+edge_id, +from_scc_index))
+    } noexcept;
+    //
 
-  {
-    early_exit == bool(edge_found_event(+edge_id, +from_scc_index,
-                                        +to_scc_index, +degree_index))
+    {
+      early_exit == bool(edge_found_event(+edge_id, +from_scc_index,
+                                          +to_scc_index, +degree_index))
+    } noexcept;
+    {
+      early_exit == bool(same_scc_edge_found_event(+edge_id, +from_scc_index))
+    } noexcept;
+    {
+      early_exit == bool(null_scc_edge_found_event(+edge_id, +from_scc_index))
+    } noexcept;
+    //
+    { early_exit == bool(null_scc_node_found_event(+node_index)) } noexcept;
+    //
+    {
+      early_exit ==
+          bool(scc_node_found_entry_event(+node_index, +from_scc_index))
+    } noexcept;
+    {
+      early_exit == bool(scc_node_found_exit_event(+node_index, +from_scc_index,
+                                                   bool(early_exit)))
+    } noexcept;
   }
-  noexcept;
-  { early_exit == bool(same_scc_edge_found_event(+edge_id, +from_scc_index)) }
-  noexcept;
-  { early_exit == bool(null_scc_edge_found_event(+edge_id, +from_scc_index)) }
-  noexcept;
-  //
-  { early_exit == bool(null_scc_node_found_event(+node_index)) }
-  noexcept;
-  //
-  {
-    early_exit == bool(scc_node_found_entry_event(+node_index, +from_scc_index))
-  }
-  noexcept;
-  {
-    early_exit == bool(scc_node_found_exit_event(+node_index, +from_scc_index,
-                                                 bool(early_exit)))
-  }
-  noexcept;
-}
 {
   auto eids = edge_of_node_.edge_range();
   auto scc_forest = scc_forest_.range();
@@ -287,35 +286,34 @@ calculate_acyclic_graph_topological_sort_events(
 
     auto &&wave_entry_event, auto &&wave_exit_event
 
-    ) noexcept requires
-    requires(edge_id_t<version_v> edge_id, uintlen_t node_index,
-             uintlen_t degree_index, bool early_exit,
-             std::span<const uintlen_t> wave_que,
-             uintlen_t wave_index_sequence) {
-  { early_exit == bool(node_entry_event(+node_index)) }
-  noexcept;
-  { early_exit == bool(node_exit_event(+node_index, bool(early_exit))) }
-  noexcept;
-  { early_exit == bool(node_found_event(+node_index, +degree_index)) }
-  noexcept;
+    ) noexcept
+  requires requires(edge_id_t<version_v> edge_id, uintlen_t node_index,
+                    uintlen_t degree_index, bool early_exit,
+                    std::span<const uintlen_t> wave_que,
+                    uintlen_t wave_index_sequence) {
+    { early_exit == bool(node_entry_event(+node_index)) } noexcept;
+    {
+      early_exit == bool(node_exit_event(+node_index, bool(early_exit)))
+    } noexcept;
+    {
+      early_exit == bool(node_found_event(+node_index, +degree_index))
+    } noexcept;
 
-  //
+    //
 
-  { early_exit == bool(edge_remove_event(+edge_id, +degree_index)) }
-  noexcept;
+    { early_exit == bool(edge_remove_event(+edge_id, +degree_index)) } noexcept;
 
-  { early_exit == bool(edge_found_event(+edge_id, +degree_index)) }
-  noexcept;
+    { early_exit == bool(edge_found_event(+edge_id, +degree_index)) } noexcept;
 
-  //
-  { early_exit == bool(wave_entry_event(+wave_index_sequence, wave_que)) }
-  noexcept;
-  {
-    early_exit ==
-        bool(wave_exit_event(+wave_index_sequence, wave_que, bool(early_exit)))
+    //
+    {
+      early_exit == bool(wave_entry_event(+wave_index_sequence, wave_que))
+    } noexcept;
+    {
+      early_exit == bool(wave_exit_event(+wave_index_sequence, wave_que,
+                                         bool(early_exit)))
+    } noexcept;
   }
-  noexcept;
-}
 {
   auto eids = edge_of_node_.edge_range();
   uintlen_t total_node_count = edge_of_node_.node_count();

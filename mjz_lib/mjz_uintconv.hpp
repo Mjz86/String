@@ -1568,7 +1568,7 @@ uint_to_dec_forward(char *buffer, size_t cap, uint64_t number_0_) noexcept {
 [[maybe_unused]] inline size_t
 uint_to_dec_less1e9(char *buffer, size_t cap, uint32_t number_0_) noexcept {
   constexpr uint64_t zero_8parallel_ascii = 0x3030303030303030;
-  const uint64_t u64ch = details_ns ::simd_8digit_conv_u64(uint64_t(number_0_));
+  const uint64_t u64ch = details_ns::simd_8digit_conv_u64(uint64_t(number_0_));
 
   uint64_t u64ch_ascii = u64ch | zero_8parallel_ascii;
   const size_t num_0ch = size_t((std::endian::big == std::endian::native
@@ -1586,7 +1586,7 @@ template <std::unsigned_integral T>
 [[maybe_unused]] inline size_t uint_to_dec(char *buffer, size_t cap,
                                            T number_0_) noexcept {
   auto [str_int_buf, num_ch, offset] =
-      details_ns ::dec_from_uint_impl_semi_parallel_impl_ncx_(number_0_);
+      details_ns::dec_from_uint_impl_semi_parallel_impl_ncx_(number_0_);
   num_ch = cap < num_ch ? 0 : num_ch;
   std::memcpy(buffer, reinterpret_cast<const char *>(&str_int_buf) + offset,
               num_ch);
@@ -1611,7 +1611,7 @@ template <std::unsigned_integral T, size_t min_align_v = 1>
 uint_to_dec_aligned_unchekced_branchless(char *buffer, size_t cap,
                                          T number_0_) noexcept {
   auto [str_int_buf, num_ch, offset] =
-      details_ns ::dec_from_uint_impl_semi_parallel_impl_ncx_(number_0_);
+      details_ns::dec_from_uint_impl_semi_parallel_impl_ncx_(number_0_);
   if (cap < sizeof(str_int_buf) || !buffer) {
     mjz_unreachable_impl_();
   }
@@ -1788,13 +1788,13 @@ constexpr MJZ_JUST_FORCED_INLINE_ size_t uint_to_dec_pre_calc_impl_semi_par_(
     if (!std::is_constant_evaluated()) {
       namespace stdx = std::experimental;
       stdx::fixed_size_simd<uint64_t, 2> words(&temp[0], stdx::overaligned<16>);
-      (details_ns ::simd_8digit_conv_u64(words) | ascii_offset)
+      (details_ns::simd_8digit_conv_u64(words) | ascii_offset)
           .copy_to(&temp[0], stdx::overaligned<16>);
     } else
 #endif
     {
       for (uint64_t &t : temp)
-        t = details_ns ::simd_8digit_conv_u64(uint64_t(t)) | ascii_offset;
+        t = details_ns::simd_8digit_conv_u64(uint64_t(t)) | ascii_offset;
     }
     const auto chs = std::bit_cast<std::array<char, 16>>(temp);
     for (size_t i{}; i < 16; i++) {
@@ -1807,7 +1807,7 @@ constexpr MJZ_JUST_FORCED_INLINE_ size_t uint_to_dec_pre_calc_impl_semi_par_(
     mjz_assume_impl_(100000000 <= num);
     uint32_t temp = uint32_t(num % 100000000);
     num /= 100000000;
-    const uint64_t u64ch = details_ns ::simd_8digit_conv_u64(uint64_t(temp));
+    const uint64_t u64ch = details_ns::simd_8digit_conv_u64(uint64_t(temp));
     auto chs = std::bit_cast<std::array<char, 8>>(u64ch | ascii_offset);
     for (size_t i{}; i < 8; i++) {
       (end_buf)[i] = chs[i];
@@ -2336,8 +2336,9 @@ constexpr inline size_t integral_to_dec_impl_(char *buffer, const size_t cap,
                              buffer, size_t(width_), u_t(abs_n)));
 }
 template <size_t size_v, std::integral T>
-requires(int_to_dec_unchekced_size_v<T> <= size_v) constexpr inline size_t
-    integral_to_dec_impl_unchecked_(char *buffer, T num_) noexcept {
+  requires(int_to_dec_unchekced_size_v<T> <= size_v)
+constexpr inline size_t integral_to_dec_impl_unchecked_(char *buffer,
+                                                        T num_) noexcept {
   const bool is_neg = num_ < 0;
   using u_t = std::make_unsigned_t<decltype(num_)>;
   const auto abs_n = is_neg ? u_t(u_t(~u_t(num_)) + 1) : u_t(num_);
@@ -2980,8 +2981,8 @@ constexpr inline size_t int_to_dec(char *buffer, const size_t cap,
   return details_ns::integral_to_dec_impl_(buffer, cap, num_);
 }
 template <size_t size_v, std::integral T>
-requires(int_to_dec_unchekced_size_v<T> <= size_v) constexpr inline size_t
-    int_to_dec_unchecked(char *buffer, T num_) noexcept {
+  requires(int_to_dec_unchekced_size_v<T> <= size_v)
+constexpr inline size_t int_to_dec_unchecked(char *buffer, T num_) noexcept {
   if constexpr (true)
     return details_ns::int_to_dec_par<size_v>(buffer, size_v, num_);
   return details_ns::integral_to_dec_impl_unchecked_<size_v, T>(buffer, num_);

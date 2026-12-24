@@ -109,5 +109,5 @@ public:
     normalize();
   }
 };
-};     // namespace mjz
+}; // namespace mjz
 #endif // MJZ_SRC_ring_base_FILE_

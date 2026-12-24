@@ -26,7 +26,7 @@ SOFTWARE.
 #include "../threads/atomic_ref.hpp"
 #ifndef MJZ_BYTE_STRING_heap_LIB_HPP_FILE_
 #define MJZ_BYTE_STRING_heap_LIB_HPP_FILE_
-MJZ_EXPORT namespace mjz ::bstr_ns {
+MJZ_EXPORT namespace mjz::bstr_ns {
 
   template <version_t version_v>
   static constexpr inline uintlen_t str_heap_manager_threaded_rf_block_align_v =
@@ -98,8 +98,8 @@ MJZ_EXPORT namespace mjz ::bstr_ns {
       MJZ_CX_AL_FN ~temp_layout_t() noexcept = default;
       MJZ_CX_AL_FN temp_layout_t(m_t &m) noexcept
           : var{m.heap_rc_ptr, non_threaded_rf_block, non_threaded_rf_block},
-            refcr{*var}, is_threaded{m.is_threaded}, is_owenrized{
-                                                         m.is_owenrized} {}
+            refcr{*var}, is_threaded{m.is_threaded},
+            is_owenrized{m.is_owenrized} {}
       MJZ_CX_AL_FN auto perform_ref(MJZ_MAYBE_UNUSED auto &&Lmabda_th,
                                     auto &&Lmabda_nth) noexcept {
         if constexpr (is_ownerized_v_ || is_threaded_v_ == may_bool_t::no) {

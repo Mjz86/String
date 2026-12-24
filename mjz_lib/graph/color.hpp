@@ -160,15 +160,14 @@ color_chordal_graph(const basic_forest_t<version_v, T> &graph) noexcept {
 template <version_t version_v>
 MJZ_CX_FN pair_t<uintlen_t, uintlen_t>
 assign_locations_linear_scan(const auto &live_ranges, uintlen_t register_count,
-                             auto &&on_assignment) noexcept requires
-    requires(uintlen_t reg_count, uintlen_t spill_count, uintlen_t source_index,
-             uintlen_t location_index) {
-  {
-    on_assignment(+reg_count, +spill_count, +source_index, true,
-                  +location_index)
+                             auto &&on_assignment) noexcept
+  requires requires(uintlen_t reg_count, uintlen_t spill_count,
+                    uintlen_t source_index, uintlen_t location_index) {
+    {
+      on_assignment(+reg_count, +spill_count, +source_index, true,
+                    +location_index)
+    } noexcept;
   }
-  noexcept;
-}
 {
   auto timelines =
       live_ranges | std::views::transform([](auto &&live_range) noexcept {
@@ -198,5 +197,5 @@ assign_locations_linear_scan(const auto &live_ranges, uintlen_t register_count,
   return {reg_count, spill_count};
 }
 
-};     // namespace mjz::graph_ns
+}; // namespace mjz::graph_ns
 #endif // MJZ_SRC_GRAPH_color_FILE_

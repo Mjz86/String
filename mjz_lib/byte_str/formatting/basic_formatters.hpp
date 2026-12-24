@@ -28,7 +28,7 @@ SOFTWARE.
 #include "formatters_abi.hpp"
 #ifndef MJZ_BYTE_FORMATTING_basic_formatters_HPP_FILE_
 #define MJZ_BYTE_FORMATTING_basic_formatters_HPP_FILE_
-MJZ_EXPORT namespace mjz ::bstr_ns::format_ns {
+MJZ_EXPORT namespace mjz::bstr_ns::format_ns {
 
   template <version_t version_v>
   MJZ_CX_FN success_t basic_format_specs_t<version_v>::parse_align(
@@ -53,7 +53,7 @@ MJZ_EXPORT namespace mjz ::bstr_ns::format_ns {
     for (;;) {
       switch (*align_it) {
       case '<':
-        alignment_ = align_e ::left;
+        alignment_ = align_e::left;
         break;
       case '>':
         alignment_ = align_e::right;
@@ -523,7 +523,7 @@ MJZ_EXPORT namespace mjz ::bstr_ns::format_ns {
                          partial_same_as<nullptr_t, T>) {
       stack.add_preffix = true;
       this->alignment =
-          this->alignment == align_e::none ? align_e ::right : this->alignment;
+          this->alignment == align_e::none ? align_e::right : this->alignment;
       MJZ_IF_CONSTEVAL {
         ctx.as_error(
             "[Error]basic_format_specs_t::format_specs(): reinterpret_cast of "
@@ -532,7 +532,7 @@ MJZ_EXPORT namespace mjz ::bstr_ns::format_ns {
         return false;
       }
       this->alignment =
-          this->alignment == align_e::none ? align_e ::right : this->alignment;
+          this->alignment == align_e::none ? align_e::right : this->alignment;
 
       stack.length = stack.bt.from_integral_fill(
 
@@ -549,7 +549,7 @@ MJZ_EXPORT namespace mjz ::bstr_ns::format_ns {
     } else if constexpr (partial_is_one_of_c<T, float, double, long double>) {
       stack.check_neg = true;
       this->alignment =
-          this->alignment == align_e::none ? align_e ::right : this->alignment;
+          this->alignment == align_e::none ? align_e::right : this->alignment;
 
       stack.length = stack.bt.template from_float_format_fill<T>(
 
@@ -591,7 +591,7 @@ MJZ_EXPORT namespace mjz ::bstr_ns::format_ns {
     } else if constexpr (std::integral<T> || is_extended_uint_<T>) {
       if (stack.my_type == uint8_t(type_e::auto_char)) {
         this->alignment =
-            this->alignment == align_e::none ? align_e ::left : this->alignment;
+            this->alignment == align_e::none ? align_e::left : this->alignment;
 
         stack.buf[0] = static_cast<char>(arg);
 
@@ -600,8 +600,8 @@ MJZ_EXPORT namespace mjz ::bstr_ns::format_ns {
         stack.check_neg = true;
 
         stack.add_preffix = true;
-        this->alignment = this->alignment == align_e::none ? align_e ::right
-                                                           : this->alignment;
+        this->alignment =
+            this->alignment == align_e::none ? align_e::right : this->alignment;
 
         stack.length = stack.bt.from_integral_fill(
 
@@ -880,8 +880,9 @@ MJZ_EXPORT namespace mjz ::bstr_ns::format_ns {
   }
   template <class T, version_t version_v>
   concept as_basic_format_specs_formatted_c = requires(const T &obj) {
-    { obj.basic_format_specs_formatted_pv_fn_(unsafe_ns::unsafe_v) }
-    noexcept->basic_format_specs_formatted_c<version_v>;
+    {
+      obj.basic_format_specs_formatted_pv_fn_(unsafe_ns::unsafe_v)
+    } noexcept -> basic_format_specs_formatted_c<version_v>;
   };
 
   template <version_t version_v, as_basic_format_specs_formatted_c<version_v> T>
@@ -913,5 +914,5 @@ MJZ_EXPORT namespace mjz ::bstr_ns::format_ns {
     };
   };
 
-};     // namespace mjz::bstr_ns::format_ns
+}; // namespace mjz::bstr_ns::format_ns
 #endif // MJZ_BYTE_FORMATTING_basic_formatters_HPP_FILE_

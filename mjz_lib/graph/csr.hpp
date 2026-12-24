@@ -418,11 +418,11 @@ struct MJZ_maybe_trivially_relocatable basic_forest_t {
   template <usable_index_range_c<version_v> R>
   MJZ_CX_FN pair_t<basic_forest_t<version_v, std::vector<uintlen_t>>,
                    std::vector<uintlen_t>>
-  transform_remap(R &&old_to_new, auto &&edge_mapping) const noexcept requires
-      requires(edge_id_t<version_v> old_edge, edge_id_t<version_v> new_edge) {
-    { (void)edge_mapping(+old_edge, +new_edge) }
-    noexcept;
-  }
+  transform_remap(R &&old_to_new, auto &&edge_mapping) const noexcept
+    requires requires(edge_id_t<version_v> old_edge,
+                      edge_id_t<version_v> new_edge) {
+      { (void)edge_mapping(+old_edge, +new_edge) } noexcept;
+    }
   {
     pair_t<basic_forest_t<version_v, std::vector<uintlen_t>>,
            std::vector<uintlen_t>>
@@ -467,14 +467,12 @@ struct MJZ_maybe_trivially_relocatable basic_forest_t {
 
   MJZ_CX_FN pair_t<basic_forest_t<version_v, std::vector<uintlen_t>>,
                    std::vector<uintlen_t>>
-  compress_nodes(auto &&keep_node_predicate,
-                 auto &&edge_mapping) const noexcept requires
-      requires(edge_id_t<version_v> old_edge, edge_id_t<version_v> new_edge) {
-    { keep_node_predicate(+uintlen_t()) }
-    noexcept->std::same_as<bool>;
-    { (void)edge_mapping(+old_edge, +new_edge) }
-    noexcept;
-  }
+  compress_nodes(auto &&keep_node_predicate, auto &&edge_mapping) const noexcept
+    requires requires(edge_id_t<version_v> old_edge,
+                      edge_id_t<version_v> new_edge) {
+      { keep_node_predicate(+uintlen_t()) } noexcept -> std::same_as<bool>;
+      { (void)edge_mapping(+old_edge, +new_edge) } noexcept;
+    }
   {
     const uintlen_t node_count_ = node_count();
     std::vector<uintlen_t> mapping(node_count_, uintlen_t(-1));
@@ -487,11 +485,12 @@ struct MJZ_maybe_trivially_relocatable basic_forest_t {
   }
 
   MJZ_CX_FN basic_forest_t<version_v, std::vector<uintlen_t>>
-  filter_edges(auto &&keep_edge_predicate_map) const noexcept requires
-      requires(edge_id_t<version_v> old_edge, uintlen_t new_edge_i) {
-    { keep_edge_predicate_map(old_edge, +new_edge_i) }
-    noexcept->std::same_as<bool>;
-  }
+  filter_edges(auto &&keep_edge_predicate_map) const noexcept
+    requires requires(edge_id_t<version_v> old_edge, uintlen_t new_edge_i) {
+      {
+        keep_edge_predicate_map(old_edge, +new_edge_i)
+      } noexcept -> std::same_as<bool>;
+    }
   {
     basic_forest_t<version_v, std::vector<uintlen_t>> ret{};
     ret.nodes_index.reserve(node_count());
@@ -528,14 +527,16 @@ make_basic_forest(const auto &range_of_range) noexcept {
   for (auto &&range : range_of_range) {
     ret.nodes_index.push_back(ret.edges.size());
     if constexpr (requires() {
-                    {ret.edges.insert(ret.edges.end(),
-                                      std::ranges::begin(range),
-                                      std::ranges::end(range))};
+                    {
+                      ret.edges.insert(ret.edges.end(),
+                                       std::ranges::begin(range),
+                                       std::ranges::end(range))
+                    };
                   }) {
       ret.edges.insert(ret.edges.end(), std::ranges::begin(range),
                        std::ranges::end(range));
     } else if constexpr (requires() {
-                           {uintlen_t(std::ranges::size(range))};
+                           { uintlen_t(std::ranges::size(range)) };
                          }) {
       uintlen_t edg_i = ret.edges.size();
       ret.edges.resize(edg_i + uintlen_t(std::ranges::size(range)));
@@ -579,21 +580,20 @@ MJZ_CX_FN treversal_result_t<version_v> make_basic_inv_forest_callbacked(
     const auto &range_of_range, const uintlen_t node_count,
     auto &&edge_map_callback, auto &&node_begin_callback,
     auto &&node_end_callback, auto &&node_size_callback,
-    auto &&pram_callack) noexcept requires
-    requires(uintlen_t edge_index, uintlen_t inv_edge_index,
-             uintlen_t node_index, uintlen_t edge_count,
-             uintlen_t node_edge_count) {
-  { node_size_callback(+node_index, +node_edge_count) }
-  noexcept->std::same_as<void>;
-  { pram_callack(+node_count, +edge_count) }
-  noexcept->std::same_as<void>;
-  { node_begin_callback(+node_index) }
-  noexcept->std::same_as<void>;
-  { edge_map_callback(+edge_index, +inv_edge_index) }
-  noexcept->std::same_as<void>;
-  { node_end_callback(+node_index) }
-  noexcept->std::same_as<void>;
-}
+    auto &&pram_callack) noexcept
+  requires requires(uintlen_t edge_index, uintlen_t inv_edge_index,
+                    uintlen_t node_index, uintlen_t edge_count,
+                    uintlen_t node_edge_count) {
+    {
+      node_size_callback(+node_index, +node_edge_count)
+    } noexcept -> std::same_as<void>;
+    { pram_callack(+node_count, +edge_count) } noexcept -> std::same_as<void>;
+    { node_begin_callback(+node_index) } noexcept -> std::same_as<void>;
+    {
+      edge_map_callback(+edge_index, +inv_edge_index)
+    } noexcept -> std::same_as<void>;
+    { node_end_callback(+node_index) } noexcept -> std::same_as<void>;
+  }
 {
   treversal_result_t<version_v> ret{};
   ret.nodes_index = std::vector<uintlen_t>(node_count + 1, 0);
@@ -633,17 +633,18 @@ make_basic_undirect_forest_from_directed(const auto &range_of_range,
                                          const uintlen_t node_count,
                                          auto &&edge_map_callback,
                                          auto &&node_size_callback,
-                                         auto &&pram_callack) noexcept requires
-    requires(uintlen_t old_edge_index, uintlen_t edge_index,
-             uintlen_t inv_edge_index, uintlen_t node_index,
-             uintlen_t edge_count, uintlen_t node_edge_count) {
-  { node_size_callback(+node_index, +node_edge_count) }
-  noexcept->std::same_as<void>;
-  { pram_callack(+node_count, +edge_count) }
-  noexcept->std::same_as<void>;
-  { edge_map_callback(+old_edge_index, +edge_index, +inv_edge_index) }
-  noexcept->std::same_as<void>;
-}
+                                         auto &&pram_callack) noexcept
+  requires requires(uintlen_t old_edge_index, uintlen_t edge_index,
+                    uintlen_t inv_edge_index, uintlen_t node_index,
+                    uintlen_t edge_count, uintlen_t node_edge_count) {
+    {
+      node_size_callback(+node_index, +node_edge_count)
+    } noexcept -> std::same_as<void>;
+    { pram_callack(+node_count, +edge_count) } noexcept -> std::same_as<void>;
+    {
+      edge_map_callback(+old_edge_index, +edge_index, +inv_edge_index)
+    } noexcept -> std::same_as<void>;
+  }
 {
   treversal_result_t<version_v> ret{};
   ret.nodes_index = std::vector<uintlen_t>(node_count + 1, 0);
@@ -879,11 +880,10 @@ basic_forest_t<version_v, T>::transform_impl_(
 template <version_t version_v, usable_index_range_c<version_v> parents_t>
 MJZ_CX_FN basic_forest_t<version_v, std::vector<uintlen_t>>
 make_forest_given_parents_inludes(parents_t &&parents,
-                                  auto &&inludes_edge_fn) noexcept requires
-    requires(uintlen_t parent, uintlen_t child) {
-  { inludes_edge_fn(+parent, +child) }
-  noexcept->std::same_as<bool>;
-}
+                                  auto &&inludes_edge_fn) noexcept
+  requires requires(uintlen_t parent, uintlen_t child) {
+    { inludes_edge_fn(+parent, +child) } noexcept -> std::same_as<bool>;
+  }
 {
   const uintlen_t total_node_count = uintlen_t(std::ranges::size(parents));
   treversal_result_t<version_v> ret{};
@@ -926,19 +926,16 @@ template <version_t version_v> struct graph_from_named_edges_t {
   std::vector<uintlen_t> sorted_var_of_index{};
   treversal_result_t<version_v> graph{};
   MJZ_CX_FN
-  graph_from_named_edges_t(
-      auto &&edge_from_to_range, auto &&keep_edge_i, auto &&edge_maping,
-      auto &&node_mapping,
-      bool remove_duplicate_edges = false) noexcept requires
-      requires(edge_id_t<version_v> edge_id, edge_id_t<version_v> new_edge,
-               uintlen_t src_var, uintlen_t new_index) {
-    { keep_edge_i(+edge_id) }
-    noexcept->std::same_as<bool>;
-    { edge_maping(+edge_id, +new_edge) }
-    noexcept;
-    { node_mapping(+src_var, +new_index) }
-    noexcept;
-  }
+  graph_from_named_edges_t(auto &&edge_from_to_range, auto &&keep_edge_i,
+                           auto &&edge_maping, auto &&node_mapping,
+                           bool remove_duplicate_edges = false) noexcept
+    requires requires(edge_id_t<version_v> edge_id,
+                      edge_id_t<version_v> new_edge, uintlen_t src_var,
+                      uintlen_t new_index) {
+      { keep_edge_i(+edge_id) } noexcept -> std::same_as<bool>;
+      { edge_maping(+edge_id, +new_edge) } noexcept;
+      { node_mapping(+src_var, +new_index) } noexcept;
+    }
   {
     uintlen_t pair_count = uintlen_t(std::ranges::size(edge_from_to_range));
     sorted_var_of_index.reserve(pair_count * 2);
@@ -1004,5 +1001,5 @@ template <version_t version_v> struct graph_from_named_edges_t {
     return sorted_var_of_index[index];
   };
 };
-};     // namespace mjz::graph_ns
+}; // namespace mjz::graph_ns
 #endif // MJZ_SRC_GRAPH_CSR_FILE_

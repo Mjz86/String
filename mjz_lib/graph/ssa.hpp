@@ -38,11 +38,12 @@ MJZ_CX_FN uintlen_t for_each_phi_blocks_of_var(
     const basic_forest_t<version_v, Rdf> &dominance_frontiers,
     const basic_forest_t<version_v, Rvdf> &write_blocks_of_var,
     const basic_forest_t<version_v, Rudf> &unpack_blocks_of_var,
-    auto &&phi_blocks_callback) noexcept requires
-    requires(uintlen_t var_index, std::span<uintlen_t> block_indexies) {
-  { phi_blocks_callback(+var_index, std::span<uintlen_t>(block_indexies)) }
-  noexcept;
-}
+    auto &&phi_blocks_callback) noexcept
+  requires requires(uintlen_t var_index, std::span<uintlen_t> block_indexies) {
+    {
+      phi_blocks_callback(+var_index, std::span<uintlen_t>(block_indexies))
+    } noexcept;
+  }
 {
   std::vector<uintlen_t> idf =
       std::vector<uintlen_t>(dominance_frontiers.node_count());
@@ -69,11 +70,10 @@ MJZ_CX_FN uintlen_t for_each_phi_block_of_var(
     const basic_forest_t<version_v, Rdf> &dominance_frontiers,
     const basic_forest_t<version_v, Rvdf> &write_blocks_of_var,
     const basic_forest_t<version_v, Rudf> &unpack_blocks_of_var,
-    auto &&phi_block_callback) noexcept requires
-    requires(uintlen_t var_index, uintlen_t block_index) {
-  { phi_block_callback(+var_index, +block_index) }
-  noexcept;
-}
+    auto &&phi_block_callback) noexcept
+  requires requires(uintlen_t var_index, uintlen_t block_index) {
+    { phi_block_callback(+var_index, +block_index) } noexcept;
+  }
 {
   std::vector<uintlen_t> buf =
       std::vector<uintlen_t>(dominance_frontiers.node_count());
@@ -182,11 +182,10 @@ MJZ_CX_FN treversal_result_t<version_v> calculate_phis_of_block(
 template <version_t version_v>
 MJZ_CX_FN treversal_result_t<version_v>
 calculate_pred_blocks_of_var(uintlen_t var_count, const auto &events_of_block,
-                             auto &&rw_pred) noexcept requires
-    requires(bool read, bool write) {
-  { rw_pred(read, write) }
-  noexcept->std::same_as<bool>;
-}
+                             auto &&rw_pred) noexcept
+  requires requires(bool read, bool write) {
+    { rw_pred(read, write) } noexcept -> std::same_as<bool>;
+  }
 {
   return make_basic_inv_forest<version_v>(
       events_of_block |
@@ -277,51 +276,45 @@ MJZ_CX_FN void rename_ssa_callbacks(
     auto &&set_read_source, auto &&set_write_source,
     auto &&observe_node_event_begin_view, auto &&observe_node_event_end_view,
     auto &&observe_edge_view, auto &&start_block, auto &&children_block,
-    auto &&end_block, auto &&push_log, auto &&pop_log) noexcept requires
-    requires(const std::ranges::iota_view<uintlen_t, uintlen_t> &top_view,
-             bi_edge_id_t<version_v> edge, uintlen_t source_index,
-             uintlen_t phi_index, uintlen_t block_index, uintlen_t event_index,
-             uintlen_t reach, uintlen_t var_index, uintlen_t pred_slot,
-             uintlen_t new_source_index, uintlen_t old_source_index,
-             uintlen_t word_count) {
-  { allocate_zeroinit_words(+word_count) }
-  noexcept->mutable_index_iter_c;
-  { deallocate_words(allocate_zeroinit_words(+word_count), +word_count) }
-  noexcept;
-  {
-    set_phi_source(top_view, +source_index, +phi_index, +block_index, +reach,
-                   +var_index)
-  }
-  noexcept;
-  { set_phi_slot(top_view, +phi_index, edge, +pred_slot, +reach, +var_index) }
-  noexcept;
-  {
-    set_read_source(top_view, +source_index, +event_index, +block_index, +reach,
-                    +var_index)
-  }
-  noexcept;
-  {
-    set_write_source(top_view, +source_index, +event_index, +block_index,
+    auto &&end_block, auto &&push_log, auto &&pop_log) noexcept
+  requires requires(
+      const std::ranges::iota_view<uintlen_t, uintlen_t> &top_view,
+      bi_edge_id_t<version_v> edge, uintlen_t source_index, uintlen_t phi_index,
+      uintlen_t block_index, uintlen_t event_index, uintlen_t reach,
+      uintlen_t var_index, uintlen_t pred_slot, uintlen_t new_source_index,
+      uintlen_t old_source_index, uintlen_t word_count) {
+    { allocate_zeroinit_words(+word_count) } noexcept -> mutable_index_iter_c;
+    {
+      deallocate_words(allocate_zeroinit_words(+word_count), +word_count)
+    } noexcept;
+    {
+      set_phi_source(top_view, +source_index, +phi_index, +block_index, +reach,
                      +var_index)
+    } noexcept;
+    {
+      set_phi_slot(top_view, +phi_index, edge, +pred_slot, +reach, +var_index)
+    } noexcept;
+    {
+      set_read_source(top_view, +source_index, +event_index, +block_index,
+                      +reach, +var_index)
+    } noexcept;
+    {
+      set_write_source(top_view, +source_index, +event_index, +block_index,
+                       +var_index)
+    } noexcept;
+    { observe_node_event_begin_view(top_view, +block_index) } noexcept;
+    { observe_node_event_end_view(top_view, +block_index) } noexcept;
+    { observe_edge_view(top_view, edge, +pred_slot) } noexcept;
+    { start_block(top_view, +block_index) } noexcept;
+    { children_block(top_view, +block_index) } noexcept;
+    { end_block(top_view, +block_index) } noexcept;
+    {
+      push_log(top_view, +var_index, +new_source_index, +old_source_index)
+    } noexcept;
+    {
+      pop_log(top_view, +var_index, +new_source_index, +old_source_index)
+    } noexcept;
   }
-  noexcept;
-  { observe_node_event_begin_view(top_view, +block_index) }
-  noexcept;
-  { observe_node_event_end_view(top_view, +block_index) }
-  noexcept;
-  { observe_edge_view(top_view, edge, +pred_slot) }
-  noexcept;
-  { start_block(top_view, +block_index) }
-  noexcept;
-  { children_block(top_view, +block_index) }
-  noexcept;
-  { end_block(top_view, +block_index) }
-  noexcept;
-  { push_log(top_view, +var_index, +new_source_index, +old_source_index) }
-  noexcept;
-  { pop_log(top_view, +var_index, +new_source_index, +old_source_index) }
-  noexcept;
-}
 {
   struct frame_members_t {
     uintlen_t &child_idx;
@@ -525,23 +518,26 @@ MJZ_CX_FN uintlen_t for_each_maybe_uninitialized_read(
     const graph_ns::basic_forest_t<version_v, Rph> &phis_of_block,
     const auto &events_of_block, auto &&on_uninitialized_read,
     auto &&on_uninitialized_phi_operand,
-    auto &&on_uninitialized_phi_entry) noexcept requires
-    requires(bi_edge_id_t<version_v> edge, uintlen_t source_index,
-             uintlen_t event_index, uintlen_t block_index, uintlen_t var_index,
-             uintlen_t phi_index, uintlen_t pred_slot, uintlen_t word_count) {
-  { allocate_zeroinit_words(+word_count) }
-  noexcept->mutable_index_iter_c;
-  { deallocate_words(allocate_zeroinit_words(+word_count), +word_count) }
-  noexcept;
-  {
-    on_uninitialized_read(+source_index, +event_index, +block_index, +var_index)
+    auto &&on_uninitialized_phi_entry) noexcept
+  requires requires(bi_edge_id_t<version_v> edge, uintlen_t source_index,
+                    uintlen_t event_index, uintlen_t block_index,
+                    uintlen_t var_index, uintlen_t phi_index,
+                    uintlen_t pred_slot, uintlen_t word_count) {
+    { allocate_zeroinit_words(+word_count) } noexcept -> mutable_index_iter_c;
+    {
+      deallocate_words(allocate_zeroinit_words(+word_count), +word_count)
+    } noexcept;
+    {
+      on_uninitialized_read(+source_index, +event_index, +block_index,
+                            +var_index)
+    } noexcept;
+    {
+      on_uninitialized_phi_operand(+phi_index, edge, +pred_slot, +var_index)
+    } noexcept;
+    {
+      on_uninitialized_phi_entry(+phi_index, +block_index, +var_index)
+    } noexcept;
   }
-  noexcept;
-  { on_uninitialized_phi_operand(+phi_index, edge, +pred_slot, +var_index) }
-  noexcept;
-  { on_uninitialized_phi_entry(+phi_index, +block_index, +var_index) }
-  noexcept;
-}
 {
   uintlen_t report_count{};
   dummy_lambda_t dummy_callback{};
@@ -601,19 +597,22 @@ MJZ_CX_FN uintlen_t for_each_maybe_uninitialized_read(
     const graph_ns::basic_forest_t<version_v, Rph> &phis_of_block,
     const auto &events_of_block, auto &&on_uninitialized_read,
     auto &&on_uninitialized_phi_operand,
-    auto &&on_uninitialized_phi_entry) noexcept requires
-    requires(bi_edge_id_t<version_v> edge, uintlen_t source_index,
-             uintlen_t event_index, uintlen_t block_index, uintlen_t var_index,
-             uintlen_t phi_index, uintlen_t pred_slot) {
-  {
-    on_uninitialized_read(+source_index, +event_index, +block_index, +var_index)
+    auto &&on_uninitialized_phi_entry) noexcept
+  requires requires(bi_edge_id_t<version_v> edge, uintlen_t source_index,
+                    uintlen_t event_index, uintlen_t block_index,
+                    uintlen_t var_index, uintlen_t phi_index,
+                    uintlen_t pred_slot) {
+    {
+      on_uninitialized_read(+source_index, +event_index, +block_index,
+                            +var_index)
+    } noexcept;
+    {
+      on_uninitialized_phi_operand(+phi_index, edge, +pred_slot, +var_index)
+    } noexcept;
+    {
+      on_uninitialized_phi_entry(+phi_index, +block_index, +var_index)
+    } noexcept;
   }
-  noexcept;
-  { on_uninitialized_phi_operand(+phi_index, edge, +pred_slot, +var_index) }
-  noexcept;
-  { on_uninitialized_phi_entry(+phi_index, +block_index, +var_index) }
-  noexcept;
-}
 {
   return for_each_maybe_uninitialized_read<version_v>(
       [&](uintlen_t sz) noexcept {
@@ -648,46 +647,41 @@ MJZ_CX_FN void rename_ssa(
     auto &&set_read_source, auto &&set_write_source,
     auto &&observe_node_event_begin_view, auto &&observe_node_event_end_view,
     auto &&observe_edge_view, auto &&start_block, auto &&children_block,
-    auto &&end_block, auto &&push_log, auto &&pop_log) noexcept requires
-    requires(std::ranges::iota_view<uintlen_t, uintlen_t> top_view,
-             bi_edge_id_t<version_v> edge, uintlen_t source_index,
-             uintlen_t phi_index, uintlen_t block_index, uintlen_t event_index,
-             uintlen_t reach, uintlen_t var_index, uintlen_t pred_slot,
-             uintlen_t new_source_index, uintlen_t old_source_index) {
-  {
-    set_phi_source(top_view, +source_index, +phi_index, +block_index, +reach,
-                   +var_index)
-  }
-  noexcept;
-  { set_phi_slot(top_view, +phi_index, edge, +pred_slot, +reach, +var_index) }
-  noexcept;
-  {
-    set_read_source(top_view, +source_index, +event_index, +block_index, +reach,
-                    +var_index)
-  }
-  noexcept;
-  {
-    set_write_source(top_view, +source_index, +event_index, +block_index,
+    auto &&end_block, auto &&push_log, auto &&pop_log) noexcept
+  requires requires(std::ranges::iota_view<uintlen_t, uintlen_t> top_view,
+                    bi_edge_id_t<version_v> edge, uintlen_t source_index,
+                    uintlen_t phi_index, uintlen_t block_index,
+                    uintlen_t event_index, uintlen_t reach, uintlen_t var_index,
+                    uintlen_t pred_slot, uintlen_t new_source_index,
+                    uintlen_t old_source_index) {
+    {
+      set_phi_source(top_view, +source_index, +phi_index, +block_index, +reach,
                      +var_index)
+    } noexcept;
+    {
+      set_phi_slot(top_view, +phi_index, edge, +pred_slot, +reach, +var_index)
+    } noexcept;
+    {
+      set_read_source(top_view, +source_index, +event_index, +block_index,
+                      +reach, +var_index)
+    } noexcept;
+    {
+      set_write_source(top_view, +source_index, +event_index, +block_index,
+                       +var_index)
+    } noexcept;
+    { observe_node_event_begin_view(top_view, +block_index) } noexcept;
+    { observe_node_event_end_view(top_view, +block_index) } noexcept;
+    { observe_edge_view(top_view, edge, +pred_slot) } noexcept;
+    { start_block(top_view, +block_index) } noexcept;
+    { children_block(top_view, +block_index) } noexcept;
+    { end_block(top_view, +block_index) } noexcept;
+    {
+      push_log(top_view, +var_index, +new_source_index, +old_source_index)
+    } noexcept;
+    {
+      pop_log(top_view, +var_index, +new_source_index, +old_source_index)
+    } noexcept;
   }
-  noexcept;
-  { observe_node_event_begin_view(top_view, +block_index) }
-  noexcept;
-  { observe_node_event_end_view(top_view, +block_index) }
-  noexcept;
-  { observe_edge_view(top_view, edge, +pred_slot) }
-  noexcept;
-  { start_block(top_view, +block_index) }
-  noexcept;
-  { children_block(top_view, +block_index) }
-  noexcept;
-  { end_block(top_view, +block_index) }
-  noexcept;
-  { push_log(top_view, +var_index, +new_source_index, +old_source_index) }
-  noexcept;
-  { pop_log(top_view, +var_index, +new_source_index, +old_source_index) }
-  noexcept;
-}
 {
   return rename_ssa_callbacks<version_v>(
       [&](uintlen_t sz) noexcept {
@@ -742,11 +736,10 @@ template <version_t version_v> struct edge_class_grouped_t {
 template <version_t version_v, class Rpr = std::span<const uintlen_t>>
 MJZ_CX_FN edge_class_grouped_t<version_v> make_edge_class_grouped_forest(
     const basic_forest_t<version_v, Rpr> &succ_of_block, auto &&edge_class,
-    uintlen_t class_count_) noexcept requires
-    requires(edge_id_t<version_v> edge_id) {
-  { edge_class(+edge_id) }
-  noexcept->std::same_as<uintlen_t>;
-}
+    uintlen_t class_count_) noexcept
+  requires requires(edge_id_t<version_v> edge_id) {
+    { edge_class(+edge_id) } noexcept -> std::same_as<uintlen_t>;
+  }
 {
   edge_class_grouped_t<version_v> ret{};
   ret.class_count = class_count_;

@@ -24,7 +24,7 @@ SOFTWARE.
 
 #ifndef MJZ_ALLOCS_blocks_alloc_FILE_HPP_
 #define MJZ_ALLOCS_blocks_alloc_FILE_HPP_
-MJZ_EXPORT namespace mjz ::allocs_ns {
+MJZ_EXPORT namespace mjz::allocs_ns {
   template <version_t version_v, bool has_lock = true>
   struct bucket_alloc_info_t {
     using alloc_t = bucket_alloc_info_t;
@@ -178,5 +178,5 @@ MJZ_EXPORT namespace mjz ::allocs_ns {
       }
     };
   };
-};     // namespace mjz::allocs_ns
+}; // namespace mjz::allocs_ns
 #endif // MJZ_ALLOCS_blocks_alloc_FILE_HPP_

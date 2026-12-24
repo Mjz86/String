@@ -43,16 +43,13 @@ calculate_breadth_first_levels_and_parent(
     uninit_bfs_parent_t &&uninit_bfs_parent,
     const basic_forest_t<version_v, R> &edge_of_node_, RIR_t &&visit_order,
     auto &&entry_callback, auto &&tree_edge_callback,
-    auto &&visited_edge_callback) noexcept requires
-    requires(uintlen_t parent, uintlen_t entry_level, uintlen_t node,
-             edge_id_t<version_v> edge_id) {
-  { (void)entry_callback(+parent, +node, +entry_level) }
-  noexcept;
-  { (void)tree_edge_callback(+edge_id) }
-  noexcept;
-  { (void)visited_edge_callback(+edge_id) }
-  noexcept;
-}
+    auto &&visited_edge_callback) noexcept
+  requires requires(uintlen_t parent, uintlen_t entry_level, uintlen_t node,
+                    edge_id_t<version_v> edge_id) {
+    { (void)entry_callback(+parent, +node, +entry_level) } noexcept;
+    { (void)tree_edge_callback(+edge_id) } noexcept;
+    { (void)visited_edge_callback(+edge_id) } noexcept;
+  }
 {
 
   auto eids = edge_of_node_.edge_range();
@@ -97,16 +94,13 @@ MJZ_CX_FN pair_t<uintlen_t, uintlen_t> calculate_breadth_first_levels_no_parent(
     zero_init_level_t &&zero_init_level, uninit_bfs_order_t &&uninit_bfs_order,
     const basic_forest_t<version_v, R> &edge_of_node_, RIR_t &&visit_order,
     auto &&entry_callback, auto &&tree_edge_callback,
-    auto &&visited_edge_callback) noexcept requires
-    requires(uintlen_t entry_level, uintlen_t node,
-             edge_id_t<version_v> edge_id) {
-  { (void)entry_callback(+node, +entry_level) }
-  noexcept;
-  { (void)tree_edge_callback(+edge_id) }
-  noexcept;
-  { (void)visited_edge_callback(+edge_id) }
-  noexcept;
-}
+    auto &&visited_edge_callback) noexcept
+  requires requires(uintlen_t entry_level, uintlen_t node,
+                    edge_id_t<version_v> edge_id) {
+    { (void)entry_callback(+node, +entry_level) } noexcept;
+    { (void)tree_edge_callback(+edge_id) } noexcept;
+    { (void)visited_edge_callback(+edge_id) } noexcept;
+  }
 {
 
   auto eids = edge_of_node_.edge_range();
@@ -154,22 +148,16 @@ MJZ_CX_FN uintlen_t calculate_depth_first_intervals(
     const basic_forest_t<version_v, R> &edge_of_node_, RIR_t &&visit_order,
     auto &&entry_callback, auto &&tree_edge_callback, auto &&back_edge_callback,
     auto &&cross_edge_callback, auto &&forward_edge_callback,
-    auto &&exit_callback) noexcept requires
-    requires(uintlen_t parent, uintlen_t entry_time, uintlen_t exit_time,
-             uintlen_t node, edge_id_t<version_v> edge_id) {
-  { (void)entry_callback(+parent, +node, +entry_time) }
-  noexcept;
-  { (void)tree_edge_callback(+edge_id) }
-  noexcept;
-  { (void)back_edge_callback(+edge_id) }
-  noexcept;
-  { (void)cross_edge_callback(+edge_id) }
-  noexcept;
-  { (void)forward_edge_callback(+edge_id) }
-  noexcept;
-  { (void)exit_callback(+parent, +node, +exit_time) }
-  noexcept;
-}
+    auto &&exit_callback) noexcept
+  requires requires(uintlen_t parent, uintlen_t entry_time, uintlen_t exit_time,
+                    uintlen_t node, edge_id_t<version_v> edge_id) {
+    { (void)entry_callback(+parent, +node, +entry_time) } noexcept;
+    { (void)tree_edge_callback(+edge_id) } noexcept;
+    { (void)back_edge_callback(+edge_id) } noexcept;
+    { (void)cross_edge_callback(+edge_id) } noexcept;
+    { (void)forward_edge_callback(+edge_id) } noexcept;
+    { (void)exit_callback(+parent, +node, +exit_time) } noexcept;
+  }
 {
 
   auto eids = edge_of_node_.edge_range();
@@ -265,22 +253,17 @@ calculate_depth_first_intervals_given_both_dominance_intervals(
     const basic_forest_t<version_v, R> &edge_of_node_, RIR_t &&visit_order,
     auto &&entry_callback, auto &&tree_edge_callback, auto &&back_edge_callback,
     auto &&cross_edge_callback, auto &&forward_edge_callback,
-    auto &&exit_callback) noexcept requires
-    requires(uintlen_t parent, uintlen_t entry_time, uintlen_t exit_time,
-             uintlen_t node, edge_id_t<version_v> edge_id, bool structured) {
-  { (void)entry_callback(+parent, +node, +entry_time) }
-  noexcept;
-  { (void)tree_edge_callback(+edge_id, bool(structured)) }
-  noexcept;
-  { (void)back_edge_callback(+edge_id, bool(structured)) }
-  noexcept;
-  { (void)cross_edge_callback(+edge_id, bool(structured)) }
-  noexcept;
-  { (void)forward_edge_callback(+edge_id, bool(structured)) }
-  noexcept;
-  { (void)exit_callback(+parent, +node, +exit_time) }
-  noexcept;
-}
+    auto &&exit_callback) noexcept
+  requires requires(uintlen_t parent, uintlen_t entry_time, uintlen_t exit_time,
+                    uintlen_t node, edge_id_t<version_v> edge_id,
+                    bool structured) {
+    { (void)entry_callback(+parent, +node, +entry_time) } noexcept;
+    { (void)tree_edge_callback(+edge_id, bool(structured)) } noexcept;
+    { (void)back_edge_callback(+edge_id, bool(structured)) } noexcept;
+    { (void)cross_edge_callback(+edge_id, bool(structured)) } noexcept;
+    { (void)forward_edge_callback(+edge_id, bool(structured)) } noexcept;
+    { (void)exit_callback(+parent, +node, +exit_time) } noexcept;
+  }
 {
   auto dominates = is_superset_interval_of_fn<version_v>(
       dominance_interval_begin, dominance_interval_end);
@@ -322,13 +305,11 @@ MJZ_CX_FN uintlen_t calculate_dominance_intervals_given_dominators_and_forest(
     zero_init_interval_end_t &&zero_init_interval_end,
     const basic_forest_t<version_v, R> &dominator_forest,
     immidiate_dominators_t &&immidiate_dominators, RIR_t &&visit_order,
-    auto &&node_entry, auto &&node_exit) noexcept requires
-    requires(uintlen_t node, uintlen_t depth, uintlen_t timer) {
-  { (void)node_entry(+node, +depth, +timer) }
-  noexcept;
-  { (void)node_exit(+node, +depth, +timer) }
-  noexcept;
-}
+    auto &&node_entry, auto &&node_exit) noexcept
+  requires requires(uintlen_t node, uintlen_t depth, uintlen_t timer) {
+    { (void)node_entry(+node, +depth, +timer) } noexcept;
+    { (void)node_exit(+node, +depth, +timer) } noexcept;
+  }
 {
 
   auto dom_tree_range = dominator_forest.range();
@@ -447,13 +428,11 @@ for_each_unreducibles_given_depth_first_and_dominance_intervals(
     depth_first_interval_end_t &&depth_first_interval_end,
     const basic_forest_t<version_v, R> &edge_of_node_,
     visit_range_t &&visit_range, auto &&call_back_unreducibles,
-    auto &&call_back_reducibles) noexcept requires
-    requires(edge_id_t<version_v> edge_id) {
-  { (void)call_back_reducibles(+edge_id, bool(), bool()) }
-  noexcept;
-  { (void)call_back_unreducibles(+edge_id) }
-  noexcept;
-}
+    auto &&call_back_reducibles) noexcept
+  requires requires(edge_id_t<version_v> edge_id) {
+    { (void)call_back_reducibles(+edge_id, bool(), bool()) } noexcept;
+    { (void)call_back_unreducibles(+edge_id) } noexcept;
+  }
 {
   auto dominates = [&](uintlen_t dom, uintlen_t sub) noexcept -> bool {
     if (dominance_interval_begin[dom] == 0 ||
@@ -538,11 +517,10 @@ template <version_t version_v, class R = std::span<const uintlen_t>,
           usable_index_range_c<version_v> Rt = std::span<const uintlen_t>>
 MJZ_CX_FN uintlen_t for_each_unreachable_block(
     const basic_forest_t<version_v, R> &edge_of_node_, Rt &&entries_range,
-    auto &&unreachable_block_callback) noexcept requires
-    requires(uintlen_t node_index) {
-  { unreachable_block_callback(+node_index) }
-  noexcept;
-}
+    auto &&unreachable_block_callback) noexcept
+  requires requires(uintlen_t node_index) {
+    { unreachable_block_callback(+node_index) } noexcept;
+  }
 {
   const uintlen_t node_count = edge_of_node_.node_count();
   std::vector<uintlen_t> scratch(node_count * 2, 0);
@@ -561,5 +539,5 @@ MJZ_CX_FN uintlen_t for_each_unreachable_block(
   }
   return unreachable_count;
 }
-};     // namespace mjz::graph_ns
+}; // namespace mjz::graph_ns
 #endif // MJZ_SRC_GRAPH_search_FILE_

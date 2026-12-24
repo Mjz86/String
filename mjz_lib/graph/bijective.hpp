@@ -33,15 +33,19 @@ namespace mjz::graph_ns {
 template <version_t version_v, index_range_of_c<version_v> R>
 MJZ_CX_FN std::vector<uintlen_t> make_view_vector_range(R &&range_) noexcept {
   if constexpr (requires() {
-                  {std::vector<uintlen_t>(
-                      std::ranges::begin(std::forward<R>(range_)),
-                      std::ranges::end(std::forward<R>(range_)))};
+                  {
+                    std::vector<uintlen_t>(
+                        std::ranges::begin(std::forward<R>(range_)),
+                        std::ranges::end(std::forward<R>(range_)))
+                  };
                 }) {
     return std::vector<uintlen_t>(std::ranges::begin(std::forward<R>(range_)),
                                   std::ranges::end(std::forward<R>(range_)));
   }
   std::vector<uintlen_t> vec{};
-  if constexpr (requires() { {uintlen_t(std::ranges::size(range_))}; }) {
+  if constexpr (requires() {
+                  { uintlen_t(std::ranges::size(range_)) };
+                }) {
     vec.reserve(uintlen_t(std::ranges::size(range_)));
   }
   for (auto &&u : range_) {
@@ -65,12 +69,10 @@ MJZ_CX_FN auto original_order_transform(R &&transform_range_) noexcept {
 
 template <version_t version_v>
 MJZ_CX_FN std::vector<uintlen_t>
-optimize_transformer_ordering(uintlen_t sz,
-                              auto &&index_transformer) noexcept requires
-    requires(uintlen_t index) {
-  { index_transformer(+index) }
-  noexcept;
-}
+optimize_transformer_ordering(uintlen_t sz, auto &&index_transformer) noexcept
+  requires requires(uintlen_t index) {
+    { index_transformer(+index) } noexcept;
+  }
 {
   auto ret = make_index_vector_range<version_v>(sz);
   std::ranges::sort(ret, std::ranges::less{}, index_transformer);
@@ -125,10 +127,10 @@ reorder_range_bijective_transform_indexies(index_range_t &&map,
   }
 }
 template <std::ranges::random_access_range it_range_t>
-requires std::random_access_iterator<std::ranges::range_value_t<it_range_t>>
-    MJZ_CX_FN void reorder_range_bijective_transform_iterators(
-        it_range_t &&map,
-        std::ranges::range_value_t<it_range_t> begining) noexcept {
+  requires std::random_access_iterator<std::ranges::range_value_t<it_range_t>>
+MJZ_CX_FN void reorder_range_bijective_transform_iterators(
+    it_range_t &&map,
+    std::ranges::range_value_t<it_range_t> begining) noexcept {
   auto en = std::ranges::end(map);
   auto bg = std::ranges::begin(map);
   for (auto it = bg; it != en; ++it) {
@@ -149,5 +151,5 @@ requires std::random_access_iterator<std::ranges::range_value_t<it_range_t>>
   }
 }
 
-};     // namespace mjz::graph_ns
+}; // namespace mjz::graph_ns
 #endif // MJZ_SRC_GRAPH_bijective_FILE_

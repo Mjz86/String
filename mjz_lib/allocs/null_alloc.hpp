@@ -5,7 +5,7 @@
 #ifndef MJZ_ALLOCS_NULL_alloc_FILE_HPP_
 #define MJZ_ALLOCS_NULL_alloc_FILE_HPP_
 
-MJZ_EXPORT namespace mjz ::allocs_ns {
+MJZ_EXPORT namespace mjz::allocs_ns {
   template <version_t version_v> struct null_alloc_t : alloc_base_t<version_v> {
 
   private:
@@ -49,8 +49,8 @@ MJZ_EXPORT namespace mjz ::allocs_ns {
     }
 
   public:
-    MJZ_CX_FN alloc_ref operator()() &noexcept { return +*this; }
-    MJZ_CX_FN alloc_ref operator+() &noexcept { return alloc_ref{this, true}; }
+    MJZ_CX_FN alloc_ref operator()() & noexcept { return +*this; }
+    MJZ_CX_FN alloc_ref operator+() & noexcept { return alloc_ref{this, true}; }
   };
 
 }; // namespace mjz::allocs_ns

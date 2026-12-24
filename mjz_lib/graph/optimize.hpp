@@ -35,10 +35,10 @@ MJZ_CX_FN pair_t<std::vector<uintlen_t>,
                  basic_forest_t<version_v, std::vector<uintlen_t>>>
 optimize_transformer_ordering_graph(
     const basic_forest_t<version_v, T> &suboptimal_indexed_graph,
-    auto &&index_transformer) noexcept requires requires(uintlen_t index) {
-  { index_transformer(+index) }
-  noexcept;
-}
+    auto &&index_transformer) noexcept
+  requires requires(uintlen_t index) {
+    { index_transformer(+index) } noexcept;
+  }
 {
   auto order = optimize_transformer_ordering<version_v>(
       suboptimal_indexed_graph.node_count(), index_transformer);
@@ -52,13 +52,11 @@ optimize_transformer_ordering_graph(
 
 template <version_t version_v, class T>
 MJZ_CX_FN basic_forest_t<version_v, std::vector<uintlen_t>>
-trim_to_directed_graph_edges(
-    const basic_forest_t<version_v, T> &graph,
-    auto &&comp = std::ranges::less{}) noexcept requires
-    requires(uintlen_t node_index, uintlen_t adj_index, bool keep) {
-  { keep == bool(comp(+node_index, +adj_index)) }
-  noexcept;
-}
+trim_to_directed_graph_edges(const basic_forest_t<version_v, T> &graph,
+                             auto &&comp = std::ranges::less{}) noexcept
+  requires requires(uintlen_t node_index, uintlen_t adj_index, bool keep) {
+    { keep == bool(comp(+node_index, +adj_index)) } noexcept;
+  }
 {
   treversal_result_t<version_v> ret{};
   const uintlen_t sz = graph.node_count();
@@ -79,11 +77,10 @@ trim_to_directed_graph_edges(
 template <version_t version_v, class T>
 MJZ_CX_FN basic_forest_t<version_v, std::vector<uintlen_t>>
 organize_graph_edges(const basic_forest_t<version_v, T> &graph,
-                     auto &&comp = std::ranges::less{}) noexcept requires
-    requires(uintlen_t node_index, uintlen_t adj_index, bool sorted) {
-  { sorted == bool(comp(+node_index, +adj_index)) }
-  noexcept;
-}
+                     auto &&comp = std::ranges::less{}) noexcept
+  requires requires(uintlen_t node_index, uintlen_t adj_index, bool sorted) {
+    { sorted == bool(comp(+node_index, +adj_index)) } noexcept;
+  }
 {
   treversal_result_t<version_v> ret{};
   const uintlen_t sz = graph.node_count();
@@ -181,11 +178,10 @@ MJZ_CX_FN std::vector<uintlen_t> optimize_maximum_cardinality_search_ordering(
 template <version_t version_v, class T, usable_index_range_c<version_v> R>
 MJZ_CX_FN std::vector<uintlen_t> optimize_maximum_bucket_ordering(
     const basic_forest_t<version_v, T> &suboptimal_indexed_graph, R &&order,
-    auto &&bucket_fn, uintlen_t bucket_max) noexcept requires
-    requires(uintlen_t node_index) {
-  { bucket_fn(+node_index) }
-  noexcept->std::same_as<uintlen_t>;
-}
+    auto &&bucket_fn, uintlen_t bucket_max) noexcept
+  requires requires(uintlen_t node_index) {
+    { bucket_fn(+node_index) } noexcept -> std::same_as<uintlen_t>;
+  }
 {
   const uintlen_t sz = suboptimal_indexed_graph.node_count();
   std::vector<uintlen_t> ret(sz * 2 + 1 + bucket_max, uintlen_t(-1));
@@ -225,7 +221,7 @@ MJZ_CX_FN std::vector<uintlen_t> optimize_maximum_degree_ordering(
   return optimize_maximum_bucket_ordering(
       suboptimal_indexed_graph, order,
       [adjs = suboptimal_indexed_graph.range()](uintlen_t i) noexcept
-      -> uintlen_t { return std::ranges::size(adjs[i]); },
+          -> uintlen_t { return std::ranges::size(adjs[i]); },
       suboptimal_indexed_graph.edge_count());
 }
 
@@ -235,5 +231,5 @@ MJZ_CX_FN std::vector<uintlen_t> optimize_maximum_degree_ordering(
   return optimize_maximum_degree_ordering(
       graph, std::views::iota(uintlen_t(), graph.node_count()));
 }
-};     // namespace mjz::graph_ns
+}; // namespace mjz::graph_ns
 #endif // MJZ_SRC_GRAPH_optimize_FILE_

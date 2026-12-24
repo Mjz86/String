@@ -209,7 +209,8 @@ MJZ_EXPORT namespace mjz {
   }
 
   template <version_t version_v, uintlen_t n_bits>
-  requires(64 * (n_bits / 64) == n_bits && !!n_bits) struct uintN_t {
+    requires(64 * (n_bits / 64) == n_bits && !!n_bits)
+  struct uintN_t {
     MJZ_MCONSTANT(uintlen_t) word_count = n_bits / 64;
     alignas(std::min<uintlen_t>(
         hardware_constructive_interference_size,
@@ -244,8 +245,8 @@ MJZ_EXPORT namespace mjz {
     }
 
     template <std::integral... Ts>
-    requires(sizeof...(Ts) <= word_count) MJZ_CX_AL_FN
-        explicit uintN_t(/*low to high*/ Ts... args) noexcept
+      requires(sizeof...(Ts) <= word_count)
+    MJZ_CX_AL_FN explicit uintN_t(/*low to high*/ Ts... args) noexcept
         : uintN_t{void_struct_t{}, 0, uint64_t(args)...} {}
 
     MJZ_CX_AL_FN uint64_t &nth_word(auto i) noexcept {
@@ -426,7 +427,8 @@ MJZ_EXPORT namespace mjz {
       return *this;
     }
     template <int = 0>
-    requires(1 < word_count) MJZ_CX_AL_FN auto split() const noexcept
+      requires(1 < word_count)
+    MJZ_CX_AL_FN auto split() const noexcept
 
     {
       using ret_t = pair_t<uintN_t<version_v, ((word_count + 1) / 2) * 64>,
@@ -446,8 +448,10 @@ MJZ_EXPORT namespace mjz {
       }
     }
     template <int = 0>
-    requires(1 == word_count) MJZ_CX_AL_FN pair_t<uint32_t, uint32_t> split()
-    const noexcept { return {uint32_t(words[0]), uint32_t(words[0] >> 32)}; }
+      requires(1 == word_count)
+    MJZ_CX_AL_FN pair_t<uint32_t, uint32_t> split() const noexcept {
+      return {uint32_t(words[0]), uint32_t(words[0] >> 32)};
+    }
     // buggy rn
     MJZ_CX_FN auto acumilate_halfs() const noexcept {
       using ret_t = uintN_t<version_v, ((word_count + 1) / 2) * 64 + 64>;
@@ -1086,8 +1090,8 @@ MJZ_EXPORT namespace mjz {
     uintlen_t quotient_bit_width{};
     using is_mjz_tuple_c_uuid_098765987654345678 = void;
     template <size_t I, class U>
-    requires(I < 4) MJZ_CX_FN static decltype(auto)
-        get_impl(U &&self_) noexcept {
+      requires(I < 4)
+    MJZ_CX_FN static decltype(auto) get_impl(U &&self_) noexcept {
       if constexpr (I == 0) {
         return forward_like<U>(self_.fraction_bit_count);
       } else if constexpr (I == 1) {
@@ -1099,15 +1103,18 @@ MJZ_EXPORT namespace mjz {
       }
     }
     template <size_t I>
-    requires(I < 4) MJZ_CX_FN decltype(auto) get() &noexcept {
+      requires(I < 4)
+    MJZ_CX_FN decltype(auto) get() & noexcept {
       return get_impl<I>(*this);
     }
     template <size_t I>
-    requires(I < 4) MJZ_CX_FN decltype(auto) get() const &noexcept {
+      requires(I < 4)
+    MJZ_CX_FN decltype(auto) get() const & noexcept {
       return get_impl<I>(*this);
     }
     template <size_t I>
-    requires(I < 4) MJZ_CX_FN decltype(auto) get() &&noexcept {
+      requires(I < 4)
+    MJZ_CX_FN decltype(auto) get() && noexcept {
       return get_impl<I>(std::move(*this));
     }
   };
@@ -1124,8 +1131,8 @@ MJZ_EXPORT namespace mjz {
     using is_mjz_tuple_c_uuid_098765987654345678 = void;
 
     template <size_t I, class U>
-    requires(I < 6) MJZ_CX_FN static decltype(auto)
-        get_impl(U &&self_) noexcept {
+      requires(I < 6)
+    MJZ_CX_FN static decltype(auto) get_impl(U &&self_) noexcept {
       if constexpr (I == 0) {
         return forward_like<U>(self_.magic_multiplier);
       } else if constexpr (I == 1) {
@@ -1141,15 +1148,18 @@ MJZ_EXPORT namespace mjz {
       }
     }
     template <size_t I>
-    requires(I < 6) MJZ_CX_FN decltype(auto) get() &noexcept {
+      requires(I < 6)
+    MJZ_CX_FN decltype(auto) get() & noexcept {
       return get_impl<I>(*this);
     }
     template <size_t I>
-    requires(I < 6) MJZ_CX_FN decltype(auto) get() const &noexcept {
+      requires(I < 6)
+    MJZ_CX_FN decltype(auto) get() const & noexcept {
       return get_impl<I>(*this);
     }
     template <size_t I>
-    requires(I < 6) MJZ_CX_FN decltype(auto) get() &&noexcept {
+      requires(I < 6)
+    MJZ_CX_FN decltype(auto) get() && noexcept {
       return get_impl<I>(std::move(*this));
     }
     MJZ_CX_FN uint_t quotient_of(uint_t left) const noexcept {
@@ -1367,16 +1377,16 @@ MJZ_EXPORT namespace mjz {
     constexpr static inline convert_base10_to_base10p8_u64_t b10p1_2_10p8{};
     constexpr static inline convert_base10p8_to_base10_u64_t b10p8_2_10p1{};
     template <std::ranges::input_range R = std::span<uint64_t>>
-    requires std::same_as<std::ranges::range_reference_t<R>, uint64_t &>
-        MJZ_CX_FN static void base10p8_to_base10_u64(R &&vals) noexcept {
+      requires std::same_as<std::ranges::range_reference_t<R>, uint64_t &>
+    MJZ_CX_FN static void base10p8_to_base10_u64(R &&vals) noexcept {
       for (uint64_t &elem : std::forward<R>(vals)) {
         asserts(asserts.assume_rn, elem < 100000000ull);
         elem = b10p8_2_10p1(elem);
       }
     }
     template <std::ranges::input_range R = std::span<uint64_t>>
-    requires std::same_as<std::ranges::range_reference_t<R>, uint64_t &>
-        MJZ_CX_FN static void base10_to_base10p8_u64(R &&vals) noexcept {
+      requires std::same_as<std::ranges::range_reference_t<R>, uint64_t &>
+    MJZ_CX_FN static void base10_to_base10p8_u64(R &&vals) noexcept {
       for (uint64_t &elem : vals)
         elem = b10p1_2_10p8(elem);
     }
@@ -1408,7 +1418,8 @@ MJZ_EXPORT namespace mjz {
     }
   }
   template <version_t version_v, uintlen_t max_dec_width, uintlen_t n_bits>
-  requires(!(n_bits & 63)) MJZ_CX_FN void conert_extended_uint_to_base10p8_u64(
+    requires(!(n_bits & 63))
+  MJZ_CX_FN void conert_extended_uint_to_base10p8_u64(
       std::span<uint64_t> vals, std::span<uint64_t, n_bits / 64> right_var_ref,
       uintlen_t bw_) noexcept {
     using uintn_t_ = uintN_t<version_v, n_bits>;
@@ -1548,9 +1559,9 @@ MJZ_EXPORT namespace mjz {
       return 1;
     }
     using uintn_t_ = uintN_t<version_v, n_bits>;
-    uintN_t<version_v, (((uintn_t_ ::max_dec_width + 7) / 8)) * 64> buffer{};
+    uintN_t<version_v, (((uintn_t_::max_dec_width + 7) / 8)) * 64> buffer{};
     std::span<uint64_t> vals = buffer.words;
-    conert_extended_uint_to_base10p8_u64<version_v, uintn_t_ ::max_dec_width,
+    conert_extended_uint_to_base10p8_u64<version_v, uintn_t_::max_dec_width,
                                          n_bits>(vals, var, bw);
     while (!vals[0])
       vals = vals.subspan(1);
@@ -1584,7 +1595,8 @@ MJZ_EXPORT namespace std {
       ::mjz::uint_ex_t::division_magic_bit_plan_t<version_v, n_bits>>
       : std::integral_constant<std::size_t, 4> {};
   template <std::size_t I, ::mjz::version_t version_v, ::mjz::uintlen_t n_bits>
-  requires(I < 4) struct tuple_element<
+    requires(I < 4)
+  struct tuple_element<
       I, ::mjz::uint_ex_t::division_magic_bit_plan_t<version_v, n_bits>> {
     using type = std::remove_cvref_t<
         decltype(std::declval<::mjz::uint_ex_t::division_magic_bit_plan_t<
@@ -1595,8 +1607,9 @@ MJZ_EXPORT namespace std {
   struct tuple_size<::mjz::uint_ex_t::division_magic_t<version_v, n_bits>>
       : std::integral_constant<std::size_t, 6> {};
   template <std::size_t I, ::mjz::version_t version_v, ::mjz::uintlen_t n_bits>
-  requires(I < 6) struct tuple_element<
-      I, ::mjz::uint_ex_t::division_magic_t<version_v, n_bits>> {
+    requires(I < 6)
+  struct tuple_element<I,
+                       ::mjz::uint_ex_t::division_magic_t<version_v, n_bits>> {
     using type = std::remove_cvref_t<
         decltype(std::declval<
                      ::mjz::uint_ex_t::division_magic_t<version_v, n_bits>>()

@@ -134,8 +134,7 @@ private:
                                 multiply_by_x_in_gf256(constants[index - 1]);
                           });
     return constants;
-  }
-  ();
+  }();
   MJZ_MCONSTANT(matrix_t)
   forward_column_mixing_matrix_v{
       {word_t{0x02, 0x03, 0x01, 0x01}, word_t{0x01, 0x02, 0x03, 0x01},
@@ -288,5 +287,5 @@ public:
     return aes_state_t(*this).decrypt_block_impl(ciphertext);
   }
 };
-};     // namespace mjz
+}; // namespace mjz
 #endif // MJZ_SRC_OPT_aes_FILE_

@@ -37,16 +37,15 @@ template <version_t version_v,
 MJZ_CX_FN treversal_result_t<version_v>
 calculate_inverse_dominance_frontiers_given_dominators(
     immidiate_dominators_t &&immidiate_dominators,
-    const basic_forest_t<version_v, R> &preds_of_node,
-    auto &&keep_idf) noexcept requires
-    requires(uintlen_t node, uintlen_t stop_node,
-             uintlen_t current_inverse_frontiers_head,
-             uintlen_t offset_of_idf) {
-  {
-    keep_idf(+node, +stop_node, +current_inverse_frontiers_head, +offset_of_idf)
+    const basic_forest_t<version_v, R> &preds_of_node, auto &&keep_idf) noexcept
+  requires requires(uintlen_t node, uintlen_t stop_node,
+                    uintlen_t current_inverse_frontiers_head,
+                    uintlen_t offset_of_idf) {
+    {
+      keep_idf(+node, +stop_node, +current_inverse_frontiers_head,
+               +offset_of_idf)
+    } noexcept -> std::same_as<bool>;
   }
-  noexcept->std::same_as<bool>;
-}
 {
   uintlen_t total_node_count = preds_of_node.node_count();
   treversal_result_t<version_v> ret{};
@@ -114,11 +113,10 @@ template <version_t version_v,
 MJZ_CX_FN treversal_result_t<version_v>
 calculate_dominance_frontiers_given_dominators(
     immidiate_dominators_t &&immidiate_dominators,
-    const basic_forest_t<version_v, R> &preds_of_node,
-    auto &&keep_idf) noexcept requires requires(uintlen_t dest, uintlen_t src) {
-  { keep_idf(+dest, +src) }
-  noexcept->std::same_as<bool>;
-}
+    const basic_forest_t<version_v, R> &preds_of_node, auto &&keep_idf) noexcept
+  requires requires(uintlen_t dest, uintlen_t src) {
+    { keep_idf(+dest, +src) } noexcept -> std::same_as<bool>;
+  }
 {
   return calculate_inverse_dominance_frontiers_given_dominators<version_v>(
              std::forward<immidiate_dominators_t>(immidiate_dominators),
@@ -160,11 +158,10 @@ template <version_t version_v,
 MJZ_CX_FN treversal_result_t<version_v>
 calculate_post_dominance_frontiers_given_post_dominators(
     immidiate_post_dominators_t &&immidiate_post_dominators,
-    const basic_forest_t<version_v, R> &edges_of_node,
-    auto &&keep_pdf) noexcept requires requires(uintlen_t dest, uintlen_t src) {
-  { keep_pdf(+dest, +src) }
-  noexcept->std::same_as<bool>;
-}
+    const basic_forest_t<version_v, R> &edges_of_node, auto &&keep_pdf) noexcept
+  requires requires(uintlen_t dest, uintlen_t src) {
+    { keep_pdf(+dest, +src) } noexcept -> std::same_as<bool>;
+  }
 {
   return calculate_dominance_frontiers_given_dominators<version_v>(
       std::forward<immidiate_post_dominators_t>(immidiate_post_dominators),
@@ -368,5 +365,5 @@ calculate_iterated_dominance_frontiers_given_dominance_frontiers_callbacked_scc_
                  std::span<const uintlen_t>{},
                  std::forward<decltype(found_idf)>(found_idf));
 }
-};     // namespace mjz::graph_ns
+}; // namespace mjz::graph_ns
 #endif // MJZ_SRC_GRAPH_idf_FILE_

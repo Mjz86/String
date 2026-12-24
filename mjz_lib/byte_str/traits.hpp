@@ -402,7 +402,7 @@ MJZ_EXPORT namespace mjz::bstr_ns {
 
     template <typename UT>
     static constexpr const auto floor5_table_ = []() {
-      std::array<UT, max_len_of_integral_table_<UT>[10]> ret {};
+      std::array<UT, max_len_of_integral_table_<UT>[10]> ret{};
       for (uintlen_t i{}; i < ret.size(); i++) {
         ret[i] = details_ns::floor10_table[i] >> i;
       }
@@ -410,9 +410,9 @@ MJZ_EXPORT namespace mjz::bstr_ns {
     }();
 
     template <std::integral T>
-    requires(!std::same_as<T, bool>) MJZ_CX_ND_FN
-        static std::optional<T> to_integral_pv(const char *ptr, uintlen_t len,
-                                               uint8_t raidex) noexcept {
+      requires(!std::same_as<T, bool>)
+    MJZ_CX_ND_FN static std::optional<T>
+    to_integral_pv(const char *ptr, uintlen_t len, uint8_t raidex) noexcept {
       if (36 < raidex || !ptr || !len || !raidex)
         return std::nullopt;
       using UT = std::make_unsigned_t<T>;
@@ -437,7 +437,7 @@ MJZ_EXPORT namespace mjz::bstr_ns {
         return std::nullopt;
       UT var{};
       if (raidex == 10) {
-        std::array<UT, max_len_of_integral_table_<UT>[10]> temp {};
+        std::array<UT, max_len_of_integral_table_<UT>[10]> temp{};
         const auto temp0 = temp;
         if (temp.size() < len)
           return std::nullopt;
@@ -840,7 +840,7 @@ MJZ_EXPORT namespace mjz::bstr_ns {
         if (!len)
           return std::nullopt;
       }
-      auto is_eq = [len, ptr]<uintlen_t N>(const char(&str)[N]) noexcept {
+      auto is_eq = [len, ptr]<uintlen_t N>(const char (&str)[N]) noexcept {
         uintlen_t i{};
         while (i < len && i < N - 1 &&
                ascii_to_num(str[i]) == ascii_to_num(ptr[i])) {
@@ -861,8 +861,9 @@ MJZ_EXPORT namespace mjz::bstr_ns {
       return std::nullopt;
     }
     template <std::integral T>
-    requires(!std::same_as<T, bool>) MJZ_CX_ND_FN static uintlen_t
-        from_integral_len(T val, const uint8_t raidex) noexcept {
+      requires(!std::same_as<T, bool>)
+    MJZ_CX_ND_FN static uintlen_t
+    from_integral_len(T val, const uint8_t raidex) noexcept {
       using UT = std::make_unsigned_t<T>;
       UT v = UT(val);
       if (!val)
@@ -875,17 +876,19 @@ MJZ_EXPORT namespace mjz::bstr_ns {
       return std::max(uintlen_t(1), len);
     }
     template <std::integral T>
-    requires(!std::same_as<T, bool>) MJZ_CX_ND_FN static uintlen_t
-        from_integral_max_len(const uint8_t raidex) noexcept {
+      requires(!std::same_as<T, bool>)
+    MJZ_CX_ND_FN static uintlen_t
+    from_integral_max_len(const uint8_t raidex) noexcept {
       using UT = std::make_unsigned_t<T>;
       return from_integral_len<T>(
           T(std::same_as<T, UT> ? UT(-1) : (UT(-1) >> 1) + 1), raidex);
     }
     template <std::integral T>
-    requires(!std::same_as<T, bool>) MJZ_CX_ND_FN
-        static std::optional<uintlen_t> from_integral_fill_backwards(
-            char *buf, uintlen_t len, T val_rg_, bool upper_case,
-            const uint8_t raidex) noexcept {
+      requires(!std::same_as<T, bool>)
+    MJZ_CX_ND_FN static std::optional<uintlen_t>
+    from_integral_fill_backwards(char *buf, uintlen_t len, T val_rg_,
+                                 bool upper_case,
+                                 const uint8_t raidex) noexcept {
       if (!buf || !len || 36 < raidex || !raidex)
         return std::nullopt;
       using UT = std::make_unsigned_t<T>;
@@ -946,7 +949,7 @@ MJZ_EXPORT namespace mjz::bstr_ns {
           }
           const int offset = (i_1000modolo--) * 3;
           asserts(asserts.assume_rn, 0 <= offset);
-          std ::array<char, 4> div_res =
+          std::array<char, 4> div_res =
               details_ns::iota_forward_3digits(uint32_t(modolos));
           modolo10[offset] = div_res[0];
           modolo10[offset + 1] = div_res[1];
@@ -1023,7 +1026,9 @@ MJZ_EXPORT namespace mjz::bstr_ns {
       } /*else if constexpr (2 == sizeof(T) && use_parralel_integer_conv_v) {
         return details_ns::uint_to_dec_par<version_v>(out_buf, out_len,
       number_); } else*/
-      { return int_to_dec(out_buf, out_len, number_); }
+      {
+        return int_to_dec(out_buf, out_len, number_);
+      }
     }
 
     template <size_t min_cap = 0, size_t min_align = 1,
@@ -1118,10 +1123,10 @@ MJZ_EXPORT namespace mjz::bstr_ns {
       return uintlen_t(buf - old);
     }
     template <std::integral T, size_t min_cap = 0, size_t min_align = 1>
-    requires(!std::same_as<T, bool>) MJZ_CX_ND_FN
-        static std::optional<uintlen_t> from_integral_fill(
-            char *buf, uintlen_t len, T val_rg_, bool upper_case,
-            const uint8_t raidex) noexcept {
+      requires(!std::same_as<T, bool>)
+    MJZ_CX_ND_FN static std::optional<uintlen_t>
+    from_integral_fill(char *buf, uintlen_t len, T val_rg_, bool upper_case,
+                       const uint8_t raidex) noexcept {
       using UT = std::make_unsigned_t<T>;
 #if MJZ_USE_cpp_lib_to_chars_int
 #if MJZ_CAN_USE_LIB_STD_charconv_
@@ -1210,9 +1215,9 @@ MJZ_EXPORT namespace mjz::bstr_ns {
     using big_buff2_t =
         pair_t<std::array<char, sizeof(T) * 8>, std::optional<uintlen_t>>;
     template <std::integral T>
-    requires(!std::same_as<T, bool>) MJZ_CX_ND_FN
-        static big_buff_t<T> from_integral(T val_rg_, bool upper_case,
-                                           const uint8_t raidex) noexcept {
+      requires(!std::same_as<T, bool>)
+    MJZ_CX_ND_FN static big_buff_t<T>
+    from_integral(T val_rg_, bool upper_case, const uint8_t raidex) noexcept {
       big_buff_t<T> ret{};
       ret.second = from_integral_fill(&ret.first[0], ret.first.size(), val_rg_,
                                       upper_case, raidex);
@@ -1735,9 +1740,9 @@ MJZ_EXPORT namespace mjz::bstr_ns {
     }
 
     template <std::integral T>
-    requires(!std::same_as<T, bool>) MJZ_CX_ND_FN
-        static std::optional<T> to_integral(const char *ptr, uintlen_t len,
-                                            uint8_t raidex_ = 0) noexcept {
+      requires(!std::same_as<T, bool>)
+    MJZ_CX_ND_FN static std::optional<T>
+    to_integral(const char *ptr, uintlen_t len, uint8_t raidex_ = 0) noexcept {
       bool is_neg{};
       using UT = std::make_unsigned_t<T>;
       auto do_ret = [&](std::optional<UT> ret) noexcept -> std::optional<T> {
@@ -3050,8 +3055,7 @@ MJZ_EXPORT namespace mjz::bstr_ns {
           number.nth_word(1) = 0;
           number *= ten_p2;
           cpy_bitcast(
-              ptr,
-              details_ns ::radix_ascii_p2_v_[uint32_t(number.nth_word(1))]);
+              ptr, details_ns::radix_ascii_p2_v_[uint32_t(number.nth_word(1))]);
           ptr += 2;
         }
       }
@@ -3609,8 +3613,7 @@ MJZ_EXPORT namespace mjz::bstr_ns {
         for (uintlen_t i{}; i < nfc.num_numeric_before_dot; i++) {
           number.nth_word(1) = 0;
           number *= ten_p2;
-          push_buf(
-              details_ns ::radix_ascii_p2_v_[uint32_t(number.nth_word(1))]);
+          push_buf(details_ns::radix_ascii_p2_v_[uint32_t(number.nth_word(1))]);
           uint16_t b_{};
           pop_buf(b_);
           cpy_bitcast(ptr, b_);
@@ -3642,8 +3645,7 @@ MJZ_EXPORT namespace mjz::bstr_ns {
         for (uintlen_t i{}; i < nfc.num_numeric_after_dot; i++) {
           number.nth_word(1) = 0;
           number *= ten_p2;
-          push_buf(
-              details_ns ::radix_ascii_p2_v_[uint32_t(number.nth_word(1))]);
+          push_buf(details_ns::radix_ascii_p2_v_[uint32_t(number.nth_word(1))]);
           uint16_t b_{};
           pop_buf(b_);
           cpy_bitcast(ptr, b_);

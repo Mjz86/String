@@ -33,15 +33,14 @@ template <version_t version_v>
 MJZ_CX_FN pair_t<uintlen_t, uintlen_t>
 assign_locations_linear_scan_compact(const auto &live_ranges,
                                      uintlen_t register_count,
-                                     auto &&on_assignment) noexcept requires
-    requires(uintlen_t reg_count, uintlen_t spill_count, uintlen_t source_index,
-             uintlen_t location_index) {
-  {
-    on_assignment(+reg_count, +spill_count, +source_index, true,
-                  +location_index)
+                                     auto &&on_assignment) noexcept
+  requires requires(uintlen_t reg_count, uintlen_t spill_count,
+                    uintlen_t source_index, uintlen_t location_index) {
+    {
+      on_assignment(+reg_count, +spill_count, +source_index, true,
+                    +location_index)
+    } noexcept;
   }
-  noexcept;
-}
 {
   auto timelines =
       live_ranges | std::views::transform([](auto &&live_range) noexcept {
@@ -112,15 +111,14 @@ template <version_t version_v>
 MJZ_CX_FN pair_t<uintlen_t, uintlen_t>
 assign_locations_greedy_coloring(const auto &live_ranges,
                                  uintlen_t register_count,
-                                 auto &&on_assignment) noexcept requires
-    requires(uintlen_t reg_count, uintlen_t spill_count, uintlen_t source_index,
-             uintlen_t location_index) {
-  {
-    on_assignment(+reg_count, +spill_count, +source_index, true,
-                  +location_index)
+                                 auto &&on_assignment) noexcept
+  requires requires(uintlen_t reg_count, uintlen_t spill_count,
+                    uintlen_t source_index, uintlen_t location_index) {
+    {
+      on_assignment(+reg_count, +spill_count, +source_index, true,
+                    +location_index)
+    } noexcept;
   }
-  noexcept;
-}
 {
   const uintlen_t count = uintlen_t(std::ranges::size(live_ranges));
   if (!count)
@@ -153,5 +151,5 @@ assign_locations_greedy_coloring(const auto &live_ranges,
   return {used_registers, spilled_count};
 }
 
-};     // namespace mjz::graph_ns
+}; // namespace mjz::graph_ns
 #endif // MJZ_SRC_GRAPH_regalloc_FILE_
