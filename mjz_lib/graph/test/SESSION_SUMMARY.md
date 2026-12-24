@@ -1,73 +1,83 @@
-# SESSION_SUMMARY -- THE EXTREME-TOKEN + RUN-SHAPE + DOMSAW-REFRESH ROUND ( the twenty-seventh session : the chat asks -- the atomic ` ⑤ <output> ⑤ ` + ` ⑤exit % ( %s ) ` run block , the once-per-agent subagent tell , the " u didnt save anything " run-record cure , the {"tasks":[]} disappointment answered by an actually-used queue -- + the b03a389 + 9e67de1 + 1a03567 + bb0d372 + f47fba4 asks ( the EXTREME token economy , every cmd.py string reviewed , IMPORTANT.md concise via lessons.md ) + the dab70b6 domsaw-refresh design + the 5a10260 rider , all probed green )
+# SESSION_SUMMARY -- THE SEAT-LIFECYCLE ROUND ( the twenty-eighth session : the 4d2ed4d + 853dd25 + 6b0e997 asks -- the --subsetup generated thin wrapper , the worktree/branch thingy , the sub commit/finish protocol , suspend , --subkill -- + THE LIVE b84a414 + ac51129 + 21e2639 RE-RULING mid-round : the finish KEEPS everything , --subclear , the --subagent flag retired )
 
 ## the work
 
-- THE PULL ( the session open ) : origin/fix arrived with the faa7aa6
-  snapshot commit ( the whole tree we both ride -- only the
-  .gitignore # tail + the cmd.log state differ , no ask ) , then
-  LIVE : the b03a389 + 9e67de1 + 1a03567 triple ( the EXTREME-token
-  clarification -- " what i meant by not saving anything was ... not
-  repet already said facts ... FOCOS EXTENSIVELY ON EXTREEM effient
-  token use " ) + the dab70b6 domsaw design + the 5a10260 empty
-  rider , then the bb0d372 + f47fba4 pair ( " review every cmd.py
-  string msg ... make important md concice too , maybe by moving
-  stuff into lesson , not saying things that cmd.py automates " ) ;
-  three merges , each clean except the .gitignore # tail ( resolved
-  to HIS form , the superset ) .
-- THE RUN BLOCK ( the chat ask , his exact shapes ) : ` ⑤
-  <output-portion> ⑤ ` + ` ⑤exit % ( %s ) ` -- Console.block lands
-  the WHOLE answer under ONE lock hold ( the old per-line locking let
-  the fleet threads scramble ` ─── cmd ① ─── ` into ④ 's echoes --
-  his transcript showed it ) ; the COMMAND TEXT never echoes on the
-  console ( the caller just said it : cmd.log + the --out RECORD
-  form keep it ) ; the live form rides ` ⑤ <cmd> ` + the same ⑤exit
-  close ( a stream can not be atomic ) ; the unredirected stderr now
-  rides the block ( a failing command 's error was invisible before )
-  ; PROBED : the staggered-sleep fleet ( 5 cmds finishing out of
-  order ) -- every block whole ; multiline / empty / failing shapes
-  green .
-- THE TELL-ONCE + THE DOMSAW REFRESH ( the chat + dab70b6 ) : the
-  seat 's OWN session json rides told + the session stamp -- the
-  repeat spawns answer ONE short line ` ( the seat stands [ told ] )
-  ` ( his transcript showed the arrival-cure banner 3 times ) ; the
-  main store 's ` subagents ` registry collects every seat dir at
-  spawn ( the dab70b6 design verbatim ) ; --domagent-saw deletes
-  every registered seat json + clears the entries + answers one
-  sweep line -- the subagents reset AS FRESH ( probed : spawn ->
-  full tell ; respawn -> short ; domsaw -> sweep ; spawn -> full
-  tell again ; a stamp change -> re-tell too ) ; the BLOCKED spawn
-  answers the block alone ( 2 lines + the seen-dedup short line ) .
-- THE RUN SAVE ( the " u didnt save anything :(" cure ) : every
-  subagent fleet run appends the tool 's own record into the seat 's
-  context.md ( ` ## HH:MM:SS -- the run ( N cmds ) ` + ` - ① exit 0
-  ( 0.00s ) : echo 0 ` per command ) -- the numbers survive a
-  save-nothing agent ; the next agent instance reads the
-  session-so-far .
-- THE EXTREME AUDIT ( the b03a389 + bb0d372 asks ) : every console
-  string re-cut lean -- the quiet ` ( ○ upstream quiet ) ` ; the
-  fleet banner ` ( fleet : N cmds in PAR ) ` ( the lane-rides
-  constant died , the --no-upstream exceptions speak ) ; the tail
-  ` fleet exit %d ` ; the IMPORTANT.md print rule + the end line ;
-  the setup lane lines ; the commit/finish metas ; the dom-saw seat
-  ; the task/todo/note/grep/bg seats ; the intract seat 's own rule
-  + meta died ( the runner 's open/close lines answer ) ; TRIM_REPORT
-  caps the reports ' per-commit diffstat at 60 file lines + ` ... +N
-  more file(s) ` ( the faa7aa6 516-file flood -> 70 lines , the
-  summary line + the message always ride ) .
-- IMPORTANT.md CONDENSED 227 -> ~82 lines ( the bb0d372/f47fba4
-  ask ) : the flag reference died ( --help answers it ) , the
-  automated things unstated ( the upstream checks , the archive
-  mechanics ) , the bracket pitfall one line ( enough for --mark )
-  ; the full detail moved into lessons.md 's newest entry .
-- THE TASK QUEUE ( the {"tasks":[]} disappointment ) : the session
-  dogfooded --set-tasks -- the five round tasks queued at the open ,
-  worked , + cleared as done .
+- THE PULL ( the session open -- "pullll" ) : origin/fix arrived with
+  the 4d2ed4d landing ( our own 27th-session tree relanded by the
+  author + THE ASK as the message ) + the 853dd25 + 6b0e997 iterations
+  ( the .gitignore # tails ) -- the same ask three times , the full
+  seat-lifecycle design ( the merge rides the commit door ) .
+- THE SUBSETUP ( his design verbatim ) : ` cmd.py --subsetup=DIR `
+  generates the seat BEFORE the agent 's first command in DIR -- the
+  dir + a seat-local ` * ` .gitignore ( the seat is invisible to the
+  outer repo , a nested seat never rides the dom 's add -A ) + the
+  WORKTREE ` DIR/wt ` on branch ` sub/<name> ` ( his " git
+  directory/branch thingy " ) + THE THIN WRAPPER ` DIR/cmd.py ` :
+  ~12 lines -- ` sys.dont_write_bytecode ` ( the no-__pycache__ rule
+  holds through the import ) + THE PARAMETERIZED IMPORT PATH ( the
+  engine 's dir baked in ; a vendored engine resolves its own repo )
+  + ` import cmd as _engine ; _engine.main( argv , seat=DIR ) ` -- the
+  engine redirects the seat onto opts.subagent , the --subagent
+  spelling never rides from a generated seat .
+- THE SUB PROTOCOL ( the wrapper 's own verbs ) : --commit = the
+  format pass + add -A + the commit ON THE BRANCH ( never the
+  fetch-merge -- the arrival-stop owns the upstream ; never the
+  archive seats -- the dom 's commits carry them ) ; --finish = THE
+  KEEP-EVERYTHING SHAPE ( the ac51129 re-ruling , landed live
+  mid-round : the first cut carried a merge-back + a teardown -- his
+  correction : " finish shouldnt delete the files they produces or
+  the git thingy , becuz dom may inoect it " -- the finish now
+  commits the standing work + the seat STANDS for the dom 's
+  inspection , the seat json carries the finished stamp ) ;
+  --suspend = the blocked agent 's context save ( the note into
+  context.md + the seat json mark , the ONE verb that answers while
+  blocked ) ; --subkill=DIR ( repeatable ) = the parent 's hard kill
+  ( the git stuff + the wrapper die , the seat files stay ) ;
+  --subclear=DIR ( repeatable ) = the kill AND the clear ( the whole
+  seat dir dies -- the parent 's final sweep ) . The --subagent CLI
+  spelling RETIRED ( his ask : the wrapper 's baked seat is the only
+  door ).
+- THE TELL grew one line ( the worktree + the branch + the suspend
+  hint ) ; the validation doors grew the wrapper exception ( the
+  generated seat rides --commit / --finish / --suspend ) + the parent
+  doors ( --subsetup / --subkill / --subclear ) ride ALONE ; the
+  wrapper 's --no-upstream + --commit pair answers the old
+  refusal list too .
+- THE TOKEN AUDIT ( the standing ask ) : the 27th-round cut re-checked
+  -- every console string stayed lean , the new seats print one line
+  each ( subsetup / suspend / the sub commit / the finish-stands / the
+  teardown / the subkill close ) ; IMPORTANT.md 72 -> 74 lines ( the
+  lifecycle rules in , the substance the same , the mechanics in
+  lessons.md ) .
 
-## the state
+## the probes ( all green )
 
-the asks paid : the run path atomic + lean , the subagent seat tells
-once per era + saves its own numbers , the domsaw refresh rides the
-registry , every message concise + informative , IMPORTANT.md
-scannable ( the substance preserved in lessons.md ) . the standing
-next steps unchanged ( the compiler 's open ideas + the author-call
-seats + the cmd.py fetch-timeout / --selftest seats ) .
+- the real seat : subsetup -> the wrapper ran the fleet through the
+  engine import ( the full tell with the worktree line , then the
+  one-line told answer ) -> the sub commit landed on sub/<name> in
+  wt/ -> the shared-flag block answered 75 + the suspend answered 0
+  WHILE blocked -> the first-cut finish ( merge-back ) probed the
+  dirty-tree abort + the clean-tree merge + the teardown on a scratch
+  clone ( the real repo untouched ) .
+- THE LIVE RE-RULING landed mid-round ( b84a414 + ac51129 + 21e2639 ,
+  " read the prev duff " ) + was paid in the same session : the
+  finish re-cut to KEEP-everything ( the files + the branch stay for
+  the dom 's inspection -- the merge-back + teardown died ) ;
+  --subclear=DIR added ( the kill + the clear , the whole dir dies ) ;
+  --subkill re-cut to the repeatable append form ( the nargs+ form
+  broke on ` --subkill=A B ` -- the equals spelling answers one
+  value ) ; the --subagent CLI spelling RETIRED ( the wrapper 's
+  baked seat is the only door , the internal redirect field stays ) .
+- the re-probes : the finish left the seat STANDING ( the wrapper ,
+  the worktree , the branch , context.md , git.log all present , the
+  finished stamp in the seat json ) ; the multi subkill ( two seats ,
+  one call ) dropped both branches + kept the seat files ; the
+  subclear removed the whole dir + the branch ; a LIVE upstream
+  arrival ( the real repo 's own motion seen from the scratch clone )
+  fired the block mid-test + the suspend answered while blocked .
+- the in-repo seat stayed INVISIBLE to the outer git ( the seat-local
+  ` * ` .gitignore ) ; the usage errors ( subsetup+run , the suspend
+  alone , the retired --subagent spelling , subsetup+subkill+subclear
+  together ) all answered 2 ; py_compile + --help clean ( the pycache
+  swept ) ; the real repo ended with NO sub/* branches + NO extra
+  worktrees .

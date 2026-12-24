@@ -11,7 +11,7 @@
 
 ### The command wrapper is mandatory
 
-**Every command must go through `mjz_lib/graph/test/cmd.py`.** `cd` is the only exception. A missing capability means EXTEND the wrapper in the same session , never route around it. `python3 mjz_lib/graph/test/cmd.py --help` answers every flag ; `--setup` opens , `--run` runs ( PAR ) , `--intract` one interactive child , `--commit` / `--finish` the protocols , `--subagent=DIR` the agent seat , `--domagent-saw` the wake-up , `--grep` / `--algo-*` the doc lanes , `--bg` the detached lane .
+**Every command must go through `mjz_lib/graph/test/cmd.py`.** `cd` is the only exception. A missing capability means EXTEND the wrapper in the same session , never route around it. `python3 mjz_lib/graph/test/cmd.py --help` answers every flag ; `--setup` opens , `--run` runs ( PAR ) , `--intract` one interactive child , `--commit` / `--finish` the protocols , `--subsetup=DIR` / `--subkill=DIR` / `--subclear=DIR` / `--suspend` the seat lifecycle , `--domagent-saw` the wake-up , `--grep` / `--algo-*` the doc lanes , `--bg` the detached lane .
 
 - Single file , no local imports ( no bytecode cache in `graph/test` ) , SOLID seats ( `Console` , `CommandLog` , `Children` , `ParkedPool` , `Upstream` , `Runner` , `Fleet` , `SetupLanes` , `CommitProtocol` , `SubagentSeat` , `GrepSeat` , `AlgoDocSeat` , `App` ) , a clear `--help` screen .
 - ONE `^C` kills every spawned child 's whole process group ( nothing orphans ) ; the install lanes skip anything already which-answered usable ( the toolchain path wins over PATH ) .
@@ -26,11 +26,12 @@
 
 ### Subagent rules
 
-- Agents run commands with `cmd.py --subagent=DIR` ( their own dir + log `DIR/git.log` ) + MUST save all work + findings into `DIR/context.md` ( the tool also saves its own run record there ) .
-- The tell rides ONCE per agent era ( a fresh session or a `--domagent-saw` sweep resets the seats as fresh ) .
-- An upstream arrival STOPS the whole agent process group ( exit 75 ) + blocks every other subagent ( the shared flag ) ; the agent MUST stop when told so .
+- A seat opens with `cmd.py --subsetup=DIR` ( before the first command in DIR ) : the generated thin wrapper `DIR/cmd.py` ( the engine import + the seat baked in -- THE ONLY sub door , the `--subagent` spelling retired ) + the worktree `DIR/wt` on branch `sub/<name>` . The subagent rides THE WRAPPER ( `python3 cmd.py ...` in its dir ) : `--run` / `--commit` / `--finish` work on ITS branch ( no fetch-merge , no archive seats ) , `--suspend` saves the context after an upstream block .
+- Save everything into `DIR/context.md` ( the tool saves its own run record there ) . The tell rides ONCE per agent era ( a fresh session or a `--domagent-saw` sweep resets the seats ) .
+- An upstream arrival STOPS the whole agent process group ( exit 75 ) + blocks every other subagent ( the shared flag ) ; the agent MUST stop + `--suspend` .
 - `--no-upstream` : ONLY the author tells when to use it .
 - `--domagent-saw` : the dom 's wake-up -- the stored record + the fresh inspect + the tag removal + THE SEATS RESET ( every registered seat json swept -- fresh tells next spawn ) .
+- The sub `--finish` DELETES NOTHING ( the produced files + the branch stay for the dom 's inspection ) ; `--subkill=DIR` ( repeatable ) removes the git stuff + the wrapper -- context , log + the rest remain ; `--subclear=DIR` ( repeatable ) kills + clears the whole dir -- the parent 's final sweep .
 
 ## Documentation responsibilities
 

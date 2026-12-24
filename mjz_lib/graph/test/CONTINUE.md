@@ -1,4 +1,4 @@
-# CONTINUE -- next-session state ( fix branch , THE TWENTY-SEVENTH SESSION PAID : the EXTREME-token + run-shape + domsaw-refresh round ( the chat asks + the b03a389 + 9e67de1 + 1a03567 + bb0d372 + f47fba4 + dab70b6 asks -- the atomic ` ⑤ out ⑤ ` + ` ⑤exit % ( %s ) ` block , the command text never echoes , the tell once per agent era + the seat json stamp , the main-store subagents registry + the domsaw sweep , the tool 's own run record into context.md , trim_report 's 60-line diffstat cap , every string re-cut , IMPORTANT.md 227 -> 82 lines via lessons.md ) ; THE TWENTY-SIXTH before it : the delivery-verification round ( the 8010e1f ask ) + the token economy ; THE TWENTY-FIFTH : the file-delivery-archive round ; the 24th : the rating + the 15-ask live chain + the minijzc vendor rounds )
+# CONTINUE -- next-session state ( fix branch , THE TWENTY-EIGHTH SESSION PAID : the seat-lifecycle round ( the 4d2ed4d + 853dd25 + 6b0e997 asks + THE LIVE b84a414 / ac51129 / 21e2639 RE-RULING -- the --subsetup generated thin wrapper + the worktree/branch thingy + the sub commit protocol + the KEEPS-everything finish + suspend + --subkill / --subclear + the --subagent flag retired ) ; THE TWENTY-SEVENTH before it : the EXTREME-token + run-shape + domsaw-refresh round ; THE TWENTY-SIXTH : the delivery-verification round ; THE TWENTY-FIFTH : the file-delivery-archive round ; the 24th : the rating + the 15-ask live chain + the minijzc vendor rounds )
 
 > **IMPORTANT.md IS A MUST READ -- EXAMINED FULLY , not a glance or a
 > 100-line view** ( the author 's 79deb7b ruling ) : every session starts
@@ -43,7 +43,21 @@ read this first , then ` git log --oneline -12 ` to see where we are .
   ( the seat dirs collect at spawn , --domagent-saw sweeps the seat
   jsons + clears the entries ) ; the tool 's own run record lands in
   the seat 's context.md ; trim_report caps the per-commit diffstat
-  at 60 file lines ; every console string re-cut lean ).
+  at 60 file lines ; every console string re-cut lean ; THE
+  28TH-SESSION SEAT-LIFECYCLE ROUND ( the 4d2ed4d + 853dd25 + 6b0e997
+  asks + the live b84a414 / ac51129 / 21e2639 re-ruling -- see
+  lessons.md 's newest entry for the mechanics ) : ` --subsetup=DIR `
+  generates the seat ( the THIN WRAPPER DIR/cmd.py -- the
+  parameterized engine import + the seat baked in , the ONLY sub door
+  ( the --subagent CLI spelling retired ) -- + the WORKTREE DIR/wt on
+  branch ` sub/<name> ` ) , the wrapper 's --commit runs the SUB
+  protocol on ITS branch ( no fetch-merge , no archive seats ) , the
+  --finish DELETES NOTHING ( the files + the branch stay for the
+  dom 's inspection ) , ` --suspend ` = the blocked agent 's save ,
+  ` --subkill=DIR ` ( repeatable ) = the git stuff + the wrapper die
+  ( the seat files stay ) , ` --subclear=DIR ` ( repeatable ) = the
+  kill + the clear ( the whole dir dies -- the parent 's final
+  sweep ) ).
 - THE MINIJZC VENDOR ROUNDS ( the 80e8897 ask , PAID on main / lox /
   qhi ) : the worktrees at /home/z/my-project/minijzc_{main,lox,qhi}
   ( the String siblings -- the SHARED download dir ) ; the vendor at
@@ -144,10 +158,10 @@ YOU ARE PICKING THIS UP AFTER A RESET . before anything : ` cmd.py
 session store created + the tool lanes ) , then IMPORTANT.md FULLY ,
 then this file , then ` git log --oneline -12 ` , then
 SESSION_SUMMARY.md , then the asks file 's LAST section ( the
-TWENTY-SEVENTH session -- the EXTREME-token + run-shape +
-domsaw-refresh round ; the TWENTY-SIXTH before it -- the
-delivery-verification round ; the TWENTY-FIFTH -- the
-file-delivery-archive round ) , ALGO 's def_linear_analysis_result_t
+TWENTY-EIGHTH session -- the seat-lifecycle round ; the
+TWENTY-SEVENTH before it -- the EXTREME-token + run-shape +
+domsaw-refresh round ; the TWENTY-SIXTH -- the delivery-verification
+round ; the TWENTY-FIFTH -- the file-delivery-archive round ) , ALGO 's def_linear_analysis_result_t
 entries , TESTS 's s101 + minijz entries , lessons ' top entries . THE MODEL
 IN ONE LINE : the words r the STATIC subgraph joins -- SEVEN faces
 compute them -- the criterion ( eager == fixpoint ) is STRUCTURAL .
