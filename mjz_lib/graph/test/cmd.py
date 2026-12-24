@@ -67,6 +67,20 @@
 # accumulation ( the last-REPORTED origin tip persists -- two arrivals
 # at two checkpoints answer as two reports , a merged batch never re-
 # prints ) .
+# THE CHAT + b03a389 + 9e67de1 + 1a03567 + dab70b6 ROUND ( the EXTREME
+# token economy + the run shape + the domsaw refresh ) : the run block
+# is ` ⑤ <output> ⑤ ` + ` ⑤exit % ( %s ) ` , WHOLE + ATOMIC ( the
+# Console.block seat -- a parallel fleet never interleaves ) , the
+# command text never echoes on the console ( the caller just said it --
+# cmd.log + the --out file keep the record ) ; the subagent tell rides
+# ONCE per agent era ( the seat 's own session json : told + the main
+# store 's session stamp ; the repeat spawns answer ONE short line ) ;
+# THE dab70b6 REGISTRY -- the subagent dirs ride the main session
+# store , the --domagent-saw sweep deletes the seat jsons + clears the
+# entries ( the subagents reset AS FRESH ) ; the tool saves its own run
+# record into the seat 's context.md ( the numbers survive a
+# save-nothing agent ) ; the reports ' diffstats cap at 60 file lines
+# ( the snapshot-commit flood dies ) ; every message cut lean.
 """
 TODO:
  maybe the script can automate all kinds of stuff ? like u check upstream all the time and do 7z , or   update session summary , maybe a new script file / arg can help that,  hmmm , what stuff is tedious and repetitive? is clang/7z install? covrage? fuzzing? debug?   a single command can both fuzz and run fetch in background !! , so the idea is this , you have a script , you give it commands , and it executes thwm , but , in abither thread , it also pulls the upstream while they run , or simply after they run , YES !! thats it ,  you run the command with just the wrapper , the command being a string arg , and the wrapper automates all the tedious tasks , OH!! you can take commands if many exist , and run them in pararleel !!! , yes , this will be very helpful , OH , i know , you also NEED a tool that will fix the braket pitfall !!! , maybe showing u where the brakets r via utf8!! , so , read file or grep or whatever goes through this and it turns all brakets into utf8 symbols u know replace brakets!!
@@ -253,6 +267,18 @@ class Console:
         """the quiet status line -- the paren form , dimmed on a tty"""
         self.line(text, self.dim)
 
+    def block(self, lines):
+        """THE CHAT ASK ( the transactional separators ) : the WHOLE answer
+        lands under ONE lock hold -- a fleet 's parallel commands can never
+        interleave a header into another command 's echoes ( the block is
+        the unit , the unit is atomic )"""
+        with self.lock:
+            if self._status_len:
+                self.stream.write("\r" + " " * self._status_len + "\r")
+                self._status_len = 0
+            self.stream.write("\n".join(lines) + "\n")
+            self.stream.flush()
+
     def banner(self, title):
         self.line("")
         self.line("%s %s %s" % (self.BANNER, title, self.BANNER), self.bold)
@@ -382,6 +408,36 @@ def mark_text(text, pair):
     if not pair:
         return text
     return text.replace("[", pair[0]).replace("]", pair[1])
+
+
+STAT_CAP = 60
+_STAT_LINE = re.compile(r"^ [^|]+ \| +\d+ +[+-]*$")
+
+
+def trim_report(text, cap=STAT_CAP):
+    """THE b03a389 + 9e67de1 + 1a03567 ASKS ( the EXTREME token round ) : a
+    report 's per-commit diffstat caps at STAT_CAP file lines -- a snapshot
+    commit 's 500-line flood dies ; the files-changed summary line + the
+    ask message always ride ; the full list stays one
+    ` --run "git log --stat ..." ` away"""
+    out, n, dropped = [], 0, 0
+    for line in text.splitlines():
+        if _STAT_LINE.match(line):
+            n += 1
+            if n <= cap:
+                out.append(line)
+            else:
+                dropped += 1
+            continue
+        if dropped:
+            out.append(" ... +%d more file(s)" % dropped)
+            dropped = 0
+        if line.startswith("==="):
+            n = 0
+        out.append(line)
+    if dropped:
+        out.append(" ... +%d more file(s)" % dropped)
+    return "\n".join(out)
 
 
 # ============================================================= the git seat
@@ -583,7 +639,7 @@ class Upstream:
     def _show_report(self, report):
         commits = [l for l in report.splitlines() if l.startswith("===")]
         self.console.rule("⚑ upstream : %d new" % len(commits))
-        for line in report.splitlines():
+        for line in trim_report(report).splitlines():
             self.console.line(line)
         self.log.append("upstream : %d new ( the report above )" % len(commits))
         self._mark_seen(git_branch(self.repo))
@@ -613,16 +669,15 @@ class Upstream:
             # the store stands fresh ) , the quiet repeats stay SILENT
             if session_saw("upstream") != "quiet":
                 session_saw("upstream", "quiet")
-                self.console.meta("( ○ the upstream : nothing new )")
+                self.console.meta("( ○ upstream quiet )")
                 if log_quiet:
                     self.log.append("upstream : nothing new")
             if SHARED_FLAG.exists():
                 SHARED_FLAG.unlink()
-                self.console.line("( the shared subagent flag cleared -- the "
-                                  "upstream answers quiet , the block lifts )")
+                self.console.line("( the shared flag cleared -- the block lifts )")
             return ""
         self.console.rule("⚑ upstream : %d new" % len(commits))
-        for line in text.splitlines():
+        for line in trim_report(text).splitlines():
             self.console.line(line)
         self.log.append("upstream : %d new ( the report above )" % len(commits))
         self._mark_seen(branch)
@@ -642,8 +697,7 @@ class Upstream:
             polls += 1
             report = self._fetch_report()
             if report is None:
-                self.console.meta("( the poll 's fetch FAILED -- the lane "
-                                  "keeps riding )")
+                self.console.meta("( the poll fetch FAILED -- the lane rides on )")
             elif report and report != last:
                 last, seen = report, True
                 self._show_report(report)
@@ -654,7 +708,7 @@ class Upstream:
                 # dies on the repeats ( the session store 's saw-map )
                 if session_saw("upstream") != "quiet":
                     session_saw("upstream", "quiet")
-                    self.console.meta("( ○ the upstream : nothing new )")
+                    self.console.meta("( ○ upstream quiet )")
             if stop_event.wait(poll):
                 break
         if not seen:
@@ -732,22 +786,24 @@ class Options:
 
 
 class Runner:
-    """one command : PAR with the others + the upstream thread ; the boxed
-    view ( or the live stream ) ; the mark pass on the shown/written
-    output ( the headers ride it too -- the display eats the header 's
-    brackets exactly the same ) ; the cmd.log entry ; the --cwd seat ( a
-    command that must run ELSEWHERE rides it ) ; the spawn/close hooks let
-    the fleet halt a running child ( the 61fc779 stop ) + the is_halted
-    guard closes the spawn-window race ( a halt that lands BEFORE the
-    Popen would otherwise miss the child entirely )"""
+    """one command : PAR with the others + the upstream thread ; THE CHAT
+    ASK ( the run shape + the extreme-token round ) : the console block
+    is ` ⑤ <the output portion> ⑤ ` + ` ⑤exit % ( %s ) ` -- the COMMAND
+    text never echoes ( the caller just said it , cmd.log records it , the
+    --out file keeps it ) , + the WHOLE block lands ATOMICALLY ( the
+    Console.block seat -- a parallel fleet never interleaves ) ; the live
+    form keeps the command on its open line ( a streaming block can not
+    be atomic , the ⑤ identifies the stream ) ; the mark pass + the
+    --cwd seat + the halt hooks ride unchanged"""
 
     def __init__(self, console, log, on_spawn=None, on_close=None,
-                 is_halted=None):
+                 is_halted=None, records=None):
         self.console = console
         self.log = log
         self.on_spawn = on_spawn
         self.on_close = on_close
         self.is_halted = is_halted
+        self.records = records          # the fleet 's shared run record ( the seat 's context save )
 
     def _kill_now(self, proc):
         try:
@@ -780,7 +836,7 @@ class Runner:
                                           # spawn window : kill it now
         out_text, err_text = "", ""
         if opts.live:
-            self.console.line("--- %d ---" % idx)
+            self.console.line("%s %s" % (boxed(idx), command))
             pair = opts.pair
             drained = []
 
@@ -807,28 +863,40 @@ class Runner:
         if self.on_close is not None:
             self.on_close(proc)
         secs = time.time() - start
-        head = "cmd %s : %s" % (boxed(idx), command)
-        tail = "cmd %s exit %d ( %.2fs )" % (boxed(idx), code, secs)
+        close = "%sexit %d ( %.2fs )" % (boxed(idx), code, secs)
         pair = opts.pair
-        if not opts.live:
-            self.console.rule(head)
-            for line in mark_text(out_text, pair).splitlines() or [""]:
-                self.console.line(line)
-            self.console.line("%s %s %s" % (Console.RULE, tail, Console.RULE))
+        if self.records is not None:
+            self.records.append((idx, command, code, secs))
+        if opts.live:
+            self.console.line(close)
+        else:
+            shown = mark_text(out_text, pair).splitlines()
+            if opts.err is None and err_text:   # the unredirected stderr rides
+                shown += mark_text(err_text, pair).splitlines()
+            digit = boxed(idx)
+            if not shown:
+                block = ["%s %s" % (digit, digit)]
+            elif len(shown) == 1:
+                block = ["%s %s %s" % (digit, shown[0], digit)]
+            else:
+                block = (["%s %s" % (digit, shown[0])] + shown[1:-1]
+                         + ["%s %s" % (shown[-1], digit)])
+            block.append(close)
+            self.console.block(block)
         if opts.out is not None:
-            self._boxed_file(opts.out, head, out_text, tail, pair)
+            self._boxed_file(opts.out, idx, command, out_text, close, pair)
         if opts.err is not None and err_text:
-            self._boxed_file(opts.err, head, err_text, tail, pair)
+            self._boxed_file(opts.err, idx, command, err_text, close, pair)
         self.log.append("cmd %d | exit %d | %.2fs | %s"
                         % (idx, code, secs, command))
         return code
 
-    def _boxed_file(self, path, head, body, tail, pair):
-        """the --out / --err file seat -- the SAME boxed view the console
-        shows ( the marked head , the marked body , the end box )"""
-        lines = ([mark_text(head, pair)] +
-                 mark_text(body, pair).splitlines() +
-                 ["%s %s %s" % (Console.RULE, tail, Console.RULE)])
+    def _boxed_file(self, path, idx, command, body, close, pair):
+        """the --out / --err file seat -- the RECORD form ( the command text
+        rides it : a file is the record , the console is the live context
+        -- the extreme-token split )"""
+        lines = (["%s %s" % (boxed(idx), mark_text(command, pair))]
+                 + mark_text(body, pair).splitlines() + [close])
         with open(path, "a", encoding="utf-8") as f:
             f.write("\n".join(lines) + "\n")
 
@@ -870,23 +938,25 @@ class Fleet:
         with self._procs_lock:
             self._procs.discard(proc)
 
-    def run(self, commands, opts, on_arrival=None):
+    def run(self, commands, opts, on_arrival=None, records=None):
         if not commands:
             return 0
         self._halted = False
         # THE 32d84cf ASK ( cut EVERY unneeded corner ) : the SINGLE-
         # command fleet ( the common invocation ) prints NO banner + NO
-        # tail -- the cmd 's own header + exit line answer the whole
-        # story ; the multi-command runs keep the PAR banner + the tail
+        # tail -- the cmd 's own block answers the whole story ; THE CHAT
+        # ASK ( the extreme-token round ) : the multi banner carries the
+        # count alone -- the lane-rides constant dies ( the exceptions
+        # speak : --no-upstream + the flag watch )
         single = len(commands) == 1
         if not single:
             if opts.no_upstream and opts.subagent is not None:
-                lane = "the flag watch rides ( --no-upstream )"
+                lane = " , the flag watch rides"
             elif opts.no_upstream:
-                lane = "no lane ( --no-upstream )"
+                lane = " , no lane ( --no-upstream )"
             else:
-                lane = "the upstream lane rides"
-            self.console.meta("( the fleet : %d command(s) in PAR , %s )"
+                lane = ""
+            self.console.meta("( fleet : %d cmds in PAR%s )"
                               % (len(commands), lane))
         stop = threading.Event()
         with ParkedPool(len(commands) + 1) as pool:
@@ -900,7 +970,7 @@ class Fleet:
             jobs = [pool.submit(
                         Runner(self.console, self.log,
                                self._track, self._untrack,
-                               lambda: self._halted).run,
+                               lambda: self._halted, records).run,
                         idx, command, opts)
                     for idx, command in enumerate(commands, 1)]
             codes = [job.result() for job in poll_jobs(jobs)]
@@ -909,12 +979,11 @@ class Fleet:
                 watcher.result()
         if self._halted:
             self.console.rule("the fleet STOPS -- the upstream arrived "
-                              "( exit %d , see meta_data.txt )" % SUBAGENT_STOP)
+                              "( exit %d )" % SUBAGENT_STOP)
             return SUBAGENT_STOP
         bad = next((c for c in codes if c != 0), 0)
         if not single:
-            self.console.line("the fleet : %d command(s) , exit %d"
-                              % (len(commands), bad))
+            self.console.line("fleet exit %d" % bad)
         return bad
 
     def _watch_flags(self, stop_event, opts):
@@ -924,10 +993,8 @@ class Fleet:
         own = Path(opts.subagent) / SUBAGENT_FLAG
 
         def _on_flag():
-            self.console.rule("the flag stands -- the subagent STOPS "
-                              "( meta_data.txt , exit %d )" % SUBAGENT_STOP)
-            self.console.meta("( a --no-upstream seat : the flag watch caught "
-                              "the arrival flag , no fetch needed )")
+            self.console.rule("the flag stands -- the seat STOPS "
+                              "( exit %d )" % SUBAGENT_STOP)
             self.halt()
 
         while not stop_event.is_set():
@@ -992,7 +1059,7 @@ class Interactive:
 
         pump = threading.Thread(target=_forward, daemon=True)
         pump.start()
-        self.console.line("--- intract ---")
+        self.console.line("intract : %s" % command)
         out_text = ""
         for line in proc.stdout:
             self.console.line(mark_text(line.rstrip("\n"), pair))
@@ -1002,11 +1069,12 @@ class Interactive:
         pump.join(timeout=5)
         secs = time.time() - start
         tail = "intract exit %d ( %.2fs )" % (code, secs)
+        self.console.line(tail)
         if opts.out is not None:
             head = "intract : %s" % command
             lines = ([mark_text(head, pair)] +
                      mark_text(out_text, pair).splitlines() +
-                     ["%s %s %s" % (Console.RULE, tail, Console.RULE)])
+                     [tail])
             with open(opts.out, "a", encoding="utf-8") as f:
                 f.write("\n".join(lines) + "\n")
         self.log.append("intract | exit %d | %.2fs | %s"
@@ -1023,89 +1091,136 @@ class Interactive:
 
 
 class SubagentSeat:
-    """the subagent 's own seat -- the tell banner ( the instructions the
-    agent reads off the console ) , the block check , the flag write"""
+    """the subagent 's own seat -- the tell banner ( once per agent : the
+    seat 's OWN session json rides the told-state -- THE CHAT ASK + the
+    b03a389/9e67de1/1a03567 EXTREME-TOKEN ASKS , the repeat spawns answer
+    ONE short line , no re-tell ) , the block check , the flag write , the
+    run record into context.md ( the tool saves its own numbers even when
+    the agent saves nothing ) ; THE dab70b6 REGISTRY : every seat registers
+    its dir in the MAIN session store -- the --domagent-saw sweep deletes
+    the seat jsons + clears the entries ( the subagents reset as fresh )"""
 
     def __init__(self, dir_path, console, log):
         self.dir = dir_path
         self.console = console
         self.log = log
 
+    def _load_seat(self):
+        """the seat 's own session json ( SURVIVES the spawns -- the domsaw
+        sweep owns its death , never the open )"""
+        try:
+            seat = json.loads((self.dir / SUBAGENT_SESSION)
+                              .read_text(encoding="utf-8"))
+            return seat if isinstance(seat, dict) else {}
+        except Exception:
+            return {}
+
+    def _save_seat(self, seat):
+        try:
+            tmp = (self.dir / SUBAGENT_SESSION).with_suffix(".json.tmp")
+            tmp.write_text(json.dumps(seat, ensure_ascii=False, indent=1),
+                           encoding="utf-8")
+            os.replace(tmp, self.dir / SUBAGENT_SESSION)
+        except Exception:
+            pass
+
+    def _register(self):
+        """THE dab70b6 ASK : the dir lands in the main store 's subagent
+        registry ( the domsaw sweep 's own map ) ; a lost concurrent
+        write re-registers at the seat 's next spawn"""
+        try:
+            data = json.loads(TASKS_FILE.read_text(encoding="utf-8"))
+            if not isinstance(data, dict):
+                data = {}
+        except Exception:
+            data = {}
+        seats = data.get("subagents") or []
+        if str(self.dir) in seats:
+            return
+        seats.append(str(self.dir))
+        data["subagents"] = seats
+        try:
+            tmp = TASKS_FILE.with_suffix(".json.tmp")
+            tmp.write_text(json.dumps(data, ensure_ascii=False, indent=1),
+                           encoding="utf-8")
+            os.replace(tmp, TASKS_FILE)
+        except Exception:
+            pass
+
     def open(self):
-        """the seat open : the dir + the tell banner + the context bootstrap
-        + the block check ( the shared flag standing = BLOCKED ) ; THE
-        2f0f96b SAW-DEDUP : the subagent 's own session json ( DIR/
-        cmd.session.context.json -- TRANSIENT , not a permanent one :
-        destroyed at the UNBLOCKED open , caught by the author 's
-        eb0ab1b *.session.context.json ignore pattern ) records what
-        this subagent already SAW --
-        the same arrival 's block prints ONCE ( the full tell + the
-        rule + the context note ) , the repeat spawns answer ONE
-        short line ( no re-tell , no re-note )"""
+        """the seat open : the register + the block check + the tell ( ONCE
+        per agent era -- the seat json 's told + the session stamp ; a fresh
+        session or a domsaw sweep re-tells ) ; the blocked spawn answers the
+        block alone ( a dying agent needs the exit state , not the seat
+        manual )"""
         self.dir.mkdir(parents=True, exist_ok=True)
         self.log.append("--subagent : the seat opens ( the log rides %s )"
                         % (self.dir / SUBAGENT_LOG))
-        path = self.dir / SUBAGENT_SESSION
+        self._register()
+        seat = self._load_seat()
         if SHARED_FLAG.exists():
-            try:
-                saw = json.loads(path.read_text(encoding="utf-8"))
-                if not isinstance(saw, dict):
-                    saw = {}
-            except Exception:
-                saw = {}
             arrival = (SHARED_FLAG.read_text(
                 encoding="utf-8", errors="replace").splitlines() or [""])[0]
-            if saw.get("block") == arrival:
+            if seat.get("block") == arrival:
                 self.console.meta("( the block stands [ seen ] -- exit %d )"
                                   % SUBAGENT_STOP)
                 return SUBAGENT_STOP
-            self._tell()
-            self.console.rule("the subagent BLOCKED -- the upstream arrived "
-                              "( meta_data.txt stands , exit %d )"
-                              % SUBAGENT_STOP)
-            self.console.meta("( the shared flag lives at the repo root ; a "
-                              "quiet fetch clears it -- the standing loop 's "
-                              "own cure )")
+            self.console.rule("the seat BLOCKED -- the upstream flag stands "
+                              "( exit %d )" % SUBAGENT_STOP)
+            self.console.meta("( save your context ; the flag clears at a "
+                              "quiet fetch )")
             self._note_context("BLOCKED at spawn -- the meta_data.txt "
                                "flag stood , the command never ran")
-            saw["block"] = arrival
-            try:
-                tmp = path.with_suffix(".json.tmp")
-                tmp.write_text(json.dumps(saw, ensure_ascii=False,
-                                          indent=1), encoding="utf-8")
-                os.replace(tmp, path)
-            except Exception:
-                pass
+            seat["block"] = arrival
+            self._save_seat(seat)
             return SUBAGENT_STOP
-        if path.exists():
-            path.unlink()   # the NOT-permanent lifecycle : the unblocked open destroys it
-        self._tell()
+        told = (seat.get("told")
+                and seat.get("session") == session_get("session"))
+        if told:
+            self.console.meta("( the seat stands [ told ] )")
+        else:
+            self._tell()
+            seat.update({"session": session_get("session"), "told": True,
+                         "block": None})
+            self._save_seat(seat)
         return 0
 
     def _tell(self):
-        """the TOLD part : the banner the agent reads + the context file it
-        is told to save everything into ( created with its own header if
-        absent )"""
+        """the TOLD part -- ONCE per agent era ( the chat ask : the old
+        shape re-told every spawn ) ; the paths r bare names ( the rule
+        line above carries the dir -- the absolute repeats died )"""
         self.console.rule("subagent : %s" % self.dir)
-        self.console.meta("( the seat : the log rides %s -- SAVE ALL YOU DO "
-                          "into %s : the findings , the edits , the numbers , "
-                          "the next steps )"
-                          % (self.dir / SUBAGENT_LOG,
-                             self.dir / SUBAGENT_CONTEXT))
-        self.console.meta("( the arrival cure : when the upstream lands the "
-                          "tool STOPS everything + writes %s -- yours + the "
-                          "shared flag at the repo root , so the other "
-                          "subagents block too )" % (self.dir / SUBAGENT_FLAG))
+        self.console.meta("( log : git.log -- SAVE ALL YOU DO into "
+                          "context.md : findings , edits , numbers , next "
+                          "steps )")
+        self.console.meta("( an upstream arrival stops you + writes "
+                          "meta_data.txt -- the shared flag blocks every "
+                          "subagent )")
         context = self.dir / SUBAGENT_CONTEXT
         if not context.exists():
             context.write_text(
                 "# context -- the subagent 's save-file ( the 61fc779 ask )\n\n"
                 "save EVERYTHING you do here : the findings , the edits , the "
                 "numbers , the next steps .\nthe tool logs the commands into "
-                "%s ; on an upstream arrival it stops you + writes %s ( yours "
-                "+ the shared flag at the repo root ) .\n" % (SUBAGENT_LOG,
-                                                             SUBAGENT_FLAG),
+                "%s + saves its own run records here ; on an upstream arrival "
+                "it stops you + writes %s ( yours + the shared flag at the "
+                "repo root ) .\n" % (SUBAGENT_LOG, SUBAGENT_FLAG),
                 encoding="utf-8")
+
+    def save_run(self, records):
+        """the tool 's own run record into context.md -- THE CHAT ASK ( the
+        ' u didnt save anything ' cure ) : the numbers land even when the
+        agent saves nothing ; one line per command , the next agent reads
+        the session-so-far"""
+        records = sorted(records or [])
+        if not records:
+            return
+        with open(self.dir / SUBAGENT_CONTEXT, "a", encoding="utf-8") as f:
+            f.write("\n## %s -- the run ( %d cmds )\n"
+                    % (time.strftime("%H:%M:%S"), len(records)))
+            for idx, command, code, secs in records:
+                f.write("- %s exit %d ( %.2fs ) : %s\n"
+                        % (boxed(idx), code, secs, command))
 
     def _note_context(self, note):
         """the 306cbf7 ask : the context file SAYS it was blocked / stopped --
@@ -1124,10 +1239,9 @@ class SubagentSeat:
         SHARED_FLAG.write_text(
             body + "( the shared flag -- a quiet fetch clears it )\n",
             encoding="utf-8")
-        self.console.rule("the subagent stops -- the upstream arrived")
-        self.console.meta("( %s + the shared flag written ; save your context "
-                          "into %s )" % (SUBAGENT_FLAG,
-                                         self.dir / SUBAGENT_CONTEXT))
+        self.console.rule("the seat STOPS -- the upstream arrived")
+        self.console.meta("( the flags written ; save your context into "
+                          "context.md )")
         self._note_context("STOPPED mid-run -- the upstream arrived , the "
                            "fleet was interrupted + blocked ( exit %d )"
                            % SUBAGENT_STOP)
@@ -1266,10 +1380,8 @@ class SetupLanes:
                   ("gdb", self._gdb), ("present", self._present)]
                  if self.install else [("present", self._present)])
         if not self.install:
-            self.console.meta("( --no-installdeps : the install lanes skip "
-                              "-- the presence probe alone ( the 94508a6 "
-                              "ask ) )")
-        self.console.meta("( setup : %s in PAR -- ONE ^C kills every child )"
+            self.console.meta("( --no-installdeps : the probe alone )")
+        self.console.meta("( setup : %s in PAR -- ONE ^C kills all )"
                           % " + ".join(name for name, _ in lanes))
         results, order = {}, [name for name, _ in lanes]
         with ParkedPool(len(lanes)) as pool:
@@ -1375,35 +1487,30 @@ class SetupLanes:
             _, _, err = tracked_run(
                 [sys.executable, "-m", "pip", "install", "-q", *want])
         lines = ["pip : %s" % (
-            "nothing to install -- every tool answers ( the b647e2e ask )"
+            "every tool answers -- nothing to install ( b647e2e )"
             if not want else
             "%s -- %s" % (", ".join(want), err.strip()[:200]))]
         if cf_tc is not None:
-            lines.append("clang-format : the TOOLCHAIN at %s -- %s ( the "
-                         "pip package + the PATH answer both skip )"
+            lines.append("clang-format : the toolchain %s -- %s ( pip + PATH skip )"
                          % (cf_tc, binary_banner(cf_tc)))
         elif cf_sys is not None:
-            lines.append("clang-format : the which-answered %s -- %s ( the "
-                         "pip package skips )"
+            lines.append("clang-format : %s -- %s ( pip skips )"
                          % (cf_sys, binary_banner(cf_sys)))
         elif module_answers("clang_format"):
             lines.append("clang-format : the pip wheel importable")
         else:
             lines.append("clang-format : NOT importable after the install")
         if cmake_sys is not None:
-            lines.append("cmake : the which-answered %s -- %s ( the pip "
-                         "package skips )"
+            lines.append("cmake : %s -- %s ( pip skips )"
                          % (cmake_sys, binary_banner(cmake_sys)))
         elif module_answers("cmake"):
             lines.append("cmake : the pip wheel importable")
         else:
             lines.append("cmake : NOT importable after the install")
         lines.append("py7zr : %s" % (
-            "the importable module ( the pip package skips -- the union "
-            "delivery 's 7z route )" if py7zr_ok
+            "importable ( the 7z route )" if py7zr_ok
             else ("the pip wheel importable" if module_answers("py7zr")
-                  else "NOT importable after the install ( the union "
-                       "delivery rides the plain zip fallback )")))
+                  else "NOT importable ( the delivery rides the zip fallback )")))
         return "\n".join(lines)
 
     def _keep_toolchain(self, path):
@@ -1429,9 +1536,8 @@ class SetupLanes:
                 ver = (out.strip().splitlines() or ["clang++"])[0]
                 self._keep_toolchain(tc)
                 self.log.append("setup clang | the toolchain rides ( %s )" % tc)
-                return ("clang : the AUTHOR 'S TOOLCHAIN at %s -- %s ; "
-                        "llvm-objdump yes -- the deb spell SKIPPED ( the "
-                        "strict gates ride %s )" % (tc, ver, cxx))
+                return ("clang : the toolchain %s -- %s + llvm-objdump "
+                        "( the deb spell skips )" % (tc, ver))
             lacking = ", ".join(n for n, p in
                                 (("clang++", cxx), ("llvm-objdump", objdump))
                                 if not p.exists())
@@ -1448,8 +1554,7 @@ class SetupLanes:
         cxx_sys, objdump_sys = (usable_binary("clang++"),
                                 usable_binary("llvm-objdump"))
         if cxx_sys is not None and objdump_sys is not None:
-            return ("clang : the which-answered pair rides -- %s + %s ( the "
-                    "deb spell skips , the b647e2e ask )"
+            return ("clang : %s + %s ( b647e2e -- the deb spell skips )"
                     % (binary_banner(cxx_sys), objdump_sys))
         entries = [("%s_%s_amd64" % (p, SETUP_DEB_VER),
                     "%s%s_%s_amd64.deb" % (SETUP_DEB_URL, p, SETUP_DEB_VER))
@@ -1491,8 +1596,7 @@ class SetupLanes:
         # the b647e2e ask : the system gdb answers -- the deb spell skips
         gdb_sys = usable_binary("gdb")
         if gdb_sys is not None:
-            return ("gdb : the which-answered %s -- %s ( the deb spell "
-                    "skips , the b647e2e ask )"
+            return ("gdb : %s -- %s ( b647e2e )"
                     % (gdb_sys, binary_banner(gdb_sys)))
         entries = [(key, "%s%s%s" % (SETUP_GDB_URL, sub, fn))
                    for key, fn, sub in SETUP_GDB_DEBS]
@@ -1519,11 +1623,9 @@ class SetupLanes:
             found[name] = subprocess.run(["which", name], capture_output=True,
                                           text=True).stdout.strip()
         lines = ["%s : %s" % (n, f or "NOT on PATH") for n, f in found.items()]
-        lines.append("7z : the py7zr python route importable ( the union "
-                     "delivery 's 7z form )"
+        lines.append("7z : py7zr importable ( the delivery 's 7z form )"
                      if module_answers("py7zr")
-                     else "7z : py7zr NOT importable ( the pip lane installs "
-                          "it -- the union delivery rides the zip fallback "
+                     else "7z : py7zr NOT importable ( the zip fallback "
                           "meanwhile )")
         for name, path in (("gdb", "/tmp/gdb13/root/usr/bin/gdb"),
                            ("llvm-objdump",
@@ -1625,9 +1727,8 @@ class CommitProtocol:
             for job in poll_jobs(list(jobs)):
                 runs[jobs[job]] = job.result()
         bad = [f for f in changed if runs[f].returncode != 0]
-        self.console.line("clang-format --style=LLVM : %d changed files ( "
-                          "parallel , %d workers )%s"
-                          % (len(changed), min(16, len(changed)),
+        self.console.line("clang-format : %d file(s)%s"
+                          % (len(changed),
                              " -- FAILED on: " + ", ".join(bad) if bad else ""))
 
     def report_and_merge(self):
@@ -1641,16 +1742,15 @@ class CommitProtocol:
         report = git(self.repo, "log", "HEAD..origin/%s" % branch, "--stat",
                      "--format=%n=== %h %ad ===%n%B", "--date=short")
         if report.stdout.strip():
-            self.console.line(report.stdout.strip())
+            self.console.line(trim_report(report.stdout.strip()))
             merge = git(self.repo, "merge", "origin/%s" % branch, "-m",
                         "merge origin/%s ( the upstream ask batch -- the "
                         "messages + the files changed reported above ) : the "
                         "pull is in , the session rides on top" % branch)
             if merge.returncode != 0:
                 git(self.repo, "merge", "--abort")
-                self.console.meta("( the upstream MERGE conflicts -- aborted "
-                                  ", the manual handling takes the next step ; "
-                                  "the local commit below still lands )")
+                self.console.meta("( the merge CONFLICTS -- aborted ; the "
+                                  "local commit still lands )")
             else:
                 # THE 32d84cf ASK ( the token economy ) : the MERGED batch
                 # marks the tip -- the post-commit check does NOT re-print
@@ -1662,7 +1762,7 @@ class CommitProtocol:
             # rides the same saw-map ( once per quiet era )
             if session_saw("upstream") != "quiet":
                 session_saw("upstream", "quiet")
-                self.console.meta("( ○ nothing new upstream )")
+                self.console.meta("( ○ upstream quiet )")
 
     def zip_repo(self, out_path):
         """the backup zip walker ( .git INCLUDED -- the recovery vehicle ;
@@ -1711,9 +1811,8 @@ class CommitProtocol:
         tc_cf = toolchain_binary(toolchain_dir(), "clang-format")
         clang_bin = tc_cf or self.pip_tool("clang-format")
         if tc_cf is not None:
-            self.console.meta("( clang-format : the toolchain at %s rides "
-                              "the commit pass -- the pip fallback skips )"
-                              % tc_cf.parent)
+            self.console.meta("( clang-format : the toolchain %s rides -- pip "
+                              "skips )" % tc_cf.parent)
         if clang_bin:
             self.clang_format_changed(clang_bin)
         # THE e982be3 ASK : the session store 's persistent snapshot saves
@@ -1760,8 +1859,7 @@ class CommitProtocol:
         # the file delivery archive -- the newest backup PER REPO KEY
         # keeps , the previous-commit + the per-branch siblings sweep
         self._single_archive(new_sha)
-        self.console.line("the last protocol sha was %s ( the folder swept "
-                          "-- the 6a8af75 shape )" % old_sha)
+        self.console.line("( last protocol sha %s -- the folder swept )" % old_sha)
         files_changed = git(self.repo, "diff-tree", "--no-commit-id",
                              "--name-status", "-r", "HEAD")
         self.console.line("files changed this commit :")
@@ -1793,8 +1891,7 @@ class CommitProtocol:
         download.mkdir(parents=True, exist_ok=True)
         zip_path = download / ("%s_%s_backup.zip" % (REPO_NAME, new_sha))
         if refresh_only and zip_path.exists():
-            self.console.meta("( the %s backup already rides this sha -- the "
-                              "refresh skips )" % zip_path.name)
+            self.console.meta("( the backup rides this sha -- refresh skips )")
         else:
             self.zip_repo(zip_path)
             self.console.line("zipped %s" % zip_path)
@@ -1849,16 +1946,14 @@ class CommitProtocol:
             pending = git(self.repo, "log", "HEAD..origin/%s" % branch,
                           "--oneline")
             if not pending.stdout.strip():
-                self.console.meta("( the fetch loop answers nothing -- the "
-                                  "loop closes )")
+                self.console.meta("( the loop closes -- quiet )")
                 break
-            self.console.meta("( the loop : %d new upstream -- the report + "
-                               "the merge )" % len(
+            self.console.meta("( %d new -- the report + the merge )" % len(
                                    pending.stdout.strip().splitlines()))
             self.report_and_merge()
         else:
-            self.console.meta("( the fetch loop still busy after 8 rounds -- "
-                              "the manual handling continues )")
+            self.console.meta("( still busy after 8 -- the manual handling "
+                              "continues )")
         # THE d27b551 + e0745e1 ASKS : the single archive FORM -- the
         # finish refreshes the backup zip AT THE FINAL SHA only when the
         # newest backup does not already ride it ( a clean upstream merge
@@ -1880,13 +1975,11 @@ class CommitProtocol:
                     lines.append("- [ ] %s ( an OLD SESSION TASK -- may be "
                                  "outdated )" % t)
                 todo._save(lines)
-            self.console.line("moved %d undone task(s) to TODO.md ( the "
-                              "old-task marks )" % len(leftover))
+            self.console.line("moved %d undone task(s) to TODO.md" % len(leftover))
         try:
             TASKS_FILE.unlink()
-            self.console.meta("( the session store destroyed -- the "
-                              "persistent contents live in cmd.context."
-                              "json + TODO.md )")
+            self.console.meta("( the store destroyed -- the contents live in "
+                              "cmd.context.json + TODO.md )")
         except FileNotFoundError:
             pass
         self._single_archive(final_sha, refresh_only=True, quiet_ls=True)
@@ -1894,10 +1987,9 @@ class CommitProtocol:
         # the union over every repo 's newest backup zip ( the folder 's
         # newest-per-repo shape rides the _single_archive sweep )
         self._union_delivery()
-        self.console.line("THE SESSION-END FINISHED -- the loop context "
-                          "lives in %s/mjz_lib/graph/test/"
-                          "{CONTINUE,IMPORTANT,SESSION_SUMMARY,ALGO,TESTS,"
-                          "lessons,TODO}.md" % REPO_NAME)
+        self.console.line("THE SESSION-END FINISHED -- the context rides "
+                          "graph/test/{CONTINUE,IMPORTANT,SESSION_SUMMARY,"
+                          "ALGO,TESTS,lessons,TODO}.md")
         return 0
 
     def _union_delivery(self):
@@ -1986,8 +2078,7 @@ class CommitProtocol:
                 dead = download / other
                 if dead.exists():
                     dead.unlink()
-                    self.console.line("removed the other delivery form : "
-                                      "%s ( the one-form rule )" % other)
+                    self.console.line("removed %s ( the one-form rule )" % other)
         # THE 2f0f96b TOKEN ECONOMY : NO second listing here -- the
         # protocol run 's own _single_archive ls ( the 5ebbb9f ask )
         # already showed the dir , the delivery + verification lines
@@ -2071,7 +2162,10 @@ class GrepSeat:
             self.console.line("cmd.py : --grep pattern : %s" % exc)
             return 2
         root = Path(opts.cwd).resolve() if opts.cwd else Path.cwd()
-        self.console.rule("grep : %s ( under %s )" % (pattern, root))
+        if opts.cwd:
+            self.console.rule("grep : %s ( under %s )" % (pattern, root))
+        else:
+            self.console.rule("grep : %s" % pattern)
         matches = 0
         files = 0
         for path in sorted(root.rglob("*")):
@@ -2226,6 +2320,39 @@ def mark_upstream_seen(repo):
         session_saw("upstream", tip)
 
 
+def session_get(key):
+    """THE CHAT ASK ( the once-per-agent seat ) : the main store 's key
+    read -- the session STAMP the subagent seats match their told-state
+    against ( a fresh session re-tells )"""
+    try:
+        data = json.loads(TASKS_FILE.read_text(encoding="utf-8"))
+        if isinstance(data, dict):
+            return data.get(key)
+    except Exception:
+        pass
+    return None
+
+
+def session_update(key, value):
+    """the main store 's read-modify-write ( the dab70b6 subagent registry
+    rides it -- the domsaw sweep clears the entries ) ; atomic via the
+    tmp+replace spell"""
+    try:
+        data = json.loads(TASKS_FILE.read_text(encoding="utf-8"))
+        if not isinstance(data, dict):
+            data = {}
+    except Exception:
+        data = {}
+    data[key] = value
+    try:
+        tmp = TASKS_FILE.with_suffix(".json.tmp")
+        tmp.write_text(json.dumps(data, ensure_ascii=False, indent=1),
+                       encoding="utf-8")
+        os.replace(tmp, TASKS_FILE)
+    except Exception:
+        pass
+
+
 class BgSeat:
     """the --bg / --bg-log seats ( the b3a5dd1 wrap-what-u-do-often ask :
     every long compile this class of box runs rides the DETACHED nohup
@@ -2250,8 +2377,7 @@ class BgSeat:
         except Exception:
             pass
         self.console.rule("bg %d : %s" % (proc.pid, command))
-        self.console.meta("( the run is DETACHED -- poll : python3 "
-                          "mjz_lib/graph/test/cmd.py --bg-log )")
+        self.console.meta("( detached -- poll : cmd.py --bg-log )")
         self.log.append("bg %d | %s" % (proc.pid, command))
         return 0
 
@@ -2331,10 +2457,10 @@ class TaskSeat:
         lines = self._load()
         if lines is None:
             return 1
-        self.console.rule("the next task")
-        self.console.line(lines[0] if lines else "( the queue is empty )")
+        self.console.line("next : %s" % (lines[0] if lines
+                                         else "( the queue is empty )"))
         if len(lines) > 1:
-            self.console.meta("( %d more behind it )" % (len(lines) - 1))
+            self.console.meta("( %d more )" % (len(lines) - 1))
         return 0
 
     def add(self, texts, replace=False):
@@ -2343,9 +2469,8 @@ class TaskSeat:
             return 1
         lines += [t for t in texts if t.strip()]
         self._save(lines)
-        self.console.line("%s %d task(s) : %s" % (
-            "the queue is now" if replace else "queued",
-            len(lines), " ; ".join(lines)))
+        self.console.line("%s %d ( %d in the queue )" % (
+            "the queue is now" if replace else "queued", len(texts), len(lines)))
         self.log.append("tasks %s | %d in the queue"
                         % ("set-all" if replace else "add", len(lines)))
         return 0
@@ -2494,8 +2619,8 @@ class NoteSeat:
 
     def reset(self):
         self._save([])
-        self.console.line("the notes store is reset ( the history lives "
-                          "in the backups )")
+        self.console.line("the notes reset ( the history lives in the "
+                          "backups )")
         self.log.append("note reset")
         return 0
 
@@ -2690,13 +2815,22 @@ class App:
             watcher.join()
 
     def _open_session_store(self):
-        """THE 8eb927b LIFECYCLE : the session store is CREATED FRESH at
-        the open ( --setup / --start ) -- any previous one is destroyed ,
-        its persistent contents live in cmd.context.json + TODO.md ( the
-        finish seat saved them there )"""
-        TaskSeat(self.console, self.log)._save([])
-        self.log.append("the session store opens fresh ( cmd.session."
-                        "context.json )")
+        """THE 8eb927b LIFECYCLE + THE CHAT ASK ( the once-per-agent tell )
+        : the session store is CREATED FRESH at the open ( --setup /
+        --start ) -- any previous one is destroyed , its persistent
+        contents live in cmd.context.json + TODO.md ( the finish seat
+        saved them there ) ; the fresh SESSION STAMP rides it -- the
+        subagent seats match their told-state against the stamp ( a new
+        session = a new agent era = the tells ride again )"""
+        payload = {"tasks": [], "session": time.strftime("%Y%m%d%H%M%S")}
+        tmp = TASKS_FILE.with_suffix(".json.tmp")
+        try:
+            tmp.write_text(json.dumps(payload, ensure_ascii=False, indent=1),
+                           encoding="utf-8")
+            os.replace(tmp, TASKS_FILE)
+        except Exception:
+            pass
+        self.log.append("the session store opens fresh ( the stamp rides )")
 
     def seat_start(self, opts):
         """the --start ( THE 5c5e195 COMBINE ) : the thin open IS the full
@@ -2716,7 +2850,7 @@ class App:
         toolchain in the LLVM lane"""
         self.log.clear()
         self._open_session_store()
-        self.console.rule("setup : the log cleared , the upstream pull")
+        self.console.rule("setup : the log cleared , the pull")
         self.upstream.check()
         self.log.append("--setup : the session opens ( the log cleared , the "
                         "upstream pulled )")
@@ -2738,11 +2872,10 @@ class App:
             self.console.meta("( IMPORTANT.md unreadable : %s -- the "
                               "must-read print skips )" % exc)
             return
-        self.console.rule("the IMPORTANT.md ( the must-read , printed by "
-                          "default , no need to read it again after seeing this  )")
+        self.console.rule("IMPORTANT.md ( the must-read -- printed once per session )")
         for line in lines:
             self.console.line(line)
-        self.console.line("%s the IMPORTANT.md end ( %d lines ) %s"
+        self.console.line("%s the end ( %d lines ) %s"
                           % (Console.RULE, len(lines), Console.RULE))
         self.log.append("setup : IMPORTANT.md printed ( %d lines )" % len(lines))
 
@@ -2775,8 +2908,7 @@ class App:
         lane in the abither thread ) ; --installdeps ( the 94508a6 ask )
         lands the tool lanes FIRST , then the commands run"""
         if opts.installdeps:
-            self.console.rule("installdeps : the tool lanes land first "
-                              "( the 94508a6 ask )")
+            self.console.rule("installdeps : the lanes land first")
             rc = SetupLanes(self.console, self.log,
                             toolchain=toolchain_dir(opts.toolchain)).run()
             if rc:
@@ -2786,18 +2918,15 @@ class App:
     def seat_intract(self, opts):
         """the --intract seat ( the author 's 10719c2 ask ) : ONE interactive
         command -- the stdin forwarded to the child + the output streamed
-        live ; the upstream lane rides alongside ( an arrival REPORTS ,
-        never halts a live session -- the stop is the subagent seats ' own )"""
-        self.console.rule("intract : one child , the stdin forward + the "
-                          "live output")
-        self.console.meta("( the seat : ONE command -- the single child owns "
-                          "the stdin forward ; the output streams live ; ^C "
-                          "reaches the child through the tty 's own group )")
+        live ; THE EXTREME-TOKEN CUT : the seat 's own rule + meta died --
+        the runner 's own open line ( ` intract : <cmd> ` ) + the close
+        line answer the whole story ; the upstream lane rides alongside
+        ( an arrival REPORTS , never halts a live session -- the stop is
+        the subagent seats ' own )"""
         stop = threading.Event()
         watcher = None
         if opts.no_upstream:
-            self.console.meta("( the lane off -- --no-upstream , the pure "
-                              "passthrough )")
+            self.console.meta("( no lane -- --no-upstream )")
         else:
             watcher = threading.Thread(
                 target=self.upstream.watch, args=(stop,), daemon=True)
@@ -2813,7 +2942,9 @@ class App:
         """the --subagent=DIR seat ( the 61fc779 ask ) : the tell banner +
         the block check + the fleet with the arrival-stop ( the lane 's
         on_arrival writes the flags + halts the fleet ; --no-upstream
-        swaps the lane for the local flag watch )"""
+        swaps the lane for the local flag watch ) ; THE CHAT ASK : the
+        fleet 's run record saves into the seat 's context.md ( the
+        numbers survive even a save-nothing agent )"""
         seat = SubagentSeat(Path(opts.subagent).resolve(), self.console,
                             self.log)
         rc = seat.open()
@@ -2828,7 +2959,11 @@ class App:
             seat.flag_upstream(report)
             self.fleet.halt()
 
-        return self.fleet.run(opts.run, opts, on_arrival=_on_arrival)
+        records = []
+        rc = self.fleet.run(opts.run, opts, on_arrival=_on_arrival,
+                            records=records)
+        seat.save_run(records)
+        return rc
 
     def seat_upstream(self, opts):
         """no args : just the upstream check"""
@@ -2836,15 +2971,18 @@ class App:
         return 0
 
     def seat_domagent_saw(self, opts):
-        """the --domagent-saw seat ( the 867c638 ask ) : the dom 's wake-up
-        -- show the STORED arrival record ( the meta_data.txt the stopped
-        subagent left ) , the fresh upstream report ( the inspect ) , then
-        REMOVE the tag so the next subagent spawn runs unblocked ; the
-        standing loop 's correction rides after this seat"""
+        """the --domagent-saw seat ( the 867c638 ask + THE dab70b6 REFRESH
+        DESIGN ) : the dom 's wake-up -- show the STORED arrival record
+        ( the meta_data.txt the stopped subagent left ) , the fresh
+        upstream report ( the inspect ) , REMOVE the tag , + SWEEP the
+        subagent registry : every registered seat 's own session json
+        dies + the entries clear -- the subagents reset AS FRESH ( their
+        next spawn re-tells )"""
         self.log.append("--domagent-saw : the dom wakes ( the stored record "
-                        "+ the fresh inspect + the tag removal )")
+                        "+ the fresh inspect + the tag removal + the seats "
+                        "reset )")
         if SHARED_FLAG.exists():
-            self.console.rule("the stored arrival record ( %s )" % SHARED_FLAG)
+            self.console.rule("the stored arrival record")
             try:      # the 168e16e review : a quiet fetch can lift the tag
                 stored = SHARED_FLAG.read_text(
                     encoding="utf-8").splitlines()
@@ -2855,12 +2993,23 @@ class App:
                 self.console.line(line)
         else:
             self.console.meta("( no stored record -- no arrival tag stands )")
+        seats = session_get("subagents") or []
+        for seat_dir in seats:
+            try:
+                (Path(seat_dir) / SUBAGENT_SESSION).unlink()
+            except FileNotFoundError:
+                pass
+            except Exception:
+                pass
+        if seats:
+            session_update("subagents", [])
+            self.console.line("the seats reset : %d swept -- fresh tells "
+                              "at the next spawn" % len(seats))
         self.console.rule("the dom 's fresh inspect : the upstream")
         self.upstream.check()
         if SHARED_FLAG.exists():
             SHARED_FLAG.unlink()
-            self.console.line("( the tag removed -- the next subagent spawn "
-                             "runs unblocked )")
+            self.console.line("( the tag removed -- the seats unblock )")
         else:
             self.console.meta("( the tag stood no longer -- a quiet fetch had "
                              "already lifted it )")
@@ -3123,10 +3272,12 @@ def build_parser():
                    help="the thin session open : the log clear + the "
                         "upstream pull")
     p.add_argument("--live", action="store_true",
-                   help="stream each command as it runs ( --- N --- markers "
-                        "instead of the boxed view )")
+                   help="stream as it runs ( the ` ⑤ <cmd> ` open + the "
+                        "` ⑤exit ... ` close -- the live block can not be "
+                        "atomic , the boxed form is )")
     p.add_argument("--out", metavar="FILE",
-                   help="also write each command 's boxed output to FILE")
+                   help="also write each command 's output to FILE ( the "
+                        "RECORD form -- the command text rides it )")
     p.add_argument("--err", metavar="FILE",
                    help="also write each command 's stderr to FILE")
     p.add_argument("--mark", metavar="PAIR", default=None,
@@ -3143,9 +3294,11 @@ def build_parser():
     p.add_argument("--subagent", metavar="DIR",
                    help="the 61fc779 ask : the subagent 's own dir -- the "
                         "log rides DIR/git.log , the context tell rides "
-                        "DIR/context.md , an upstream arrival STOPS the "
-                        "fleet ( exit 75 ) + writes DIR/meta_data.txt + "
-                        "the shared flag ( the repo root ) so the other "
+                        "DIR/context.md ( ONCE per agent era -- the seat 's "
+                        "session json + the main store 's stamp ) , the tool "
+                        "saves its run record into context.md , an upstream "
+                        "arrival STOPS the fleet ( exit 75 ) + writes "
+                        "DIR/meta_data.txt + the shared flag so the other "
                         "subagents block too ; a quiet fetch clears it")
     p.add_argument("--no-upstream", action="store_true",
                    help="the 61fc779 off-switch : this run does NOT check "
@@ -3153,10 +3306,12 @@ def build_parser():
                         "subagent keeps the local flag watch so the "
                         "meta_data.txt block still stops it")
     p.add_argument("--domagent-saw", dest="domagent_saw", action="store_true",
-                   help="the 867c638 ask : the dom 's wake-up seat -- show "
-                        "the stored arrival record + the fresh upstream "
-                        "report , then remove the meta_data.txt tag so "
-                        "the next subagent spawn runs unblocked")
+                   help="the 867c638 + dab70b6 asks : the dom 's wake-up seat "
+                        "-- the stored arrival record + the fresh upstream "
+                        "report + the meta_data.txt tag removal + THE SEATS "
+                        "RESET ( every registered subagent 's session json "
+                        "swept , the entries cleared -- fresh tells at the "
+                        "next spawn )")
     p.add_argument("-g", "--grep", metavar="PATTERN", default=None,
                    help="the 0dfda7b ask : the repo grep WITHOUT a shell-out "
                         "-- the recursive regex search under the cwd ( --cwd "
@@ -3303,10 +3458,14 @@ THE SEATS ( one verb per call , the precedence finish > commit >
   --start                    the thin open : the log clear + the pull .
   --run "cmd" [ "cmd2" ...]  the fleet : the commands in PAR , the
                              upstream lane fetching alongside ( the report
-                             lands mid-run when the author pushes ) .
+                             lands mid-run when the author pushes ) ; THE
+                             RUN BLOCK : ` ⑤ <output> ⑤ ` +
+                             ` ⑤exit % ( %s ) ` -- atomic , the command
+                             text never echoes ( cmd.log keeps it ) .
   --intract "cmd"            the interactive seat ( the 10719c2 ask ) : ONE
                              child -- the stdin forwards to it , the output
-                             streams live ( --- intract --- markers ) , the
+                             streams live ( the ` intract : <cmd> ` open +
+                             the ` intract exit ... ` close ) , the
                              upstream lane riding alongside ( an arrival
                              REPORTS , a live session never halts ) . no
                              multi-command ( the single child owns the
@@ -3329,9 +3488,11 @@ THE SEATS ( one verb per call , the precedence finish > commit >
 
 THE RIDERS ( they ride ALONG any seat ) :
 
-  --out=FILE / --err=FILE    the boxed output / the stderr also land in
-                             the files ( appended , the same boxed view )
-  --live                     stream as it runs ( --- N --- markers )
+  --out=FILE / --err=FILE    the output / the stderr also land in the
+                             files ( appended , the RECORD form -- the
+                             command text rides the file view )
+  --live                     stream as it runs ( the ` ⑤ <cmd> ` open +
+                             the ` ⑤exit ... ` close )
   --mark=<pair>              the braket-pitfall cure : every [ and ] in the
                              shown/written output becomes the utf8 marker
                              ( default 【】 ) . cmd.log NEVER rides the mark
@@ -3342,9 +3503,10 @@ THE RIDERS ( they ride ALONG any seat ) :
                              --no--important spelling answers too )
   --subagent=DIR             the subagent seat ( the 61fc779 ask ) : the
                              agent 's OWN dir -- the log rides DIR/git.log
-                             , the tool TELLS it to save all it does into
-                             DIR/context.md , an upstream arrival STOPS
-                             everything ( exit 75 ) + writes
+                             , the tool TELLS it ( ONCE per agent era ) to
+                             save all it does into DIR/context.md + saves
+                             its own run record there , an upstream
+                             arrival STOPS everything ( exit 75 ) + writes
                              DIR/meta_data.txt + the shared flag ( the
                              repo root ) -- the OTHER subagents block on
                              it too ; a quiet fetch clears the shared flag
@@ -3352,10 +3514,11 @@ THE RIDERS ( they ride ALONG any seat ) :
                              fleet runs pure PAR ) ; a --no-upstream
                              subagent keeps the local flag watch so the
                              meta_data.txt block still stops it
-  --domagent-saw             the dom 's wake-up ( the 867c638 ask ) : show
-                             the stored arrival record + the fresh
-                             upstream report , then remove the tag so the
-                             next subagent spawn runs unblocked
+  --domagent-saw             the dom 's wake-up ( the 867c638 + dab70b6
+                             asks ) : the stored arrival record + the
+                             fresh upstream report + the tag removal +
+                             THE SEATS RESET ( the registered subagent
+                             jsons swept , fresh tells at the next spawn )
   --grep='<pattern>'         the 0dfda7b ask : the repo grep WITHOUT a
                              shell-out -- the recursive regex search under
                              the cwd ( --cwd= scopes the root ) , the walk
@@ -3560,7 +3723,7 @@ def main(argv=None):
         CHILDREN.kill_all()        # the chat ask : ONE ^C -- every spawned
         time.sleep(0.1)            # child 's WHOLE group dies ( the grace
         CHILDREN.kill_all()        # closes the spawn-window race )
-        console.line("( interrupted -- every child killed , the log stays )")
+        console.line("( ^C -- every child killed )")
         try:
             CommandLog().append("interrupted -- every child killed ( the "
                                 "one-^C sweep ) , the fleet stopped mid-run")

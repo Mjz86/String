@@ -11,6 +11,62 @@ title names the trap , the round tag names the session that hit it ,
 the body is the trap and the rule ( what to do next time ) . entries
 are never removed -- a trap 's value is its story , not its summary .
 
+THE EXTREME TOKEN ECONOMY + THE RUN SHAPE + THE DOMSAW REFRESH ( the
+chat + b03a389 + 9e67de1 + 1a03567 + bb0d372 + f47fba4 + dab70b6
+round , 2026-12-25 -- the author 's asks : " FOCOS EXTENSIVELY ON
+EXTREEM effient token use ... no ambigous masage , compact
+information , efiient delivery of semantic intent ! review every
+cmd.py string msg , also , try to make important md concice too ,
+maybe by moving stuff into lesson , not saying things that cmd.py
+automates " ) . THE RUN BLOCK ( his exact shapes ) : ` ⑤
+<output-portion> ⑤ ` + ` ⑤exit % ( %s ) ` -- the boxed digit opens ,
+the output portion rides between the ⑤s , the exit line closes ;
+the WHOLE block lands under ONE Console.lock hold ( Console.block )
+so a parallel fleet can never interleave a header into another
+command 's echoes ( his transcript showed ` ─── cmd ① ─── ` then
+` ─── cmd ④ ─── ` BEFORE ① 's output -- the old per-line locking
+let the fleet threads scramble the pieces ) ; the COMMAND TEXT never
+echoes on the console ( the caller just said it -- the #1
+already-said fact ; cmd.log + the --out RECORD form keep it ) ; the
+live form keeps ` ⑤ <cmd> ` on its open ( a streaming block can not
+be atomic , the ⑤ identifies the stream ) + the same ⑤exit close .
+THE TELL-ONCE : the subagent banner ( the log path , the
+save-into-context.md tell , the arrival-stop note ) printed on EVERY
+spawn ( his transcript showed the arrival-cure block 3 times ) --
+the seat 's OWN session json ( DIR/cmd.session.context.json ) now
+rides told + the session stamp : the repeat spawns answer ONE short
+line ( ` ( the seat stands [ told ] ) ` ) , a fresh session ( the
+main store 's stamp changes at --setup/--start ) or a domsaw sweep
+re-tells . THE DOMSAW REFRESH ( his design verbatim : " we specify
+all the dirs that suagents used in the main agents sesion jaon , and
+the domsaw will del all of the jasons and remove the subagent
+entries " ) : the main session store 's ` subagents ` registry
+collects every seat dir at spawn ; --domagent-saw deletes each seat
+json + clears the entries ( a lost concurrent registry write
+re-registers at the seat 's next spawn -- the registry is
+best-effort by design ) . THE RUN SAVE : the tool appends its own
+record into the seat 's context.md after every subagent fleet run (
+` - ① exit 0 ( 0.01s ) : echo 0 ` per command ) -- the numbers
+survive a save-nothing agent ( his " u didnt save anything :(" ) .
+THE REPORT CAP : a snapshot commit 's 500-line diffstat flooded the
+context -- trim_report caps the per-commit file lines at 60 ( the
+message + the files-changed summary always ride , the full list
+stays one ` git log --stat ` away ) . THE MESSAGE AUDIT : every
+console string re-cut lean -- the quiet line `( ○ upstream quiet )`
+, the fleet banner `( fleet : N cmds in PAR )` ( the lane-rides
+constant died , the --no-upstream exceptions speak ) , the tail
+`fleet exit %d` , the IMPORTANT.md print rule trimmed , the setup
+lane lines shortened , the stderr rides the block when --err does
+not redirect it ( a failing command 's error was invisible on the
+console -- the exit line alone answered ) . IMPORTANT.md ITSELF
+condensed 227 -> ~80 lines ( the flag reference died -- --help
+answers it ; the automated things unstated -- the upstream checks ,
+the archive mechanics ; the bracket pitfall one line -- enough for
+--mark to get used ) , the detail moved HERE . THE RULE : every new
+print says something NEW or dies ; the already-said stays silent (
+the saw-map seats ) ; a message is concise + informative + user
+friendly or it gets re-cut same-session .
+
 THE EVERY-LANE INSTALL SKIP + THE RELATIVE-SYMLINK FARM ( the b647e2e
 round , 2026-12-25 -- the author 's ask " everything that is already
 installed and awnsered by which , if haviing a usable version ,

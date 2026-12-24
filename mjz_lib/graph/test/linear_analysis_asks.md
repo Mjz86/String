@@ -4162,3 +4162,105 @@ asks , paid same-session ) :
   the PAR banner + the tail + the boxed digits ( cmd ① / cmd ② ) ;
   the quiet line prints ONCE per era then SILENT ; the setup lanes
   = the rule line + the result text alone .
+
+## the extreme-token + run-shape + domsaw-refresh round ( 2026-12-25 ,
+the twenty-seventh session -- the chat asks ( the atomic run block +
+the once-per-agent tell + the " u didnt save anything " cure + the
+{"tasks":[]} disappointment ) + the b03a389 + 9e67de1 + 1a03567 asks
+" what i meant by not saving anything was , that in the previous
+session we tried to minimize the token use/penelty of cmd.py by
+adding context to not repet already said facts , and , also i told
+about making massges concice but it was not preformed extensivly ,
+i want u to now FOCOS EXTENSIVLY ON EXTREEM effient token use " +
+the dab70b6 domsaw design " btw , to make the subagent domsaw
+refresh work , we specify all the dirs that suagents used in the
+main agents sesion jaon , and the domsaw will del all of the jasons
+and remove the subagent entries " + the bb0d372 + f47fba4 EXTENSION
+" review every cmd.py string msg , also , try to make important md
+concice too , maybe by moving stuff into lesson , not saying
+things that cmd.py automates " + the 5a10260 empty rider + the
+faa7aa6 snapshot merge , paid same-session )
+
+THE RUN BLOCK ( the chat ask , HIS EXACT SHAPES ) : " only type ⑤
+<output-portion> ⑤ , and for the finish write ⑤exit % ( %s ) " --
+the boxed digit opens , the output portion rides between the ⑤s ,
+the exit line closes ; THE ATOMICITY ( " other than the seperators
+not being transactional/atomically put from echos " ) : the WHOLE
+block lands under ONE Console.lock hold ( the new Console.block
+seat ) -- the old per-line locking let the fleet threads scramble
+the pieces ( his transcript : ` ─── cmd ① ─── ` then ` ─── cmd ④
+─── ` printed BEFORE ① 's output ) ; the COMMAND TEXT never echoes
+on the console ( the caller just said it -- the #1 already-said
+fact ; cmd.log + the --out RECORD form keep it ) ; the live form
+rides ` ⑤ <cmd> ` + the same ⑤exit close ( a streaming block can
+not be atomic , the ⑤ identifies the stream ) ; the unredirected
+stderr now rides the block ( a failing command 's error was
+invisible on the console before ) .
+
+THE TELL-ONCE ( the chat ask : " that dumb , unspecific and
+uninformative 'the arrival cure' massgae [ prints ] multiple times
+... session info should have cught to be only said once per agent
+, ( or if the session was reset using dom-saw , the subagents get
+reset as fresh ) " ) : the seat 's OWN session json (
+DIR/cmd.session.context.json ) now rides ` told ` + the main store
+'s SESSION STAMP ( the --setup/--start open writes a fresh one ) --
+the repeat spawns answer ONE short line ` ( the seat stands [ told
+] ) ` ; the old lifecycle ( destroyed at every unblocked open )
+RETIRED -- the json survives the spawns , the domsaw sweep owns
+its death ; the BLOCKED spawn answers the block alone ( the rule +
+one meta + the seen-dedup short line -- the full tell died on the
+blocked path : a dying agent needs the exit state , not the seat
+manual ) ; the tell itself re-cut concise ( the paths r bare names
+-- the rule line carries the dir once , the absolute repeats died
+) .
+
+THE DOMSAW REFRESH ( the dab70b6 design , verbatim ) : " we
+specify all the dirs that suagents used in the main agents sesion
+jaon , and the domsaw will del all of the jasons and remove the
+subagent entries " -- the main session store 's ` subagents `
+registry collects every seat dir at the spawn ( the
+read-modify-write seat , a lost concurrent write re-registers at
+the seat 's next spawn ) ; --domagent-saw deletes every registered
+seat json + clears the entries + answers ONE sweep line (
+" the seats reset : N swept -- fresh tells at the next spawn " ) .
+
+THE RUN SAVE ( the " u didnt save anything :(" cure ) : every
+subagent fleet run appends the tool 's OWN record into the seat 's
+context.md -- ` ## HH:MM:SS -- the run ( N cmds ) ` + ` - ① exit
+0 ( 0.00s ) : echo 0 ` per command ( the numbers survive a
+save-nothing agent , the next agent instance reads the
+session-so-far ) .
+
+THE EXTREME AUDIT ( the b03a389 + bb0d372 + f47fba4 asks ) : every
+console string re-cut lean -- the quiet ` ( ○ upstream quiet ) ` ;
+the fleet banner ` ( fleet : N cmds in PAR ) ` ( the lane-rides
+constant died -- the --no-upstream exceptions speak ) ; the tail
+` fleet exit %d ` ; the intract seat 's own rule + meta DIED ( the
+runner 's open ` intract : <cmd> ` + the close ` intract exit % (
+%s ) ` answer -- the console close line is NEW , it never printed
+before ) ; the IMPORTANT.md print rule + the end line ; the setup
+lane lines ; the commit/finish metas ; the dom-saw seat ; the
+task/todo/note/grep/bg seats ; TRIM_REPORT caps the reports '
+per-commit diffstat at 60 file lines + ` ... +N more file(s) ` (
+the faa7aa6 516-file flood -> 70 lines ; the message + the
+files-changed summary always ride ; the full list stays one ` git
+log --stat ` away ) . IMPORTANT.md itself CONDENSED 227 -> 82
+lines ( the flag reference died -- --help answers it ; the
+automated things unstated ; the bracket pitfall one line ) -- the
+full detail moved into lessons.md 's newest entry .
+
+THE TASK QUEUE ( the {"tasks":[]} disappointment ) : the session
+dogfooded --set-tasks -- the five round tasks queued at the open ,
+worked , + cleared as done .
+
+THE PROBES ( all green ) : the staggered-sleep fleet ( 5 cmds
+finishing out of order ⑤ ① ③ ④ ② ) -- every block WHOLE , no
+interleaving ; the multiline wrap ( ` ① line1 / line2 / line3 ① `
+) + the empty ( ` ② ② ` ) + the failing ( ` ③ out / err ③ ` +
+` ③exit 3 ` ) shapes ; the live open/close pair ; the --out RECORD
+form ( the command rides the file ) ; the mark pass ( ` #x# y ` )
+; SPAWN1 the full tell -> SPAWN2 ` ( the seat stands [ told ] ) `
+-> DOMSAW the sweep -> SPAWN the full tell again -> the stamp
+change the re-tell too ; the BLOCKED pair ( the 2-line block + the
+seen short line , exit 75 ) ; the run records in context.md ; the
+516-file flood -> 70 lines .

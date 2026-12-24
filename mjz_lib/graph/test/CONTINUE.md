@@ -1,4 +1,4 @@
-# CONTINUE -- next-session state ( fix branch , THE TWENTY-SIXTH SESSION PAID : the delivery-verification round ( the 8010e1f " it didnt have minijzc tho " ask -- the box 's delivery.7z proven byte-complete , the transport the loss 's seat , THE VERIFICATION SEAT in every finish ) + THE TOKEN ECONOMY ( the 020dce2 + 2f0f96b + 478173e + 3d2a27b asks -- the saw-map , the quiet dedup , the subagent saw-dedup via its own transient cmd.session.context.json , the TUI dedup , the listing trim , all probed green ) ; THE TWENTY-FIFTH before it : the file-delivery-archive round ( the 6a8af75 ask -- the download-dir 3-item shape , the e0745e1 never-sweep rule retired ) ; THE TWENTY-FOURTH before it : the rating round + the author 's 15-ask live chain + THE MINIJZC TRI-BRANCH VENDOR ROUNDS ; the 22nd + 23rd sessions ' asks ALL PAID before it )
+# CONTINUE -- next-session state ( fix branch , THE TWENTY-SEVENTH SESSION PAID : the EXTREME-token + run-shape + domsaw-refresh round ( the chat asks + the b03a389 + 9e67de1 + 1a03567 + bb0d372 + f47fba4 + dab70b6 asks -- the atomic ` ⑤ out ⑤ ` + ` ⑤exit % ( %s ) ` block , the command text never echoes , the tell once per agent era + the seat json stamp , the main-store subagents registry + the domsaw sweep , the tool 's own run record into context.md , trim_report 's 60-line diffstat cap , every string re-cut , IMPORTANT.md 227 -> 82 lines via lessons.md ) ; THE TWENTY-SIXTH before it : the delivery-verification round ( the 8010e1f ask ) + the token economy ; THE TWENTY-FIFTH : the file-delivery-archive round ; the 24th : the rating + the 15-ask live chain + the minijzc vendor rounds )
 
 > **IMPORTANT.md IS A MUST READ -- EXAMINED FULLY , not a glance or a
 > 100-line view** ( the author 's 79deb7b ruling ) : every session starts
@@ -16,38 +16,34 @@ read this first , then ` git log --oneline -12 ` to see where we are .
   dependency -- THE AUTHOR then healed main himself ( 62a49c4 dropped
   the opt include on main too ) , the TODO item RETIRED .
 - THE cmd.py LIVE CHAIN ( every ask paid same-session -- the ledger 's
-  24th section carries the full payments ) : the umbrella is OPT-FREE
-  ( the s101 + minijz consumers carry direct includes -- the battery
-  18/0 + the minijz TU 0 ) ; REPO_NAME = REPO.name ( zero hardcoded
-  names , cmd.py serves ANY repo it rides in ) ; every commit
-  auto-archives a per-repo backup zip ( THE 6a8af75 FILE DELIVERY
-  ARCHIVE -- the download dir keeps the NEWEST backup PER REPO KEY
-  only , the previous-commit + per-branch siblings sweep ) ; the
-  finish unions every repo 's NEWEST backup into THE ONE delivery
-  ( delivery.7z / delivery.zip , never both ) ;
-  the short flags -r -i -c -f -s -g -t ; the --tui menu ( rides
-  ALONE ) ; the JSON log header ( header_end names where it ends ) ;
-  --new-todo / --del-todo ; the session task queue ( --next-task /
-  --set-task[s] / --set-all-tasks / --del-task -- cmd.session.context
-  .json , created at the open , destroyed at the finish , the undone
-  tasks migrate to TODO.md with the old-task marks ) ; the cross-
-  session notes ( --add-note --at / --view-notes / --del-note /
-  --reset-notes -- cmd.context.json TRACKED with the any-side-wins
-  conflict policy + the commit-time session_tasks snapshot ) ; the
+  24th section carries the earlier payments ) : REPO_NAME = REPO.name ;
+  every commit auto-archives a per-repo backup zip ( THE 6a8af75 FILE
+  DELIVERY ARCHIVE -- the download dir keeps the NEWEST backup PER
+  REPO KEY only ) ; the finish unions the newest backups into THE ONE
+  delivery ; the short flags -r -i -c -f -s -g -t ; the --tui menu ; the
+  JSON log header ; --new-todo / --del-todo ; the session task queue
+  ( --next-task / --set-task[s] / --set-all-tasks / --del-task ) ; the
+  cross-session notes ( --add-note --at / --view-notes / --del-note /
+  --reset-notes -- cmd.context.json TRACKED , any-side-wins ) ; the
   --bg / --bg-log detached lane ; --start IS --setup --no-important
   --no-installdeps ( the 5c5e195 combine ) ; THE TOKEN ECONOMY ( the
-  020dce2 + 2f0f96b + 32d84cf + 52f956f + 029a92b asks -- the
-  session store 's SAW-MAP : the upstream quiet lines print ONCE
-  per quiet era ( the check + the watch polls + the protocol line
-  ride the same map , the merged batch marks the tip so the
-  post-commit check never re-prints it ) , the subagent 's OWN
-  transient cmd.session.context.json dedups the block prints ( the
-  repeat spawns answer ONE short line ) , the TUI menu prints ONCE
-  + on the explicit empty pick , ONE download-dir listing per
-  protocol run , the single-command --run prints no fleet
-  banner/tail ; THE SEPARATORS : the UTF-8 shapes -- the rule ─── +
-  the banner ══ + the boxed digits ①②③ ( boxed ( ) , the log stays
-  numeric ) + the symbols ⚑ arrivals / ○ quiet ) .
+  020dce2 + 2f0f96b + 32d84cf + 52f956f + 029a92b asks -- the saw-map
+  , the quiet dedup , the TUI dedup , ONE listing per protocol run ,
+  the single-command --run prints no banner/tail ; the separators :
+  the rule ─── + the banner ══ + the boxed digits ①②③ + ⚑ / ○ ) ;
+  THE 27TH-SESSION EXTREME ROUND ( the chat + b03a389 + 9e67de1 +
+  1a03567 + bb0d372 + f47fba4 + dab70b6 asks -- see lessons.md 's
+  newest entry for the full mechanics ) : THE RUN BLOCK ` ⑤ out ⑤ `
+  + ` ⑤exit % ( %s ) ` -- ATOMIC ( Console.block ) , the command
+  text never echoes ( cmd.log + --out keep it ) , the live form ` ⑤
+  <cmd> ` + the ⑤exit close , the unredirected stderr rides the
+  block ; the subagent tell ONCE per agent era ( the seat json 's
+  told + the main store 's session stamp ; the domsaw sweep + a
+  fresh session re-tell ) ; the main-store ` subagents ` registry
+  ( the seat dirs collect at spawn , --domagent-saw sweeps the seat
+  jsons + clears the entries ) ; the tool 's own run record lands in
+  the seat 's context.md ; trim_report caps the per-commit diffstat
+  at 60 file lines ; every console string re-cut lean ).
 - THE MINIJZC VENDOR ROUNDS ( the 80e8897 ask , PAID on main / lox /
   qhi ) : the worktrees at /home/z/my-project/minijzc_{main,lox,qhi}
   ( the String siblings -- the SHARED download dir ) ; the vendor at
@@ -148,11 +144,11 @@ YOU ARE PICKING THIS UP AFTER A RESET . before anything : ` cmd.py
 session store created + the tool lanes ) , then IMPORTANT.md FULLY ,
 then this file , then ` git log --oneline -12 ` , then
 SESSION_SUMMARY.md , then the asks file 's LAST section ( the
-TWENTY-SIXTH session -- the delivery-verification round ; the
-TWENTY-FIFTH before it -- the file-delivery-archive round ; the
-TWENTY-FOURTH before it -- the rating + the live chain + the minijzc
-vendor rounds ) , ALGO 's def_linear_analysis_result_t entries ,
-TESTS 's s101 + minijz entries , lessons ' top entries . THE MODEL
+TWENTY-SEVENTH session -- the EXTREME-token + run-shape +
+domsaw-refresh round ; the TWENTY-SIXTH before it -- the
+delivery-verification round ; the TWENTY-FIFTH -- the
+file-delivery-archive round ) , ALGO 's def_linear_analysis_result_t
+entries , TESTS 's s101 + minijz entries , lessons ' top entries . THE MODEL
 IN ONE LINE : the words r the STATIC subgraph joins -- SEVEN faces
 compute them -- the criterion ( eager == fixpoint ) is STRUCTURAL .
 DO NOT re-litigate the closed seats . THE EVERY-FUNCTION SEAT IS
