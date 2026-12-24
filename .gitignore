@@ -29,5 +29,5 @@ tests/mainc.ilk
 tests/uvec
 *.pdb
 *.pch
-#
+mjz_lib/graph/test/cmd.log
 #
