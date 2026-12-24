@@ -32,20 +32,21 @@ MJZ_EXPORT
 //
 namespace mjz::graph_ns {
 
-template <version_t version_v, usable_index_range_c<version_v> interval_begin_t,
+template <version_t version_v = version_t{},
+          usable_index_range_c<version_v> interval_begin_t,
           usable_index_range_c<version_v> interval_end_t,
           class R2 = std::span<const uintlen_t>>
-MJZ_CX_FN treversal_result_t<version_v>
-calculate_natural_loops_with_header_given_dominance_intervals(
-    interval_begin_t &&interval_begin, interval_end_t &&interval_end,
-    const basic_forest_t<version_v, R2> &preds_of_node,
-    bool count_zero_sized_headers) noexcept {
+MJZ_CX_FN traversal_result_t<version_v>
+    calculate_natural_loops_with_header_given_dominance_intervals(
+        interval_begin_t &&interval_begin, interval_end_t &&interval_end,
+        const basic_forest_t<version_v, R2> &preds_of_node,
+        bool emit_the_empty_loop_for_non_header_block) noexcept {
   auto preds = preds_of_node.range();
-  treversal_result_t<version_v> ret{};
+  traversal_result_t<version_v> ret{};
   uintlen_t total_node_count = preds_of_node.node_count();
-  uintlen_t max_natual_loop_count = preds_of_node.edge_count();
-  ret.nodes_index.reserve(max_natual_loop_count);
-  ret.edges.reserve(total_node_count + max_natual_loop_count);
+  uintlen_t max_natural_loop_count = preds_of_node.edge_count();
+  ret.nodes_index.reserve(max_natural_loop_count);
+  ret.edges.reserve(total_node_count + max_natural_loop_count);
 
   auto dominates =
       is_superset_interval_of_fn<version_v>(interval_begin, interval_end);
@@ -85,7 +86,8 @@ calculate_natural_loops_with_header_given_dominance_intervals(
         ret.edges.push_back(pred);
       }
     }
-    if (ret.edges.size() == loop_start_offset && count_zero_sized_headers) {
+    if (ret.edges.size() == loop_start_offset &&
+        emit_the_empty_loop_for_non_header_block) {
       ret.nodes_index.push_back(loop_start_offset);
     }
     for (uintlen_t i : std::views::iota(loop_start_offset, ret.edges.size())) {
@@ -96,7 +98,7 @@ calculate_natural_loops_with_header_given_dominance_intervals(
   return ret;
 }
 
-template <version_t version_v,
+template <version_t version_v = version_t{},
           mutable_index_range_c<version_v> uninit_inner_most_loops_t,
           mutable_index_range_c<version_v> uninit_outer_most_loop_of_loop_t,
           mutable_index_range_c<version_v> uninit_nest_of_loop_t,

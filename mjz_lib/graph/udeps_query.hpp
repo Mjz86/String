@@ -21,15 +21,15 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 */
 
-#ifndef MJZ_SRC_GRAPH_udeps_FILE_
-#define MJZ_SRC_GRAPH_udeps_FILE_
-#include "bdeps.hpp"
+#ifndef MJZ_SRC_GRAPH_udeps_query_FILE_
+#define MJZ_SRC_GRAPH_udeps_query_FILE_
+#include "bdeps_query.hpp"
 MJZ_EXPORT
 //
 namespace mjz::graph_ns {
 
-template <version_t version_v>
-struct MJZ_trivially_relocatable uni_dependancy_node_base_t {
+template <version_t version_v = version_t{}>
+struct MJZ_trivially_relocatable uni_dependency_node_base_t {
   enum state_mask_e : uintlen_t {
     sentinel_v = 0b00,
     ready_v = 0b01,
@@ -39,27 +39,27 @@ struct MJZ_trivially_relocatable uni_dependancy_node_base_t {
     mask_width_v = 2,
   };
 
-  uintlen_t node_in_dgree_and_mask{ready_v};
+  uintlen_t node_in_degree_and_mask{ready_v};
 
-  MJZ_CX_FN uintlen_t in_dgree() const noexcept {
-    return node_in_dgree_and_mask >> mask_width_v;
+  MJZ_CX_FN uintlen_t in_degree() const noexcept {
+    return node_in_degree_and_mask >> mask_width_v;
   }
-  MJZ_CX_AL_FN uintlen_t inc_dgree() noexcept {
+  MJZ_CX_AL_FN uintlen_t inc_degree() noexcept {
     asserts(asserts.assume_rn, !is_sentinel());
-    node_in_dgree_and_mask += mask_v + 1;
-    return in_dgree();
+    node_in_degree_and_mask += mask_v + 1;
+    return in_degree();
   }
-  MJZ_CX_AL_FN uintlen_t dec_dgree() noexcept {
+  MJZ_CX_AL_FN uintlen_t dec_degree() noexcept {
     asserts(asserts.assume_rn, !is_sentinel());
-    node_in_dgree_and_mask -= mask_v + 1;
-    return in_dgree();
+    node_in_degree_and_mask -= mask_v + 1;
+    return in_degree();
   }
   MJZ_CX_FN state_mask_e state() const noexcept {
-    return state_mask_e(node_in_dgree_and_mask & mask_v);
+    return state_mask_e(node_in_degree_and_mask & mask_v);
   }
   MJZ_CX_FN void set_state(state_mask_e s) noexcept {
-    node_in_dgree_and_mask &= ~mask_v;
-    node_in_dgree_and_mask |= uintlen_t(s);
+    node_in_degree_and_mask &= ~mask_v;
+    node_in_degree_and_mask |= uintlen_t(s);
   }
 
   MJZ_CX_FN bool is_sentinel() const noexcept { return state() == sentinel_v; }
@@ -71,13 +71,13 @@ struct MJZ_trivially_relocatable uni_dependancy_node_base_t {
     return state() == active_v;
   }
   MJZ_CX_FN bool can_trigger() const noexcept {
-    return operator_and(!in_dgree(), is_ready());
+    return operator_and(!in_degree(), is_ready());
   }
   MJZ_CX_FN bool is_complete() const noexcept {
-    return operator_and(!in_dgree(), is_sentinel());
+    return operator_and(!in_degree(), is_sentinel());
   }
   MJZ_CX_FN bool is_unrecoverable() const noexcept {
-    return operator_and(in_dgree(), is_sentinel());
+    return operator_and(in_degree(), is_sentinel());
   }
 
   MJZ_CX_AL_FN void actively_trigger() noexcept {
@@ -85,23 +85,23 @@ struct MJZ_trivially_relocatable uni_dependancy_node_base_t {
     set_state(active_v);
     asserts(asserts.assume_rn, is_actively_triggered());
   }
-  MJZ_CX_AL_FN uintlen_t speculative_dec_dgree(bool &exeute) noexcept {
-    exeute &= !is_sentinel();
-    node_in_dgree_and_mask -=
-        bit_branchless_teranary(exeute, mask_v + 1, uintlen_t());
-    return in_dgree();
+  MJZ_CX_AL_FN uintlen_t speculative_dec_degree(bool &execute) noexcept {
+    execute &= !is_sentinel();
+    node_in_degree_and_mask -=
+        bit_branchless_teranary(execute, mask_v + 1, uintlen_t());
+    return in_degree();
   }
 
-  MJZ_CX_AL_FN bool speculative_actively_trigger(bool exeute) noexcept {
-    exeute &= can_trigger();
-    set_state(bit_branchless_teranary(exeute, active_v, state()));
-    return exeute;
+  MJZ_CX_AL_FN bool speculative_actively_trigger(bool execute) noexcept {
+    execute &= can_trigger();
+    set_state(bit_branchless_teranary(execute, active_v, state()));
+    return execute;
   }
-  MJZ_CX_FN bool speculative_error(bool exeute, auto &&) noexcept {
-    node_in_dgree_and_mask += bit_branchless_teranary(
-        operator_and(exeute, !in_dgree()), mask_v + 1, uintlen_t());
-    set_state(bit_branchless_teranary(exeute, sentinel_v, state()));
-    return !exeute;
+  MJZ_CX_FN bool speculative_error(bool execute, auto &&) noexcept {
+    node_in_degree_and_mask += bit_branchless_teranary(
+        operator_and(execute, !in_degree()), mask_v + 1, uintlen_t());
+    set_state(bit_branchless_teranary(execute, sentinel_v, state()));
+    return !execute;
   }
 
   MJZ_CX_AL_FN void passively_trigger() noexcept {
@@ -114,8 +114,8 @@ struct MJZ_trivially_relocatable uni_dependancy_node_base_t {
     set_state(sentinel_v);
   }
   MJZ_CX_FN bool error(auto &&) noexcept {
-    if (!in_dgree()) {
-      node_in_dgree_and_mask += mask_v + 1;
+    if (!in_degree()) {
+      node_in_degree_and_mask += mask_v + 1;
     }
     set_state(sentinel_v);
     return false;
@@ -127,16 +127,16 @@ struct MJZ_trivially_relocatable uni_dependancy_node_base_t {
   }
 };
 
-template <version_t version_v>
-struct MJZ_trivially_relocatable uni_dependancy_node_t
+template <version_t version_v = version_t{}>
+struct MJZ_trivially_relocatable uni_dependency_node_t
     : base_edges_ids_t<version_v>,
-      uni_dependancy_node_base_t<version_v> {
+      uni_dependency_node_base_t<version_v> {
   MJZ_CX_AL_FN mjz::bstr_ns::basic_str_t<version_v> format_node_state_direct(
       std::span<const uintlen_t> connections_list_) const noexcept {
     return mjz::bstr_ns::format_ns::format(
         bstr_ns::format_ns::fmt_litteral_ns::operator_fmt<
             version_v, "state({}),in_degree({}),connections({})">(),
-        intlen_t(this->state()), this->in_dgree(),
+        intlen_t(this->state()), this->in_degree(),
         this->get_connections(connections_list_));
   }
   MJZ_CX_AL_FN mjz::bstr_ns::basic_str_t<version_v>
@@ -144,7 +144,7 @@ struct MJZ_trivially_relocatable uni_dependancy_node_t
     return mjz::bstr_ns::format_ns::format(
         bstr_ns::format_ns::fmt_litteral_ns::operator_fmt<
             version_v, "state:{}\nin_degree:{}">(),
-        intlen_t(this->state()), this->in_dgree());
+        intlen_t(this->state()), this->in_degree());
   }
   MJZ_CX_FN mjz::bstr_ns::basic_str_t<version_v>
   basic_format_specs_formatted_pv_fn_(auto &&) const noexcept {
@@ -152,11 +152,11 @@ struct MJZ_trivially_relocatable uni_dependancy_node_t
   }
 };
 
-template <version_t version_v>
+template <version_t version_v = version_t{}>
 struct MJZ_maybe_trivially_relocatable basic_uni_dependency_graph_base_t {
   using node_id_t = base_node_id_t<version_v>;
-  using dependency_node_t = uni_dependancy_node_t<version_v>;
-  using dependency_base_t = uni_dependancy_node_base_t<version_v>;
+  using dependency_node_t = uni_dependency_node_t<version_v>;
+  using dependency_base_t = uni_dependency_node_base_t<version_v>;
   using dependency_edges_t = base_edges_ids_t<version_v>;
 
   static_assert(std::is_trivially_move_constructible_v<dependency_node_t>);
@@ -225,10 +225,10 @@ struct MJZ_maybe_trivially_relocatable basic_uni_dependency_graph_base_t {
     }
     MJZ_RAII_RELEASE {
       uintlen_t real_size = uintlen_t(apply_list_ptr - m.m_apply_list.data());
-      const bool plese_optimize_ = real_size <= m.m_apply_list.size();
-      asserts(plese_optimize_);
-      MJZ_JUST_ASSUME_(plese_optimize_);
-      if (plese_optimize_) {
+      const bool please_optimize_ = real_size <= m.m_apply_list.size();
+      asserts(please_optimize_);
+      MJZ_JUST_ASSUME_(please_optimize_);
+      if (please_optimize_) {
         m.m_apply_list.resize(real_size);
       }
     };
@@ -265,13 +265,13 @@ struct MJZ_maybe_trivially_relocatable basic_uni_dependency_graph_base_t {
       dependency_base_t &dep_node_ref =
           *static_cast<dependency_base_t *>(dependency_ptrs + dep_id.index());
       dependency_base_t dep_node = dep_node_ref;
-      bool exeute = dep_node.speculative_error(dep_node.is_sentinel(),
-                                               "premature completion");
-      exeute &= dep_node.speculative_dec_dgree(exeute) == 0;
+      bool execute = dep_node.speculative_error(dep_node.is_sentinel(),
+                                                "premature completion");
+      execute &= dep_node.speculative_dec_degree(execute) == 0;
       if (query_deps) {
-        exeute = dep_node.speculative_actively_trigger(exeute);
+        execute = dep_node.speculative_actively_trigger(execute);
         *apply_list_ptr = dep_id.index();
-        apply_list_ptr += exeute;
+        apply_list_ptr += execute;
       }
       dep_node_ref = dep_node;
     }
@@ -296,31 +296,31 @@ struct MJZ_maybe_trivially_relocatable basic_uni_dependency_graph_base_t {
   }
 
   MJZ_CX_FN success_t
-  make_edge_impl2(bool ret, node_id_t dependency_i, node_id_t dependant_i,
-                  uintlen_t extra_later_dependant) noexcept {
+  make_edge_impl2(bool ret, node_id_t dependency_i, node_id_t dependent_i,
+                  uintlen_t extra_later_dependent) noexcept {
     auto dep_node = dependency(dependency_i);
-    m.m_connections_list.edge_list_push_back(dep_node, dependant_i.index(),
-                                             extra_later_dependant);
+    m.m_connections_list.edge_list_push_back(dep_node, dependent_i.index(),
+                                             extra_later_dependent);
     dependency(dependency_i) = dep_node;
     return ret;
   }
   MJZ_CX_FN success_t make_edge_impl(node_id_t dependency_i,
-                                     node_id_t dependant_i,
-                                     uintlen_t extra_later_dependant) noexcept {
-    if (dependant_i == dependency_i)
+                                     node_id_t dependent_i,
+                                     uintlen_t extra_later_dependent) noexcept {
+    if (dependent_i == dependency_i)
       return false;
     if (dependency(dependency_i).is_sentinel()) {
-      return make_edge_impl2(true, dependency_i, dependant_i,
-                             extra_later_dependant);
+      return make_edge_impl2(true, dependency_i, dependent_i,
+                             extra_later_dependent);
     }
-    if (!dependency(dependant_i).is_sentinel()) {
-      dependency(dependant_i).inc_dgree();
-      return make_edge_impl2(true, dependency_i, dependant_i,
-                             extra_later_dependant);
+    if (!dependency(dependent_i).is_sentinel()) {
+      dependency(dependent_i).inc_degree();
+      return make_edge_impl2(true, dependency_i, dependent_i,
+                             extra_later_dependent);
     }
     return make_edge_impl2(
-        dependency(dependant_i).error("premature completion"), dependency_i,
-        dependant_i, extra_later_dependant);
+        dependency(dependent_i).error("premature completion"), dependency_i,
+        dependent_i, extra_later_dependent);
   }
 
   MJZ_CX_FN void edge_reserve_impl(uintlen_t extra_later) noexcept {
@@ -454,13 +454,13 @@ struct MJZ_maybe_trivially_relocatable basic_uni_dependency_graph_base_t {
                   this->dependency(node_id_t(i))
                           .get_connections(get_connections_view()) |
                       std::views::transform(
-                          [&](uintlen_t dependant_index) noexcept {
+                          [&](uintlen_t dependent_index) noexcept {
                             return tuple_t(
                                 itxt,
                                 bstr_ns::format_ns::fmt_litteral_ns::
                                     operator_fmt<version_v, " -> ">(),
                                 this->format_node_state_dot(
-                                    node_id_t(dependant_index)),
+                                    node_id_t(dependent_index)),
                                 ';');
                           }));
             }));
@@ -468,15 +468,15 @@ struct MJZ_maybe_trivially_relocatable basic_uni_dependency_graph_base_t {
 
   MJZ_CX_FN
   success_t make_edges(node_id_t dependency_i,
-                       std::span<const node_id_t> dependant_ids) noexcept {
+                       std::span<const node_id_t> dependent_ids) noexcept {
     if (!is_inbounds(dependency_i))
       return false;
-    uintlen_t extra_later = dependant_ids.size();
+    uintlen_t extra_later = dependent_ids.size();
     this->edge_reserve_impl(extra_later);
-    for (node_id_t dependant_i : dependant_ids) {
-      if (!is_inbounds(dependant_i))
+    for (node_id_t dependent_i : dependent_ids) {
+      if (!is_inbounds(dependent_i))
         return false;
-      if (!this->make_edge_impl(dependency_i, dependant_i, extra_later))
+      if (!this->make_edge_impl(dependency_i, dependent_i, extra_later))
         return false;
       extra_later--;
     }
@@ -484,25 +484,25 @@ struct MJZ_maybe_trivially_relocatable basic_uni_dependency_graph_base_t {
   }
 
   MJZ_CX_FN success_t make_edges(std::span<const node_id_t> dependency_ids,
-                                 node_id_t dependant_i) noexcept {
-    if (!is_inbounds(dependant_i))
+                                 node_id_t dependent_i) noexcept {
+    if (!is_inbounds(dependent_i))
       return false;
     this->edge_reserve_impl(dependency_ids.size());
     for (node_id_t dependency_i : dependency_ids) {
       if (!is_inbounds(dependency_i))
         return false;
-      if (!this->make_edge_impl(dependency_i, dependant_i, 0))
+      if (!this->make_edge_impl(dependency_i, dependent_i, 0))
         return false;
     }
     return true;
   }
 
   MJZ_CX_FN success_t make_edge(node_id_t dependency_i,
-                                node_id_t dependant_i) noexcept {
-    if (!is_inbounds(dependency_i) || !is_inbounds(dependant_i))
+                                node_id_t dependent_i) noexcept {
+    if (!is_inbounds(dependency_i) || !is_inbounds(dependent_i))
       return false;
     this->edge_reserve_impl(1);
-    return this->make_edge_impl(dependency_i, dependant_i, 0);
+    return this->make_edge_impl(dependency_i, dependent_i, 0);
   }
 
   MJZ_CX_FN node_id_t make_node(bool complete = false) noexcept {
@@ -584,7 +584,7 @@ struct MJZ_maybe_trivially_relocatable basic_uni_dependency_graph_base_t {
   template <class execute_resolution_wave_fnt>
   MJZ_CX_FN bool run_one_callback(
       execute_resolution_wave_fnt &&execute_resolution_wave_fn) noexcept
-    requires requires(std::span<const node_id_t> id_range) {
+    requires requires(node_id_view_t_<version_v> id_range) {
       { execute_resolution_wave_fn(std::move(id_range)) } noexcept;
     }
   {
@@ -596,7 +596,7 @@ struct MJZ_maybe_trivially_relocatable basic_uni_dependency_graph_base_t {
   MJZ_CX_FN uintlen_t run_all_callback(
       uintlen_t limit,
       execute_resolution_wave_fnt &&execute_resolution_wave_fn) noexcept
-    requires requires(std::span<const node_id_t> id_range) {
+    requires requires(node_id_view_t_<version_v> id_range) {
       { execute_resolution_wave_fn(std::move(id_range)) } noexcept;
     }
   {
@@ -641,4 +641,4 @@ struct MJZ_maybe_trivially_relocatable basic_uni_dependency_graph_base_t {
 
 } // namespace mjz::graph_ns
 
-#endif // MJZ_SRC_GRAPH_udeps_FILE_
+#endif // MJZ_SRC_GRAPH_udeps_query_FILE_

@@ -391,7 +391,8 @@ MJZ_EXPORT namespace mjz::bstr_ns::format_ns {
   template <version_t version_v, typename... Ts>
   MJZ_CX_AL_FN auto vformatln_to(auto &out, basic_string_view_t<version_v> fmt,
                                  Ts &&...args) noexcept {
-    return print_t<version_v>::vformat_to(out, fmt, std::forward<Ts>(args)...);
+    return print_t<version_v>::vformatln_to(out, fmt,
+                                            std::forward<Ts>(args)...);
   }
   template <typename... Ts>
   MJZ_CX_AL_FN auto formatln_to(auto &out, auto fmt, Ts &&...args) noexcept {
@@ -417,8 +418,8 @@ MJZ_EXPORT namespace mjz::bstr_ns::format_ns {
   MJZ_CX_AL_FN auto vformatlna_to(allocs_ns::alloc_base_ref_t<version_v> alloc,
                                   auto &out, basic_string_view_t<version_v> fmt,
                                   Ts &&...args) noexcept {
-    return print_t<version_v>::vformata_to(alloc, out, fmt,
-                                           std::forward<Ts>(args)...);
+    return print_t<version_v>::vformatlna_to(alloc, out, fmt,
+                                             std::forward<Ts>(args)...);
   }
   template <version_t version_v, typename... Ts>
   MJZ_CX_AL_FN auto formatlna_to(allocs_ns::alloc_base_ref_t<version_v> alloc,

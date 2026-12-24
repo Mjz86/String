@@ -29,6 +29,14 @@ MJZ_EXPORT
 //
 namespace mjz::graph_ns {
 
+using mjz::basic_index_range_t;
+using mjz::intlen_t;
+using mjz::pair_t;
+using mjz::success_t;
+using mjz::tuple_t;
+using mjz::uintlen_t;
+using mjz::version_t;
+
 using dummy_lambda_t = decltype([](auto &&...) noexcept {});
 template <typename T>
 concept random_access_iterator_c =
@@ -76,7 +84,7 @@ template <typename T, version_t version_v>
 concept mutable_index_range_c =
     mutable_index_range_exact_c<std::remove_cvref_t<T>, version_v>;
 
-template <version_t version_v, usable_index_range_c<version_v> R>
+template <version_t version_v = version_t{}, usable_index_range_c<version_v> R>
 MJZ_CX_FN std::vector<uintlen_t> range_bijective_inv(R &&index_range) noexcept {
   uintlen_t sz = std::ranges::size(index_range);
   std::vector<uintlen_t> inverse_index_range(sz, uintlen_t(-1));
@@ -89,11 +97,62 @@ MJZ_CX_FN std::vector<uintlen_t> range_bijective_inv(R &&index_range) noexcept {
   return inverse_index_range;
 }
 
-template <version_t version_v, usable_index_range_c<version_v> interval_begin_t,
+template <version_t version_v = version_t{}, index_range_of_c<version_v> R>
+MJZ_CX_FN uintlen_t make_view_vector_range(std::vector<uintlen_t> &vec,
+                                           R &&range_) noexcept {
+  uintlen_t old_sz = vec.size();
+  if constexpr (requires() {
+                  {
+                    vec.insert(vec.end(),
+                               std::ranges::begin(std::forward<R>(range_)),
+                               std::ranges::end(std::forward<R>(range_)))
+                  };
+                }) {
+    vec.insert(vec.end(), std::ranges::begin(std::forward<R>(range_)),
+               std::ranges::end(std::forward<R>(range_)));
+    return old_sz;
+  } else if constexpr (requires() {
+                         {
+                           vec.insert(vec.end(), std::ranges::begin(range_),
+                                      std::ranges::end(range_))
+                         };
+                       }) {
+    vec.insert(vec.end(), std::ranges::begin(range_), std::ranges::end(range_));
+    return old_sz;
+  }
+  if constexpr (requires() {
+                  { uintlen_t(std::ranges::size(range_)) };
+                }) {
+    vec.reserve(old_sz + uintlen_t(std::ranges::size(range_)));
+  }
+  std::ranges::copy(range_, std::back_inserter(vec));
+  return old_sz;
+}
+
+template <version_t version_v = version_t{}, index_range_of_c<version_v> R>
+MJZ_CX_FN std::vector<uintlen_t> make_view_vector_range(R &&range_) noexcept {
+  std::vector<uintlen_t> vec{};
+  make_view_vector_range<version_v>(vec, std::forward<R>(range_));
+  return vec;
+}
+
+template <version_t version_v = version_t{}, index_range_of_c<version_v> R>
+MJZ_CX_FN std::vector<uintlen_t> to_index_vec(R &&range_) noexcept {
+  return make_view_vector_range<version_v>(std::forward<R>(range_));
+}
+
+template <version_t version_v = version_t{}>
+MJZ_CX_FN std::vector<uintlen_t>
+    make_index_vector_range(const uintlen_t sz) noexcept {
+  return make_view_vector_range<version_v>(
+      std::views::iota(uintlen_t(0), uintlen_t(sz)));
+}
+template <version_t version_v = version_t{},
+          usable_index_range_c<version_v> interval_begin_t,
           usable_index_range_c<version_v> interval_end_t>
 MJZ_CX_FN auto
-is_superset_interval_of_fn(interval_begin_t &interval_begin,
-                           interval_end_t &interval_end) noexcept {
+    is_superset_interval_of_fn(interval_begin_t &interval_begin,
+                               interval_end_t &interval_end) noexcept {
   return [&interval_begin, &interval_end](uintlen_t dom,
                                           uintlen_t sub) noexcept -> bool {
     if (interval_begin[dom] == 0 || interval_begin[sub] == 0)
@@ -103,7 +162,23 @@ is_superset_interval_of_fn(interval_begin_t &interval_begin,
   };
 };
 
-template <version_t version_v> struct basic_iota_forest_t {
+template <version_t version_v = version_t{},
+          usable_index_range_c<version_v> interval_begin_t,
+          usable_index_range_c<version_v> interval_end_t>
+MJZ_CX_FN auto
+    is_superset_forward_interval_of_fn(interval_begin_t interval_begin_,
+                                       interval_end_t interval_end_) noexcept {
+  return [interval_begin = std::forward<interval_begin_t>(interval_begin_),
+          interval_end = std::forward<interval_end_t>(interval_end_)](
+             uintlen_t dom, uintlen_t sub) noexcept -> bool {
+    if (interval_begin[dom] == 0 || interval_begin[sub] == 0)
+      return false;
+    return interval_begin[dom] <= interval_begin[sub] &&
+           interval_end[dom] >= interval_end[sub];
+  };
+};
+
+template <version_t version_v = version_t{}> struct basic_iota_forest_t {
   basic_index_range_t<version_v> edges_index{};
   basic_index_range_t<version_v> nodes_index_index{};
 };
@@ -222,7 +297,7 @@ template <mutable_index_iter_c iter_t> struct word_call_stack_t {
     return abs_object<T>(offset + base_pointer);
   };
 
-  // the storage is untouched so refrences in T r valid until next push
+  // the storage is untouched so references in T r valid until next push
   template <class T> MJZ_CX_FN T pop_object() noexcept {
     return object<T>(sized_pop(sizeof(T) / sizeof(uintlen_t *)));
   }
@@ -247,6 +322,10 @@ struct basic_dedup_worklist_t {
   uintlen_t head{};
   uintlen_t tail{};
 
+  MJZ_CX_FN void clear() noexcept {
+    while (size())
+      pop_next();
+  }
   MJZ_CX_FN bool push(const uintlen_t index) noexcept {
     if (at_(index) & 1)
       return false;
@@ -307,6 +386,12 @@ struct basic_once_worklist_t {
   MJZ_CX_FN uintlen_t max_size() const noexcept {
     return std::ranges::size(data);
   }
+  MJZ_CX_FN void clear() noexcept {
+    for (uintlen_t i : std::views::iota(uintlen_t{}, tail)) {
+      at_(std::exchange(at_(i), uintlen_t()) >> 1) &= uintlen_t(-1) << 1;
+    }
+    head = tail = 0;
+  }
   MJZ_CX_FN uintlen_t size() const noexcept { return tail - head; }
   MJZ_CX_FN bool is_empty() const noexcept { return !size(); }
   MJZ_CX_FN bool is_full() const noexcept { return tail == max_size(); }
@@ -317,20 +402,25 @@ struct basic_once_worklist_t {
   }
 };
 
-template <version_t version_v> struct zero_transform_of_t {
+template <version_t version_v = version_t{}> struct zero_transform_of_t {
   MJZ_CX_FN uintlen_t operator()(uintlen_t) const noexcept { return {}; }
 };
-template <version_t version_v>
+template <version_t version_v = version_t{}>
 using zeros_view_t =
     std::ranges::transform_view<std::ranges::iota_view<uintlen_t, uintlen_t>,
                                 zero_transform_of_t<version_v>>;
 
-template <version_t version_v>
+template <version_t version_v = version_t{}>
 MJZ_CX_FN zeros_view_t<version_v> make_zeros_view(uintlen_t n) noexcept {
   return zeros_view_t<version_v>{std::views::iota(uintlen_t{}, n),
                                  zero_transform_of_t<version_v>{}};
 }
 
+template <version_t version_v = version_t{}>
+// NOT A REAL TYPE ARG , use auto&& index_range
+using generic_index_range_placeholder_t =
+    std::ranges::transform_view<std::ranges::iota_view<uintlen_t, uintlen_t>,
+                                zero_transform_of_t<version_v>>;
 }; // namespace mjz::graph_ns
 
 #endif // MJZ_SRC_GRAPH_base_FILE_

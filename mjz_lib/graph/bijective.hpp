@@ -30,46 +30,17 @@ MJZ_EXPORT
 //
 namespace mjz::graph_ns {
 
-template <version_t version_v, index_range_of_c<version_v> R>
-MJZ_CX_FN std::vector<uintlen_t> make_view_vector_range(R &&range_) noexcept {
-  if constexpr (requires() {
-                  {
-                    std::vector<uintlen_t>(
-                        std::ranges::begin(std::forward<R>(range_)),
-                        std::ranges::end(std::forward<R>(range_)))
-                  };
-                }) {
-    return std::vector<uintlen_t>(std::ranges::begin(std::forward<R>(range_)),
-                                  std::ranges::end(std::forward<R>(range_)));
-  }
-  std::vector<uintlen_t> vec{};
-  if constexpr (requires() {
-                  { uintlen_t(std::ranges::size(range_)) };
-                }) {
-    vec.reserve(uintlen_t(std::ranges::size(range_)));
-  }
-  for (auto &&u : range_) {
-    vec.push_back(uintlen_t(u));
-  }
-  return vec;
-}
-
-template <version_t version_v>
-MJZ_CX_FN std::vector<uintlen_t>
-make_index_vector_range(const uintlen_t sz) noexcept {
-  return make_view_vector_range<version_v>(
-      std::views::iota(uintlen_t(0), uintlen_t(sz)));
-}
-template <version_t version_v, index_range_of_c<version_v> R>
+template <version_t version_v = version_t{}, index_range_of_c<version_v> R>
 MJZ_CX_FN auto original_order_transform(R &&transform_range_) noexcept {
   return std::views::transform(
       [transform_range = std::forward<R>(transform_range_)](
           uintlen_t i) noexcept { return transform_range[i]; });
 }
 
-template <version_t version_v>
+template <version_t version_v = version_t{}>
 MJZ_CX_FN std::vector<uintlen_t>
-optimize_transformer_ordering(uintlen_t sz, auto &&index_transformer) noexcept
+    optimize_transformer_ordering(uintlen_t sz,
+                                  auto &&index_transformer) noexcept
   requires requires(uintlen_t index) {
     { index_transformer(+index) } noexcept;
   }
@@ -79,35 +50,38 @@ optimize_transformer_ordering(uintlen_t sz, auto &&index_transformer) noexcept
   return ret;
 }
 
-template <version_t version_v, usable_index_range_c<version_v> index_range_t,
+template <version_t version_v = version_t{},
+          usable_index_range_c<version_v> index_range_t,
           random_access_iterator_c it_t>
 MJZ_CX_FN std::vector<std::iter_value_t<it_t>>
-make_reorder_bijective_transform_indexies(index_range_t &&map,
-                                          it_t &&data) noexcept {
+    make_reorder_bijective_transform_indices(index_range_t &&map,
+                                             it_t &&data) noexcept {
   std::vector<std::iter_value_t<it_t>> ret{};
   auto v =
       map | std::views::transform([&](uintlen_t i) noexcept -> decltype(auto) {
         return *(data + intlen_t(i));
       });
-  ret.insert(ret.begin(), v.begin(), v.end());
+
+  std::ranges::copy(v, std::back_inserter(ret));
 
   return ret;
 }
 
-template <version_t version_v, usable_index_range_c<version_v> index_range_t,
+template <version_t version_v = version_t{},
+          usable_index_range_c<version_v> index_range_t,
           random_access_iterator_c it_t>
 MJZ_CX_FN std::vector<std::iter_value_t<it_t>>
-make_reorder_inv_bijective_transform_indexies(index_range_t &&map,
-                                              it_t &&data) noexcept {
-  return make_reorder_bijective_transform_indexies<version_v>(
+    make_reorder_inv_bijective_transform_indices(index_range_t &&map,
+                                                 it_t &&data) noexcept {
+  return make_reorder_bijective_transform_indices<version_v>(
       range_bijective_inv<version_v>(map), std::forward<it_t>(data));
 }
 
-template <version_t version_v, mutable_index_range_c<version_v> index_range_t,
+template <version_t version_v = version_t{},
+          mutable_index_range_c<version_v> index_range_t,
           random_access_iterator_c it_t>
-MJZ_CX_FN void
-reorder_range_bijective_transform_indexies(index_range_t &&map,
-                                           it_t &&data) noexcept {
+MJZ_CX_FN void reorder_range_bijective_transform_indices(index_range_t &&map,
+                                                         it_t &&data) noexcept {
   intlen_t sz = intlen_t(std::ranges::distance(map));
   auto mp = std::ranges::begin(map);
   for (intlen_t i{}; i < sz; i++) {
@@ -130,24 +104,24 @@ template <std::ranges::random_access_range it_range_t>
   requires std::random_access_iterator<std::ranges::range_value_t<it_range_t>>
 MJZ_CX_FN void reorder_range_bijective_transform_iterators(
     it_range_t &&map,
-    std::ranges::range_value_t<it_range_t> begining) noexcept {
+    std::ranges::range_value_t<it_range_t> beginning) noexcept {
   auto en = std::ranges::end(map);
   auto bg = std::ranges::begin(map);
   for (auto it = bg; it != en; ++it) {
     auto i = it - bg;
     auto old_i = i;
-    auto new_i = *(bg + old_i) - begining;
+    auto new_i = *(bg + old_i) - beginning;
     if (new_i == old_i)
       continue;
-    auto first = std::move(*(begining + i));
+    auto first = std::move(*(beginning + i));
     do {
-      *(begining + old_i) = std::move(*(begining + new_i));
-      *(bg + old_i) = old_i + begining;
+      *(beginning + old_i) = std::move(*(beginning + new_i));
+      *(bg + old_i) = old_i + beginning;
       old_i = new_i;
-      new_i = *(bg + old_i) - begining;
+      new_i = *(bg + old_i) - beginning;
     } while (new_i != i);
-    *(begining + old_i) = std::move(first);
-    *(bg + old_i) = old_i + begining;
+    *(beginning + old_i) = std::move(first);
+    *(bg + old_i) = old_i + beginning;
   }
 }
 

@@ -27,10 +27,12 @@ SOFTWARE.
 #define MJZ_SRC_GRAPH_bdeps_FILE_
 #include "../byte_str/formatting/basic_formatters.hpp"
 #include "../byte_str/formatting/format.hpp"
+#include "base.hpp"
 MJZ_EXPORT
 //
 namespace mjz::graph_ns {
-template <version_t version_v> struct MJZ_trivially_relocatable base_node_id_t {
+template <version_t version_v = version_t{}>
+struct MJZ_trivially_relocatable base_node_id_t {
 
   constexpr static inline uintlen_t sentinel_v = uintlen_t(-1);
 
@@ -47,15 +49,15 @@ public:
   MJZ_CX_FN bool operator==(const base_node_id_t &) const noexcept = default;
 
   MJZ_CX_FN base_node_id_t() = default;
-  MJZ_CX_FN uintlen_t index() const noexcept { return value; };
+  MJZ_CX_FN uintlen_t index() const noexcept { return value; }
   MJZ_CX_FN explicit base_node_id_t(uintlen_t i) noexcept : value{i} {}
   MJZ_CX_FN uintlen_t
   basic_format_specs_formatted_pv_fn_(auto &&) const noexcept {
     return this->value;
-  };
+  }
 };
 
-template <version_t version_v>
+template <version_t version_v = version_t{}>
 struct MJZ_trivially_relocatable base_edges_ids_t {
   // it cant be a "Compressed Sparse Row", my graph evolves dynamically.
   intlen_t m_connections_begin_index{};
@@ -120,7 +122,19 @@ struct MJZ_trivially_relocatable base_edges_ids_t {
   }
 };
 
-template <version_t version_v>
+template <version_t version_v = version_t{}>
+struct MJZ_trivially_relocatable to_node_id_fn_{
+    MJZ_CX_FN base_node_id_t<version_v> operator()(uintlen_t j)
+        const noexcept {return base_node_id_t<version_v>(j);
+} // namespace mjz::graph_ns
+}
+;
+template <version_t version_v = version_t{}>
+using node_id_view_t_ =
+    std::ranges::transform_view<std::ranges::ref_view<std::vector<uintlen_t>>,
+                                to_node_id_fn_<version_v>>;
+
+template <version_t version_v = version_t{}>
 struct MJZ_maybe_trivially_relocatable base_edge_connections_list_t {
   using edges_ids_t = base_edges_ids_t<version_v>;
   std::vector<uintlen_t> connections_list{};
@@ -172,6 +186,7 @@ struct MJZ_maybe_trivially_relocatable base_edge_connections_list_t {
     uintlen_t exact_cap = capacity;
     if (!implicit_field)
       exact_cap++;
+    asserts(asserts.assume_rn, exact_cap <= (uintlen_t(1) << 63));
     uintlen_t cap_ceil = std::bit_ceil(exact_cap);
     intlen_t index{};
     if (connections_free_list_mask < cap_ceil) {
@@ -225,8 +240,10 @@ struct MJZ_maybe_trivially_relocatable base_edge_connections_list_t {
     edges_ids_t old_direct = new_direct;
     uintlen_t old_capacity = old_direct.get_capacity(connections_list);
 
-    if (new_capacity <= old_capacity)
+    if (new_capacity <= old_capacity) {
+      implicit_field = false;
       return;
+    }
     uintlen_t prefer_cap = new_capacity;
     intlen_t new_connections_begin_index =
         allocate_connections(new_capacity, implicit_field);
@@ -268,15 +285,18 @@ struct MJZ_maybe_trivially_relocatable base_edge_connections_list_t {
           ~new_direct.m_connections_begin_index;
       new_direct.emplace_back_valid_impl();
       new_direct.m_connections_length = -new_direct.m_connections_length;
-      push_i = new_direct.connection_index_ids().begining();
+      push_i = new_direct.connection_index_ids().beginning();
     } else {
       push_i = edge_list_expand(new_direct, 1, force_realloc);
     }
     connections_list[push_i] = push_val;
   }
-  MJZ_CX_FN void edge_list_delete(edges_ids_t old_direct) noexcept {
-    deallocate_connections(old_direct.m_connections_begin_index,
-                           old_direct.get_capacity(connections_list));
+  MJZ_CX_FN void edge_list_delete(edges_ids_t &old_direct) noexcept {
+    const uintlen_t old_capacity = old_direct.get_capacity(connections_list);
+    deallocate_connections(
+        std::exchange(old_direct.m_connections_begin_index, intlen_t{}),
+        old_capacity);
+    old_direct.m_connections_length = uintlen_t{};
   }
 
   MJZ_CX_FN void edge_list_push_back(edges_ids_t &new_direct,
@@ -306,6 +326,7 @@ struct MJZ_maybe_trivially_relocatable base_edge_connections_list_t {
     return connections_list;
   }
 };
-}; // namespace mjz::graph_ns
+}
+; // namespace mjz::graph_ns
 
-#endif // MJZ_SRC_GRAPH_bdeps_FILE_
+#endif // MJZ_SRC_GRAPH_bdeps_query_FILE_

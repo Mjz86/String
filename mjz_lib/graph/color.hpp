@@ -32,13 +32,13 @@ MJZ_EXPORT
 //
 namespace mjz::graph_ns {
 
-template <version_t version_v, class T, usable_index_range_c<version_v> R>
-MJZ_CX_FN pair_t<std::vector<uintlen_t>, uintlen_t>
-color_graph_greedy_by_order(const basic_forest_t<version_v, T> &graph,
-                            R &&order) noexcept {
+template <version_t version_v = version_t{}, class T,
+          usable_index_range_c<version_v> R>
+MJZ_CX_FN pair_t<std::vector<uintlen_t>, uintlen_t> color_graph_greedy_by_order(
+    const basic_forest_t<version_v, T> &undirected_graph, R &&order) noexcept {
   uintlen_t color_count{};
-  auto adjs = graph.range();
-  uintlen_t sz = graph.node_count();
+  auto adjs = undirected_graph.range();
+  uintlen_t sz = undirected_graph.node_count();
   std::vector<uintlen_t> graph_color(sz, uintlen_t(-1));
   for (uintlen_t i : std::forward<R>(order)) {
     uintlen_t selected_color{color_count};
@@ -67,26 +67,27 @@ color_graph_greedy_by_order(const basic_forest_t<version_v, T> &graph,
   return {graph_color, color_count};
 }
 
-template <version_t version_v, class T>
-MJZ_CX_FN pair_t<std::vector<uintlen_t>, uintlen_t>
-color_graph_greedy(const basic_forest_t<version_v, T> &graph) noexcept {
+template <version_t version_v = version_t{}, class T>
+MJZ_CX_FN pair_t<std::vector<uintlen_t>, uintlen_t> color_graph_greedy(
+    const basic_forest_t<version_v, T> &undirected_graph) noexcept {
   return color_graph_greedy_by_order(
-      graph, std::views::iota(uintlen_t(0), graph.node_count()));
+      undirected_graph,
+      std::views::iota(uintlen_t(0), undirected_graph.node_count()));
 }
 
 template <
-    version_t version_v, bool packed_keys = false,
+    version_t version_v = version_t{}, bool packed_keys = false,
     usable_type_range_c<basic_index_range_t<version_v>, version_v> timelines_t>
 MJZ_CX_FN pair_t<std::vector<uintlen_t>, uintlen_t>
-color_timeline(const timelines_t &timelines) noexcept {
+    color_timeline(const timelines_t &timelines) noexcept {
   const uintlen_t tsize{std::ranges::size(timelines)};
   // empty timelines get colored with  uintlen_t(-1)
   std::vector<uintlen_t> ret(tsize * 4, uintlen_t(-1));
-  uintlen_t bumbp_alloc_ptr{tsize};
+  uintlen_t bump_alloc_ptr{tsize};
   auto alloc_ptr_fn_ = [&](uintlen_t sz) noexcept {
-    bumbp_alloc_ptr += sz;
-    asserts(bumbp_alloc_ptr <= ret.size());
-    return std::span(ret).subspan(bumbp_alloc_ptr - sz, sz);
+    bump_alloc_ptr += sz;
+    asserts(bump_alloc_ptr <= ret.size());
+    return std::span(ret).subspan(bump_alloc_ptr - sz, sz);
   };
   auto free_list = alloc_ptr_fn_(tsize);
   auto intersected_time = alloc_ptr_fn_(tsize * 2);
@@ -150,17 +151,19 @@ color_timeline(const timelines_t &timelines) noexcept {
   return {std::move(ret), color_count};
 }
 
-template <version_t version_v, class T>
-MJZ_CX_FN pair_t<std::vector<uintlen_t>, uintlen_t>
-color_chordal_graph(const basic_forest_t<version_v, T> &graph) noexcept {
+template <version_t version_v = version_t{}, class T>
+MJZ_CX_FN pair_t<std::vector<uintlen_t>, uintlen_t> color_chordal_graph(
+    const basic_forest_t<version_v, T> &undirected_graph) noexcept {
   return color_graph_greedy_by_order(
-      graph, optimize_maximum_cardinality_search_ordering(graph));
+      undirected_graph,
+      optimize_maximum_cardinality_search_ordering(undirected_graph));
 }
 
-template <version_t version_v>
+template <version_t version_v = version_t{}>
 MJZ_CX_FN pair_t<uintlen_t, uintlen_t>
-assign_locations_linear_scan(const auto &live_ranges, uintlen_t register_count,
-                             auto &&on_assignment) noexcept
+    assign_locations_linear_scan(const auto &live_ranges,
+                                 uintlen_t register_count,
+                                 auto &&on_assignment) noexcept
   requires requires(uintlen_t reg_count, uintlen_t spill_count,
                     uintlen_t source_index, uintlen_t location_index) {
     {
@@ -197,5 +200,84 @@ assign_locations_linear_scan(const auto &live_ranges, uintlen_t register_count,
   return {reg_count, spill_count};
 }
 
+template <version_t version_v = version_t{}>
+MJZ_CX_FN pair_t<uintlen_t, uintlen_t>
+    assign_locations_linear_scan_compact(const auto &live_ranges,
+                                         uintlen_t register_count,
+                                         auto &&on_assignment) noexcept
+  requires requires(uintlen_t reg_count, uintlen_t spill_count,
+                    uintlen_t source_index, uintlen_t location_index) {
+    {
+      on_assignment(+reg_count, +spill_count, +source_index, true,
+                    +location_index)
+    } noexcept;
+  }
+{
+  auto timelines =
+      live_ranges | std::views::transform([](auto &&live_range) noexcept {
+        const auto &[source, begin, span] = live_range;
+        return basic_index_range_t<version_v>{.i = uintlen_t(begin),
+                                              .n = uintlen_t(span)};
+      });
+  auto sources =
+      live_ranges | std::views::transform([](auto &&live_range) noexcept {
+        const auto &[source, begin, span] = live_range;
+        return uintlen_t(source);
+      });
+  auto [colors, color_count] = color_timeline<version_v>(timelines);
+  const uintlen_t used_registers = std::min(color_count, register_count);
+  uintlen_t spilled_count = color_count - used_registers;
+  std::vector<basic_index_range_t<version_v>> spilled{};
+  std::vector<uintlen_t> spilled_source{};
+  const auto sources_begin_ = std::ranges::begin(sources);
+  const auto timelines_begin_ = std::ranges::begin(timelines);
+  for (uintlen_t i : std::views::iota(
+           uintlen_t(), uintlen_t(std::ranges::size(live_ranges)))) {
+    const uintlen_t source_ = uintlen_t(*(sources_begin_ + intlen_t(i)));
+    if (colors[i] < register_count) {
+      on_assignment(+used_registers, +spilled_count, +source_, true,
+                    +colors[i]);
+    } else {
+      spilled.push_back(*(timelines_begin_ + intlen_t(i)));
+      spilled_source.push_back(source_);
+    }
+  }
+  if (!spilled.empty()) {
+    auto [slot_colors, slot_count] = color_timeline<version_v>(spilled);
+    for (uintlen_t i : std::views::iota(uintlen_t(), uintlen_t(spilled.size())))
+      on_assignment(+used_registers, +spilled_count, +spilled_source[i], false,
+                    +slot_colors[i]);
+    std::ignore = slot_count;
+  }
+  return {used_registers, spilled_count};
+}
+
+template <version_t version_v = version_t{}>
+MJZ_CX_FN traversal_result_t<version_v>
+    build_interference_undirected_graph(const uintlen_t node_count,
+                                        auto &&has_interference) noexcept
+  requires requires(uintlen_t var_a, uintlen_t var_b) {
+    {
+      bool(has_interference(var_a, var_b)) ==
+          bool(has_interference(var_b, var_a))
+    } noexcept;
+  }
+{
+  auto indices = std::views::iota(uintlen_t(), node_count);
+  return make_basic_undirect_forest_from_directed<version_v>(
+      indices | std::views::transform([&](uintlen_t a_) noexcept {
+        return indices | std::views::transform([a_](uintlen_t b_) noexcept {
+                 return pair_t{a_, b_};
+               }) |
+               std::views::filter([&has_interference](auto a_b) noexcept {
+                 auto [a, b] = a_b;
+                 return a < b && bool(has_interference(+a, +b));
+               }) |
+               std::views::transform([](auto a_b) noexcept {
+                 auto [a, b] = a_b;
+                 return b;
+               });
+      }));
+}
 }; // namespace mjz::graph_ns
 #endif // MJZ_SRC_GRAPH_color_FILE_

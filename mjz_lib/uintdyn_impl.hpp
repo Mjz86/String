@@ -20,9 +20,9 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 */
-#include "uintN.hpp"
-#ifndef MJZ_LIB_FILE_UINT_DYN_HPP_
-#define MJZ_LIB_FILE_UINT_DYN_HPP_
+#include "uintN_impl.hpp"
+#ifndef MJZ_LIB_FILE_UINT_DYN_IMPL_HPP_
+#define MJZ_LIB_FILE_UINT_DYN_IMPL_HPP_
 
 MJZ_EXPORT namespace mjz {
 
@@ -1001,7 +1001,7 @@ MJZ_EXPORT namespace mjz {
     {
       // mem_byteswap(words.data(),words.byte_size())
       for (uint64_t &w : words) {
-        w = byteswap(w);
+        w = mjz::byteswap(w);
       }
       std::ranges::reverse(words);
     }
@@ -1010,7 +1010,7 @@ MJZ_EXPORT namespace mjz {
     {
       // mem_bitswap(words.data(),words.byte_size())
       for (uint64_t &w : words) {
-        w = bitswap(w);
+        w = mjz::bitswap(w);
       }
       std::ranges::reverse(words);
     }

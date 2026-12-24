@@ -30,9 +30,9 @@ MJZ_EXPORT
 //
 namespace mjz::graph_ns {
 
-template <version_t version_v>
+template <version_t version_v = version_t{}>
 MJZ_CX_FN bool
-has_many_valid_indexies(index_range_of_c<version_v> auto &&range) noexcept {
+    has_many_valid_indices(index_range_of_c<version_v> auto &&range) noexcept {
   uintlen_t prev = uintlen_t(-1);
   for (uintlen_t i : range) {
     if (i == uintlen_t(-1))
@@ -47,21 +47,24 @@ has_many_valid_indexies(index_range_of_c<version_v> auto &&range) noexcept {
   return false;
 }
 
-template <version_t version_v>
+template <version_t version_v = version_t{}>
 MJZ_CX_FN uintlen_t resolve_parallel_copies(uintlen_t pair_count,
                                             auto &&get_dst, auto &&get_src,
                                             auto &&alloc_temp,
                                             auto &&emit_move) noexcept
-  requires requires(edge_id_t<version_v> arc, uintlen_t pair_index,
-                    uintlen_t sequence_index,
-                    std::ranges::iota_view<uintlen_t, uintlen_t> cycle_locs) {
+  requires requires(
+      edge_id_t<version_v> arc, uintlen_t pair_index, uintlen_t sequence_index,
+      MJZ_IGNORE_CODE(generic_index_range_placeholder_t<version_v>)
+          MJZ_VIEW_AS_CODE(auto &&) cycle_locations) {
     { get_dst(+pair_index) } noexcept -> std::same_as<uintlen_t>;
     { get_src(+pair_index) } noexcept -> std::same_as<uintlen_t>;
-    { alloc_temp(std::move(cycle_locs)) } noexcept -> std::same_as<uintlen_t>;
+    {
+      alloc_temp(std::move(cycle_locations))
+    } noexcept -> std::same_as<uintlen_t>;
     { emit_move(+arc, +sequence_index) } noexcept;
   }
 {
-  graph_from_named_edges_t<version_v> assignment_graph(
+  graph_from_sparse_id_edges_t<version_v> assignment_graph(
       std::views::iota(uintlen_t(), pair_count) |
           std::views::transform([&](uintlen_t i) noexcept {
             return edge_id_t<version_v>{+i, get_src(+i), get_dst(+i)};
@@ -72,7 +75,7 @@ MJZ_CX_FN uintlen_t resolve_parallel_copies(uintlen_t pair_count,
       /*edge_maping*/ dummy_lambda_t{},
       /*node_mapping*/ dummy_lambda_t{});
   uintlen_t total_emit_count{};
-  treversal_result_t<version_v> data_flow_sccs =
+  traversal_result_t<version_v> data_flow_sccs =
       calculate_strongly_connected_components<version_v>(
           assignment_graph.graph);
   auto assignments_source_id =
@@ -115,6 +118,7 @@ MJZ_CX_FN uintlen_t resolve_parallel_copies(uintlen_t pair_count,
         cycle | std::views::transform([&](uintlen_t src_id) noexcept {
           return +assignment_graph.get_var_of(src_id);
         }));
+
     const uintlen_t head_var = assignment_graph.get_var_of(beg_src_id);
     emit_move(edge_id_t<version_v>{uintlen_t(-1), head_var, temp},
               total_emit_count++);
@@ -128,30 +132,32 @@ MJZ_CX_FN uintlen_t resolve_parallel_copies(uintlen_t pair_count,
   }
   return total_emit_count;
 }
-template <version_t version_v, class Rsu = std::span<const uintlen_t>,
+template <version_t version_v = version_t{},
+          class Rsu = std::span<const uintlen_t>,
           class Rpr = std::span<const uintlen_t>,
           class Rph = std::span<const uintlen_t>,
           usable_index_range_c<version_v> spbij_t>
 MJZ_CX_FN pair_t<uintlen_t, uintlen_t>
-destroy_ssa(const basic_forest_t<version_v, Rsu> &succs_of_block,
-            const basic_forest_t<version_v, Rpr> &preds_of_block,
-            const spbij_t &succ_edge_to_pred_bijective_map,
-            const basic_forest_t<version_v, Rph> &phis_of_block,
-            auto &&phi_operand_source_of, auto &&phi_source_of,
-            auto &&critical_edge_callback, auto &&copy_callback,
-            auto &&temp_callback, auto &&remove_phi_callback) noexcept
+    destroy_ssa(const basic_forest_t<version_v, Rsu> &succs_of_block,
+                const basic_forest_t<version_v, Rpr> &preds_of_block,
+                const spbij_t &succ_edge_to_pred_bijective_map,
+                const basic_forest_t<version_v, Rph> &phis_of_block,
+                auto &&phi_operand_source_of, auto &&phi_source_of,
+                auto &&critical_edge_callback, auto &&copy_callback,
+                auto &&temp_callback, auto &&remove_phi_callback) noexcept
   requires requires(
-      uintlen_t phi_index, uintlen_t location_index,
+      uintlen_t phi_index, uintlen_t destination_index, uintlen_t source_index,
       bi_edge_id_t<version_v> edge, uintlen_t block_index, uintlen_t var_index,
       uintlen_t sequence_index,
-      std::ranges::iota_view<uintlen_t, uintlen_t> cycle_sources) {
+      MJZ_IGNORE_CODE(generic_index_range_placeholder_t<version_v>)
+          MJZ_VIEW_AS_CODE(auto &&) cycle_sources) {
     {
       phi_operand_source_of(+phi_index, edge)
     } noexcept -> std::same_as<uintlen_t>;
     { phi_source_of(+phi_index) } noexcept -> std::same_as<uintlen_t>;
     { critical_edge_callback(edge) } noexcept;
     {
-      copy_callback(+location_index, +location_index, edge, +phi_index,
+      copy_callback(+destination_index, +source_index, edge, +phi_index,
                     +var_index, +sequence_index)
     } noexcept;
     {
@@ -174,7 +180,7 @@ destroy_ssa(const basic_forest_t<version_v, Rsu> &succs_of_block,
         continue;
       if (uintlen_t(std::ranges::size(succ_eid)) > 1 &&
           uintlen_t(std::ranges::size(pred_rows[to])) > 1 &&
-          has_many_valid_indexies<version_v>(succs_of_block.range()[from])) {
+          has_many_valid_indices<version_v>(succs_of_block.range()[from])) {
         critical_edge_callback(edge);
       }
       auto &&phi_row = phi_rows[to];
@@ -207,7 +213,8 @@ destroy_ssa(const basic_forest_t<version_v, Rsu> &succs_of_block,
   return {copy_count, temp_count};
 }
 
-template <version_t version_v, class R = std::span<const uintlen_t>>
+template <version_t version_v = version_t{},
+          class R = std::span<const uintlen_t>>
 MJZ_CX_FN uintlen_t calculate_edge_splits(
     const basic_forest_t<version_v, R> &succs_of_node, const auto &has_phi,
     auto &&edge_split_node_mapping, auto &&edge_node_mapping) noexcept
@@ -223,7 +230,7 @@ MJZ_CX_FN uintlen_t calculate_edge_splits(
   uintlen_t new_node_index = succs_of_node.node_count();
   for (uintlen_t from : succs_of_node.node_index_range()) {
     const bool needs_split_from =
-        has_many_valid_indexies<version_v>(succs_rows[from]);
+        has_many_valid_indices<version_v>(succs_rows[from]);
     for (auto edge_id : eids[from]) {
       if (!needs_split_from || succs_of_node.node_count() <= edge_id.to ||
           !has_phi[edge_id.to]) {
@@ -235,11 +242,11 @@ MJZ_CX_FN uintlen_t calculate_edge_splits(
   }
   return new_node_index;
 }
-template <version_t version_v, class R = std::span<const uintlen_t>>
-MJZ_CX_FN treversal_result_t<version_v>
-calculate_edge_split_graph(const basic_forest_t<version_v, R> &succs_of_node,
-                           const auto &has_phi, auto &&edge_split_node_mapping,
-                           auto &&edge_node_mapping) noexcept
+template <version_t version_v = version_t{},
+          class R = std::span<const uintlen_t>>
+MJZ_CX_FN traversal_result_t<version_v> calculate_edge_split_graph(
+    const basic_forest_t<version_v, R> &succs_of_node, const auto &has_phi,
+    auto &&edge_split_node_mapping, auto &&edge_node_mapping) noexcept
   requires requires(edge_id_t<version_v> edge_id, uintlen_t new_node_index,
                     uintlen_t new_edge_index) {
     {
@@ -248,7 +255,7 @@ calculate_edge_split_graph(const basic_forest_t<version_v, R> &succs_of_node,
     { edge_node_mapping(+edge_id) } noexcept -> std::same_as<void>;
   }
 {
-  treversal_result_t<version_v> ret =
+  traversal_result_t<version_v> ret =
       make_basic_forest<version_v>(succs_of_node.range());
   uintlen_t node_count_ret = calculate_edge_splits<version_v>(
       succs_of_node, has_phi,

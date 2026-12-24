@@ -51,7 +51,8 @@ MJZ_EXPORT namespace mjz::threads_ns {
       }
     }
     MJZ_CX_FN
-    lock_guard_t(my_mutex_t &ref) noexcept(noexcept(my_mutex_t{}.lock()))
+    lock_guard_t(my_mutex_t &ref) noexcept(
+        noexcept(std::declval<my_mutex_t &>().lock()))
         : ptr(&ref) {
       ref.lock();
     }

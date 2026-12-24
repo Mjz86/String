@@ -25,6 +25,7 @@ SOFTWARE.
 #define MJZ_SRC_GRAPH_dot_FILE_
 #include "../byte_str/formatting/basic_formatters.hpp"
 #include "../byte_str/formatting/format.hpp"
+#include "../byte_str/formatting/range_formatters.hpp"
 #include "algo.hpp"
 MJZ_EXPORT
 //
@@ -38,7 +39,8 @@ constexpr inline static mjz::bstr_ns::basic_string_view_t<version_v>
             "fillcolor=lightblue,fontname=\"Helvetica\"];edge "
             "[color=gray40];");
 
-template <version_t version_v, class R = std::span<const uintlen_t>>
+template <version_t version_v = version_t{},
+          class R = std::span<const uintlen_t>>
 MJZ_CX_ND_FN mjz::bstr_ns::basic_str_t<version_v> directed_graph_to_dot_styled(
     const basic_forest_t<version_v, R> &edge_of_node_, auto &&edge_name_array,
     mjz::bstr_ns::basic_string_view_t<version_v> name =
@@ -73,13 +75,14 @@ MJZ_CX_ND_FN mjz::bstr_ns::basic_str_t<version_v> directed_graph_to_dot_styled(
       }));
 };
 
-template <version_t version_v, class R = std::span<const uintlen_t>>
-MJZ_CX_ND_FN mjz::bstr_ns::basic_str_t<version_v>
-directed_graph_to_dot(const basic_forest_t<version_v, R> &edge_of_node_,
-                      mjz::bstr_ns::basic_string_view_t<version_v> name =
-                          mjz::bstr_ns::static_string_view_t<version_v>("G"),
-                      mjz::bstr_ns::basic_string_view_t<version_v> style =
-                          directed_graph_to_dot_style_v_<version_v>) noexcept {
+template <version_t version_v = version_t{},
+          class R = std::span<const uintlen_t>>
+MJZ_CX_ND_FN mjz::bstr_ns::basic_str_t<version_v> directed_graph_to_dot(
+    const basic_forest_t<version_v, R> &edge_of_node_,
+    mjz::bstr_ns::basic_string_view_t<version_v> name =
+        mjz::bstr_ns::static_string_view_t<version_v>("G"),
+    mjz::bstr_ns::basic_string_view_t<version_v> style =
+        directed_graph_to_dot_style_v_<version_v>) noexcept {
   return directed_graph_to_dot_styled<version_v>(
       edge_of_node_, std::views::iota(uintlen_t()), name, style);
 }

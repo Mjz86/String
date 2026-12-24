@@ -29,10 +29,10 @@ SOFTWARE.
 MJZ_EXPORT
 //
 namespace mjz::graph_ns {
-template <version_t version_v,
+template <version_t version_v = version_t{},
           usable_index_range_c<version_v> immediate_post_dominators_t,
           class R = std::span<const uintlen_t>>
-MJZ_CX_FN treversal_result_t<version_v> make_control_dependence_forest(
+MJZ_CX_FN traversal_result_t<version_v> make_control_dependence_forest(
     /*uintlen_t(-1) no unreachable-successor entries, use post dom of exits*/
     immediate_post_dominators_t &&immediate_post_dominators,
     const basic_forest_t<version_v, R> &succs_of_node) noexcept {
@@ -43,7 +43,8 @@ MJZ_CX_FN treversal_result_t<version_v> make_control_dependence_forest(
                immediate_post_dominators[dependent] != uintlen_t(-1);
       });
 }
-template <version_t version_v, class R = std::span<const uintlen_t>>
+template <version_t version_v = version_t{},
+          class R = std::span<const uintlen_t>>
 MJZ_CX_FN std::vector<uintlen_t> calculate_live_control_dependences(
     const basic_forest_t<version_v, R> &control_dependence_of_block_,
     auto &&is_observable) noexcept

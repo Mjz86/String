@@ -1,3 +1,25 @@
+/*MIT License
+
+Copyright (c) 2026 Mjz86
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+*/
 #ifndef MJZ_SRC_GRAPH_reach_FILE_
 #define MJZ_SRC_GRAPH_reach_FILE_
 #include "../unordered_vector.hpp"
@@ -6,7 +28,7 @@
 MJZ_EXPORT
 namespace mjz::graph_ns {
 
-template <version_t version_v> struct reachability_checker_t {
+template <version_t version_v = version_t{}> struct reachability_checker_t {
 
   using mjz_uint128_t_ = uintN_t<version_v, 128>;
   recycling_inline_two_leveled_interning_vector_t<version_v, mjz_uint128_t_>
@@ -23,8 +45,8 @@ template <version_t version_v> struct reachability_checker_t {
   std::vector<uintlen_t> forward_hyper_log_log_representitive_front{};
   std::vector<uintlen_t> backward_hyper_log_log_representitive_behind{};
   std::vector<bool> traversed_roots{};
-  treversal_result_t<version_v> m_node_to_edge_{};
-  treversal_result_t<version_v> m_node_to_pred_{};
+  traversal_result_t<version_v> m_node_to_edge_{};
+  traversal_result_t<version_v> m_node_to_pred_{};
   disjoint_set_union_t<version_v, std::vector<uintlen_t>> scc_dsu{};
   disjoint_set_union_t<version_v, std::vector<uintlen_t>> undirected_dsu{};
 
@@ -109,12 +131,12 @@ template <version_t version_v> struct reachability_checker_t {
     }
     mjz_uint128_t_ card =
         mjz_uint128_t_(f_cardinality) * mjz_uint128_t_(b_cardinality);
-    mjz_uint128_t_ harmonic_mean_aprox =
+    mjz_uint128_t_ harmonic_mean_approx =
         card >>
         (bit_width(mjz_uint128_t_(1) | (mjz_uint128_t_(f_cardinality) +
                                         mjz_uint128_t_(b_cardinality))) -
          1);
-    return tuple_t{harmonic_mean_aprox, bottleneck_score, card, wave_score};
+    return tuple_t{harmonic_mean_approx, bottleneck_score, card, wave_score};
   }
 
   MJZ_CX_FN static auto
@@ -288,10 +310,10 @@ template <version_t version_v> struct reachability_checker_t {
                                 });
 
     auto dom_forest = make_dominator_forest_given_dominators<version_v>(
-        too_much.immidiate_dominators);
+        too_much.immediate_dominators);
     auto [dom_begin, dom_end] =
         calculate_dominance_intervals_given_dominators_and_forest<version_v>(
-            dom_forest, too_much.immidiate_dominators);
+            dom_forest, too_much.immediate_dominators);
     dominance_interval_begin = std::move(dom_begin);
     dominance_interval_end = std::move(dom_end);
 
@@ -352,12 +374,12 @@ template <version_t version_v> struct reachability_checker_t {
                                               depth_first_interval_end)(u, v))
       return may_bool_t::yes;
 
-    const mjz_uint128_t_ tighest_u = hyper_log_log[u];
-    const mjz_uint128_t_ tighest_v = hyper_log_log[v];
+    const mjz_uint128_t_ tightest_u = hyper_log_log[u];
+    const mjz_uint128_t_ tightest_v = hyper_log_log[v];
 
-    const mjz_uint128_t_ expected_u = tighten_forward(tighest_u, tighest_v);
-    const mjz_uint128_t_ expected_v = tighten_backward(tighest_v, tighest_u);
-    if (tighest_u != expected_u || tighest_v != expected_v)
+    const mjz_uint128_t_ expected_u = tighten_forward(tightest_u, tightest_v);
+    const mjz_uint128_t_ expected_v = tighten_backward(tightest_v, tightest_u);
+    if (tightest_u != expected_u || tightest_v != expected_v)
       return may_bool_t::no;
 
     if (reachability_cache.find(bijective_mix(u, v)).has_value())

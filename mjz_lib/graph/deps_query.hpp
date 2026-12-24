@@ -21,9 +21,9 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 */
 
-#ifndef MJZ_SRC_GRAPH_deps_FILE_
-#define MJZ_SRC_GRAPH_deps_FILE_
-#include "bdeps.hpp"
+#ifndef MJZ_SRC_GRAPH_deps_query_FILE_
+#define MJZ_SRC_GRAPH_deps_query_FILE_
+#include "bdeps_query.hpp"
 MJZ_EXPORT
 //
 namespace mjz::graph_ns {
@@ -33,9 +33,9 @@ concept dependency_state_c = requires(std::remove_cvref_t<T> s) {
   { to_underlying(s) } noexcept -> std::unsigned_integral;
 };
 
-template <version_t version_v>
+template <version_t version_v = version_t{}>
 MJZ_CX_FN decltype(auto)
-state_to_str_impl_(dependency_state_c<version_v> auto e) noexcept {
+    state_to_str_impl_(dependency_state_c<version_v> auto e) noexcept {
   if constexpr (requires() {
                   {
                     state_to_str(e)
@@ -58,8 +58,8 @@ struct MJZ_trivially_relocatable base_state_space_t {
   MJZ_CX_FN bool is_asleep() const noexcept {
     /*
     is_unrecoverable : latch forever error
-    not is_incomplete: latch forever sucsuss
-    is_triggered active : in-dgree became 0 , activate event.
+    not is_incomplete: latch forever success
+    is_triggered active : in-degree became 0 , activate event.
     is_triggered passive: latch till we call defuse.
     is_asleep : non of the above
     */
@@ -124,7 +124,7 @@ struct MJZ_trivially_relocatable directed_state_space_t
 
   // active_connections is latched to one of -2 or -1  when is_triggered,
   // no amount of connection_count()  will go up to uintlen_t(-3).
-  // active_connections grows until reinitilized.
+  // active_connections grows until reinitialized.
   uintlen_t active_connections{};
 
   MJZ_CX_AL_FN bool refresh_dependency_triggers(base old, base fresh) noexcept {
@@ -133,7 +133,7 @@ struct MJZ_trivially_relocatable directed_state_space_t
     const self_t cme = *this;
     self_t me = cme;
     bad |= (fresh.current < me.trigger || me.trigger <= old.current);
-    bool good = me.dec_zero_in_dgree();
+    bool good = me.dec_zero_in_degree();
     *this = bit_branchless_teranary(bad, cme, me);
     return !bad && good;
   }
@@ -149,7 +149,7 @@ struct MJZ_trivially_relocatable directed_state_space_t
     self_t me = cme;
     bool bad = fresh.is_unrecoverable();
     self_t lessme = me;
-    lessme.dec_zero_in_dgree();
+    lessme.dec_zero_in_degree();
     self_t badme = me;
     bool baded = fresh.current < me.current;
     std::ignore = badme.error(
@@ -166,7 +166,7 @@ struct MJZ_trivially_relocatable directed_state_space_t
     if (fresh.is_unrecoverable())
       MJZ_MOSTLY_UNLIKELY { return false; }
     if (!fresh.is_incomplete()) {
-      dec_zero_in_dgree();
+      dec_zero_in_degree();
       return true;
     }
     if (fresh.current < me.current)
@@ -177,7 +177,7 @@ struct MJZ_trivially_relocatable directed_state_space_t
     if (fresh.current < me.trigger) {
       return true;
     }
-    dec_zero_in_dgree();
+    dec_zero_in_degree();
     return true;
   }
   MJZ_CX_FN bool is_actively_triggered() const noexcept {
@@ -211,15 +211,15 @@ struct MJZ_trivially_relocatable directed_state_space_t
     bool bad = fresh.is_triggered();
     std::ignore =
         mer.error(" any ignite must be eventually call defuse before the node "
-                  "or its dependancies can update , calling defuse with "
-                  "exepectation of an ignite is not allowed ");
+                  "or its dependencies can update , calling defuse with "
+                  "expectation of an ignite is not allowed ");
 
     me.active_connections = 0;
     bool good = me.refresh(fresh);
     *this = bit_branchless_teranary(bad, mer, me);
     return !bad && good;
   }
-  MJZ_CX_AL_FN bool dec_zero_in_dgree() noexcept {
+  MJZ_CX_AL_FN bool dec_zero_in_degree() noexcept {
     const self_t cme = *this;
     self_t me = cme;
     bool bad = me.is_triggered();
@@ -385,7 +385,7 @@ public:
         !node_dependency.defuse(space))
       MJZ_MAYBE_UNLIKELY { return false; }
 
-    //   Kahn's Algorithm , section of in-dgree re-initilization of node.
+    //   Kahn's Algorithm , section of in-degree re-initialization of node.
     const state_space_t fresh{node_dependency};
     for (uintlen_t i{}; i < connections_span.size(); i++) {
       prefetch_elem_at_fn(connections_span, i + prefetch_batch_v);
@@ -400,42 +400,42 @@ public:
     m.m_apply_list.resize(m.m_apply_list.size() + size_reserve_apply_list);
 
     MJZ_RAII_RELEASE {
-      const bool plese_optimize_ =
+      const bool please_optimize_ =
           size_real_apply_list_size <= m.m_apply_list.size();
-      asserts(plese_optimize_);
-      MJZ_JUST_ASSUME_(plese_optimize_);
-      if (plese_optimize_) {
+      asserts(please_optimize_);
+      MJZ_JUST_ASSUME_(please_optimize_);
+      if (please_optimize_) {
         m.m_apply_list.resize(size_real_apply_list_size);
       }
     };
-    auto speculitive_apply_list = std::span(m.m_apply_list);
+    auto speculative_apply_list = std::span(m.m_apply_list);
 
     bool can_trigger_{query_me};
     can_trigger_ = make_resolution_query_impl_(can_trigger_, node_dependency,
                                                node_opposite);
-    speculitive_apply_list[size_real_apply_list_size] = id.index();
+    speculative_apply_list[size_real_apply_list_size] = id.index();
     size_real_apply_list_size += can_trigger_;
 
     if (node_dependency.is_unrecoverable())
       MJZ_MAYBE_UNLIKELY { return false; }
 
-    //   Kahn's Algorithm , section of in-dgree 0  ( opposite direction  )
-    //   dgree propagation.
+    //   Kahn's Algorithm , section of in-degree 0  ( opposite direction  )
+    //   degree propagation.
 
     for (uintlen_t i{}; i < opposite_connections_span.size(); i++) {
       prefetch_elem_at_fn(opposite_connections_span, i + prefetch_batch_v);
       uintlen_t dep_i = opposite_connections_span[i];
       node_id_t dp_id = node_id_t(dep_i);
-      node_direction_t &node_dependant_ = dependency(dp_id, direction);
-      const node_direction_t &node_dependant_opposite =
+      node_direction_t &node_dependent_ = dependency(dp_id, direction);
+      const node_direction_t &node_dependent_opposite =
           dependency(dp_id, !direction);
-      node_direction_t node_dependant = node_dependant_;
-      can_trigger_ = node_dependant.refresh_dependency_triggers(old, fresh);
+      node_direction_t node_dependent = node_dependent_;
+      can_trigger_ = node_dependent.refresh_dependency_triggers(old, fresh);
       can_trigger_ &= query_deps;
-      can_trigger_ = make_resolution_query_impl_(can_trigger_, node_dependant,
-                                                 node_dependant_opposite);
-      node_dependant_ = node_dependant;
-      speculitive_apply_list[size_real_apply_list_size] = dep_i;
+      can_trigger_ = make_resolution_query_impl_(can_trigger_, node_dependent,
+                                                 node_dependent_opposite);
+      node_dependent_ = node_dependent;
+      speculative_apply_list[size_real_apply_list_size] = dep_i;
       size_real_apply_list_size += can_trigger_;
     };
     return !node_dependency.is_unrecoverable();
@@ -458,10 +458,8 @@ public:
       bool backward_active = dependency(id, false).passively_trigger();
       asserts(asserts.assume_rn, forward_active || backward_active);
     }
-    auto id_view = m.m_applied_list |
-                   std::views::transform([](uintlen_t j) noexcept -> node_id_t {
-                     return node_id_t(j);
-                   });
+    auto id_view =
+        m.m_applied_list | std::views::transform(to_node_id_fn_<version_v>{});
     static_assert(requires() {
       {
         std::forward<execute_resolution_wave_fnt>(execute_resolution_wave_fn)(
@@ -475,29 +473,29 @@ public:
   };
 
   MJZ_CX_FN success_t make_edge_impl2(bool direction, node_id_t dependency_i,
-                                      node_id_t dependant_i,
+                                      node_id_t dependent_i,
                                       uintlen_t extra_later) noexcept {
-    if (!dependency(dependant_i, direction)
+    if (!dependency(dependent_i, direction)
              .make_dependency(dependency(dependency_i, direction)))
       return false;
-    auto dependant = dependency(dependant_i, direction);
-    m.m_connections_list.edge_list_push_back(dependant, dependency_i.index(),
+    auto dependent = dependency(dependent_i, direction);
+    m.m_connections_list.edge_list_push_back(dependent, dependency_i.index(),
                                              extra_later);
-    dependency(dependant_i, direction) = dependant;
+    dependency(dependent_i, direction) = dependent;
     return true;
   }
 
   MJZ_CX_FN success_t make_edge_impl(bool direction, node_id_t dependency_i,
-                                     node_id_t dependant_i,
+                                     node_id_t dependent_i,
                                      uintlen_t extra_later_dependency,
-                                     uintlen_t extra_later_dependant) noexcept {
-    if (dependant_i == dependency_i)
+                                     uintlen_t extra_later_dependent) noexcept {
+    if (dependent_i == dependency_i)
       return false;
 
     if constexpr (mjz_do_prefetch_v) {
-      auto &&a1 = mjz_prefetch(dependency(dependant_i, true))
+      auto &&a1 = mjz_prefetch(dependency(dependent_i, true))
                       .get_connections(m.m_connections_list);
-      auto &&a2 = mjz_prefetch(dependency(dependant_i, false))
+      auto &&a2 = mjz_prefetch(dependency(dependent_i, false))
                       .get_connections(m.m_connections_list);
       auto &&a3 = mjz_prefetch(dependency(dependency_i, true))
                       .get_connections(m.m_connections_list);
@@ -508,9 +506,9 @@ public:
       mjz_prefetch_p(a3.data() + a3.size());
       mjz_prefetch_p(a4.data() + a4.size());
     }
-    return make_edge_impl2(direction, dependency_i, dependant_i,
-                           extra_later_dependant) &&
-           make_edge_impl2(!direction, dependant_i, dependency_i,
+    return make_edge_impl2(direction, dependency_i, dependent_i,
+                           extra_later_dependent) &&
+           make_edge_impl2(!direction, dependent_i, dependency_i,
                            extra_later_dependency);
   }
 
@@ -860,7 +858,7 @@ public:
     std::optional<states_e> backward{};
   };
   MJZ_CX_FN previous_states_t passive_trigger(node_id_t id) noexcept {
-    asserts(is_inbounds(id));
+    asserts(asserts.assume_rn, is_inbounds(id));
     auto &node_forward = this->dependency(id, true);
     auto &node_backward = this->dependency(id, false);
     return previous_states_t{.id = id,
@@ -870,7 +868,7 @@ public:
   template <class execute_resolution_wave_fnt>
   MJZ_CX_FN bool run_one_callback(
       execute_resolution_wave_fnt &&execute_resolution_wave_fn) noexcept
-    requires requires(std::span<const node_id_t> id_range) {
+    requires requires(node_id_view_t_<version_v> id_range) {
       { execute_resolution_wave_fn(std::move(id_range)) } noexcept;
     }
   {
@@ -882,7 +880,7 @@ public:
   MJZ_CX_FN uintlen_t run_all_callback(
       uintlen_t limit,
       execute_resolution_wave_fnt &&execute_resolution_wave_fn) noexcept
-    requires requires(std::span<const node_id_t> id_range) {
+    requires requires(node_id_view_t_<version_v> id_range) {
       { execute_resolution_wave_fn(std::move(id_range)) } noexcept;
     }
   {
@@ -930,4 +928,4 @@ using previous_states_t = typename basic_dependency_graph_base_t<
 
 }; // namespace mjz::graph_ns
 
-#endif // MJZ_SRC_GRAPH_deps_FILE_
+#endif // MJZ_SRC_GRAPH_deps_query_FILE_

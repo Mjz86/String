@@ -383,6 +383,7 @@ SOFTWARE.
 #include <bit>
 #include <chrono>
 #include <cmath>
+#include <compare>
 #include <concepts>
 #include <cstddef>
 #include <cstdint>
@@ -390,17 +391,23 @@ SOFTWARE.
 #include <cstring>
 #include <deque>
 #include <functional>
+#include <initializer_list>
+#include <iostream>
 #include <limits>
 #include <map>
 #include <numeric>
+#include <optional>
+#include <queue>
 #include <random>
 #include <ranges>
 #include <set>
 #include <span>
+#include <sstream>
 #include <string>
 #include <string_view>
 #include <tuple>
 #include <type_traits>
+#include <unordered_set>
 #include <utility>
 #include <vector>
 #endif

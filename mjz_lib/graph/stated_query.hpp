@@ -21,11 +21,11 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 */
 
-#ifndef MJZ_SRC_GRAPH_stated_FILE_
-#define MJZ_SRC_GRAPH_stated_FILE_
-#include "deps.hpp"
-#include "rdeps.hpp"
-#include "udeps.hpp"
+#ifndef MJZ_SRC_GRAPH_stated_query_FILE_
+#define MJZ_SRC_GRAPH_stated_query_FILE_
+#include "deps_query.hpp"
+#include "rdeps_query.hpp"
+#include "udeps_query.hpp"
 
 namespace mjz::graph_ns {
 /////////////////////////////// from my compiler project
@@ -33,8 +33,8 @@ namespace mjz::graph_ns {
 /*
 context:
 this is the engine that i plan to use for my compiler SEMA ,
-it is prremoted to my core library utilities beacuse in my view its a useful
-data structure, i recommened using 'basic_dependency_graph_t' instead of
+it is promoted to my core library utilities because in my view its a useful
+data structure, i recommended using 'basic_dependency_graph_t' instead of
 'stated_dependency_graph_t' if its outside my mcc compiler.
 
 
@@ -51,19 +51,19 @@ data structure, i recommened using 'basic_dependency_graph_t' instead of
 
  almost always we want to defuse the node to trigger the next events ,
  defuse is a graph mutating operation,
- to have a syncronous after the last node ends (without writing destructor
+ to have a synchronous after the last node ends (without writing destructor
  boiler-plate) one can use defuse and call graph handle on it.
 
  note:
- btw theres a little qurirk in the engine and i love it :
+ btw theres a little quirk in the engine and i love it :
  trigger freedom , assuming we dont go backward, defuse
  can launch a node from ast into code gen in 1 event, or make it stay in ast
- , if it doesnt chage the current and puts trigger as next state of current ,
- it will automatically retrigger itself in the next event ( becuze it
+ , if it doesnt change the current and puts trigger as next state of current ,
+ it will automatically retrigger itself in the next event ( because it
  already was ready ) lol.
  it will just spin us until were bored , but notice , this is as if were
- waiting for an infinitley far behind dependency to catch us , so the
- dependats are ok
+ waiting for an infinitely far behind dependency to catch us , so the
+ dependents are ok
 
 
  note:
@@ -71,15 +71,15 @@ data structure, i recommened using 'basic_dependency_graph_t' instead of
  we can do read-only work inside ignite to join in multithreaded batches ,
  and flush the modification buffer of each batch in defuse,
  this way no lock is introduced,
- also , if any worker event does heavy work , it can yeild via my quirk of
- trigger, this way each wave is bounded to end pridictably and the thread
+ also , if any worker event does heavy work , it can yield via my quirk of
+ trigger, this way each wave is bounded to end predictably and the thread
  pool will not be waiting that much. however this graph structure is thread
  agnostic.
 
  note:
  each defuse costs us O(indeg(v)+outdeg(v)) , v being our node, so ,
  each ignite to join should also cost at most O(deg(v)) , if it surpasses it
- must yeild , this way the cost of each yeild is never more than the cost of
+ must yield , this way the cost of each yield is never more than the cost of
  our work, and we can say , let K be the number of events in the wave, this
  way the time complexity of each wave is O(K+E_K), where E_K is all edges of
  the nodes in event K. while one might expect the cost of the defuse
@@ -95,48 +95,50 @@ data structure, i recommened using 'basic_dependency_graph_t' instead of
 
   - OR parallezim:
     for the love all all determinism ,
-    ban anything atomic related other than refrence counting and or
- deterministic OS-independant atomic operations ( A and B share a wave ,   A
- happens before B, vs B happens before A, i.e aquire relese  , it must be
- equivlent. imagine somthing like , f(A,B) == f(B,A) ,  f(f(A,B),C) ==
+    ban anything atomic related other than reference counting and or
+ deterministic OS-independent atomic operations ( A and B share a wave ,   A
+ happens before B, vs B happens before A, i.e acquire release  , it must be
+ equivalent. imagine something like , f(A,B) == f(B,A) ,  f(f(A,B),C) ==
  f(A,f(B,C)) , and so on , the order of execution shall not matter in a wave,
-     even the sequencial defuse order is icky(tho technically OS-independant )
+     even the sequential defuse order is icky(tho technically OS-independent )
  to rely on  ).
 
-    instead , use the yeild mechanism , while a tiny change in the algo can
- cause order divergance , its far more deterministic and OS independant, what i
+    instead , use the yield mechanism , while a tiny change in the algo can
+ cause order divergence , its far more deterministic and OS independent ,
+ what i
  mean is : we need OR ( A1,A2,...) we do and (ASP1,ASP2,...) where ASP is a
- minimal suspention point ( a yeild/defuse at a node is a suspention point of
- that node  ), during defuse , if sibling tasks got done , we know at suspention
- that were unneded , and tell childs to cancel as well, while this needs every
- node to be chopped up into fine grained suspention cancel checks , it is the
- way i found to manage OR parrallel semi-determinism ( OS independant ).
+ minimal suspension point ( a yield/defuse at a node is a suspension point of
+ that node  ), during defuse , if sibling tasks got done , we know at suspension
+ that were unneeded , and tell children to cancel as well , while this needs
+ every
+ node to be chopped up into fine grained suspension cancel checks , it is the
+ way i found to manage OR parallel semi-determinism ( OS independent ).
 
 
      - inner note :
       explicit cancel is logic driven , for example the OR thing from above,
-      however, for a node U to be considered transitivly cancelled ,
+      however, for a node U to be considered transitively cancelled ,
       all of the nodes that depend on U must be cancelled,
       this can be enforced by local cancel counter and local propagation ,
- similar to the active counter. however becuz canclation is heavily state
- machine dependant, i will not make it a native node construct. also, a node
- that has all of its dependancies complete-canceled can get complete-canceled ,
-      complete-canclation will make it complete , so no one will be able depend
- on it anymore.
+ similar to the active counter. however because cancellation is heavily state
+ machine dependent, i will not make it a native node construct. also, a node
+ that has all of its dependencies complete-canceled can get complete-canceled ,
+      complete-cancellation will make it complete , so no one will be able
+ depend on it anymore.
 
 
 
  */
 
 /*
- technical way to make the defuse phase be as parrellel as pssible, however it
+ technical way to make the defuse phase be as parallel as possible, however it
 has some overhead , so use at your on expense:
 
 
 
  let the set of all memory regions in the compiler represent  [M1,M2,...]
 
- a parrellel defuse operation is a defuse function that can be unsequenced
+ a parallel defuse operation is a defuse function that can be unsequenced
 inside a wave with a deterministic mutation on a set of memory regions
 [OM1,OM2,...]
 
@@ -163,22 +165,22 @@ the worklist. ( duplicate edges are deduplicated )
 
 
 now with the graph in hand we can now color the graph with any deterministic
-coloring algoritm we wish to use.
+coloring algorithm we wish to use.
 
 
 
 and finally ,
 for each color C we used ,
 for the set of all nodes/operations with color C,
-we run them in parrelel,
+we run them in parallel,
 then we do the same for C+1 , until we run out of colors.
 
 
-and for the non parrelel defuse operations (eg, the actual graph updates) , we
+and for the non parallel defuse operations (eg, the actual graph updates) , we
 just run them in a deterministic sequence.
 
 note that in a custom implementation of defuse_all ,
-the event defuse operation will be split to as many diffrent fine grained
+the event defuse operation will be split to as many different fine grained
 operations as it can. a one-to-many mapping.
 
 
@@ -194,51 +196,51 @@ operations as it can. a one-to-many mapping.
 
 */
 
-template <version_t version_v, class event_t>
+template <version_t version_v = version_t{}, class event_t>
 MJZ_CX_FN void ignite_join_defuse_all_impl(auto &self_, std::span<event_t> ev,
-                                           auto &...pram) noexcept {
+                                           auto &...param) noexcept {
   if constexpr (requires() {
                   {
-                    event_t::ignite_join_defuse_all(self_, ev, pram...)
+                    event_t::ignite_join_defuse_all(self_, ev, param...)
                   } noexcept;
                 }) {
-    event_t::ignite_join_defuse_all(self_, ev, pram...);
+    event_t::ignite_join_defuse_all(self_, ev, param...);
   } else {
 
     if constexpr (requires() {
-                    { event_t::ignite_all(ev, pram...) } noexcept;
+                    { event_t::ignite_all(ev, param...) } noexcept;
                   }) {
-      event_t::ignite_all(ev, pram...);
+      event_t::ignite_all(ev, param...);
     } else {
       for (event_t &e : ev) {
         static_assert(requires() {
-          { e.ignite(pram...) } noexcept;
+          { e.ignite(param...) } noexcept;
         });
-        e.ignite(pram...);
+        e.ignite(param...);
       };
     }
     if constexpr (requires() {
-                    { event_t::join_all(ev, pram...) } noexcept;
+                    { event_t::join_all(ev, param...) } noexcept;
                   }) {
-      event_t::join_all(ev, pram...);
+      event_t::join_all(ev, param...);
     } else {
       for (event_t &e : ev | std::views::reverse) {
         static_assert(requires() {
-          { e.join(pram...) } noexcept;
+          { e.join(param...) } noexcept;
         });
-        e.join(pram...);
+        e.join(param...);
       };
     }
     if constexpr (requires() {
-                    { event_t::defuse_all(self_, ev, pram...) } noexcept;
+                    { event_t::defuse_all(self_, ev, param...) } noexcept;
                   }) {
-      event_t::defuse_all(self_, ev, pram...);
+      event_t::defuse_all(self_, ev, param...);
     } else {
       for (event_t &e : ev | std::views::reverse) {
         static_assert(requires() {
-          { std::move(e).defuse(self_, pram...) } noexcept;
+          { std::move(e).defuse(self_, param...) } noexcept;
         });
-        std::move(e).defuse(self_, pram...);
+        std::move(e).defuse(self_, param...);
       };
     }
   }
@@ -252,7 +254,7 @@ struct basic_dependency_graph_t
 protected:
   std::vector<event_t> event_list{};
 
-  MJZ_CX_FN bool execute_resolution_wave(auto &...pram) noexcept {
+  MJZ_CX_FN bool execute_resolution_wave(auto &...param) noexcept {
     return base::run_one_callback([&](auto &&id_range) noexcept {
       MJZ_RAII_RELEASE { event_list.clear(); };
       asserts(!event_list.size());
@@ -260,21 +262,21 @@ protected:
       for (auto id : id_range) {
         previous_states_t<version_v, max_invalid_state_v> signal{
             base::passive_trigger(id)};
-        const bool plese_optimize_emplaceback =
+        const bool please_optimize_emplaceback =
             event_list.capacity() != event_list.size();
 
-        asserts(plese_optimize_emplaceback);
-        MJZ_JUST_ASSUME_(plese_optimize_emplaceback);
-        if (plese_optimize_emplaceback) {
-          if constexpr (requires() { event_t(std::move(signal), pram...); }) {
-            event_list.emplace_back(std::move(signal), pram...);
+        asserts(please_optimize_emplaceback);
+        MJZ_JUST_ASSUME_(please_optimize_emplaceback);
+        if (please_optimize_emplaceback) {
+          if constexpr (requires() { event_t(std::move(signal), param...); }) {
+            event_list.emplace_back(std::move(signal), param...);
           } else {
             event_list.emplace_back(std::move(signal));
           }
         }
       }
       ignite_join_defuse_all_impl<version_v, event_t>(*this, event_list,
-                                                      pram...);
+                                                      param...);
     });
   }
 
@@ -284,12 +286,12 @@ public:
     base::reserve(node_estimate, edge_estimate);
     event_list.reserve(node_estimate);
   }
-  MJZ_CX_ND_FN bool run_one(auto &&...pram) noexcept {
-    return execute_resolution_wave(pram...);
+  MJZ_CX_ND_FN bool run_one(auto &&...param) noexcept {
+    return execute_resolution_wave(param...);
   }
 
-  MJZ_CX_FN uintlen_t run_all(uintlen_t limit, auto &&...pram) noexcept {
-    while (limit && execute_resolution_wave(pram...))
+  MJZ_CX_FN uintlen_t run_all(uintlen_t limit, auto &&...param) noexcept {
+    while (limit && execute_resolution_wave(param...))
       limit--;
     return limit;
   }
@@ -342,28 +344,28 @@ struct basic_uni_dependency_graph_of_t : base {
 protected:
   std::vector<event_t> event_list{};
 
-  MJZ_CX_FN bool execute_resolution_wave(auto &...pram) noexcept {
+  MJZ_CX_FN bool execute_resolution_wave(auto &...param) noexcept {
     return base::run_one_callback([&](auto &&id_range) noexcept {
       MJZ_RAII_RELEASE { event_list.clear(); };
       asserts(!event_list.size());
       event_list.reserve(std::ranges::size(id_range));
       for (auto id : id_range) {
-        const bool plese_optimize_emplaceback =
+        const bool please_optimize_emplaceback =
             event_list.capacity() != event_list.size();
-        asserts(plese_optimize_emplaceback);
-        MJZ_JUST_ASSUME_(plese_optimize_emplaceback);
-        if (plese_optimize_emplaceback) {
+        asserts(please_optimize_emplaceback);
+        MJZ_JUST_ASSUME_(please_optimize_emplaceback);
+        if (please_optimize_emplaceback) {
           if constexpr (requires() {
-                          event_t(base_node_id_t<version_v>(id), pram...);
+                          event_t(base_node_id_t<version_v>(id), param...);
                         }) {
-            event_list.emplace_back(base_node_id_t<version_v>(id), pram...);
+            event_list.emplace_back(base_node_id_t<version_v>(id), param...);
           } else {
             event_list.emplace_back(base_node_id_t<version_v>(id));
           }
         }
       }
       ignite_join_defuse_all_impl<version_v, event_t>(*this, event_list,
-                                                      pram...);
+                                                      param...);
     });
   }
 
@@ -373,18 +375,18 @@ public:
     base::reserve(node_estimate, edge_estimate);
     event_list.reserve(node_estimate);
   }
-  MJZ_CX_ND_FN bool run_one(auto &&...pram) noexcept {
-    return execute_resolution_wave(pram...);
+  MJZ_CX_ND_FN bool run_one(auto &&...param) noexcept {
+    return execute_resolution_wave(param...);
   }
 
-  MJZ_CX_FN uintlen_t run_all(uintlen_t limit, auto &&...pram) noexcept {
-    while (limit && execute_resolution_wave(pram...))
+  MJZ_CX_FN uintlen_t run_all(uintlen_t limit, auto &&...param) noexcept {
+    while (limit && execute_resolution_wave(param...))
       limit--;
     return limit;
   }
 };
 
-template <class base, version_t version_v>
+template <class base, version_t version_v = version_t{}>
 struct signal_uni_dependency_graph_of_t : base {
 
 protected:
@@ -430,7 +432,7 @@ template <version_t version_v, class event_t>
 using basic_uni_dependency_graph_t = basic_uni_dependency_graph_of_t<
     basic_uni_dependency_graph_base_t<version_v>, version_v, event_t>;
 
-template <version_t version_v>
+template <version_t version_v = version_t{}>
 using signal_uni_dependency_graph_t = signal_uni_dependency_graph_of_t<
     basic_uni_dependency_graph_base_t<version_v>, version_v>;
 
@@ -438,7 +440,7 @@ template <version_t version_v, class event_t>
 using basic_unsafe_uni_dependency_graph_t = basic_uni_dependency_graph_of_t<
     basic_unsafe_uni_dependency_graph_base_t<version_v>, version_v, event_t>;
 
-template <version_t version_v>
+template <version_t version_v = version_t{}>
 using signal_unsafe_uni_dependency_graph_t = signal_uni_dependency_graph_of_t<
     basic_unsafe_uni_dependency_graph_base_t<version_v>, version_v>;
 
@@ -462,11 +464,12 @@ using states_e = states_e_impl_;
 enum class inf_states_e : uint32_t { invalid = uint32_t(-1) };
 }; // namespace states_ns
 ///////////////////////////////
+namespace states_ns {
 template <version_t version_v = version_t{}>
 MJZ_CX_FN mjz::bstr_ns::static_string_view_t<version_v>
-    state_to_str(states_ns::states_e state) noexcept {
+    state_to_str(states_e state) noexcept {
 #define MJZ_MCC_SRC_DAG_STATES_ONE_(X)                                         \
-  case states_ns::states_e::X:                                                 \
+  case states_e::X:                                                            \
     return #X;
   switch (state) {
     MJZ_MCC_SRC_DAG_STATES_ALL_
@@ -476,10 +479,9 @@ MJZ_CX_FN mjz::bstr_ns::static_string_view_t<version_v>
 #undef MJZ_MCC_SRC_DAG_STATES_ONE_
 }
 
-MJZ_CX_FN int32_t state_to_str(states_ns::inf_states_e state) noexcept {
+MJZ_CX_FN int32_t state_to_str(inf_states_e state) noexcept {
   return int32_t(state);
 }
-namespace states_ns {
 
 template <version_t version_v, class event_t>
 using stated_dependency_graph_t =

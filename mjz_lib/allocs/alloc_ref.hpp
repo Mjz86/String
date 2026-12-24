@@ -638,7 +638,7 @@ MJZ_EXPORT namespace mjz::allocs_ns {
     }
     MJZ_CX_FN alloc_cache_ref get_cache() const noexcept {
       return const_cast<fast_alloc_chache_t<version_v> *>(
-          branchless_teranary<bptr_t>(
+          branchless_teranary<const fast_alloc_chache_t<version_v> *>(
               !!this->ref,
               &branchless_teranary<bptr_t>(!!this->ref, this->ref,
                                            &dummy_base_0_)

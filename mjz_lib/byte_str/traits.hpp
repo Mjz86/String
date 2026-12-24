@@ -1043,8 +1043,9 @@ MJZ_EXPORT namespace mjz::bstr_ns {
 
       uintlen_t i{};
 
-      const uintlen_t count = uintlen_t(0 == number_) |
-                              (uintlen_t(std::bit_width(number_) + 3) >> 2);
+      const uintlen_t count =
+          number_ ? uintlen_t((std::bit_width(number_) + 3) >> 2)
+                  : uintlen_t(1);
       for (char &c : buf) {
         c = hexes[(uint64_t(number_) >> ((count - 1 - i) * 4)) & 15];
         i++;
