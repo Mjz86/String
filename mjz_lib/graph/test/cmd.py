@@ -4069,11 +4069,6 @@ exit , nothing orphans ) .
 
 
 SUB_HELP_SCREEN = """
-THE 9594ca0 ASK ( the opened wrapper ) : the seat 's --help prints
-ONLY the seats it can actually use . EVERY command rides THIS
-wrapper ; the outputs land HERE ( the agent 's own dir ) : cmd.log ,
-bg.log + bg.pid , the --out / --err files .
-
   -r/--run "cmd" [ "cmd2" ...]  the fleet in PAR -- the riders :
                                   --live , --mark=PAIR , --out=FILE ,
                                   --err=FILE , --cwd=DIR ; an arrival
