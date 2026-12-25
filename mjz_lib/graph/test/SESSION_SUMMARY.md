@@ -1,70 +1,94 @@
-# SESSION_SUMMARY -- THE OPENED-WRAPPER ROUND ( the thirtieth session : the 9594ca0 / 5c198f8 / 41f6fed asks + the LIVE 8cd1a69 mid-test arrival -- every non-admin seat opened to the generated wrapper , the seat 's own help , the agents-directory outputs , THE BLIND LANE , the no-control refusals -- all probed e2e in BOTH forms )
+# SESSION_SUMMARY -- THE SUBAGENT-INTERFACE + SSA_COMP + KERNEL-PROMOTION ROUND ( the thirty-first session (+ the 32nd promotion round within it) : the cb2dd40..20dccb6 ask chain + the 1c6192f / e678be2 / 3ee17b2 / 5de88fe / 11cd1cf / 312207e / 381c03c / bb3b654 / 4297ccc / cc27429 / 06527fe riders -- the subagent interface taught to RETURN on a block , the 3-fleet TUI competition over graph + ssa_linear_analysis judged + landed , the cc27429 frictions resolved , the changed sections fuzzed )
 
 ## the asks paid ( the arrivals of this session )
 
-- THE 9594ca0 / 5c198f8 / 41f6fed ASKS : the wrapper 's seat was too
-  restrictive -- the NON-ADMIN verbs now ride it : --bg / --bg-log /
-  --grep / --intract + the --run riders ( --live / --mark / --cwd /
-  --out / --err ) ; the wrapper 's --help prints ONLY its own seats (
-  the dom screen never reaches the agent ) ; the subsetup meta + the
-  first-run tell guide the usage ( EVERY command through the wrapper ) ;
-  the outputs land in the AGENTS-DIRECTORY form ( bg.log + bg.pid +
-  the --out / --err files in the seat dir , the run records into
-  context.md ) ; the reads stay lean ( the 41f6fed tail : concise +
-  token-efficient ESPECIALLY with subagents ) .
-- THE LIVE 8cd1a69 ARRIVAL ( landed mid-test , paid same-session ) :
-  the subagent has NO CONTROL over the upstream -- --no-upstream +
-  --no-log REFUSED in the wrapper ( the seat always checks the
-  upstream at each command 's end + always logs ) ; THE BLIND LANE --
-  the agent is NEVER told what arrived ( the block note alone answers
-  , the seat 's own flag stays stamp-only , the report body rides only
-  the shared flag = the dom 's --domagent-saw record ) .
+- THE cb2dd40..20dccb6 ASK ( the task commit ) : try to improve the
+  time complexity of the operation join in ssa_linear_analysis ( or
+  prove the lower bound ) , + write a 3-subagent competition -- the
+  most creative use of the graph folder + ssa_linear_analysis ,
+  interactive games on the tui_comp/JUDGMENT.md bar , a MASSIVE bonus
+  for a complexity improvement / a judge-checked lower-bound proof /
+  a sublinear factor , 4 projects each ( the 1c6192f rider ) .
+- THE 11cd1cf + 312207e ASKS ( the interface bug ) : the subagents
+  kept probing + waiting on the suspend to lift -- they should RETURN
+  instead ; the criteria stay ( the fleets ran halfway ) . PAID : every
+  block face now spells the full protocol ( save into context.md ,
+  --suspend , then RETURN to the summoner -- never probe or wait ;
+  the re-summon reads context.md first ) . THE PROOF : two mid-run
+  arrival batches during the competition -- every seat saved ,
+  suspended + returned a state report ( zero probe loops ) , every
+  fleet resumed from context.md + landed .
+- THE 4297ccc + cc27429 + 06527fe RIDERS : the LLM-native file tools
+  ( read/create/edit ) r exempted from cmd.py ( the braket pifall
+  warned , the upstream checks never abandoned ) -- landed in
+  IMPORTANT.md ; " see if u can resolve the frictions " -- PAID ( the
+  const view + the ALGO.md notes below ) ; " dont forget to fuzz and
+  document the changed sections " -- PAID ( the three-seed s101
+  windows + the ALGO.md fuzz note + the lessons.md interface entry ) .
 
-## the work
+## the competition + the judgment ( the cb2dd40..20dccb6 ask 's own ask )
 
-- THE E2E MATRIX ( all green , BOTH forms ) : the subsetup guidance
-  meta ; the seat 's --help ( zero dom verbs on the screen ) ; --run
-  single + multi-PAR + --mark= ( the default pair ) + --out / --err
-  INTO the seat dir ( the record form , the command text riding the
-  files ) ; --bg ( bg.log + bg.pid land in the SEAT dir -- the engine
-  's own graph/test/bg.log untouched ) + --bg-log ( the seat 's log
-  tailed , the done poll ) ; --grep ( the seat-scoped search + the run
-  record ) ; --intract ( the stdin forward ) ; the sub --commit on
-  the branch ( fix untouched ) ; the refusal matrix ( --setup /
-  --start / --tui / --domagent-saw / --new-todo / --algo-read /
-  --no-upstream / --no-log / --subsetup -- all exit 2 + the lean
-  message ) ; the told-once economy ( the repeat spawns answer ONE
-  line ) .
-- THE BLIND-ARRIVAL SEAT ( the scratch harness : the e2e_author clone
-  + the bare origin ) : the raw author-side push mid-run fired the
-  lane -- NO report printed to the agent ( the block note alone ) ,
-  the fleet killed ( -15 ) , exit 75 ; the seat 's own meta_data.txt
-  stamp-only ; the shared flag carries the report ( the dom 's record
-  ) ; the blocked spawn ( exit 75 + the blind note ) + --suspend
-  while blocked ; the --domagent-saw sweep ( the stored record shown
-  to the DOM + the seats reset + the fresh tell + the unblock ) .
-- THE DOM SMOKE ( no regression ) : the full --help screen , --grep ,
-  --run + --no-upstream ( the dom keeps the control ) , --bg +
-  --bg-log on the engine 's own dir , the plain check , the subkill
-  teardown ( both seats ) .
-- THE FINDS : the EPIPE record-loss ( a piped seat call dies the
-  sanctioned quiet death -- the run record never lands , never a
-  defect ) ; the arrival-simulation trap ( the push must come from
-  OUTSIDE the tested clone -- HEAD == origin empties the range , + a
-  wrapper-ridden push marks the commit seen globally -- the stories
-  ride lessons.md 's newest entry ) .
+- 3 fleets x 4 projects ( + 3 complexity faces ) , every project a
+  self-contained usage_*.hpp in graph_users/tui_ssa_comp/agent_{a,b,c}/
+  -- the judge 's OWN TU : all 13 usage headers in ONE translation
+  unit ( clang-19 , the canonical strict set ) -- **total exit 0** :
+  **324 pinned facts / 0 failed , 130,887 LCG differential checks /
+  0 fails** ( every fleet 's own independent brute oracle ) .
+- THE PODIUM : GOLD agent A ( the word-forge fleet -- the only
+  over-deliverer ( 5 headers incl. the TUI'd complexity harness ) ,
+  every mechanic a kernel contract , the 128.5x cone-ladder bonus :
+  65,280 vs 508 pops at F_256 ) ; SILVER agent C ( the fuzz monarch
+  -- 97,047 checks , the kernel-pipeline binary-lifting face , the
+  hoprace drama ) ; BRONZE agent B ( the de-risked-oracle engineering
+  -- the 64-cell join matrix , the O ( log^2 n ) -band lift + the
+  staircase m(m+1)/2 lower-bound exhibit at nine sizes ) .
+- THE MASSIVE-BONUS RULING ( the judge 's verdict , in
+  tui_ssa_comp/JUDGMENT.md ) : the re-walk class 's Theta ( n^2 )
+  lower bound is measured + judge-checked ( the staircase / cone
+  families , n(n-1) + m(m+1)/2 exact ) ; the sublinear lift faces r
+  verified word-identical ( B 's O ( log^2 n ) bands , C 's O ( N log
+  N ) -per-pass tables , A 's Theta ( n ) acyclic-cone memo ) ; the
+  kernel itself untouched ( the promotion is the author 's call , the
+  complexity_bonus.md files r the spec ) ; no linear worst-case algo
+  today ( the honest state ) .
+- THE SEATS : two mid-run arrival blocks ( the 5de88fe + 4297ccc
+  batches ) -- both times every seat returned per the fixed protocol
+  + resumed clean ; the seat branches sub/comp_{a,b,c} merged onto fix
+  ( linearized through the arrival rebase ) .
+
+## the friction resolutions ( the cc27429 ask )
+
+- THE CONST VIEW ( agent B #3 + agent C 's #1 , paid in the header ) :
+  immediate_dominators / dominance_interval_begin / interval_end /
+  dominance_depth + dominates now carry const overloads (
+  span<const uintlen_t> ) -- the read-only seat reads copy-free ; the
+  tu_const_check gate green ( sizes + the idom pair + the
+  mutable-twin agreement , clang-19 strict ) .
+- the semantic quirks documented in ALGO.md 's SSA_COMP round note :
+  the contested-own-idom model , the depth scale ( roots 1 /
+  unreachable 0 / the +1 virtual-root offset ) , dominates ( x , x )
+  true for unreached ; the join ( impure , alias ) = impure cell
+  re-verified by B 's 64-cell differential ( already ruled by the
+  family-predicate override note ) .
+- the fleet TU 's regression after the header change : the judge TU
+  re-run green ( total exit 0 ) .
+
+## the changed-sections fuzz ( the 06527fe ask )
+
+- the graph_fuzz aggregate ( the s101 seat sweeps every face of
+  ssa_linear_analysis ) : three seeds x 15 iters / 0 fails ( seed 42 :
+  117,006 checks ; seed 7 : 125,680 ; seed 20261223 : 127,262 --
+  369,948 checks total , the div-magic lanes green ) + the
+  tu_const_check gate + the fleet judge TU -- the changed header
+  carries all three forms of the gate .
 
 ## the standing state
 
 - repo : https://github.com/Mjz86/String , branch fix ; NO push
   credentials -- the backup zips + the union delivery r the vehicles .
 - the next natural rounds : the fetch-timeout seat , the --selftest
-  seat , the compiler 's open seats , the 8 userless opt families .
 
-
-
-i managed to recover ur last sessions  chat logs , heres ur last idea , i didnt even raed but sounds cool :
-
+## the author 's recovered-log gift ( the own-idea source , verbatim , the b6b9715 merge )
 
 Now I have a good picture of the repo layout. Key items:
 
@@ -403,3 +427,17 @@ I have a complete grasp of the codebase. Let me read the remaining key reference
 
 
 Explored 5 files，Ran 2 command
+
+
+## the 32nd kernel-promotion round ( the b6b9715 + 7f4582e + 95e3371 asks )
+
+- ALL the proposed optimal algos landed as member functions like the eager one
+  : hld ( comp_b ) + lift ( comp_c ) + sweep ( the dom 's own idea -- the
+  linear arrival-sweep face , THETA(8(N+E)) , the Omega(N+E) optimality
+  statement ) + the memo mapping ( comp_a 's proposal = the existing memo
+  face ) ; every face word-identical + no-op + fuzzed ( the s101 every-draw
+  invariants + the 3000-draw differentials , 0 fails ) ; the perf comparison
+  bills landed ( eager m(m+1)/2 vs the faces ' measured costs + the honest
+  shallow-draw notes ) ; the three seat branches merged onto fix with the
+  5-face word-identity gate + the judge TU regression green ( total exit 0 )
+  .

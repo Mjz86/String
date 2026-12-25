@@ -1,4 +1,4 @@
-# CONTINUE -- next-session state ( fix branch , THE THIRTIETH SESSION PAID : the opened-wrapper round ( the 9594ca0 + 41f6fed + 8cd1a69 asks -- every non-admin seat rides the generated wrapper ( --bg / --bg-log / --grep / --intract + the --run riders ) with the agents-directory form ( bg.log + bg.pid in the seat dir ) , the seat 's own --help ( only its seats ) , the setup meta + the tell guiding the usage , THE BLIND LANE ( the agent never told what arrives ) , the --no-upstream / --no-log refusals ( always checked + always logged ) -- all verified e2e both forms incl a LIVE mid-run arrival ; THE TWENTY-NINTH before it : the e2e command round -- every cmd.py seat probed end to end in BOTH forms ( the engine + the generated wrapper ) from --bg to the plain check + the four fixes ( the algo-regex guard , the --start thin-open wiring , the EPIPE hang , the doc line ) ; THE TWENTY-EIGHTH before it : the seat-lifecycle round ( the 4d2ed4d + 853dd25 + 6b0e997 asks + THE LIVE b84a414 / ac51129 / 21e2639 RE-RULING -- the --subsetup generated thin wrapper + the worktree/branch thingy + the sub commit protocol + the KEEPS-everything finish + suspend + --subkill / --subclear + the --subagent flag retired ) ; THE TWENTY-SEVENTH before it : the EXTREME-token + run-shape + domsaw-refresh round ) ; THE TWENTY-SIXTH : the delivery-verification round ; THE TWENTY-FIFTH : the file-delivery-archive round ; the 24th : the rating + the 15-ask live chain + the minijzc vendor rounds )
+# CONTINUE -- next-session state ( fix branch , THE THIRTY-FIRST SESSION PAID : the subagent-interface + ssa_comp round ( the cb2dd40..20dccb6 ask chain + the riders -- the block protocol taught to RETURN ( every block face spells save + --suspend + RETURN-to-the-summoner , never probe/wait ; proven by two live mid-run arrival batches : every seat returned + resumed ) , the 3-fleet TUI competition over graph + ssa_linear_analysis judged + landed ( 12 games + 3 complexity faces , the judge TU all-13-headers-in-one-TU total exit 0 : 324 facts / 130,887 LCG checks / 0 fails ; GOLD agent A , SILVER agent C , BRONZE agent B , the MASSIVE-bonus ruling in tui_ssa_comp/JUDGMENT.md ) , the cc27429 frictions resolved ( the const view on the dominance accessors + the ALGO.md semantic notes ) , the changed sections fuzzed ( three-seed s101 windows , 369,948 checks / 0 fails ) ; THE THIRTIETH before it : the opened-wrapper round ( the 9594ca0 + 41f6fed + 8cd1a69 asks -- every non-admin seat rides the generated wrapper ( --bg / --bg-log / --grep / --intract + the --run riders ) with the agents-directory form ( bg.log + bg.pid in the seat dir ) , the seat 's own --help ( only its seats ) , the setup meta + the tell guiding the usage , THE BLIND LANE ( the agent never told what arrives ) , the --no-upstream / --no-log refusals ( always checked + always logged ) -- all verified e2e both forms incl a LIVE mid-run arrival ; THE TWENTY-NINTH before it : the e2e command round -- every cmd.py seat probed end to end in BOTH forms ( the engine + the generated wrapper ) from --bg to the plain check + the four fixes ( the algo-regex guard , the --start thin-open wiring , the EPIPE hang , the doc line ) ; THE TWENTY-EIGHTH before it : the seat-lifecycle round ( the 4d2ed4d + 853dd25 + 6b0e997 asks + THE LIVE b84a414 / ac51129 / 21e2639 RE-RULING -- the --subsetup generated thin wrapper + the worktree/branch thingy + the sub commit protocol + the KEEPS-everything finish + suspend + --subkill / --subclear + the --subagent flag retired ) ; THE TWENTY-SEVENTH before it : the EXTREME-token + run-shape + domsaw-refresh round ) ; THE TWENTY-SIXTH : the delivery-verification round ; THE TWENTY-FIFTH : the file-delivery-archive round ; the 24th : the rating + the 15-ask live chain + the minijzc vendor rounds )
 
 > **IMPORTANT.md IS A MUST READ -- EXAMINED FULLY , not a glance or a
 > 100-line view** ( the author 's 79deb7b ruling ) : every session starts
@@ -10,6 +10,32 @@ read this first , then ` git log --oneline -12 ` to see where we are .
 
 ## where the work stands
 
+- THE 32nd KERNEL-PROMOTION ROUND ( the b6b9715 + 7f4582e + 95e3371 asks , PAID + judged + merged ) : ALL the proposed optimal algos landed as member functions -- `update_opeartion_egare_hld` + `make_eager_hld` ( comp_b : the df-band join via binary lifting + HLD + one iterative segment tree of join_op cells , O(log^2 n) per band ; m=64 : eager 2080 hops vs 508 cells , the wall-clock crossover 34.76 vs 45.90 us ) + `update_opeartion_egare_lift` + `make_eager_lift` ( comp_c : the hoprace binary-lifting tables , O(N log N) build / O(log band) per arg ; m=128 : 8001 climbs vs 441 jumps ) + `update_opeartion_egare_sweep` + `make_eager_sweep` ( the dom 's OWN idea from the author 's recovered chat log : the level-descending arrival sweep with 8-bit presence masks , THETA(8(N+E)) LINEAR -- S_64 : eager 4160 hops vs 509 events , S_8192 wall-clock 139.9x , the Omega(N+E) optimality statement scoped to the walk semantics ) ; comp_a 's (node,cut)-memo proposal maps to the existing update_opeartion_egare_memo . every face : word-identical ( the s101 every-draw invariants + each seat 's 3000-draw differential vs its own oracle , 0 fails ) + the no-op-at-fixpoint + the judge TU regression ( 13 headers one TU , total exit 0 on the merged kernel ) + the perf bills landed . the merges : three seat branches onto fix , the twin-insertion conflicts resolved keep-both , the 5-face word-identity gate green .
+- THE 31st SUBAGENT-INTERFACE + SSA_COMP ROUND ( PAID + judged + fuzzed ) :
+  the block protocol taught to RETURN ( every block face -- the spawn
+  block , the mid-run flag write , --suspend , the tell banner , both
+  help screens , the save-file templates , the wrapper docstring --
+  spells : save into context.md , --suspend , then RETURN to the
+  summoner , never probe/wait ; the re-summon reads context.md first
+  ; proven by two live mid-run arrival batches , zero probe loops ,
+  every seat returned + resumed ) ; the 3-fleet competition LANDED in
+  graph_users/tui_ssa_comp/ ( agent_a/b/c -- 12 games + 3 complexity
+  faces , the judge TU all-13-headers-in-one-TU clang-19 strict total
+  exit 0 : 324 facts / 130,887 LCG checks / 0 fails ) + the judgment
+  ( JUDGMENT.md : GOLD agent A -- the over-delivering word-forge fleet
+  + the 128.5x cone-ladder bonus ; SILVER agent C -- 97,047 checks +
+  the kernel-pipeline lift ; BRONZE agent B -- the de-risked-oracle
+  engineering + the O ( log^2 n ) bands ) + the MASSIVE-bonus ruling
+  ( the re-walk Theta ( n^2 ) judge-checked on the staircase/cone
+  families , the sublinear lift faces verified word-identical , the
+  kernel untouched , no linear worst-case algo today ) ; the cc27429
+  frictions resolved ( the CONST VIEW on the dominance accessors +
+  dominates , the tu_const_check gate green , the ALGO.md SSA_COMP
+  semantic notes ) ; the changed sections fuzzed ( the 06527fe ask :
+  three-seed x 15-iter s101 windows -- 117,006 / 125,680 / 127,262
+  checks , 0 fails + the fleet judge TU regression green ) ; the
+  lift-face promotion question ( complexity_bonus.md x2 + hoprace 's
+  evidence ) is THE AUTHOR 's call .
 - THE RATING ( the 062f847 ask , PAID in the chat + the ledger 's 24th
   section ) : main 6/10 ( the tip-break finding + the worktree proof )
   , cmd.py 9/10 , fix-vs-main the additive shape + the ONE inverted

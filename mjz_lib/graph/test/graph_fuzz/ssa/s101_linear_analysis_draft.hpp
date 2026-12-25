@@ -990,6 +990,50 @@ static void s101_random_rounds(fuzz_state_t &st) {
       fail("s101-eager-df-same", seed);
     if (r.update_opeartion_egare_df())
       fail("s101-eager-df-noop", seed);
+    // the b6b9715 rider 's own idea ( the 27af5b9 ask ) : the
+    // level-descending arrival sweep with the 8-bit presence masks --
+    // the O ( 8 ( N + E ) ) linear face . the arrivals of the depth-
+    // ( L+1 ) class at time L seed the masks , the bit-gains relax into
+    // the arrived users over the dependants CSR , the floor-L queries
+    // fold the presences -- must land the identical words too ( the
+    // standalone gate : the 11 pinned arenas + the 12000-check
+    // differential vs the faithful-pipeline oracle ) .
+    if (draft_t::make_eager_sweep(args, seeds).analysis_of_def !=
+        r.analysis_of_def)
+      fail("s101-eager-sweep-same", seed);
+    if (r.update_opeartion_egare_sweep())
+      fail("s101-eager-sweep-noop", seed);
+    // the kernel-promotion round ( the author 's " implement all the
+    // preposed optimal algos as member functions like eger one " ask ,
+    // the ssa_comp agent_b face promoted ) : the HLD band lift --
+    // make_eager_hld + the update_opeartion_egare_hld twin -- the df
+    // face 's own band equation computed with the idom-tree machinery
+    // ( the binary-lifting ancestors + the heavy-light chains + ONE
+    // iterative segment tree of join_op cells , the join identity = the
+    // alias op ) , the same scc-ordered sweep + the intra-scc valve --
+    // must land the identical words too ( the gate : the tu_hld_kernel
+    // 3000-draw LCG differential vs the CHK/jacobi oracle , 3022
+    // checks / 0 fails ) .
+    if (draft_t::make_eager_hld(args, seeds).analysis_of_def !=
+        r.analysis_of_def)
+      fail("s101-eager-hld-same", seed);
+    if (r.update_opeartion_egare_hld())
+      fail("s101-eager-hld-noop", seed);
+    // the comp_C promotion ( the member-face ask : " implement all the
+    // preposed optimal algos as member functions like eger one " ) : the
+    // binary-lifting band DP -- up[ k ] the idom-ancestor jumps + seg[ k ]
+    // the 2^k-word window joins + the dead-window sentinel ( the eager
+    // walk 's descent-cut mirrored on the climb ) , the greedy first-bad
+    // landing + the power-of-two window tiling per band ( O ( log band )
+    // per arg , the O ( N log N ) per-pass table toll , the per-pass
+    // rebuild -- the words move between the passes ) -- must land the
+    // identical words too ( the probe : the 3000-draw gate 111524 / 0 +
+    // the s101 window below ) .
+    if (draft_t::make_eager_lift(args, seeds).analysis_of_def !=
+        r.analysis_of_def)
+      fail("s101-eager-lift-same", seed);
+    if (r.update_opeartion_egare_lift())
+      fail("s101-eager-lift-noop", seed);
     if (r.update_opeartion_egare())
       fail("s101-eager-noop", seed);
     // the re-classify stability on the final words

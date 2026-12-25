@@ -267,7 +267,8 @@ SUB_WRAPPER = '''#!/usr/bin/env python3
 # seat only redirects into it ; the seat is baked in ( --subagent never
 # rides ) ; the worktree wt/ rides branch %(branch)s -- --run / --bg /
 # --bg-log / --grep / --intract / --commit / --finish ride it ( the
-# 9594ca0 opened seats ) ; --suspend saves the context after a block
+# 9594ca0 opened seats ) ; --suspend saves the context after a block , the
+# return rides the summoner ( end the run + report -- never probe or wait )
 import sys
 sys.dont_write_bytecode = True          # no __pycache__ ever lands beside the engine
 sys.path.insert(0, r"%(engine)s")       # the parameterized import path
@@ -1302,14 +1303,20 @@ class SubagentSeat:
             arrival = (SHARED_FLAG.read_text(
                 encoding="utf-8", errors="replace").splitlines() or [""])[0]
             if seat.get("block") == arrival:
-                self.console.meta("( the block stands -- seen , exit %d )"
+                self.console.meta("( the block stands -- seen , exit %d ; "
+                                  "RETURN to your summoner NOW : end this "
+                                  "run + report , never probe or wait )"
                                   % SUBAGENT_STOP)
                 return SUBAGENT_STOP
             self.console.rule("the seat BLOCKED ( exit %d )" % SUBAGENT_STOP)
             self.console.meta("( save everything into context.md ; --suspend "
-                              "; the block lifts on its own )")
+                              "saves , then RETURN to your summoner -- end "
+                              "this run + report ; NEVER probe or wait for "
+                              "the block to lift , the re-summon rides )")
             self._note_context("BLOCKED at spawn -- the command never ran "
-                               "( save everything into context.md )")
+                               "( save everything into context.md ; --suspend "
+                               "; then RETURN to your summoner -- never "
+                               "probe or wait for the lift )")
             seat["block"] = arrival
             self._save_seat(seat)
             return SUBAGENT_STOP
@@ -1338,8 +1345,10 @@ class SubagentSeat:
                           "/ --bg / --bg-log / --grep / --intract / "
                           "--commit / --finish / --suspend --help )")
         self.console.meta("( a block may stop you -- save everything "
-                          "into context.md ; --suspend rides while "
-                          "blocked )")
+                          "into context.md ; --suspend saves , then RETURN "
+                          "to your summoner : end the run + report ; never "
+                          "probe or wait for the lift -- a re-summon "
+                          "re-reads context.md first )")
         if self.worktree.exists():
             self.console.meta("( your worktree wt/ rides branch %s -- commit "
                               "/ finish target it ; --suspend saves a block )"
@@ -1352,7 +1361,10 @@ class SubagentSeat:
                 "numbers , the next steps .\nthe tool logs the commands into "
                 "%s + saves its own run records here ; on an upstream arrival "
                 "it stops you + writes %s ( yours + the shared flag at the "
-                "repo root ) .\n" % (SUBAGENT_LOG, SUBAGENT_FLAG),
+                "repo root ) -- then --suspend + RETURN to your summoner "
+                "( end the run + report ) , never probe or wait for the "
+                "lift ; the re-summon reads this context.md first .\n"
+                % (SUBAGENT_LOG, SUBAGENT_FLAG),
                 encoding="utf-8")
         
         context2 = self.dir / SUBAGENT_CONTEXT
@@ -1363,7 +1375,10 @@ class SubagentSeat:
                         "numbers , the next steps .\nthe tool logs the commands into "
                         "%s + saves its own run records here ; on an upstream arrival "
                         "it stops you + writes %s ( yours + the shared flag at the "
-                        "repo root ) .\n" % (SUBAGENT_LOG, SUBAGENT_FLAG),
+                        "repo root ) -- then --suspend + RETURN to your "
+                        "summoner ( end the run + report ) , never probe "
+                        "or wait for the lift ; the re-summon reads this "
+                        "context.md first .\n" % (SUBAGENT_LOG, SUBAGENT_FLAG),
                         encoding="utf-8")
 
     def save_run(self, records):
@@ -1403,10 +1418,14 @@ class SubagentSeat:
             "UPSTREAM ARRIVED %s\n\n%s\n( the shared flag -- a quiet fetch "
             "clears it )\n" % (stamp, report), encoding="utf-8")
         self.console.rule("the seat BLOCKED -- save everything into "
-                          "context.md")
-        self.console.meta("( the block stands ; --suspend saves )")
+                          "context.md , then RETURN to your summoner")
+        self.console.meta("( the block stands ; --suspend saves ; then "
+                          "RETURN -- end this run + report ; never probe "
+                          "or wait for the lift )")
         self._note_context("BLOCKED mid-run ( exit %d ) -- save everything "
-                           "into context.md" % SUBAGENT_STOP)
+                           "into context.md , --suspend , then RETURN to "
+                           "your summoner ( never probe or wait )"
+                           % SUBAGENT_STOP)
         self.log.append("--subagent : the arrival flag written , the stop "
                         "rides")
 
@@ -1418,14 +1437,18 @@ class SubagentSeat:
         self.dir.mkdir(parents=True, exist_ok=True)
         stamp = time.strftime("%Y-%m-%d %H:%M:%S")
         blocked = SHARED_FLAG.exists()
-        self._note_context("SUSPENDED %s%s -- the context saved , the resume "
-                           "rides the wrapper once the flag clears"
+        self._note_context("SUSPENDED %s%s -- the context saved ; RETURN to "
+                           "your summoner NOW ( end this run + report ) ; "
+                           "the resume rides a RE-SUMMON , never the flag-"
+                           "clear wait"
                            % (stamp, " , the block stood" if blocked else ""))
         seat = self._load_seat()
         seat["suspended"] = stamp
         self._save_seat(seat)
         self.log.append("--suspend : the context saved")
-        self.console.meta("( suspended -- the context saved%s )"
+        self.console.meta("( suspended -- the context saved%s ; RETURN to "
+                          "your summoner NOW : end this run + report ; never "
+                          "wait for the flag -- the re-summon rides )"
                           % (" , the block stood" if blocked else ""))
         return 0
 
@@ -4062,7 +4085,8 @@ EXAMPLES :
 
 THE EXIT CODES : 0 quiet/good ; the fleet 's first nonzero when a
 command fails ; 75 the subagent stop ( the upstream arrived -- save the
-context , the flag stands ) ; 2 the usage errors ; 130 the interrupt
+context , the flag stands ; --suspend , then RETURN to the summoner ,
+never probe or wait ) ; 2 the usage errors ; 130 the interrupt
 ( ONE ^C -- every spawned child 's WHOLE process group dies before the
 exit , nothing orphans ) .
 """
@@ -4085,11 +4109,14 @@ SUB_HELP_SCREEN = """
                                   ( wt/ -- the format pass + add -A )
   -f/--finish ["<msg>"]          the sub session end ( DELETES NOTHING
                                   -- the dom inspects )
-  --suspend                       the blocked agent 's context save
+  --suspend                       the blocked agent 's context save ; then
+                                  RETURN to the summoner ( end the run +
+                                  report -- never probe or wait )
   -h/--help                       this screen
 
 THE EXIT CODES : 0 good ; 75 the upstream arrival ( save the context
-into context.md + --suspend ) ; 2 usage ; 130 the interrupt .
+into context.md + --suspend , then RETURN to the summoner -- never
+probe or wait ) ; 2 usage ; 130 the interrupt .
 """
 
 
