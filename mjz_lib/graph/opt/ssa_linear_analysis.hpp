@@ -327,7 +327,6 @@ struct def_linear_analysis_result_t {
   std::vector<uintlen_t> dominance_data{};
   std::vector<def_t> analysis_of_def{};
   uintlen_t dominance_max_depth{};
-  uintlen_t total_update_count{};
   uintlen_t total_nonconst_count{};
 
   MJZ_CX_FN std::span<uintlen_t>
@@ -335,9 +334,6 @@ struct def_linear_analysis_result_t {
     uintlen_t sz = imidiate_dependants_of_def.node_count();
     return std::span<uintlen_t>(dominance_data).subspan(sz * section, sz);
   }
-  // the const view ( the cc27429 friction cure ) : a read-only seat reads
-  // the same arena without copying the kernel out -- the mutable faces
-  // ( the update_* writers ) keep the non-const spans above
   MJZ_CX_FN std::span<const uintlen_t>
   dominance_span_impl(uintlen_t section) const noexcept {
     uintlen_t sz = imidiate_dependants_of_def.node_count();
@@ -499,7 +495,7 @@ struct def_linear_analysis_result_t {
     return true;
   }
 
-  MJZ_CX_FN uintlen_t update_opeartion_egare() noexcept {
+  MJZ_CX_FN uintlen_t update_opeartion_oracle() noexcept {
     uintlen_t sz = imidiate_dependancies_of_def.node_count();
     asserts(dominance_data.size() == sz);
     if (!total_nonconst_count)
@@ -514,105 +510,66 @@ struct def_linear_analysis_result_t {
       if (!update_operation(def, get_updated_operation_eagar(
                                      buffer, def, analysis_of_def[def])))
         continue;
-      total_update_count++;
       count++;
     }
     return count;
   }
 
-  template <class R, class seeds_t>
-    requires usable_type_range_c<seeds_t, def_t &, version_v>
+  template <class R, usable_type_range_c<def_t &, version_v> seeds_t>
+  MJZ_CX_FN static def_linear_analysis_result_t
+  make_copy_targets(const graph_ns::basic_forest_t<version_v, R> &args_of_def,
+                    const seeds_t &seed_analysis_of_def) noexcept {
+    def_linear_analysis_result_t ret{};
+    ret.imidiate_dependancies_of_def =
+        make_basic_forest<version_v>(args_of_def.range());
+    ret.analysis_of_def.assign(std::ranges::begin(seed_analysis_of_def),
+                               std::ranges::end(seed_analysis_of_def));
+    ret.update_all_copy_targets();
+    return ret;
+  }
+
+  template <class R, usable_type_range_c<def_t &, version_v> seeds_t>
   MJZ_CX_FN static def_linear_analysis_result_t
   make(const graph_ns::basic_forest_t<version_v, R> &args_of_def,
        const seeds_t &seed_analysis_of_def) noexcept {
-    def_linear_analysis_result_t ret{};
-    ret.imidiate_dependancies_of_def =
-        make_basic_forest<version_v>(args_of_def.range());
-    ret.analysis_of_def.assign(std::ranges::begin(seed_analysis_of_def),
-                               std::ranges::end(seed_analysis_of_def));
-    ret.update_all_copy_targets();
-    ret.update_opeartion_egare();
+    def_linear_analysis_result_t ret =
+        make_copy_targets(args_of_def, seed_analysis_of_def);
+    ret.update_opeartions();
     return ret;
   }
-
-  template <class R, class seeds_t>
-    requires usable_type_range_c<seeds_t, def_t &, version_v>
+  template <class R, usable_type_range_c<def_t &, version_v> seeds_t>
   MJZ_CX_FN static def_linear_analysis_result_t
-  make_eager(const graph_ns::basic_forest_t<version_v, R> &args_of_def,
-             const seeds_t &seed_analysis_of_def) noexcept {
-    def_linear_analysis_result_t ret{};
-    ret.imidiate_dependancies_of_def =
-        make_basic_forest<version_v>(args_of_def.range());
-    ret.analysis_of_def.assign(std::ranges::begin(seed_analysis_of_def),
-                               std::ranges::end(seed_analysis_of_def));
-    ret.update_all_copy_targets();
-    ret.update_opeartion_egare();
+  make_oracle(const graph_ns::basic_forest_t<version_v, R> &args_of_def,
+              const seeds_t &seed_analysis_of_def) noexcept {
+    def_linear_analysis_result_t ret =
+        make_copy_targets(args_of_def, seed_analysis_of_def);
+    ret.update_opeartion_oracle();
     return ret;
   }
 
-  MJZ_CX_FN uintlen_t update_opeartion_egare_sweep() noexcept {
-    uintlen_t sz = imidiate_dependancies_of_def.node_count();
+  MJZ_CX_FN uintlen_t update_opeartions() noexcept {
+    const uintlen_t sz = imidiate_dependancies_of_def.node_count();
     asserts(dominance_data.size() == sz);
-    // the all-constlike draw : every word is an early-out , the sweep is
-    // a no-op -- the count 's positivity is demanded only where the
-    // walks join ( the 543a209 debug lanes ' seat ) .
     if (!total_nonconst_count)
       return 0;
     //
-    // the packed masks : 8 nodes ' 8-bit masks per uintlen_t ( the
-    // fc47d35 ask -- the hottest array 8x denser , one cache line
-    // covers 8x the nodes ) . the forest seats ( the 89c9765 ask ) :
-    // ONE arena hosts the masks + the ring + BOTH forests ' storage --
-    // the resize is the single allocation , the 4 vector allocs of the
-    // 2 inverse builders drop away , the + 1 scratch seat each hosts
-    // the pair 's self-heal ( the shifted view hands the counting the
-    // slots 1 .. max , the ends ' post-increments turn the slots into
-    // the next-row starts , the pop_back 's arena twin -- the 3dfa1cc
-    // pair ask )
-    const uintlen_t packed = sz / 8 + 1;
+    const uintlen_t packed_lattice_sz =
+        (sz + sizeof(uintlen_t) - 1) / sizeof(uintlen_t);
     const uintlen_t forest_rows = dominance_max_depth + 1;
-    dominance_data.resize(sz * 2 + packed + 2 * forest_rows + 2 * sz);
-    MJZ_RAII_RELEASE { dominance_data.resize(sz); };
+    //
+    uintlen_t bump_calloc_ptr = sz;
+    auto bump_calloc = [&](uintlen_t word_cnt) noexcept {
+      bump_calloc_ptr += word_cnt;
+      return std::span<uintlen_t>(dominance_data)
+          .subspan(bump_calloc_ptr - word_cnt, word_cnt);
+    };
+
     ///
-    const std::span<uintlen_t> arena = std::span<uintlen_t>(dominance_data);
-    std::span<uintlen_t> masks = arena.subspan(sz, packed);
-    std::span<uintlen_t> drain_storage = arena.subspan(sz + packed, sz);
-    basic_dedup_worklist_t<version_v, std::span<uintlen_t> &> drain{
-        drain_storage, uintlen_t(), uintlen_t()};
-    const auto mask_of = [&masks](uintlen_t v) noexcept {
-      return (masks[size_t(v >> 3)] >> ((v & uintlen_t(7)) * 8)) & 255u;
-    };
-    auto or_mask = [&masks](uintlen_t v, const uintlen_t m) noexcept {
-      masks[size_t(v >> 3)] |= m << ((v & uintlen_t(7)) * 8);
-    };
-    const auto depth = dominance_depth();
-    // the arrival rows : the barriers neither arrive nor query , the
-    // unreachable never enter any region -- the element IS the level
-    const auto arrival_row = [this, &depth](uintlen_t def) noexcept {
-      const def_t &word = analysis_of_def[def];
-      if (word.is_unreducible() || !depth[def])
-        return std::views::iota(uintlen_t(), uintlen_t());
-      return std::views::iota(depth[def] - 1, depth[def]);
-    };
-    // the query rows : the copies arrive + flow , their own words stay
-    // -- the element IS the word-floor
-    const auto query_row = [this, &depth](uintlen_t def) noexcept {
-      const def_t &word = analysis_of_def[def];
-      if (word.is_unreducible() || word.is_alias() || !depth[def])
-        return std::views::iota(uintlen_t(), uintlen_t());
-      const uintlen_t floor_ =
-          word.has_target() ? depth[word.target()] : uintlen_t();
-      return std::views::iota(floor_, floor_ + 1);
-    };
-    // the level forests ( the setup-ends pair , the 3dfa1cc ask ) : the
-    // setup counts + prefixes the node rows , the ends scatter the
-    // elems -- the view rides the starts + the EXACT fill , NO sentinel
-    // ( the 99710bb + d86caea ruling : the lib 's CSR never had one ,
-    // the last row ends at the fill -- get_node_basic_index_range 's
-    // own invariant )
-    const auto inv_csr_pair_on_arena = [this](std::span<uintlen_t> nodes,
-                                              std::span<uintlen_t> edges,
-                                              auto &&rows) noexcept {
+    auto inv_csr_pair_on_arena = [&](auto &&rows_transform_arg) noexcept {
+      auto &&rows = imidiate_dependancies_of_def.node_index_range() |
+                    std::views::transform(rows_transform_arg);
+      std::span<uintlen_t> nodes = bump_calloc(forest_rows);
+      std::span<uintlen_t> edges = bump_calloc(sz);
       const std::span<uintlen_t> nds = nodes.subspan(1, dominance_max_depth);
       const uintlen_t filled =
           make_edge_count_setup_inv_csr_nodes_index<false, version_v>(
@@ -624,83 +581,87 @@ struct def_linear_analysis_result_t {
           .edges = edges.subspan(0, filled),
           .nodes_index = nodes.subspan(0, dominance_max_depth)};
     };
+
+    ////
+    dominance_data.resize(sz * 2 + packed_lattice_sz + 2 * forest_rows +
+                          2 * sz);
+    MJZ_RAII_RELEASE { dominance_data.resize(sz); };
+    ///
+
+    basic_dedup_worklist_t<version_v, std::span<uintlen_t>> inspect_change_q{
+        bump_calloc(sz), uintlen_t(), uintlen_t()};
+
+    //
+    std::span<uintlen_t> packed_lattice_masks = bump_calloc(packed_lattice_sz);
+
+    const auto lattice_of = [&](uintlen_t def_index) noexcept -> uintlen_t {
+      return uint8_t(packed_lattice_masks[def_index / sizeof(uintlen_t)] >>
+                     ((def_index % sizeof(uintlen_t)) * 8));
+    };
+    auto lattice_join = [&](uintlen_t def_index,
+                            const uint8_t joinee) noexcept {
+      packed_lattice_masks[def_index / sizeof(uintlen_t)] |=
+          joinee << ((def_index % sizeof(uintlen_t)) * 8);
+
+      inspect_change_q.push(def_index);
+    };
+
+    //
     const auto arrivals_by_level =
-        inv_csr_pair_on_arena(arena.subspan(sz * 2 + packed, forest_rows),
-                              arena.subspan(sz * 2 + packed + forest_rows, sz),
-                              imidiate_dependancies_of_def.node_index_range() |
-                                  std::views::transform(arrival_row));
-    const auto queries_by_floor = inv_csr_pair_on_arena(
-        arena.subspan(sz * 2 + packed + sz + forest_rows, forest_rows),
-        arena.subspan(sz * 2 + packed + sz + 2 * forest_rows, sz),
-        imidiate_dependancies_of_def.node_index_range() |
-            std::views::transform(query_row));
-    // the sweep itself : L descends ( the max rides the depth callback
-    // 's own byproduct -- the 8358c5c + 61f7ac0 asks , no extra pass )
-    // , the class- ( L+1 ) arrivals seed the masks , the drain settles
-    // the bit-gain relaxations , the floor-L queries fold the presences
+        inv_csr_pair_on_arena([&](uintlen_t def) noexcept {
+          const auto depth = dominance_depth();
+          const def_t &word = analysis_of_def[def];
+          if (word.is_unreducible() || !depth[def])
+            return std::views::iota(uintlen_t(), uintlen_t());
+          return std::views::iota(depth[def] - 1, depth[def]);
+        });
+    ////
+    const auto queries_by_floor =
+        inv_csr_pair_on_arena([&](uintlen_t def) noexcept {
+          const auto depth = dominance_depth();
+          const def_t &word = analysis_of_def[def];
+          if (word.is_unreducible() || word.is_alias() || !depth[def])
+            return std::views::iota(uintlen_t(), uintlen_t());
+          const uintlen_t floor_ =
+              word.has_target() ? depth[word.target()] : uintlen_t();
+          return std::views::iota(floor_, floor_ + 1);
+        });
+    ///
     uintlen_t count{};
-    for (uintlen_t lvl = dominance_max_depth; lvl-- > 0;) {
+    for (const uintlen_t lvl :
+         std::views::iota(uintlen_t(), dominance_max_depth) |
+             std::views::reverse) {
+
       for (uintlen_t def : arrivals_by_level.get_row_of(lvl)) {
-        // the presence encoding : bit k of the mask ⟺ the op value k
-        // occurs in the node 's region-closure ( the 1 << op seeding ,
-        // never the raw op value -- the bit k IS the label k )
-        uintlen_t mask_ = uintlen_t(1) << uintlen_t(analysis_of_def[def].op());
+        uint8_t def_lattice = analysis_of_def[def].get_lattice();
         for (uintlen_t arg : imidiate_dependancies_of_def.get_row_of(def))
-          mask_ |= mask_of(arg); // the not-yet-arrived read the empty mask
-        or_mask(def, mask_);     // the byte was 0 -- the OR IS the store
-        drain.push(def);
+          def_lattice = uint8_t(def_lattice | lattice_of(arg));
+        lattice_join(def, def_lattice);
       }
-      while (!drain.is_empty()) {
-        const uintlen_t v = drain.pop_next();
-        const uintlen_t mask_ = mask_of(v);
-        for (uintlen_t user : imidiate_dependants_of_def.get_row_of(v)) {
-          const uintlen_t cur = mask_of(user);
-          if (!cur)
-            continue; // the shallower + the barriers -- the empty mask IS
-                      // the arrival discipline + the unreducible cut
-          if ((cur | mask_) == cur)
+
+      while (!inspect_change_q.is_empty()) {
+        const uintlen_t def_index = inspect_change_q.pop_next();
+        uint8_t def_lattice = lattice_of(def_index);
+        for (uintlen_t user :
+             imidiate_dependants_of_def.get_row_of(def_index)) {
+          const uint8_t cur = lattice_of(user);
+          if (!cur || uint8_t(cur | def_lattice) == cur)
             continue;
-          or_mask(user, mask_);
-          // the dedup ring : the in-queue user keeps its entry ( the pop
-          // reads the grown mask ) , the popped one re-enters
-          drain.push(user);
+          lattice_join(user, def_lattice);
         }
-      }
+      };
       for (uintlen_t def : queries_by_floor.get_row_of(lvl)) {
-        const def_t &word = analysis_of_def[def];
-        // the query presence : the own seed label + the args ' current
-        // label sets ( the same 1 << op encoding )
-        uintlen_t presence = uintlen_t(1) << uintlen_t(word.op());
+        def_t new_def = analysis_of_def[def];
+        uint8_t def_lattice = new_def.get_lattice();
         for (uintlen_t arg : imidiate_dependancies_of_def.get_row_of(def))
-          presence |= mask_of(arg);
-        def_t new_def = word;
-        new_def.set_op(op_flag_e(join_of_presence.cells[presence & 255u]));
+          def_lattice = uint8_t(def_lattice | lattice_of(arg));
+        new_def.set_lattice(def_lattice);
         if (!update_operation(def, new_def))
           continue;
-        total_update_count++;
         count++;
       }
     }
     return count;
-  }
-
-  // the sweep twin ( the same pipeline shape , the LIGHT setup -- the
-  // criterion contract rides it like every eager sibling : the
-  // identical words ) : the level discipline replaces the scc order ,
-  // the scc half rides only the scc-ordered faces ( the 45a4479 ask )
-  template <class R, class seeds_t>
-    requires usable_type_range_c<seeds_t, def_t &, version_v>
-  MJZ_CX_FN static def_linear_analysis_result_t
-  make_eager_sweep(const graph_ns::basic_forest_t<version_v, R> &args_of_def,
-                   const seeds_t &seed_analysis_of_def) noexcept {
-    def_linear_analysis_result_t ret{};
-    ret.imidiate_dependancies_of_def =
-        make_basic_forest<version_v>(args_of_def.range());
-    ret.analysis_of_def.assign(std::ranges::begin(seed_analysis_of_def),
-                               std::ranges::end(seed_analysis_of_def));
-    ret.update_all_copy_targets();
-    ret.update_opeartion_egare_sweep();
-    return ret;
   }
 };
 
