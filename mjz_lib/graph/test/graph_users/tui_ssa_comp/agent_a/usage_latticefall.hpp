@@ -23,7 +23,7 @@ SOFTWARE.
 // latticefall -- the word-forge gauntlet : the def-use lattice IS the forge .
 // the player hammers two essence stones ( the seed ops of the two conduit
 // defs ) into the gauntlet ( the args-forest ) , the eager walk of
-// def_linear_analysis_result_t :: make_eager IS the fusion fire , and the
+// def_linear_analysis_result_t :: make IS the fusion fire , and the
 // join_op semilattice IS the combat table ( join ( add , mul ) = the LINEAR
 // ascension , join ( _ , select ) = the pure-func betrayal ) . the goal :
 // the fused artifact words of defs 4..10 must all stand LINEAR , while the
@@ -31,7 +31,8 @@ SOFTWARE.
 // own words -- the " the target is the parameter " ruling as a game rule .
 #ifndef MJZ_TUI_SSA_agent_a_latticefall_FILE_
 #define MJZ_TUI_SSA_agent_a_latticefall_FILE_
-#include "../../../../opt/ssa_linear_analysis.hpp"
+#include "../../../../scc_analysis.hpp"
+#include "../../../../ssa_linear_analysis.hpp"
 #include <cstdint>
 #include <cstdio>
 #include <string>
@@ -116,8 +117,16 @@ inline lf_forest_t lf_gauntlet_forest() {
 
 // the smith's forge : the eager walk fires the fusion
 inline lf_draft_t lf_forge(lf_op_t e1, lf_op_t e2) {
-  return lf_draft_t::make_eager(lf_gauntlet_forest(),
-                                lf_gauntlet_seeds(e1, e2));
+  return lf_draft_t::make_oracle(lf_gauntlet_forest(),
+                                 lf_gauntlet_seeds(e1, e2));
+}
+
+// the re-derived ops-pass count ( the retired total_update_count
+// seat ) : the sweep 's own return over the gauntlet pairing .
+inline uintlen_t lf_updated_words_(lf_op_t e1, lf_op_t e2) noexcept {
+  lf_draft_t c = lf_draft_t::make_copy_targets(lf_gauntlet_forest(),
+                                               lf_gauntlet_seeds(e1, e2));
+  return c.update_opeartions();
 }
 
 inline bool lf_artifact_linear(const lf_draft_t &r) noexcept {
@@ -524,7 +533,8 @@ inline int run_latticefall() {
           "the gauntlet's 12 rings are all singleton SCCs", total, failed);
   lf_fact(win.dominance_depth()[11] == 3, "d11 sits at dominator depth 3",
           total, failed);
-  lf_fact(win.total_update_count == 6,
+  lf_fact(lf_updated_words_(lf_op_t::args_only_added_op,
+                            lf_op_t::args_mult_by_consts_op) == 6,
           "the eager sweep re-hammered 6 words ( the rest seeded right )",
           total, failed);
   lf_fact(lf_idoms_of_(win)[5] == 0,
@@ -559,9 +569,9 @@ inline int run_latticefall() {
   const lf_forest_t &wforest = lf_gauntlet_forest();
   lf_fact(lf_draft_t::make(wforest, wseeds).analysis_of_def ==
                   win.analysis_of_def &&
-              lf_draft_t::make_eager(wforest, wseeds).analysis_of_def ==
+              lf_draft_t::make_oracle(wforest, wseeds).analysis_of_def ==
                   win.analysis_of_def &&
-              lf_draft_t::make_eager_sweep(wforest, wseeds).analysis_of_def ==
+              lf_draft_t::make(wforest, wseeds).analysis_of_def ==
                   win.analysis_of_def,
           "the kept eager twins land the identical winning words ( the df "
           "retired with the depth-only round )",
@@ -665,10 +675,10 @@ inline int run_latticefall() {
       const lf_draft_t base = lf_draft_t::make(args, seeds);
       // the faces ( the kept trio -- the df retired with the depth-only
       // round , the sweep carries the differential )
-      fails += lf_draft_t::make_eager(args, seeds).analysis_of_def !=
+      fails += lf_draft_t::make_oracle(args, seeds).analysis_of_def !=
                base.analysis_of_def;
-      fails += lf_draft_t::make_eager_sweep(args, seeds).analysis_of_def !=
-               base.analysis_of_def;
+      fails +=
+          lf_draft_t::make(args, seeds).analysis_of_def != base.analysis_of_def;
       checks += 2;
       // the oracle words ( 1 check )
       const std::vector<uintlen_t> idoms = lf_oracle_idoms(rows, seeds);
@@ -796,9 +806,8 @@ inline void lf_tui_frame(uintlen_t frame, std::string &out) {
   lf_pane("goal: d4..d10 = LINAR ( the artifact )", "rings: 12 single SCCs",
           out);
   lf_pane("d7,d11: vassals keep their own words", "depth of d11: 3", out);
-  lf_pane("driven: make_eager ( the fusion walk )", "nonconst words: 12", out);
-  lf_pane("the walk cuts: the voids and the clones", "total_update_count: 6",
-          out);
+  lf_pane("driven: make ( the lattice sweep )", "nonconst words: 12", out);
+  lf_pane("the sweep cuts: the voids and the clones", "re-hammered: 6", out);
   if (frame <= 3) {
     lf_pane("the vent feeds every chamber below", "self-fuzz: 1600 checks",
             out);

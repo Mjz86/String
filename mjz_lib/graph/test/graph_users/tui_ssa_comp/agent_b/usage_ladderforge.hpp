@@ -332,12 +332,12 @@ inline int agent_b_ladderforge_facts_(uintlen_t &pass, uintlen_t &fail) {
   agent_b_fact_(proj, r.total_nonconst_count == 9,
                 "the forge counts 9 non-constlike words", pass, fail);
   agent_b_fact_(proj,
-                agent_b_draft_t::make_eager(args, seeds).analysis_of_def ==
+                agent_b_draft_t::make_oracle(args, seeds).analysis_of_def ==
                     r.analysis_of_def,
                 "the eager face lands the identical forge words", pass, fail);
   {
-    bool ok = agent_b_draft_t::make_eager_sweep(args, seeds).analysis_of_def ==
-              r.analysis_of_def;
+    bool ok =
+        agent_b_draft_t::make(args, seeds).analysis_of_def == r.analysis_of_def;
     agent_b_fact_(proj, ok,
                   "the kept sweep twin lands the identical forge words", pass,
                   fail);

@@ -348,7 +348,6 @@ agent_b_update_opeartion_egare_lift(agent_b_draft_t &r,
           nw.set_op(acc);
           r.analysis_of_def[size_t(def)] = nw;
           c.point_update(def, uintlen_t(acc));
-          ++r.total_update_count;
           ++count;
           if (st)
             ++st->updates;

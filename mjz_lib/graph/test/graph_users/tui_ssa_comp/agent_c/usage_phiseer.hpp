@@ -40,7 +40,9 @@ SOFTWARE.
 // same play on the independent oracle 's words must answer identically .
 #ifndef MJZ_TUI_SSA_agent_c_phiseer_FILE_
 #define MJZ_TUI_SSA_agent_c_phiseer_FILE_
-#include "../../../../opt/ssa_linear_analysis.hpp"
+#include "../../../../dom_forest.hpp"
+#include "../../../../scc_analysis.hpp"
+#include "../../../../ssa_linear_analysis.hpp"
 #include <algorithm>
 #include <array>
 #include <cstdint>
@@ -99,8 +101,8 @@ inline const char *phiseer_card_full_[8] = {
     "impure-or-constlike",   "args-only-added",  "mult-by-consts",
     "linear-transformation", "copy-echo-alias",  "select-fork",
     "polynomial-bloom",      "general-pure-seer"};
-inline const char *phiseer_shard_[3] = {"make            ", "make_eager      ",
-                                        "make_eager_sweep "};
+inline const char *phiseer_shard_[3] = {"make ( sweep )  ", "make_oracle     ",
+                                        "make_copy_targets"};
 
 inline auto phiseer_scc_of_(const phiseer_draft_t &r) noexcept {
   return calculate_strongly_connected_components_canon_analysis<version_t{}>(
@@ -509,6 +511,12 @@ inline phiseer_draft_t phiseer_arena_() {
                                phiseer_seeds_());
 }
 
+inline uintlen_t phiseer_updated_words_() noexcept {
+  phiseer_draft_t c = phiseer_draft_t::make_copy_targets(
+      make_basic_forest<version_t{}>(phiseer_rows_()), phiseer_seeds_());
+  return c.update_opeartions();
+}
+
 inline void tui_phiseer_frame(uintlen_t frame, std::string &out);
 
 inline int run_phiseer() {
@@ -589,7 +597,7 @@ inline int run_phiseer() {
   phiseer_fact(result.total_nonconst_count == 13,
                "every one of the 13 cards is live ( nonconst 13 )", total,
                failed);
-  phiseer_fact(result.total_update_count == 1 && seeds[7].op() == 5 &&
+  phiseer_fact(phiseer_updated_words_() == 1 && seeds[7].op() == 5 &&
                    result.analysis_of_def[7].op() == 7,
                "the sweep moved exactly ONE word : the confluence 's FORK "
                "lifted to ALLSEE",
@@ -622,13 +630,12 @@ inline int run_phiseer() {
   {
     const auto args = make_basic_forest<version_t{}>(rows);
     bool same = true;
-    same = same && phiseer_draft_t::make_eager(args, seeds).analysis_of_def ==
+    same = same && phiseer_draft_t::make_oracle(args, seeds).analysis_of_def ==
                        result.analysis_of_def;
-    same = same &&
-           phiseer_draft_t::make_eager_sweep(args, seeds).analysis_of_def ==
-               result.analysis_of_def;
+    same = same && phiseer_draft_t::make(args, seeds).analysis_of_def ==
+                       result.analysis_of_def;
     phiseer_fact(same,
-                 "make ( ) and all kept eager twins flash ONE image on the "
+                 "make ( ) and make_oracle flash ONE image on the "
                  "two-source DAG ( the identical-words criterion )",
                  total, failed);
   }
@@ -823,12 +830,11 @@ inline int run_phiseer() {
         ++checks;
       }
       fails += uintlen_t(
-          phiseer_draft_t::make_eager(fargs, fseeds).analysis_of_def !=
+          phiseer_draft_t::make_oracle(fargs, fseeds).analysis_of_def !=
           fr.analysis_of_def);
       ++checks;
-      fails += uintlen_t(
-          phiseer_draft_t::make_eager_sweep(fargs, fseeds).analysis_of_def !=
-          fr.analysis_of_def);
+      fails += uintlen_t(phiseer_draft_t::make(fargs, fseeds).analysis_of_def !=
+                         fr.analysis_of_def);
       ++checks;
       // two random combat draws vs the kernel 's own join_op
       for (uintlen_t k = 0; k < 2; ++k) {
@@ -1020,8 +1026,8 @@ inline void tui_phiseer_frame(uintlen_t frame, std::string &out) {
     left[1] = " THE MIRROR ACT : the kept shards ,";
     left[2] = " one image . the words of the realm :";
     left[3] = "  make ( )            : the image";
-    left[4] = "  make_eager ( )      : same";
-    left[5] = "  make_eager_sweep ( ) : same";
+    left[4] = "  make_oracle ( )     : same";
+    left[5] = "  make ( )            : same";
     left[7] = " the seance 's final ledger :";
     left[8] = "  the score    : " + phiseer_num_(play.score) + " of 24";
     left[9] = "  TRUE SIGHT x" + phiseer_num_(play.true_count) + "  GLIMPSE x" +

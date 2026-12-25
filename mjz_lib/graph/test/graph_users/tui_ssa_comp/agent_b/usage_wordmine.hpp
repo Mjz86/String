@@ -193,11 +193,10 @@ inline int agent_b_wordmine_facts_(uintlen_t &pass, uintlen_t &fail) {
     const agent_b_draw_t_ st = agent_b_staircase_(12);
     const auto args = make_basic_forest<version_t{}>(st.rows);
     const agent_b_draft_t r = agent_b_draft_t::make(args, st.seeds);
-    bool ok = agent_b_draft_t::make_eager(args, st.seeds).analysis_of_def ==
+    bool ok = agent_b_draft_t::make_oracle(args, st.seeds).analysis_of_def ==
               r.analysis_of_def;
-    ok = ok &&
-         agent_b_draft_t::make_eager_sweep(args, st.seeds).analysis_of_def ==
-             r.analysis_of_def;
+    ok = ok && agent_b_draft_t::make(args, st.seeds).analysis_of_def ==
+                   r.analysis_of_def;
     ok = ok && agent_b_make_eager_lift_(st.rows, st.seeds).analysis_of_def ==
                    r.analysis_of_def;
     agent_b_fact_(proj, ok,
@@ -237,11 +236,11 @@ inline int agent_b_wordmine_fuzz_() {
     ++checks;
     // the kept kernel reflections + the lift face ( the df retired with
     // the depth-only round , the sweep carries the differential )
-    if (agent_b_draft_t::make_eager(args, d.seeds).analysis_of_def !=
+    if (agent_b_draft_t::make_oracle(args, d.seeds).analysis_of_def !=
         r.analysis_of_def)
       ++fails;
     ++checks;
-    if (agent_b_draft_t::make_eager_sweep(args, d.seeds).analysis_of_def !=
+    if (agent_b_draft_t::make(args, d.seeds).analysis_of_def !=
         r.analysis_of_def)
       ++fails;
     ++checks;

@@ -36,7 +36,8 @@ SOFTWARE.
 // buys the Theta(n) .
 #ifndef MJZ_TUI_SSA_agent_a_liftforge_FILE_
 #define MJZ_TUI_SSA_agent_a_liftforge_FILE_
-#include "../../../../opt/ssa_linear_analysis.hpp"
+#include "../../../../scc_analysis.hpp"
+#include "../../../../ssa_linear_analysis.hpp"
 #include <cstdint>
 #include <cstdio>
 #include <string>
@@ -454,6 +455,15 @@ inline int cx_fact(bool ok, const char *desc, int &total, int &failed) {
 
 inline void cx_tui_frame(uintlen_t frame, std::string &out);
 
+template <class R, class seeds_t>
+inline uintlen_t
+cx_updated_words_(const basic_forest_t<version_t{}, R> &args_of_def,
+                  const seeds_t &seed_analysis_of_def) noexcept {
+  cx_draft_t c =
+      cx_draft_t::make_copy_targets(args_of_def, seed_analysis_of_def);
+  return c.update_opeartions();
+}
+
 inline int run_liftforge() {
   int total = 0;
   int failed = 0;
@@ -469,7 +479,7 @@ inline int run_liftforge() {
     const auto rows = cx_family_rows(n);
     const auto seeds = cx_family_seeds(n);
     const auto args = make_basic_forest<version_t{}>(rows);
-    const cx_draft_t k = cx_draft_t::make_eager(args, seeds);
+    const cx_draft_t k = cx_draft_t::make_oracle(args, seeds);
     const std::vector<uintlen_t> idoms = cx_twin_idoms(rows, seeds);
     const auto tw = cx_twin(rows, seeds, idoms);
     const auto lf = cx_lift(rows, seeds, idoms);
@@ -525,7 +535,7 @@ inline int run_liftforge() {
     const auto rows = cx_family_rows(n);
     const auto seeds = cx_family_seeds(n);
     const auto args = make_basic_forest<version_t{}>(rows);
-    const cx_draft_t k = cx_draft_t::make_eager(args, seeds);
+    const cx_draft_t k = cx_draft_t::make_oracle(args, seeds);
     const std::vector<cx_def_t> &w = k.analysis_of_def;
     cx_fact(w[1].op() == cx_op_t::args_only_added_op &&
                 w[2].op() == cx_op_t::linear_transformation_op,
@@ -556,20 +566,19 @@ inline int run_liftforge() {
     const std::vector<cx_def_t> base =
         cx_draft_t::make(args, seeds).analysis_of_def;
     const bool ok =
-        cx_draft_t::make_eager(args, seeds).analysis_of_def == base &&
-        cx_draft_t::make_eager_sweep(args, seeds).analysis_of_def == base;
+        cx_draft_t::make_oracle(args, seeds).analysis_of_def == base &&
+        cx_draft_t::make(args, seeds).analysis_of_def == base;
     cx_fact(ok, "the kept kernel faces agree on F_64", total, failed);
   }
 
-  // the kernel 's own eager sweep is the quadratic one : its update
-  // count on F_16 ( the instrumented face )
+  // the kernel 's own ops pass : the re-derived update count on
+  // F_16 ( the sweep 's own return )
   {
     const uintlen_t n = 16;
     const auto rows = cx_family_rows(n);
     const auto seeds = cx_family_seeds(n);
     const auto args = make_basic_forest<version_t{}>(rows);
-    const cx_draft_t k = cx_draft_t::make_eager(args, seeds);
-    cx_fact(k.total_update_count == 14,
+    cx_fact(cx_updated_words_(args, seeds) == 14,
             "the kernel 's eager sweep re-hammers 14 words on F_16 ( the "
             "ladder ascension )",
             total, failed);
@@ -653,7 +662,7 @@ inline int run_liftforge() {
         }
       }
       const std::vector<cx_def_t> kernel =
-          cx_draft_t::make_eager(args, seeds).analysis_of_def;
+          cx_draft_t::make_oracle(args, seeds).analysis_of_def;
       const std::vector<uintlen_t> idoms = cx_twin_idoms(rows, seeds);
       const auto tw = cx_twin(rows, seeds, idoms);
       fails += tw.first != kernel;

@@ -10,6 +10,11 @@ read this first , then ` git log --oneline -12 ` to see where we are .
 
 ## where the work stands
 
+- THE 35TH LATTICE-INTEGRATION + VERIFICATION + NEW-COMPETITION ROUND ( 2026-12-26 , PAID ) : the user 's verify ask -- the author 's d9ae1d2/8889925/f49e4b7 lattice rework landed + every caller re-pointed + THE PACKED-LATTICE SHIFT UB found + fixed ( the uint8_t shift promotion , the one-token uintlen_t ( joinee ) fix -- his 055f78f landed the same three fixes , the trees converged ) + the gates ( the judge 9/0 + the fuzz 3x15 + the minijz + the battery 18/0 ) + the 9ef8486 docs+fuzz asks ( the s101-counts-agree seat + the living docs ) -- see SESSION_SUMMARY.md + the ledger 's 35th section .
+- THE 35TH NEW COMPETITION ROUND ( 2026-12-26 , PAID ) : graph_users/tui_lattice_comp/ -- FOUR themed agents x FOUR games over the lattice surface ( the 170b12c/64dcd9e asks ) + the judge TU 0 of 20 seats + JUDGMENT.md ( GOLD agent_a , SILVER agent_c , BRONZE agent_b , the citation agent_d ) -- the fleet authored directly in-session ( the timing ask , the fe3e476 warning stands ) .
+
+## ( the older rounds -- the 34th + the 33rd + before )
+
 - THE 34th AUTO-BACKUP + INTERRUPTED-SESSION ROUND ( 2026-12-26 , PAID ) : the context-loss successor paid what the interrupt ate -- THE AutoBackupSeat in cmd.py ( the d50141a + 4ea67a6 ask chain , the ledger 's 34th section ) : the four doors ( ` --auto-backup=<secs> ` on / the live re-time , ` --auto-backup-start ` the 1-min default , ` --auto-backup-finish ` the off , ` --auto-backup-loop ` the internal child ) , the shared flag file ` backup.cmd.session.context.json ` the channel ( pid + interval ride it , the on/off IS its existence , the *.session.context.json glob catches it ) , the DELETE-IS-THE-STOP , the per-command pid check + the SILENT relaunch , the default-on at --setup + the off at --finish , the auto_backup.log record , the pid-suffixed zip tmp ; the probes P1-P7 green ; the pitfall riders paid ( lessons.md 's two top entries + the IMPORTANT.md lines : the short cmd.log + the missing delivery.7z = the interrupted session 's tells , the successor owes the FULL protocol ) + THE FINISH landed ( the delivery the interrupt ate ) .
 
 - THE 34th DEPTH-ONLY FLEET RE-POINT ( 2026-12-26 , PAID , 19566f4 + the c5b9c66 summary ) : the tui_ssa_comp consumers re-derive the idoms + the scc + the forest over the PUBLIC kernels ( the 0c26adc depth-only ruling ) -- see SESSION_SUMMARY.md .
@@ -153,7 +158,7 @@ read this first , then ` git log --oneline -12 ` to see where we are .
   context.json ride TRACKED ( his own reversal of the 2c42da6
   local-only ruling -- his commits carry both ) .
 - THE EVERY-FUNCTION SEAT ( the 21st session , PAID ) : every face of
-  opt/ssa_linear_analysis.hpp carries a fuzz seat ; a NEW face lands
+  graph/ssa_linear_analysis.hpp carries a fuzz seat ; a NEW face lands
   with its own seat same-session .
 - THE DEBUG + BOUNDS LANES ( the standing fuzz shape ) : a firing
   assert under MJZ_IN_DEBUG_MODE=1 + _GLIBCXX_ASSERTIONS=1 is a FIND

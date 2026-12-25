@@ -43,7 +43,7 @@ SOFTWARE.
 // the resolution chain retired ) and the uninit never changes ( the
 // impure 's own idiom ) . THE CRITERION ASK ( the chat ask : " your
 // criteria should be that eger and fixpoint r the same " ) : the
-// eager pipeline ( make_eager ) must land the identical words -- the
+// eager pipeline ( make_oracle ) must land the identical words -- the
 // pinned three-cycle seat + the every-draw invariant . THE 7dd2a10
 // ROUND ( " maybe fix the fixpoint and the oracle " ) : the
 // definition 's subgraph is the FULL closure ( the walk through the
@@ -77,7 +77,7 @@ SOFTWARE.
 #ifndef MJZ_SRC_GRAPH_TEST_graph_fuzz_ssa_s101_linear_analysis_draft_FILE_
 #define MJZ_SRC_GRAPH_TEST_graph_fuzz_ssa_s101_linear_analysis_draft_FILE_
 
-#include "../../../opt/ssa_linear_analysis.hpp"
+#include "../../../ssa_linear_analysis.hpp"
 #include "../fuzz_common.hpp"
 #include "../fuzz_oracles.hpp"
 #include "../fuzz_state.hpp"
@@ -612,7 +612,7 @@ static void s101_pinned_seats(fuzz_state_t &st) {
     // with no impure dependency folds to the dependent const
     ok = ok && r.analysis_of_def[4] == la_def_t::make_dependent_const();
     // the eager face : at the fixpoint the eager re-sweep is a no-op
-    if (r.update_opeartion_egare())
+    if (r.update_opeartion_oracle())
       ok = false;
     if (!ok)
       fail("s101-pinned-impure-chain", seed);
@@ -629,7 +629,7 @@ static void s101_pinned_seats(fuzz_state_t &st) {
     draft_t r = draft_t::make(args, seeds);
     bool ok = r.analysis_of_def[0] == la_def_t::make_impure();
     ok = ok && r.analysis_of_def[1] == la_def_t::make_general_pure_function(0);
-    if (r.update_opeartion_egare())
+    if (r.update_opeartion_oracle())
       ok = false;
     if (!ok)
       fail("s101-pinned-sin-of-impure", seed);
@@ -648,7 +648,7 @@ static void s101_pinned_seats(fuzz_state_t &st) {
                                       la_def_t::make_const(7)};
     draft_t r = draft_t::make(args, seeds);
     bool ok = r.analysis_of_def[1] == la_def_t::make_uninitialized();
-    if (r.update_opeartion_egare())
+    if (r.update_opeartion_oracle())
       ok = false;
     if (!ok)
       fail("s101-pinned-const-impure-copy", seed);
@@ -667,7 +667,7 @@ static void s101_pinned_seats(fuzz_state_t &st) {
     bool ok = r.analysis_of_def[0] == la_def_t::make_uninitialized();
     ok = ok && r.analysis_of_def[1] == la_def_t::make_dependent_const();
     ok = ok && r.analysis_of_def[2] == la_def_t::make_dependent_const();
-    if (r.update_opeartion_egare())
+    if (r.update_opeartion_oracle())
       ok = false;
     if (!ok)
       fail("s101-pinned-non-visited-trio", seed);
@@ -687,7 +687,7 @@ static void s101_pinned_seats(fuzz_state_t &st) {
     bool ok = r.analysis_of_def[0] == la_def_t::make_impure();
     ok = ok && r.analysis_of_def[1] == la_def_t::make_args_only_added(0);
     ok = ok && r.analysis_of_def[2] == la_def_t::make_args_only_added(0);
-    if (r.update_opeartion_egare())
+    if (r.update_opeartion_oracle())
       ok = false;
     if (!ok)
       fail("s101-pinned-cycle-words", seed);
@@ -703,7 +703,7 @@ static void s101_pinned_seats(fuzz_state_t &st) {
                                       la_def_t::make_value_alias(0)};
     draft_t r = draft_t::make(args, seeds);
     bool ok = r.analysis_of_def[1] == la_def_t::make_uninitialized();
-    if (r.update_opeartion_egare())
+    if (r.update_opeartion_oracle())
       ok = false;
     if (!ok)
       fail("s101-pinned-many-arg-copy-uninit", seed);
@@ -721,7 +721,7 @@ static void s101_pinned_seats(fuzz_state_t &st) {
     draft_t r = draft_t::make(args, seeds);
     bool ok = r.analysis_of_def[0] == la_def_t::make_dependent_const();
     ok = ok && r.analysis_of_def[1] == la_def_t::make_dependent_const();
-    if (r.update_opeartion_egare())
+    if (r.update_opeartion_oracle())
       ok = false;
     if (!ok)
       fail("s101-pinned-degenerate-copy-loop", seed);
@@ -739,7 +739,7 @@ static void s101_pinned_seats(fuzz_state_t &st) {
     draft_t r = draft_t::make(args, seeds);
     bool ok = r.analysis_of_def[1] == la_def_t::make_value_alias(0);
     ok = ok && r.analysis_of_def[2] == la_def_t::make_value_alias(0);
-    if (r.update_opeartion_egare())
+    if (r.update_opeartion_oracle())
       ok = false;
     if (!ok)
       fail("s101-pinned-copy-chain-extension", seed);
@@ -759,7 +759,7 @@ static void s101_pinned_seats(fuzz_state_t &st) {
     draft_t r = draft_t::make(args, seeds);
     bool ok = r.analysis_of_def[1] == la_def_t::make_args_only_added(0);
     ok = ok && r.analysis_of_def[2] == la_def_t::make_value_alias(1);
-    if (r.update_opeartion_egare())
+    if (r.update_opeartion_oracle())
       ok = false;
     if (!ok)
       fail("s101-pinned-copy-op-never-adopts", seed);
@@ -785,7 +785,7 @@ static void s101_pinned_seats(fuzz_state_t &st) {
     ok = ok && r.analysis_of_def[2] == la_def_t::make_value_alias(0);
     ok = ok && r.analysis_of_def[3] == la_def_t::make_value_alias(0);
     ok = ok && r.analysis_of_def[4] == la_def_t::make_polynomial(0);
-    if (r.update_opeartion_egare())
+    if (r.update_opeartion_oracle())
       ok = false;
     if (!ok)
       fail("s101-pinned-compression-ruling", seed);
@@ -811,7 +811,7 @@ static void s101_pinned_seats(fuzz_state_t &st) {
     ok = ok && r.analysis_of_def[2] == la_def_t::make_linear_transformation(0);
     ok = ok && r.analysis_of_def[3] == la_def_t::make_linear_transformation(0);
     ok = ok &&
-         draft_t::make_eager(args, seeds).analysis_of_def == r.analysis_of_def;
+         draft_t::make_oracle(args, seeds).analysis_of_def == r.analysis_of_def;
     // the b6b9715 sweep face : the level-descending arrival sweep
     // joins the same closure linearly ( the inverse-CSR seats ) -- the
     // df face retired with the depth-only round , the sweep carries
@@ -819,8 +819,7 @@ static void s101_pinned_seats(fuzz_state_t &st) {
     // convergence : the band reads meet the cycle members mutually ,
     // the join ( DF-SCC ) = join ( SCC-members ) , the 3aebb4b
     // spelling ) .
-    ok = ok && draft_t::make_eager_sweep(args, seeds).analysis_of_def ==
-                   r.analysis_of_def;
+    ok = ok && draft_t::make(args, seeds).analysis_of_def == r.analysis_of_def;
     if (!ok)
       fail("s101-pinned-eager-fixpoint-same", seed);
     g_checks++;
@@ -845,9 +844,8 @@ static void s101_pinned_seats(fuzz_state_t &st) {
     ok = ok && r.analysis_of_def[2] == la_def_t::make_uninitialized();
     ok = ok && r.analysis_of_def[4] == la_def_t::make_args_only_added(0);
     ok = ok &&
-         draft_t::make_eager(args, seeds).analysis_of_def == r.analysis_of_def;
-    ok = ok && draft_t::make_eager_sweep(args, seeds).analysis_of_def ==
-                   r.analysis_of_def;
+         draft_t::make_oracle(args, seeds).analysis_of_def == r.analysis_of_def;
+    ok = ok && draft_t::make(args, seeds).analysis_of_def == r.analysis_of_def;
     if (!ok)
       fail("s101-pinned-unreducible-arg-band-cut", seed);
     g_checks++;
@@ -966,7 +964,7 @@ static void s101_random_rounds(fuzz_state_t &st) {
     // itself -- the kept faces below carry the differential . the
     // comparison rides the PRE-RESWEEP words ( the no-op call below
     // mutates on a fail )
-    if (draft_t::make_eager(args, seeds).analysis_of_def != r.analysis_of_def)
+    if (draft_t::make_oracle(args, seeds).analysis_of_def != r.analysis_of_def)
       fail("s101-eager-fixpoint-same", seed);
     // the 932fa29 + 3aebb4b asks : the inverse-frontier band DP -- J ( d )
     // = op ( d ) |-> join ( J ( y ) : y on the idom-chain bands from the
@@ -985,13 +983,32 @@ static void s101_random_rounds(fuzz_state_t &st) {
     // the arrived users over the dependants CSR , the floor-L queries
     // fold the presences -- must land the identical words too ( the
     // seats r the library 's own inverse CSR -- the restyle round ) .
-    if (draft_t::make_eager_sweep(args, seeds).analysis_of_def !=
-        r.analysis_of_def)
+    if (draft_t::make(args, seeds).analysis_of_def != r.analysis_of_def)
       fail("s101-eager-sweep-same", seed);
-    if (r.update_opeartion_egare_sweep())
+    if (r.update_opeartions())
       fail("s101-eager-sweep-noop", seed);
-    if (r.update_opeartion_egare())
+    if (r.update_opeartion_oracle())
       fail("s101-eager-noop", seed);
+    // the lattice round 's count seat ( the 9ef8486 " fuzzed even more "
+    // ask ) : the sweep 's own return == the oracle 's own return == the
+    // changed-words count ( the retired total_update_count member 's fuzz
+    // face -- the two drivers count the SAME change-set : the monotone
+    // joins move each word once , the ops-only pass changes a word iff its
+    // op differs from the copy-targets stage )
+    {
+      draft_t base = draft_t::make_copy_targets(args, seeds);
+      const std::vector<la_def_t> staged = base.analysis_of_def;
+      draft_t oracle_copy = base;
+      const uintlen_t sweep_count = base.update_opeartions();
+      const uintlen_t oracle_count = oracle_copy.update_opeartion_oracle();
+      uintlen_t staged_diff{};
+      for (uintlen_t d = 0; d < n; ++d)
+        staged_diff += uintlen_t(oracle_copy.analysis_of_def[size_t(d)].op() !=
+                                 staged[size_t(d)].op());
+      if (sweep_count != oracle_count || sweep_count != staged_diff)
+        fail("s101-counts-agree", seed);
+      g_checks += 2;
+    }
     // the re-classify stability on the final words
     const std::vector<uintlen_t> depths = s101_idom_depths(idoms);
     for (uintlen_t d = 0; d < n; ++d)

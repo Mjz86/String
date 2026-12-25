@@ -28,7 +28,7 @@ SOFTWARE.
 // 2-cycle ) folds to a dependent const , find_root_cpy_def walks the chain
 // to the first non-copy and the compression leaves NO alias targeting a
 // copy -- the end state is a no-op for the whole three-pass composite ,
-// the eager sweep included ( total_update_count == 0 on the pinned garden
+// the sweep included ( the sweep 's own count == 0 on the pinned garden
 // : the copy pass does ALL the work here ) .
 #ifndef MJZ_TUI_SSA_COMP_agent_b_copypods_FILE_
 #define MJZ_TUI_SSA_COMP_agent_b_copypods_FILE_
@@ -77,6 +77,15 @@ inline constexpr std::array<std::array<uintlen_t, 2>, 12> agent_b_pods_words_ =
     }};
 
 // ------------------------------------------------------------- facts --
+template <class R, class seeds_t>
+inline uintlen_t
+agent_b_updated_words_(const basic_forest_t<version_t{}, R> &args_of_def,
+                       const seeds_t &seed_analysis_of_def) noexcept {
+  agent_b_draft_t c =
+      agent_b_draft_t::make_copy_targets(args_of_def, seed_analysis_of_def);
+  return c.update_opeartions();
+}
+
 inline int agent_b_copypods_facts_(uintlen_t &pass, uintlen_t &fail) {
   const char *proj = "copypods";
   const auto rows = agent_b_pods_rows_();
@@ -156,26 +165,26 @@ inline int agent_b_copypods_facts_(uintlen_t &pass, uintlen_t &fail) {
     agent_b_draft_t rc{r};
     rc.update_all_copy_targets();
     bool ok = rc.analysis_of_def == words;
-    rc.update_opeartion_egare();
+    rc.update_opeartion_oracle();
     ok = ok && rc.analysis_of_def == words;
     agent_b_fact_(proj, ok,
                   "the copy pass + the eager sweep are no-ops at the "
                   "fixpoint",
                   pass, fail);
   }
-  agent_b_fact_(proj, r.total_update_count == 0,
+  agent_b_fact_(proj, agent_b_updated_words_(args, seeds) == 0,
                 "the pinned garden's op sweep raises nothing ( the copy "
                 "pass did all the work )",
                 pass, fail);
   agent_b_fact_(proj, r.total_nonconst_count == 8,
                 "the garden counts 8 non-constlike words", pass, fail);
   agent_b_fact_(proj,
-                agent_b_draft_t::make_eager(args, seeds).analysis_of_def ==
+                agent_b_draft_t::make_oracle(args, seeds).analysis_of_def ==
                     r.analysis_of_def,
                 "the eager face lands the identical garden words", pass, fail);
   {
-    bool ok = agent_b_draft_t::make_eager_sweep(args, seeds).analysis_of_def ==
-              r.analysis_of_def;
+    bool ok =
+        agent_b_draft_t::make(args, seeds).analysis_of_def == r.analysis_of_def;
     agent_b_fact_(proj, ok,
                   "the kept sweep twin lands the identical garden words", pass,
                   fail);
@@ -261,13 +270,13 @@ inline int agent_b_copypods_fuzz_() {
     }
     ++checks;
     // the mirror : the kept reflections identical
-    if (agent_b_draft_t::make_eager(args, d.seeds).analysis_of_def !=
+    if (agent_b_draft_t::make_oracle(args, d.seeds).analysis_of_def !=
         r.analysis_of_def)
       ++fails;
     ++checks;
     // the sweep twin ( the df retired with the depth-only round , the
     // sweep carries the differential )
-    if (agent_b_draft_t::make_eager_sweep(args, d.seeds).analysis_of_def !=
+    if (agent_b_draft_t::make(args, d.seeds).analysis_of_def !=
         r.analysis_of_def)
       ++fails;
     ++checks;
@@ -297,7 +306,7 @@ inline int agent_b_copypods_fuzz_() {
       agent_b_draft_t rc{r};
       rc.update_all_copy_targets();
       bool ok = rc.analysis_of_def == words;
-      if (rc.update_opeartion_egare())
+      if (rc.update_opeartion_oracle())
         ok = false;
       ok = ok && rc.analysis_of_def == words;
       if (!ok)

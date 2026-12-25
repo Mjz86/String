@@ -37,7 +37,9 @@ SOFTWARE.
 // join with def_t::join_op -- the realm 's law class climbs to SAGE .
 #ifndef MJZ_TUI_SSA_agent_c_liegefeud_FILE_
 #define MJZ_TUI_SSA_agent_c_liegefeud_FILE_
-#include "../../../../opt/ssa_linear_analysis.hpp"
+#include "../../../../dom_forest.hpp"
+#include "../../../../scc_analysis.hpp"
+#include "../../../../ssa_linear_analysis.hpp"
 #include <algorithm>
 #include <array>
 #include <cstdint>
@@ -603,6 +605,12 @@ inline liegefeud_draft_t liegefeud_arena_() {
       make_basic_forest<version_t{}>(liegefeud_rows_()), liegefeud_seeds_());
 }
 
+inline uintlen_t liegefeud_updated_words_() noexcept {
+  liegefeud_draft_t c = liegefeud_draft_t::make_copy_targets(
+      make_basic_forest<version_t{}>(liegefeud_rows_()), liegefeud_seeds_());
+  return c.update_opeartions();
+}
+
 inline void tui_liegefeud_frame(uintlen_t frame, std::string &out);
 
 inline int run_liegefeud() {
@@ -728,7 +736,7 @@ inline int run_liegefeud() {
     liegefeud_fact(result.total_nonconst_count == 13,
                    "every province but the free city is live ( nonconst 13 )",
                    total, failed);
-    liegefeud_fact(result.total_update_count == 0,
+    liegefeud_fact(liegefeud_updated_words_() == 0,
                    "the realm was already at peace : the fixpoint sweep "
                    "needed 0 word updates",
                    total, failed);
@@ -755,13 +763,13 @@ inline int run_liegefeud() {
   {
     const auto args = make_basic_forest<version_t{}>(rows);
     bool same = true;
-    same = same && liegefeud_draft_t::make_eager(args, seeds).analysis_of_def ==
+    same =
+        same && liegefeud_draft_t::make_oracle(args, seeds).analysis_of_def ==
+                    result.analysis_of_def;
+    same = same && liegefeud_draft_t::make(args, seeds).analysis_of_def ==
                        result.analysis_of_def;
-    same = same &&
-           liegefeud_draft_t::make_eager_sweep(args, seeds).analysis_of_def ==
-               result.analysis_of_def;
     liegefeud_fact(same,
-                   "make ( ) and all kept eager twins flash ONE image on the "
+                   "make ( ) and make_oracle flash ONE image on the "
                    "CYCLIC arena ( the identical-words criterion )",
                    total, failed);
   }
@@ -1001,12 +1009,12 @@ inline int run_liegefeud() {
         ++checks;
       }
       fails += uintlen_t(
-          liegefeud_draft_t::make_eager(fargs, fseeds).analysis_of_def !=
+          liegefeud_draft_t::make_oracle(fargs, fseeds).analysis_of_def !=
           fr.analysis_of_def);
       ++checks;
-      fails += uintlen_t(
-          liegefeud_draft_t::make_eager_sweep(fargs, fseeds).analysis_of_def !=
-          fr.analysis_of_def);
+      fails +=
+          uintlen_t(liegefeud_draft_t::make(fargs, fseeds).analysis_of_def !=
+                    fr.analysis_of_def);
       ++checks;
       // two random combat draws vs the kernel 's own join_op
       for (uintlen_t k = 0; k < 2; ++k) {
@@ -1296,7 +1304,7 @@ inline void tui_liegefeud_frame(uintlen_t frame, std::string &out) {
     right[13] = "  d12 SAGE   ( crown vassal )";
     right[14] = "  d13 HOLD   ( the crown )";
     right[16] = " total_nonconst_count = 13";
-    right[17] = " total_update_count = 0";
+    right[17] = " re-hammered = 0";
     right[19] = " the map is one make ( ) call :";
     right[20] = " the forest , the depths , the";
     right[21] = " circles , the words , all at once";

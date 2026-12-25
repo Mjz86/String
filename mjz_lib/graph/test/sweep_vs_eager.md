@@ -1,6 +1,6 @@
-# sweep_vs_eager.md -- how `update_opeartion_egare_sweep` and the eager walk work , and why they ALWAYS agree ( the c508ffd + 0a14939 + 6b5eccd asks )
+# sweep_vs_eager.md -- how `update_opeartions` ( the lattice sweep ) and the oracle walk work , and why they ALWAYS agree ( the c508ffd + 0a14939 + 6b5eccd asks )
 
-> " i still dont understand why update_opeartion_egare_sweep is equal to
+> " i still dont understand why the sweep is equal to
 > eger , eger does a dominance bounded reachability thingy , but this
 > seems to only join whats rechable , the args joining whenevr they
 > like , doesnt thid make the args risk having the idom dep excluded
@@ -428,8 +428,8 @@ the two faces r the two extreme spellings of one formula :
 
 ## 10 -- the evidence ( the gates that pin the agreement )
 
-- the s101 every-draw invariants : ` make_eager_sweep ==
-  make_eager == make_eager_df ` on every random draw + the no-op-at-
+- the s101 every-draw invariants : ` make ( the sweep ) ==
+  make_oracle ( the walk ) ` on every random draw + the no-op-at-
   the-fixpoint ( the s102 round 's fresh corpus included ) .
 - the fuzz aggregate : seeds 2 / 3 / 11 x 15 iterations , 0 fails .
 - the judge TU : all 13 tui_ssa_comp usage headers in one translation

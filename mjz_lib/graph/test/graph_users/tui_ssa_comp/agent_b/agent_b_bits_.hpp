@@ -32,7 +32,8 @@ SOFTWARE.
 // oracle answers -- the differential is the point .
 #ifndef MJZ_TUI_SSA_COMP_agent_b_bits_FILE_
 #define MJZ_TUI_SSA_COMP_agent_b_bits_FILE_
-#include "../../../../opt/ssa_linear_analysis.hpp"
+#include "../../../../scc_analysis.hpp"
+#include "../../../../ssa_linear_analysis.hpp"
 #include <array>
 #include <cstdint>
 #include <cstdio>

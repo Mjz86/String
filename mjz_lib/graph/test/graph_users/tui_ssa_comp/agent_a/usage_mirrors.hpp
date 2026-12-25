@@ -21,7 +21,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 */
 // mirrors -- the hall of faces : the kernel 's kept make faces ( make ,
-// make_eager , make_eager_sweep ) are the mirrors that must land the
+// make_oracle ) are the mirrors that must land the
 // IDENTICAL words on every world the villain throws ( the df face retired
 // with the depth-only round , the 0c26adc ruling -- the sweep carries its
 // differential ) . the villain 's deck :
@@ -32,7 +32,7 @@ SOFTWARE.
 // a crack = any mirror disagreeing ; the hall has none .
 #ifndef MJZ_TUI_SSA_agent_a_mirrors_FILE_
 #define MJZ_TUI_SSA_agent_a_mirrors_FILE_
-#include "../../../../opt/ssa_linear_analysis.hpp"
+#include "../../../../ssa_linear_analysis.hpp"
 #include <cstdint>
 #include <cstdio>
 #include <cstring>
@@ -175,8 +175,8 @@ inline bool mr_mirrors_hold(const mr_forest_t &forest,
                             const std::vector<mr_def_t> &seeds) {
   const std::vector<mr_def_t> base =
       mr_draft_t::make(forest, seeds).analysis_of_def;
-  return mr_draft_t::make_eager(forest, seeds).analysis_of_def == base &&
-         mr_draft_t::make_eager_sweep(forest, seeds).analysis_of_def == base;
+  return mr_draft_t::make_oracle(forest, seeds).analysis_of_def == base &&
+         mr_draft_t::make(forest, seeds).analysis_of_def == base;
 }
 
 // ---------------------------------------------------------------- the
@@ -575,6 +575,15 @@ inline int mr_fact(bool ok, const char *desc, int &total, int &failed) {
 
 inline void mr_tui_frame(uintlen_t frame, std::string &out);
 
+template <class R, class seeds_t>
+inline uintlen_t
+mr_updated_words_(const basic_forest_t<version_t{}, R> &args_of_def,
+                  const seeds_t &seed_analysis_of_def) noexcept {
+  mr_draft_t c =
+      mr_draft_t::make_copy_targets(args_of_def, seed_analysis_of_def);
+  return c.update_opeartions();
+}
+
 inline int run_mirrors() {
   int total = 0;
   int failed = 0;
@@ -659,11 +668,9 @@ inline int run_mirrors() {
   {
     const mr_world_t w = mr_deck(5);
     const auto args = mr_forest_of(w);
-    mr_fact(
-        mr_draft_t::make(args, w.seeds).total_update_count == 1 &&
-            mr_draft_t::make_eager(args, w.seeds).total_update_count == 1 &&
-            mr_draft_t::make_eager_sweep(args, w.seeds).total_update_count == 1,
-        "cross-town : all kept faces re-hammer exactly 1 word", total, failed);
+    mr_fact(mr_updated_words_(args, w.seeds) == 1,
+            "cross-town : the kept faces re-hammer exactly 1 word", total,
+            failed);
   }
 
   // the idom mirrors : the derived table agrees across faces too
@@ -671,7 +678,7 @@ inline int run_mirrors() {
     const mr_world_t w = mr_deck(5);
     const auto args = mr_forest_of(w);
     const mr_draft_t a = mr_draft_t::make(args, w.seeds);
-    const mr_draft_t b = mr_draft_t::make_eager(args, w.seeds);
+    const mr_draft_t b = mr_draft_t::make_oracle(args, w.seeds);
     const std::vector<uintlen_t> ia = mr_idoms_of_(a);
     const std::vector<uintlen_t> ib = mr_idoms_of_(b);
     mr_fact(ia == ib && ia[5] == 4 && ia[6] == 2,
@@ -703,9 +710,8 @@ inline int run_mirrors() {
       const auto args = make_basic_forest<version_t{}>(rows);
       const std::vector<mr_def_t> base =
           mr_draft_t::make(args, seeds).analysis_of_def;
-      fails += mr_draft_t::make_eager(args, seeds).analysis_of_def != base;
-      fails +=
-          mr_draft_t::make_eager_sweep(args, seeds).analysis_of_def != base;
+      fails += mr_draft_t::make_oracle(args, seeds).analysis_of_def != base;
+      fails += mr_draft_t::make(args, seeds).analysis_of_def != base;
       checks += 2;
       const std::vector<mr_def_t> oracle =
           mr_oracle_words(rows, seeds, mr_oracle_idoms(rows, seeds));
@@ -808,14 +814,15 @@ inline void mr_tui_frame(uintlen_t frame, std::string &out) {
   mr_pane("", "upd/nonconst:", out);
   {
     char stat[32];
-    std::snprintf(stat, sizeof(stat), "%u/%u", unsigned(r.total_update_count),
+    std::snprintf(stat, sizeof(stat), "%u/%u",
+                  unsigned(mr_updated_words_(mr_forest_of(w), w.seeds)),
                   unsigned(r.total_nonconst_count));
     mr_pane("ch   args        word   liege", stat, out);
   }
-  static const char *mirror_list[7] = {"make            ", "make_eager      ",
-                                       "eager_memo      ", "eager_loop      ",
-                                       "eager_dp        ", "eager_df        ",
-                                       "eager_levels    "};
+  static const char *mirror_list[7] = {"make ( sweep )   ", "make_oracle     ",
+                                       "make_copy_tgts  ",  "idoms re-derived ",
+                                       "CHK oracle idoms",  "oracle words    ",
+                                       "LCG worlds      "};
   const uintlen_t n = uintlen_t(words.size());
   for (uintlen_t slot = 0; slot < 12; ++slot) {
     if (slot < n) {

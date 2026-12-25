@@ -33,7 +33,8 @@ SOFTWARE.
 // the kept faces against the independent oracle .
 #ifndef MJZ_TUI_SSA_agent_a_wellspring_FILE_
 #define MJZ_TUI_SSA_agent_a_wellspring_FILE_
-#include "../../../../opt/ssa_linear_analysis.hpp"
+#include "../../../../scc_analysis.hpp"
+#include "../../../../ssa_linear_analysis.hpp"
 #include <cstdint>
 #include <cstdio>
 #include <string>
@@ -506,6 +507,15 @@ inline int ws_fact(bool ok, const char *desc, int &total, int &failed) {
 
 inline void ws_tui_frame(uintlen_t frame, std::string &out);
 
+template <class R, class seeds_t>
+inline uintlen_t
+ws_updated_words_(const basic_forest_t<version_t{}, R> &args_of_def,
+                  const seeds_t &seed_analysis_of_def) noexcept {
+  ws_draft_t c =
+      ws_draft_t::make_copy_targets(args_of_def, seed_analysis_of_def);
+  return c.update_opeartions();
+}
+
 inline int run_wellspring() {
   int total = 0;
   int failed = 0;
@@ -537,9 +547,9 @@ inline int run_wellspring() {
     all_add = all_add && w_one[d].op() == ws_op_t::args_only_added_op &&
               w_one[d].has_target();
   ws_fact(all_add, "every conduit word is a targeted ADDLING", total, failed);
-  ws_fact(r_one.total_update_count == 0,
-          "the make sweep re-hammers nothing ( the rest state )", total,
-          failed);
+  ws_fact(
+      ws_updated_words_(ws_village_forest(), ws_village_seeds(1u << 0)) == 0,
+      "the make sweep re-hammers nothing ( the rest state )", total, failed);
   ws_fact(ws_scc_of_(r_one).sccs.node_count() == 12,
           "the village's 12 rings are all singleton SCCs", total, failed);
 
@@ -597,12 +607,11 @@ inline int run_wellspring() {
     const ws_forest_t &forest = ws_village_forest();
     const std::vector<ws_def_t> &pol_seeds =
         ws_village_seeds((1u << 0) | (1u << 4));
-    ws_fact(
-        ws_draft_t::make_eager(forest, pol_seeds).analysis_of_def == w_pol &&
-            ws_draft_t::make_eager_sweep(forest, pol_seeds).analysis_of_def ==
-                w_pol,
-        "the kept eager twins land the identical polluted words", total,
-        failed);
+    ws_fact(ws_draft_t::make_oracle(forest, pol_seeds).analysis_of_def ==
+                    w_pol &&
+                ws_draft_t::make(forest, pol_seeds).analysis_of_def == w_pol,
+            "the kept eager twins land the identical polluted words", total,
+            failed);
   }
 
   // the independent oracle : the polluted world , the dry world , the
@@ -730,10 +739,10 @@ inline int run_wellspring() {
       const ws_draft_t base = ws_draft_t::make(args, seeds);
       // the faces ( the kept twins -- the df retired with the depth-only
       // round , the sweep carries the differential )
-      fails += ws_draft_t::make_eager(args, seeds).analysis_of_def !=
+      fails += ws_draft_t::make_oracle(args, seeds).analysis_of_def !=
                base.analysis_of_def;
-      fails += ws_draft_t::make_eager_sweep(args, seeds).analysis_of_def !=
-               base.analysis_of_def;
+      fails +=
+          ws_draft_t::make(args, seeds).analysis_of_def != base.analysis_of_def;
       checks += 2;
       // the oracle words ( 1 check )
       const std::vector<uintlen_t> idoms = ws_oracle_idoms(rows, seeds);

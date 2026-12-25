@@ -31,7 +31,8 @@ SOFTWARE.
 // a const decoy breaks the same way ( the fold 's const rule ) .
 #ifndef MJZ_TUI_SSA_agent_a_wordforge_FILE_
 #define MJZ_TUI_SSA_agent_a_wordforge_FILE_
-#include "../../../../opt/ssa_linear_analysis.hpp"
+#include "../../../../scc_analysis.hpp"
+#include "../../../../ssa_linear_analysis.hpp"
 #include <cstdint>
 #include <cstdio>
 #include <string>
@@ -517,6 +518,15 @@ inline int wf_fact(bool ok, const char *desc, int &total, int &failed) {
 
 inline void wf_tui_frame(uintlen_t frame, std::string &out);
 
+template <class R, class seeds_t>
+inline uintlen_t
+wf_updated_words_(const basic_forest_t<version_t{}, R> &args_of_def,
+                  const seeds_t &seed_analysis_of_def) noexcept {
+  wf_draft_t c =
+      wf_draft_t::make_copy_targets(args_of_def, seed_analysis_of_def);
+  return c.update_opeartions();
+}
+
 inline int run_wordforge() {
   int total = 0;
   int failed = 0;
@@ -550,7 +560,8 @@ inline int run_wordforge() {
   wf_fact(wf_scc_of_(tainted).sccs.node_count() == 10,
           "the bracket's 10 rings are all singleton SCCs ( no re-matches )",
           total, failed);
-  wf_fact(tainted.total_update_count == 3,
+  wf_fact(wf_updated_words_(wf_forest(),
+                            wf_seeds(wf_op_t::mul_by_nonconst_op)) == 3,
           "the make sweep re-hammers exactly 3 words ( the ladder levels )",
           total, failed);
   wf_fact(tainted.dominance_depth()[wf_relay3] == 5,
@@ -613,10 +624,10 @@ inline int run_wordforge() {
   {
     const wf_forest_t &forest = wf_forest();
     const std::vector<wf_def_t> &seeds = wf_seeds(wf_op_t::mul_by_nonconst_op);
-    wf_fact(
-        wf_draft_t::make_eager(forest, seeds).analysis_of_def == tw &&
-            wf_draft_t::make_eager_sweep(forest, seeds).analysis_of_def == tw,
-        "the kept eager twins land the identical tainted words", total, failed);
+    wf_fact(wf_draft_t::make_oracle(forest, seeds).analysis_of_def == tw &&
+                wf_draft_t::make(forest, seeds).analysis_of_def == tw,
+            "the kept eager twins land the identical tainted words", total,
+            failed);
   }
 
   // the independent oracle : the tainted , the purified , the dropped
@@ -753,10 +764,10 @@ inline int run_wordforge() {
       const wf_draft_t base = wf_draft_t::make(args, seeds);
       // the faces ( the kept twins -- the df retired with the depth-only
       // round , the sweep carries the differential )
-      fails += wf_draft_t::make_eager(args, seeds).analysis_of_def !=
+      fails += wf_draft_t::make_oracle(args, seeds).analysis_of_def !=
                base.analysis_of_def;
-      fails += wf_draft_t::make_eager_sweep(args, seeds).analysis_of_def !=
-               base.analysis_of_def;
+      fails +=
+          wf_draft_t::make(args, seeds).analysis_of_def != base.analysis_of_def;
       checks += 2;
       // the oracle words ( 1 check )
       const std::vector<uintlen_t> idoms = wf_oracle_idoms(rows, seeds);
@@ -871,7 +882,8 @@ inline void wf_tui_frame(uintlen_t frame, std::string &out) {
   {
     char stat[32];
     std::snprintf(stat, sizeof(stat), "%u/%u",
-                  unsigned(shown.total_update_count),
+                  unsigned(wf_updated_words_(wf_forest(),
+                                             wf_seeds(horse, broken, false))),
                   unsigned(shown.total_nonconst_count));
     wf_pane("ch   args        word   liege", stat, out);
   }

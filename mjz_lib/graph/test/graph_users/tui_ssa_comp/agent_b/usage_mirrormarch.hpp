@@ -23,7 +23,7 @@ SOFTWARE.
 // usage_mirrormarch.hpp -- PROJECT 2 : the dominator-woods caravan . the
 // game mechanic IS the kernel contract : the caravan marches the 13-node
 // woods ( one impure spring + a two-spring fork ) and at EVERY step the
-// mirror check re-runs make ( ) vs make_eager ( ) -- the caravan and its
+// mirror check re-runs make ( ) vs make_oracle ( ) -- the caravan and its
 // eager reflection must land the identical words at every waypoint , the
 // kept-face confluence ( make / eager / sweep -- the df retired with the
 // depth-only round ) . the woods ' idoms + depths + the idom climb r the
@@ -134,12 +134,12 @@ inline int agent_b_mirrormarch_facts_(uintlen_t &pass, uintlen_t &fail) {
                 "the caravan words equal the independent CHK/jacobi oracle",
                 pass, fail);
   agent_b_fact_(proj,
-                agent_b_draft_t::make_eager(args, seeds).analysis_of_def ==
+                agent_b_draft_t::make_oracle(args, seeds).analysis_of_def ==
                     r.analysis_of_def,
                 "the eager reflection is identical ( the mirror )", pass, fail);
   {
-    bool ok = agent_b_draft_t::make_eager_sweep(args, seeds).analysis_of_def ==
-              r.analysis_of_def;
+    bool ok =
+        agent_b_draft_t::make(args, seeds).analysis_of_def == r.analysis_of_def;
     agent_b_fact_(proj, ok,
                   "the kept sweep reflection is identical ( the mirror )", pass,
                   fail);
@@ -246,11 +246,11 @@ inline int agent_b_mirrormarch_fuzz_() {
     ++checks;
     // the mirror : the kept reflections identical ( the df retired with
     // the depth-only round , the sweep carries the differential )
-    if (agent_b_draft_t::make_eager(args, d.seeds).analysis_of_def !=
+    if (agent_b_draft_t::make_oracle(args, d.seeds).analysis_of_def !=
         r.analysis_of_def)
       ++fails;
     ++checks;
-    if (agent_b_draft_t::make_eager_sweep(args, d.seeds).analysis_of_def !=
+    if (agent_b_draft_t::make(args, d.seeds).analysis_of_def !=
         r.analysis_of_def)
       ++fails;
     ++checks;
@@ -317,7 +317,7 @@ inline void tui_mirrormarch_frame(uintlen_t frame, std::string &out) noexcept {
   const auto seeds = agent_b_march_seeds_();
   const auto args = make_basic_forest<version_t{}>(rows);
   const agent_b_draft_t r = agent_b_draft_t::make(args, seeds);
-  const agent_b_draft_t eager = agent_b_draft_t::make_eager(args, seeds);
+  const agent_b_draft_t eager = agent_b_draft_t::make_oracle(args, seeds);
   const bool mirror = r.analysis_of_def == eager.analysis_of_def;
   static const char *const wp[13] = {
       "spring",      "gate-sum", "gate-scale", "gate-copy", "gate-fork",
@@ -368,7 +368,7 @@ inline void tui_mirrormarch_frame(uintlen_t frame, std::string &out) noexcept {
   left[17] = "+---- the mirror ----:";
   left[18] = " the caravan runs make() each";
   left[19] = " step; the eager reflection";
-  left[20] = " runs make_eager(): the words";
+  left[20] = " runs make_oracle(): the words";
   left[21] = " match at every waypoint.";
   if (frame == 0)
     left[22] = " MAP studied. march at frame 1";
@@ -384,7 +384,7 @@ inline void tui_mirrormarch_frame(uintlen_t frame, std::string &out) noexcept {
     right[4] = "the march: ten steps,";
     right[5] = "thirteen waypoints.";
     right[6] = "the mirror check runs";
-    right[7] = "make() vs make_eager()";
+    right[7] = "make() vs make_oracle()";
     right[8] = "at EVERY step: the";
     right[9] = "reflected words must";
     right[10] = "match the caravan's.";

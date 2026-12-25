@@ -36,7 +36,7 @@ SOFTWARE.
 // the impure roots , the literals r consts , x = y is a copy , + and - r
 // add words , * and neg r mult words , / and % r pure words , the merges r
 // phi words ) . the def graph feeds
-// def_linear_analysis_result_t :: make_eager + make ( the standing
+// def_linear_analysis_result_t :: make_oracle + make ( the standing
 // criterion : eager == fixpoint ) and every print site gets its OPTIMIZED
 // MODEL AS A FUNCTION : the structural word ( the class + the parameter ,
 // the analysis 's own output ) + the exact symbolic polynomial when the
@@ -51,7 +51,7 @@ SOFTWARE.
 #ifndef MJZ_SRC_GRAPH_TEST_minijz_compiler_FILE_
 #define MJZ_SRC_GRAPH_TEST_minijz_compiler_FILE_
 #include "../../alllib_import.hpp"
-#include "../opt/ssa_linear_analysis.hpp"
+#include "../ssa_linear_analysis.hpp"
 #include <cstdio>
 #include <string>
 #include <string_view>
@@ -1235,7 +1235,7 @@ inline compiled_t compile(std::string_view src) noexcept {
                                  : la_def_t::make_args_mult_by_consts();
     }
   }
-  out.an.eager = la_draft_t::make_eager(forest, out.dg.seeds);
+  out.an.eager = la_draft_t::make_oracle(forest, out.dg.seeds);
   out.an.fixpoint = la_draft_t::make(forest, out.dg.seeds);
   out.an.faces_agree =
       out.an.eager.analysis_of_def == out.an.fixpoint.analysis_of_def;

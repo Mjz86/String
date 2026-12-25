@@ -39,11 +39,11 @@ SOFTWARE.
 // the uninitialized word , unreducible ) kills every band that crosses it
 // -- both racers stop below it . THE NO-OP : at the fixpoint the whole live
 // band model changes nothing -- the confirmation of correctness . THE
-// MIRROR : make + the kept eager twins + hoprace_make_eager_lift ( the new
+// MIRROR : make + make_oracle + hoprace_make_eager_lift ( the new
 // face , the same pipeline with the lifting driver ) flash ONE image .
 #ifndef MJZ_TUI_SSA_agent_c_hoprace_FILE_
 #define MJZ_TUI_SSA_agent_c_hoprace_FILE_
-#include "../../../../opt/ssa_linear_analysis.hpp"
+#include "../../../../ssa_linear_analysis.hpp"
 #include <algorithm>
 #include <array>
 #include <cstdint>
@@ -575,7 +575,6 @@ inline uintlen_t hoprace_update_egare_lift_(hoprace_draft_t &ret) {
       if (b.op == uintlen_t(ret.analysis_of_def[size_t(def)].op()))
         continue;
       ret.analysis_of_def[size_t(def)].set_op(hoprace_op_t(b.op));
-      ++ret.total_update_count;
       ++count;
       changed = true;
     }
@@ -764,15 +763,14 @@ inline int run_hoprace() {
   {
     const auto args = make_basic_forest<version_t{}>(rows);
     bool same = true;
-    same = same && hoprace_draft_t::make_eager(args, seeds).analysis_of_def ==
+    same = same && hoprace_draft_t::make_oracle(args, seeds).analysis_of_def ==
                        result.analysis_of_def;
-    same = same &&
-           hoprace_draft_t::make_eager_sweep(args, seeds).analysis_of_def ==
-               result.analysis_of_def;
+    same = same && hoprace_draft_t::make(args, seeds).analysis_of_def ==
+                       result.analysis_of_def;
     same = same && hoprace_make_eager_lift(args, seeds).analysis_of_def ==
                        result.analysis_of_def;
     hoprace_fact(same,
-                 "make + the kept eager twins + hoprace_make_eager_lift ( the "
+                 "make + make_oracle + hoprace_make_eager_lift ( the "
                  "new face ) flash ONE image",
                  total, failed);
   }
@@ -976,12 +974,11 @@ inline int run_hoprace() {
         ++checks;
       }
       fails += uintlen_t(
-          hoprace_draft_t::make_eager(fargs, fseeds).analysis_of_def !=
+          hoprace_draft_t::make_oracle(fargs, fseeds).analysis_of_def !=
           fr.analysis_of_def);
       ++checks;
-      fails += uintlen_t(
-          hoprace_draft_t::make_eager_sweep(fargs, fseeds).analysis_of_def !=
-          fr.analysis_of_def);
+      fails += uintlen_t(hoprace_draft_t::make(fargs, fseeds).analysis_of_def !=
+                         fr.analysis_of_def);
       ++checks;
       // two random combat draws vs the kernel 's own join_op
       for (uintlen_t k = 0; k < 2; ++k) {
@@ -1369,8 +1366,8 @@ inline void tui_hoprace_frame(uintlen_t frame, std::string &out) {
     left[0] = " HOPRACE -- the mirror act";
     left[1] = " THE MIRROR : four shards , one image .";
     left[2] = "  make ( )             : the image";
-    left[3] = "  make_eager ( )       : same";
-    left[4] = "  make_eager_sweep ( )  : same";
+    left[3] = "  make_oracle ( )    : same";
+    left[4] = "  make ( )            : same";
     left[5] = "  hoprace_make_eager_lift : same ( NEW )";
     left[7] = " the new face is the kernel 's own";
     left[8] = " pipeline ( the forest , the seeds ,";

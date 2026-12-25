@@ -33,7 +33,7 @@ SOFTWARE.
 // twin face flash ONE image ( the identical-words criterion ) .
 #ifndef MJZ_TUI_SSA_agent_c_latladder_FILE_
 #define MJZ_TUI_SSA_agent_c_latladder_FILE_
-#include "../../../../opt/ssa_linear_analysis.hpp"
+#include "../../../../ssa_linear_analysis.hpp"
 #include <array>
 #include <cstdint>
 #include <cstdio>
@@ -406,6 +406,12 @@ inline latladder_draft_t latladder_arena_() {
       make_basic_forest<version_t{}>(latladder_rows_()), latladder_seeds_());
 }
 
+inline uintlen_t latladder_updated_words_() noexcept {
+  latladder_draft_t c = latladder_draft_t::make_copy_targets(
+      make_basic_forest<version_t{}>(latladder_rows_()), latladder_seeds_());
+  return c.update_opeartions();
+}
+
 inline void tui_latladder_frame(uintlen_t frame, std::string &out);
 
 inline int run_latladder() {
@@ -450,7 +456,7 @@ inline int run_latladder() {
   latladder_fact(result.total_nonconst_count == 13,
                  "every one of the 13 words is live ( nonconst 13 )", total,
                  failed);
-  latladder_fact(result.total_update_count == 2,
+  latladder_fact(latladder_updated_words_() == 2,
                  "the fixpoint sweep needed 2 word updates", total, failed);
 
   // -- the combat table differential ( 64 ordered pairs ) ---------------
@@ -483,13 +489,13 @@ inline int run_latladder() {
   {
     const auto args = make_basic_forest<version_t{}>(rows);
     bool same = true;
-    same = same && latladder_draft_t::make_eager(args, seeds).analysis_of_def ==
+    same =
+        same && latladder_draft_t::make_oracle(args, seeds).analysis_of_def ==
+                    result.analysis_of_def;
+    same = same && latladder_draft_t::make(args, seeds).analysis_of_def ==
                        result.analysis_of_def;
-    same = same &&
-           latladder_draft_t::make_eager_sweep(args, seeds).analysis_of_def ==
-               result.analysis_of_def;
     latladder_fact(same,
-                   "make ( ) and all kept eager twins flash ONE image "
+                   "make ( ) and make_oracle flash ONE image "
                    "( the identical-words criterion )",
                    total, failed);
   }
@@ -625,12 +631,12 @@ inline int run_latladder() {
         ++checks;
       }
       fails += uintlen_t(
-          latladder_draft_t::make_eager(fargs, fseeds).analysis_of_def !=
+          latladder_draft_t::make_oracle(fargs, fseeds).analysis_of_def !=
           fr.analysis_of_def);
       ++checks;
-      fails += uintlen_t(
-          latladder_draft_t::make_eager_sweep(fargs, fseeds).analysis_of_def !=
-          fr.analysis_of_def);
+      fails +=
+          uintlen_t(latladder_draft_t::make(fargs, fseeds).analysis_of_def !=
+                    fr.analysis_of_def);
       ++checks;
       // the game state differential : the play on the lib words vs the
       // play on the oracle words must walk the same ladder .
@@ -811,8 +817,7 @@ inline void tui_latladder_frame(uintlen_t frame, std::string &out) {
     }
     left[1] = " THE MIRROR ACT : the seven shards ,";
     left[2] = " one image . the words above are";
-    left[16] =
-        " total_update_count = " + latladder_num_(result.total_update_count);
+    left[16] = " re-hammered = " + latladder_num_(latladder_updated_words_());
     left[17] = " total_nonconst_count = " +
                latladder_num_(result.total_nonconst_count);
     left[18] = " the eager twins are the same walk ,";
@@ -822,13 +827,12 @@ inline void tui_latladder_frame(uintlen_t frame, std::string &out) {
     left[23] = " == three shards , one image ==";
     right[0] = " THREE SHARDS ONE IMAGE :";
     right[1] = " make ( )           : image";
-    right[2] = " make_eager ( )     : same";
-    right[3] = " make_eager_sweep ( ): same";
+    right[2] = " make_oracle ( )   : same";
+    right[3] = " make ( )          : same";
     right[5] = " pinned in the facts : the kept";
     right[6] = " twin faces equal make ( ) on the";
     right[7] = " arena words , bit for bit .";
-    right[9] =
-        " total_update_count = " + latladder_num_(result.total_update_count);
+    right[9] = " re-hammered = " + latladder_num_(latladder_updated_words_());
     right[14] = " total_nonconst_count = " +
                 latladder_num_(result.total_nonconst_count);
     right[16] = " the fixpoint : joins climb ops only ,";
