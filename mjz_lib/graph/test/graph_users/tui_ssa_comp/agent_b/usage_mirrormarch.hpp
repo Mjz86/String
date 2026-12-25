@@ -25,8 +25,9 @@ SOFTWARE.
 // woods ( one impure spring + a two-spring fork ) and at EVERY step the
 // mirror check re-runs make ( ) vs make_eager ( ) -- the caravan and its
 // eager reflection must land the identical words at every waypoint , the
-// 8-face confluence ( fixpoint / eager / levels / memo / loop / dp / df )
-// . the woods ' idoms + depths + dominates r the CHK-oracle differential ,
+// kept-face confluence ( make / eager / sweep -- the df retired with the
+// depth-only round ) . the woods ' idoms + depths + the idom climb r the
+// CHK-oracle differential ,
 // the two-spring fork is the self-idom virtual-root seat , the fork word
 // is the linear lift , the alias over the choose is the triviallike
 // absorption .
@@ -137,26 +138,16 @@ inline int agent_b_mirrormarch_facts_(uintlen_t &pass, uintlen_t &fail) {
                     r.analysis_of_def,
                 "the eager reflection is identical ( the mirror )", pass, fail);
   {
-    bool ok = agent_b_draft_t::make_eager_df(args, seeds).analysis_of_def ==
+    bool ok = agent_b_draft_t::make_eager_sweep(args, seeds).analysis_of_def ==
               r.analysis_of_def;
-    ok = ok && agent_b_draft_t::make_eager_sweep(args, seeds).analysis_of_def ==
-                   r.analysis_of_def;
-    ok = ok && agent_b_draft_t::make_eager_sweep(args, seeds).analysis_of_def ==
-                   r.analysis_of_def;
-    ok = ok && agent_b_draft_t::make_eager_df(args, seeds).analysis_of_def ==
-                   r.analysis_of_def;
-    ok = ok && agent_b_draft_t::make_eager_df(args, seeds).analysis_of_def ==
-                   r.analysis_of_def;
     agent_b_fact_(proj, ok,
-                  "the 5 thin reflections are identical ( the 8-face "
-                  "confluence )",
-                  pass, fail);
+                  "the kept sweep reflection is identical ( the mirror )", pass,
+                  fail);
   }
   {
-    agent_b_draft_t rc{r};
     bool ok = true;
     for (uintlen_t d = 0; d < 13; ++d)
-      if (rc.immediate_dominators()[d] != bid[size_t(d)] ||
+      if (agent_b_idoms_of_(r)[d] != bid[size_t(d)] ||
           bid[size_t(d)] != agent_b_march_idoms_[size_t(d)])
         ok = false;
     agent_b_fact_(proj, ok,
@@ -178,10 +169,13 @@ inline int agent_b_mirrormarch_facts_(uintlen_t &pass, uintlen_t &fail) {
                   pass, fail);
   }
   {
-    agent_b_draft_t rc{r};
-    const bool ok = rc.dominates(0, 5) && rc.dominates(2, 5) &&
-                    !rc.dominates(3, 4) && rc.dominates(7, 8) &&
-                    !rc.dominates(5, 2) && rc.dominates(6, 6);
+    // the retired dominates member 's law , the idom-climb twin over the
+    // locally derived table ( the 0c26adc ruling )
+    const std::vector<uintlen_t> kidoms = agent_b_idoms_of_(r);
+    const bool ok =
+        agent_b_dominates_(kidoms, 0, 5) && agent_b_dominates_(kidoms, 2, 5) &&
+        !agent_b_dominates_(kidoms, 3, 4) && agent_b_dominates_(kidoms, 7, 8) &&
+        !agent_b_dominates_(kidoms, 5, 2) && agent_b_dominates_(kidoms, 6, 6);
     agent_b_fact_(proj, ok, "dominates: 0>5 2>5 7>8 6>6 yes ; 3>4 5>2 no", pass,
                   fail);
   }
@@ -210,9 +204,12 @@ inline int agent_b_mirrormarch_facts_(uintlen_t &pass, uintlen_t &fail) {
                 "triviallike absorption )",
                 pass, fail);
   {
+    // the local scc derivation ( the 0c26adc ruling , the consumer
+    // re-derives over the PUBLIC kernel )
+    const auto sccs = agent_b_scc_of_(r);
     bool single = true;
-    for (uintlen_t scc_i : r.dependancy_scc_analysis.sccs.node_index_range())
-      if (r.dependancy_scc_analysis.sccs.get_row_of(scc_i).size() != 1)
+    for (uintlen_t scc_i : sccs.sccs.node_index_range())
+      if (sccs.sccs.get_row_of(scc_i).size() != 1)
         single = false;
     agent_b_fact_(proj, single, "the woods has no cycles: 13 singleton SCCs",
                   pass, fail);
@@ -247,38 +244,22 @@ inline int agent_b_mirrormarch_fuzz_() {
         std::printf("%s: fuzz words divergence at draw %d\n", proj, draw);
     }
     ++checks;
-    // the mirror : the 7 reflections identical
+    // the mirror : the kept reflections identical ( the df retired with
+    // the depth-only round , the sweep carries the differential )
     if (agent_b_draft_t::make_eager(args, d.seeds).analysis_of_def !=
         r.analysis_of_def)
       ++fails;
     ++checks;
-    if (agent_b_draft_t::make_eager_df(args, d.seeds).analysis_of_def !=
-        r.analysis_of_def)
-      ++fails;
-    ++checks;
     if (agent_b_draft_t::make_eager_sweep(args, d.seeds).analysis_of_def !=
-        r.analysis_of_def)
-      ++fails;
-    ++checks;
-    if (agent_b_draft_t::make_eager_sweep(args, d.seeds).analysis_of_def !=
-        r.analysis_of_def)
-      ++fails;
-    ++checks;
-    if (agent_b_draft_t::make_eager_df(args, d.seeds).analysis_of_def !=
-        r.analysis_of_def)
-      ++fails;
-    ++checks;
-    if (agent_b_draft_t::make_eager_df(args, d.seeds).analysis_of_def !=
         r.analysis_of_def)
       ++fails;
     ++checks;
     // the idoms + depths wiring
     {
-      agent_b_draft_t rc{r};
       bool ok = true;
       const uintlen_t n = uintlen_t(d.rows.size());
       for (uintlen_t v = 0; v < n; ++v)
-        if (rc.immediate_dominators()[v] != bid[size_t(v)])
+        if (agent_b_idoms_of_(r)[v] != bid[size_t(v)])
           ok = false;
       if (!ok)
         ++fails;
@@ -300,7 +281,7 @@ inline int agent_b_mirrormarch_fuzz_() {
     }
     // the dominates differential vs the idom-chain walk
     {
-      agent_b_draft_t rc{r};
+      const std::vector<uintlen_t> kidoms = agent_b_idoms_of_(r);
       const uintlen_t n = uintlen_t(d.rows.size());
       for (uintlen_t s = 0; s < 6 && s < n; ++s) {
         const uintlen_t dx = uintlen_t(lcg.below(n));
@@ -318,7 +299,7 @@ inline int agent_b_mirrormarch_fuzz_() {
             break;
           v = bid[size_t(v)];
         }
-        if (rc.dominates(dx, dy) != brute)
+        if (agent_b_dominates_(kidoms, dx, dy) != brute)
           ++fails;
         ++checks;
       }
@@ -407,8 +388,8 @@ inline void tui_mirrormarch_frame(uintlen_t frame, std::string &out) noexcept {
     right[8] = "at EVERY step: the";
     right[9] = "reflected words must";
     right[10] = "match the caravan's.";
-    right[11] = "the 8 faces agree on";
-    right[12] = "every draw ( the";
+    right[11] = "the kept faces agree";
+    right[12] = "on every draw ( the";
     right[13] = "confluence ).";
   } else if (frame <= 10) {
     const uintlen_t node = agent_b_march_trail_[size_t(frame - 1)];
@@ -422,15 +403,9 @@ inline void tui_mirrormarch_frame(uintlen_t frame, std::string &out) noexcept {
     if (tgt != agent_b_invalid_target_)
       right[6] += agent_b_num_(tgt);
     right[7] = "idom @";
-    {
-      agent_b_draft_t rc{r};
-      right[7] += agent_b_num_(uintlen_t(rc.immediate_dominators()[node]));
-    }
+    right[7] += agent_b_num_(uintlen_t(agent_b_idoms_of_(r)[node]));
     right[8] = "depth ";
-    {
-      agent_b_draft_t rc{r};
-      right[8] += agent_b_num_(uintlen_t(rc.dominance_depth()[node]));
-    }
+    right[8] += agent_b_num_(uintlen_t(r.dominance_depth()[node]));
     right[9] = "mirror: ";
     right[9] += mirror ? "IDENTICAL" : "SPLIT";
     right[10] = "( words match at this";
@@ -439,7 +414,7 @@ inline void tui_mirrormarch_frame(uintlen_t frame, std::string &out) noexcept {
     right[13] = "the reflection is the";
     right[14] = "same kernel, eager";
     right[15] = "sweep: one face of";
-    right[16] = "the eight that agree.";
+    right[16] = "the three that agree.";
   } else {
     right[4] = "the caravan is home:";
     right[5] = "13 words, 0 constlike,";
@@ -450,8 +425,8 @@ inline void tui_mirrormarch_frame(uintlen_t frame, std::string &out) noexcept {
     right[10] = "the mirror never";
     right[11] = "split: the eager face";
     right[12] = "matched every step.";
-    right[13] = "3300+ fuzz checks,";
-    right[14] = "8 faces x 320 draws.";
+    right[13] = "2041 fuzz checks,";
+    right[14] = "3 faces x 320 draws.";
   }
   {
     static const char *const note[7] = {

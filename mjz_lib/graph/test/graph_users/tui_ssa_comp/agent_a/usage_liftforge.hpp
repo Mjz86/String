@@ -48,6 +48,14 @@ using namespace mjz::graph_ns;
 
 using cx_draft_t = def_linear_analysis_result_t<version_t{}>;
 using cx_def_t = cx_draft_t::def_t;
+
+// the local derivation ( the 0c26adc ruling : the scc r the target
+// selection 's own internal detail , the struct answers depth only --
+// the consumer re-derives over the PUBLIC kernel )
+inline auto cx_scc_of_(const cx_draft_t &r) noexcept {
+  return calculate_strongly_connected_components_canon_analysis<version_t{}>(
+      r.imidiate_dependancies_of_def);
+}
 using cx_op_t = cx_def_t::op_flag_e;
 using cx_forest_t = traversal_result_t<version_t{}>;
 
@@ -532,12 +540,14 @@ inline int run_liftforge() {
             failed);
     cx_fact(k.total_nonconst_count == n,
             "F_16 : all 16 defs carry nonconst words", total, failed);
-    cx_fact(k.dependancy_scc_analysis.sccs.node_count() == n,
+    cx_fact(cx_scc_of_(k).sccs.node_count() == n,
             "F_16 : the ladder 's 16 rings are all singleton SCCs", total,
             failed);
   }
 
-  // the seven kernel faces agree on F_64 ( the criterion )
+  // the kept kernel faces agree on F_64 ( the criterion -- the df
+  // retired with the depth-only round , the sweep carries the
+  // differential )
   {
     const uintlen_t n = 64;
     const auto rows = cx_family_rows(n);
@@ -547,12 +557,8 @@ inline int run_liftforge() {
         cx_draft_t::make(args, seeds).analysis_of_def;
     const bool ok =
         cx_draft_t::make_eager(args, seeds).analysis_of_def == base &&
-        cx_draft_t::make_eager_sweep(args, seeds).analysis_of_def == base &&
-        cx_draft_t::make_eager_sweep(args, seeds).analysis_of_def == base &&
-        cx_draft_t::make_eager_df(args, seeds).analysis_of_def == base &&
-        cx_draft_t::make_eager_df(args, seeds).analysis_of_def == base &&
-        cx_draft_t::make_eager_df(args, seeds).analysis_of_def == base;
-    cx_fact(ok, "the seven kernel faces agree on F_64", total, failed);
+        cx_draft_t::make_eager_sweep(args, seeds).analysis_of_def == base;
+    cx_fact(ok, "the kept kernel faces agree on F_64", total, failed);
   }
 
   // the kernel 's own eager sweep is the quadratic one : its update
@@ -742,7 +748,7 @@ inline void cx_tui_frame(uintlen_t frame, std::string &out) {
                      : frame == 7  ? "the growth table"
                      : frame == 8  ? "the closed forms"
                      : frame == 9  ? "the honest scope"
-                     : frame == 10 ? "the seven faces agree"
+                     : frame == 10 ? "the kept faces agree"
                                    : "the fuzz ledger";
 
   cx_pane("LIFTFORGE -- the complexity bonus", "the verdict:", out);

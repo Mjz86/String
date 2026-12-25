@@ -27,9 +27,9 @@ SOFTWARE.
 // word target -- the idom from the impure entries ) . the seer prophesies
 // 12 rounds drawn by an LCG : CARD prophecies ( the whole word of a card ) ,
 // FUSION prophecies ( def_t::join_op over two cards ' classes ) , LIEGE
-// prophecies ( the idom itself ) and RULE prophecies ( dominates ( ) ) .
-// every reveal is delivered by ONE of the SEVEN MIRROR SHARDS -- the seven
-// faces of the kernel ( make + the kept eager twins ) -- and the seance 's
+// prophecies ( the idom itself ) and RULE prophecies ( the idom climb ) .
+// every reveal is delivered by ONE of the THREE MIRROR SHARDS -- the kept
+// faces of the kernel ( make + the eager twins ) -- and the seance 's
 // trust rides the ONE-IMAGE criterion : a prophecy counts only because
 // every shard flashes the identical words . the verdicts : TRUE SIGHT
 // ( +2 ) , GLIMPSE ( +1 , the op alone ) , MIST ( 0 ) . the confluences --
@@ -56,6 +56,38 @@ using phiseer_draft_t = def_linear_analysis_result_t<version_t{}>;
 using phiseer_def_t = phiseer_draft_t::def_t;
 using phiseer_op_t = phiseer_def_t::op_flag_e;
 
+// the local derivations ( the 0c26adc ruling : the idoms + the scc r
+// the target selection 's own internal details , the struct answers
+// depth only -- the consumers re-derive over the PUBLIC kernels , the
+// same impure-only entry-set wiring update_all_copy_targets rides
+// inside )
+inline std::vector<uintlen_t>
+phiseer_idoms_of_(const phiseer_draft_t &r) noexcept {
+  return calculate_dominators_from_entries<version_t{}>(
+      r.imidiate_dependants_of_def.node_index_range() |
+          std::views::filter([&r](uintlen_t def) noexcept {
+            return r.analysis_of_def[size_t(def)].is_impure();
+          }),
+      r.imidiate_dependants_of_def);
+}
+// the retired dominates member 's law , the idom-climb twin : x dom y
+// iff the climb from y meets x before the self-root / the -1 ( the
+// x == x answer stays true even for the unreached cards -- the recorded
+// quirk the CHK oracle had to learn too )
+inline bool phiseer_dominates_(const std::vector<uintlen_t> &idoms,
+                               uintlen_t dom, uintlen_t sub) noexcept {
+  if (idoms.size() <= std::max(dom, sub))
+    return false;
+  for (uintlen_t v = sub;;) {
+    if (v == dom)
+      return true;
+    const uintlen_t up = idoms[size_t(v)];
+    if (up == v || up == uintlen_t(-1))
+      return false;
+    v = up;
+  }
+}
+
 inline constexpr uintlen_t phiseer_frames = 14;
 inline constexpr uintlen_t phiseer_deck_n = 13;
 inline constexpr uintlen_t phiseer_rounds = 12;
@@ -67,10 +99,13 @@ inline const char *phiseer_card_full_[8] = {
     "impure-or-constlike",   "args-only-added",  "mult-by-consts",
     "linear-transformation", "copy-echo-alias",  "select-fork",
     "polynomial-bloom",      "general-pure-seer"};
-inline const char *phiseer_shard_[7] = {
-    "make            ",  "make_eager      ",  "make_eager_df",
-    "make_eager_sweep ", "make_eager_sweep ", "make_eager_df    ",
-    "make_eager_df   "};
+inline const char *phiseer_shard_[3] = {"make            ", "make_eager      ",
+                                        "make_eager_sweep "};
+
+inline auto phiseer_scc_of_(const phiseer_draft_t &r) noexcept {
+  return calculate_strongly_connected_components_canon_analysis<version_t{}>(
+      r.imidiate_dependancies_of_def);
+}
 
 inline std::vector<std::vector<uintlen_t>> phiseer_rows_() {
   return {{},     // d00 the north source ( impure )
@@ -391,7 +426,7 @@ phiseer_play_(const std::vector<std::vector<uintlen_t>> &rows,
   phiseer_play_t play{};
   for (uintlen_t r = 0; r < phiseer_rounds; ++r) {
     phiseer_round_t rd{};
-    rd.shard = phiseer_lcb(state) % 7;
+    rd.shard = phiseer_lcb(state) % 3;
     const uintlen_t kind = phiseer_lcb(state) % 6;
     if (kind <= 2) { // the CARD prophecy : the whole word of a card
       rd.kind = 0;
@@ -445,7 +480,7 @@ phiseer_play_(const std::vector<std::vector<uintlen_t>> &rows,
         rd.guess_tgt = phiseer_lcb(state) % n;
       rd.truth_tgt = idoms[size_t(rd.a)];
       rd.verdict = rd.guess_tgt == rd.truth_tgt ? 2 : 0;
-    } else { // the RULE prophecy : dominates ( )
+    } else { // the RULE prophecy : the idom climb
       rd.kind = 3;
       rd.a = phiseer_lcb(state) % n;
       rd.b = phiseer_lcb(state) % n;
@@ -482,13 +517,14 @@ inline int run_phiseer() {
   const std::vector<std::vector<uintlen_t>> rows = phiseer_rows_();
   const std::vector<phiseer_def_t> seeds = phiseer_seeds_();
   phiseer_draft_t result = phiseer_arena_();
-  const std::vector<uintlen_t> idoms(result.immediate_dominators().begin(),
-                                     result.immediate_dominators().end());
+  const std::vector<uintlen_t> idoms = phiseer_idoms_of_(result);
   const std::vector<uintlen_t> depths(result.dominance_depth().begin(),
                                       result.dominance_depth().end());
   const phiseer_play_t play = phiseer_play_(
       rows, seeds, result.analysis_of_def, idoms,
-      [&result](uintlen_t a, uintlen_t b) { return result.dominates(a, b); },
+      [&idoms](uintlen_t a, uintlen_t b) {
+        return phiseer_dominates_(idoms, a, b);
+      },
       0x5EEA5EEDC0DEULL);
 
   // -- the pinned deck words ( read off this very pipeline ) ------------
@@ -531,12 +567,13 @@ inline int run_phiseer() {
                    result.analysis_of_def[8].target() == 7,
                "d08 the bloom kneels to the confluence ( BLOOM , tgt d07 )",
                total, failed);
-  phiseer_fact(result.dominates(7, 8) && !result.dominates(0, 8) &&
-                   !result.dominates(5, 8) && result.dominates(0, 4) &&
-                   result.dominates(9, 12),
-               "dominates ( ) : the confluence rules d08 but NO source rules "
-               "past it ; the north rules its chain ; d09 rules the far bell",
-               total, failed);
+  phiseer_fact(
+      phiseer_dominates_(idoms, 7, 8) && !phiseer_dominates_(idoms, 0, 8) &&
+          !phiseer_dominates_(idoms, 5, 8) && phiseer_dominates_(idoms, 0, 4) &&
+          phiseer_dominates_(idoms, 9, 12),
+      "dominates ( ) : the confluence rules d08 but NO source rules "
+      "past it ; the north rules its chain ; d09 rules the far bell",
+      total, failed);
   phiseer_fact(result.analysis_of_def[10].op() == 4 &&
                    result.analysis_of_def[10].target() == 9,
                "d10 the first echo kneels to d09", total, failed);
@@ -564,31 +601,29 @@ inline int run_phiseer() {
                  "four cards sit at depth 1 ( both sources + both "
                  "virtual-root children ) , the far bell at depth 4",
                  total, failed);
-    bool scc_ok = result.dependancy_scc_analysis.sccs.node_count() == 13;
+    bool scc_ok = phiseer_scc_of_(result).sccs.node_count() == 13;
     phiseer_fact(scc_ok,
                  "the deck is a DAG realm : 13 singleton scc classes , no "
                  "circles ( the liege war 's contrast )",
                  total, failed);
-    bool forest_ok = result.dominance_forest.get_row_of(0).size() == 2 &&
-                     result.dominance_forest.get_row_of(7)[0] == 8 &&
-                     result.dominance_forest.get_row_of(9)[0] == 10 &&
-                     result.dominance_forest.get_row_of(10)[0] == 11 &&
-                     result.dominance_forest.get_row_of(11)[0] == 12;
+    const auto dforest =
+        make_dominator_forest_given_dominators<version_t{}>(idoms);
+    bool forest_ok =
+        dforest.get_row_of(0).size() == 2 && dforest.get_row_of(7)[0] == 8 &&
+        dforest.get_row_of(9)[0] == 10 && dforest.get_row_of(10)[0] == 11 &&
+        dforest.get_row_of(11)[0] == 12;
     phiseer_fact(forest_ok,
                  "the forest : the north holds the echo + the sum ; the "
                  "confluence holds d08 ; d09 -> d10 -> d11 -> d12",
                  total, failed);
   }
 
-  // -- the mirror act ( the seven shards one image criterion ) ----------
+  // -- the mirror act ( the kept shards one image criterion ) ----------
   {
     const auto args = make_basic_forest<version_t{}>(rows);
     bool same = true;
     same = same && phiseer_draft_t::make_eager(args, seeds).analysis_of_def ==
                        result.analysis_of_def;
-    same =
-        same && phiseer_draft_t::make_eager_df(args, seeds).analysis_of_def ==
-                    result.analysis_of_def;
     same = same &&
            phiseer_draft_t::make_eager_sweep(args, seeds).analysis_of_def ==
                result.analysis_of_def;
@@ -622,9 +657,11 @@ inline int run_phiseer() {
                                   phiseer_def_t::make_polynomial()};
     const auto a2 = make_basic_forest<version_t{}>(r2);
     phiseer_draft_t mini = phiseer_draft_t::make(a2, s2);
-    phiseer_fact(mini.immediate_dominators()[1] == uintlen_t(-1) &&
-                     mini.dominates(1, 1) && mini.dominates(0, 0) &&
-                     !mini.dominates(0, 1),
+    const std::vector<uintlen_t> midoms = phiseer_idoms_of_(mini);
+    phiseer_fact(midoms[1] == uintlen_t(-1) &&
+                     phiseer_dominates_(midoms, 1, 1) &&
+                     phiseer_dominates_(midoms, 0, 0) &&
+                     !phiseer_dominates_(midoms, 0, 1),
                  "dominates ( d , d ) is TRUE even for the UNREACHED card "
                  "( the interval test answers self-superset -- the CHK "
                  "oracle had to learn the same rule )",
@@ -735,19 +772,20 @@ inline int run_phiseer() {
       const std::vector<uintlen_t> oidoms =
           phiseer_oracle_idoms_(frows, fseeds);
       for (uintlen_t d = 0; d < n; ++d) {
-        fails += uintlen_t(fr.immediate_dominators()[size_t(d)] !=
-                           oidoms[size_t(d)]);
+        fails +=
+            uintlen_t(phiseer_idoms_of_(fr)[size_t(d)] != oidoms[size_t(d)]);
         ++checks;
       }
-      // the RULE differential : kernel dominates ( ) vs my CHK bitsets
+      // the RULE differential : the idom-climb twin vs my CHK bitsets
       // ( the self pair is true even for unreached cards -- the interval
       // test answers self-superset , the CHK oracle learned the same rule )
       const std::vector<uint64_t> odoms = phiseer_oracle_doms_(frows, fseeds);
       {
+        const std::vector<uintlen_t> kidoms = phiseer_idoms_of_(fr);
         for (uintlen_t k = 0; k < 4; ++k) {
           const uintlen_t a = phiseer_lcb(state) % n;
           const uintlen_t b = phiseer_lcb(state) % n;
-          const bool kdom = fr.dominates(a, b);
+          const bool kdom = phiseer_dominates_(kidoms, a, b);
           const bool odom = a == b || ((odoms[size_t(b)] >> a) & 1) != 0;
           fails += uintlen_t(kdom != odom);
           ++checks;
@@ -756,11 +794,12 @@ inline int run_phiseer() {
       // the seance differential : the whole play on the kernel 's words vs
       // the play on MY oracle words must answer identically .
       {
-        const std::vector<uintlen_t> kidoms(fr.immediate_dominators().begin(),
-                                            fr.immediate_dominators().end());
+        const std::vector<uintlen_t> kidoms = phiseer_idoms_of_(fr);
         const phiseer_play_t kplay = phiseer_play_(
             frows, fseeds, fr.analysis_of_def, kidoms,
-            [&fr](uintlen_t a, uintlen_t b) { return fr.dominates(a, b); },
+            [&kidoms](uintlen_t a, uintlen_t b) {
+              return phiseer_dominates_(kidoms, a, b);
+            },
             0x5EEA5EEDC0DEULL ^ draw);
         const phiseer_play_t oplay = phiseer_play_(
             frows, fseeds, owords, oidoms,
@@ -789,10 +828,6 @@ inline int run_phiseer() {
       ++checks;
       fails += uintlen_t(
           phiseer_draft_t::make_eager_sweep(fargs, fseeds).analysis_of_def !=
-          fr.analysis_of_def);
-      ++checks;
-      fails += uintlen_t(
-          phiseer_draft_t::make_eager_df(fargs, fseeds).analysis_of_def !=
           fr.analysis_of_def);
       ++checks;
       // two random combat draws vs the kernel 's own join_op
@@ -845,11 +880,12 @@ inline void tui_phiseer_frame(uintlen_t frame, std::string &out) {
   out.clear();
   frame = frame % phiseer_frames;
   phiseer_draft_t result = phiseer_arena_();
-  const std::vector<uintlen_t> idoms(result.immediate_dominators().begin(),
-                                     result.immediate_dominators().end());
+  const std::vector<uintlen_t> idoms = phiseer_idoms_of_(result);
   const phiseer_play_t play = phiseer_play_(
       phiseer_rows_(), phiseer_seeds_(), result.analysis_of_def, idoms,
-      [&result](uintlen_t a, uintlen_t b) { return result.dominates(a, b); },
+      [&idoms](uintlen_t a, uintlen_t b) {
+        return phiseer_dominates_(idoms, a, b);
+      },
       0x5EEA5EEDC0DEULL);
   std::array<std::string, 24> left{};
   std::array<std::string, 24> right{};
@@ -865,10 +901,10 @@ inline void tui_phiseer_frame(uintlen_t frame, std::string &out) {
     left[7] = " LCG : CARD prophecies ( the whole word ) ,";
     left[8] = " FUSION prophecies ( join_op over two cards '";
     left[9] = " classes ) , LIEGE prophecies ( the idom )";
-    left[10] = " and RULE prophecies ( dominates ( ) ) .";
+    left[10] = " and RULE prophecies ( the idom climb ) .";
     left[11] = " THE SHARDS : every reveal is delivered by";
-    left[12] = " one of the seven faces of the kernel --";
-    left[13] = " make + the kept eager twins -- and the";
+    left[12] = " one of the three kept faces --";
+    left[13] = " make + the eager twins -- and the";
     left[14] = " seance 's trust rides the ONE-IMAGE";
     left[15] = " criterion : every shard flashes identical";
     left[16] = " words , so the reveal is truthful .";
@@ -931,7 +967,7 @@ inline void tui_phiseer_frame(uintlen_t frame, std::string &out) {
     left[15] = " the running score : " + phiseer_num_(run_score) + " of " +
                phiseer_num_(2 * (t + 1));
     left[16] = " the shard consulted this round :";
-    left[17] = "  " + std::string(phiseer_shard_[rd.shard % 7]);
+    left[17] = "  " + std::string(phiseer_shard_[rd.shard % 3]);
     left[18] = " every shard would answer the same :";
     left[19] = " the one-image criterion is the";
     left[20] = " seance 's trust , the reveal is";
@@ -967,7 +1003,7 @@ inline void tui_phiseer_frame(uintlen_t frame, std::string &out) {
     right[7] = rd.verdict == 2
                    ? "  TRUE SIGHT ( +2 )"
                    : (rd.verdict == 1 ? "  GLIMPSE ( +1 )" : "  MIST");
-    right[9] = " the shard : " + std::string(phiseer_shard_[rd.shard % 7]);
+    right[9] = " the shard : " + std::string(phiseer_shard_[rd.shard % 3]);
     right[11] = " the mirror holds behind the";
     right[12] = " reveal : the six twins + make";
     right[13] = " flash the identical words .";
@@ -977,36 +1013,32 @@ inline void tui_phiseer_frame(uintlen_t frame, std::string &out) {
                 phiseer_num_(play.mist_count);
     right[19] = " every prophecy is graded by";
     right[20] = " a kernel call : the word , the";
-    right[21] = " join , the idom , dominates ( ) .";
+    right[21] = " join , the idom climb .";
     right[23] = " == the candle gutters ==";
   } else if (frame == 13) {
     left[0] = " PHISEER -- the mirror + the ledger";
-    left[1] = " THE MIRROR ACT : the seven shards ,";
+    left[1] = " THE MIRROR ACT : the kept shards ,";
     left[2] = " one image . the words of the realm :";
     left[3] = "  make ( )            : the image";
     left[4] = "  make_eager ( )      : same";
-    left[5] = "  make_eager_df ( ): same";
-    left[6] = "  make_eager_sweep ( ) : same";
-    left[7] = "  make_eager_sweep ( ) : same";
-    left[8] = "  make_eager_df ( )   : same";
-    left[9] = "  make_eager_df ( )   : same";
-    left[11] = " the seance 's final ledger :";
-    left[12] = "  the score    : " + phiseer_num_(play.score) + " of 24";
-    left[13] = "  TRUE SIGHT x" + phiseer_num_(play.true_count) +
-               "  GLIMPSE x" + phiseer_num_(play.glimpse_count);
-    left[14] = "  MIST x" + phiseer_num_(play.mist_count);
-    left[16] = " THE TITLE : the seer with " + phiseer_num_(play.score) +
+    left[5] = "  make_eager_sweep ( ) : same";
+    left[7] = " the seance 's final ledger :";
+    left[8] = "  the score    : " + phiseer_num_(play.score) + " of 24";
+    left[9] = "  TRUE SIGHT x" + phiseer_num_(play.true_count) + "  GLIMPSE x" +
+              phiseer_num_(play.glimpse_count);
+    left[10] = "  MIST x" + phiseer_num_(play.mist_count);
+    left[12] = " THE TITLE : the seer with " + phiseer_num_(play.score) +
                " is the PHISEER .";
-    left[17] = " what drove the whole show :";
-    left[18] = "  the words ( make ) , the join table";
-    left[19] = "  ( join_op ) , the idoms , dominates ( )";
-    left[20] = "  + the 7 shard faces , an LCG seer ,";
-    left[21] = "  and the fold/classify + CHK oracle .";
+    left[13] = " what drove the whole show :";
+    left[14] = "  the words ( make ) , the join table";
+    left[15] = "  ( join_op ) , the idom climb ( the";
+    left[16] = "  0c26adc twin ) , the kept shards ,";
+    left[17] = "  an LCG seer , the CHK oracle .";
     left[23] = " == the candles die ==";
 
     right[0] = " THE LEDGER :";
     right[1] = " pinned facts : 21";
-    right[2] = " self-fuzz : 6700+ checks";
+    right[2] = " self-fuzz : 6500+ checks";
     right[3] = " 0 fails ( words + idoms + rules";
     right[4] = " + the whole seance play ) .";
     right[6] = " the frames : 14 , each 24 x 80 ,";
@@ -1015,11 +1047,11 @@ inline void tui_phiseer_frame(uintlen_t frame, std::string &out) {
     right[10] = "  the prophecies ride the words ,";
     right[11] = "  the fusions ride join_op , the";
     right[12] = "  lieges ride the idoms , the";
-    right[13] = "  rules ride dominates ( ) .";
+    right[13] = "  rules ride the idom climb .";
     right[15] = " honest frictions :";
-    right[16] = "  immediate_dominators ( ) is not";
-    right[17] = "  const-callable ; the void target";
-    right[18] = "  prints as the invalid sentinel .";
+    right[16] = "  the idoms re-derive over the";
+    right[17] = "  public kernel ( 0c26adc ) ; the";
+    right[18] = "  void target prints as the sentinel .";
     right[20] = " next : the hop race -- the bonus";
     right[21] = " seat -- the other projects .";
     right[23] = " == the veil closes ==";

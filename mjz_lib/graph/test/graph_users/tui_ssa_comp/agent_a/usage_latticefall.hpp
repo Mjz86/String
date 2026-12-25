@@ -46,6 +46,23 @@ using lf_def_t = lf_draft_t::def_t;
 using lf_op_t = lf_def_t::op_flag_e;
 using lf_forest_t = traversal_result_t<version_t{}>;
 
+// the local derivations ( the 0c26adc ruling : the idoms + the scc r
+// the target selection 's own internal details , the struct answers
+// depth only -- the consumers re-derive over the PUBLIC kernels , the
+// same wiring update_all_copy_targets rides inside )
+inline std::vector<uintlen_t> lf_idoms_of_(const lf_draft_t &r) noexcept {
+  return calculate_dominators_from_entries<version_t{}>(
+      r.imidiate_dependants_of_def.node_index_range() |
+          std::views::filter([&r](uintlen_t def) noexcept {
+            return r.analysis_of_def[size_t(def)].is_impure();
+          }),
+      r.imidiate_dependants_of_def);
+}
+inline auto lf_scc_of_(const lf_draft_t &r) noexcept {
+  return calculate_strongly_connected_components_canon_analysis<version_t{}>(
+      r.imidiate_dependancies_of_def);
+}
+
 inline constexpr uintlen_t lf_gauntlet_n = 12;
 inline constexpr uintlen_t lf_frames = 12;
 inline const std::vector<std::vector<uintlen_t>> &lf_gauntlet_rows() noexcept {
@@ -503,18 +520,17 @@ inline int run_latticefall() {
           total, failed);
   lf_fact(win.total_nonconst_count == 12,
           "all 12 gauntlet defs carry nonconst words", total, failed);
-  lf_fact(win.dependancy_scc_analysis.sccs.node_count() == 12,
+  lf_fact(lf_scc_of_(win).sccs.node_count() == 12,
           "the gauntlet's 12 rings are all singleton SCCs", total, failed);
   lf_fact(win.dominance_depth()[11] == 3, "d11 sits at dominator depth 3",
           total, failed);
   lf_fact(win.total_update_count == 6,
           "the eager sweep re-hammered 6 words ( the rest seeded right )",
           total, failed);
-  lf_fact(win.immediate_dominators()[5] == 0,
+  lf_fact(lf_idoms_of_(win)[5] == 0,
           "d5's idom is the vent d0 ( every users chain climbs to it )", total,
           failed);
-  lf_fact(win.immediate_dominators()[7] == 5 &&
-              win.immediate_dominators()[11] == 10,
+  lf_fact(lf_idoms_of_(win)[7] == 5 && lf_idoms_of_(win)[11] == 10,
           "the vassals' idoms ARE their lieges ( 7->5 , 11->10 )", total,
           failed);
   lf_fact(win.dominance_depth()[7] == 3 && win.dominance_depth()[11] == 3,
@@ -537,24 +553,19 @@ inline int run_latticefall() {
           "the shielded vassals d7,d11 hold ADD under the full betrayal", total,
           failed);
 
-  // the seven faces agree on the winning forge ( the criterion )
+  // the kept faces agree on the winning forge ( the criterion )
   const std::vector<lf_def_t> &wseeds = lf_gauntlet_seeds(
       lf_op_t::args_only_added_op, lf_op_t::args_mult_by_consts_op);
   const lf_forest_t &wforest = lf_gauntlet_forest();
   lf_fact(lf_draft_t::make(wforest, wseeds).analysis_of_def ==
                   win.analysis_of_def &&
-              lf_draft_t::make_eager_sweep(wforest, wseeds).analysis_of_def ==
+              lf_draft_t::make_eager(wforest, wseeds).analysis_of_def ==
                   win.analysis_of_def &&
               lf_draft_t::make_eager_sweep(wforest, wseeds).analysis_of_def ==
-                  win.analysis_of_def &&
-              lf_draft_t::make_eager_df(wforest, wseeds).analysis_of_def ==
-                  win.analysis_of_def &&
-              lf_draft_t::make_eager_df(wforest, wseeds).analysis_of_def ==
-                  win.analysis_of_def &&
-              lf_draft_t::make_eager_df(wforest, wseeds).analysis_of_def ==
                   win.analysis_of_def,
-          "the six other faces land the identical winning words", total,
-          failed);
+          "the kept eager twins land the identical winning words ( the df "
+          "retired with the depth-only round )",
+          total, failed);
 
   // the independent oracle on the fixed gauntlet
   const std::vector<uintlen_t> lf_idoms =
@@ -652,20 +663,13 @@ inline int run_latticefall() {
         }
       }
       const lf_draft_t base = lf_draft_t::make(args, seeds);
-      // the faces ( 6 checks )
+      // the faces ( the kept trio -- the df retired with the depth-only
+      // round , the sweep carries the differential )
       fails += lf_draft_t::make_eager(args, seeds).analysis_of_def !=
                base.analysis_of_def;
       fails += lf_draft_t::make_eager_sweep(args, seeds).analysis_of_def !=
                base.analysis_of_def;
-      fails += lf_draft_t::make_eager_sweep(args, seeds).analysis_of_def !=
-               base.analysis_of_def;
-      fails += lf_draft_t::make_eager_df(args, seeds).analysis_of_def !=
-               base.analysis_of_def;
-      fails += lf_draft_t::make_eager_df(args, seeds).analysis_of_def !=
-               base.analysis_of_def;
-      fails += lf_draft_t::make_eager_df(args, seeds).analysis_of_def !=
-               base.analysis_of_def;
-      checks += 6;
+      checks += 2;
       // the oracle words ( 1 check )
       const std::vector<uintlen_t> idoms = lf_oracle_idoms(rows, seeds);
       fails += lf_oracle_words(rows, seeds, idoms) != base.analysis_of_def;
@@ -796,7 +800,7 @@ inline void lf_tui_frame(uintlen_t frame, std::string &out) {
   lf_pane("the walk cuts: the voids and the clones", "total_update_count: 6",
           out);
   if (frame <= 3) {
-    lf_pane("the vent feeds every chamber below", "self-fuzz: 2880 checks",
+    lf_pane("the vent feeds every chamber below", "self-fuzz: 1600 checks",
             out);
   } else {
     lf_pane("join(add,mult) = the LINAR ascension",

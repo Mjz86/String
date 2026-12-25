@@ -63,10 +63,10 @@ SOFTWARE.
 // shapes , all 64 join pairs + all 512 join triples ) against
 // INDEPENDENT expectations ( the ruled join table + the recorded
 // 11-seat matrix + the unpredictable override + the equivalent_class
-// agreement ) , + the every-draw struct seats ( the idoms / depths
-// wiring differential vs the CHK chains , dominates ( ) vs the CHK
-// chain walk , the alias members get_def_alias / get_aliased_target /
-// find_root_cpy_def , the three-pass composite no-op at the fixpoint )
+// agreement ) , + the every-draw struct seats ( the public-kernel idom
+// derivation + the struct 's depth vs the CHK chains , the dominates
+// climb vs the CHK chain walk , get_def_alias + the word-level chain
+// invariants , the three-pass composite no-op at the fixpoint ) .
 // . THE PRUNE ROUND ( the author 's chat ask : the sweep + the df +
 // the eager stay the ONLY implementations -- the fixpoint/memo/loop/
 // dp/levels/hld/lift faces removed from the kernel , the 580b4a3 +
@@ -91,6 +91,37 @@ using namespace mjz::graph_ns;
 using draft_t = def_linear_analysis_result_t<version_t{}>;
 using la_def_t = draft_t::def_t;
 using forest_t = traversal_result_t<version_t{}>;
+
+// the local idom derivation ( the 0c26adc ruling : the idoms r the
+// target selection 's own internal detail , the struct answers depth
+// only -- the consumers re-derive over the PUBLIC kernel , the same
+// calculate_dominators_from_entries + impure-only entry-set wiring
+// update_all_copy_targets rides inside )
+static std::vector<uintlen_t> s101_idoms_of_(const draft_t &r) noexcept {
+  return calculate_dominators_from_entries<version_t{}>(
+      r.imidiate_dependants_of_def.node_index_range() |
+          std::views::filter([&r](uintlen_t def) noexcept {
+            return r.analysis_of_def[size_t(def)].is_impure();
+          }),
+      r.imidiate_dependants_of_def);
+}
+// the retired dominates member 's law , the idom-climb twin : x dom y
+// iff the climb from y meets x before the self-root / the -1 ( the
+// x == x answer stays true even for the unreached nodes -- the
+// recorded quirk , ALGO 's SSA_COMP note )
+static bool s101_dominates_(const std::vector<uintlen_t> &idoms, uintlen_t dom,
+                            uintlen_t sub) noexcept {
+  if (idoms.size() <= std::max(dom, sub))
+    return false;
+  for (uintlen_t v = sub;;) {
+    if (v == dom)
+      return true;
+    const uintlen_t up = idoms[size_t(v)];
+    if (up == v || up == uintlen_t(-1))
+      return false;
+    v = up;
+  }
+}
 
 // the classifier ( the copy2 round ) : the struct 's own update
 // semantics , written plain -- the FOLD ( the anchor + the copy-target
@@ -781,14 +812,13 @@ static void s101_pinned_seats(fuzz_state_t &st) {
     ok = ok && r.analysis_of_def[3] == la_def_t::make_linear_transformation(0);
     ok = ok &&
          draft_t::make_eager(args, seeds).analysis_of_def == r.analysis_of_def;
-    // the 932fa29 df face : the cyclic DF'ers close all-around through
-    // the intra-scc repetition ( the join ( DF-SCC ) = join (
-    // SCC-members ) , the 3aebb4b spelling ) -- the band reads meet the
-    // cycle members mutually , the valve converges add_mult everywhere
-    // . the b6b9715 sweep face : the level-descending arrival sweep
-    // joins the same closure linearly ( the inverse-CSR seats ) .
-    ok = ok && draft_t::make_eager_df(args, seeds).analysis_of_def ==
-                   r.analysis_of_def;
+    // the b6b9715 sweep face : the level-descending arrival sweep
+    // joins the same closure linearly ( the inverse-CSR seats ) -- the
+    // df face retired with the depth-only round , the sweep carries
+    // the cyclic-closure differential ( the 932fa29 band model 's own
+    // convergence : the band reads meet the cycle members mutually ,
+    // the join ( DF-SCC ) = join ( SCC-members ) , the 3aebb4b
+    // spelling ) .
     ok = ok && draft_t::make_eager_sweep(args, seeds).analysis_of_def ==
                    r.analysis_of_def;
     if (!ok)
@@ -816,10 +846,8 @@ static void s101_pinned_seats(fuzz_state_t &st) {
     ok = ok && r.analysis_of_def[4] == la_def_t::make_args_only_added(0);
     ok = ok &&
          draft_t::make_eager(args, seeds).analysis_of_def == r.analysis_of_def;
-    ok = ok && draft_t::make_eager_df(args, seeds).analysis_of_def ==
+    ok = ok && draft_t::make_eager_sweep(args, seeds).analysis_of_def ==
                    r.analysis_of_def;
-    if (r.update_opeartion_egare_df())
-      ok = false;
     if (!ok)
       fail("s101-pinned-unreducible-arg-band-cut", seed);
     g_checks++;
@@ -947,12 +975,9 @@ static void s101_random_rounds(fuzz_state_t &st) {
     // the identical words too ( the probe : 299999 / 0 + the NOCUT leak
     // seat pinned above ) . NO buffer , NO stored frontiers -- the bands
     // climb the idom chains on the fly ( the author 's own no-storage
-    // musing ) .
-    if (draft_t::make_eager_df(args, seeds).analysis_of_def !=
-        r.analysis_of_def)
-      fail("s101-eager-df-same", seed);
-    if (r.update_opeartion_egare_df())
-      fail("s101-eager-df-noop", seed);
+    // musing ) . the df face retired with the depth-only round ( the
+    // 0c26adc ruling : the level discipline replaces the scc order ) --
+    // the sweep seat below carries the band model 's differential .
     // the b6b9715 rider 's own idea ( the 27af5b9 ask ) : the
     // level-descending arrival sweep with the 8-bit presence masks --
     // the O ( 8 ( N + E ) ) linear face . the arrivals of the depth-
@@ -976,15 +1001,19 @@ static void s101_random_rounds(fuzz_state_t &st) {
         break;
       }
     // the every-draw struct seats ( the author 's ask : a fuzz face for
-    // EVERY function ) : the dominance wiring differential ( the kernel
-    // 's own idoms + depths vs the brute CHK chains -- the impure-only
-    // entry-set filter is the wiring the words differential covers only
-    // indirectly ) , dominates ( ) vs the CHK chain walk , the alias
-    // members ( get_def_alias + get_aliased_target + find_root_cpy_def
-    // -- the compression end state , no target a copy ) , the
-    // three-pass composite no-op at the fixpoint .
+    // EVERY function ) : the dominance wiring differential ( the PUBLIC
+    // kernel 's idoms + the struct 's own depth vs the brute CHK chains
+    // -- the 0c26adc ruling : the struct answers depth only , the idoms
+    // re-derive over the public kernel with the same impure-only
+    // entry-set filter update_all_copy_targets rides inside ) , the
+    // dominates law ( the retired member 's idom-climb twin ) vs the CHK
+    // chain walk , the alias seats ( get_def_alias + the word-level
+    // chain invariants -- the compression end state , no alias 's
+    // target an alias ) , the three-pass composite no-op at the
+    // fixpoint .
+    const std::vector<uintlen_t> kidoms = s101_idoms_of_(r);
     for (uintlen_t d = 0; d < n; ++d) {
-      if (r.immediate_dominators()[d] != idoms[size_t(d)]) {
+      if (kidoms[size_t(d)] != idoms[size_t(d)]) {
         fail("s101-idoms-wiring", seed);
         break;
       }
@@ -1010,7 +1039,7 @@ static void s101_random_rounds(fuzz_state_t &st) {
             break;
           v = idoms[size_t(v)];
         }
-        if (r.dominates(dx, dy) != brute) {
+        if (s101_dominates_(kidoms, dx, dy) != brute) {
           fail("s101-dominates-chk", seed);
           break;
         }
@@ -1024,11 +1053,18 @@ static void s101_random_rounds(fuzz_state_t &st) {
           fail("s101-alias-member", seed);
           break;
         }
-        if (r.get_aliased_target(w) != w.target()) {
+        // the retired get_aliased_target member 's law , word-level ( the
+        // compression end state ) : every alias word 's target is a
+        // NON-alias -- the one-hop chains , the struct 's own asserts
+        if (w.is_alias() && w.has_target() &&
+            words[size_t(w.target())].is_alias()) {
           fail("s101-alias-compressed", seed);
           break;
         }
-        if (r.find_root_cpy_def(d) != w) {
+        // the retired find_root_cpy_def member 's law , word-level ( the
+        // LIVE member 's idempotence ) : the chain from d ends in <= 1
+        // hop , the root never moves again
+        if (r.get_def_alias(r.get_def_alias(d)) != r.get_def_alias(d)) {
           fail("s101-cpy-root-noop", seed);
           break;
         }
@@ -1056,13 +1092,13 @@ static void s101_random_rounds(fuzz_state_t &st) {
       }
       for (uintlen_t d = 0; d < n; ++d)
         std::printf("   d%llu got={op %llu,t %llu} want={op %llu,t %llu} "
-                    "libdom=%llu brutedom=%llu\n",
+                    "libdepth=%llu brutedom=%llu\n",
                     (unsigned long long)d,
                     (unsigned long long)r.analysis_of_def[size_t(d)].op(),
                     (unsigned long long)r.analysis_of_def[size_t(d)].target(),
                     (unsigned long long)want[size_t(d)].op(),
                     (unsigned long long)want[size_t(d)].target(),
-                    (unsigned long long)r.dominance_data[size_t(d)],
+                    (unsigned long long)r.dominance_depth()[size_t(d)],
                     (unsigned long long)idoms[size_t(d)]);
       fail("s101-draft-differential", seed);
     }

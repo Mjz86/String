@@ -20,14 +20,15 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 */
-// mirrors -- the hall of seven faces : the kernel 's seven make faces (
-// make , make_eager , make_eager_sweep , make_eager_sweep , make_eager_df ,
-// make_eager_df , make_eager_df ) are seven mirrors that must land the
-// IDENTICAL words on every world the villain throws . the villain 's deck :
+// mirrors -- the hall of faces : the kernel 's kept make faces ( make ,
+// make_eager , make_eager_sweep ) are the mirrors that must land the
+// IDENTICAL words on every world the villain throws ( the df face retired
+// with the depth-only round , the 0c26adc ruling -- the sweep carries its
+// differential ) . the villain 's deck :
 // the self-loop hall , the two-cycle cyclone , the alias copy-chain ( the
 // compression contract ) , the const garden ( the all-constlike early-out
 // lane ) , the self-select , the cross-town storm -- plus the LCG saga of
-// seven randomized attacks . the eighth mirror is the independent oracle .
+// seven randomized attacks . the extra mirror is the independent oracle .
 // a crack = any mirror disagreeing ; the hall has none .
 #ifndef MJZ_TUI_SSA_agent_a_mirrors_FILE_
 #define MJZ_TUI_SSA_agent_a_mirrors_FILE_
@@ -47,7 +48,22 @@ using mr_def_t = mr_draft_t::def_t;
 using mr_op_t = mr_def_t::op_flag_e;
 using mr_forest_t = traversal_result_t<version_t{}>;
 
+// the local derivation ( the 0c26adc ruling : the idoms r the target
+// selection 's own internal detail , the struct answers depth only --
+// the consumer re-derives over the PUBLIC kernel , the same impure-only
+// entry-set wiring update_all_copy_targets rides inside )
+inline std::vector<uintlen_t> mr_idoms_of_(const mr_draft_t &r) noexcept {
+  return calculate_dominators_from_entries<version_t{}>(
+      r.imidiate_dependants_of_def.node_index_range() |
+          std::views::filter([&r](uintlen_t def) noexcept {
+            return r.analysis_of_def[size_t(def)].is_impure();
+          }),
+      r.imidiate_dependants_of_def);
+}
+
 inline constexpr uintlen_t mr_frames = 12;
+// the villain 's chosen attack count ( the LCG saga 's own flavor -- the
+// hall itself is the kept trio above + the oracle mirror )
 inline constexpr uintlen_t mr_mirror_count = 7;
 
 inline const char *mr_species(mr_op_t op) noexcept {
@@ -154,17 +170,13 @@ inline mr_forest_t mr_forest_of(const mr_world_t &w) {
   return make_basic_forest<version_t{}>(w.rows);
 }
 
-// the seven mirrors : all faces must land the identical words
+// the kept mirrors : all faces must land the identical words
 inline bool mr_mirrors_hold(const mr_forest_t &forest,
                             const std::vector<mr_def_t> &seeds) {
   const std::vector<mr_def_t> base =
       mr_draft_t::make(forest, seeds).analysis_of_def;
   return mr_draft_t::make_eager(forest, seeds).analysis_of_def == base &&
-         mr_draft_t::make_eager_sweep(forest, seeds).analysis_of_def == base &&
-         mr_draft_t::make_eager_sweep(forest, seeds).analysis_of_def == base &&
-         mr_draft_t::make_eager_df(forest, seeds).analysis_of_def == base &&
-         mr_draft_t::make_eager_df(forest, seeds).analysis_of_def == base &&
-         mr_draft_t::make_eager_df(forest, seeds).analysis_of_def == base;
+         mr_draft_t::make_eager_sweep(forest, seeds).analysis_of_def == base;
 }
 
 // ---------------------------------------------------------------- the
@@ -574,10 +586,10 @@ inline int run_mirrors() {
     const mr_draft_t r = mr_draft_t::make(args, w.seeds);
     const std::vector<mr_def_t> &words = r.analysis_of_def;
     mr_fact(mr_mirrors_hold(args, w.seeds),
-            "the seven mirrors agree on the world", total, failed);
+            "the kept mirrors agree on the world", total, failed);
     mr_fact(mr_oracle_words(w.rows, w.seeds,
                             mr_oracle_idoms(w.rows, w.seeds)) == words,
-            "the eighth mirror ( the oracle ) agrees too", total, failed);
+            "the extra mirror ( the oracle ) agrees too", total, failed);
     switch (which) {
     case 0:
       mr_fact(words[1].is_dependent_const() && words[3].target() == 2 &&
@@ -643,33 +655,28 @@ inline int run_mirrors() {
     }
   }
 
-  // the cross-town instrumentation : the same update count on four faces
+  // the cross-town instrumentation : the same update count on the kept faces
   {
     const mr_world_t w = mr_deck(5);
     const auto args = mr_forest_of(w);
     mr_fact(
         mr_draft_t::make(args, w.seeds).total_update_count == 1 &&
             mr_draft_t::make_eager(args, w.seeds).total_update_count == 1 &&
-            mr_draft_t::make_eager_sweep(args, w.seeds).total_update_count ==
-                1 &&
-            mr_draft_t::make_eager_df(args, w.seeds).total_update_count == 1,
-        "cross-town : all instrumented faces re-hammer exactly 1 word", total,
-        failed);
+            mr_draft_t::make_eager_sweep(args, w.seeds).total_update_count == 1,
+        "cross-town : all kept faces re-hammer exactly 1 word", total, failed);
   }
 
-  // the idom mirrors : the dominance data agrees across faces too
+  // the idom mirrors : the derived table agrees across faces too
   {
     const mr_world_t w = mr_deck(5);
     const auto args = mr_forest_of(w);
-    mr_draft_t a = mr_draft_t::make(args, w.seeds);
-    mr_draft_t b = mr_draft_t::make_eager_df(args, w.seeds);
-    const std::vector<uintlen_t> ia(a.immediate_dominators().begin(),
-                                    a.immediate_dominators().end());
-    const std::vector<uintlen_t> ib(b.immediate_dominators().begin(),
-                                    b.immediate_dominators().end());
+    const mr_draft_t a = mr_draft_t::make(args, w.seeds);
+    const mr_draft_t b = mr_draft_t::make_eager(args, w.seeds);
+    const std::vector<uintlen_t> ia = mr_idoms_of_(a);
+    const std::vector<uintlen_t> ib = mr_idoms_of_(b);
     mr_fact(ia == ib && ia[5] == 4 && ia[6] == 2,
-            "the idom mirror : make and levels land the same idoms", total,
-            failed);
+            "the idom mirror : make and the eager land the same derived idoms",
+            total, failed);
   }
 
   // the villain 's LCG saga : seven attacks , zero cracks
@@ -681,9 +688,9 @@ inline int run_mirrors() {
             failed);
   }
 
-  // ------------------------------------------------- the self-fuzz :
+  // the self-fuzz :
   // the LCG differential : every draw throws a random world at the hall .
-  // checks per draw : the six eager faces ( vs make ) + the oracle + the
+  // checks per draw : the kept eager twins ( vs make ) + the oracle + the
   // nonconst verdict from both worlds .
   {
     uint64_t state = 0x082efa98ec4e6c89ULL;
@@ -699,12 +706,7 @@ inline int run_mirrors() {
       fails += mr_draft_t::make_eager(args, seeds).analysis_of_def != base;
       fails +=
           mr_draft_t::make_eager_sweep(args, seeds).analysis_of_def != base;
-      fails +=
-          mr_draft_t::make_eager_sweep(args, seeds).analysis_of_def != base;
-      fails += mr_draft_t::make_eager_df(args, seeds).analysis_of_def != base;
-      fails += mr_draft_t::make_eager_df(args, seeds).analysis_of_def != base;
-      fails += mr_draft_t::make_eager_df(args, seeds).analysis_of_def != base;
-      checks += 6;
+      checks += 2;
       const std::vector<mr_def_t> oracle =
           mr_oracle_words(rows, seeds, mr_oracle_idoms(rows, seeds));
       fails += oracle != base;
@@ -784,8 +786,8 @@ inline void mr_tui_frame(uintlen_t frame, std::string &out) {
   const std::vector<mr_def_t> &words = r.analysis_of_def;
   const bool held = mr_mirrors_hold(args, w.seeds);
   const char *verdict =
-      held ? "HELD: all seven agree" : "CRACKED: a mirror split";
-  const char *note = frame == 0    ? "the hall of seven faces"
+      held ? "HELD: all faces agree" : "CRACKED: a mirror split";
+  const char *note = frame == 0    ? "the hall of kept faces"
                      : frame == 1  ? "the self-loop hall"
                      : frame == 2  ? "the two-cycle cyclone"
                      : frame == 3  ? "the alias copy-chain"
@@ -798,7 +800,7 @@ inline void mr_tui_frame(uintlen_t frame, std::string &out) {
                      : frame == 10 ? "the cross-town flow"
                                    : "the fuzz ledger";
 
-  mr_pane("MIRRORS -- the hall of seven faces", "world:", out);
+  mr_pane("MIRRORS -- the hall of kept faces", "world:", out);
   mr_pane("every face must land the same words",
           world_frame ? w.name : "the hall", out);
   mr_pane("the villain throws worlds at the hall", verdict, out);
@@ -858,8 +860,8 @@ inline void mr_tui_frame(uintlen_t frame, std::string &out) {
   mr_pane("the mirrors hold on every world", "join(ply,lin) = POLYB", out);
   mr_pane("the copy-chain compresses to 0", "self-idom -> no liege", out);
   mr_pane("the const garden early-outs", "cycle pair starves", out);
-  mr_pane("driver: all seven make faces", "self-fuzz: 4000 checks", out);
-  mr_pane("the oracle is the eighth mirror", "saga: 7 attacks 0 cracks", out);
+  mr_pane("driver: the kept make faces", "self-fuzz: 2000 checks", out);
+  mr_pane("the oracle is the extra mirror", "saga: 7 attacks 0 cracks", out);
   out.resize(24 * 81);
 }
 

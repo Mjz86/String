@@ -25,10 +25,10 @@ SOFTWARE.
 // stress family : a 24-deep dominator spine ( every idom the previous node )
 // plus eight LEAPERS whose two args sit at different depths -- the lower arg
 // deep on the spine , the higher arg its floor -- so every leaper 's word
-// band ( the eager-df face 's climb : from each arg up the idom chain ,
+// band ( the eager face 's climb : from each arg up the idom chain ,
 // joining every runner strictly below the word 's target ) spans a long
 // stretch of the spine . TWO RACERS run each band : THE HOPPER walks the
-// chain hop by hop -- the eager-df band exactly as the kernel writes it ,
+// chain hop by hop -- the eager band exactly as the kernel writes it ,
 // one runner visit per hop ( O ( band ) ) . THE LIFTER is the bonus : a
 // binary-lifting accelerator -- up[ k ] tables over the idom chains plus
 // seg[ k ] SEGMENT-JOIN tables ( the join of the 2^k ops window above each
@@ -58,6 +58,34 @@ using namespace mjz::graph_ns;
 using hoprace_draft_t = def_linear_analysis_result_t<version_t{}>;
 using hoprace_def_t = hoprace_draft_t::def_t;
 using hoprace_op_t = hoprace_def_t::op_flag_e;
+
+// the local derivations ( the 0c26adc ruling : the idoms r the target
+// selection 's own internal detail , the struct answers depth only --
+// the consumers re-derive over the PUBLIC kernel , the same impure-only
+// entry-set wiring update_all_copy_targets rides inside )
+inline std::vector<uintlen_t>
+hoprace_idoms_of_(const hoprace_draft_t &r) noexcept {
+  return calculate_dominators_from_entries<version_t{}>(
+      r.imidiate_dependants_of_def.node_index_range() |
+          std::views::filter([&r](uintlen_t def) noexcept {
+            return r.analysis_of_def[size_t(def)].is_impure();
+          }),
+      r.imidiate_dependants_of_def);
+}
+// the retired dominates member 's law , the idom-climb twin
+inline bool hoprace_dominates_(const std::vector<uintlen_t> &idoms,
+                               uintlen_t dom, uintlen_t sub) noexcept {
+  if (idoms.size() <= std::max(dom, sub))
+    return false;
+  for (uintlen_t v = sub;;) {
+    if (v == dom)
+      return true;
+    const uintlen_t up = idoms[size_t(v)];
+    if (up == v || up == uintlen_t(-1))
+      return false;
+    v = up;
+  }
+}
 
 inline constexpr uintlen_t hoprace_frames = 14;
 inline constexpr uintlen_t hoprace_arena_n = 32;
@@ -354,7 +382,7 @@ hoprace_oracle_words_(const std::vector<std::vector<uintlen_t>> &rows,
   return cur;
 }
 
-// ---------- THE HOPPER : the eager-df band walk , instrumented ----------
+// ---------- THE HOPPER : the eager band walk , instrumented ----------
 // ( the 932fa29 band model verbatim : from each arg climb the idom chain ,
 // joining every runner strictly below the word 's target -- the
 // unreducible runners cut the band , the self-idom guard stops the root ) .
@@ -372,7 +400,7 @@ inline hoprace_bandres_t hoprace_hopper_band_(D &res, uintlen_t d) {
   const uintlen_t stop = res.analysis_of_def[size_t(d)].has_target()
                              ? res.analysis_of_def[size_t(d)].target()
                              : hoprace_inf;
-  const auto idoms = res.immediate_dominators();
+  const std::vector<uintlen_t> idoms = hoprace_idoms_of_(res);
   for (uintlen_t arg : res.imidiate_dependancies_of_def.get_row_of(d)) {
     uintlen_t runner = arg;
     while (runner != stop && runner != hoprace_inf) {
@@ -422,7 +450,7 @@ inline hoprace_tables_t hoprace_build_tables_(hoprace_draft_t &res) {
   t.unred.assign(size_t(n), hoprace_inf);
   t.up.assign(size_t(t.log), std::vector<uintlen_t>(size_t(n), 0));
   t.seg.assign(size_t(t.log), std::vector<uintlen_t>(size_t(n), 0));
-  const auto idoms = res.immediate_dominators();
+  const std::vector<uintlen_t> idoms = hoprace_idoms_of_(res);
   for (uintlen_t v = 0; v < n; ++v) {
     t.up[0][size_t(v)] =
         (idoms[size_t(v)] != v && idoms[size_t(v)] != hoprace_inf)
@@ -529,8 +557,9 @@ inline hoprace_bandres_t hoprace_lifter_band_(const hoprace_tables_t &t, D &res,
 
 // ---------- THE BONUS FACE : make_eager_lift ( agent_c ) --------------
 // the same pipeline as the kernel 's own faces ( the args forest , the
-// seeds , update_dominance_scc_analysis , update_all_copy_targets ) with
-// the LIFTING driver as the final sweep : scc-ordered passes , the
+// seeds , update_all_copy_targets -- the retired scc call dropped with
+// the depth-only round ) with the LIFTING driver as the final sweep :
+// scc-ordered passes ( the scc re-derived over the PUBLIC kernel ) , the
 // tables rebuilt per pass ( the words move between passes ) , the
 // bounded repetition until the fixpoint .
 inline uintlen_t hoprace_update_egare_lift_(hoprace_draft_t &ret) {
@@ -565,7 +594,8 @@ inline def_linear_analysis_result_t<version_t{}> hoprace_make_eager_lift(
       make_basic_forest<version_t{}>(args_of_def.range());
   ret.analysis_of_def.assign(std::ranges::begin(seed_analysis_of_def),
                              std::ranges::end(seed_analysis_of_def));
-  ret.update_dominance_scc_analysis();
+  // the retired scc pipeline call dropped with the depth-only round --
+  // update_all_copy_targets derives the idoms it needs on its own
   ret.update_all_copy_targets();
   hoprace_update_egare_lift_(ret);
   return ret;
@@ -645,8 +675,7 @@ inline int run_hoprace() {
   const std::vector<std::vector<uintlen_t>> rows = hoprace_rows_();
   const std::vector<hoprace_def_t> seeds = hoprace_seeds_();
   hoprace_draft_t result = hoprace_arena_();
-  const std::vector<uintlen_t> idoms(result.immediate_dominators().begin(),
-                                     result.immediate_dominators().end());
+  const std::vector<uintlen_t> idoms = hoprace_idoms_of_(result);
   const hoprace_race_t race = hoprace_race_(result, 0xBA0BAB1E5EEDULL);
 
   // -- the pinned arena facts ------------------------------------------
@@ -737,9 +766,6 @@ inline int run_hoprace() {
     bool same = true;
     same = same && hoprace_draft_t::make_eager(args, seeds).analysis_of_def ==
                        result.analysis_of_def;
-    same =
-        same && hoprace_draft_t::make_eager_df(args, seeds).analysis_of_def ==
-                    result.analysis_of_def;
     same = same &&
            hoprace_draft_t::make_eager_sweep(args, seeds).analysis_of_def ==
                result.analysis_of_def;
@@ -761,9 +787,13 @@ inline int run_hoprace() {
                  total, failed);
   }
   {
-    // the dominance wiring is independent of the word fold
-    const bool dom = result.dominates(1, 24) && result.dominates(11, 23) &&
-                     result.dominates(0, 23) && !result.dominates(5, 24);
+    // the dominance wiring is independent of the word fold ( the retired
+    // dominates member 's idom-climb twin over the local derivation )
+    const std::vector<uintlen_t> kidoms = hoprace_idoms_of_(result);
+    const bool dom = hoprace_dominates_(kidoms, 1, 24) &&
+                     hoprace_dominates_(kidoms, 11, 23) &&
+                     hoprace_dominates_(kidoms, 0, 23) &&
+                     !hoprace_dominates_(kidoms, 5, 24);
     hoprace_fact(dom,
                  "dominates ( ) rides the CHAINS not the words : the dry well "
                  "d11 ( an uninitialized word ) still rules d23 , the floor "
@@ -941,8 +971,8 @@ inline int run_hoprace() {
       const std::vector<uintlen_t> oidoms =
           hoprace_oracle_idoms_(frows, fseeds);
       for (uintlen_t d = 0; d < n; ++d) {
-        fails += uintlen_t(fr.immediate_dominators()[size_t(d)] !=
-                           oidoms[size_t(d)]);
+        fails +=
+            uintlen_t(hoprace_idoms_of_(fr)[size_t(d)] != oidoms[size_t(d)]);
         ++checks;
       }
       fails += uintlen_t(
@@ -951,10 +981,6 @@ inline int run_hoprace() {
       ++checks;
       fails += uintlen_t(
           hoprace_draft_t::make_eager_sweep(fargs, fseeds).analysis_of_def !=
-          fr.analysis_of_def);
-      ++checks;
-      fails += uintlen_t(
-          hoprace_draft_t::make_eager_df(fargs, fseeds).analysis_of_def !=
           fr.analysis_of_def);
       ++checks;
       // two random combat draws vs the kernel 's own join_op
@@ -1099,8 +1125,7 @@ inline void tui_hoprace_frame(uintlen_t frame, std::string &out) {
   frame = frame % hoprace_frames;
   hoprace_draft_t result = hoprace_arena_();
   const hoprace_race_t race = hoprace_race_(result, 0xBA0BAB1E5EEDULL);
-  const std::vector<uintlen_t> idoms(result.immediate_dominators().begin(),
-                                     result.immediate_dominators().end());
+  const std::vector<uintlen_t> idoms = hoprace_idoms_of_(result);
   std::array<std::string, 24> left{};
   std::array<std::string, 24> right{};
 
@@ -1111,7 +1136,7 @@ inline void tui_hoprace_frame(uintlen_t frame, std::string &out) {
     left[3] = " depths -- the lower arg deep on the spine ,";
     left[4] = " the higher arg its floor .";
     left[5] = " THE BAND ( the 932fa29 model ) : from each";
-    left[6] = " arg the eager-df walk climbs the idom chain ,";
+    left[6] = " arg the band walk climbs the idom chain ,";
     left[7] = " joining every runner strictly below the";
     left[8] = " word 's target . the deep spine makes the";
     left[9] = " bands LONG -- the eager face 's own stress";
@@ -1201,7 +1226,7 @@ inline void tui_hoprace_frame(uintlen_t frame, std::string &out) {
     right[15] = " the table : log = " + hoprace_num_(race.log) + " , 32 nodes";
     right[17] = " the cut : the dry well d11 stands";
     right[18] = " in the crossing bands ' way .";
-    right[20] = " the race is the eager-df band model";
+    right[20] = " the race is the eager band model";
     right[21] = " itself -- no game math outside it .";
     right[23] = " == the crowd leans in ==";
   } else if (frame == 9) {
@@ -1342,28 +1367,23 @@ inline void tui_hoprace_frame(uintlen_t frame, std::string &out) {
     right[23] = " == the well stays dry ==";
   } else if (frame == 12) {
     left[0] = " HOPRACE -- the mirror act";
-    left[1] = " THE MIRROR : eight shards , one image .";
+    left[1] = " THE MIRROR : four shards , one image .";
     left[2] = "  make ( )             : the image";
     left[3] = "  make_eager ( )       : same";
-    left[4] = "  make_eager_df ( ): same";
-    left[5] = "  make_eager_sweep ( )  : same";
-    left[6] = "  make_eager_sweep ( )   : same";
-    left[7] = "  make_eager_df ( )    : same";
-    left[8] = "  make_eager_df ( )    : same";
-    left[9] = "  hoprace_make_eager_lift : same ( NEW )";
-    left[11] = " the new face is the kernel 's own";
-    left[12] = " pipeline ( the forest , the seeds ,";
-    left[13] = " update_dominance_scc_analysis ,";
-    left[14] = " update_all_copy_targets ) with the";
-    left[15] = " lifting driver as the final sweep --";
-    left[16] = " nothing outside the public surface .";
-    left[18] = " the mirror holds on the stress arena";
-    left[19] = " AND on 5000 fuzz draws ( the bonus";
-    left[20] = " fuzz ) -- the words land bit for bit .";
-    left[23] = " == eight shards , one image ==";
+    left[4] = "  make_eager_sweep ( )  : same";
+    left[5] = "  hoprace_make_eager_lift : same ( NEW )";
+    left[7] = " the new face is the kernel 's own";
+    left[8] = " pipeline ( the forest , the seeds ,";
+    left[9] = " update_all_copy_targets ) with the";
+    left[10] = " lifting driver as the final sweep --";
+    left[11] = " nothing outside the public surface .";
+    left[13] = " the mirror holds on the stress arena";
+    left[14] = " AND on 5000 fuzz draws ( the bonus";
+    left[15] = " fuzz ) -- the words land bit for bit .";
+    left[23] = " == four shards , one image ==";
 
     right[0] = " THE DRIVER :";
-    right[1] = " the lifting sweep iterates the df";
+    right[1] = " the lifting sweep iterates the band";
     right[2] = " skeleton : the tables rebuild per";
     right[3] = " pass ( the words move between the";
     right[4] = " passes ) , the bounded repetition";
@@ -1391,21 +1411,21 @@ inline void tui_hoprace_frame(uintlen_t frame, std::string &out) {
     left[8] = "   agent_c , riding the public pipeline .";
     left[9] = "  the N*N band walk -> the N log N";
     left[10] = "   tables + the log-per-band query .";
-    left[11] = "  the words verified : make + 6 twins +";
+    left[11] = "  the words verified : make + 2 twins +";
     left[12] = "   the lift face , one image , 5000";
     left[13] = "   draws , the racer differential , the";
     left[14] = "   fixpoint no-op .";
     left[16] = " what drove the whole show :";
     left[17] = "  the words , the idoms , the depths ,";
-    left[18] = "  the eager-df band model , join_op ,";
-    left[19] = "  the seven faces + the new one , an";
+    left[18] = "  the eager band model , join_op ,";
+    left[19] = "  the kept faces + the new one , an";
     left[20] = "  LCG bookie + the CHK/fold/classify";
     left[21] = "  oracle as the differential .";
     left[23] = " == the track rests ==";
 
     right[0] = " THE LEDGER :";
     right[1] = " pinned facts : 20";
-    right[2] = " self-fuzz : 5560 checks";
+    right[2] = " self-fuzz : 5320 checks";
     right[3] = " bonus fuzz : 65934 checks";
     right[4] = " 0 fails on all three .";
     right[6] = " the frames : 14 , each 24 x 80 ,";
@@ -1420,8 +1440,8 @@ inline void tui_hoprace_frame(uintlen_t frame, std::string &out) {
     right[17] = "  the tables rebuild per sweep pass";
     right[18] = "  ( the words move ) -- the win is";
     right[19] = "  per-pass , not global .";
-    right[20] = "  immediate_dominators ( ) is not";
-    right[21] = "  const-callable .";
+    right[20] = "  the idoms re-derive over the";
+    right[21] = "  public kernel ( 0c26adc ) .";
     right[23] = " == the bonus rests ==";
   }
 

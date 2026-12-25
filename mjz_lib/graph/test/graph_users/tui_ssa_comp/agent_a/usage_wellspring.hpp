@@ -30,7 +30,7 @@ SOFTWARE.
 // starves the upstream ( the words fall to dependent-const , the nonconst
 // count drops 12 -> 7 ) , sealing the burst well d4 reunifies the watershed .
 // the driver is draft_t::make ( the watershed face ) ; the fuzz rides all
-// seven faces against the independent oracle .
+// the kept faces against the independent oracle .
 #ifndef MJZ_TUI_SSA_agent_a_wellspring_FILE_
 #define MJZ_TUI_SSA_agent_a_wellspring_FILE_
 #include "../../../../opt/ssa_linear_analysis.hpp"
@@ -47,6 +47,24 @@ using ws_draft_t = def_linear_analysis_result_t<version_t{}>;
 using ws_def_t = ws_draft_t::def_t;
 using ws_op_t = ws_def_t::op_flag_e;
 using ws_forest_t = traversal_result_t<version_t{}>;
+
+// the local derivations ( the 0c26adc ruling : the idoms + the scc r
+// the target selection 's own internal details , the struct answers
+// depth only -- the consumers re-derive over the PUBLIC kernels , the
+// same impure-only entry-set wiring update_all_copy_targets rides
+// inside )
+inline std::vector<uintlen_t> ws_idoms_of_(const ws_draft_t &r) noexcept {
+  return calculate_dominators_from_entries<version_t{}>(
+      r.imidiate_dependants_of_def.node_index_range() |
+          std::views::filter([&r](uintlen_t def) noexcept {
+            return r.analysis_of_def[size_t(def)].is_impure();
+          }),
+      r.imidiate_dependants_of_def);
+}
+inline auto ws_scc_of_(const ws_draft_t &r) noexcept {
+  return calculate_strongly_connected_components_canon_analysis<version_t{}>(
+      r.imidiate_dependancies_of_def);
+}
 
 inline constexpr uintlen_t ws_village_n = 12;
 inline constexpr uintlen_t ws_frames = 12;
@@ -511,9 +529,8 @@ inline int run_wellspring() {
       "the market row d8,d9,d10 all answer to the junction d7", total, failed);
   ws_fact(w_one[11].target() == 10, "d11's liege is d10 -- the last run", total,
           failed);
-  ws_fact(r_one.immediate_dominators()[ws_market] == ws_junction &&
-              w_one[ws_market].target() ==
-                  r_one.immediate_dominators()[ws_market],
+  ws_fact(ws_idoms_of_(r_one)[ws_market] == ws_junction &&
+              w_one[ws_market].target() == ws_idoms_of_(r_one)[ws_market],
           "the word target IS the idom ( d8 : 7 == 7 )", total, failed);
   bool all_add = true;
   for (uintlen_t d = 1; d < ws_village_n; ++d)
@@ -523,7 +540,7 @@ inline int run_wellspring() {
   ws_fact(r_one.total_update_count == 0,
           "the make sweep re-hammers nothing ( the rest state )", total,
           failed);
-  ws_fact(r_one.dependancy_scc_analysis.sccs.node_count() == 12,
+  ws_fact(ws_scc_of_(r_one).sccs.node_count() == 12,
           "the village's 12 rings are all singleton SCCs", total, failed);
 
   // the villain's burst : a second well at d4 splits the watershed
@@ -532,7 +549,7 @@ inline int run_wellspring() {
   ws_fact(ws_contested(w_pol) == 2 && !w_pol[6].has_target() &&
               !w_pol[7].has_target(),
           "the burst at d4 contests d6 and d7 ( no liege )", total, failed);
-  ws_fact(r_pol.immediate_dominators()[6] == 6,
+  ws_fact(ws_idoms_of_(r_pol)[6] == 6,
           "d6 fed by both wells becomes its OWN idom", total, failed);
   {
     const std::vector<uintlen_t> terr = ws_territories(w_pol);
@@ -573,7 +590,9 @@ inline int run_wellspring() {
           "the dry aquifer : all 12 words dependent-const , nonconst = 0",
           total, failed);
 
-  // the seven faces agree on the polluted world ( the criterion )
+  // the kept faces agree on the polluted world ( the criterion -- the
+  // df retired with the depth-only round , the sweep carries the
+  // differential )
   {
     const ws_forest_t &forest = ws_village_forest();
     const std::vector<ws_def_t> &pol_seeds =
@@ -581,16 +600,9 @@ inline int run_wellspring() {
     ws_fact(
         ws_draft_t::make_eager(forest, pol_seeds).analysis_of_def == w_pol &&
             ws_draft_t::make_eager_sweep(forest, pol_seeds).analysis_of_def ==
-                w_pol &&
-            ws_draft_t::make_eager_sweep(forest, pol_seeds).analysis_of_def ==
-                w_pol &&
-            ws_draft_t::make_eager_df(forest, pol_seeds).analysis_of_def ==
-                w_pol &&
-            ws_draft_t::make_eager_df(forest, pol_seeds).analysis_of_def ==
-                w_pol &&
-            ws_draft_t::make_eager_df(forest, pol_seeds).analysis_of_def ==
                 w_pol,
-        "the six other faces land the identical polluted words", total, failed);
+        "the kept eager twins land the identical polluted words", total,
+        failed);
   }
 
   // the independent oracle : the polluted world , the dry world , the
@@ -716,20 +728,13 @@ inline int run_wellspring() {
         }
       }
       const ws_draft_t base = ws_draft_t::make(args, seeds);
-      // the faces ( 6 checks )
+      // the faces ( the kept twins -- the df retired with the depth-only
+      // round , the sweep carries the differential )
       fails += ws_draft_t::make_eager(args, seeds).analysis_of_def !=
                base.analysis_of_def;
       fails += ws_draft_t::make_eager_sweep(args, seeds).analysis_of_def !=
                base.analysis_of_def;
-      fails += ws_draft_t::make_eager_sweep(args, seeds).analysis_of_def !=
-               base.analysis_of_def;
-      fails += ws_draft_t::make_eager_df(args, seeds).analysis_of_def !=
-               base.analysis_of_def;
-      fails += ws_draft_t::make_eager_df(args, seeds).analysis_of_def !=
-               base.analysis_of_def;
-      fails += ws_draft_t::make_eager_df(args, seeds).analysis_of_def !=
-               base.analysis_of_def;
-      checks += 6;
+      checks += 2;
       // the oracle words ( 1 check )
       const std::vector<uintlen_t> idoms = ws_oracle_idoms(rows, seeds);
       const std::vector<ws_def_t> oracle = ws_oracle_words(rows, seeds, idoms);
@@ -829,7 +834,7 @@ inline void ws_tui_frame(uintlen_t frame, std::string &out) {
                      : frame == 7  ? "the market row answers to d7"
                      : frame == 8  ? "the idom table ( word lieges )"
                      : frame == 9  ? "no wells : everything starves"
-                     : frame == 10 ? "the seven faces agree"
+                     : frame == 10 ? "the kept faces agree"
                                    : "the fuzz ledger";
 
   ws_pane("WELLSPRING -- the aquifer court", "verdict:", out);
@@ -874,7 +879,7 @@ inline void ws_tui_frame(uintlen_t frame, std::string &out) {
   ws_pane("goal: seal the burst well d4 only", "nonconst: 12", out);
   ws_pane("wrong seal d0 : upstream starves", "dry world : nonconst 0", out);
   ws_pane("d8,d9,d10 answer to the junction d7", "terr [0][7][10] 8,3,1", out);
-  ws_pane("driver: make ( the watershed face )", "self-fuzz: 4400 checks", out);
+  ws_pane("driver: make ( the watershed face )", "self-fuzz: 2800 checks", out);
   ws_pane("the idom table is the map of rule", "beats: noop noop starve", out);
   out.resize(24 * 81);
 }

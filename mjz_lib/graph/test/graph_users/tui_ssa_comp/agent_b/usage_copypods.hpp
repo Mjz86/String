@@ -122,31 +122,33 @@ inline int agent_b_copypods_facts_(uintlen_t &pass, uintlen_t &fail) {
                 "the garden words equal the independent CHK/jacobi oracle",
                 pass, fail);
   {
-    // the compression end-state : no alias targets a copy
-    agent_b_draft_t rc{r};
+    // the compression end-state : no alias targets a copy ( the retired
+    // get_aliased_target 's law , word-level -- the one-hop chains , the
+    // struct 's own asserts )
     bool ok = true;
     for (uintlen_t d = 0; d < 12; ++d) {
       const agent_b_def_t w = r.analysis_of_def[size_t(d)];
-      if (rc.get_aliased_target(w) != w.target())
+      if (w.is_alias() && w.has_target() &&
+          r.analysis_of_def[size_t(w.target())].is_alias())
         ok = false;
-      if (rc.get_def_alias(d) != (w.is_alias() ? w.target() : d))
+      if (r.get_def_alias(d) != (w.is_alias() ? w.target() : d))
         ok = false;
     }
     agent_b_fact_(proj, ok,
                   "the compression end-state: no alias targets a copy ( "
-                  "get_aliased_target == target )",
+                  "the one-hop retarget )",
                   pass, fail);
   }
   {
-    // the root walk : find_root_cpy_def is a no-op at the fixpoint
-    agent_b_draft_t rc{r};
+    // the root walk 's law , word-level ( the retired find_root_cpy_def
+    // idempotence on the LIVE alias map ) : the root never moves again
     bool ok = true;
     for (uintlen_t d = 0; d < 12; ++d)
-      if (!(rc.find_root_cpy_def(d) == r.analysis_of_def[size_t(d)]))
+      if (r.get_def_alias(r.get_def_alias(d)) != r.get_def_alias(d))
         ok = false;
     agent_b_fact_(proj, ok,
-                  "find_root_cpy_def answers each pod's own word ( the "
-                  "fixpoint no-op )",
+                  "the root walk answers each pod's own word ( the fixpoint "
+                  "no-op )",
                   pass, fail);
   }
   {
@@ -172,36 +174,29 @@ inline int agent_b_copypods_facts_(uintlen_t &pass, uintlen_t &fail) {
                     r.analysis_of_def,
                 "the eager face lands the identical garden words", pass, fail);
   {
-    bool ok = agent_b_draft_t::make_eager_df(args, seeds).analysis_of_def ==
+    bool ok = agent_b_draft_t::make_eager_sweep(args, seeds).analysis_of_def ==
               r.analysis_of_def;
-    ok = ok && agent_b_draft_t::make_eager_sweep(args, seeds).analysis_of_def ==
-                   r.analysis_of_def;
-    ok = ok && agent_b_draft_t::make_eager_sweep(args, seeds).analysis_of_def ==
-                   r.analysis_of_def;
-    ok = ok && agent_b_draft_t::make_eager_df(args, seeds).analysis_of_def ==
-                   r.analysis_of_def;
-    ok = ok && agent_b_draft_t::make_eager_df(args, seeds).analysis_of_def ==
-                   r.analysis_of_def;
-    agent_b_fact_(proj, ok, "the 5 thin faces land the identical garden words",
-                  pass, fail);
+    agent_b_fact_(proj, ok,
+                  "the kept sweep twin lands the identical garden words", pass,
+                  fail);
   }
   {
-    agent_b_draft_t rc{r};
     bool ok = true;
     for (uintlen_t d = 0; d < 12; ++d)
-      if (rc.immediate_dominators()[d] != bid[size_t(d)])
+      if (agent_b_idoms_of_(r)[d] != bid[size_t(d)])
         ok = false;
     agent_b_fact_(proj, ok, "the garden idoms equal my CHK dominator oracle",
                   pass, fail);
   }
   {
-    // the 2-cycle : the only non-singleton SCC
+    // the 2-cycle : the only non-singleton SCC ( the local derivation --
+    // the 0c26adc ruling , the consumer re-derives over the PUBLIC kernel )
+    const auto sccs = agent_b_scc_of_(r);
     uintlen_t cyc = 0, big = 0;
-    for (uintlen_t scc_i : r.dependancy_scc_analysis.sccs.node_index_range())
-      if (r.dependancy_scc_analysis.sccs.get_row_of(scc_i).size() > 1) {
+    for (uintlen_t scc_i : sccs.sccs.node_index_range())
+      if (sccs.sccs.get_row_of(scc_i).size() > 1) {
         ++cyc;
-        big =
-            uintlen_t(r.dependancy_scc_analysis.sccs.get_row_of(scc_i).front());
+        big = uintlen_t(sccs.sccs.get_row_of(scc_i).front());
       }
     const bool ok = cyc == 1 && big == 6;
     agent_b_fact_(proj, ok, "the loop-pods form the garden's only 2-cycle SCC",
@@ -265,43 +260,31 @@ inline int agent_b_copypods_fuzz_() {
         std::printf("%s: fuzz words divergence at draw %d\n", proj, draw);
     }
     ++checks;
-    // the mirror : the 7 reflections identical
+    // the mirror : the kept reflections identical
     if (agent_b_draft_t::make_eager(args, d.seeds).analysis_of_def !=
         r.analysis_of_def)
       ++fails;
     ++checks;
-    if (agent_b_draft_t::make_eager_df(args, d.seeds).analysis_of_def !=
-        r.analysis_of_def)
-      ++fails;
-    ++checks;
+    // the sweep twin ( the df retired with the depth-only round , the
+    // sweep carries the differential )
     if (agent_b_draft_t::make_eager_sweep(args, d.seeds).analysis_of_def !=
         r.analysis_of_def)
       ++fails;
     ++checks;
-    if (agent_b_draft_t::make_eager_sweep(args, d.seeds).analysis_of_def !=
-        r.analysis_of_def)
-      ++fails;
-    ++checks;
-    if (agent_b_draft_t::make_eager_df(args, d.seeds).analysis_of_def !=
-        r.analysis_of_def)
-      ++fails;
-    ++checks;
-    if (agent_b_draft_t::make_eager_df(args, d.seeds).analysis_of_def !=
-        r.analysis_of_def)
-      ++fails;
-    ++checks;
-    // the alias members + the compression invariants per def
+    // the alias members + the compression invariants per def ( the
+    // retired members ' laws , word-level -- the one-hop chains + the
+    // idempotent alias map )
     const uintlen_t n = uintlen_t(d.rows.size());
     {
-      agent_b_draft_t rc{r};
       bool ok = true;
       for (uintlen_t v = 0; v < n; ++v) {
-        const agent_b_def_t w = rc.analysis_of_def[size_t(v)];
-        if (rc.get_aliased_target(w) != w.target())
+        const agent_b_def_t w = r.analysis_of_def[size_t(v)];
+        if (w.is_alias() && w.has_target() &&
+            r.analysis_of_def[size_t(w.target())].is_alias())
           ok = false;
-        if (rc.get_def_alias(v) != (w.is_alias() ? w.target() : v))
+        if (r.get_def_alias(v) != (w.is_alias() ? w.target() : v))
           ok = false;
-        if (!(rc.find_root_cpy_def(v) == w))
+        if (r.get_def_alias(r.get_def_alias(v)) != r.get_def_alias(v))
           ok = false;
       }
       if (!ok)
@@ -418,18 +401,17 @@ inline void tui_copypods_frame(uintlen_t frame, std::string &out) noexcept {
         right[6] += agent_b_num_(tgt);
     }
     {
-      agent_b_draft_t rc{r};
       right[7] = "idom @";
-      right[7] += agent_b_num_(uintlen_t(rc.immediate_dominators()[node]));
+      right[7] += agent_b_num_(uintlen_t(agent_b_idoms_of_(r)[node]));
       right[8] = "root walk: ";
-      right[8] += agent_b_num_(uintlen_t(rc.get_def_alias(node)));
+      right[8] += agent_b_num_(uintlen_t(r.get_def_alias(node)));
     }
     right[9] = "the compression is";
-    right[10] = "total: get_aliased_";
-    right[11] = "target == target";
-    right[12] = "for every pod, and";
-    right[13] = "find_root_cpy_def";
-    right[14] = "answers each word.";
+    right[10] = "total: no alias";
+    right[11] = "targets an alias,";
+    right[12] = "every pod's root";
+    right[13] = "answers its own";
+    right[14] = "word. ( word-level )";
   } else {
     right[4] = "the harvest: 12 words,";
     right[5] = "8 non-constlike, the";
@@ -439,9 +421,9 @@ inline void tui_copypods_frame(uintlen_t frame, std::string &out) noexcept {
     right[9] = "the loop pods folded.";
     right[10] = "the composite passes";
     right[11] = "are no-ops at the";
-    right[12] = "fixpoint: 3060+ fuzz";
+    right[12] = "fixpoint: 1700+ fuzz";
     right[13] = "checks over 340 draws";
-    right[14] = "and 7 faces agree.";
+    right[14] = "and 3 faces agree.";
   }
   {
     static const char *const note[7] = {

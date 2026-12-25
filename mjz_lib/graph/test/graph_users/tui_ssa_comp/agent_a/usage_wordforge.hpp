@@ -46,6 +46,24 @@ using wf_def_t = wf_draft_t::def_t;
 using wf_op_t = wf_def_t::op_flag_e;
 using wf_forest_t = traversal_result_t<version_t{}>;
 
+// the local derivations ( the 0c26adc ruling : the idoms + the scc r
+// the target selection 's own internal details , the struct answers
+// depth only -- the consumers re-derive over the PUBLIC kernels , the
+// same impure-only entry-set wiring update_all_copy_targets rides
+// inside )
+inline std::vector<uintlen_t> wf_idoms_of_(const wf_draft_t &r) noexcept {
+  return calculate_dominators_from_entries<version_t{}>(
+      r.imidiate_dependants_of_def.node_index_range() |
+          std::views::filter([&r](uintlen_t def) noexcept {
+            return r.analysis_of_def[size_t(def)].is_impure();
+          }),
+      r.imidiate_dependants_of_def);
+}
+inline auto wf_scc_of_(const wf_draft_t &r) noexcept {
+  return calculate_strongly_connected_components_canon_analysis<version_t{}>(
+      r.imidiate_dependancies_of_def);
+}
+
 inline constexpr uintlen_t wf_n = 10;
 inline constexpr uintlen_t wf_frames = 12;
 inline constexpr uintlen_t wf_champion = 6;
@@ -516,8 +534,7 @@ inline int run_wordforge() {
   wf_fact(tw[wf_champion].op() == wf_op_t::mul_by_nonconst_op &&
               tw[wf_champion].target() == 0,
           "the tainted champion d6 is POLYBST on target 0", total, failed);
-  wf_fact(tw[wf_champion].target() ==
-              tainted.immediate_dominators()[wf_champion],
+  wf_fact(tw[wf_champion].target() == wf_idoms_of_(tainted)[wf_champion],
           "the champion's word target IS its idom ( 0 == 0 )", total, failed);
   wf_fact(wf_relay_count(tw) == 3 && tw[wf_relay1].target() == wf_champion &&
               tw[wf_relay2].target() == wf_champion &&
@@ -530,7 +547,7 @@ inline int run_wordforge() {
           total, failed);
   wf_fact(tainted.total_nonconst_count == 10,
           "all 10 bracket defs carry nonconst words", total, failed);
-  wf_fact(tainted.dependancy_scc_analysis.sccs.node_count() == 10,
+  wf_fact(wf_scc_of_(tainted).sccs.node_count() == 10,
           "the bracket's 10 rings are all singleton SCCs ( no re-matches )",
           total, failed);
   wf_fact(tainted.total_update_count == 3,
@@ -590,18 +607,16 @@ inline int run_wordforge() {
             total, failed);
   }
 
-  // the seven faces agree on the tainted bracket ( the criterion )
+  // the kept faces agree on the tainted bracket ( the criterion -- the
+  // df retired with the depth-only round , the sweep carries the
+  // differential )
   {
     const wf_forest_t &forest = wf_forest();
     const std::vector<wf_def_t> &seeds = wf_seeds(wf_op_t::mul_by_nonconst_op);
     wf_fact(
         wf_draft_t::make_eager(forest, seeds).analysis_of_def == tw &&
-            wf_draft_t::make_eager_sweep(forest, seeds).analysis_of_def == tw &&
-            wf_draft_t::make_eager_sweep(forest, seeds).analysis_of_def == tw &&
-            wf_draft_t::make_eager_df(forest, seeds).analysis_of_def == tw &&
-            wf_draft_t::make_eager_df(forest, seeds).analysis_of_def == tw &&
-            wf_draft_t::make_eager_df(forest, seeds).analysis_of_def == tw,
-        "the six other faces land the identical tainted words", total, failed);
+            wf_draft_t::make_eager_sweep(forest, seeds).analysis_of_def == tw,
+        "the kept eager twins land the identical tainted words", total, failed);
   }
 
   // the independent oracle : the tainted , the purified , the dropped
@@ -736,20 +751,13 @@ inline int run_wordforge() {
         }
       }
       const wf_draft_t base = wf_draft_t::make(args, seeds);
-      // the faces ( 6 checks )
+      // the faces ( the kept twins -- the df retired with the depth-only
+      // round , the sweep carries the differential )
       fails += wf_draft_t::make_eager(args, seeds).analysis_of_def !=
                base.analysis_of_def;
       fails += wf_draft_t::make_eager_sweep(args, seeds).analysis_of_def !=
                base.analysis_of_def;
-      fails += wf_draft_t::make_eager_sweep(args, seeds).analysis_of_def !=
-               base.analysis_of_def;
-      fails += wf_draft_t::make_eager_df(args, seeds).analysis_of_def !=
-               base.analysis_of_def;
-      fails += wf_draft_t::make_eager_df(args, seeds).analysis_of_def !=
-               base.analysis_of_def;
-      fails += wf_draft_t::make_eager_df(args, seeds).analysis_of_def !=
-               base.analysis_of_def;
-      checks += 6;
+      checks += 2;
       // the oracle words ( 1 check )
       const std::vector<uintlen_t> idoms = wf_oracle_idoms(rows, seeds);
       const std::vector<wf_def_t> oracle = wf_oracle_words(rows, seeds, idoms);
@@ -847,7 +855,7 @@ inline void wf_tui_frame(uintlen_t frame, std::string &out) {
                      : frame == 6  ? "the horse purified : mult"
                      : frame == 7  ? "the Kahn round schedule"
                      : frame == 8  ? "the relay compression chart"
-                     : frame == 9  ? "the seven faces agree"
+                     : frame == 9  ? "the kept faces agree"
                      : frame == 10 ? "the depths of the relay"
                                    : "the fuzz ledger";
 
@@ -901,7 +909,7 @@ inline void wf_tui_frame(uintlen_t frame, std::string &out) {
   wf_pane("goal: champion d6 = LINAR ( tgt 0 )", "R1: d1 d2 d4", out);
   wf_pane("the relay d7,d8,d9 -> all on d6", "R2: d3  R3: d5", out);
   wf_pane("the drop at d8 breaks the chain", "R4: d6 ( drinks the vent )", out);
-  wf_pane("driver: make ( the watershed face )", "self-fuzz: 3600 checks", out);
+  wf_pane("driver: make ( the watershed face )", "self-fuzz: 2000 checks", out);
   wf_pane("the const decoy breaks it the same", "sccs: 10 single rings", out);
   wf_pane("join(add,mult) = LINAR ( the QF verdict )", "upd: 3 ladder levels",
           out);

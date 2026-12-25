@@ -48,6 +48,42 @@ using agent_b_draft_t = def_linear_analysis_result_t<version_t{}>;
 using agent_b_def_t = agent_b_draft_t::def_t;
 using agent_b_op_t = agent_b_def_t::op_flag_e;
 
+// the local derivations ( the 0c26adc ruling : the idoms + the scc r
+// the target selection 's own internal details , the struct answers
+// depth only -- the consumers re-derive over the PUBLIC kernels , the
+// same impure-only entry-set wiring update_all_copy_targets rides
+// inside )
+inline std::vector<uintlen_t>
+agent_b_idoms_of_(const agent_b_draft_t &r) noexcept {
+  return calculate_dominators_from_entries<version_t{}>(
+      r.imidiate_dependants_of_def.node_index_range() |
+          std::views::filter([&r](uintlen_t def) noexcept {
+            return r.analysis_of_def[size_t(def)].is_impure();
+          }),
+      r.imidiate_dependants_of_def);
+}
+inline auto agent_b_scc_of_(const agent_b_draft_t &r) noexcept {
+  return calculate_strongly_connected_components_canon_analysis<version_t{}>(
+      r.imidiate_dependancies_of_def);
+}
+// the retired dominates member 's law , the idom-climb twin : x dom y
+// iff the climb from y meets x before the self-root / the -1 ( the
+// x == x answer stays true even for the unreached nodes -- the
+// recorded quirk , ALGO 's SSA_COMP note )
+inline bool agent_b_dominates_(const std::vector<uintlen_t> &idoms,
+                               uintlen_t dom, uintlen_t sub) noexcept {
+  if (idoms.size() <= std::max(dom, sub))
+    return false;
+  for (uintlen_t v = sub;;) {
+    if (v == dom)
+      return true;
+    const uintlen_t up = idoms[size_t(v)];
+    if (up == v || up == uintlen_t(-1))
+      return false;
+    v = up;
+  }
+}
+
 // ---------------------------------------------------------------- kit --
 inline void agent_b_pad80_(std::string &line) noexcept {
   if (line.size() >= 80)

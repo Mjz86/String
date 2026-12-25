@@ -336,24 +336,16 @@ inline int agent_b_ladderforge_facts_(uintlen_t &pass, uintlen_t &fail) {
                     r.analysis_of_def,
                 "the eager face lands the identical forge words", pass, fail);
   {
-    bool ok = agent_b_draft_t::make_eager_df(args, seeds).analysis_of_def ==
+    bool ok = agent_b_draft_t::make_eager_sweep(args, seeds).analysis_of_def ==
               r.analysis_of_def;
-    ok = ok && agent_b_draft_t::make_eager_sweep(args, seeds).analysis_of_def ==
-                   r.analysis_of_def;
-    ok = ok && agent_b_draft_t::make_eager_sweep(args, seeds).analysis_of_def ==
-                   r.analysis_of_def;
-    ok = ok && agent_b_draft_t::make_eager_df(args, seeds).analysis_of_def ==
-                   r.analysis_of_def;
-    ok = ok && agent_b_draft_t::make_eager_df(args, seeds).analysis_of_def ==
-                   r.analysis_of_def;
-    agent_b_fact_(proj, ok, "the 5 thin faces land the identical forge words",
-                  pass, fail);
+    agent_b_fact_(proj, ok,
+                  "the kept sweep twin lands the identical forge words", pass,
+                  fail);
   }
   {
-    agent_b_draft_t rc{r};
     bool ok = true;
     for (uintlen_t d = 0; d < 12; ++d)
-      if (rc.immediate_dominators()[d] != bid[size_t(d)])
+      if (agent_b_idoms_of_(r)[d] != bid[size_t(d)])
         ok = false;
     agent_b_fact_(proj, ok, "the forge idoms equal my CHK dominator oracle",
                   pass, fail);
@@ -373,10 +365,14 @@ inline int agent_b_ladderforge_facts_(uintlen_t &pass, uintlen_t &fail) {
                   pass, fail);
   }
   {
-    agent_b_draft_t rc{r};
-    bool ok = rc.dominates(2, 5) && rc.dominates(3, 5) && rc.dominates(2, 4) &&
-              rc.dominates(2, 6) && !rc.dominates(3, 4) &&
-              !rc.dominates(5, 2) && !rc.dominates(6, 2);
+    // the retired dominates member 's law , the idom-climb twin over the
+    // locally derived table ( the 0c26adc ruling )
+    const std::vector<uintlen_t> kidoms = agent_b_idoms_of_(r);
+    const bool ok =
+        agent_b_dominates_(kidoms, 2, 5) && agent_b_dominates_(kidoms, 3, 5) &&
+        agent_b_dominates_(kidoms, 2, 4) && agent_b_dominates_(kidoms, 2, 6) &&
+        !agent_b_dominates_(kidoms, 3, 4) &&
+        !agent_b_dominates_(kidoms, 5, 2) && !agent_b_dominates_(kidoms, 6, 2);
     agent_b_fact_(proj, ok, "dominates: 2>5 3>5 2>4 2>6 yes ; 3>4 5>2 6>2 no",
                   pass, fail);
   }

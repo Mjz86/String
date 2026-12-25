@@ -53,6 +53,39 @@ using liegefeud_draft_t = def_linear_analysis_result_t<version_t{}>;
 using liegefeud_def_t = liegefeud_draft_t::def_t;
 using liegefeud_op_t = liegefeud_def_t::op_flag_e;
 
+// the local derivations ( the 0c26adc ruling : the idoms + the scc r
+// the target selection 's own internal details , the struct answers
+// depth only -- the consumers re-derive over the PUBLIC kernels , the
+// same impure-only entry-set wiring update_all_copy_targets rides
+// inside )
+inline std::vector<uintlen_t>
+liegefeud_idoms_of_(const liegefeud_draft_t &r) noexcept {
+  return calculate_dominators_from_entries<version_t{}>(
+      r.imidiate_dependants_of_def.node_index_range() |
+          std::views::filter([&r](uintlen_t def) noexcept {
+            return r.analysis_of_def[size_t(def)].is_impure();
+          }),
+      r.imidiate_dependants_of_def);
+}
+inline auto liegefeud_scc_of_(const liegefeud_draft_t &r) noexcept {
+  return calculate_strongly_connected_components_canon_analysis<version_t{}>(
+      r.imidiate_dependancies_of_def);
+}
+// the retired dominates member 's law , the idom-climb twin
+inline bool liegefeud_dominates_(const std::vector<uintlen_t> &idoms,
+                                 uintlen_t dom, uintlen_t sub) noexcept {
+  if (idoms.size() <= std::max(dom, sub))
+    return false;
+  for (uintlen_t v = sub;;) {
+    if (v == dom)
+      return true;
+    const uintlen_t up = idoms[size_t(v)];
+    if (up == v || up == uintlen_t(-1))
+      return false;
+    v = up;
+  }
+}
+
 inline constexpr uintlen_t liegefeud_frames = 14;
 inline constexpr uintlen_t liegefeud_realm_n = 14;
 
@@ -578,13 +611,12 @@ inline int run_liegefeud() {
   const std::vector<std::vector<uintlen_t>> rows = liegefeud_rows_();
   const std::vector<liegefeud_def_t> seeds = liegefeud_seeds_();
   liegefeud_draft_t result = liegefeud_arena_();
-  const std::vector<uintlen_t> idoms(result.immediate_dominators().begin(),
-                                     result.immediate_dominators().end());
+  const std::vector<uintlen_t> idoms = liegefeud_idoms_of_(result);
   const std::vector<uintlen_t> depths(result.dominance_depth().begin(),
                                       result.dominance_depth().end());
-  const std::vector<uintlen_t> labels(
-      result.dependancy_scc_analysis.scc_indices_of_node.begin(),
-      result.dependancy_scc_analysis.scc_indices_of_node.end());
+  const auto kscc = liegefeud_scc_of_(result);
+  const std::vector<uintlen_t> labels(kscc.scc_indices_of_node.begin(),
+                                      kscc.scc_indices_of_node.end());
   const liegefeud_play_t play =
       liegefeud_play_(idoms, labels, result.analysis_of_def, 0xD1CEB00C5EEDULL);
   const std::vector<uintlen_t> wave0 =
@@ -654,25 +686,30 @@ inline int run_liegefeud() {
 
   // -- the forest + the marches ( the kernel 's own structures ) --------
   {
+    // the retired dominance_forest member 's law , the derived forest :
+    // make_dominator_forest_given_dominators over the local idoms ( the
+    // 0c26adc ruling -- the public kernel twin )
+    const auto dforest =
+        make_dominator_forest_given_dominators<version_t{}>(idoms);
     bool forest_ok = true;
-    forest_ok = forest_ok && result.dominance_forest.get_row_of(0).size() == 2;
-    forest_ok = forest_ok && result.dominance_forest.get_row_of(0)[0] == 1 &&
-                result.dominance_forest.get_row_of(0)[1] == 2;
-    forest_ok = forest_ok &&
-                result.dominance_forest.get_row_of(2).size() == 2 &&
-                result.dominance_forest.get_row_of(2)[0] == 3 &&
-                result.dominance_forest.get_row_of(2)[1] == 8;
-    forest_ok = forest_ok && result.dominance_forest.get_row_of(3).size() == 3;
-    forest_ok = forest_ok && result.dominance_forest.get_row_of(8)[0] == 7 &&
-                result.dominance_forest.get_row_of(7)[0] == 6 &&
-                result.dominance_forest.get_row_of(12)[0] == 13;
+    forest_ok = forest_ok && dforest.get_row_of(0).size() == 2;
+    forest_ok = forest_ok && dforest.get_row_of(0)[0] == 1 &&
+                dforest.get_row_of(0)[1] == 2;
+    forest_ok = forest_ok && dforest.get_row_of(2).size() == 2 &&
+                dforest.get_row_of(2)[0] == 3 && dforest.get_row_of(2)[1] == 8;
+    forest_ok = forest_ok && dforest.get_row_of(3).size() == 3;
+    forest_ok = forest_ok && dforest.get_row_of(8)[0] == 7 &&
+                dforest.get_row_of(7)[0] == 6 &&
+                dforest.get_row_of(12)[0] == 13;
     liegefeud_fact(forest_ok,
                    "the forest rows : the throne holds the heir + vassal , "
                    "d02 holds the mint + the GATE , d08->d07->d06 , d12->d13",
                    total, failed);
-    bool dom_ok = result.dominates(2, 8) && result.dominates(0, 13) &&
-                  result.dominates(2, 6) && result.dominates(2, 7) &&
-                  !result.dominates(3, 2);
+    bool dom_ok = liegefeud_dominates_(idoms, 2, 8) &&
+                  liegefeud_dominates_(idoms, 0, 13) &&
+                  liegefeud_dominates_(idoms, 2, 6) &&
+                  liegefeud_dominates_(idoms, 2, 7) &&
+                  !liegefeud_dominates_(idoms, 3, 2);
     liegefeud_fact(dom_ok,
                    "dominates ( ) : d02 rules the whole conspiracy , the "
                    "mint does not rule d02",
@@ -714,15 +751,12 @@ inline int run_liegefeud() {
                    total, failed);
   }
 
-  // -- the mirror act ( the seven faces one image criterion ) -----------
+  // -- the mirror act ( the kept faces one image criterion ) -----------
   {
     const auto args = make_basic_forest<version_t{}>(rows);
     bool same = true;
     same = same && liegefeud_draft_t::make_eager(args, seeds).analysis_of_def ==
                        result.analysis_of_def;
-    same =
-        same && liegefeud_draft_t::make_eager_df(args, seeds).analysis_of_def ==
-                    result.analysis_of_def;
     same = same &&
            liegefeud_draft_t::make_eager_sweep(args, seeds).analysis_of_def ==
                result.analysis_of_def;
@@ -883,16 +917,17 @@ inline int run_liegefeud() {
       const std::vector<uintlen_t> oidoms =
           liegefeud_oracle_idoms_(frows, fseeds);
       for (uintlen_t d = 0; d < n; ++d) {
-        fails += uintlen_t(fr.immediate_dominators()[size_t(d)] !=
-                           oidoms[size_t(d)]);
+        fails +=
+            uintlen_t(liegefeud_idoms_of_(fr)[size_t(d)] != oidoms[size_t(d)]);
         ++checks;
       }
-      // the circles : my own Tarjan vs the kernel 's scc classes
+      // the circles : my own Tarjan vs the kernel 's scc classes ( the
+      // local derivation -- the 0c26adc ruling )
       const std::vector<uintlen_t> otarjan = liegefeud_oracle_scc_(frows);
       {
-        const std::vector<uintlen_t> klabels(
-            fr.dependancy_scc_analysis.scc_indices_of_node.begin(),
-            fr.dependancy_scc_analysis.scc_indices_of_node.end());
+        const auto fscc = liegefeud_scc_of_(fr);
+        const std::vector<uintlen_t> klabels(fscc.scc_indices_of_node.begin(),
+                                             fscc.scc_indices_of_node.end());
         // canonicalize both partitions , then compare
         std::vector<uintlen_t> kcanon(size_t(n), uintlen_t(-1));
         std::vector<uintlen_t> tcanon(size_t(n), uintlen_t(-1));
@@ -947,11 +982,10 @@ inline int run_liegefeud() {
       // the conquest differential : the whole play on the kernel 's own
       // structures vs the play on MY independent structures .
       {
-        const std::vector<uintlen_t> kidoms(fr.immediate_dominators().begin(),
-                                            fr.immediate_dominators().end());
-        const std::vector<uintlen_t> klabels(
-            fr.dependancy_scc_analysis.scc_indices_of_node.begin(),
-            fr.dependancy_scc_analysis.scc_indices_of_node.end());
+        const std::vector<uintlen_t> kidoms = liegefeud_idoms_of_(fr);
+        const auto fscc = liegefeud_scc_of_(fr);
+        const std::vector<uintlen_t> klabels(fscc.scc_indices_of_node.begin(),
+                                             fscc.scc_indices_of_node.end());
         const liegefeud_play_t kplay = liegefeud_play_(
             kidoms, klabels, fr.analysis_of_def, 0xD1CEB00C5EEDULL ^ draw);
         const liegefeud_play_t oplay =
@@ -972,10 +1006,6 @@ inline int run_liegefeud() {
       ++checks;
       fails += uintlen_t(
           liegefeud_draft_t::make_eager_sweep(fargs, fseeds).analysis_of_def !=
-          fr.analysis_of_def);
-      ++checks;
-      fails += uintlen_t(
-          liegefeud_draft_t::make_eager_df(fargs, fseeds).analysis_of_def !=
           fr.analysis_of_def);
       ++checks;
       // two random combat draws vs the kernel 's own join_op
@@ -1028,11 +1058,10 @@ inline void tui_liegefeud_frame(uintlen_t frame, std::string &out) {
   out.clear();
   frame = frame % liegefeud_frames;
   liegefeud_draft_t result = liegefeud_arena_();
-  const std::vector<uintlen_t> idoms(result.immediate_dominators().begin(),
-                                     result.immediate_dominators().end());
-  const std::vector<uintlen_t> labels(
-      result.dependancy_scc_analysis.scc_indices_of_node.begin(),
-      result.dependancy_scc_analysis.scc_indices_of_node.end());
+  const std::vector<uintlen_t> idoms = liegefeud_idoms_of_(result);
+  const auto kscc = liegefeud_scc_of_(result);
+  const std::vector<uintlen_t> labels(kscc.scc_indices_of_node.begin(),
+                                      kscc.scc_indices_of_node.end());
   const liegefeud_play_t play =
       liegefeud_play_(idoms, labels, result.analysis_of_def, 0xD1CEB00C5EEDULL);
   std::array<std::string, 24> left{};
@@ -1280,12 +1309,12 @@ inline void tui_liegefeud_frame(uintlen_t frame, std::string &out) {
     left[4] = " keeps its charter .";
     left[6] = " what drove the whole show :";
     left[7] = "  def_linear_analysis_result_t::make";
-    left[8] = "   ( the words , the idoms , the scc";
-    left[9] = "    census , the fixpoint )";
-    left[10] = "  immediate_dominators / dominance_";
-    left[11] = "   forest / depths / dominates ( )";
-    left[12] = "  dependancy_scc_analysis ( the";
-    left[13] = "   circles : the joint-siege law )";
+    left[8] = "   ( the words , the depths , the";
+    left[9] = "    fixpoint )";
+    left[10] = "  the local idoms + the forest +";
+    left[11] = "   the scc over the PUBLIC kernels";
+    left[12] = "   ( the 0c26adc depth-only ruling )";
+    left[13] = "   -- the circles : the joint-siege law )";
     left[14] = "  imidiate_dependants_of_def ( the";
     left[15] = "   herald marches , the users rows )";
     left[16] = "  def_t::join_op ( the realm fold )";
@@ -1293,7 +1322,7 @@ inline void tui_liegefeud_frame(uintlen_t frame, std::string &out) {
     left[18] = "   CHK + fold/classify + Tarjan + BFS";
     left[19] = "   oracles as the differential .";
     left[21] = " honest frictions :";
-    left[22] = "  immediate_dominators ( ) is not";
+    left[22] = "  the idoms re-derive ( no member )";
     left[23] = " == the realm rests ==";
 
     right[0] = " THE LEDGER :";
@@ -1308,10 +1337,11 @@ inline void tui_liegefeud_frame(uintlen_t frame, std::string &out) {
     right[11] = "  conspiracies ARE the scc rows ,";
     right[12] = "  the heralds ARE the dependants ,";
     right[13] = "  the realm fold IS join_op .";
-    right[15] = " frictions : immediate_dominators";
-    right[16] = " ( ) not const-callable ; the";
-    right[17] = " outlaw reads depth 0 ( the";
-    right[18] = " virtual root 's default seat ) .";
+    right[15] = " frictions : the idoms re-derive";
+    right[16] = " over the public kernel ( the";
+    right[17] = " 0c26adc ruling ) ; the outlaw";
+    right[18] = " reads depth 0 ( the virtual";
+    right[19] = " root 's default seat ) .";
     right[20] = " next : the seance , the hop race --";
     right[21] = " the other seats .";
     right[23] = " == the crown rests ==";

@@ -48,6 +48,20 @@ using latladder_draft_t = def_linear_analysis_result_t<version_t{}>;
 using latladder_def_t = latladder_draft_t::def_t;
 using latladder_op_t = latladder_def_t::op_flag_e;
 
+// the local derivation ( the 0c26adc ruling : the idoms r the target
+// selection 's own internal detail , the struct answers depth only --
+// the consumer re-derives over the PUBLIC kernel , the same impure-only
+// entry-set wiring update_all_copy_targets rides inside )
+inline std::vector<uintlen_t>
+latladder_idoms_of_(const latladder_draft_t &r) noexcept {
+  return calculate_dominators_from_entries<version_t{}>(
+      r.imidiate_dependants_of_def.node_index_range() |
+          std::views::filter([&r](uintlen_t def) noexcept {
+            return r.analysis_of_def[size_t(def)].is_impure();
+          }),
+      r.imidiate_dependants_of_def);
+}
+
 inline constexpr uintlen_t latladder_frames = 14;
 inline constexpr uintlen_t latladder_arena_n = 13;
 
@@ -465,15 +479,12 @@ inline int run_latladder() {
                    total, failed);
   }
 
-  // -- the mirror act ( the seven shards one image criterion ) ---------
+  // -- the mirror act ( the kept shards one image criterion ) -----------
   {
     const auto args = make_basic_forest<version_t{}>(rows);
     bool same = true;
     same = same && latladder_draft_t::make_eager(args, seeds).analysis_of_def ==
                        result.analysis_of_def;
-    same =
-        same && latladder_draft_t::make_eager_df(args, seeds).analysis_of_def ==
-                    result.analysis_of_def;
     same = same &&
            latladder_draft_t::make_eager_sweep(args, seeds).analysis_of_def ==
                result.analysis_of_def;
@@ -610,7 +621,7 @@ inline int run_latladder() {
       const std::vector<uintlen_t> oidoms =
           latladder_oracle_idoms_(frows, fseeds);
       for (uintlen_t d = 0; d < n; ++d) {
-        fails += uintlen_t(fr.immediate_dominators()[d] != oidoms[d]);
+        fails += uintlen_t(latladder_idoms_of_(fr)[d] != oidoms[d]);
         ++checks;
       }
       fails += uintlen_t(
@@ -619,10 +630,6 @@ inline int run_latladder() {
       ++checks;
       fails += uintlen_t(
           latladder_draft_t::make_eager_sweep(fargs, fseeds).analysis_of_def !=
-          fr.analysis_of_def);
-      ++checks;
-      fails += uintlen_t(
-          latladder_draft_t::make_eager_df(fargs, fseeds).analysis_of_def !=
           fr.analysis_of_def);
       ++checks;
       // the game state differential : the play on the lib words vs the
@@ -812,19 +819,15 @@ inline void tui_latladder_frame(uintlen_t frame, std::string &out) {
     left[19] = " different drivers -- the criterion is";
     left[20] = " the identical words , bit for bit .";
     left[21] = " the mirror never lies to the judge .";
-    left[23] = " == seven shards , one image ==";
-    right[0] = " SEVEN SHARDS ONE IMAGE :";
+    left[23] = " == three shards , one image ==";
+    right[0] = " THREE SHARDS ONE IMAGE :";
     right[1] = " make ( )           : image";
     right[2] = " make_eager ( )     : same";
-    right[3] = " make_eager_df(): same";
-    right[4] = " make_eager_sweep ( ): same";
-    right[5] = " make_eager_sweep ( ): same";
-    right[6] = " make_eager_df ( )  : same";
-    right[7] = " make_eager_df ( )  : same";
-    right[9] = " pinned in the facts : all six";
-    right[10] = " twin faces equal make ( ) on the";
-    right[11] = " arena words , bit for bit .";
-    right[13] =
+    right[3] = " make_eager_sweep ( ): same";
+    right[5] = " pinned in the facts : the kept";
+    right[6] = " twin faces equal make ( ) on the";
+    right[7] = " arena words , bit for bit .";
+    right[9] =
         " total_update_count = " + latladder_num_(result.total_update_count);
     right[14] = " total_nonconst_count = " +
                 latladder_num_(result.total_nonconst_count);
@@ -999,18 +1002,18 @@ inline void tui_latladder_frame(uintlen_t frame, std::string &out) {
     left[7] = "  ( the 13 words , the 13 idoms , the";
     left[8] = "   SCC census , the fixpoint )";
     left[9] = "  def_t::join_op ( the combat table )";
-    left[10] = "  the six eager twin faces ( the";
+    left[10] = "  the kept eager twin faces ( the";
     left[11] = "   mirror act : identical words )";
-    left[12] = "  immediate_dominators / depths /";
-    left[13] = "   dominates ( ) ( the liege census )";
+    left[12] = "  the depths + the derived idoms (";
+    left[13] = "   the liege census )";
     left[14] = "  an LCG scenario seat + a bitset CHK";
     left[15] = "   oracle + the naive fold/classify";
     left[16] = "   sweep as the differential oracle .";
     left[18] = " honest frictions :";
-    left[19] = "  immediate_dominators ( ) is not";
-    left[20] = "  const-callable ( dominance_data";
-    left[21] = "  scratch ) -- the seat keeps a";
-    left[22] = "  mutable handle around .";
+    left[19] = "  the idoms re-derive over the";
+    left[20] = "  public kernel ( the 0c26adc";
+    left[21] = "  ruling ) -- no member reads .";
+    left[22] = "  the seat keeps a const handle .";
     left[23] = " == the colosseum rests ==";
     right[0] = " THE LEDGER :";
     right[1] = " pinned facts : 20";

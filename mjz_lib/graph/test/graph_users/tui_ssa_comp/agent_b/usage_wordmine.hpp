@@ -186,29 +186,22 @@ inline int agent_b_wordmine_facts_(uintlen_t &pass, uintlen_t &fail) {
                   "the m=64 bill: 2080 shovel hops vs <=520 crane cells", pass,
                   fail);
   }
-  // the 8-face confluence on the staircase ( the lift face included )
+  // the kept-face confluence on the staircase ( the lift face included --
+  // the df retired with the depth-only round , the sweep carries the
+  // differential )
   {
     const agent_b_draw_t_ st = agent_b_staircase_(12);
     const auto args = make_basic_forest<version_t{}>(st.rows);
     const agent_b_draft_t r = agent_b_draft_t::make(args, st.seeds);
     bool ok = agent_b_draft_t::make_eager(args, st.seeds).analysis_of_def ==
               r.analysis_of_def;
-    ok = ok && agent_b_draft_t::make_eager_df(args, st.seeds).analysis_of_def ==
-                   r.analysis_of_def;
     ok = ok &&
          agent_b_draft_t::make_eager_sweep(args, st.seeds).analysis_of_def ==
              r.analysis_of_def;
-    ok = ok &&
-         agent_b_draft_t::make_eager_sweep(args, st.seeds).analysis_of_def ==
-             r.analysis_of_def;
-    ok = ok && agent_b_draft_t::make_eager_df(args, st.seeds).analysis_of_def ==
-                   r.analysis_of_def;
-    ok = ok && agent_b_draft_t::make_eager_df(args, st.seeds).analysis_of_def ==
-                   r.analysis_of_def;
     ok = ok && agent_b_make_eager_lift_(st.rows, st.seeds).analysis_of_def ==
                    r.analysis_of_def;
     agent_b_fact_(proj, ok,
-                  "the m=12 staircase: all 8 faces incl the lift land the "
+                  "the m=12 staircase: all kept faces incl the lift land the "
                   "identical words",
                   pass, fail);
   }
@@ -242,28 +235,13 @@ inline int agent_b_wordmine_fuzz_() {
         std::printf("%s: fuzz words divergence at draw %d\n", proj, draw);
     }
     ++checks;
-    // the 7 kernel reflections + the lift face
+    // the kept kernel reflections + the lift face ( the df retired with
+    // the depth-only round , the sweep carries the differential )
     if (agent_b_draft_t::make_eager(args, d.seeds).analysis_of_def !=
         r.analysis_of_def)
       ++fails;
     ++checks;
-    if (agent_b_draft_t::make_eager_df(args, d.seeds).analysis_of_def !=
-        r.analysis_of_def)
-      ++fails;
-    ++checks;
     if (agent_b_draft_t::make_eager_sweep(args, d.seeds).analysis_of_def !=
-        r.analysis_of_def)
-      ++fails;
-    ++checks;
-    if (agent_b_draft_t::make_eager_sweep(args, d.seeds).analysis_of_def !=
-        r.analysis_of_def)
-      ++fails;
-    ++checks;
-    if (agent_b_draft_t::make_eager_df(args, d.seeds).analysis_of_def !=
-        r.analysis_of_def)
-      ++fails;
-    ++checks;
-    if (agent_b_draft_t::make_eager_df(args, d.seeds).analysis_of_def !=
         r.analysis_of_def)
       ++fails;
     ++checks;
@@ -405,10 +383,10 @@ inline void tui_wordmine_frame(uintlen_t frame, std::string &out) noexcept {
     right[7] += " cells";
     right[8] = "at m=64 the bill reads";
     right[9] = " 2080 vs 508 : 4.1x .";
-    right[10] = "all 8 faces land the";
+    right[10] = "all kept faces land the";
     right[11] = "same words on every";
     right[12] = "draw + every staircase";
-    right[13] = "( 3400+ fuzz checks ).";
+    right[13] = "( 1534+ fuzz checks ).";
   }
   {
     static const char *const note[8] = {

@@ -190,7 +190,7 @@ agent_b_lift_build_(agent_b_draft_t &r, agent_b_lift_stats_t_ *st) noexcept {
   c.st = st;
   const uintlen_t n = r.imidiate_dependancies_of_def.node_count();
   c.n = n;
-  const std::span<uintlen_t> idoms = r.immediate_dominators();
+  const std::vector<uintlen_t> idoms = agent_b_idoms_of_(r);
   c.parent.assign(size_t(n), 0);
   c.dep.assign(size_t(n), 0);
   c.stopat.assign(size_t(n), 0);
@@ -320,8 +320,11 @@ agent_b_update_opeartion_egare_lift(agent_b_draft_t &r,
   agent_b_lift_ctx_t_ c = agent_b_lift_build_(r, st);
   uintlen_t count{};
   const auto &deps = r.imidiate_dependancies_of_def;
-  for (uintlen_t scc_i : r.dependancy_scc_analysis.sccs.node_index_range()) {
-    const auto members = r.dependancy_scc_analysis.sccs.get_row_of(scc_i);
+  // the local scc derivation ( the 0c26adc ruling -- no pipeline call ,
+  // the consumer re-derives over the PUBLIC kernel )
+  const auto sccs = agent_b_scc_of_(r);
+  for (uintlen_t scc_i : sccs.sccs.node_index_range()) {
+    const auto members = sccs.sccs.get_row_of(scc_i);
     for (uintlen_t pass = 0, passes = 2 * uintlen_t(members.size()) + 8;
          pass <= passes; ++pass) {
       if (st)
@@ -369,7 +372,8 @@ agent_b_make_eager_lift_(const std::vector<std::vector<uintlen_t>> &rows,
   ret.imidiate_dependancies_of_def =
       make_basic_forest<version_t{}>(args.range());
   ret.analysis_of_def.assign(seeds.begin(), seeds.end());
-  ret.update_dominance_scc_analysis();
+  // the retired scc pipeline call dropped with the depth-only round --
+  // update_all_copy_targets derives the idoms it needs on its own
   ret.update_all_copy_targets();
   agent_b_update_opeartion_egare_lift(ret, st);
   return ret;
