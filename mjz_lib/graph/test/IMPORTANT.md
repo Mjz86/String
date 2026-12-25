@@ -16,7 +16,7 @@
 - Single file , no local imports ( no bytecode cache in `graph/test` ) , SOLID seats ( `Console` , `CommandLog` , `Children` , `ParkedPool` , `Upstream` , `Runner` , `Fleet` , `SetupLanes` , `CommitProtocol` , `SubagentSeat` , `GrepSeat` , `AlgoDocSeat` , `App` ) , a clear `--help` screen .
 - ONE `^C` kills every spawned child 's whole process group ( nothing orphans ) ; the install lanes skip anything already which-answered usable ( the toolchain path wins over PATH ) .
 - THE TOKEN ECONOMY ( the standing ask , see lessons.md for the mechanics ) : every print is concise + says something NEW -- the already-said stays silent ( the saw-map , the tell-once seats ) . THE RUN BLOCK : ` ⑤ <output> ⑤ ` + ` ⑤exit % ( %s ) ` , atomic , the command text never echoes ( cmd.log + `--out` keep the record ) . When a display might eat brackets ( json , arrays ) , pass `--mark=PAIR` so the eaten bracket SHOWS as a marker .
-- `cmd.log` rides TRACKED ( the author 's own form ) .
+- `cmd.log` rides UNTRACKED ( the .gitignore 's own line -- the entries stay LOCAL ; the archived backups carry it through `.git` ) .
 
 ### Commit and archive protocol
 
@@ -54,6 +54,7 @@
 ## Common pitfalls ( frequent traps compact here ; the full stories in lessons.md )
 
 - EVERY COMMAND RIDES `cmd.py` -- a direct shell bypasses the check , the log , the mark .
+- SIMPLE STUFF RIDES THE WRAPPER TOO : `--grep` ( never a raw `grep`/rg shell-out ) , `--algo-read` ( never `grep ALGO.md`) , `--new-todo` / the task queue / the notes -- the wrapper already owns the lane , the shell-out re-implements it worse .
 - TRUE RELATIVE INCLUDES , never `-I` ( from `graph_users/` : `../../csr.hpp` ; from `graph_fuzz/<family>/` : `../../../csr.hpp` ) -- verify with a standalone no-`-I` compile .
 - AUTHOR DRAFTS MAY NOT COMPILE ( even template-only errors ) -- the build gate is mandatory ; search for includes of every new file ( an orphan draft answers no gate ) ; fix in the author 's style .
 - KEEP LIBRARY COMMENTS MINIMAL -- names + `requires` first , `ALGO.md` second , comments the last resort .

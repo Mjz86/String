@@ -11,6 +11,38 @@ title names the trap , the round tag names the session that hit it ,
 the body is the trap and the rule ( what to do next time ) . entries
 are never removed -- a trap 's value is its story , not its summary .
 
+THE EPIPE HANG ( the 29th e2e round , 2026-12-25 -- the ` | head `
+find , hit TWICE firsthand while testing ) . THE TRAP : a caller pipes
+cmd.py 's output through a short reader ( ` | head -4 ` ) and the
+reader exits early -- the engine 's next write raises BrokenPipeError
+in the fleet 's pool worker ; the failed future 's exception path
+SKIPS stop.set ( ) ( the old straight line ` codes = [ job.result ( ) ]
+... ` then ` stop.set ( ) ` ) , so the upstream watcher thread sits in
+its quiet loop FOREVER ( the saw-map keeps the quiet polls silent --
+the watcher never writes , never dies ) , + ` ParkedPool.__exit__ 's
+shutdown ( wait=True ) ` joins it -> the WHOLE process hangs ( a
+120s+ tool timeout , nothing orphans , nothing exits ) . THE RULE :
+every poll-then-collect pool MUST wrap its result collection in
+try/finally with the stop event ( a failed job still stops the lane )
++ main ( ) answers BrokenPipeError with the quiet os._exit death ( the
+traceback spam on an already-broken stream is the worst token waste --
+dup2 devnull first so even the exit-time flush stays mute ) . THE
+SIBLINGS : _with_lane + seat_intract already had the try/finally shape
+-- Fleet.run was the ONE seat that skipped it ( the hand-copied shape
+the 168e16e review warned about , caught here at last ) .
+
+THE PAR-LANE PROBE RACE ( the 29th e2e round -- the setup presence
+probe vs the install lanes ) . THE TRAP : the full --setup runs pip +
+clang + gdb + present in PAR ; the presence lane answers FIRST (
+it is the fastest ) so its lines report the MID-INSTALL state -- `
+py7zr NOT importable ` / ` gdb NOT installed ` / ` llvm-objdump NOT
+installed ` -- while the lanes still land ; a --no-installdeps re-run
+minutes later answers the TRUE state . THE RULE : the probe 's lines
+are a SNAPSHOT , never the verdict -- re-run ` --setup
+--no-installdeps ` before concluding a lane failed ; only a lane 's
+own result line ( " landed at ..." / " the pip wheel importable " )
+names its truth .
+
 THE SUBAGENT SEAT LIFECYCLE ( the 4d2ed4d + 853dd25 + 6b0e997 round ,
 2026-12-25 -- the author 's ask : " each subagent should run
 --subsetup='dir' before running the first command in dir , then ... the

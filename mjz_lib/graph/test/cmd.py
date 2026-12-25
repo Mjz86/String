@@ -1021,8 +1021,14 @@ class Fleet:
                                lambda: self._halted, records).run,
                         idx, command, opts)
                     for idx, command in enumerate(commands, 1)]
-            codes = [job.result() for job in poll_jobs(jobs)]
-            stop.set()
+            # the EPIPE cure ( a closed reader -- ` | head ` ) : a failed
+            # job 's exception must still STOP the watcher -- the old
+            # straight line skipped stop.set() , the quiet watcher
+            # looped forever + the pool join hung the whole process
+            try:
+                codes = [job.result() for job in poll_jobs(jobs)]
+            finally:
+                stop.set()
             if watcher is not None:
                 watcher.result()
         if self._halted:
@@ -1257,9 +1263,8 @@ class SubagentSeat:
             encoding="utf-8")
         self.log.append("--subsetup : the seat stands ( wt/ on %s )" % branch)
         self.console.rule("subsetup : %s" % self.dir)
-        self.console.meta("( the wrapper cmd.py + the worktree wt/ on branch "
-                          "%s -- the agent runs ` python3 cmd.py ... ` in "
-                          "its dir , --subagent never rides )" % branch)
+        self.console.meta("( wrapper cmd.py + wt/ on %s -- run ` python3 "
+                          "cmd.py ... ` in the dir )" % branch)
         return 0
 
     def open(self):
@@ -1277,7 +1282,7 @@ class SubagentSeat:
             arrival = (SHARED_FLAG.read_text(
                 encoding="utf-8", errors="replace").splitlines() or [""])[0]
             if seat.get("block") == arrival:
-                self.console.meta("( the block stands [ seen ] -- exit %d )"
+                self.console.meta("( the block stands -- seen , exit %d )"
                                   % SUBAGENT_STOP)
                 return SUBAGENT_STOP
             self.console.rule("the seat BLOCKED -- the upstream flag stands "
@@ -1292,7 +1297,7 @@ class SubagentSeat:
         told = (seat.get("told")
                 and seat.get("session") == session_get("session"))
         if told:
-            self.console.meta("( the seat stands [ told ] )")
+            self.console.meta("( the seat stands -- told )")
         else:
             self._tell()
             seat.update({"session": session_get("session"), "told": True,
@@ -1461,8 +1466,8 @@ class SubagentSeat:
             return rc
         self.log.append("--subkill : the seat died ( %s )" % self.branch_name)
         self.console.rule("subkill : %s" % self.dir)
-        self.console.meta("( the branch %s%s + the worktree + the wrapper "
-                          "removed -- the seat files stay )"
+        self.console.meta("( %s%s + wt/ + the wrapper removed -- the "
+                          "seat files stay )"
                           % (self.branch_name, (" @ " + tip) if tip else ""))
         return 0
 
@@ -1481,8 +1486,7 @@ class SubagentSeat:
         self.log.append("--subclear : the seat + the dir died ( %s%s )"
                         % (self.branch_name, (" @ " + tip) if tip else ""))
         self.console.rule("subclear : %s" % self.dir)
-        self.console.meta("( the branch %s%s + the worktree + the whole dir "
-                          "removed )"
+        self.console.meta("( %s%s + wt/ + the whole dir removed )"
                           % (self.branch_name, (" @ " + tip) if tip else ""))
         return 0
 
@@ -1961,8 +1965,7 @@ class CommitProtocol:
         found = shutil.which(name) or str(venv)
         if Path(found).exists():
             return found
-        self.console.meta("( %s not found and the pip install failed -- the "
-                          "step is skipped )" % name)
+        self.console.meta("( %s not found -- the step is skipped )" % name)
         return None
 
     def _format_one(self, clang_bin, path):
@@ -2494,7 +2497,7 @@ class TodoSeat:
                 break
         lines.insert(head, "- [ ] %s" % text)
         self._save(lines)
-        self.console.line("todo added : %s" % text)
+        self.console.line("todo added")
         self.log.append("todo add | %s" % text)
         return 0
 
@@ -2517,8 +2520,7 @@ class TodoSeat:
             self.console.meta("( no todo item matches : %s )" % pattern)
             return 1
         self._save(kept)
-        self.console.line("todo removed %d item(s) : %s"
-                          % (len(removed), " ; ".join(removed)))
+        self.console.line("todo removed %d item(s)" % len(removed))
         self.log.append("todo del | %s | %d item(s)"
                         % (pattern, len(removed)))
         return 0
@@ -2731,10 +2733,11 @@ class TaskSeat:
         lines = [] if replace else (self._load() or [])
         if lines is None:
             return 1
-        lines += [t for t in texts if t.strip()]
+        kept = [t for t in texts if t.strip()]
+        lines += kept
         self._save(lines)
         self.console.line("%s %d ( %d in the queue )" % (
-            "the queue is now" if replace else "queued", len(texts), len(lines)))
+            "the queue is now" if replace else "queued", len(kept), len(lines)))
         self.log.append("tasks %s | %d in the queue"
                         % ("set-all" if replace else "add", len(lines)))
         return 0
@@ -2751,8 +2754,8 @@ class TaskSeat:
                 return 1
             gone, lines = lines[i - 1], lines[:i - 1] + lines[i:]
             self._save(lines)
-            self.console.line("task #%d removed : %s ( %d left )"
-                              % (i, gone, len(lines)))
+            self.console.line("task #%d removed ( %d left )"
+                              % (i, len(lines)))
             self.log.append("task del | #%d | %s" % (i, gone))
             return 0
         try:
@@ -2762,15 +2765,17 @@ class TaskSeat:
             return 2
         kept, gone = [], []
         for i, line in enumerate(lines, 1):
-            (gone if rx.search(line) else kept).append("#%d %s" % (i, line))
+            (gone if rx.search(line) else kept).append((i, line))
         if not gone:
             self.console.meta("( no task matches : %s )" % pattern)
             return 1
-        kept_text = [g.split(" ", 1)[1] for g in kept]
-        self._save(kept_text)
-        self.console.line("removed %d task(s) : %s" % (len(gone),
-                                                       " ; ".join(gone)))
-        self.log.append("task del | %s | %d" % (pattern, len(gone)))
+        self._save([line for _, line in kept])
+        # the console carries the INDEXES alone ( the extreme-token ask )
+        # -- cmd.log keeps the texts ( the record form )
+        self.console.line("removed %d task(s) : %s" % (
+            len(gone), " ; ".join("#%d" % i for i, _ in gone)))
+        self.log.append("task del | %s | %s" % (
+            pattern, " ; ".join("#%d %s" % (i, line) for i, line in gone)))
         return 0
 
     def run(self, opts):
@@ -2831,7 +2836,7 @@ class NoteSeat:
         items.append({"at": at or "", "note": note,
                       "time": time.strftime("%Y-%m-%d %H:%M:%S")})
         self._save(items)
-        self.console.line("note added %s: %s" % (at or "( unanchored )", note))
+        self.console.line("note added %s" % (at or "( unanchored )"))
         self.log.append("note add | %s" % (at or "-"))
         return 0
 
@@ -2932,8 +2937,19 @@ class AlgoDocSeat:
 
     # ---- the seats
 
+    def _rx(self, pattern):
+        """the guarded compile ( the grep seat 's own shape -- a bad
+        pattern REPORTS + answers the usage error , never the traceback )"""
+        try:
+            return re.compile(pattern)
+        except re.error as exc:
+            self.console.line("cmd.py : --algo pattern : %s" % exc)
+            return None
+
     def read(self, pattern):
-        rx = re.compile(pattern)
+        rx = self._rx(pattern)
+        if rx is None:
+            return 2
         lines, blocks = self._matched(rx)
         if not blocks:
             self.console.meta("( no ALGO.md section matches : %s )" % pattern)
@@ -2976,7 +2992,9 @@ class AlgoDocSeat:
         payload = self._payload(opts)
         if payload is None:
             return 2
-        rx = re.compile(pattern)
+        rx = self._rx(pattern)
+        if rx is None:
+            return 2
         lines, blocks = self._matched(rx)
         if not blocks:
             self.console.meta("( no ALGO.md section matches : %s -- nothing "
@@ -3006,7 +3024,9 @@ class AlgoDocSeat:
         if payload is None:
             return 2
         if pattern:
-            rx = re.compile(pattern)
+            rx = self._rx(pattern)
+            if rx is None:
+                return 2
             _, blocks = self._matched(rx)
             if not blocks:
                 self.console.meta("( no ALGO.md section matches : %s -- "
@@ -3136,7 +3156,7 @@ class App:
             self.console.meta("( IMPORTANT.md unreadable : %s -- the "
                               "must-read print skips )" % exc)
             return
-        self.console.rule("IMPORTANT.md ( the must-read -- printed once per session )")
+        self.console.rule("IMPORTANT.md ( the must-read )")
         for line in lines:
             self.console.line(line)
         self.console.line("%s the end ( %d lines ) %s"
@@ -3309,8 +3329,7 @@ class App:
             SHARED_FLAG.unlink()
             self.console.line("( the tag removed -- the seats unblock )")
         else:
-            self.console.meta("( the tag stood no longer -- a quiet fetch had "
-                             "already lifted it )")
+            self.console.meta("( the tag already lifted by a quiet fetch )")
         return 0
 
     def seat_todo(self, opts):
@@ -3748,7 +3767,7 @@ def parse(argv):
         view_notes=ns.view_notes, del_note=ns.del_note,
         reset_notes=ns.reset_notes,
         bg=ns.bg, bg_log=ns.bg_log,
-        no_installdeps=ns.no_installdeps, installdeps=ns.installdeps)
+        no_installdeps=no_installdeps, installdeps=ns.installdeps)
 
 
 # ------------------------------------------------------------ the help face
@@ -3988,11 +4007,26 @@ def main(argv=None, seat=None):
                                         or opts.intract is not None):
             console.line("cmd.py : --no-upstream / --domagent-saw / "
                          "--intract ride --run / --intract / "
-                         "the plain check only ( --help shows the seats )")
+                         "the plain check only ( --help )")
             return 2
         if seat is not None and (opts.setup or opts.start or opts.tui
                                  or opts.domagent_saw
-                                 or opts.intract is not None):
+                                 or opts.intract is not None
+                                 or opts.bg is not None or opts.bg_log
+                                 or opts.grep is not None
+                                 or opts.new_todo is not None
+                                 or opts.del_todo is not None
+                                 or opts.next_task
+                                 or opts.set_task is not None
+                                 or opts.set_tasks or opts.set_all_tasks
+                                 or opts.del_task is not None
+                                 or opts.add_note is not None
+                                 or opts.view_notes is not None
+                                 or opts.del_note is not None
+                                 or opts.reset_notes
+                                 or opts.algo_read is not None
+                                 or opts.algo_write is not None
+                                 or opts.algo_append is not None):
             console.line("cmd.py : the wrapper 's seat rides --run / "
                          "--commit / --finish / --suspend only ( --help )")
             return 2
@@ -4038,19 +4072,16 @@ def main(argv=None, seat=None):
                          or opts.algo_read is not None
                          or opts.algo_write is not None
                          or opts.algo_append is not None):
-            console.line("cmd.py : --tui rides ALONE ( the menu owns the "
-                         "stdin -- --help )")
+            console.line("cmd.py : --tui rides ALONE ( --help )")
             return 2
         if opts.intract is not None and (opts.run or opts.live
                                           or opts.err is not None
                                           or opts.domagent_saw):
-            console.line("cmd.py : --intract rides ALONE ( ONE child owns "
-                         "the stdin forward ; it IS the live form ; the "
-                         "stderr rides the live stream -- --help )")
+            console.line("cmd.py : --intract rides ALONE ( --help )")
             return 2
         if opts.domagent_saw and opts.no_upstream:
             console.line("cmd.py : --no-upstream rides --run only "
-                         "( the saw 's whole point is the check )")
+                         "( the saw IS the check )")
             return 2
         if opts.no_upstream and not (opts.run or opts.intract is not None
                                      or opts.grep is not None
@@ -4072,29 +4103,25 @@ def main(argv=None, seat=None):
                                      or opts.algo_read is not None
                                      or opts.algo_write is not None
                                      or opts.algo_append is not None):
-            console.line("cmd.py : --no-upstream without --run/--intract/--grep/"
-                         "--todo/--task/--note/--algo-* is the upstream check "
-                         "itself refusing to run ( --help )")
+            console.line("cmd.py : --no-upstream needs --run/--intract/--grep/"
+                         "--todo/--task/--note/--algo-* ( --help )")
             return 2
         # the 94508a6 pair : --no-installdeps rides --setup , --installdeps
         # rides the PLAIN --run ( the lanes land before the commands )
         if opts.no_installdeps and not opts.setup:
-            console.line("cmd.py : --no-installdeps rides --setup only ( the "
-                         "install lanes skip -- --help )")
+            console.line("cmd.py : --no-installdeps rides --setup only ( --help )")
             return 2
         if opts.installdeps and not opts.run:
-            console.line("cmd.py : --installdeps rides --run only ( the tool "
-                         "lanes land BEFORE the commands -- --help )")
+            console.line("cmd.py : --installdeps rides --run only ( --help )")
             return 2
         if opts.installdeps and opts.no_installdeps:
             console.line("cmd.py : --installdeps + --no-installdeps contradict "
-                         "( one installs , one skips -- --help )")
+                         "( --help )")
             return 2
         if opts.installdeps and (opts.setup or opts.start
                                  or opts.commit is not None
                                  or opts.finish is not None):
-            console.line("cmd.py : --installdeps rides the PLAIN --run ( the "
-                         "seatful seats carry their own install -- --help )")
+            console.line("cmd.py : --installdeps rides the PLAIN --run ( --help )")
             return 2
         # THE 4d2ed4d REDIRECT : the wrapper 's baked seat lands as the
         # --subagent spelling ( the agent never types it )
@@ -4118,6 +4145,16 @@ def main(argv=None, seat=None):
             pass
         sys.stdout.flush()
         os._exit(130)          # never hang the terminal on a stubborn child
+    except BrokenPipeError:
+        # the reader closed the pipe ( ` | head ` ) : a quiet death -- the
+        # traceback spam dies with it , os._exit skips the exit-time flush
+        # that would re-raise on the already-broken stream
+        try:
+            os.dup2(os.open(os.devnull, os.O_WRONLY), 1)
+            os.dup2(os.open(os.devnull, os.O_WRONLY), 2)
+        except Exception:
+            pass
+        os._exit(0)
 
 
 if __name__ == "__main__":
