@@ -1,0 +1,22 @@
+// the natural loop in the def graph : the header H dominates the body ,
+// the back edge = the tail reading the header ( the loop-carried dep ) ,
+// the SCC = { H , C , D }
+digraph natural_loop {
+  rankdir=BT;
+  node [shape=box, style="rounded,filled", fillcolor=white, fontname="Helvetica"];
+  edge [color="#444444"];
+  subgraph cluster_loop {
+    label="the natural loop ( one SCC , the single entry A -> H )";
+    style=filled; fillcolor="#fff8e1"; color="#e65100";
+    H [label="H  the header\nadd\ndepth 3", fillcolor="#ffe0b2"];
+    C [label="C\nselect\ndepth 4", fillcolor="#ffe0b2"];
+    D [label="D\nmult\ndepth 5", fillcolor="#ffe0b2"];
+  }
+  0 [label="0  ashhead\nimpure\ndepth 1", shape=doublecircle, fillcolor="#eeeeee"];
+  A [label="A\nsum\ndepth 2", fillcolor="#f5f5f5"];
+  0 -> A;
+  A -> H;
+  H -> C [label="  the flow"];
+  C -> D;
+  D -> H [color="#c62828", style=bold, label="the BACK edge\n(the tail reads the header)"];
+}

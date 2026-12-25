@@ -1619,6 +1619,16 @@ SETUP_GDB_DEBS = [
     ("libicu72", "libicu72_72.1-3%2Bdeb12u1_amd64.deb", "pool/main/i/icu/"),
 ]
 
+# the 6b5eccd ask : the graphviz lane ( the sweep_vs_eager md 's
+# visuals -- dot + the c-graph libs , the same rootless deb spell over
+# the debian pool )
+SETUP_GVIZ_URL = "https://deb.debian.org/debian/pool/main/g/graphviz/"
+SETUP_GVIZ_VER = "2.42.2-7+deb12u1"
+SETUP_GVIZ_DEBS = [
+    "libcdt5", "libcgraph6", "libgvc6", "libpathplan4", "libxdot4",
+    "graphviz",
+]
+
 
 def toolchain_dir(explicit=None):
     """the existing-toolchain seat ( the chat ask ) : the --toolchain flag
@@ -1687,14 +1697,14 @@ def module_answers(mod):
 
 
 class SetupLanes:
-    """the --setup tool lanes ( pip / the LLVM lane / gdb / the presence
-    probe ) -- every lane in PAR ( the docstring 's own ask ) + THE LIVE
-    VIEW ( the chat ask : the lane banners as they finish + the download
-    ticker over the .part landings ) + ONE ^C ( every child rides the
-    Children registry -- the sweep takes them all ) ; the riders :
-    --no-installdeps ( the 94508a6 ask ) keeps the presence probe alone ,
-    --toolchain=DIR ( the chat ask ) rides the author 's own toolchain in
-    the LLVM lane"""
+    """the --setup tool lanes ( pip / the LLVM lane / gdb / graphviz / the
+    presence probe ) -- every lane in PAR ( the docstring 's own ask ) + THE
+    LIVE VIEW ( the chat ask : the lane banners as they finish + the
+    download ticker over the .part landings ) + ONE ^C ( every child
+    rides the Children registry -- the sweep takes them all ) ; the
+    riders : --no-installdeps ( the 94508a6 ask ) keeps the presence
+    probe alone , --toolchain=DIR ( the chat ask ) rides the author 's
+    own toolchain in the LLVM lane"""
 
     def __init__(self, console, log, toolchain=None, install=True):
         self.console = console
@@ -1706,7 +1716,8 @@ class SetupLanes:
 
     def run(self):
         lanes = ([("pip", self._pip_tools), ("clang", self._clang19),
-                  ("gdb", self._gdb), ("present", self._present)]
+                  ("gdb", self._gdb), ("graphviz", self._graphviz),
+                  ("present", self._present)]
                  if self.install else [("present", self._present)])
         if not self.install:
             self.console.meta("( --no-installdeps : the probe alone )")
@@ -1715,7 +1726,8 @@ class SetupLanes:
         results, order = {}, [name for name, _ in lanes]
         with ParkedPool(len(lanes)) as pool:
             name_of = {pool.submit(fn): name for name, fn in lanes}
-            roots = (Path("/tmp/clang19"), Path("/tmp/gdb13"))
+            roots = (Path("/tmp/clang19"), Path("/tmp/gdb13"),
+                     Path("/tmp/gviz"))
             for job in poll_jobs(list(name_of),
                                  tick=lambda: self._tick(roots)):
                 results[name_of[job]] = job.result()
@@ -1943,10 +1955,53 @@ class SetupLanes:
                 % (bin_, self._gdb_probe(bin_, env),
                    env["LD_LIBRARY_PATH"], env["PYTHONHOME"], bin_))
 
+    def _gviz_probe(self, bin_, env):
+        code, out, err = tracked_run([str(bin_), "-V"], env=env)
+        text = (out if out.strip() else err.strip()[:120])
+        return text.splitlines()[0] if text.strip() else "no banner"
+
+    def _graphviz(self):
+        """the 6b5eccd ask : graphviz on the box ( the sweep_vs_eager md
+        's visuals -- dot + the c-graph libs , the rootless deb spell
+        over the debian pool , the same shape as the clang + gdb lanes ;
+        the run needs the LD_LIBRARY_PATH spell at the prefix )"""
+        root = Path("/tmp/gviz")
+        bin_ = root / "root/usr/bin/dot"
+        env = dict(os.environ)
+        env["LD_LIBRARY_PATH"] = str(root / "root/usr/lib/x86_64-linux-gnu")
+        if bin_.exists():
+            return ("graphviz : already at %s -- %s\n"
+                    "the run spell : LD_LIBRARY_PATH=%s %s"
+                    % (bin_, self._gviz_probe(bin_, env),
+                       env["LD_LIBRARY_PATH"], bin_))
+        # the b647e2e ask : the system dot answers -- the deb spell skips
+        dot_sys = usable_binary("dot")
+        if dot_sys is not None:
+            return ("graphviz : %s -- %s ( b647e2e )"
+                    % (dot_sys, binary_banner(dot_sys)))
+        entries = [("%s_%s_amd64" % (p, SETUP_GVIZ_VER),
+                    "%s%s_%s_amd64.deb" % (SETUP_GVIZ_URL, p, SETUP_GVIZ_VER))
+                   for p in SETUP_GVIZ_DEBS]
+        landed, missing = self._deb_batch(root, entries)
+        for deb in landed:
+            tracked_run(["dpkg-deb", "-x", str(deb), str(root / "root")])
+        if not bin_.exists():
+            why = ("the %d missing deb(s) never extracted ( %s )"
+                   % (len(missing), ", ".join(missing)) if missing
+                   else "the extracts failed ( dpkg-deb )")
+            return ("graphviz : FAILED -- %s ; the flaky-download seat , "
+                    "re-run --setup ( the 94508a6 find )" % why)
+        mbytes = sum(p.stat().st_size for p in landed) / 1e6
+        return ("graphviz : landed at %s -- %s ( %d/%d debs , %.1f MB )\n"
+                "the run spell : LD_LIBRARY_PATH=%s %s"
+                % (bin_, self._gviz_probe(bin_, env), len(landed),
+                   len(entries), mbytes, env["LD_LIBRARY_PATH"], bin_))
+
     def _present(self):
         """the presence check : git , gcc , gcov + the setup-lane tools
-        ( the gdb prefix , the llvm-objdump deb ) + the union delivery 's
-        7z route ( py7zr importable -- the plain zip form the fallback )"""
+        ( the gdb prefix , the llvm-objdump deb , the graphviz prefix ) +
+        the union delivery 's 7z route ( py7zr importable -- the plain
+        zip form the fallback )"""
         found = {}
         for name in ("git", "gcc", "gcov"):
             found[name] = subprocess.run(["which", name], capture_output=True,
@@ -1958,7 +2013,8 @@ class SetupLanes:
                           "meanwhile )")
         for name, path in (("gdb", "/tmp/gdb13/root/usr/bin/gdb"),
                            ("llvm-objdump",
-                            "/tmp/clang19/root/usr/lib/llvm-19/bin/llvm-objdump")):
+                            "/tmp/clang19/root/usr/lib/llvm-19/bin/llvm-objdump"),
+                           ("dot", "/tmp/gviz/root/usr/bin/dot")):
             where = (path if Path(path).exists()
                      else (usable_binary(name)
                            or "NOT installed ( the setup lanes )"))

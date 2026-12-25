@@ -351,6 +351,7 @@ SOFTWARE.
 #include "graph_fuzz/color/s84_semicolor_round.hpp"
 #include "graph_fuzz/color/s93_timeline_packed.hpp"
 #include "graph_fuzz/constraints/s19_difference_constraints.hpp"
+#include "graph_fuzz/csr/s102_builder_pair_round.hpp"
 #include "graph_fuzz/csr/s11_compress_nodes.hpp"
 #include "graph_fuzz/csr/s31_named_edges.hpp"
 #include "graph_fuzz/csr/s32b_inv_transform_edge_only.hpp"
@@ -773,6 +774,23 @@ static void fuzz_iteration(std::mt19937_64 &rng, uint64_t seed) {
   // { edge_count , 0 } ) , the toes pair rides the same differential .
   // appended , the stream stays put .
   s96_checked_rows(st);
+
+  // the s102 round : the author 's 3dfa1cc rider ( the new csr builder
+  // faces ) -- the direct split ( basic_forest_sizes + the fill 's
+  // offset seats + the reworked make + the pass twin + the append )
+  // against the naive rows oracle , THE PAIR ( the setup + the ends )
+  // in both arms against the hand bucket twin : the callback contract
+  // ( the per-slot sizes + the per-row brackets + the ordinals + the
+  // slots ) , the + 1 scratch seat ( the shifted hand , the ends '
+  // self-heal -- the pop_back 's arena twin ) , the no-sentinel view
+  // ( the starts + the EXACT fill -- invariant ( ) pins it , the
+  // 99710bb + d86caea + e7e5df5 ruling ) , the RECTANGULAR draws (
+  // many rows into few slots -- the sweep 's own shape , the prefix
+  // rides the slots not the rows ) + the junk skip + the degenerate
+  // empties + the undirect arm 's 3-arg map against the hand twin .
+  // appended , the stream stays put .
+  std::printf("  [s102]\n");
+  s102_builder_pair_round(st);
 
   // the s97 round : the spsc ring ( the a80cb75 stdin-pump seat ) --
   // the deque-model rounds on the random-capacity seats + the live

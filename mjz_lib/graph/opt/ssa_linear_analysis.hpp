@@ -759,8 +759,8 @@ struct def_linear_analysis_result_t {
   // whole face is O ( 8 * ( N + E ) ) , LINEAR , the constant = the
   // lattice size , vs the eager 's Theta ( N^2 ) closure re-walks .
   // THE SEATS ( the prune round 's restyle ) : the level rows r the
-  // library 's own inverse CSR ( make_basic_inv_forest -- the buckets-
-  // to-elems direction over the node rows , no hand chains ) : the
+  // library 's own inverse CSR ( the setup-ends pair over the node rows
+  // -- the buckets-to-elems direction , no hand chains ) : the
   // arrivals ride depth-1 , the queries ride the word-floor ; the drain
   // rides the library 's own dedup ring ( basic_dedup_worklist_t -- the
   // 65fdbdd ask : the flag clears at the pop so the gainers re-enter ,
@@ -798,8 +798,11 @@ struct def_linear_analysis_result_t {
     // covers 8x the nodes ) . the forest seats ( the 89c9765 ask ) :
     // ONE arena hosts the masks + the ring + BOTH forests ' storage --
     // the resize is the single allocation , the 4 vector allocs of the
-    // 2 inverse builders drop away , the + 1 sentinel tails ride the
-    // forest views
+    // 2 inverse builders drop away , the + 1 scratch seat each hosts
+    // the pair 's self-heal ( the shifted view hands the counting the
+    // slots 1 .. max , the ends ' post-increments turn the slots into
+    // the next-row starts , the pop_back 's arena twin -- the 3dfa1cc
+    // pair ask )
     const uintlen_t packed = sz / 8 + 1;
     const uintlen_t forest_rows = dominance_max_depth + 1;
     dominance_data.resize(sz * 5 + packed + 2 * forest_rows + 2 * sz);
@@ -835,21 +838,36 @@ struct def_linear_analysis_result_t {
           word.has_target() ? depth[word.target()] : uintlen_t();
       return std::views::iota(floor_, floor_ + 1);
     };
-    const auto arrivals_by_level = make_basic_inv_forest_spanned<version_v>(
-        imidiate_dependancies_of_def.node_index_range() |
-            std::views::transform(arrival_row),
-        dominance_max_depth, arena.subspan(sz * 5 + packed, forest_rows),
-        [&](uintlen_t) noexcept {
-          return arena.subspan(sz * 5 + packed + forest_rows, sz);
-        });
-    const auto queries_by_floor = make_basic_inv_forest_spanned<version_v>(
-        imidiate_dependancies_of_def.node_index_range() |
-            std::views::transform(query_row),
-        dominance_max_depth,
+    // the level forests ( the setup-ends pair , the 3dfa1cc ask ) : the
+    // setup counts + prefixes the node rows , the ends scatter the
+    // elems -- the view rides the starts + the EXACT fill , NO sentinel
+    // ( the 99710bb + d86caea ruling : the lib 's CSR never had one ,
+    // the last row ends at the fill -- get_node_basic_index_range 's
+    // own invariant )
+    const auto inv_csr_pair_on_arena = [this](std::span<uintlen_t> nodes,
+                                              std::span<uintlen_t> edges,
+                                              auto &&rows) noexcept {
+      const std::span<uintlen_t> nds = nodes.subspan(1, dominance_max_depth);
+      const uintlen_t filled =
+          make_edge_count_setup_inv_csr_nodes_index<false, version_v>(
+              nds, rows, dummy_lambda_t{});
+      make_edge_count_setup_inv_csr_nodes_index_ends<false, version_v>(
+          edges, nds, rows, dummy_lambda_t{}, dummy_lambda_t{},
+          dummy_lambda_t{});
+      return basic_forest_t<version_v, std::span<uintlen_t>>{
+          .edges = edges.subspan(0, filled),
+          .nodes_index = nodes.subspan(0, dominance_max_depth)};
+    };
+    const auto arrivals_by_level =
+        inv_csr_pair_on_arena(arena.subspan(sz * 5 + packed, forest_rows),
+                              arena.subspan(sz * 5 + packed + forest_rows, sz),
+                              imidiate_dependancies_of_def.node_index_range() |
+                                  std::views::transform(arrival_row));
+    const auto queries_by_floor = inv_csr_pair_on_arena(
         arena.subspan(sz * 5 + packed + sz + forest_rows, forest_rows),
-        [&](uintlen_t) noexcept {
-          return arena.subspan(sz * 5 + packed + sz + 2 * forest_rows, sz);
-        });
+        arena.subspan(sz * 5 + packed + sz + 2 * forest_rows, sz),
+        imidiate_dependancies_of_def.node_index_range() |
+            std::views::transform(query_row));
     // the sweep itself : L descends ( the max rides the depth callback
     // 's own byproduct -- the 8358c5c + 61f7ac0 asks , no extra pass )
     // , the class- ( L+1 ) arrivals seed the masks , the drain settles

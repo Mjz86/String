@@ -718,7 +718,7 @@ MJZ_CX_AL_FN pair_t<uintlen_t, uintlen_t>
                       uintlen_t edge_i = 0) noexcept {
   auto node_it =
       std::ranges::begin(pre_uninit_ret.nodes_index) + intlen_t(node_i);
-  auto edge_it = std::ranges::begin(ret.edges) + intlen_t(edge_i);
+  auto edge_it = std::ranges::begin(pre_uninit_ret.edges) + intlen_t(edge_i);
   for (auto &&range : range_of_range) {
     *node_it = +edge_i;
     (void)++node_it;
@@ -837,8 +837,7 @@ MJZ_CX_AL_FN uintlen_t make_edge_count_setup_inv_csr_nodes_index(
     node_counter++;
   }
   uintlen_t edge_count{};
-  for (const uintlen_t node_index :
-       std::views::iota(uintlen_t(), node_counter)) {
+  for (const uintlen_t node_index : std::views::iota(uintlen_t(), node_count)) {
     const uintlen_t node_edge_index = std::exchange(*it, edge_count);
     edge_count += node_edge_index;
     (void)++it;
@@ -855,9 +854,9 @@ MJZ_CX_AL_FN void make_edge_count_setup_inv_csr_nodes_index_ends(
     setup_inv_csr_node_sized_range_t &&setup_inv_csr_node_sized_range,
     const auto &range_of_range, auto &&edge_map_callback,
     auto &&node_begin_callback, auto &&node_end_callback) noexcept
-  requires requires(uintlen_t edge_index, uintlen_t inv_edge_index,
-                    uintlen_t node_index, uintlen_t edge_count,
-                    uintlen_t node_edge_count) {
+  requires requires(uintlen_t old_edge_index, uintlen_t edge_index,
+                    uintlen_t inv_edge_index, uintlen_t node_index,
+                    uintlen_t edge_count, uintlen_t node_edge_count) {
     { node_begin_callback(+node_index) } noexcept -> std::same_as<void>;
     { node_end_callback(+node_index) } noexcept -> std::same_as<void>;
 
@@ -874,6 +873,8 @@ MJZ_CX_AL_FN void make_edge_count_setup_inv_csr_nodes_index_ends(
   }
 {
 
+  const uintlen_t node_count =
+      uintlen_t(std::ranges::size(setup_inv_csr_node_sized_range));
   auto it = std::ranges::begin(setup_inv_csr_node_sized_range);
   auto geti = [&it](uintlen_t i) noexcept -> uintlen_t & {
     return *(it + intlen_t(i));

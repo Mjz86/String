@@ -297,7 +297,7 @@ inline void tui_wordmine_frame(uintlen_t frame, std::string &out) noexcept {
   if (frame > 11)
     frame = 11;
   static const char *const handle_op[2] = {"sum  ", "scale"};
-  const uintlen_t m = frame <= 10 ? agent_b_mine_digs_[size_t(frame)] : 24;
+  const uintlen_t m = frame < 10 ? agent_b_mine_digs_[size_t(frame)] : 24;
   const agent_b_bill_t_ bill = agent_b_mine_bill_(m);
   const char *act = "MAP";
   if (frame >= 1 && frame <= 10)

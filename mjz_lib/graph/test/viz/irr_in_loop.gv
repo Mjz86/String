@@ -1,0 +1,27 @@
+// the irreducible region INSIDE a natural loop : the outer header H ,
+// the inner pair X <-> Y with two in-loop entries -- one SCC total
+digraph irr_in_loop {
+  rankdir=BT;
+  node [shape=box, style="rounded,filled", fillcolor=white, fontname="Helvetica"];
+  edge [color="#444444"];
+  subgraph cluster_outer {
+    label="the natural loop ( header H ) holding the irreducible pair";
+    style=filled; fillcolor="#e3f2fd"; color="#1565c0";
+    H [label="H  the header\nsum\ndepth 3", fillcolor="#bbdefb"];
+    subgraph cluster_irr {
+      label="the irreducible pair";
+      style=filled; fillcolor="#fce4ec"; color="#c2185b";
+      X [label="X\nadd\ndepth 4", fillcolor="#f8bbd0"];
+      Y [label="Y\nmult\ndepth 4", fillcolor="#f8bbd0"];
+    }
+    D [label="D\npoly\ndepth 5", fillcolor="#bbdefb"];
+  }
+  0 [label="0  ashhead\nimpure\ndepth 1", shape=doublecircle, fillcolor="#eeeeee"];
+  A [label="A\nsum\ndepth 2", fillcolor="#f5f5f5"];
+  0 -> A; A -> H;
+  H -> X [color="#6a1b9a", style=bold, label="in-loop entry 1"];
+  H -> Y [color="#6a1b9a", style=bold, label="in-loop entry 2"];
+  X -> Y [color="#c2185b", style=bold];
+  Y -> X [color="#c2185b", style=bold];
+  Y -> D; D -> H [color="#c62828", style=bold, label="the OUTER back edge"];
+}
