@@ -59,6 +59,7 @@
 - AUTHOR DRAFTS MAY NOT COMPILE ( even template-only errors ) -- the build gate is mandatory ; search for includes of every new file ( an orphan draft answers no gate ) ; fix in the author 's style .
 - KEEP LIBRARY COMMENTS MINIMAL -- names + `requires` first , `ALGO.md` second , comments the last resort .
 - KEEP `CONTINUE.md` + `IMPORTANT.md` SCANNABLE -- shorter format , same substance .
+- the LLM backend does not render brakets correctly , when seeing malformed mrakets use `--mark`
 
 ## Compiler flags
 
