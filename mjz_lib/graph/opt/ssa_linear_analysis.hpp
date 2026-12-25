@@ -284,14 +284,11 @@ struct def_linear_analysis_result_t {
   */
   traversal_result_t<version_v> imidiate_dependancies_of_def{};
   traversal_result_t<version_v> imidiate_dependants_of_def{};
-  traversal_result_t<version_v> imidiate_dependants_of_def_that_are_in_scc{};
-  scc_analysis_t<version_v> dependancy_scc_analysis{};
-  // the 4-section arena : idoms | interval-begin | interval-end | depth
+  // the 2-section arena : idoms | depth
   std::vector<uintlen_t> dominance_data{};
-  traversal_result_t<version_v> dominance_forest{};
   // the max of dominance_depth ( the depth callback 's own byproduct )
-  uintlen_t dominance_max_depth{};
   std::vector<def_t> analysis_of_def{};
+  uintlen_t dominance_max_depth{};
   uintlen_t total_update_count{};
   uintlen_t total_nonconst_count{};
 
@@ -308,144 +305,11 @@ struct def_linear_analysis_result_t {
     uintlen_t sz = imidiate_dependants_of_def.node_count();
     return std::span<const uintlen_t>(dominance_data).subspan(sz * section, sz);
   }
-  MJZ_CX_FN std::span<uintlen_t> immediate_dominators() noexcept {
-    return dominance_span_impl(0);
-  }
-  MJZ_CX_FN std::span<const uintlen_t> immediate_dominators() const noexcept {
-    return dominance_span_impl(0);
-  }
-  MJZ_CX_FN std::span<uintlen_t> dominance_interval_begin() noexcept {
-    return dominance_span_impl(1);
-  }
-  MJZ_CX_FN std::span<const uintlen_t>
-  dominance_interval_begin() const noexcept {
-    return dominance_span_impl(1);
-  }
-  MJZ_CX_FN std::span<uintlen_t> dominance_interval_end() noexcept {
-    return dominance_span_impl(2);
-  }
-  MJZ_CX_FN std::span<const uintlen_t> dominance_interval_end() const noexcept {
-    return dominance_span_impl(2);
-  }
   MJZ_CX_FN std::span<uintlen_t> dominance_depth() noexcept {
-    return dominance_span_impl(3);
+    return dominance_span_impl(0);
   }
   MJZ_CX_FN std::span<const uintlen_t> dominance_depth() const noexcept {
-    return dominance_span_impl(3);
-  }
-  MJZ_CX_FN bool dominates(uintlen_t dom, uintlen_t sub) const noexcept {
-    if (imidiate_dependants_of_def.node_count() <= std::max(dom, sub))
-      return false;
-    return is_superset_forward_interval_of_fn<version_v>(
-        dominance_interval_begin(), dominance_interval_end())(dom, sub);
-  }
-
-  // the dominance half ( the idoms + the forest + the intervals + the
-  // depths + the max -- the seats every face reads )
-  MJZ_CX_FN void update_dominance_analysis() noexcept {
-    imidiate_dependants_of_def = imidiate_dependancies_of_def.make_inv();
-    dominance_data = calculate_dominators_from_entries<version_v>(
-        imidiate_dependants_of_def.node_index_range() |
-            std::views::filter([this](uintlen_t def) noexcept {
-              return analysis_of_def[def].is_impure();
-            }),
-        imidiate_dependants_of_def);
-    dominance_data.resize(dominance_data.size() * 4);
-    dominance_forest = make_dominator_forest_given_dominators<version_v>(
-        immediate_dominators());
-    dominance_max_depth = uintlen_t();
-    calculate_dominance_intervals_given_dominators_and_forest<version_v>(
-        dominance_interval_begin(), dominance_interval_end(), dominance_forest,
-        immediate_dominators(), imidiate_dependants_of_def.node_index_range(),
-        [this](uintlen_t node, uintlen_t depth_, uintlen_t) noexcept {
-          dominance_depth()[node] = depth_;
-          dominance_max_depth =
-              dominance_max_depth < depth_ ? depth_ : dominance_max_depth;
-        },
-        dummy_lambda_t{});
-  }
-
-  // the scc half ( the canon rows + the in-scc dependants -- the
-  // scc-ordered drivers read them ; the sweep face 's own level
-  // discipline replaces the scc order , the 45a4479 seat )
-  MJZ_CX_FN void update_dependancy_scc_analysis() noexcept {
-    dependancy_scc_analysis =
-        calculate_strongly_connected_components_canon_analysis<version_v>(
-            imidiate_dependancies_of_def);
-    imidiate_dependants_of_def_that_are_in_scc = make_basic_forest<version_v>(
-        imidiate_dependants_of_def.edge_range() |
-        std::views::transform([this](auto &&edge_view) noexcept {
-          return std::forward<decltype(edge_view)>(edge_view) |
-                 std::views::filter([this](edge_id_t<version_v> edge) noexcept {
-                   return dependancy_scc_analysis
-                              .scc_indices_of_node[edge.from] ==
-                          dependancy_scc_analysis.scc_indices_of_node[edge.to];
-                 }) |
-                 std::views::transform([](edge_id_t<version_v> edge) noexcept {
-                   return +edge.to;
-                 });
-        }));
-  }
-
-  MJZ_CX_FN void update_dominance_scc_analysis() noexcept {
-    update_dominance_analysis();
-    update_dependancy_scc_analysis();
-  }
-
-  MJZ_CX_FN def_t get_updated_target(uintlen_t def_index,
-                                     const def_t old_def) noexcept {
-    def_t new_def = old_def;
-    if (old_def.is_impure() || old_def.is_uninitialized())
-      return new_def;
-    uintlen_t new_target = immediate_dominators()[def_index];
-    if (new_target == def_index)
-      return def_t::make_def(def_t::invalid_target, old_def.op());
-    const bool non_visited = uintlen_t(-1) == new_target;
-    if (old_def.is_alias() && !non_visited &&
-        uintlen_t(std::ranges::size(
-            imidiate_dependancies_of_def.get_row_of(def_index))) != 1)
-      return def_t::make_uninitialized();
-    const bool was_consteval = old_def.is_constlike();
-    if (non_visited) {
-      if (was_consteval)
-        return new_def;
-      return def_t::make_dependent_const();
-    }
-    if (was_consteval) {
-      return def_t::make_uninitialized();
-    }
-    if (old_def.target() != new_target) {
-      new_def.set_target(new_target);
-    }
-    return new_def;
-  }
-
-  MJZ_CX_FN def_t find_root_cpy_def(uintlen_t def_index) noexcept {
-    uintlen_t first = def_index;
-    uintlen_t prev = uintlen_t(-1);
-    auto chain = [&]() noexcept {
-      if (analysis_of_def[def_index].is_alias() &&
-          analysis_of_def[analysis_of_def[def_index].target()].is_alias()) {
-        prev = std::exchange(def_index, analysis_of_def[def_index].target());
-        return true;
-      }
-      return false;
-    };
-    while (chain())
-      ;
-    if (prev == uintlen_t(-1))
-      return analysis_of_def[def_index];
-    uintlen_t root = analysis_of_def[std::exchange(def_index, first)].target();
-    prev = uintlen_t(-1);
-    while (chain())
-      analysis_of_def[prev].set_target(root);
-    return analysis_of_def[def_index];
-  }
-  MJZ_CX_FN uintlen_t get_aliased_target(def_t def) noexcept {
-    if (def.is_unreducible_or_alias() || !def.has_target() ||
-        !analysis_of_def[def.target()].is_alias())
-      return def.target();
-    return analysis_of_def[def.target()].target();
+    return dominance_span_impl(0);
   }
 
   MJZ_CX_FN uintlen_t get_def_alias(uintlen_t def_index) noexcept {
@@ -456,9 +320,71 @@ struct def_linear_analysis_result_t {
   }
 
   MJZ_CX_FN void update_all_copy_targets() noexcept {
+    auto find_root_cpy_def = [this](uintlen_t def_index) noexcept -> def_t {
+      uintlen_t first = def_index;
+      uintlen_t prev = uintlen_t(-1);
+      auto chain = [&]() noexcept {
+        if (analysis_of_def[def_index].is_alias() &&
+            analysis_of_def[analysis_of_def[def_index].target()].is_alias()) {
+          prev = std::exchange(def_index, analysis_of_def[def_index].target());
+          return true;
+        }
+        return false;
+      };
+      while (chain())
+        ;
+      if (prev == uintlen_t(-1))
+        return analysis_of_def[def_index];
+      uintlen_t root =
+          analysis_of_def[std::exchange(def_index, first)].target();
+      prev = uintlen_t(-1);
+      while (chain())
+        analysis_of_def[prev].set_target(root);
+      return analysis_of_def[def_index];
+    };
+    auto get_updated_target =
+        [this] get_aliased_target(def_t def) noexcept -> uintlen_t {
+      if (def.is_unreducible_or_alias() || !def.has_target() ||
+          !analysis_of_def[def.target()].is_alias())
+        return def.target();
+      return analysis_of_def[def.target()].target();
+    };
+    auto get_updated_target = [this](uintlen_t def_index,
+                                     const def_t old_def) noexcept -> def_t {
+      def_t new_def = old_def;
+      if (old_def.is_impure() || old_def.is_uninitialized())
+        return new_def;
+      uintlen_t new_target = dominance_data[def_index];
+      if (new_target == def_index)
+        return def_t::make_def(def_t::invalid_target, old_def.op());
+      const bool non_visited = uintlen_t(-1) == new_target;
+      if (old_def.is_alias() && !non_visited &&
+          uintlen_t(std::ranges::size(
+              imidiate_dependancies_of_def.get_row_of(def_index))) != 1)
+        return def_t::make_uninitialized();
+      const bool was_consteval = old_def.is_constlike();
+      if (non_visited) {
+        if (was_consteval)
+          return new_def;
+        return def_t::make_dependent_const();
+      }
+      if (was_consteval) {
+        return def_t::make_uninitialized();
+      }
+      if (old_def.target() != new_target) {
+        new_def.set_target(new_target);
+      }
+      return new_def;
+    };
+
     total_nonconst_count = 0;
-    uintlen_t sz = imidiate_dependancies_of_def.node_count();
-    asserts(dominance_data.size() == sz * 4);
+    imidiate_dependants_of_def = imidiate_dependancies_of_def.make_inv();
+    dominance_data = calculate_dominators_from_entries<version_v>(
+        imidiate_dependants_of_def.node_index_range() |
+            std::views::filter([this](uintlen_t def) noexcept {
+              return analysis_of_def[def].is_impure();
+            }),
+        imidiate_dependants_of_def);
     for (uintlen_t def_index : imidiate_dependants_of_def.node_index_range()) {
       total_nonconst_count +=
           uintlen_t(!(analysis_of_def[def_index] = get_updated_target(
@@ -475,6 +401,16 @@ struct def_linear_analysis_result_t {
       def.set_target(get_aliased_target(def));
       asserts(def.target() == get_aliased_target(def));
     }
+
+    uintlen_t sz = imidiate_dependants_of_def.node_count();
+    dominance_data.resize(sz * 2);
+    for (uintlen_t def_index : imidiate_dependants_of_def.node_index_range()) {
+      dominance_data[sz + def_index] =
+          std::exchange(dominance_data[def_index], uintlen_t());
+    }
+    dominance_max_depth = calculate_depth_given_immediate_dominators<version_v>(
+        dominance_depth(), dominance_span_impl(1));
+    dominance_data.resize(sz);
   }
 
   // the oracle ( the 7dd2a10 definition , verbatim ) -- the walk below :
@@ -523,7 +459,6 @@ struct def_linear_analysis_result_t {
     // seat , the 543a209 debug lanes ) .
     asserts(!!total_nonconst_count);
     auto join_arg = [&](uintlen_t arg_index) noexcept {
-      // i think this is uneeded arg_index = get_def_alias(arg_index);
       if (arg_index == def_index || arg_index == cur.target())
         return false;
       const def_t arg = analysis_of_def[arg_index];
@@ -573,17 +508,17 @@ struct def_linear_analysis_result_t {
   MJZ_CX_FN uintlen_t update_opeartion_egare() noexcept {
     uintlen_t sz = imidiate_dependancies_of_def.node_count();
     asserts(dependancy_scc_analysis.scc_indices_of_node.size() == sz &&
-            dominance_data.size() == sz * 4);
+            dominance_data.size() == sz * 2);
     // the all-constlike draw : every word is an early-out , the sweep is
     // a no-op -- the count 's positivity is demanded only where the
     // walks join ( the 543a209 debug lanes ' seat ) .
     if (!total_nonconst_count)
       return 0;
     //
-    dominance_data.resize(sz * 5);
-    MJZ_RAII_RELEASE { dominance_data.resize(sz * 4); };
+    dominance_data.resize(sz * 3);
+    MJZ_RAII_RELEASE { dominance_data.resize(sz * 2); };
     ///
-    std::span<uintlen_t> buffer = dominance_span_impl(4);
+    std::span<uintlen_t> buffer = dominance_span_impl(2);
     uintlen_t count{};
     for (uintlen_t def : imidiate_dependancies_of_def.node_index_range()) {
       if (!update_operation(def, get_updated_operation_eagar(
@@ -591,97 +526,6 @@ struct def_linear_analysis_result_t {
         continue;
       total_update_count++;
       count++;
-    }
-    return count;
-  }
-
-  // the inverse-frontier band DP ( the 932fa29 ask : " for the DP to
-  // work , we say : join ( Def ) = is_unreducible ? empty-set : join (
-  // dominance-frontier ( def ) ... ) U def.op , then def itself " + the
-  // 3aebb4b rider : " make a new function using the new DP definition ,
-  // ... reading calculate_iterated_dominance_frontiers_given_
-  // dominance_frontiers_callbacked_scc_condensed might help ( the DF'ers
-  // r cyclic somtimes so join ( DF-SCC ) = join ( SCC-members ) ) " ) --
-  // the dominance frontier INTO the def : the idom-chain segments
-  // climbing from each arg up to ( excluding ) the word-target ( the
-  // floor , the collapsed copy-chain end ) -- the walk 's subgraph join
-  // re-expressed as the join over the frontier members ' OWN final words
-  // , the 932fa29 spelling made walkable . THE CUT : the climb stops at
-  // the unreducible runners ( the eager walk 's descent-cut mirrored --
-  // the band through an unreducible node is dead ; the live-idom
-  // const-arg seat : without the cut the band leaks the arg 's
-  // dominators ' ops ) . THE CYCLIC DF'ERS : the cyclic frontier families
-  // live inside the deps SCCs -- the intra-scc bounded repetition closes
-  // them all-around ( the join ( DF-SCC ) = join ( SCC-members ) , the
-  // three-cycle pinned seat ) . THE FRONTIERS NEED NO STORAGE ( the
-  // author 's own musing -- " maybe we dont need to even store the
-  // frontiers ? " ) : the bands climb the idom chains on the fly , no
-  // forest , no worklist buffer .
-  MJZ_CX_FN def_t get_updated_operation_eagar_df(uintlen_t def_index,
-                                                 const def_t old_def) noexcept {
-    def_t cur = old_def;
-    if (cur.is_unreducible_or_alias())
-      return cur;
-    // the count is demanded only where the walk joins : a reached word
-    // is a live word , so the pre-pass count holds ( the all-constlike
-    // seat , the 543a209 debug lanes ) .
-    asserts(!!total_nonconst_count);
-    auto join_frontier_word = [&](uintlen_t y) noexcept {
-      if (y == def_index)
-        return;
-      const def_t word = analysis_of_def[y];
-      const op_flag_e op_ = def_t::join_op(cur.op(), word.op());
-      if (op_ == cur.op())
-        return;
-      cur.set_op(op_);
-    };
-    auto idoms = immediate_dominators();
-    const uintlen_t stop = cur.has_target() ? cur.target() : uintlen_t(-1);
-    for (uintlen_t arg : imidiate_dependancies_of_def.get_row_of(def_index)) {
-      uintlen_t runner = arg;
-      while (runner != stop && runner != uintlen_t(-1)) {
-        if (analysis_of_def[runner].is_unreducible())
-          break; // the cut : the band through an unreducible is dead
-        join_frontier_word(runner);
-        const uintlen_t next = idoms[runner];
-        if (next == runner)
-          break; // the entry self-idom guard
-        runner = next;
-      }
-    }
-    return cur;
-  }
-
-  // the df driver ( the scc-ordered sweep -- the providers-first canon
-  // rows -- + the intra-scc bounded repetition , the cyclic frontier
-  // families ) . NO scratch sections : the bands climb the idom chains
-  // on the fly .
-  MJZ_CX_FN uintlen_t update_opeartion_egare_df() noexcept {
-    uintlen_t sz = imidiate_dependancies_of_def.node_count();
-    asserts(dependancy_scc_analysis.scc_indices_of_node.size() == sz &&
-            dominance_data.size() == sz * 4);
-    // the all-constlike draw : every word is an early-out , the sweep is
-    // a no-op -- the count 's positivity is demanded only where the
-    // walks join ( the 543a209 debug lanes ' seat ) .
-    if (!total_nonconst_count)
-      return 0;
-    uintlen_t count{};
-    for (uintlen_t scc_i : dependancy_scc_analysis.sccs.node_index_range()) {
-      const auto members = dependancy_scc_analysis.sccs.get_row_of(scc_i);
-      for (uintlen_t pass = 0, passes = 2 * members.size() + 8; pass <= passes;
-           ++pass) {
-        bool changed = false;
-        for (uintlen_t def : members) {
-          if (!update_operation(def, get_updated_operation_eagar_df(
-                                         def, analysis_of_def[def])))
-            continue;
-          total_update_count++;
-          count++;
-          changed = true;
-        }
-        if (!changed)
-          break;
-      }
     }
     return count;
   }
@@ -696,7 +540,6 @@ struct def_linear_analysis_result_t {
         make_basic_forest<version_v>(args_of_def.range());
     ret.analysis_of_def.assign(std::ranges::begin(seed_analysis_of_def),
                                std::ranges::end(seed_analysis_of_def));
-    ret.update_dominance_scc_analysis();
     ret.update_all_copy_targets();
     ret.update_opeartion_egare();
     return ret;
@@ -712,25 +555,8 @@ struct def_linear_analysis_result_t {
         make_basic_forest<version_v>(args_of_def.range());
     ret.analysis_of_def.assign(std::ranges::begin(seed_analysis_of_def),
                                std::ranges::end(seed_analysis_of_def));
-    ret.update_dominance_scc_analysis();
     ret.update_all_copy_targets();
     ret.update_opeartion_egare();
-    return ret;
-  }
-
-  template <class R, class seeds_t>
-    requires usable_type_range_c<seeds_t, def_t &, version_v>
-  MJZ_CX_FN static def_linear_analysis_result_t
-  make_eager_df(const graph_ns::basic_forest_t<version_v, R> &args_of_def,
-                const seeds_t &seed_analysis_of_def) noexcept {
-    def_linear_analysis_result_t ret{};
-    ret.imidiate_dependancies_of_def =
-        make_basic_forest<version_v>(args_of_def.range());
-    ret.analysis_of_def.assign(std::ranges::begin(seed_analysis_of_def),
-                               std::ranges::end(seed_analysis_of_def));
-    ret.update_dominance_scc_analysis();
-    ret.update_all_copy_targets();
-    ret.update_opeartion_egare_df();
     return ret;
   }
 
@@ -786,7 +612,7 @@ struct def_linear_analysis_result_t {
 
   MJZ_CX_FN uintlen_t update_opeartion_egare_sweep() noexcept {
     uintlen_t sz = imidiate_dependancies_of_def.node_count();
-    asserts(dominance_data.size() == sz * 4);
+    asserts(dominance_data.size() == sz * 2);
     // the all-constlike draw : every word is an early-out , the sweep is
     // a no-op -- the count 's positivity is demanded only where the
     // walks join ( the 543a209 debug lanes ' seat ) .
@@ -805,12 +631,12 @@ struct def_linear_analysis_result_t {
     // pair ask )
     const uintlen_t packed = sz / 8 + 1;
     const uintlen_t forest_rows = dominance_max_depth + 1;
-    dominance_data.resize(sz * 5 + packed + 2 * forest_rows + 2 * sz);
-    MJZ_RAII_RELEASE { dominance_data.resize(sz * 4); };
+    dominance_data.resize(sz * 3 + packed + 2 * forest_rows + 2 * sz);
+    MJZ_RAII_RELEASE { dominance_data.resize(sz * 2); };
     ///
     const std::span<uintlen_t> arena = std::span<uintlen_t>(dominance_data);
-    std::span<uintlen_t> masks = arena.subspan(sz * 4, packed);
-    std::span<uintlen_t> drain_storage = arena.subspan(sz * 4 + packed, sz);
+    std::span<uintlen_t> masks = arena.subspan(sz * 2, packed);
+    std::span<uintlen_t> drain_storage = arena.subspan(sz * 2 + packed, sz);
     basic_dedup_worklist_t<version_v, std::span<uintlen_t> &> drain{
         drain_storage, uintlen_t(), uintlen_t()};
     const auto mask_of = [&masks](uintlen_t v) noexcept {
@@ -859,13 +685,13 @@ struct def_linear_analysis_result_t {
           .nodes_index = nodes.subspan(0, dominance_max_depth)};
     };
     const auto arrivals_by_level =
-        inv_csr_pair_on_arena(arena.subspan(sz * 5 + packed, forest_rows),
-                              arena.subspan(sz * 5 + packed + forest_rows, sz),
+        inv_csr_pair_on_arena(arena.subspan(sz * 3 + packed, forest_rows),
+                              arena.subspan(sz * 3 + packed + forest_rows, sz),
                               imidiate_dependancies_of_def.node_index_range() |
                                   std::views::transform(arrival_row));
     const auto queries_by_floor = inv_csr_pair_on_arena(
-        arena.subspan(sz * 5 + packed + sz + forest_rows, forest_rows),
-        arena.subspan(sz * 5 + packed + sz + 2 * forest_rows, sz),
+        arena.subspan(sz * 3 + packed + sz + forest_rows, forest_rows),
+        arena.subspan(sz * 3 + packed + sz + 2 * forest_rows, sz),
         imidiate_dependancies_of_def.node_index_range() |
             std::views::transform(query_row));
     // the sweep itself : L descends ( the max rides the depth callback
@@ -932,7 +758,6 @@ struct def_linear_analysis_result_t {
         make_basic_forest<version_v>(args_of_def.range());
     ret.analysis_of_def.assign(std::ranges::begin(seed_analysis_of_def),
                                std::ranges::end(seed_analysis_of_def));
-    ret.update_dominance_analysis();
     ret.update_all_copy_targets();
     ret.update_opeartion_egare_sweep();
     return ret;

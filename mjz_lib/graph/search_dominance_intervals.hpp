@@ -139,12 +139,51 @@ MJZ_CX_FN pair_t<std::vector<uintlen_t>, std::vector<uintlen_t>>
     calculate_dominance_intervals_given_dominators_and_forest(
         const basic_forest_t<version_v, R> &dominator_forest,
         immediate_dominators_t &&immediate_dominators) noexcept {
-  auto begin_interval = std::vector<uintlen_t>(immediate_dominators.size());
-  auto end_interval = std::vector<uintlen_t>(immediate_dominators.size());
+  uintlen_t sz = std::ranges::size(immediate_dominators);
+  auto begin_interval = std::vector<uintlen_t>(sz);
+  auto end_interval = std::vector<uintlen_t>(sz);
   calculate_dominance_intervals_given_dominators_and_forest(
       begin_interval, end_interval, dominator_forest, immediate_dominators,
-      std::views::iota(uintlen_t(), uintlen_t(immediate_dominators.size())));
+      std::views::iota(uintlen_t(), sz));
   return {begin_interval, end_interval};
+}
+
+template <version_t version_v = version_t{},
+          mutable_index_range_c<version_v> zero_init_depth_t,
+          usable_index_range_c<version_v> immediate_dominators_t>
+MJZ_CX_FN uintlen_t calculate_depth_given_immediate_dominators(
+    zero_init_depth_t &&zero_init_depth,
+    immediate_dominators_t &&immediate_dominators) noexcept {
+  uintlen_t sz = std::ranges::size(immediate_dominators);
+  uintlen_t max_depth{};
+  for (const uintlen_t leaf : std::views::iota(uintlen_t(), sz)) {
+    if (immediate_dominators[leaf] == uintlen_t(-1) || zero_init_depth[leaf]) {
+      continue;
+    }
+    uintlen_t depth{};
+    uintlen_t cur = leaf;
+    while (true) {
+      uintlen_t next = immediate_dominators[cur];
+      asserts(next != uintlen_t(-1) && depth <= sz);
+      uintlen_t &cur_depth = zero_init_depth[cur];
+      if (next == cur) {
+        cur_depth = uintlen_t(1);
+      }
+      if (cur_depth) {
+        depth += cur_depth;
+        break;
+      }
+      cur = next;
+      depth++;
+    };
+    max_depth = std::max(max_depth, depth);
+    cur = leaf;
+    while (!zero_init_depth[cur]) {
+      zero_init_depth[cur] = depth--;
+      cur = immediate_dominators[cur];
+    };
+  };
+  return max_depth;
 }
 
 }; // namespace mjz::graph_ns
