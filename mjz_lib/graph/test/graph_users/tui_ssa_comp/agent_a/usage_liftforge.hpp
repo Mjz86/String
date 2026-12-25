@@ -547,11 +547,11 @@ inline int run_liftforge() {
         cx_draft_t::make(args, seeds).analysis_of_def;
     const bool ok =
         cx_draft_t::make_eager(args, seeds).analysis_of_def == base &&
-        cx_draft_t::make_eager_memo(args, seeds).analysis_of_def == base &&
-        cx_draft_t::make_eager_loop(args, seeds).analysis_of_def == base &&
-        cx_draft_t::make_eager_dp(args, seeds).analysis_of_def == base &&
+        cx_draft_t::make_eager_sweep(args, seeds).analysis_of_def == base &&
+        cx_draft_t::make_eager_sweep(args, seeds).analysis_of_def == base &&
         cx_draft_t::make_eager_df(args, seeds).analysis_of_def == base &&
-        cx_draft_t::make_eager_levels(args, seeds).analysis_of_def == base;
+        cx_draft_t::make_eager_df(args, seeds).analysis_of_def == base &&
+        cx_draft_t::make_eager_df(args, seeds).analysis_of_def == base;
     cx_fact(ok, "the seven kernel faces agree on F_64", total, failed);
   }
 

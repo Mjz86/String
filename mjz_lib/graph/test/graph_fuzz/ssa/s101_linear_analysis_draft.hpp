@@ -67,7 +67,13 @@ SOFTWARE.
 // wiring differential vs the CHK chains , dominates ( ) vs the CHK
 // chain walk , the alias members get_def_alias / get_aliased_target /
 // find_root_cpy_def , the three-pass composite no-op at the fixpoint )
-// .
+// . THE PRUNE ROUND ( the author 's chat ask : the sweep + the df +
+// the eager stay the ONLY implementations -- the fixpoint/memo/loop/
+// dp/levels/hld/lift faces removed from the kernel , the 580b4a3 +
+// 83e3b89 rider clarifications ) : the retired seats dropped , the
+// kept trio 's same/no-op invariants ride on ( make now the eager
+// driver itself -- the criterion holds by construction , the brute
+// oracle still the reference ) .
 #ifndef MJZ_SRC_GRAPH_TEST_graph_fuzz_ssa_s101_linear_analysis_draft_FILE_
 #define MJZ_SRC_GRAPH_TEST_graph_fuzz_ssa_s101_linear_analysis_draft_FILE_
 
@@ -775,19 +781,15 @@ static void s101_pinned_seats(fuzz_state_t &st) {
     ok = ok && r.analysis_of_def[3] == la_def_t::make_linear_transformation(0);
     ok = ok &&
          draft_t::make_eager(args, seeds).analysis_of_def == r.analysis_of_def;
-    ok = ok && draft_t::make_eager_levels(args, seeds).analysis_of_def ==
-                   r.analysis_of_def;
-    ok = ok && draft_t::make_eager_memo(args, seeds).analysis_of_def ==
-                   r.analysis_of_def;
-    ok = ok && draft_t::make_eager_loop(args, seeds).analysis_of_def ==
-                   r.analysis_of_def;
-    ok = ok && draft_t::make_eager_dp(args, seeds).analysis_of_def ==
-                   r.analysis_of_def;
     // the 932fa29 df face : the cyclic DF'ers close all-around through
     // the intra-scc repetition ( the join ( DF-SCC ) = join (
     // SCC-members ) , the 3aebb4b spelling ) -- the band reads meet the
-    // cycle members mutually , the valve converges add_mult everywhere .
+    // cycle members mutually , the valve converges add_mult everywhere
+    // . the b6b9715 sweep face : the level-descending arrival sweep
+    // joins the same closure linearly ( the inverse-CSR seats ) .
     ok = ok && draft_t::make_eager_df(args, seeds).analysis_of_def ==
+                   r.analysis_of_def;
+    ok = ok && draft_t::make_eager_sweep(args, seeds).analysis_of_def ==
                    r.analysis_of_def;
     if (!ok)
       fail("s101-pinned-eager-fixpoint-same", seed);
@@ -930,53 +932,14 @@ static void s101_random_rounds(fuzz_state_t &st) {
     // and fixpoint r the same " -- the eager pipeline built from the
     // same seeds must land the identical words ( every draw , the
     // cyclic ones too -- the 7dd2a10 model : both faces r the SAME
-    // subgraph walk , the SCC-heap driver vs the index sweep , the
-    // static subgraph words r order-independent -- the criterion rides
-    // the driver equivalence , never the vacuous no-op alone ) . the
+    // subgraph walk , the static subgraph words r order-independent --
+    // the criterion rides the driver equivalence , never the vacuous
+    // no-op alone ) . the prune round : make rides the eager driver
+    // itself -- the kept faces below carry the differential . the
     // comparison rides the PRE-RESWEEP words ( the no-op call below
     // mutates on a fail )
     if (draft_t::make_eager(args, seeds).analysis_of_def != r.analysis_of_def)
       fail("s101-eager-fixpoint-same", seed);
-    // the ffc6225 ask : the level-shared DP ( the sub-quadratic face )
-    // must land the identical words too -- the per-level fixed floors
-    // make the subgraph joins decomposable , the sibling families
-    // share the level words ( the walk re-traverses every sibling 's
-    // closure ) . the probe 's A/B : 299999 draws / 0 divergences .
-    if (draft_t::make_eager_levels(args, seeds).analysis_of_def !=
-        r.analysis_of_def)
-      fail("s101-eager-levels-same", seed);
-    if (r.update_opeartion_egare_levels())
-      fail("s101-eager-levels-noop", seed);
-    // the 111c931 ruling : the memoized walk -- the same-target
-    // processed node 's word subsumes the descent ( the same floor ) ,
-    // the cut skips the re-descent ( the probe : 299999 / 0 )
-    if (draft_t::make_eager_memo(args, seeds).analysis_of_def !=
-        r.analysis_of_def)
-      fail("s101-eager-memo-same", seed);
-    if (r.update_opeartion_egare_memo())
-      fail("s101-eager-memo-noop", seed);
-    // the 8158026 + 2e4ef5b asks : the loop-nested memo driver -- the
-    // dominator-forest POST-ORDER schedule ( the children before the
-    // parents , the inner loops resolved first ) driving the memo walk
-    // ( the same-target cuts -- the walk 's order-independence + the
-    // tree 's innermost-first family resolution , the probe :
-    // 299999 / 0 + the 64-chain 1953-vs-62 hop evidence )
-    if (draft_t::make_eager_loop(args, seeds).analysis_of_def !=
-        r.analysis_of_def)
-      fail("s101-eager-loop-same", seed);
-    if (r.update_opeartion_egare_loop())
-      fail("s101-eager-loop-noop", seed);
-    // the 0ff765c ask : the I0-jump dp face -- the idom cut ( I0==IN :
-    // the same-floor subsumption ) + the idom enqueue ( IN dominates I0
-    // : the band walk up the idom chain ) driven by the SCC order (
-    // providers-first , the words final when read , the intra-scc
-    // repetition the small fixpoint ) -- the probe : 299999 / 0 + the
-    // chain hops made linear
-    if (draft_t::make_eager_dp(args, seeds).analysis_of_def !=
-        r.analysis_of_def)
-      fail("s101-eager-dp-same", seed);
-    if (r.update_opeartion_egare_dp())
-      fail("s101-eager-dp-noop", seed);
     // the 932fa29 + 3aebb4b asks : the inverse-frontier band DP -- J ( d )
     // = op ( d ) |-> join ( J ( y ) : y on the idom-chain bands from the
     // args up to the word-target ) , the climb cut at the unreducible
@@ -996,44 +959,12 @@ static void s101_random_rounds(fuzz_state_t &st) {
     // ( L+1 ) class at time L seed the masks , the bit-gains relax into
     // the arrived users over the dependants CSR , the floor-L queries
     // fold the presences -- must land the identical words too ( the
-    // standalone gate : the 11 pinned arenas + the 12000-check
-    // differential vs the faithful-pipeline oracle ) .
+    // seats r the library 's own inverse CSR -- the restyle round ) .
     if (draft_t::make_eager_sweep(args, seeds).analysis_of_def !=
         r.analysis_of_def)
       fail("s101-eager-sweep-same", seed);
     if (r.update_opeartion_egare_sweep())
       fail("s101-eager-sweep-noop", seed);
-    // the kernel-promotion round ( the author 's " implement all the
-    // preposed optimal algos as member functions like eger one " ask ,
-    // the ssa_comp agent_b face promoted ) : the HLD band lift --
-    // make_eager_hld + the update_opeartion_egare_hld twin -- the df
-    // face 's own band equation computed with the idom-tree machinery
-    // ( the binary-lifting ancestors + the heavy-light chains + ONE
-    // iterative segment tree of join_op cells , the join identity = the
-    // alias op ) , the same scc-ordered sweep + the intra-scc valve --
-    // must land the identical words too ( the gate : the tu_hld_kernel
-    // 3000-draw LCG differential vs the CHK/jacobi oracle , 3022
-    // checks / 0 fails ) .
-    if (draft_t::make_eager_hld(args, seeds).analysis_of_def !=
-        r.analysis_of_def)
-      fail("s101-eager-hld-same", seed);
-    if (r.update_opeartion_egare_hld())
-      fail("s101-eager-hld-noop", seed);
-    // the comp_C promotion ( the member-face ask : " implement all the
-    // preposed optimal algos as member functions like eger one " ) : the
-    // binary-lifting band DP -- up[ k ] the idom-ancestor jumps + seg[ k ]
-    // the 2^k-word window joins + the dead-window sentinel ( the eager
-    // walk 's descent-cut mirrored on the climb ) , the greedy first-bad
-    // landing + the power-of-two window tiling per band ( O ( log band )
-    // per arg , the O ( N log N ) per-pass table toll , the per-pass
-    // rebuild -- the words move between the passes ) -- must land the
-    // identical words too ( the probe : the 3000-draw gate 111524 / 0 +
-    // the s101 window below ) .
-    if (draft_t::make_eager_lift(args, seeds).analysis_of_def !=
-        r.analysis_of_def)
-      fail("s101-eager-lift-same", seed);
-    if (r.update_opeartion_egare_lift())
-      fail("s101-eager-lift-noop", seed);
     if (r.update_opeartion_egare())
       fail("s101-eager-noop", seed);
     // the re-classify stability on the final words

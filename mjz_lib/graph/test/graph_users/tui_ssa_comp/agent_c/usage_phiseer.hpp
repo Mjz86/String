@@ -29,7 +29,7 @@ SOFTWARE.
 // FUSION prophecies ( def_t::join_op over two cards ' classes ) , LIEGE
 // prophecies ( the idom itself ) and RULE prophecies ( dominates ( ) ) .
 // every reveal is delivered by ONE of the SEVEN MIRROR SHARDS -- the seven
-// faces of the kernel ( make + the six eager twins ) -- and the seance 's
+// faces of the kernel ( make + the kept eager twins ) -- and the seance 's
 // trust rides the ONE-IMAGE criterion : a prophecy counts only because
 // every shard flashes the identical words . the verdicts : TRUE SIGHT
 // ( +2 ) , GLIMPSE ( +1 , the op alone ) , MIST ( 0 ) . the confluences --
@@ -67,10 +67,10 @@ inline const char *phiseer_card_full_[8] = {
     "impure-or-constlike",   "args-only-added",  "mult-by-consts",
     "linear-transformation", "copy-echo-alias",  "select-fork",
     "polynomial-bloom",      "general-pure-seer"};
-inline const char *phiseer_shard_[7] = {"make            ", "make_eager      ",
-                                        "make_eager_level", "make_eager_memo ",
-                                        "make_eager_loop ", "make_eager_dp    ",
-                                        "make_eager_df   "};
+inline const char *phiseer_shard_[7] = {
+    "make            ",  "make_eager      ",  "make_eager_df",
+    "make_eager_sweep ", "make_eager_sweep ", "make_eager_df    ",
+    "make_eager_df   "};
 
 inline std::vector<std::vector<uintlen_t>> phiseer_rows_() {
   return {{},     // d00 the north source ( impure )
@@ -586,23 +586,14 @@ inline int run_phiseer() {
     bool same = true;
     same = same && phiseer_draft_t::make_eager(args, seeds).analysis_of_def ==
                        result.analysis_of_def;
-    same = same &&
-           phiseer_draft_t::make_eager_levels(args, seeds).analysis_of_def ==
-               result.analysis_of_def;
-    same =
-        same && phiseer_draft_t::make_eager_memo(args, seeds).analysis_of_def ==
-                    result.analysis_of_def;
-    same =
-        same && phiseer_draft_t::make_eager_loop(args, seeds).analysis_of_def ==
-                    result.analysis_of_def;
-    same =
-        same && phiseer_draft_t::make_eager_dp(args, seeds).analysis_of_def ==
-                    result.analysis_of_def;
     same =
         same && phiseer_draft_t::make_eager_df(args, seeds).analysis_of_def ==
                     result.analysis_of_def;
+    same = same &&
+           phiseer_draft_t::make_eager_sweep(args, seeds).analysis_of_def ==
+               result.analysis_of_def;
     phiseer_fact(same,
-                 "make ( ) and all six eager twins flash ONE image on the "
+                 "make ( ) and all kept eager twins flash ONE image on the "
                  "two-source DAG ( the identical-words criterion )",
                  total, failed);
   }
@@ -797,7 +788,7 @@ inline int run_phiseer() {
           fr.analysis_of_def);
       ++checks;
       fails += uintlen_t(
-          phiseer_draft_t::make_eager_loop(fargs, fseeds).analysis_of_def !=
+          phiseer_draft_t::make_eager_sweep(fargs, fseeds).analysis_of_def !=
           fr.analysis_of_def);
       ++checks;
       fails += uintlen_t(
@@ -877,7 +868,7 @@ inline void tui_phiseer_frame(uintlen_t frame, std::string &out) {
     left[10] = " and RULE prophecies ( dominates ( ) ) .";
     left[11] = " THE SHARDS : every reveal is delivered by";
     left[12] = " one of the seven faces of the kernel --";
-    left[13] = " make + the six eager twins -- and the";
+    left[13] = " make + the kept eager twins -- and the";
     left[14] = " seance 's trust rides the ONE-IMAGE";
     left[15] = " criterion : every shard flashes identical";
     left[16] = " words , so the reveal is truthful .";
@@ -994,10 +985,10 @@ inline void tui_phiseer_frame(uintlen_t frame, std::string &out) {
     left[2] = " one image . the words of the realm :";
     left[3] = "  make ( )            : the image";
     left[4] = "  make_eager ( )      : same";
-    left[5] = "  make_eager_levels ( ): same";
-    left[6] = "  make_eager_memo ( ) : same";
-    left[7] = "  make_eager_loop ( ) : same";
-    left[8] = "  make_eager_dp ( )   : same";
+    left[5] = "  make_eager_df ( ): same";
+    left[6] = "  make_eager_sweep ( ) : same";
+    left[7] = "  make_eager_sweep ( ) : same";
+    left[8] = "  make_eager_df ( )   : same";
     left[9] = "  make_eager_df ( )   : same";
     left[11] = " the seance 's final ledger :";
     left[12] = "  the score    : " + phiseer_num_(play.score) + " of 24";

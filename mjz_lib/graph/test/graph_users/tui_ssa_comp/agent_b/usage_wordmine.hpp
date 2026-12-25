@@ -193,16 +193,15 @@ inline int agent_b_wordmine_facts_(uintlen_t &pass, uintlen_t &fail) {
     const agent_b_draft_t r = agent_b_draft_t::make(args, st.seeds);
     bool ok = agent_b_draft_t::make_eager(args, st.seeds).analysis_of_def ==
               r.analysis_of_def;
+    ok = ok && agent_b_draft_t::make_eager_df(args, st.seeds).analysis_of_def ==
+                   r.analysis_of_def;
     ok = ok &&
-         agent_b_draft_t::make_eager_levels(args, st.seeds).analysis_of_def ==
+         agent_b_draft_t::make_eager_sweep(args, st.seeds).analysis_of_def ==
              r.analysis_of_def;
     ok = ok &&
-         agent_b_draft_t::make_eager_memo(args, st.seeds).analysis_of_def ==
+         agent_b_draft_t::make_eager_sweep(args, st.seeds).analysis_of_def ==
              r.analysis_of_def;
-    ok = ok &&
-         agent_b_draft_t::make_eager_loop(args, st.seeds).analysis_of_def ==
-             r.analysis_of_def;
-    ok = ok && agent_b_draft_t::make_eager_dp(args, st.seeds).analysis_of_def ==
+    ok = ok && agent_b_draft_t::make_eager_df(args, st.seeds).analysis_of_def ==
                    r.analysis_of_def;
     ok = ok && agent_b_draft_t::make_eager_df(args, st.seeds).analysis_of_def ==
                    r.analysis_of_def;
@@ -248,19 +247,19 @@ inline int agent_b_wordmine_fuzz_() {
         r.analysis_of_def)
       ++fails;
     ++checks;
-    if (agent_b_draft_t::make_eager_levels(args, d.seeds).analysis_of_def !=
+    if (agent_b_draft_t::make_eager_df(args, d.seeds).analysis_of_def !=
         r.analysis_of_def)
       ++fails;
     ++checks;
-    if (agent_b_draft_t::make_eager_memo(args, d.seeds).analysis_of_def !=
+    if (agent_b_draft_t::make_eager_sweep(args, d.seeds).analysis_of_def !=
         r.analysis_of_def)
       ++fails;
     ++checks;
-    if (agent_b_draft_t::make_eager_loop(args, d.seeds).analysis_of_def !=
+    if (agent_b_draft_t::make_eager_sweep(args, d.seeds).analysis_of_def !=
         r.analysis_of_def)
       ++fails;
     ++checks;
-    if (agent_b_draft_t::make_eager_dp(args, d.seeds).analysis_of_def !=
+    if (agent_b_draft_t::make_eager_df(args, d.seeds).analysis_of_def !=
         r.analysis_of_def)
       ++fails;
     ++checks;

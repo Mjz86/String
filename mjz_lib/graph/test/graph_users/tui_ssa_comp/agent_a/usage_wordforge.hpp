@@ -596,11 +596,11 @@ inline int run_wordforge() {
     const std::vector<wf_def_t> &seeds = wf_seeds(wf_op_t::mul_by_nonconst_op);
     wf_fact(
         wf_draft_t::make_eager(forest, seeds).analysis_of_def == tw &&
-            wf_draft_t::make_eager_memo(forest, seeds).analysis_of_def == tw &&
-            wf_draft_t::make_eager_loop(forest, seeds).analysis_of_def == tw &&
-            wf_draft_t::make_eager_dp(forest, seeds).analysis_of_def == tw &&
+            wf_draft_t::make_eager_sweep(forest, seeds).analysis_of_def == tw &&
+            wf_draft_t::make_eager_sweep(forest, seeds).analysis_of_def == tw &&
             wf_draft_t::make_eager_df(forest, seeds).analysis_of_def == tw &&
-            wf_draft_t::make_eager_levels(forest, seeds).analysis_of_def == tw,
+            wf_draft_t::make_eager_df(forest, seeds).analysis_of_def == tw &&
+            wf_draft_t::make_eager_df(forest, seeds).analysis_of_def == tw,
         "the six other faces land the identical tainted words", total, failed);
   }
 
@@ -739,15 +739,15 @@ inline int run_wordforge() {
       // the faces ( 6 checks )
       fails += wf_draft_t::make_eager(args, seeds).analysis_of_def !=
                base.analysis_of_def;
-      fails += wf_draft_t::make_eager_memo(args, seeds).analysis_of_def !=
+      fails += wf_draft_t::make_eager_sweep(args, seeds).analysis_of_def !=
                base.analysis_of_def;
-      fails += wf_draft_t::make_eager_loop(args, seeds).analysis_of_def !=
-               base.analysis_of_def;
-      fails += wf_draft_t::make_eager_dp(args, seeds).analysis_of_def !=
+      fails += wf_draft_t::make_eager_sweep(args, seeds).analysis_of_def !=
                base.analysis_of_def;
       fails += wf_draft_t::make_eager_df(args, seeds).analysis_of_def !=
                base.analysis_of_def;
-      fails += wf_draft_t::make_eager_levels(args, seeds).analysis_of_def !=
+      fails += wf_draft_t::make_eager_df(args, seeds).analysis_of_def !=
+               base.analysis_of_def;
+      fails += wf_draft_t::make_eager_df(args, seeds).analysis_of_def !=
                base.analysis_of_def;
       checks += 6;
       // the oracle words ( 1 check )

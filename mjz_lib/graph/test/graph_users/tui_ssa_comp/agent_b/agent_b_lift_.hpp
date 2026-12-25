@@ -50,7 +50,7 @@ struct agent_b_lift_stats_t_ {
   std::uint64_t queries{0};  // band queries answered
   std::uint64_t hops{0};     // idom hops a df-style one-step climb would pay
   std::uint64_t updates{0};  // words raised
-  std::uint64_t passes{0};  // intra-scc passes executed
+  std::uint64_t passes{0};   // intra-scc passes executed
   std::uint64_t lift_anc{0}; // binary-lifting ancestor steps
 };
 
@@ -116,8 +116,8 @@ struct agent_b_lift_ctx_t_ {
     while (cnt) {
       const uintlen_t inchain = chainpos[size_t(x)];
       const uintlen_t take = inchain + 1 < cnt ? inchain + 1 : cnt;
-      res = join2(res, range_query(pos[size_t(x)] + 1 - take,
-                                   pos[size_t(x)] + 1));
+      res = join2(res,
+                  range_query(pos[size_t(x)] + 1 - take, pos[size_t(x)] + 1));
       cnt -= take;
       if (!cnt)
         break;
@@ -225,9 +225,9 @@ agent_b_lift_build_(agent_b_draft_t &r, agent_b_lift_stats_t_ *st) noexcept {
   for (const uintlen_t v : bfs) {
     const bool unr = r.analysis_of_def[size_t(v)].is_unreducible();
     c.stopat[size_t(v)] =
-        unr ? uintlen_t{} : (c.parent[size_t(v)] == v
-                                 ? uintlen_t(1)
-                                 : c.stopat[size_t(c.parent[v])] + 1);
+        unr ? uintlen_t{}
+            : (c.parent[size_t(v)] == v ? uintlen_t(1)
+                                        : c.stopat[size_t(c.parent[v])] + 1);
   }
   // subtree sizes + heavy children
   std::vector<uintlen_t> sub(size_t(n), 1);
@@ -320,8 +320,7 @@ agent_b_update_opeartion_egare_lift(agent_b_draft_t &r,
   agent_b_lift_ctx_t_ c = agent_b_lift_build_(r, st);
   uintlen_t count{};
   const auto &deps = r.imidiate_dependancies_of_def;
-  for (uintlen_t scc_i :
-       r.dependancy_scc_analysis.sccs.node_index_range()) {
+  for (uintlen_t scc_i : r.dependancy_scc_analysis.sccs.node_index_range()) {
     const auto members = r.dependancy_scc_analysis.sccs.get_row_of(scc_i);
     for (uintlen_t pass = 0, passes = 2 * uintlen_t(members.size()) + 8;
          pass <= passes; ++pass) {
@@ -395,15 +394,13 @@ inline agent_b_draw_t_ agent_b_staircase_(uintlen_t m) noexcept {
   out.seeds[0] = agent_b_def_t::make_impure();
   for (uintlen_t i = 1; i < m; ++i) {
     out.rows[size_t(i)] = {i - 1};
-    out.seeds[size_t(i)] =
-        (i & 1) ? agent_b_def_t::make_args_only_added()
-                : agent_b_def_t::make_args_mult_by_consts();
+    out.seeds[size_t(i)] = (i & 1) ? agent_b_def_t::make_args_only_added()
+                                   : agent_b_def_t::make_args_mult_by_consts();
   }
   for (uintlen_t j = 0; j < m; ++j) {
     out.rows[size_t(m + j)] = {1, 1 + j < m ? 1 + j : 1};
-    out.seeds[size_t(m + j)] =
-        (j & 1) ? agent_b_def_t::make_select_merge()
-                : agent_b_def_t::make_polynomial();
+    out.seeds[size_t(m + j)] = (j & 1) ? agent_b_def_t::make_select_merge()
+                                       : agent_b_def_t::make_polynomial();
   }
   return out;
 }
@@ -431,8 +428,7 @@ inline uint64_t agent_b_eager_hops_(agent_b_draft_t &r) noexcept {
       const uintlen_t v = wl.back();
       wl.pop_back();
       ++hops;
-      for (const uintlen_t dep :
-           r.imidiate_dependancies_of_def.get_row_of(v)) {
+      for (const uintlen_t dep : r.imidiate_dependancies_of_def.get_row_of(v)) {
         if (dep >= n || mark[size_t(dep)])
           continue;
         if (r.analysis_of_def[size_t(dep)].is_unreducible())

@@ -684,20 +684,8 @@ template <version_t version_v = version_t{}>
 using traversal_result_t = basic_forest_t<version_v, std::vector<uintlen_t>>;
 
 template <version_t version_v = version_t{}>
-MJZ_CX_FN basic_forest_t<version_v, std::vector<uintlen_t>>
-    make_basic_forest(const auto &range_of_range) noexcept {
-  traversal_result_t<version_v> ret{};
-  if constexpr (requires() {
-                  { range_of_range } -> std::ranges::sized_range;
-                }) {
-    ret.nodes_index.reserve(uintlen_t(std::ranges::size(range_of_range)));
-  }
-
-  uintlen_t accumulate{};
-  for (auto &&range : range_of_range) {
-    accumulate += uintlen_t(std::ranges::distance(range));
-  }
-  ret.edges.reserve(accumulate);
+MJZ_CX_AL_FN void append_basic_forest(traversal_result_t<version_v> &ret,
+                                      auto &&range_of_range) noexcept {
   for (auto &&range : range_of_range) {
     ret.nodes_index.push_back(ret.edges.size());
     if constexpr (requires() {
@@ -720,6 +708,58 @@ MJZ_CX_FN basic_forest_t<version_v, std::vector<uintlen_t>>
       std::ranges::copy(range, std::back_inserter(ret.edges));
     }
   }
+}
+
+template <version_t version_v = version_t{},
+          mutable_index_range_c<version_v> Rt = std::span<const uintlen_t>>
+MJZ_CX_AL_FN pair_t<uintlen_t, uintlen_t>
+    fill_basic_forest(basic_forest_t<version_v, Rt> &pre_uninit_ret,
+                      auto &&range_of_range, uintlen_t node_i = 0,
+                      uintlen_t edge_i = 0) noexcept {
+  auto node_it =
+      std::ranges::begin(pre_uninit_ret.nodes_index) + intlen_t(node_i);
+  auto edge_it = std::ranges::begin(ret.edges) + intlen_t(edge_i);
+  for (auto &&range : range_of_range) {
+    *node_it = +edge_i;
+    (void)++node_it;
+    ++node_i;
+    for (const uintlen_t elem : range) {
+      *edge_it = +elem;
+      (void)++edge_it;
+      ++edge_i;
+    }
+  }
+  return {node_i, edge_i};
+}
+
+template <version_t version_v = version_t{}>
+MJZ_CX_AL_FN pair_t<uintlen_t, uintlen_t>
+    basic_forest_sizes(auto &&range_of_range) noexcept {
+  uintlen_t edge_count{};
+  uintlen_t node_count{};
+  for (auto &&range : range_of_range) {
+    node_count++;
+    edge_count += uintlen_t(std::ranges::distance(range));
+  }
+  return {node_count, edge_count};
+}
+
+template <version_t version_v = version_t{}>
+MJZ_CX_FN basic_forest_t<version_v, std::vector<uintlen_t>>
+    make_basic_forest(const auto &range_of_range) noexcept {
+  auto [node_count, edge_count] = basic_forest_sizes<version_v>(range_of_range);
+  traversal_result_t<version_v> ret{};
+  ret.nodes_index.resize(node_count);
+  ret.edges.resize(edge_count);
+  fill_basic_forest<version_v>(ret, range_of_range);
+  return ret;
+}
+
+template <version_t version_v = version_t{}>
+MJZ_CX_FN basic_forest_t<version_v, std::vector<uintlen_t>>
+    make_basic_forest_pass(auto &&range_of_range) noexcept {
+  traversal_result_t<version_v> ret{};
+  append_basic_forest<version_v>(ret, range_of_range);
   return ret;
 }
 MJZ_CX_FN auto filtered_range_of_range(const auto &range_of_range,
@@ -764,6 +804,105 @@ MJZ_CX_FN edgeless_view_t<version_v> make_edgeless_view_of(
   return make_edgeless_view<version_v>(primary.node_count());
 }
 
+template <bool both_directions, version_t version_v = version_t{},
+          mutable_index_range_c<version_v> zero_init_node_sized_range_t>
+MJZ_CX_AL_FN uintlen_t make_edge_count_setup_inv_csr_nodes_index(
+    zero_init_node_sized_range_t &&zero_init_node_sized_range,
+    const auto &range_of_range, auto &&node_size_callback) noexcept
+  requires requires(uintlen_t node_index, uintlen_t node_edge_count) {
+    {
+      node_size_callback(+node_index, +node_edge_count)
+    } noexcept -> std::same_as<void>;
+  }
+{
+  const uintlen_t node_count =
+      uintlen_t(std::ranges::size(zero_init_node_sized_range));
+  uintlen_t node_counter{};
+  auto it = std::ranges::begin(zero_init_node_sized_range);
+  auto geti = [&it](uintlen_t i) noexcept -> uintlen_t & {
+    return *(it + intlen_t(i));
+  };
+  for (auto &&range : range_of_range) {
+    uintlen_t forward_cnt{};
+    for (uintlen_t edge : range) {
+      if (node_count <= edge)
+        continue;
+      forward_cnt++;
+      ++geti(edge);
+    }
+    if constexpr (both_directions) {
+      geti(node_counter) += forward_cnt;
+    }
+    std::ignore = forward_cnt;
+    node_counter++;
+  }
+  uintlen_t edge_count{};
+  for (const uintlen_t node_index :
+       std::views::iota(uintlen_t(), node_counter)) {
+    const uintlen_t node_edge_index = std::exchange(*it, edge_count);
+    edge_count += node_edge_index;
+    (void)++it;
+    node_size_callback(+node_index, +node_edge_index);
+  }
+  return edge_count;
+}
+
+template <bool both_directions, version_t version_v = version_t{},
+          mutable_index_range_c<version_v> zero_init_edge_sized_range_t,
+          mutable_index_range_c<version_v> setup_inv_csr_node_sized_range_t>
+MJZ_CX_AL_FN void make_edge_count_setup_inv_csr_nodes_index_ends(
+    zero_init_edge_sized_range_t &&zero_init_edge_sized_range,
+    setup_inv_csr_node_sized_range_t &&setup_inv_csr_node_sized_range,
+    const auto &range_of_range, auto &&edge_map_callback,
+    auto &&node_begin_callback, auto &&node_end_callback) noexcept
+  requires requires(uintlen_t edge_index, uintlen_t inv_edge_index,
+                    uintlen_t node_index, uintlen_t edge_count,
+                    uintlen_t node_edge_count) {
+    { node_begin_callback(+node_index) } noexcept -> std::same_as<void>;
+    { node_end_callback(+node_index) } noexcept -> std::same_as<void>;
+
+    requires !both_directions || requires() {
+      {
+        edge_map_callback(+old_edge_index, +edge_index, +inv_edge_index)
+      } noexcept -> std::same_as<void>;
+    };
+    requires both_directions || requires() {
+      {
+        edge_map_callback(+edge_index, +inv_edge_index)
+      } noexcept -> std::same_as<void>;
+    };
+  }
+{
+
+  auto it = std::ranges::begin(setup_inv_csr_node_sized_range);
+  auto geti = [&it](uintlen_t i) noexcept -> uintlen_t & {
+    return *(it + intlen_t(i));
+  };
+  auto getei = [eit = std::ranges::begin(zero_init_edge_sized_range)](
+                   uintlen_t edge) noexcept -> uintlen_t & {
+    return *(eit + intlen_t(edge));
+  };
+  uintlen_t node_index = 0;
+  uintlen_t edge_count = 0;
+  for (auto &&range : range_of_range) {
+    node_begin_callback(+node_index);
+    for (uintlen_t edge : range) {
+      uintlen_t edge_index_ = edge_count++;
+      if (node_count <= edge)
+        continue;
+      uintlen_t edge_inv_index = geti(edge)++;
+      getei(edge_inv_index) = node_index;
+      if constexpr (both_directions) {
+        uintlen_t new_edge_index = geti(node_index)++;
+        getei(new_edge_index) = edge;
+        edge_map_callback(+edge_index_, +new_edge_index, +edge_inv_index);
+      } else {
+        edge_map_callback(+edge_index_, +edge_inv_index);
+      }
+    }
+    node_end_callback(node_index++);
+  }
+}
 template <version_t version_v = version_t{}>
 MJZ_CX_FN traversal_result_t<version_v> make_basic_inv_forest_callbacked(
     const auto &range_of_range, const uintlen_t node_count,
@@ -787,36 +926,14 @@ MJZ_CX_FN traversal_result_t<version_v> make_basic_inv_forest_callbacked(
   traversal_result_t<version_v> ret{};
   ret.nodes_index = std::vector<uintlen_t>(node_count + 1, 0);
   std::span<uintlen_t> nds = std::span(ret.nodes_index).subspan(1);
-  for (auto &&range : range_of_range) {
-    for (uintlen_t edge : range) {
-      if (node_count <= edge)
-        continue;
-      nds[edge]++;
-    }
-  }
-  uintlen_t edge_count{};
-  uintlen_t node_index{};
-  for (uintlen_t &node_edge_index : nds) {
-    node_size_callback(+node_index, +node_edge_index);
-    edge_count += std::exchange(node_edge_index, edge_count);
-    node_index++;
-  }
-  ret.edges = std::vector<uintlen_t>(edge_count, 0);
-  param_callback(+node_count, +edge_count);
-  node_index = 0;
-  edge_count = 0;
-  for (auto &&range : range_of_range) {
-    node_begin_callback(+node_index);
-    for (uintlen_t edge : range) {
-      uintlen_t edge_index_ = edge_count++;
-      if (node_count <= edge)
-        continue;
-      uintlen_t edge_inv_index = nds[edge]++;
-      ret.edges[edge_inv_index] = node_index;
-      edge_map_callback(+edge_index_, +edge_inv_index);
-    }
-    node_end_callback(node_index++);
-  }
+  ret.edges = std::vector<uintlen_t>(
+      make_edge_count_setup_inv_csr_nodes_index<false, version_v>(
+          nds, range_of_range, node_size_callback),
+      uintlen_t());
+  param_callback(+node_count, +uintlen_t(ret.edges.size()));
+  make_edge_count_setup_inv_csr_nodes_index_ends<false, version_v>(
+      ret.edges, nds, range_of_range, edge_map_callback, node_begin_callback,
+      node_end_callback);
   ret.nodes_index.pop_back();
   return ret;
 }
@@ -843,36 +960,14 @@ MJZ_CX_FN basic_forest_t<version_v, std::vector<uintlen_t>>
   traversal_result_t<version_v> ret{};
   ret.nodes_index = std::vector<uintlen_t>(node_count + 1, 0);
   std::span<uintlen_t> nds = std::span(ret.nodes_index).subspan(1);
-
-  uintlen_t node_index{};
-  for (auto &&range : range_of_range) {
-    for (uintlen_t edge : range) {
-      nds[node_index]++;
-      nds[edge]++;
-    }
-    node_index++;
-  }
-  node_index = 0;
-  uintlen_t edge_count{};
-  for (uintlen_t &node_edge_index : nds) {
-    node_size_callback(+node_index, +node_edge_index);
-    edge_count += std::exchange(node_edge_index, edge_count);
-    node_index++;
-  }
-  ret.edges = std::vector<uintlen_t>(edge_count, 0);
-  param_callback(+node_count, +edge_count);
-  node_index = 0;
-  edge_count = 0;
-  for (auto &&range : range_of_range) {
-    for (uintlen_t edge : range) {
-      uintlen_t edge_inv_index = nds[edge]++;
-      ret.edges[edge_inv_index] = node_index;
-      uintlen_t new_edge_index = nds[node_index]++;
-      ret.edges[new_edge_index] = edge;
-      edge_map_callback(edge_count++, +new_edge_index, +edge_inv_index);
-    }
-    node_index++;
-  }
+  ret.edges = std::vector<uintlen_t>(
+      make_edge_count_setup_inv_csr_nodes_index<true, version_v>(
+          nds, range_of_range, node_size_callback),
+      uintlen_t());
+  param_callback(+node_count, +uintlen_t(ret.edges.size()));
+  make_edge_count_setup_inv_csr_nodes_index_ends<true, version_v>(
+      ret.edges, nds, range_of_range, edge_map_callback, dummy_lambda_t{},
+      dummy_lambda_t{});
   ret.nodes_index.pop_back();
   return ret;
 }

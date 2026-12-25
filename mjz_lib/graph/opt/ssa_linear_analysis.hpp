@@ -289,6 +289,8 @@ struct def_linear_analysis_result_t {
   // the 4-section arena : idoms | interval-begin | interval-end | depth
   std::vector<uintlen_t> dominance_data{};
   traversal_result_t<version_v> dominance_forest{};
+  // the max of dominance_depth ( the depth callback 's own byproduct )
+  uintlen_t dominance_max_depth{};
   std::vector<def_t> analysis_of_def{};
   uintlen_t total_update_count{};
   uintlen_t total_nonconst_count{};
@@ -338,7 +340,9 @@ struct def_linear_analysis_result_t {
         dominance_interval_begin(), dominance_interval_end())(dom, sub);
   }
 
-  MJZ_CX_FN void update_dominance_scc_analysis() noexcept {
+  // the dominance half ( the idoms + the forest + the intervals + the
+  // depths + the max -- the seats every face reads )
+  MJZ_CX_FN void update_dominance_analysis() noexcept {
     imidiate_dependants_of_def = imidiate_dependancies_of_def.make_inv();
     dominance_data = calculate_dominators_from_entries<version_v>(
         imidiate_dependants_of_def.node_index_range() |
@@ -349,11 +353,22 @@ struct def_linear_analysis_result_t {
     dominance_data.resize(dominance_data.size() * 4);
     dominance_forest = make_dominator_forest_given_dominators<version_v>(
         immediate_dominators());
-    calculate_dominance_intervals_and_depth_given_dominators_and_forest<
-        version_v>(dominance_interval_begin(), dominance_interval_end(),
-                   dominance_depth(), dominance_forest, immediate_dominators(),
-                   imidiate_dependants_of_def.node_index_range());
+    dominance_max_depth = uintlen_t();
+    calculate_dominance_intervals_given_dominators_and_forest<version_v>(
+        dominance_interval_begin(), dominance_interval_end(), dominance_forest,
+        immediate_dominators(), imidiate_dependants_of_def.node_index_range(),
+        [this](uintlen_t node, uintlen_t depth_, uintlen_t) noexcept {
+          dominance_depth()[node] = depth_;
+          dominance_max_depth =
+              dominance_max_depth < depth_ ? depth_ : dominance_max_depth;
+        },
+        dummy_lambda_t{});
+  }
 
+  // the scc half ( the canon rows + the in-scc dependants -- the
+  // scc-ordered drivers read them ; the sweep face 's own level
+  // discipline replaces the scc order , the 45a4479 seat )
+  MJZ_CX_FN void update_dependancy_scc_analysis() noexcept {
     dependancy_scc_analysis =
         calculate_strongly_connected_components_canon_analysis<version_v>(
             imidiate_dependancies_of_def);
@@ -370,6 +385,11 @@ struct def_linear_analysis_result_t {
                    return +edge.to;
                  });
         }));
+  }
+
+  MJZ_CX_FN void update_dominance_scc_analysis() noexcept {
+    update_dominance_analysis();
+    update_dependancy_scc_analysis();
   }
 
   MJZ_CX_FN def_t get_updated_target(uintlen_t def_index,
@@ -438,8 +458,7 @@ struct def_linear_analysis_result_t {
   MJZ_CX_FN void update_all_copy_targets() noexcept {
     total_nonconst_count = 0;
     uintlen_t sz = imidiate_dependancies_of_def.node_count();
-    asserts(dependancy_scc_analysis.scc_indices_of_node.size() == sz &&
-            dominance_data.size() == sz * 4);
+    asserts(dominance_data.size() == sz * 4);
     for (uintlen_t def_index : imidiate_dependants_of_def.node_index_range()) {
       total_nonconst_count +=
           uintlen_t(!(analysis_of_def[def_index] = get_updated_target(
@@ -551,73 +570,6 @@ struct def_linear_analysis_result_t {
     return true;
   }
 
-  MJZ_CX_FN void update_opeartion_fixpoint() noexcept {
-    uintlen_t sz = imidiate_dependancies_of_def.node_count();
-    asserts(dependancy_scc_analysis.scc_indices_of_node.size() == sz &&
-            dominance_data.size() == sz * 4);
-    // the all-constlike draw : every word is an early-out , the sweep is
-    // a no-op -- the count 's positivity is demanded only where the
-    // walks join ( the 543a209 debug lanes ' seat ) .
-    if (!total_nonconst_count)
-      return;
-    //
-    dominance_data.resize(sz * 7);
-    MJZ_RAII_RELEASE { dominance_data.resize(sz * 4); };
-    ///
-    std::span<uintlen_t> update_count_of_def_and_flag = dominance_span_impl(4);
-    std::span<uintlen_t> heap_storage = dominance_span_impl(5);
-    std::span<uintlen_t> egar_buffer = dominance_span_impl(6);
-    //
-    uintlen_t heap_count{};
-    const auto depth = dominance_depth();
-    auto update_def = [&](uintlen_t def) noexcept {
-      if (!update_operation(def, get_updated_operation_eagar(
-                                     egar_buffer, def, analysis_of_def[def])))
-        return false;
-      uintlen_t &cnt = update_count_of_def_and_flag[def];
-      total_update_count += uintlen_t(!cnt);
-      cnt += 2;
-      return true;
-    };
-    auto update_dominators_first_comp = [&](uintlen_t lhs,
-                                            uintlen_t rhs) noexcept {
-      uintlen_t lhs_update_count_thats_frozen_in_q =
-          update_count_of_def_and_flag[lhs] >> 1;
-      uintlen_t rhs_update_count_thats_frozen_in_q =
-          update_count_of_def_and_flag[rhs] >> 1;
-      return pair_t(lhs_update_count_thats_frozen_in_q, depth[lhs]) >
-             pair_t(rhs_update_count_thats_frozen_in_q, depth[rhs]);
-    };
-    auto heap = [&]() noexcept { return heap_storage.subspan(0, heap_count); };
-    auto push = [&](uintlen_t def) noexcept {
-      auto &flag_ref = update_count_of_def_and_flag[def];
-      if (flag_ref & 1)
-        return;
-      flag_ref |= 1;
-      heap_storage[heap_count++] = def;
-      std::ranges::push_heap(heap(), update_dominators_first_comp);
-    };
-    auto pop = [&]() noexcept {
-      std::ranges::pop_heap(heap(), update_dominators_first_comp);
-      const uintlen_t def = heap_storage[--heap_count];
-      update_count_of_def_and_flag[def] &= uintlen_t(-1) << 1;
-      return def;
-    };
-    for (uintlen_t scc_i : dependancy_scc_analysis.sccs.node_index_range()) {
-      for (uintlen_t def : dependancy_scc_analysis.sccs.get_row_of(scc_i))
-        push(def);
-      while (heap_count) {
-        uintlen_t def = pop();
-        if (!update_def(def))
-          continue;
-        push(def);
-        for (uintlen_t dep :
-             imidiate_dependants_of_def_that_are_in_scc.get_row_of(def))
-          push(dep);
-      };
-    }
-  }
-
   MJZ_CX_FN uintlen_t update_opeartion_egare() noexcept {
     uintlen_t sz = imidiate_dependancies_of_def.node_count();
     asserts(dependancy_scc_analysis.scc_indices_of_node.size() == sz &&
@@ -639,295 +591,6 @@ struct def_linear_analysis_result_t {
         continue;
       total_update_count++;
       count++;
-    }
-    return count;
-  }
-
-  // the memoized walk ( the 111c931 ruling : " consider a def d1 that is
-  // reachable by the set R1 , if we have a def d2 that depends on d1 , and
-  // has THE SAME TARGET , then we are in good shape to join the R1 ! and
-  // skip it " ) -- the popped node with the SAME target rides the SAME
-  // floor as the asking def , so its ( already-computed ) word subsumes
-  // exactly what the descent through it would join -- the cut skips the
-  // re-descent , the shared closures join once per target family .
-  MJZ_CX_FN def_t get_updated_operation_eagar_memo(
-      mutable_index_range_c<version_v> auto &&zero_init_zero_out_buffer,
-      mutable_index_range_c<version_v> auto &&processed_marks,
-      uintlen_t def_index, const def_t old_def) noexcept {
-    def_t cur = old_def;
-    if (cur.is_unreducible_or_alias())
-      return cur;
-    // the count is demanded only where the walk joins : a reached word
-    // is a live word , so the pre-pass count holds ( the all-constlike
-    // seat , the 543a209 debug lanes ) .
-    asserts(!!total_nonconst_count);
-    auto join_arg = [&](uintlen_t arg_index) noexcept {
-      // i think this is uneeded arg_index = get_def_alias(arg_index);
-      if (arg_index == def_index || arg_index == cur.target())
-        return false;
-      const def_t arg = analysis_of_def[arg_index];
-      if (arg.is_unreducible())
-        return false;
-      const op_flag_e op_ = def_t::join_op(cur.op(), arg.op());
-      if (op_ == cur.op())
-        return false;
-      cur.set_op(op_);
-      return true;
-    };
-    auto worklist =
-        basic_once_worklist_t<version_v, decltype(zero_init_zero_out_buffer) &>{
-            zero_init_zero_out_buffer, uintlen_t(), uintlen_t()};
-    worklist.push(def_index);
-    uintlen_t diving_min{};
-    auto def_depth = dominance_depth();
-    if (cur.has_target())
-      diving_min = def_depth[cur.target()];
-    while (!worklist.is_empty()) {
-      uintlen_t arg_index = worklist.pop_next();
-      join_arg(arg_index);
-      if (analysis_of_def[arg_index].has_target() && cur.has_target() &&
-          analysis_of_def[arg_index].target() == cur.target() &&
-          processed_marks[arg_index])
-        continue;
-      for (uintlen_t dep : imidiate_dependancies_of_def.get_row_of(arg_index)) {
-        // 'dep == analysis_of_def[arg_index].target() ||' this  makes the
-        // subgraph not be fully traversed ! the subgraph from (def.target,def)
-        // ( all nodes that are strictly dominated by target can reach def
-        // transitivly as a dependancy  )
-        if (analysis_of_def[dep].is_unreducible() ||
-            def_depth[dep] <= diving_min)
-          continue;
-        worklist.push(dep);
-      }
-    };
-    worklist.clear();
-    return cur;
-  }
-
-  MJZ_CX_FN uintlen_t update_opeartion_egare_memo() noexcept {
-    uintlen_t sz = imidiate_dependancies_of_def.node_count();
-    asserts(dependancy_scc_analysis.scc_indices_of_node.size() == sz &&
-            dominance_data.size() == sz * 4);
-    // the all-constlike draw : every word is an early-out , the sweep is
-    // a no-op -- the count 's positivity is demanded only where the
-    // walks join ( the 543a209 debug lanes ' seat ) .
-    if (!total_nonconst_count)
-      return 0;
-    //
-    dominance_data.resize(sz * 6);
-    MJZ_RAII_RELEASE { dominance_data.resize(sz * 4); };
-    ///
-    std::span<uintlen_t> buffer = dominance_span_impl(4);
-    std::span<uintlen_t> processed_marks = dominance_span_impl(5);
-    uintlen_t count{};
-    for (uintlen_t def : imidiate_dependancies_of_def.node_index_range()) {
-      const bool changed = update_operation(
-          def, get_updated_operation_eagar_memo(buffer, processed_marks, def,
-                                                analysis_of_def[def]));
-      processed_marks[def] = 1;
-      if (!changed)
-        continue;
-      total_update_count++;
-      count++;
-    }
-    return count;
-  }
-
-  // the loop-nested memo driver ( the 8158026 ask : " make the
-  // LOOP-like dominace-driven reachability driven variable analisys
-  // with goal of matching eager's quadratic walks but in lower time
-  // complexity O(nlogn) " -- the 2e4ef5b prescription : the
-  // target->users inverse IS the dominator tree , the memo marks
-  // scheduled by the TREE order ) -- the memo walk ( the same-target
-  // cut , the 111c931 ruling verbatim ) driven by the
-  // dominator-forest POST-ORDER : the pre-order DFS reversed = the
-  // children before the parents , the innermost families ( the
-  // inner loops ) resolved first , the outer walks then meet their
-  // inner families ' final words . the cuts make the target-shared
-  // chains + families walk ONCE ( the probe : the 64-chain 1953 eager
-  // hops vs 62 -- the quadratic prefix walks made linear ) .
-  MJZ_CX_FN uintlen_t update_opeartion_egare_loop() noexcept {
-    uintlen_t sz = imidiate_dependancies_of_def.node_count();
-    asserts(dependancy_scc_analysis.scc_indices_of_node.size() == sz &&
-            dominance_data.size() == sz * 4);
-    // the all-constlike draw : every word is an early-out , the sweep is
-    // a no-op -- the count 's positivity is demanded only where the
-    // walks join ( the 543a209 debug lanes ' seat ) .
-    if (!total_nonconst_count)
-      return 0;
-    //
-    dominance_data.resize(sz * 9);
-    MJZ_RAII_RELEASE { dominance_data.resize(sz * 4); };
-    ///
-    std::span<uintlen_t> buffer = dominance_span_impl(4);
-    std::span<uintlen_t> processed_marks = dominance_span_impl(5);
-    std::span<uintlen_t> visited_marks = dominance_span_impl(6);
-    std::span<uintlen_t> dfs_stack = dominance_span_impl(7);
-    std::span<uintlen_t> pre_order_seq = dominance_span_impl(8);
-    uintlen_t pre_order_cnt{};
-    uintlen_t stack_cnt{};
-    for (uintlen_t root : imidiate_dependancies_of_def.node_index_range()) {
-      if (visited_marks[root])
-        continue;
-      visited_marks[root] = 1;
-      dfs_stack[stack_cnt++] = root;
-      while (stack_cnt) {
-        const uintlen_t node = dfs_stack[--stack_cnt];
-        pre_order_seq[pre_order_cnt++] = node;
-        for (uintlen_t child : dominance_forest.get_row_of(node)) {
-          if (visited_marks[child])
-            continue;
-          visited_marks[child] = 1;
-          dfs_stack[stack_cnt++] = child;
-        }
-      }
-    }
-    uintlen_t count{};
-    for (uintlen_t i = pre_order_cnt; i-- > 0;) {
-      const uintlen_t def = pre_order_seq[i];
-      const bool changed = update_operation(
-          def, get_updated_operation_eagar_memo(buffer, processed_marks, def,
-                                                analysis_of_def[def]));
-      processed_marks[def] = 1;
-      if (!changed)
-        continue;
-      total_update_count++;
-      count++;
-    }
-    return count;
-  }
-
-  // the I0-jump walk ( the 0ff765c ask : " lets say that I0 is the
-  // immidiate dominator of def d0 , in the treversal with IN as our
-  // floor , if we reach d0 for our join operation , here are 2 cases ,
-  // I0==IN : join d0 and dont search its deps . IN dominates I0 , we
-  // join d0 , then enqueue I0 instead of d0's deps . , doing this ,
-  // means that we can make this using dp , becuse resolving I0 becomes
-  // a subtask " ) -- the scc-ordered driver below computes the words
-  // providers-first , so the popped node 's current word already joins
-  // its whole closure below ITS OWN floor : the I0==IN cut is the
-  // same-floor subsumption ( the 111c931 ruling 's geometry , the idom
-  // spelling -- a 1-arg copy 's idom IS its arg , the rule descends
-  // through the copies exactly like the plain walk ) , the
-  // IN-dominates-I0 enqueue is the 9d1c479 band made walkable ( the
-  // closure between the floors rides the idom chain , each chain node
-  // 's word joining its own cone below its own idom , the chain
-  // strictly inside IN 's subtree so the floor holds and the walk
-  // stops at IN ) , the off-branch reached nodes keep the plain
-  // descent . the virtual-root floor ( the ask 's own second half :
-  // " if we have target=invalid , then the treversal just becomes
-  // joining all the transitive dependancies , and by using the SCC
-  // ordering we can do that much easier in order for the nodes " ) is
-  // the unreducible-anchor degenerate -- the live words always carry
-  // real targets , the scc order is the linear sweep there .
-  MJZ_CX_FN def_t get_updated_operation_eagar_dp(
-      mutable_index_range_c<version_v> auto &&zero_init_zero_out_buffer,
-      uintlen_t def_index, const def_t old_def) noexcept {
-    def_t cur = old_def;
-    if (cur.is_unreducible_or_alias())
-      return cur;
-    // the count is demanded only where the walk joins : a reached word
-    // is a live word , so the pre-pass count holds ( the all-constlike
-    // seat , the 543a209 debug lanes ) .
-    asserts(!!total_nonconst_count);
-    auto join_arg = [&](uintlen_t arg_index) noexcept {
-      // i think this is uneeded arg_index = get_def_alias(arg_index);
-      if (arg_index == def_index || arg_index == cur.target())
-        return false;
-      const def_t arg = analysis_of_def[arg_index];
-      if (arg.is_unreducible())
-        return false;
-      const op_flag_e op_ = def_t::join_op(cur.op(), arg.op());
-      if (op_ == cur.op())
-        return false;
-      cur.set_op(op_);
-      return true;
-    };
-    auto worklist =
-        basic_once_worklist_t<version_v, decltype(zero_init_zero_out_buffer) &>{
-            zero_init_zero_out_buffer, uintlen_t(), uintlen_t()};
-    worklist.push(def_index);
-    uintlen_t diving_min{};
-    auto def_depth = dominance_depth();
-    auto idoms = immediate_dominators();
-    if (cur.has_target())
-      diving_min = def_depth[cur.target()];
-    while (!worklist.is_empty()) {
-      uintlen_t arg_index = worklist.pop_next();
-      join_arg(arg_index);
-      if (arg_index == def_index) {
-        for (uintlen_t dep :
-             imidiate_dependancies_of_def.get_row_of(def_index)) {
-          if (analysis_of_def[dep].is_unreducible() ||
-              def_depth[dep] <= diving_min)
-            continue;
-          worklist.push(dep);
-        }
-        continue;
-      }
-      const uintlen_t i0 = idoms[arg_index];
-      if (i0 != arg_index && i0 != uintlen_t(-1) && cur.has_target() &&
-          i0 == cur.target())
-        continue;
-      if (i0 != arg_index && i0 != uintlen_t(-1) && cur.has_target() &&
-          dominates(cur.target(), i0) &&
-          !analysis_of_def[i0].is_unreducible()) {
-        worklist.push(i0);
-        continue;
-      }
-      for (uintlen_t dep : imidiate_dependancies_of_def.get_row_of(arg_index)) {
-        // 'dep == analysis_of_def[arg_index].target() ||' this  makes the
-        // subgraph not be fully traversed ! the subgraph from (def.target,def)
-        // ( all nodes that are strictly dominated by target can reach def
-        // transitivly as a dependancy  )
-        if (analysis_of_def[dep].is_unreducible() ||
-            def_depth[dep] <= diving_min)
-          continue;
-        worklist.push(dep);
-      }
-    };
-    worklist.clear();
-    return cur;
-  }
-
-  // the dp driver ( the 0ff765c ask : " by using the SCC ordering we
-  // can do that much easier in order for the nodes " ) -- the words
-  // computed providers-first ( the scc sweep the fixpoint driver 's
-  // own order ) so the walks read the final words : the cut subsumes ,
-  // the chain nodes ' words cover the bands . the intra-scc members
-  // mutually depend -- the bounded inner repetition is the small
-  // fixpoint ( the levels face 's own valve shape ) .
-  MJZ_CX_FN uintlen_t update_opeartion_egare_dp() noexcept {
-    uintlen_t sz = imidiate_dependancies_of_def.node_count();
-    asserts(dependancy_scc_analysis.scc_indices_of_node.size() == sz &&
-            dominance_data.size() == sz * 4);
-    // the all-constlike draw : every word is an early-out , the sweep is
-    // a no-op -- the count 's positivity is demanded only where the
-    // walks join ( the 543a209 debug lanes ' seat ) .
-    if (!total_nonconst_count)
-      return 0;
-    //
-    dominance_data.resize(sz * 5);
-    MJZ_RAII_RELEASE { dominance_data.resize(sz * 4); };
-    ///
-    std::span<uintlen_t> buffer = dominance_span_impl(4);
-    uintlen_t count{};
-    for (uintlen_t scc_i : dependancy_scc_analysis.sccs.node_index_range()) {
-      const auto members = dependancy_scc_analysis.sccs.get_row_of(scc_i);
-      for (uintlen_t pass = 0, passes = 2 * members.size() + 8; pass <= passes;
-           ++pass) {
-        bool changed = false;
-        for (uintlen_t def : members) {
-          if (!update_operation(def, get_updated_operation_eagar_dp(
-                                         buffer, def, analysis_of_def[def])))
-            continue;
-          total_update_count++;
-          count++;
-          changed = true;
-        }
-        if (!changed)
-          break;
-      }
     }
     return count;
   }
@@ -990,9 +653,9 @@ struct def_linear_analysis_result_t {
   }
 
   // the df driver ( the scc-ordered sweep -- the providers-first canon
-  // rows , the same sweep the fixpoint + the dp faces ride -- + the
-  // intra-scc bounded repetition , the cyclic frontier families ) . NO
-  // scratch sections : the bands climb the idom chains on the fly .
+  // rows -- + the intra-scc bounded repetition , the cyclic frontier
+  // families ) . NO scratch sections : the bands climb the idom chains
+  // on the fly .
   MJZ_CX_FN uintlen_t update_opeartion_egare_df() noexcept {
     uintlen_t sz = imidiate_dependancies_of_def.node_count();
     asserts(dependancy_scc_analysis.scc_indices_of_node.size() == sz &&
@@ -1023,518 +686,6 @@ struct def_linear_analysis_result_t {
     return count;
   }
 
-  // the HLD band lift ( the ssa_comp round 's complexity face promoted ,
-  // the author 's " implement all the preposed optimal algos as member
-  // functions like eger one " ask ) -- the df face 's own band equation (
-  // the 932fa29 ruling ) computed with the idom-tree MACHINERY instead of
-  // the one-step climbs : BINARY LIFTING ( the K-level ancestor table over
-  // the idom forest , anc ( v , h ) in O ( log n ) ) + the HEAVY-LIGHT
-  // DECOMPOSITION ( the idom tree cut into chains , each chain contiguous
-  // in one flat order ) + ONE ITERATIVE SEGMENT TREE of join_op cells over
-  // the flat order ( the join identity = the alias op , join ( alias , x )
-  // = x for every live x -- the band nodes r all reducible-or-alias so the
-  // fold is exact ) -- a band the df face climbs one idom hop at a time (
-  // Theta ( chain ) per band ) becomes O ( log^2 n ) segment cells : the
-  // eager re-walk 's Theta ( subgraph ) per def ( the staircase family 's
-  // Theta ( n^2 ) , judge-checked ) drops to O ( ( n + m ) polylog ) per
-  // sweep pass . the stops r the df face 's own : the unreducible cut
-  // ceiling ( the hop count to the first unreducible runner / the tree
-  // top ) , the word-target clamped when it sits on the arg 's chain (
-  // the lifting location ) , the target-arg empty band ( the parameter
-  // rule ) , the def 's own word never joins ( the join_frontier guard ,
-  // the split around the def 's chain position ) . the driver is the df /
-  // dp faces ' own : the scc-ordered Gauss-Seidel + the intra-scc bounded
-  // repetition ( the cyclic DF'ers , join ( DF-SCC ) = join (
-  // SCC-members ) ) , the live point-updates into the tree .
-  MJZ_CX_FN uintlen_t update_opeartion_egare_hld() noexcept {
-    uintlen_t sz = imidiate_dependancies_of_def.node_count();
-    asserts(dependancy_scc_analysis.scc_indices_of_node.size() == sz &&
-            dominance_data.size() == sz * 4);
-    // the all-constlike draw : every word is an early-out , the sweep is
-    // a no-op -- the count 's positivity is demanded only where the
-    // walks join ( the 543a209 debug lanes ' seat ) .
-    if (!total_nonconst_count)
-      return 0;
-    if (!sz)
-      return 0;
-    // the idom forest ( the self-parent roots at the entries + the
-    // unvisited anchors -- a forest , the depth arithmetic stays local )
-    std::vector<uintlen_t> parent((size_t(sz)));
-    {
-      const std::span<uintlen_t> idoms = immediate_dominators();
-      for (uintlen_t v = 0; v < sz; ++v)
-        parent[size_t(v)] =
-            (idoms[size_t(v)] != uintlen_t(-1) && idoms[size_t(v)] != v)
-                ? idoms[size_t(v)]
-                : v;
-    }
-    // the kids rows + the bfs order ( the roots first , the depths below
-    // them -- MY OWN depths , the roots at 0 , the ancestor arithmetic
-    // alone reads them so the kernel 's virtual-root offset never leaks )
-    std::vector<std::vector<uintlen_t>> kids((size_t(sz)));
-    std::vector<uintlen_t> dep((size_t(sz)), 0);
-    std::vector<uintlen_t> bfs{};
-    {
-      for (uintlen_t v = 0; v < sz; ++v)
-        if (parent[size_t(v)] != v)
-          kids[size_t(parent[size_t(v)])].push_back(v);
-      std::vector<uintlen_t> queue{};
-      for (uintlen_t v = 0; v < sz; ++v)
-        if (parent[size_t(v)] == v)
-          queue.push_back(v);
-      for (std::size_t qi = 0; qi < queue.size(); ++qi) {
-        const uintlen_t v = queue[qi];
-        for (const uintlen_t w : kids[size_t(v)]) {
-          dep[size_t(w)] = dep[size_t(v)] + 1;
-          queue.push_back(w);
-        }
-        bfs.push_back(v);
-      }
-    }
-    // the climb-stop hop counts : the unreducible cut ceiling + the tree
-    // top ( the df face 's own stops , precomputed -- the live roots '
-    // bands join the root itself )
-    std::vector<uintlen_t> stopat((size_t(sz)), 0);
-    for (const uintlen_t v : bfs) {
-      const bool unr = analysis_of_def[size_t(v)].is_unreducible();
-      const uintlen_t stop_next = stopat[size_t(parent[size_t(v)])] + 1;
-      stopat[size_t(v)] =
-          unr ? uintlen_t{}
-              : (parent[size_t(v)] == v ? uintlen_t(1) : stop_next);
-    }
-    // the subtree sizes + the heavy children ( the reverse bfs )
-    std::vector<uintlen_t> heavy((size_t(sz)), uintlen_t(-1));
-    {
-      std::vector<uintlen_t> sub((size_t(sz)), 1);
-      for (std::size_t i = bfs.size(); i-- > 0;) {
-        const uintlen_t v = bfs[i];
-        uintlen_t best = uintlen_t(-1);
-        for (const uintlen_t w : kids[size_t(v)])
-          if (best == uintlen_t(-1) || sub[size_t(best)] < sub[size_t(w)])
-            best = w;
-        heavy[size_t(v)] = best;
-        if (best != uintlen_t(-1))
-          sub[size_t(v)] += sub[size_t(best)];
-      }
-    }
-    // the HLD chains : the flat positions , each chain contiguous ( the
-    // heads at the roots + at the light children )
-    std::vector<uintlen_t> pos((size_t(sz)), 0);
-    std::vector<uintlen_t> head((size_t(sz)), 0);
-    std::vector<uintlen_t> chainpos((size_t(sz)), 0);
-    {
-      std::vector<uint8_t> done((size_t(sz)), 0);
-      std::vector<uintlen_t> stack{};
-      uintlen_t flat = 0;
-      for (uintlen_t v = 0; v < sz; ++v) {
-        if (parent[size_t(v)] != v || done[size_t(v)])
-          continue;
-        stack.push_back(v);
-        while (!stack.empty()) {
-          const uintlen_t h = stack.back();
-          stack.pop_back();
-          if (done[size_t(h)])
-            continue;
-          std::vector<uintlen_t> lights{};
-          uintlen_t cp = 0;
-          for (uintlen_t u = h;; u = heavy[size_t(u)]) {
-            pos[size_t(u)] = flat++;
-            head[size_t(u)] = h;
-            chainpos[size_t(u)] = cp++;
-            done[size_t(u)] = 1;
-            for (const uintlen_t w : kids[size_t(u)])
-              if (w != heavy[size_t(u)])
-                lights.push_back(w);
-            if (heavy[size_t(u)] == uintlen_t(-1))
-              break;
-          }
-          for (std::size_t i = lights.size(); i-- > 0;)
-            stack.push_back(lights[i]);
-        }
-      }
-    }
-    // the binary-lifting ancestor table ( the chain hops answered in
-    // O ( log n ) -- the target-on-chain location + the def 's split )
-    uintlen_t K = 0;
-    while ((uintlen_t(1) << K) < sz + 1)
-      ++K;
-    std::vector<uintlen_t> upk((size_t((K + 1) * sz)), 0);
-    {
-      for (uintlen_t v = 0; v < sz; ++v)
-        upk[size_t(v)] = parent[size_t(v)];
-      for (uintlen_t k = 1; k <= K; ++k)
-        for (uintlen_t v = 0; v < sz; ++v)
-          upk[size_t(k * sz + v)] =
-              upk[size_t((k - 1) * sz + upk[size_t((k - 1) * sz + v)])];
-    }
-    const auto anc = [&](uintlen_t v, uintlen_t h) noexcept {
-      for (uintlen_t k = 0; h; ++k, h >>= 1)
-        if (h & 1u)
-          v = upk[size_t(k * sz + v)];
-      return v;
-    };
-    // the one iterative segment tree of join_op cells over the flat
-    // order ( the leaves = the live words ' ops , the internal cells =
-    // the joined pairs -- the range join [ l , r ) answers a band )
-    std::vector<uintlen_t> tree((size_t(2 * sz)),
-                                uintlen_t(def_t::value_alias_op));
-    {
-      std::vector<uintlen_t> pos2node((size_t(sz)), 0);
-      for (uintlen_t v = 0; v < sz; ++v)
-        pos2node[size_t(pos[size_t(v)])] = v;
-      for (uintlen_t i = 0; i < sz; ++i)
-        tree[size_t(sz + i)] =
-            uintlen_t(analysis_of_def[size_t(pos2node[size_t(i)])].op());
-      for (uintlen_t i = sz; i-- > 1;)
-        tree[size_t(i)] =
-            uintlen_t(def_t::join_op(op_flag_e(tree[size_t(2 * i)]),
-                                     op_flag_e(tree[size_t(2 * i + 1)])));
-    }
-    const auto join2 = [&](uintlen_t a, uintlen_t b) noexcept {
-      return uintlen_t(def_t::join_op(op_flag_e(a), op_flag_e(b)));
-    };
-    const auto range_query = [&](uintlen_t l, uintlen_t r) noexcept {
-      uintlen_t res = uintlen_t(def_t::value_alias_op);
-      for (uintlen_t lo = l + sz, hi = r + sz; lo < hi; lo >>= 1, hi >>= 1) {
-        if (lo & 1u)
-          res = join2(res, tree[size_t(lo++)]);
-        if (hi & 1u)
-          res = join2(res, tree[size_t(--hi)]);
-      }
-      return res;
-    };
-    // the chain-segment fold : the first `cnt` nodes above x ( x
-    // included ) , the light hops between the chains
-    const auto fold_up = [&](uintlen_t x, uintlen_t cnt) noexcept {
-      uintlen_t res = uintlen_t(def_t::value_alias_op);
-      while (cnt) {
-        const uintlen_t inchain = chainpos[size_t(x)];
-        const uintlen_t take = inchain + 1 < cnt ? inchain + 1 : cnt;
-        res = join2(res,
-                    range_query(pos[size_t(x)] + 1 - take, pos[size_t(x)] + 1));
-        cnt -= take;
-        if (!cnt)
-          break;
-        const uintlen_t hop = parent[size_t(head[size_t(x)])];
-        if (hop == head[size_t(x)])
-          break; // the chain head was a tree root -- the band caps here
-        x = hop;
-      }
-      return res;
-    };
-    // the band join for one arg : the df face 's segment , answered with
-    // the tree ( the def 's own word never joins -- the split around the
-    // def 's chain position , the join_frontier guard )
-    const auto band = [&](uintlen_t a, uintlen_t def,
-                          const def_t &word) noexcept {
-      uintlen_t h = stopat[size_t(a)];
-      if (word.has_target()) {
-        const uintlen_t tgt = word.target();
-        if (tgt == a)
-          return uintlen_t(
-              def_t::value_alias_op); // the target-arg : empty band
-        if (tgt < sz && dep[size_t(tgt)] < dep[size_t(a)]) {
-          const uintlen_t delta = dep[size_t(a)] - dep[size_t(tgt)];
-          if (anc(a, delta) == tgt)
-            h = h < delta ? h : delta;
-        }
-      }
-      if (!h)
-        return uintlen_t(def_t::value_alias_op);
-      uintlen_t dd = uintlen_t(-1);
-      if (def < sz && dep[size_t(def)] <= dep[size_t(a)]) {
-        const uintlen_t cand = dep[size_t(a)] - dep[size_t(def)];
-        if (anc(a, cand) == def)
-          dd = cand;
-      }
-      if (dd == uintlen_t(-1) || dd >= h)
-        return fold_up(a, h);
-      uintlen_t res = uintlen_t(def_t::value_alias_op);
-      if (dd)
-        res = join2(res, fold_up(a, dd));
-      if (dd + 1 < h)
-        res = join2(res, fold_up(anc(a, dd + 1), h - dd - 1));
-      return res;
-    };
-    const auto point_update = [&](uintlen_t v, uintlen_t newop) noexcept {
-      uintlen_t i = sz + pos[size_t(v)];
-      tree[size_t(i)] = newop;
-      for (i >>= 1; i; i >>= 1)
-        tree[size_t(i)] = join2(tree[size_t(2 * i)], tree[size_t(2 * i + 1)]);
-    };
-    // the driver : the df / dp faces ' own scc-ordered sweep + the
-    // intra-scc bounded repetition ( the cyclic DF'ers closed
-    // all-around , the live point-updates into the tree )
-    uintlen_t count{};
-    for (uintlen_t scc_i : dependancy_scc_analysis.sccs.node_index_range()) {
-      const auto members = dependancy_scc_analysis.sccs.get_row_of(scc_i);
-      for (uintlen_t pass = 0, passes = 2 * members.size() + 8; pass <= passes;
-           ++pass) {
-        bool changed = false;
-        for (uintlen_t def : members) {
-          if (analysis_of_def[def].is_unreducible_or_alias())
-            continue;
-          const def_t word = analysis_of_def[def];
-          op_flag_e acc = word.op();
-          for (uintlen_t arg : imidiate_dependancies_of_def.get_row_of(def)) {
-            if (arg == def)
-              continue;
-            acc = def_t::join_op(acc, op_flag_e(band(arg, def, word)));
-          }
-          if (acc == word.op())
-            continue;
-          def_t new_def = word;
-          new_def.set_op(acc);
-          if (!update_operation(def, new_def))
-            continue;
-          point_update(def, uintlen_t(acc));
-          total_update_count++;
-          count++;
-          changed = true;
-        }
-        if (!changed)
-          break;
-      }
-    }
-    return count;
-  }
-
-  // the level-shared DP ( the ffc6225 ask : " cant we have a time
-  // complexity smaller than the eger one? in a new function " ) -- the
-  // walk 's floor is the def 's OWN floor held constant through its
-  // whole walk , so the subgraph join decomposes at the FIXED level :
-  // J ( v ) = join ( seed ( v ) , J ( a ) : a in args ( v ) , a
-  // non-barrier , depth ( a ) > lvl ) , the words W ( d ) = J at d 's
-  // own level -- the sibling families SHARE the level words ( the
-  // walk re-traverses every sibling 's closure , the DP joins each
-  // level once ) . the copies r plain DP nodes ( the absorbing op +
-  // the descent through their rows ) .
-  MJZ_CX_FN uintlen_t update_opeartion_egare_levels() noexcept {
-    uintlen_t sz = imidiate_dependancies_of_def.node_count();
-    asserts(dependancy_scc_analysis.scc_indices_of_node.size() == sz &&
-            dominance_data.size() == sz * 4);
-    // the all-constlike draw : every word is an early-out , the sweep is
-    // a no-op -- the count 's positivity is demanded only where the
-    // walks join ( the 543a209 debug lanes ' seat ) .
-    if (!total_nonconst_count)
-      return 0;
-    //
-    dominance_data.resize(sz * 6);
-    MJZ_RAII_RELEASE { dominance_data.resize(sz * 4); };
-    ///
-    std::span<uintlen_t> level_ops = dominance_span_impl(4);
-    std::span<uintlen_t> live_levels = dominance_span_impl(5);
-    const auto depth = dominance_depth();
-    for (uintlen_t def : imidiate_dependancies_of_def.node_index_range()) {
-      if (analysis_of_def[def].is_unreducible_or_alias())
-        continue;
-      const def_t &word = analysis_of_def[def];
-      live_levels[word.has_target() ? depth[word.target()] : uintlen_t()] = 1;
-    }
-    uintlen_t count{};
-    for (uintlen_t lvl = 0; lvl < sz; ++lvl) {
-      if (!live_levels[lvl])
-        continue;
-      for (uintlen_t def : imidiate_dependancies_of_def.node_index_range())
-        level_ops[def] = uintlen_t(analysis_of_def[def].op());
-      for (uintlen_t pass = 0; pass <= 2 * sz + 8; ++pass) {
-        bool changed = false;
-        for (uintlen_t def : imidiate_dependancies_of_def.node_index_range()) {
-          uintlen_t acc = uintlen_t(analysis_of_def[def].op());
-          for (uintlen_t arg : imidiate_dependancies_of_def.get_row_of(def)) {
-            if (arg == def)
-              continue;
-            if (analysis_of_def[arg].is_unreducible())
-              continue;
-            if (depth[arg] <= lvl)
-              continue;
-            acc = uintlen_t(
-                def_t::join_op(op_flag_e(acc), op_flag_e(level_ops[arg])));
-          }
-          if (level_ops[def] != acc) {
-            level_ops[def] = acc;
-            changed = true;
-          }
-        }
-        if (!changed)
-          break;
-      }
-      for (uintlen_t def : imidiate_dependancies_of_def.node_index_range()) {
-        if (analysis_of_def[def].is_unreducible_or_alias())
-          continue;
-        const def_t &word = analysis_of_def[def];
-        const uintlen_t word_lvl =
-            word.has_target() ? depth[word.target()] : uintlen_t();
-        if (word_lvl != lvl)
-          continue;
-        def_t new_def = word;
-        new_def.set_op(op_flag_e(level_ops[def]));
-        if (update_operation(def, new_def)) {
-          total_update_count++;
-          count++;
-        }
-      }
-    }
-    return count;
-  }
-
-  // the binary-lifting band DP ( the comp_C promotion : the hoprace lift
-  // -- the 8158026 ask 's " matching eager's quadratic walks but in
-  // lower time complexity O(nlogn) " + the member-face ask " implement
-  // all the preposed optimal algos as member functions like eger one " )
-  // -- the 932fa29 band model with the climbs made logarithmic : up[ k ]
-  // the idom-ancestor jumps ( the roots + the unvisited self-loop -- the
-  // ancestors r structural , built once ) , seg[ k ] the 2^k-word window
-  // joins , the dead sentinel ( 8 ) marking every window that holds an
-  // unreducible ( the eager walk 's descent-cut mirrored on the climb )
-  // . THE QUERY : the greedy first-bad landing answers the cut depth (
-  // the landed node is the first unreducible up the arg 's chain or the
-  // clean self-idom root -- the band top , joined ) , the word-target
-  // floor + the def hole split the run , the power-of-two windows tile
-  // it -- O ( log band ) per arg . THE TOLL : the segments re-read the
-  // live words every pass ( the words move between the passes -- the
-  // per-pass rebuild honesty ) : O ( N log N ) fills a pass , the sweep
-  // the levels valve shape ( the global bounded repetition , the jacobi
-  // chain closes the join-closure -- the stale-in-pass joins stay under
-  // the true fixpoint , the words land the eager twins ' identical image
-  // , the s101 seat ) .
-  MJZ_CX_FN def_t get_updated_operation_eagar_lift(
-      std::span<uintlen_t> lift_storage, uintlen_t lift_log,
-      uintlen_t def_index, const def_t old_def) noexcept {
-    def_t cur = old_def;
-    if (cur.is_unreducible_or_alias())
-      return cur;
-    // the count is demanded only where the walk joins : a reached word
-    // is a live word , so the pre-pass count holds ( the all-constlike
-    // seat , the 543a209 debug lanes ) .
-    asserts(!!total_nonconst_count);
-    const uintlen_t sz = imidiate_dependancies_of_def.node_count();
-    const auto depth = dominance_depth();
-    constexpr uintlen_t lift_dead_window = 8;
-    auto up_of = [&](uintlen_t k, uintlen_t v) noexcept {
-      return lift_storage[k * sz + v];
-    };
-    auto seg_of = [&](uintlen_t k, uintlen_t v) noexcept {
-      return lift_storage[(lift_log + k) * sz + v];
-    };
-    auto lift_to = [&](uintlen_t v, uintlen_t target_depth) noexcept {
-      uintlen_t rem = depth[v] - target_depth;
-      for (uintlen_t k = lift_log; k-- > 0;)
-        if ((uintlen_t(1) << k) <= rem) {
-          rem -= uintlen_t(1) << k;
-          v = up_of(k, v);
-        }
-      return v;
-    };
-    auto join_run = [&](uintlen_t v, uintlen_t run) noexcept {
-      for (uintlen_t k = lift_log; k-- > 0;)
-        if ((uintlen_t(1) << k) <= run) {
-          run -= uintlen_t(1) << k;
-          cur.set_op(def_t::join_op(cur.op(), op_flag_e(seg_of(k, v))));
-          v = up_of(k, v);
-        }
-    };
-    const uintlen_t stop = cur.has_target() ? cur.target() : uintlen_t(-1);
-    for (uintlen_t arg : imidiate_dependancies_of_def.get_row_of(def_index)) {
-      if (analysis_of_def[arg].is_unreducible())
-        continue; // the cut at the arg itself : the band is empty
-      const uintlen_t hi = depth[arg];
-      uintlen_t runner = arg;
-      for (uintlen_t k = lift_log; k-- > 0;) // the greedy first-bad
-        if (seg_of(k, runner) != lift_dead_window)
-          runner = up_of(k, runner);
-      uintlen_t lo = analysis_of_def[runner].is_unreducible()
-                         ? depth[runner] + 1 // the cut depth
-                         : depth[runner];    // the clean root : the top
-      if (stop != uintlen_t(-1) && depth[stop] <= hi &&
-          lift_to(arg, depth[stop]) == stop && depth[stop] + 1 > lo)
-        lo = depth[stop] + 1; // the floor : strictly below the target
-      if (lo > hi)
-        continue; // the empty band
-      const uintlen_t def_depth = depth[def_index];
-      if (def_depth <= hi && lo <= def_depth &&
-          lift_to(arg, def_depth) == def_index) {
-        // the def hole : the def itself sits mid-band unjoined
-        if (def_depth + 1 <= hi)
-          join_run(lift_to(arg, hi), hi - def_depth);
-        if (lo + 1 <= def_depth)
-          join_run(lift_to(arg, def_depth - 1), def_depth - lo);
-        continue;
-      }
-      join_run(lift_to(arg, hi), hi - lo + 1);
-    }
-    return cur;
-  }
-
-  MJZ_CX_FN uintlen_t update_opeartion_egare_lift() noexcept {
-    uintlen_t sz = imidiate_dependancies_of_def.node_count();
-    asserts(dependancy_scc_analysis.scc_indices_of_node.size() == sz &&
-            dominance_data.size() == sz * 4);
-    // the all-constlike draw : every word is an early-out , the sweep is
-    // a no-op -- the count 's positivity is demanded only where the
-    // walks join ( the 543a209 debug lanes ' seat ) .
-    if (!total_nonconst_count)
-      return 0;
-    //
-    uintlen_t lift_log = 1;
-    while ((uintlen_t(1) << lift_log) < sz)
-      ++lift_log;
-    dominance_data.resize(sz * (4 + 2 * lift_log));
-    MJZ_RAII_RELEASE { dominance_data.resize(sz * 4); };
-    ///
-    std::span<uintlen_t> lift_storage{dominance_data.begin() + sz * 4,
-                                      dominance_data.end()};
-    {
-      // the ancestors : structural , built once ( the roots + the
-      // unvisited self-loop -- the unvisited words r unreducible , the
-      // bands never climb through them )
-      const auto idoms = immediate_dominators();
-      for (uintlen_t v = 0; v < sz; ++v)
-        lift_storage[v] =
-            (idoms[v] != v && idoms[v] != uintlen_t(-1)) ? idoms[v] : v;
-      for (uintlen_t k = 1; k < lift_log; ++k)
-        for (uintlen_t v = 0; v < sz; ++v)
-          lift_storage[k * sz + v] =
-              lift_storage[(k - 1) * sz + lift_storage[(k - 1) * sz + v]];
-    }
-    constexpr uintlen_t lift_dead_window = 8;
-    uintlen_t count{};
-    for (uintlen_t pass = 0, passes = 2 * sz + 8; pass <= passes; ++pass) {
-      // the segments re-read the live words ( the per-pass rebuild -- the
-      // words move between the passes )
-      for (uintlen_t v = 0; v < sz; ++v)
-        lift_storage[lift_log * sz + v] =
-            analysis_of_def[v].is_unreducible()
-                ? lift_dead_window
-                : uintlen_t(analysis_of_def[v].op());
-      for (uintlen_t k = 1; k < lift_log; ++k)
-        for (uintlen_t v = 0; v < sz; ++v) {
-          const uintlen_t low_half = lift_storage[(lift_log + k - 1) * sz + v];
-          const uintlen_t high_half =
-              lift_storage[(lift_log + k - 1) * sz +
-                           lift_storage[(k - 1) * sz + v]];
-          lift_storage[(lift_log + k) * sz + v] =
-              (low_half == lift_dead_window || high_half == lift_dead_window)
-                  ? lift_dead_window
-                  : uintlen_t(def_t::join_op(op_flag_e(low_half),
-                                             op_flag_e(high_half)));
-        }
-      bool changed = false;
-      for (uintlen_t def : imidiate_dependancies_of_def.node_index_range()) {
-        if (!update_operation(
-                def, get_updated_operation_eagar_lift(
-                         lift_storage, lift_log, def, analysis_of_def[def])))
-          continue;
-        total_update_count++;
-        count++;
-        changed = true;
-      }
-      if (!changed)
-        break;
-    }
-    return count;
-  }
-
   template <class R, class seeds_t>
     requires usable_type_range_c<seeds_t, def_t &, version_v>
   MJZ_CX_FN static def_linear_analysis_result_t
@@ -1547,7 +698,7 @@ struct def_linear_analysis_result_t {
                                std::ranges::end(seed_analysis_of_def));
     ret.update_dominance_scc_analysis();
     ret.update_all_copy_targets();
-    ret.update_opeartion_fixpoint();
+    ret.update_opeartion_egare();
     return ret;
   }
 
@@ -1564,70 +715,6 @@ struct def_linear_analysis_result_t {
     ret.update_dominance_scc_analysis();
     ret.update_all_copy_targets();
     ret.update_opeartion_egare();
-    return ret;
-  }
-
-  template <class R, class seeds_t>
-    requires usable_type_range_c<seeds_t, def_t &, version_v>
-  MJZ_CX_FN static def_linear_analysis_result_t
-  make_eager_levels(const graph_ns::basic_forest_t<version_v, R> &args_of_def,
-                    const seeds_t &seed_analysis_of_def) noexcept {
-    def_linear_analysis_result_t ret{};
-    ret.imidiate_dependancies_of_def =
-        make_basic_forest<version_v>(args_of_def.range());
-    ret.analysis_of_def.assign(std::ranges::begin(seed_analysis_of_def),
-                               std::ranges::end(seed_analysis_of_def));
-    ret.update_dominance_scc_analysis();
-    ret.update_all_copy_targets();
-    ret.update_opeartion_egare_levels();
-    return ret;
-  }
-
-  template <class R, class seeds_t>
-    requires usable_type_range_c<seeds_t, def_t &, version_v>
-  MJZ_CX_FN static def_linear_analysis_result_t
-  make_eager_memo(const graph_ns::basic_forest_t<version_v, R> &args_of_def,
-                  const seeds_t &seed_analysis_of_def) noexcept {
-    def_linear_analysis_result_t ret{};
-    ret.imidiate_dependancies_of_def =
-        make_basic_forest<version_v>(args_of_def.range());
-    ret.analysis_of_def.assign(std::ranges::begin(seed_analysis_of_def),
-                               std::ranges::end(seed_analysis_of_def));
-    ret.update_dominance_scc_analysis();
-    ret.update_all_copy_targets();
-    ret.update_opeartion_egare_memo();
-    return ret;
-  }
-
-  template <class R, class seeds_t>
-    requires usable_type_range_c<seeds_t, def_t &, version_v>
-  MJZ_CX_FN static def_linear_analysis_result_t
-  make_eager_loop(const graph_ns::basic_forest_t<version_v, R> &args_of_def,
-                  const seeds_t &seed_analysis_of_def) noexcept {
-    def_linear_analysis_result_t ret{};
-    ret.imidiate_dependancies_of_def =
-        make_basic_forest<version_v>(args_of_def.range());
-    ret.analysis_of_def.assign(std::ranges::begin(seed_analysis_of_def),
-                               std::ranges::end(seed_analysis_of_def));
-    ret.update_dominance_scc_analysis();
-    ret.update_all_copy_targets();
-    ret.update_opeartion_egare_loop();
-    return ret;
-  }
-
-  template <class R, class seeds_t>
-    requires usable_type_range_c<seeds_t, def_t &, version_v>
-  MJZ_CX_FN static def_linear_analysis_result_t
-  make_eager_dp(const graph_ns::basic_forest_t<version_v, R> &args_of_def,
-                const seeds_t &seed_analysis_of_def) noexcept {
-    def_linear_analysis_result_t ret{};
-    ret.imidiate_dependancies_of_def =
-        make_basic_forest<version_v>(args_of_def.range());
-    ret.analysis_of_def.assign(std::ranges::begin(seed_analysis_of_def),
-                               std::ranges::end(seed_analysis_of_def));
-    ret.update_dominance_scc_analysis();
-    ret.update_all_copy_targets();
-    ret.update_opeartion_egare_dp();
     return ret;
   }
 
@@ -1671,96 +758,139 @@ struct def_linear_analysis_result_t {
   // touches ) , the arrival inits scan the args rows ( E ) -- the
   // whole face is O ( 8 * ( N + E ) ) , LINEAR , the constant = the
   // lattice size , vs the eager 's Theta ( N^2 ) closure re-walks .
+  // THE SEATS ( the prune round 's restyle ) : the level rows r the
+  // library 's own inverse CSR ( make_basic_inv_forest -- the buckets-
+  // to-elems direction over the node rows , no hand chains ) : the
+  // arrivals ride depth-1 , the queries ride the word-floor ; the drain
+  // rides the library 's own dedup ring ( basic_dedup_worklist_t -- the
+  // 65fdbdd ask : the flag clears at the pop so the gainers re-enter ,
+  // the in-queue keep their one entry ( the pop reads the grown mask )
+  // , the queue memory drops the 8x slab ) .
+  // the presence fold 's 256-seat join table ( the semilattice laws --
+  // commutative + associative , the s101 vocab pins -- make the fold
+  // order-free , ONE load answers the 8 join_op calls , the 45a4479
+  // seat )
+  struct join_presence_table_t {
+    uintlen_t cells[256]{};
+    constexpr join_presence_table_t() noexcept {
+      for (uintlen_t p = 0; p < 256; ++p) {
+        op_flag_e acc = op_flag_e::impure_or_constlike_op;
+        for (uintlen_t bit = 0; bit < 8; ++bit)
+          if ((p >> bit) & 1u)
+            acc = def_t::join_op(acc, op_flag_e(bit));
+        cells[size_t(p)] = uintlen_t(acc);
+      }
+    }
+  };
+  static constexpr join_presence_table_t join_of_presence{};
+
   MJZ_CX_FN uintlen_t update_opeartion_egare_sweep() noexcept {
     uintlen_t sz = imidiate_dependancies_of_def.node_count();
-    asserts(dependancy_scc_analysis.scc_indices_of_node.size() == sz &&
-            dominance_data.size() == sz * 4);
+    asserts(dominance_data.size() == sz * 4);
     // the all-constlike draw : every word is an early-out , the sweep is
     // a no-op -- the count 's positivity is demanded only where the
     // walks join ( the 543a209 debug lanes ' seat ) .
     if (!total_nonconst_count)
       return 0;
     //
-    dominance_data.resize(sz * 19);
+    // the packed masks : 8 nodes ' 8-bit masks per uintlen_t ( the
+    // fc47d35 ask -- the hottest array 8x denser , one cache line
+    // covers 8x the nodes ) . the forest seats ( the 89c9765 ask ) :
+    // ONE arena hosts the masks + the ring + BOTH forests ' storage --
+    // the resize is the single allocation , the 4 vector allocs of the
+    // 2 inverse builders drop away , the + 1 sentinel tails ride the
+    // forest views
+    const uintlen_t packed = sz / 8 + 1;
+    const uintlen_t forest_rows = dominance_max_depth + 1;
+    dominance_data.resize(sz * 5 + packed + 2 * forest_rows + 2 * sz);
     MJZ_RAII_RELEASE { dominance_data.resize(sz * 4); };
     ///
-    std::span<uintlen_t> masks = dominance_span_impl(4);
-    std::span<uintlen_t> arrived = dominance_span_impl(5);
-    std::span<uintlen_t> arrival_bucket = dominance_span_impl(6);
-    std::span<uintlen_t> arrival_next = dominance_span_impl(7);
-    std::span<uintlen_t> queue =
-        std::span<uintlen_t>(dominance_data).subspan(sz * 8, sz * 9);
-    std::span<uintlen_t> query_bucket = dominance_span_impl(17);
-    std::span<uintlen_t> query_next = dominance_span_impl(18);
+    const std::span<uintlen_t> arena = std::span<uintlen_t>(dominance_data);
+    std::span<uintlen_t> masks = arena.subspan(sz * 4, packed);
+    std::span<uintlen_t> drain_storage = arena.subspan(sz * 4 + packed, sz);
+    basic_dedup_worklist_t<version_v, std::span<uintlen_t> &> drain{
+        drain_storage, uintlen_t(), uintlen_t()};
+    const auto mask_of = [&masks](uintlen_t v) noexcept {
+      return (masks[size_t(v >> 3)] >> ((v & uintlen_t(7)) * 8)) & 255u;
+    };
+    auto or_mask = [&masks](uintlen_t v, const uintlen_t m) noexcept {
+      masks[size_t(v >> 3)] |= m << ((v & uintlen_t(7)) * 8);
+    };
     const auto depth = dominance_depth();
-    // the bucket build : the max depth rides the WHOLE node set ( the
-    // word-targets may sit on barrier nodes too -- the wellspring seats
-    // ) , the arrivals ride depth-1 , the queries ride the word-floor (
-    // the target 's depth , 0 for the targetless words )
-    uintlen_t max_depth{};
-    for (uintlen_t def : imidiate_dependancies_of_def.node_index_range()) {
-      max_depth = max_depth < depth[def] ? depth[def] : max_depth;
+    // the arrival rows : the barriers neither arrive nor query , the
+    // unreachable never enter any region -- the element IS the level
+    const auto arrival_row = [this, &depth](uintlen_t def) noexcept {
       const def_t &word = analysis_of_def[def];
-      if (word.is_unreducible())
-        continue; // the barriers neither arrive nor query
-      if (!depth[def])
-        continue; // the unreachable never enter any region
-      arrival_next[def] = arrival_bucket[depth[def] - 1];
-      arrival_bucket[depth[def] - 1] = def + 1;
-      if (word.is_alias())
-        continue; // the copies arrive + flow , their own words stay
+      if (word.is_unreducible() || !depth[def])
+        return std::views::iota(uintlen_t(), uintlen_t());
+      return std::views::iota(depth[def] - 1, depth[def]);
+    };
+    // the query rows : the copies arrive + flow , their own words stay
+    // -- the element IS the word-floor
+    const auto query_row = [this, &depth](uintlen_t def) noexcept {
+      const def_t &word = analysis_of_def[def];
+      if (word.is_unreducible() || word.is_alias() || !depth[def])
+        return std::views::iota(uintlen_t(), uintlen_t());
       const uintlen_t floor_ =
           word.has_target() ? depth[word.target()] : uintlen_t();
-      query_next[def] = query_bucket[floor_];
-      query_bucket[floor_] = def + 1;
-    }
-    // the sweep itself : L descends , the class- ( L+1 ) arrivals seed
-    // the masks , the drain settles the bit-gain relaxations , the
-    // floor-L queries fold the presences ( the +1 bucket encoding , 0 =
-    // the empty bucket )
+      return std::views::iota(floor_, floor_ + 1);
+    };
+    const auto arrivals_by_level = make_basic_inv_forest_spanned<version_v>(
+        imidiate_dependancies_of_def.node_index_range() |
+            std::views::transform(arrival_row),
+        dominance_max_depth, arena.subspan(sz * 5 + packed, forest_rows),
+        [&](uintlen_t) noexcept {
+          return arena.subspan(sz * 5 + packed + forest_rows, sz);
+        });
+    const auto queries_by_floor = make_basic_inv_forest_spanned<version_v>(
+        imidiate_dependancies_of_def.node_index_range() |
+            std::views::transform(query_row),
+        dominance_max_depth,
+        arena.subspan(sz * 5 + packed + sz + forest_rows, forest_rows),
+        [&](uintlen_t) noexcept {
+          return arena.subspan(sz * 5 + packed + sz + 2 * forest_rows, sz);
+        });
+    // the sweep itself : L descends ( the max rides the depth callback
+    // 's own byproduct -- the 8358c5c + 61f7ac0 asks , no extra pass )
+    // , the class- ( L+1 ) arrivals seed the masks , the drain settles
+    // the bit-gain relaxations , the floor-L queries fold the presences
     uintlen_t count{};
-    uintlen_t head{};
-    uintlen_t tail{};
-    for (uintlen_t lvl = max_depth; lvl-- > 0;) {
-      for (uintlen_t x = arrival_bucket[lvl]; x; x = arrival_next[x - 1]) {
-        arrived[x - 1] = 1;
+    for (uintlen_t lvl = dominance_max_depth; lvl-- > 0;) {
+      for (uintlen_t def : arrivals_by_level.get_row_of(lvl)) {
         // the presence encoding : bit k of the mask ⟺ the op value k
         // occurs in the node 's region-closure ( the 1 << op seeding ,
         // never the raw op value -- the bit k IS the label k )
-        uintlen_t mask_ = uintlen_t(1)
-                          << uintlen_t(analysis_of_def[x - 1].op());
-        for (uintlen_t arg : imidiate_dependancies_of_def.get_row_of(x - 1))
-          if (arrived[arg])
-            mask_ |= masks[arg];
-        masks[x - 1] = mask_;
-        queue[tail++] = x - 1;
+        uintlen_t mask_ = uintlen_t(1) << uintlen_t(analysis_of_def[def].op());
+        for (uintlen_t arg : imidiate_dependancies_of_def.get_row_of(def))
+          mask_ |= mask_of(arg); // the not-yet-arrived read the empty mask
+        or_mask(def, mask_);     // the byte was 0 -- the OR IS the store
+        drain.push(def);
       }
-      while (head != tail) {
-        const uintlen_t v = queue[head++];
-        const uintlen_t mask_ = masks[v];
+      while (!drain.is_empty()) {
+        const uintlen_t v = drain.pop_next();
+        const uintlen_t mask_ = mask_of(v);
         for (uintlen_t user : imidiate_dependants_of_def.get_row_of(v)) {
-          if (!arrived[user])
-            continue; // the shallower users catch up at their own arrival
-          if ((masks[user] | mask_) == masks[user])
+          const uintlen_t cur = mask_of(user);
+          if (!cur)
+            continue; // the shallower + the barriers -- the empty mask IS
+                      // the arrival discipline + the unreducible cut
+          if ((cur | mask_) == cur)
             continue;
-          masks[user] |= mask_;
-          queue[tail++] = user;
+          or_mask(user, mask_);
+          // the dedup ring : the in-queue user keeps its entry ( the pop
+          // reads the grown mask ) , the popped one re-enters
+          drain.push(user);
         }
       }
-      for (uintlen_t d = query_bucket[lvl]; d; d = query_next[d - 1]) {
-        const uintlen_t def = d - 1;
+      for (uintlen_t def : queries_by_floor.get_row_of(lvl)) {
         const def_t &word = analysis_of_def[def];
         // the query presence : the own seed label + the args ' current
         // label sets ( the same 1 << op encoding )
         uintlen_t presence = uintlen_t(1) << uintlen_t(word.op());
         for (uintlen_t arg : imidiate_dependancies_of_def.get_row_of(def))
-          presence |= masks[arg];
-        op_flag_e acc = op_flag_e::impure_or_constlike_op;
-        for (uintlen_t bit = 0; bit < 8; ++bit)
-          if ((presence >> bit) & 1u)
-            acc = def_t::join_op(acc, op_flag_e(bit));
+          presence |= mask_of(arg);
         def_t new_def = word;
-        new_def.set_op(acc);
+        new_def.set_op(op_flag_e(join_of_presence.cells[presence & 255u]));
         if (!update_operation(def, new_def))
           continue;
         total_update_count++;
@@ -1770,6 +900,10 @@ struct def_linear_analysis_result_t {
     return count;
   }
 
+  // the sweep twin ( the same pipeline shape , the LIGHT setup -- the
+  // criterion contract rides it like every eager sibling : the
+  // identical words ) : the level discipline replaces the scc order ,
+  // the scc half rides only the scc-ordered faces ( the 45a4479 ask )
   template <class R, class seeds_t>
     requires usable_type_range_c<seeds_t, def_t &, version_v>
   MJZ_CX_FN static def_linear_analysis_result_t
@@ -1780,44 +914,9 @@ struct def_linear_analysis_result_t {
         make_basic_forest<version_v>(args_of_def.range());
     ret.analysis_of_def.assign(std::ranges::begin(seed_analysis_of_def),
                                std::ranges::end(seed_analysis_of_def));
-    ret.update_dominance_scc_analysis();
+    ret.update_dominance_analysis();
     ret.update_all_copy_targets();
     ret.update_opeartion_egare_sweep();
-    return ret;
-  }
-
-  // the hld twin ( the same pipeline shape , the band-lift sweep in the
-  // make ( ) seat -- the criterion contract rides it like every eager
-  // sibling : the identical words ) .
-  template <class R, class seeds_t>
-    requires usable_type_range_c<seeds_t, def_t &, version_v>
-  MJZ_CX_FN static def_linear_analysis_result_t
-  make_eager_hld(const graph_ns::basic_forest_t<version_v, R> &args_of_def,
-                 const seeds_t &seed_analysis_of_def) noexcept {
-    def_linear_analysis_result_t ret{};
-    ret.imidiate_dependancies_of_def =
-        make_basic_forest<version_v>(args_of_def.range());
-    ret.analysis_of_def.assign(std::ranges::begin(seed_analysis_of_def),
-                               std::ranges::end(seed_analysis_of_def));
-    ret.update_dominance_scc_analysis();
-    ret.update_all_copy_targets();
-    ret.update_opeartion_egare_hld();
-    return ret;
-  }
-
-  template <class R, class seeds_t>
-    requires usable_type_range_c<seeds_t, def_t &, version_v>
-  MJZ_CX_FN static def_linear_analysis_result_t
-  make_eager_lift(const graph_ns::basic_forest_t<version_v, R> &args_of_def,
-                  const seeds_t &seed_analysis_of_def) noexcept {
-    def_linear_analysis_result_t ret{};
-    ret.imidiate_dependancies_of_def =
-        make_basic_forest<version_v>(args_of_def.range());
-    ret.analysis_of_def.assign(std::ranges::begin(seed_analysis_of_def),
-                               std::ranges::end(seed_analysis_of_def));
-    ret.update_dominance_scc_analysis();
-    ret.update_all_copy_targets();
-    ret.update_opeartion_egare_lift();
     return ret;
   }
 };

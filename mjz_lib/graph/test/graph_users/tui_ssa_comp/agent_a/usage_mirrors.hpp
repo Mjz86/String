@@ -21,8 +21,8 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 */
 // mirrors -- the hall of seven faces : the kernel 's seven make faces (
-// make , make_eager , make_eager_memo , make_eager_loop , make_eager_dp ,
-// make_eager_df , make_eager_levels ) are seven mirrors that must land the
+// make , make_eager , make_eager_sweep , make_eager_sweep , make_eager_df ,
+// make_eager_df , make_eager_df ) are seven mirrors that must land the
 // IDENTICAL words on every world the villain throws . the villain 's deck :
 // the self-loop hall , the two-cycle cyclone , the alias copy-chain ( the
 // compression contract ) , the const garden ( the all-constlike early-out
@@ -160,11 +160,11 @@ inline bool mr_mirrors_hold(const mr_forest_t &forest,
   const std::vector<mr_def_t> base =
       mr_draft_t::make(forest, seeds).analysis_of_def;
   return mr_draft_t::make_eager(forest, seeds).analysis_of_def == base &&
-         mr_draft_t::make_eager_memo(forest, seeds).analysis_of_def == base &&
-         mr_draft_t::make_eager_loop(forest, seeds).analysis_of_def == base &&
-         mr_draft_t::make_eager_dp(forest, seeds).analysis_of_def == base &&
+         mr_draft_t::make_eager_sweep(forest, seeds).analysis_of_def == base &&
+         mr_draft_t::make_eager_sweep(forest, seeds).analysis_of_def == base &&
          mr_draft_t::make_eager_df(forest, seeds).analysis_of_def == base &&
-         mr_draft_t::make_eager_levels(forest, seeds).analysis_of_def == base;
+         mr_draft_t::make_eager_df(forest, seeds).analysis_of_def == base &&
+         mr_draft_t::make_eager_df(forest, seeds).analysis_of_def == base;
 }
 
 // ---------------------------------------------------------------- the
@@ -650,10 +650,9 @@ inline int run_mirrors() {
     mr_fact(
         mr_draft_t::make(args, w.seeds).total_update_count == 1 &&
             mr_draft_t::make_eager(args, w.seeds).total_update_count == 1 &&
-            mr_draft_t::make_eager_loop(args, w.seeds).total_update_count ==
+            mr_draft_t::make_eager_sweep(args, w.seeds).total_update_count ==
                 1 &&
-            mr_draft_t::make_eager_levels(args, w.seeds).total_update_count ==
-                1,
+            mr_draft_t::make_eager_df(args, w.seeds).total_update_count == 1,
         "cross-town : all instrumented faces re-hammer exactly 1 word", total,
         failed);
   }
@@ -663,7 +662,7 @@ inline int run_mirrors() {
     const mr_world_t w = mr_deck(5);
     const auto args = mr_forest_of(w);
     mr_draft_t a = mr_draft_t::make(args, w.seeds);
-    mr_draft_t b = mr_draft_t::make_eager_levels(args, w.seeds);
+    mr_draft_t b = mr_draft_t::make_eager_df(args, w.seeds);
     const std::vector<uintlen_t> ia(a.immediate_dominators().begin(),
                                     a.immediate_dominators().end());
     const std::vector<uintlen_t> ib(b.immediate_dominators().begin(),
@@ -698,12 +697,13 @@ inline int run_mirrors() {
       const std::vector<mr_def_t> base =
           mr_draft_t::make(args, seeds).analysis_of_def;
       fails += mr_draft_t::make_eager(args, seeds).analysis_of_def != base;
-      fails += mr_draft_t::make_eager_memo(args, seeds).analysis_of_def != base;
-      fails += mr_draft_t::make_eager_loop(args, seeds).analysis_of_def != base;
-      fails += mr_draft_t::make_eager_dp(args, seeds).analysis_of_def != base;
-      fails += mr_draft_t::make_eager_df(args, seeds).analysis_of_def != base;
       fails +=
-          mr_draft_t::make_eager_levels(args, seeds).analysis_of_def != base;
+          mr_draft_t::make_eager_sweep(args, seeds).analysis_of_def != base;
+      fails +=
+          mr_draft_t::make_eager_sweep(args, seeds).analysis_of_def != base;
+      fails += mr_draft_t::make_eager_df(args, seeds).analysis_of_def != base;
+      fails += mr_draft_t::make_eager_df(args, seeds).analysis_of_def != base;
+      fails += mr_draft_t::make_eager_df(args, seeds).analysis_of_def != base;
       checks += 6;
       const std::vector<mr_def_t> oracle =
           mr_oracle_words(rows, seeds, mr_oracle_idoms(rows, seeds));

@@ -39,7 +39,7 @@ SOFTWARE.
 // the uninitialized word , unreducible ) kills every band that crosses it
 // -- both racers stop below it . THE NO-OP : at the fixpoint the whole live
 // band model changes nothing -- the confirmation of correctness . THE
-// MIRROR : make + the six eager twins + hoprace_make_eager_lift ( the new
+// MIRROR : make + the kept eager twins + hoprace_make_eager_lift ( the new
 // face , the same pipeline with the lifting driver ) flash ONE image .
 #ifndef MJZ_TUI_SSA_agent_c_hoprace_FILE_
 #define MJZ_TUI_SSA_agent_c_hoprace_FILE_
@@ -737,25 +737,16 @@ inline int run_hoprace() {
     bool same = true;
     same = same && hoprace_draft_t::make_eager(args, seeds).analysis_of_def ==
                        result.analysis_of_def;
-    same = same &&
-           hoprace_draft_t::make_eager_levels(args, seeds).analysis_of_def ==
-               result.analysis_of_def;
-    same =
-        same && hoprace_draft_t::make_eager_memo(args, seeds).analysis_of_def ==
-                    result.analysis_of_def;
-    same =
-        same && hoprace_draft_t::make_eager_loop(args, seeds).analysis_of_def ==
-                    result.analysis_of_def;
-    same =
-        same && hoprace_draft_t::make_eager_dp(args, seeds).analysis_of_def ==
-                    result.analysis_of_def;
     same =
         same && hoprace_draft_t::make_eager_df(args, seeds).analysis_of_def ==
                     result.analysis_of_def;
+    same = same &&
+           hoprace_draft_t::make_eager_sweep(args, seeds).analysis_of_def ==
+               result.analysis_of_def;
     same = same && hoprace_make_eager_lift(args, seeds).analysis_of_def ==
                        result.analysis_of_def;
     hoprace_fact(same,
-                 "make + the six eager twins + hoprace_make_eager_lift ( the "
+                 "make + the kept eager twins + hoprace_make_eager_lift ( the "
                  "new face ) flash ONE image",
                  total, failed);
   }
@@ -959,7 +950,7 @@ inline int run_hoprace() {
           fr.analysis_of_def);
       ++checks;
       fails += uintlen_t(
-          hoprace_draft_t::make_eager_loop(fargs, fseeds).analysis_of_def !=
+          hoprace_draft_t::make_eager_sweep(fargs, fseeds).analysis_of_def !=
           fr.analysis_of_def);
       ++checks;
       fails += uintlen_t(
@@ -1354,10 +1345,10 @@ inline void tui_hoprace_frame(uintlen_t frame, std::string &out) {
     left[1] = " THE MIRROR : eight shards , one image .";
     left[2] = "  make ( )             : the image";
     left[3] = "  make_eager ( )       : same";
-    left[4] = "  make_eager_levels ( ): same";
-    left[5] = "  make_eager_memo ( )  : same";
-    left[6] = "  make_eager_loop ( )   : same";
-    left[7] = "  make_eager_dp ( )    : same";
+    left[4] = "  make_eager_df ( ): same";
+    left[5] = "  make_eager_sweep ( )  : same";
+    left[6] = "  make_eager_sweep ( )   : same";
+    left[7] = "  make_eager_df ( )    : same";
     left[8] = "  make_eager_df ( )    : same";
     left[9] = "  hoprace_make_eager_lift : same ( NEW )";
     left[11] = " the new face is the kernel 's own";

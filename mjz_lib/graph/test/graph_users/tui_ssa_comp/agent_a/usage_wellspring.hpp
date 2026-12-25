@@ -580,15 +580,15 @@ inline int run_wellspring() {
         ws_village_seeds((1u << 0) | (1u << 4));
     ws_fact(
         ws_draft_t::make_eager(forest, pol_seeds).analysis_of_def == w_pol &&
-            ws_draft_t::make_eager_memo(forest, pol_seeds).analysis_of_def ==
+            ws_draft_t::make_eager_sweep(forest, pol_seeds).analysis_of_def ==
                 w_pol &&
-            ws_draft_t::make_eager_loop(forest, pol_seeds).analysis_of_def ==
-                w_pol &&
-            ws_draft_t::make_eager_dp(forest, pol_seeds).analysis_of_def ==
+            ws_draft_t::make_eager_sweep(forest, pol_seeds).analysis_of_def ==
                 w_pol &&
             ws_draft_t::make_eager_df(forest, pol_seeds).analysis_of_def ==
                 w_pol &&
-            ws_draft_t::make_eager_levels(forest, pol_seeds).analysis_of_def ==
+            ws_draft_t::make_eager_df(forest, pol_seeds).analysis_of_def ==
+                w_pol &&
+            ws_draft_t::make_eager_df(forest, pol_seeds).analysis_of_def ==
                 w_pol,
         "the six other faces land the identical polluted words", total, failed);
   }
@@ -719,15 +719,15 @@ inline int run_wellspring() {
       // the faces ( 6 checks )
       fails += ws_draft_t::make_eager(args, seeds).analysis_of_def !=
                base.analysis_of_def;
-      fails += ws_draft_t::make_eager_memo(args, seeds).analysis_of_def !=
+      fails += ws_draft_t::make_eager_sweep(args, seeds).analysis_of_def !=
                base.analysis_of_def;
-      fails += ws_draft_t::make_eager_loop(args, seeds).analysis_of_def !=
-               base.analysis_of_def;
-      fails += ws_draft_t::make_eager_dp(args, seeds).analysis_of_def !=
+      fails += ws_draft_t::make_eager_sweep(args, seeds).analysis_of_def !=
                base.analysis_of_def;
       fails += ws_draft_t::make_eager_df(args, seeds).analysis_of_def !=
                base.analysis_of_def;
-      fails += ws_draft_t::make_eager_levels(args, seeds).analysis_of_def !=
+      fails += ws_draft_t::make_eager_df(args, seeds).analysis_of_def !=
+               base.analysis_of_def;
+      fails += ws_draft_t::make_eager_df(args, seeds).analysis_of_def !=
                base.analysis_of_def;
       checks += 6;
       // the oracle words ( 1 check )

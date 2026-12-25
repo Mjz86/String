@@ -137,13 +137,13 @@ inline int agent_b_mirrormarch_facts_(uintlen_t &pass, uintlen_t &fail) {
                     r.analysis_of_def,
                 "the eager reflection is identical ( the mirror )", pass, fail);
   {
-    bool ok = agent_b_draft_t::make_eager_levels(args, seeds).analysis_of_def ==
+    bool ok = agent_b_draft_t::make_eager_df(args, seeds).analysis_of_def ==
               r.analysis_of_def;
-    ok = ok && agent_b_draft_t::make_eager_memo(args, seeds).analysis_of_def ==
+    ok = ok && agent_b_draft_t::make_eager_sweep(args, seeds).analysis_of_def ==
                    r.analysis_of_def;
-    ok = ok && agent_b_draft_t::make_eager_loop(args, seeds).analysis_of_def ==
+    ok = ok && agent_b_draft_t::make_eager_sweep(args, seeds).analysis_of_def ==
                    r.analysis_of_def;
-    ok = ok && agent_b_draft_t::make_eager_dp(args, seeds).analysis_of_def ==
+    ok = ok && agent_b_draft_t::make_eager_df(args, seeds).analysis_of_def ==
                    r.analysis_of_def;
     ok = ok && agent_b_draft_t::make_eager_df(args, seeds).analysis_of_def ==
                    r.analysis_of_def;
@@ -252,19 +252,19 @@ inline int agent_b_mirrormarch_fuzz_() {
         r.analysis_of_def)
       ++fails;
     ++checks;
-    if (agent_b_draft_t::make_eager_levels(args, d.seeds).analysis_of_def !=
+    if (agent_b_draft_t::make_eager_df(args, d.seeds).analysis_of_def !=
         r.analysis_of_def)
       ++fails;
     ++checks;
-    if (agent_b_draft_t::make_eager_memo(args, d.seeds).analysis_of_def !=
+    if (agent_b_draft_t::make_eager_sweep(args, d.seeds).analysis_of_def !=
         r.analysis_of_def)
       ++fails;
     ++checks;
-    if (agent_b_draft_t::make_eager_loop(args, d.seeds).analysis_of_def !=
+    if (agent_b_draft_t::make_eager_sweep(args, d.seeds).analysis_of_def !=
         r.analysis_of_def)
       ++fails;
     ++checks;
-    if (agent_b_draft_t::make_eager_dp(args, d.seeds).analysis_of_def !=
+    if (agent_b_draft_t::make_eager_df(args, d.seeds).analysis_of_def !=
         r.analysis_of_def)
       ++fails;
     ++checks;

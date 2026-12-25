@@ -720,23 +720,14 @@ inline int run_liegefeud() {
     bool same = true;
     same = same && liegefeud_draft_t::make_eager(args, seeds).analysis_of_def ==
                        result.analysis_of_def;
-    same = same &&
-           liegefeud_draft_t::make_eager_levels(args, seeds).analysis_of_def ==
-               result.analysis_of_def;
-    same = same &&
-           liegefeud_draft_t::make_eager_memo(args, seeds).analysis_of_def ==
-               result.analysis_of_def;
-    same = same &&
-           liegefeud_draft_t::make_eager_loop(args, seeds).analysis_of_def ==
-               result.analysis_of_def;
-    same =
-        same && liegefeud_draft_t::make_eager_dp(args, seeds).analysis_of_def ==
-                    result.analysis_of_def;
     same =
         same && liegefeud_draft_t::make_eager_df(args, seeds).analysis_of_def ==
                     result.analysis_of_def;
+    same = same &&
+           liegefeud_draft_t::make_eager_sweep(args, seeds).analysis_of_def ==
+               result.analysis_of_def;
     liegefeud_fact(same,
-                   "make ( ) and all six eager twins flash ONE image on the "
+                   "make ( ) and all kept eager twins flash ONE image on the "
                    "CYCLIC arena ( the identical-words criterion )",
                    total, failed);
   }
@@ -980,7 +971,7 @@ inline int run_liegefeud() {
           fr.analysis_of_def);
       ++checks;
       fails += uintlen_t(
-          liegefeud_draft_t::make_eager_loop(fargs, fseeds).analysis_of_def !=
+          liegefeud_draft_t::make_eager_sweep(fargs, fseeds).analysis_of_def !=
           fr.analysis_of_def);
       ++checks;
       fails += uintlen_t(

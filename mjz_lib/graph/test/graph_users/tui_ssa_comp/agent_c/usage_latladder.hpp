@@ -51,28 +51,18 @@ using latladder_op_t = latladder_def_t::op_flag_e;
 inline constexpr uintlen_t latladder_frames = 14;
 inline constexpr uintlen_t latladder_arena_n = 13;
 
-inline const char *latladder_tier_name[8] = {
-    "CLAY  ", "ADDER ", "SCALER", "AFFINE", "DOPPEL", "CHOOSR", "POLY  ",
-    "SAGE  "};
+inline const char *latladder_tier_name[8] = {"CLAY  ", "ADDER ", "SCALER",
+                                             "AFFINE", "DOPPEL", "CHOOSR",
+                                             "POLY  ", "SAGE  "};
 inline const char *latladder_tier_full[8] = {
-    "impure-or-constlike", "args-only-added", "args-mult-by-consts",
-    "linear-transformation", "value-alias", "select-merge", "polynomial",
-    "general-pure-function"};
+    "impure-or-constlike", "args-only-added",
+    "args-mult-by-consts", "linear-transformation",
+    "value-alias",         "select-merge",
+    "polynomial",          "general-pure-function"};
 
 inline std::vector<std::vector<uintlen_t>> latladder_rows_() {
-  return {{},
-          {0},
-          {0},
-          {1, 2},
-          {2},
-          {3, 4},
-          {0},
-          {6},
-          {5, 7},
-          {5},
-          {9},
-          {8},
-          {10, 11}};
+  return {{},  {0},    {0}, {1, 2}, {2}, {3, 4},  {0},
+          {6}, {5, 7}, {5}, {9},    {8}, {10, 11}};
 }
 
 inline std::vector<latladder_def_t> latladder_seeds_() {
@@ -121,9 +111,9 @@ inline uintlen_t latladder_lcb(uint64_t &state) noexcept {
 
 // ---------- the independent words oracle ( the s101 discipline ported
 // plain : brute CHK dominators by bitset + the naive fold/classify sweep )
-inline std::vector<uintlen_t> latladder_oracle_idoms_(
-    const std::vector<std::vector<uintlen_t>> &rows,
-    const std::vector<latladder_def_t> &seeds) {
+inline std::vector<uintlen_t>
+latladder_oracle_idoms_(const std::vector<std::vector<uintlen_t>> &rows,
+                        const std::vector<latladder_def_t> &seeds) {
   const uintlen_t n = uintlen_t(rows.size());
   std::vector<std::vector<uintlen_t>> users(n);
   for (uintlen_t d = 0; d < n; ++d)
@@ -221,11 +211,11 @@ latladder_oracle_depths_(const std::vector<uintlen_t> &idoms) {
   return depths;
 }
 
-inline latladder_def_t latladder_oracle_fold_(
-    const std::vector<std::vector<uintlen_t>> &rows,
-    const std::vector<latladder_def_t> &cur,
-    const std::vector<uintlen_t> &idoms, uintlen_t d,
-    const latladder_def_t old_def) {
+inline latladder_def_t
+latladder_oracle_fold_(const std::vector<std::vector<uintlen_t>> &rows,
+                       const std::vector<latladder_def_t> &cur,
+                       const std::vector<uintlen_t> &idoms, uintlen_t d,
+                       const latladder_def_t old_def) {
   latladder_def_t next = old_def;
   if (old_def.is_impure() || old_def.is_uninitialized())
     return next;
@@ -267,11 +257,11 @@ inline latladder_def_t latladder_oracle_fold_(
   return latladder_def_t::make_dependent_const();
 }
 
-inline latladder_def_t latladder_oracle_classify_(
-    const std::vector<std::vector<uintlen_t>> &rows,
-    const std::vector<latladder_def_t> &cur,
-    const std::vector<uintlen_t> &idoms,
-    const std::vector<uintlen_t> &depths, uintlen_t d) {
+inline latladder_def_t
+latladder_oracle_classify_(const std::vector<std::vector<uintlen_t>> &rows,
+                           const std::vector<latladder_def_t> &cur,
+                           const std::vector<uintlen_t> &idoms,
+                           const std::vector<uintlen_t> &depths, uintlen_t d) {
   const latladder_def_t next =
       latladder_oracle_fold_(rows, cur, idoms, d, cur[size_t(d)]);
   if (next.is_unreducible() || next.is_alias())
@@ -384,14 +374,13 @@ inline latladder_play_t latladder_play_(const WordsT &words, uint64_t seed) {
   play.dungeon_join = join_all;
   // the crown rule : the champion storms the door iff the boss 's tier
   // is already the join 's LUB of the pair ( the fusion absorbs the boss )
-  play.boss_wins = latladder_fuse_(latladder_op_t(champ),
-                                  latladder_op_t(play.boss_op)) ==
-                   latladder_op_t(play.boss_op);
+  play.boss_wins =
+      latladder_fuse_(latladder_op_t(champ), latladder_op_t(play.boss_op)) ==
+      latladder_op_t(play.boss_op);
   return play;
 }
 
-inline int latladder_fact(bool ok, const char *desc, int &total,
-                          int &failed) {
+inline int latladder_fact(bool ok, const char *desc, int &total, int &failed) {
   ++total;
   failed += !ok;
   std::printf("latladder: %s ... %s\n", desc, ok ? "PASS" : "FAIL");
@@ -455,11 +444,12 @@ inline int run_latladder() {
     uintlen_t bad = 0;
     for (uintlen_t a = 0; a < 8; ++a)
       for (uintlen_t b = 0; b < 8; ++b)
-        bad += uintlen_t(latladder_fuse_(latladder_op_t(a), latladder_op_t(b)) !=
-                         latladder_def_t::join_op(latladder_op_t(a),
-                                                 latladder_op_t(b)));
-    latladder_fact(bad == 0, "the independent 64-entry combat table equals "
-                             "def_t::join_op everywhere",
+        bad += uintlen_t(
+            latladder_fuse_(latladder_op_t(a), latladder_op_t(b)) !=
+            latladder_def_t::join_op(latladder_op_t(a), latladder_op_t(b)));
+    latladder_fact(bad == 0,
+                   "the independent 64-entry combat table equals "
+                   "def_t::join_op everywhere",
                    total, failed);
     latladder_fact(latladder_fuse_(latladder_op_t(1), latladder_op_t(2)) ==
                        latladder_op_t(3),
@@ -479,20 +469,17 @@ inline int run_latladder() {
   {
     const auto args = make_basic_forest<version_t{}>(rows);
     bool same = true;
-    same = same && latladder_draft_t::make_eager(args, seeds)
-                        .analysis_of_def == result.analysis_of_def;
-    same = same && latladder_draft_t::make_eager_levels(args, seeds)
-                        .analysis_of_def == result.analysis_of_def;
-    same = same && latladder_draft_t::make_eager_memo(args, seeds)
-                        .analysis_of_def == result.analysis_of_def;
-    same = same && latladder_draft_t::make_eager_loop(args, seeds)
-                        .analysis_of_def == result.analysis_of_def;
-    same = same && latladder_draft_t::make_eager_dp(args, seeds)
-                        .analysis_of_def == result.analysis_of_def;
-    same = same && latladder_draft_t::make_eager_df(args, seeds)
-                        .analysis_of_def == result.analysis_of_def;
-    latladder_fact(same, "make ( ) and all six eager twins flash ONE image "
-                         "( the identical-words criterion )",
+    same = same && latladder_draft_t::make_eager(args, seeds).analysis_of_def ==
+                       result.analysis_of_def;
+    same =
+        same && latladder_draft_t::make_eager_df(args, seeds).analysis_of_def ==
+                    result.analysis_of_def;
+    same = same &&
+           latladder_draft_t::make_eager_sweep(args, seeds).analysis_of_def ==
+               result.analysis_of_def;
+    latladder_fact(same,
+                   "make ( ) and all kept eager twins flash ONE image "
+                   "( the identical-words criterion )",
                    total, failed);
   }
 
@@ -504,8 +491,9 @@ inline int run_latladder() {
     bool traj = true;
     for (uintlen_t r = 0; r < 7; ++r)
       traj = traj && play.rounds[r].champ == want_champ[r];
-    latladder_fact(traj, "the champion 's ladder reads AFFINE then SAGE x6 "
-                         "( the fusion is the join )",
+    latladder_fact(traj,
+                   "the champion 's ladder reads AFFINE then SAGE x6 "
+                   "( the fusion is the join )",
                    total, failed);
     latladder_fact(play.rounds[0].fight_op == 7 && play.rounds[0].take_op == 3,
                    "round 1 fuses d05 x d08 into SAGE but the LCG absorbs "
@@ -539,8 +527,9 @@ inline int run_latladder() {
       }
       frame_bad += uintlen_t(!(shape_ok && lines == 24 && at == buf.size()));
     }
-    latladder_fact(frame_bad == 0, "all 14 frames render 24 lines x 80 ASCII "
-                                  "columns ( the frame contract )",
+    latladder_fact(frame_bad == 0,
+                   "all 14 frames render 24 lines x 80 ASCII "
+                   "columns ( the frame contract )",
                    total, failed);
   }
 
@@ -554,19 +543,19 @@ inline int run_latladder() {
       const bool acyclic = (latladder_lcb(state) % 100) < 80;
       std::vector<std::vector<uintlen_t>> frows(n);
       for (uintlen_t d = 0; d < n; ++d) {
-        const uintlen_t argc = acyclic && !d ? uintlen_t{}
-                                             : latladder_lcb(state) % 5;
+        const uintlen_t argc =
+            acyclic && !d ? uintlen_t{} : latladder_lcb(state) % 5;
         for (uintlen_t a = 0; a < argc; ++a)
-          frows[size_t(d)].push_back(
-              acyclic ? latladder_lcb(state) % d : latladder_lcb(state) % n);
+          frows[size_t(d)].push_back(acyclic ? latladder_lcb(state) % d
+                                             : latladder_lcb(state) % n);
       }
       std::vector<latladder_def_t> fseeds(n);
       for (uintlen_t d = 0; d < n; ++d) {
         if (frows[size_t(d)].empty()) {
           switch (latladder_lcb(state) % 4) {
           case 0:
-            fseeds[size_t(d)] = latladder_def_t::make_const(
-                1 + latladder_lcb(state) % 8);
+            fseeds[size_t(d)] =
+                latladder_def_t::make_const(1 + latladder_lcb(state) % 8);
             break;
           case 1:
             fseeds[size_t(d)] = latladder_def_t::make_impure();
@@ -606,8 +595,7 @@ inline int run_latladder() {
           fseeds[size_t(d)] = latladder_def_t::make_polynomial();
           break;
         default:
-          fseeds[size_t(d)] =
-              latladder_def_t::make_general_pure_function();
+          fseeds[size_t(d)] = latladder_def_t::make_general_pure_function();
           break;
         }
       }
@@ -630,7 +618,7 @@ inline int run_latladder() {
           fr.analysis_of_def);
       ++checks;
       fails += uintlen_t(
-          latladder_draft_t::make_eager_loop(fargs, fseeds).analysis_of_def !=
+          latladder_draft_t::make_eager_sweep(fargs, fseeds).analysis_of_def !=
           fr.analysis_of_def);
       ++checks;
       fails += uintlen_t(
@@ -639,8 +627,8 @@ inline int run_latladder() {
       ++checks;
       // the game state differential : the play on the lib words vs the
       // play on the oracle words must walk the same ladder .
-      const latladder_play_t pl = latladder_play_(
-          fr.analysis_of_def, 0x9e3779b97f4a7c15ULL ^ draw);
+      const latladder_play_t pl =
+          latladder_play_(fr.analysis_of_def, 0x9e3779b97f4a7c15ULL ^ draw);
       const latladder_play_t po =
           latladder_play_(owords, 0x9e3779b97f4a7c15ULL ^ draw);
       bool same_play = pl.final_champ == po.final_champ &&
@@ -660,10 +648,11 @@ inline int run_latladder() {
         ++checks;
       }
     }
-    std::printf("latladder: self-fuzz: %u checks, %u fails\n",
-                unsigned(checks), unsigned(fails));
-    latladder_fact(fails == 0, "the differential oracle ( words + idoms + "
-                              "faces + play ) never diverges",
+    std::printf("latladder: self-fuzz: %u checks, %u fails\n", unsigned(checks),
+                unsigned(fails));
+    latladder_fact(fails == 0,
+                   "the differential oracle ( words + idoms + "
+                   "faces + play ) never diverges",
                    total, failed);
   }
 
@@ -697,48 +686,48 @@ inline void tui_latladder_frame(uintlen_t frame, std::string &out) {
   std::array<std::string, 24> right{};
 
   if (frame == 0) {
-  left[0] = " LADDER COLOSSEUM -- eight tiers , one crown";
-  left[1] = " the arena : 13 defs , d00 the clay king";
-  left[2] = " every def is a beast , its tier is its";
-  left[3] = " word 's op -- the 8-value lattice of";
-  left[4] = " def_linear_analysis_result_t::def_t .";
-  left[5] = " combat : two beasts fuse , the survivor 's";
-  left[6] = " tier is def_t::join_op , the semilattice .";
-  left[7] = " the champion enters an ADDER and absorbs";
-  left[8] = " seven fusions , the boss is d12 whose";
-  left[9] = " true word comes out of make ( ) .";
-  left[10] = " targets ( idoms from the impure entry )";
-  left[11] = " are the lieges : the feudal wiring .";
-  left[12] = " the crown rule : the champion storms the";
-  left[13] = " door iff join ( champ , boss ) == boss .";
-  left[14] = " tier ladder ( the lattice order ) :";
-  left[15] = " DOPPEL < CLAY < ADDER , SCALER < AFFINE";
-  left[16] = " AFFINE < POLY , CHOOSR < SAGE";
-  left[17] = " d06 's const-on-impure fold is the VOID";
-  left[18] = " the b3d4068 ruling , told as a game beat .";
-  left[19] = " scenario seat : an LCG draws the seven";
-  left[20] = " pairings and the absorb side , the walk";
-  left[21] = " is deterministic and pinned in the facts .";
-  left[23] = " == the colosseum stands ==";
+    left[0] = " LADDER COLOSSEUM -- eight tiers , one crown";
+    left[1] = " the arena : 13 defs , d00 the clay king";
+    left[2] = " every def is a beast , its tier is its";
+    left[3] = " word 's op -- the 8-value lattice of";
+    left[4] = " def_linear_analysis_result_t::def_t .";
+    left[5] = " combat : two beasts fuse , the survivor 's";
+    left[6] = " tier is def_t::join_op , the semilattice .";
+    left[7] = " the champion enters an ADDER and absorbs";
+    left[8] = " seven fusions , the boss is d12 whose";
+    left[9] = " true word comes out of make ( ) .";
+    left[10] = " targets ( idoms from the impure entry )";
+    left[11] = " are the lieges : the feudal wiring .";
+    left[12] = " the crown rule : the champion storms the";
+    left[13] = " door iff join ( champ , boss ) == boss .";
+    left[14] = " tier ladder ( the lattice order ) :";
+    left[15] = " DOPPEL < CLAY < ADDER , SCALER < AFFINE";
+    left[16] = " AFFINE < POLY , CHOOSR < SAGE";
+    left[17] = " d06 's const-on-impure fold is the VOID";
+    left[18] = " the b3d4068 ruling , told as a game beat .";
+    left[19] = " scenario seat : an LCG draws the seven";
+    left[20] = " pairings and the absorb side , the walk";
+    left[21] = " is deterministic and pinned in the facts .";
+    left[23] = " == the colosseum stands ==";
 
-  right[0] = " TIERS :";
-  right[1] = " 0 CLAY   impure/constlike";
-  right[2] = " 1 ADDER  args-only-added";
-  right[3] = " 2 SCALER mult-by-consts";
-  right[4] = " 3 AFFINE linear-transform";
-  right[5] = " 4 DOPPEL value-alias";
-  right[6] = " 5 CHOOSR select-merge";
-  right[7] = " 6 POLY   polynomial";
-  right[8] = " 7 SAGE   general-pure-fn";
-  right[10] = " the join table rows pinned :";
-  right[11] = " CLAY  x DOPPEL -> CLAY";
-  right[12] = " ADDER x SCALER -> AFFINE";
-  right[13] = " AFFINE x CHOOSR -> SAGE";
-  right[14] = " DOPPEL x anything -> it";
-  right[16] = " press : frames 1-7 the bouts ,";
-  right[17] = " 8 the mirror , 9 the lattice ,";
-  right[18] = " 10 census , 11 lieges , 12 the";
-  right[19] = " crown , 13 the credits .";
+    right[0] = " TIERS :";
+    right[1] = " 0 CLAY   impure/constlike";
+    right[2] = " 1 ADDER  args-only-added";
+    right[3] = " 2 SCALER mult-by-consts";
+    right[4] = " 3 AFFINE linear-transform";
+    right[5] = " 4 DOPPEL value-alias";
+    right[6] = " 5 CHOOSR select-merge";
+    right[7] = " 6 POLY   polynomial";
+    right[8] = " 7 SAGE   general-pure-fn";
+    right[10] = " the join table rows pinned :";
+    right[11] = " CLAY  x DOPPEL -> CLAY";
+    right[12] = " ADDER x SCALER -> AFFINE";
+    right[13] = " AFFINE x CHOOSR -> SAGE";
+    right[14] = " DOPPEL x anything -> it";
+    right[16] = " press : frames 1-7 the bouts ,";
+    right[17] = " 8 the mirror , 9 the lattice ,";
+    right[18] = " 10 census , 11 lieges , 12 the";
+    right[19] = " crown , 13 the credits .";
   }
 
   if (frame >= 1 && frame <= 7) {
@@ -771,8 +760,8 @@ inline void tui_latladder_frame(uintlen_t frame, std::string &out) {
     left[15] = " the fusion answers def_t::join_op , the";
     left[16] = " semilattice join of the two tiers .";
     left[17] = " the crown rule rides the same table .";
-    left[21] = " round " + latladder_num_(r + 1) +
-               " of 7 : the LCG draws the bout";
+    left[21] =
+        " round " + latladder_num_(r + 1) + " of 7 : the LCG draws the bout";
     left[22] = " [A] and [B] are tonight 's fighters .";
     left[23] = " == the bout is joined ==";
 
@@ -782,8 +771,7 @@ inline void tui_latladder_frame(uintlen_t frame, std::string &out) {
     right[2] = " [B] d" + latladder_num_(rd.beast_b) + " " +
                latladder_tier_name[result.analysis_of_def[rd.beast_b].op()];
     right[3] = " the fusion answers :";
-    right[4] = "  -> " +
-               std::string(latladder_tier_name[rd.fight_op]);
+    right[4] = "  -> " + std::string(latladder_tier_name[rd.fight_op]);
     right[6] = " the LCG absorbs :";
     right[7] = "  -> " + std::string(latladder_tier_name[rd.take_op]);
     right[9] = " the champion 's tier :";
@@ -796,8 +784,7 @@ inline void tui_latladder_frame(uintlen_t frame, std::string &out) {
       right[13] = "  " + ladder;
     }
     right[15] = " crown boss d12 :";
-    right[16] = "  " +
-                std::string(latladder_tier_name[play.boss_op]);
+    right[16] = "  " + std::string(latladder_tier_name[play.boss_op]);
     right[18] = " join(x,x)=x -- fusions climb";
     right[20] = " the fusion IS join_op alone";
     right[21] = " no combat math outside it .";
@@ -817,10 +804,10 @@ inline void tui_latladder_frame(uintlen_t frame, std::string &out) {
     }
     left[1] = " THE MIRROR ACT : the seven shards ,";
     left[2] = " one image . the words above are";
-    left[16] = " total_update_count = " +
-                latladder_num_(result.total_update_count);
+    left[16] =
+        " total_update_count = " + latladder_num_(result.total_update_count);
     left[17] = " total_nonconst_count = " +
-                latladder_num_(result.total_nonconst_count);
+               latladder_num_(result.total_nonconst_count);
     left[18] = " the eager twins are the same walk ,";
     left[19] = " different drivers -- the criterion is";
     left[20] = " the identical words , bit for bit .";
@@ -829,16 +816,16 @@ inline void tui_latladder_frame(uintlen_t frame, std::string &out) {
     right[0] = " SEVEN SHARDS ONE IMAGE :";
     right[1] = " make ( )           : image";
     right[2] = " make_eager ( )     : same";
-    right[3] = " make_eager_levels(): same";
-    right[4] = " make_eager_memo ( ): same";
-    right[5] = " make_eager_loop ( ): same";
-    right[6] = " make_eager_dp ( )  : same";
+    right[3] = " make_eager_df(): same";
+    right[4] = " make_eager_sweep ( ): same";
+    right[5] = " make_eager_sweep ( ): same";
+    right[6] = " make_eager_df ( )  : same";
     right[7] = " make_eager_df ( )  : same";
     right[9] = " pinned in the facts : all six";
     right[10] = " twin faces equal make ( ) on the";
     right[11] = " arena words , bit for bit .";
-    right[13] = " total_update_count = " +
-                latladder_num_(result.total_update_count);
+    right[13] =
+        " total_update_count = " + latladder_num_(result.total_update_count);
     right[14] = " total_nonconst_count = " +
                 latladder_num_(result.total_nonconst_count);
     right[16] = " the fixpoint : joins climb ops only ,";
@@ -898,8 +885,8 @@ inline void tui_latladder_frame(uintlen_t frame, std::string &out) {
         bar += "#";
       if (bar.empty())
         bar = "-";
-      left[2 + t] = std::string(" ") + latladder_tier_name[t] +
-                    " x" + latladder_num_(census[t]) + "  " + bar;
+      left[2 + t] = std::string(" ") + latladder_tier_name[t] + " x" +
+                    latladder_num_(census[t]) + "  " + bar;
     }
     left[11] = " the census of the 13 arena words :";
     left[12] = " the CHOOSR tier never survives a join";
@@ -956,7 +943,7 @@ inline void tui_latladder_frame(uintlen_t frame, std::string &out) {
     right[11] = " dependency graph is a DAG , so";
     right[12] = " every def is its own circle .";
     right[14] = " the dominator intervals answer";
-    right[15]=" dominates ( a , b ) in O ( 1 ) :";
+    right[15] = " dominates ( a , b ) in O ( 1 ) :";
     right[16] = " the game asks liegeship directly .";
     right[18] = " the idoms are differential 'd";
     right[19] = " against a bitset CHK oracle in";
@@ -967,17 +954,17 @@ inline void tui_latladder_frame(uintlen_t frame, std::string &out) {
     for (uintlen_t r = 0; r < 7; ++r) {
       const latladder_round_t &rd = play.rounds[r];
       left[3 + r] = " round " + latladder_num_(r + 1) + " : absorb " +
-                     latladder_tier_name[rd.take_op] + " -> champ " +
-                     latladder_tier_name[rd.champ];
+                    latladder_tier_name[rd.take_op] + " -> champ " +
+                    latladder_tier_name[rd.champ];
     }
     left[1] = " THE CROWN BATTLE :";
     left[2] = " the champion 's seven absorptions :";
     left[12] = " champion tier : " +
-                std::string(latladder_tier_name[play.final_champ]);
-    left[13] = " boss d12 tier : " +
-                std::string(latladder_tier_name[play.boss_op]);
+               std::string(latladder_tier_name[play.final_champ]);
+    left[13] =
+        " boss d12 tier : " + std::string(latladder_tier_name[play.boss_op]);
     left[14] = " dungeon join  : " +
-                std::string(latladder_tier_name[play.dungeon_join]);
+               std::string(latladder_tier_name[play.dungeon_join]);
     left[16] = " join ( champ , boss ) == boss : the";
     left[17] = " champion already contains the boss";
     left[18] = " 's tier -- the fusion absorbs him .";

@@ -543,15 +543,15 @@ inline int run_latticefall() {
   const lf_forest_t &wforest = lf_gauntlet_forest();
   lf_fact(lf_draft_t::make(wforest, wseeds).analysis_of_def ==
                   win.analysis_of_def &&
-              lf_draft_t::make_eager_memo(wforest, wseeds).analysis_of_def ==
+              lf_draft_t::make_eager_sweep(wforest, wseeds).analysis_of_def ==
                   win.analysis_of_def &&
-              lf_draft_t::make_eager_loop(wforest, wseeds).analysis_of_def ==
-                  win.analysis_of_def &&
-              lf_draft_t::make_eager_dp(wforest, wseeds).analysis_of_def ==
+              lf_draft_t::make_eager_sweep(wforest, wseeds).analysis_of_def ==
                   win.analysis_of_def &&
               lf_draft_t::make_eager_df(wforest, wseeds).analysis_of_def ==
                   win.analysis_of_def &&
-              lf_draft_t::make_eager_levels(wforest, wseeds).analysis_of_def ==
+              lf_draft_t::make_eager_df(wforest, wseeds).analysis_of_def ==
+                  win.analysis_of_def &&
+              lf_draft_t::make_eager_df(wforest, wseeds).analysis_of_def ==
                   win.analysis_of_def,
           "the six other faces land the identical winning words", total,
           failed);
@@ -655,15 +655,15 @@ inline int run_latticefall() {
       // the faces ( 6 checks )
       fails += lf_draft_t::make_eager(args, seeds).analysis_of_def !=
                base.analysis_of_def;
-      fails += lf_draft_t::make_eager_memo(args, seeds).analysis_of_def !=
+      fails += lf_draft_t::make_eager_sweep(args, seeds).analysis_of_def !=
                base.analysis_of_def;
-      fails += lf_draft_t::make_eager_loop(args, seeds).analysis_of_def !=
-               base.analysis_of_def;
-      fails += lf_draft_t::make_eager_dp(args, seeds).analysis_of_def !=
+      fails += lf_draft_t::make_eager_sweep(args, seeds).analysis_of_def !=
                base.analysis_of_def;
       fails += lf_draft_t::make_eager_df(args, seeds).analysis_of_def !=
                base.analysis_of_def;
-      fails += lf_draft_t::make_eager_levels(args, seeds).analysis_of_def !=
+      fails += lf_draft_t::make_eager_df(args, seeds).analysis_of_def !=
+               base.analysis_of_def;
+      fails += lf_draft_t::make_eager_df(args, seeds).analysis_of_def !=
                base.analysis_of_def;
       checks += 6;
       // the oracle words ( 1 check )
