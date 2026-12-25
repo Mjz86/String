@@ -559,7 +559,7 @@ def run_selftest(iters):
 
 def main(argv):
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    p.add_argument("--nodes", type=int, default=14)
+    p.add_argument("--nodes", type=int, default=32)
     p.add_argument("--dominance", type=float, default=0.6)
     p.add_argument("--backedge", type=float, default=0.2)
     p.add_argument("--seed", type=int, default=0)

@@ -30,6 +30,7 @@ SOFTWARE.
 #include "csr.hpp"
 #include "dom_dominators.hpp"
 #include "search_dominance_intervals.hpp"
+#include "../restricted_arguments.hpp"
 MJZ_EXPORT
 //
 namespace mjz::graph_ns {
@@ -230,6 +231,7 @@ struct def_linear_analysis_result_t {
       return equivalent(is_in_class(op_class), subclass || op_class == op());
     }
 
+  public:
     MJZ_CX_FN static op_flag_e join_lattice(uint8_t lattice) noexcept {
       return make_static_data([]() noexcept {
         std::array<op_flag_e, 256> ret{};
@@ -597,7 +599,7 @@ struct def_linear_analysis_result_t {
     auto lattice_join = [&](uintlen_t def_index,
                             const uint8_t joinee) noexcept {
       packed_lattice_masks[def_index / sizeof(uintlen_t)] |=
-          joinee << ((def_index % sizeof(uintlen_t)) * 8);
+          uintlen_t(joinee) << ((def_index % sizeof(uintlen_t)) * 8);
 
       inspect_change_q.push(def_index);
     };
