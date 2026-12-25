@@ -854,6 +854,10 @@ class Options:
     tui: bool = False            # the 62ae619 ask : the interactive menu seat
     no_installdeps: bool = False  # the 94508a6 ask : --setup skips the lanes
     installdeps: bool = False    # the 94508a6 ask : --run installs first
+    auto_backup: int = None       # the d50141a + 4ea67a6 asks : the interval door ( on at <secs> / the standing loop 's re-time )
+    auto_backup_start: bool = False   # the 4ea67a6 ask : ON per session ( the 1-min default )
+    auto_backup_finish: bool = False  # the 4ea67a6 ask : OFF per session ( the flag file deleted + the loop killed )
+    auto_backup_loop: int = None     # INTERNAL : the detached loop 's own door ( the spawn seat 's child , never typed )
 
     @property
     def pair(self):
@@ -2235,7 +2239,10 @@ class CommitProtocol:
         THE 168e16e REVIEW : the vehicle lands ATOMIC ( the tmp +
         os.replace spell ) -- a crash mid-walk never leaves a HALF zip
         masquerading as the recovery vehicle"""
-        tmp = out_path.with_suffix(".zip.tmp")
+        # the pid-suffixed tmp ( the 4ea67a6 round 's guard ) : the
+        # auto-backup loop child + the dom 's own commit may zip the SAME
+        # sha in PAR -- one shared tmp name would interleave
+        tmp = out_path.with_name("%s.%d.tmp" % (out_path.name, os.getpid()))
         with zipfile.ZipFile(tmp, "w", zipfile.ZIP_DEFLATED) as zf:
             for root, dirs, files in os.walk(self.repo):
                 dirs.sort()
@@ -2729,6 +2736,8 @@ TASKS_FILE = Path(__file__).resolve().parent / "cmd.session.context.json"  # the
 CONTEXT_FILE = Path(__file__).resolve().parent / "cmd.context.json"  # the 5df9796 ask : the PERSISTENT cross-session store ( the notes ) -- NOT gitignored
 BG_LOG = Path(__file__).resolve().parent / "bg.log"  # the b3a5dd1 ask : the detached lane 's log
 BG_PID = Path(__file__).resolve().parent / "bg.pid"  # the b3a5dd1 ask : the detached lane 's pid
+AUTO_FLAG = Path(__file__).resolve().parent / "backup.cmd.session.context.json"  # the 4ea67a6 ask : the SHARED auto-backup flag file ( the author 's own name -- the *.session.context.json ignore glob catches it )
+AUTO_BACKUP_LOG = Path(__file__).resolve().parent / "auto_backup.log"  # the 4ea67a6 ask : the detached loop 's own record ( gitignored like bg.log -- the detached child never races the dom 's cmd.log )
 
 
 def session_saw(key, value=None):
@@ -2874,6 +2883,186 @@ class BgSeat:
         if opts.bg is not None:
             return self.spawn(opts.bg, cwd=opts.cwd)
         return self.tail()
+
+
+class AutoBackupSeat:
+    """THE d50141a + 55f7343 + b6b4c81 + 56532a7 + 4ea67a6 ASKS ( the
+    auto backup ) : the DETACHED interval zipper over the standing
+    backup pattern . THE ASK 's OWN SHAPE : ` --auto-backup=<secs> ` the
+    interval door , ` --auto-backup-start ` / ` --auto-backup-finish ` the
+    per-session on/off , the SHARED FLAG FILE backup.cmd.session.
+    context.json in graph/test ( the author 's own name -- the
+    *.session.context.json ignore glob catches it ) the channel with the
+    detached loop , DELETING the file stops the loop ( the watcher exits
+    at the tick ) , the DEFAULT on the startup = 1 minute , + EVERY
+    command checks the file 's pid -- the file standing + the loop dead
+    = the SILENT relaunch ( the box-recycled loop rides again ) . THE
+    ZIP : the standing _single_archive pattern ( the newest
+    <name>_<sha>_backup.zip per repo key + the sweep ) ; the loop 's
+    record lands auto_backup.log only ( gitignored like bg.log -- the
+    detached child never races the dom 's cmd.log )"""
+
+    DEFAULT_SECS = 60   # the ask : " autobackup of 1 min interval the deafult on startup "
+
+    def __init__(self, console, log):
+        self.console = console
+        self.log = log
+
+    # ---- the shared flag file ( the channel )
+
+    def _read(self):
+        try:
+            data = json.loads(AUTO_FLAG.read_text(encoding="utf-8"))
+            if isinstance(data, dict):
+                return data
+        except Exception:
+            pass
+        return None
+
+    def _write_flag(self, pid, interval):
+        """the channel write , atomic ( a half file never decides a
+        relaunch )"""
+        payload = {"pid": pid, "interval": interval, "repo": str(REPO),
+                   "stamp": time.strftime("%Y-%m-%d %H:%M:%S")}
+        tmp = AUTO_FLAG.with_suffix(".json.tmp")
+        tmp.write_text(json.dumps(payload, ensure_ascii=False, indent=1),
+                       encoding="utf-8")
+        os.replace(tmp, AUTO_FLAG)
+
+    @staticmethod
+    def _alive(pid):
+        """the pid 's liveness -- /proc + the cmdline marker ( a RECYCLED
+        pid answering ' alive ' is the quiet lie this kills )"""
+        try:
+            cmd = Path("/proc/%d/cmdline" % pid).read_bytes().decode(
+                "utf-8", "replace")
+            return "auto-backup-loop" in cmd
+        except Exception:
+            return False
+
+    # ---- the seats
+
+    def spawn(self, interval, quiet=False):
+        """the detached loop child ( its own session -- it survives the
+        command that spawned it ; the log truncated per spawn , the
+        bg.log pattern )"""
+        out = open(AUTO_BACKUP_LOG, "wb")
+        proc = subprocess.Popen(
+            [sys.executable, str(Path(__file__).resolve()),
+             "--auto-backup-loop=%d" % interval],
+            stdout=out, stderr=subprocess.STDOUT, start_new_session=True,
+            cwd=str(REPO))
+        out.close()
+        self._write_flag(proc.pid, interval)
+        if not quiet:
+            self.console.line("auto-backup : on ( %ds , pid %d )"
+                               % (interval, proc.pid))
+            self.console.meta("( the flag file backup.cmd.session.context"
+                              ".json -- deleting it stops the loop )")
+        self.log.append("auto-backup %d | %ds detached"
+                       % (proc.pid, interval))
+        return proc.pid
+
+    def check(self):
+        """THE ASK 's pid seat : EVERY command -- the flag file standing +
+        the loop dead = the SILENT relaunch ( the log-only line , the
+        console stays quiet )"""
+        data = self._read()
+        if data is None:
+            return None
+        pid = data.get("pid")
+        interval = data.get("interval") or self.DEFAULT_SECS
+        if pid and self._alive(pid):
+            return pid
+        self.spawn(int(interval), quiet=True)
+        self.log.append("auto-backup | relaunched silently ( the tag stood "
+                        ", the loop was dead )")
+        return None
+
+    def set_interval(self, secs):
+        """the --auto-backup=<secs> door : off answers ON at the interval ,
+        on answers the re-time ( the standing loop adopts the file 's
+        interval at its next tick -- the rewrite IS the whole protocol )"""
+        data = self._read()
+        pid = data.get("pid") if data else None
+        if pid and self._alive(pid):
+            self._write_flag(pid, secs)
+            self.console.line("auto-backup : re-timed %ds ( the loop adopts "
+                              "at the next tick )" % secs)
+            self.log.append("auto-backup | re-timed %ds" % secs)
+            return 0
+        self.spawn(secs)
+        return 0
+
+    def start(self):
+        """the --auto-backup-start door : ON per session ( the 1-min
+        default ; a standing flag file keeps its own interval -- the
+        box-reset survivor )"""
+        data = self._read()
+        if data is not None:
+            pid = data.get("pid")
+            interval = int(data.get("interval") or self.DEFAULT_SECS)
+            if pid and self._alive(pid):
+                self.console.line("auto-backup : already on ( %ds )" % interval)
+                return 0
+            self.spawn(interval)
+            return 0
+        self.spawn(self.DEFAULT_SECS)
+        return 0
+
+    def stop(self, note=""):
+        """the --auto-backup-finish door : the DELETE IS the stop ( the
+        ask 's own mechanism -- the watcher exits at its next tick ) ;
+        the pid dies now ( the prompt close , never the interval-long
+        tail )"""
+        data = self._read()
+        pid = data.get("pid") if data else None
+        try:
+            AUTO_FLAG.unlink()
+        except FileNotFoundError:
+            pass
+        if pid:
+            try:
+                os.kill(pid, signal.SIGTERM)
+            except (ProcessLookupError, PermissionError):
+                pass
+        self.console.line("auto-backup : off%s" % note)
+        self.log.append("auto-backup | off ( the flag file deleted )")
+        return 0
+
+    def loop(self, interval):
+        """THE DETACHED LOOP ( the --auto-backup-loop internal door -- the
+        spawn seat 's child ) : sleep the interval , re-read the channel
+        ( gone = STOP -- the ask 's delete mechanism ; a newer pid = the
+        seat changed hands -- the older loop exits ; a new interval = the
+        re-time ) , then the standing zip ( _single_archive : the newest
+        backup per repo key + the sweep ) ; the record lands
+        auto_backup.log only ( never cmd.log -- the dom 's log is the
+        dom 's )"""
+        mine = os.getpid()
+        while True:
+            time.sleep(interval)
+            data = self._read()
+            if data is None:
+                print("( the flag file gone -- the loop exits )", flush=True)
+                return 0
+            if data.get("pid") != mine:
+                print("( a newer loop owns the seat -- pid %s -- this one "
+                      "exits )" % data.get("pid"), flush=True)
+                return 0
+            if data.get("interval") and int(data["interval"]) != interval:
+                interval = int(data["interval"])
+                print("( re-timed : %ds )" % interval, flush=True)
+            sha = git(REPO, "rev-parse", "--short", "HEAD").stdout.strip()
+            if not sha:
+                print("( no HEAD -- the tick skips )", flush=True)
+                continue
+            protocol = CommitProtocol(REPO, Console(), NullCommandLog())
+            try:
+                protocol._single_archive(sha, quiet_ls=True)
+            except Exception as exc:
+                print("( the tick FAILED : %s -- the loop rides on )" % exc,
+                      flush=True)
 
 
 class TaskSeat:
@@ -3276,6 +3465,7 @@ class App:
         self.upstream = Upstream(REPO, self.console, self.log)
         self.fleet = Fleet(self.console, self.log, self.upstream)
         self.protocol = CommitProtocol(REPO, self.console, self.log)
+        self.autobackup = AutoBackupSeat(self.console, self.log)
 
     # ---- the open seats
 
@@ -3338,9 +3528,15 @@ class App:
                         "upstream pulled )")
         if not opts.no_important:
             self.print_important()
-        return SetupLanes(self.console, self.log,
-                          toolchain=toolchain_dir(opts.toolchain),
-                          install=not opts.no_installdeps).run()
+        rc = SetupLanes(self.console, self.log,
+                        toolchain=toolchain_dir(opts.toolchain),
+                        install=not opts.no_installdeps).run()
+        # THE 4ea67a6 ASK : the default ON at the startup -- the 1-min
+        # auto-backup ( a standing flag file keeps its interval -- the
+        # box-reset survivor ; the pid check above already relaunched a
+        # dead loop )
+        self.autobackup.start()
+        return rc
 
     def print_important(self):
         """the d5f2b0b ask : --setup prints IMPORTANT.md to the console BY
@@ -3385,6 +3581,11 @@ class App:
         self.log.append("--finish : the seat opens ( the log first , the "
                         "commands follow , the commit + the upstream check "
                         "after everything )")
+        # THE 4ea67a6 ASK 's per-session scope : the session ends -- the
+        # seat stops BEFORE the final refresh + the union delivery ( no
+        # detached writer rides the delivery ) ; --setup restarts it at
+        # the next open
+        self.autobackup.stop(" -- the session ends")
         if opts.run:
             self.fleet.run(opts.run, opts)
         if opts.message is not None:
@@ -3614,6 +3815,15 @@ class App:
         : the detached lane ( see BgSeat )"""
         return BgSeat(self.console, self.log).run(opts)
 
+    def seat_autobackup(self, opts):
+        """the --auto-backup family ( the d50141a + 4ea67a6 asks ) : the
+        interval door / the on / the off -- see AutoBackupSeat"""
+        if opts.auto_backup is not None:
+            return self.autobackup.set_interval(opts.auto_backup)
+        if opts.auto_backup_start:
+            return self.autobackup.start()
+        return self.autobackup.stop()
+
     def seat_grep(self, opts):
         """the --grep seat ( the 0dfda7b ask ) : the repo search rides the
         wrapper itself -- plain python , no rg shell-out ; the upstream
@@ -3753,6 +3963,16 @@ class App:
     # ---- the dispatch ( the precedence + the PAR rider 06ba34a )
 
     def dispatch(self, opts):
+        # THE 4ea67a6 ASK : the auto-backup doors first ( the loop child IS
+        # the seat -- it never checks its own pid ) , then EVERY command
+        # rides the pid check ( the flag file standing + the loop dead =
+        # the silent relaunch )
+        if opts.auto_backup_loop is not None:
+            return self.autobackup.loop(opts.auto_backup_loop)
+        if (opts.auto_backup is not None or opts.auto_backup_start
+                or opts.auto_backup_finish):
+            return self._with_lane(self.seat_autobackup, opts)
+        self.autobackup.check()
         # the 2df0584 ask : the protocol seats ( commit / setup ) answer
         # with a POST-seat check ( the step loop 's own door ) ; the
         # finish family already ends in its fetch-until-quiet loop ; the
@@ -3823,7 +4043,8 @@ USAGE = ("python3 mjz_lib/graph/test/cmd.py [-t] [--run \"<cmd>\" ...] "
          " [--subsetup=DIR] [--subkill=DIR ...] [--subclear=DIR ...]"
          " [--suspend] [--no-upstream] [--domagent-saw]"
          " [--no-important] [--no-log] [--toolchain=DIR]"
-         " [--no-installdeps] [--installdeps]")
+         " [--no-installdeps] [--installdeps]"
+         " [--auto-backup=<secs> | --auto-backup-start | --auto-backup-finish]")
 
 
 def build_parser():
@@ -4014,6 +4235,30 @@ def build_parser():
     p.add_argument("--installdeps", action="store_true",
                    help="the 94508a6 ask : the tool lanes land FIRST , then "
                         "the --run commands ride")
+    p.add_argument("--auto-backup", metavar="SECS", type=int, default=None,
+                   help="the d50141a + 4ea67a6 asks : the auto-backup ON at "
+                        "<secs> ( a standing loop re-times at its next "
+                        "tick ) ; the seat : the DETACHED loop zips the "
+                        "standing backup pattern to download/ every tick , "
+                        "the shared flag file backup.cmd.session.context"
+                        ".json the channel ( deleting it stops the loop ) , "
+                        "every command checks the pid -- the file standing "
+                        "+ the loop dead = the silent relaunch")
+    p.add_argument("--auto-backup-start", "--auto--backup--start",
+                   dest="auto_backup_start", action="store_true",
+                   help="the 4ea67a6 ask : ON per session ( the 1-min "
+                        "default -- a standing flag file keeps its "
+                        "interval ) ; --setup starts it , --finish stops "
+                        "it")
+    p.add_argument("--auto-backup-finish", "--auto--backup--finish",
+                   dest="auto_backup_finish", action="store_true",
+                   help="the 4ea67a6 ask : OFF per session ( the flag file "
+                        "deleted + the loop killed -- deleting the file "
+                        "alone stops it too )")
+    p.add_argument("--auto-backup-loop", metavar="SECS", type=int,
+                   default=None,
+                   help="INTERNAL : the detached loop 's own door ( the "
+                        "spawn seat 's child -- never typed by hand )")
     return p
 
 
@@ -4046,7 +4291,10 @@ def parse(argv):
         view_notes=ns.view_notes, del_note=ns.del_note,
         reset_notes=ns.reset_notes,
         bg=ns.bg, bg_log=ns.bg_log,
-        no_installdeps=no_installdeps, installdeps=ns.installdeps)
+        no_installdeps=no_installdeps, installdeps=ns.installdeps,
+        auto_backup=ns.auto_backup, auto_backup_start=ns.auto_backup_start,
+        auto_backup_finish=ns.auto_backup_finish,
+        auto_backup_loop=ns.auto_backup_loop)
 
 
 # ------------------------------------------------------------ the help face
@@ -4105,6 +4353,25 @@ THE SEATS ( one verb per call , the precedence finish > commit >
                              the union of the sibling repos ' newest
                              backups -- 7z when py7zr answers , zip the
                              fallback , never both ) .
+  --auto-backup=<secs>        the d50141a + 4ea67a6 asks : THE DETACHED
+                             AUTO-BACKUP -- the loop zips the standing
+                             backup pattern ( <name>_<sha>_backup.zip ,
+                             the newest per repo key + the sweep ) into
+                             download/ every tick ; the shared flag file
+                             backup.cmd.session.context.json in graph/
+                             test IS the channel ( DELETING it stops the
+                             loop ) ; every command checks the pid --
+                             the file standing + the loop dead = the
+                             SILENT relaunch ; <secs> turns it ON at the
+                             interval ( a standing loop re-times at its
+                             next tick )
+  --auto-backup-start         ON per session ( the 1-min default -- a
+                             standing flag file keeps its interval ) ;
+                             --setup starts it ( the ask 's default-on
+                             startup )
+  --auto-backup-finish        OFF per session ( the flag file deleted +
+                             the loop killed ) ; --finish stops it too
+                             ( the session 's own scope )
 
 THE RIDERS ( they ride ALONG any seat ) :
 
@@ -4340,7 +4607,11 @@ def main(argv=None, seat=None):
                                  or opts.reset_notes
                                  or opts.algo_read is not None
                                  or opts.algo_write is not None
-                                 or opts.algo_append is not None):
+                                 or opts.algo_append is not None
+                                 or opts.auto_backup is not None
+                                 or opts.auto_backup_start
+                                 or opts.auto_backup_finish
+                                 or opts.auto_backup_loop is not None):
             console.line("cmd.py : the wrapper rides --run / --bg / "
                          "--bg-log / --grep / --intract / --commit / "
                          "--finish / --suspend ( --help )")
@@ -4438,6 +4709,45 @@ def main(argv=None, seat=None):
                                  or opts.finish is not None):
             console.line("cmd.py : --installdeps rides the PLAIN --run ( --help )")
             return 2
+        # THE 4ea67a6 ASK : the --auto-backup family -- ONE door per call
+        # , riding ALONE ( the subsetup precedent ) , the interval
+        # floored at 5s ( a 1s tick would zip the box to death )
+        if (opts.auto_backup is not None or opts.auto_backup_start
+                or opts.auto_backup_finish
+                or opts.auto_backup_loop is not None):
+            doors = sum(1 for d in (opts.auto_backup, opts.auto_backup_start,
+                                    opts.auto_backup_finish,
+                                    opts.auto_backup_loop)
+                        if d is not None and d is not False)
+            if doors > 1:
+                console.line("cmd.py : the --auto-backup family -- pick ONE "
+                             "door per call ( --help )")
+                return 2
+            riders = (opts.run or opts.intract is not None
+                      or opts.grep is not None or opts.message is not None
+                      or opts.setup or opts.start or opts.tui or opts.live
+                      or opts.no_upstream or opts.domagent_saw
+                      or opts.suspend or opts.subsetup is not None
+                      or opts.subkill is not None or opts.subclear is not None
+                      or opts.bg is not None or opts.bg_log
+                      or opts.merge is not None
+                      or opts.new_todo is not None or opts.del_todo is not None
+                      or opts.next_task or opts.set_task is not None
+                      or opts.set_tasks or opts.set_all_tasks
+                      or opts.del_task is not None or opts.add_note is not None
+                      or opts.view_notes is not None
+                      or opts.del_note is not None or opts.reset_notes
+                      or opts.algo_read is not None
+                      or opts.algo_write is not None
+                      or opts.algo_append is not None)
+            if riders:
+                console.line("cmd.py : the --auto-backup family rides ALONE "
+                             "( --help )")
+                return 2
+            if opts.auto_backup is not None and opts.auto_backup < 5:
+                console.line("cmd.py : --auto-backup=<secs> needs >= 5 "
+                             "( --help )")
+                return 2
         # THE 4d2ed4d REDIRECT : the wrapper 's baked seat lands as the
         # --subagent spelling ( the agent never types it )
         if seat is not None and opts.subagent is None:

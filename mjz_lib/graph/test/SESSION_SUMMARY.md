@@ -1,4 +1,4 @@
-# SESSION SUMMARY -- the depth-only fleet re-point round ( 2026-12-26 )
+# SESSION SUMMARY -- the depth-only fleet re-point + the auto-backup round ( 2026-12-26 )
 
 ## the round in one line
 
@@ -8,10 +8,38 @@ internal details , the consumers re-derive over the PUBLIC kernels )
 landed with the WHOLE tui_ssa_comp fleet re-pointed off the retired
 surface : the df faces + the retired members out of every consumer ,
 the local-derivation helpers in their place , the word-level laws
-carrying the alias seats , every gate green .
+carrying the alias seats , every gate green ; the interrupted session 's
+successor then paid THE AUTO-BACKUP ask ( the d50141a + 4ea67a6 chain ,
+the 728c467 / 37e5f6a / a02ef58 / 6a8306b / 6ae7b91 riders ) + the
+pitfall records + THE FINISH ( the union delivery the interrupt ate ) .
 
 ## what landed
 
+- THE AUTO-BACKUP ROUND ( the d50141a + 4ea67a6 ask chain , the
+  successor context paying what the interrupt ate ) : THE
+  AutoBackupSeat in cmd.py -- the four doors ( ` --auto-backup=<secs> `
+  the interval ( on / the live re-time ) , ` --auto-backup-start ` the
+  1-min default on , ` --auto-backup-finish ` the off , ` --auto-backup-loop `
+  the internal detached child ) , THE SHARED FLAG FILE
+  backup.cmd.session.context.json the channel ( the pid + the interval
+  ride it , the on/off IS its existence , the *.session.context.json
+  glob catches it -- the 6a8306b " btw " rider : the per-session flags
+  live in the session-context-json family ) , the DELETE-IS-THE-STOP
+  ( the watcher exits at its tick ) , THE PID SEAT ( every command ,
+  the file standing + the loop dead = the SILENT relaunch , the /proc
+  cmdline marker ) , the default-on at --setup + the off at --finish ,
+  the newest-pid-wins double-spawn heal , the standing _single_archive
+  zip + the sweep , the auto_backup.log record ( gitignored ) , + the
+  pid-suffixed zip tmp ( the PAR-writers guard ) ; the guards : one door
+  per call , rides alone , the 5s floor , the author 's double-dash
+  spellings answer ; the probes P1-P7 all green ( the ledger 's 34th
+  section ) .
+- THE PITFALL RECORDS ( the a02ef58 + 6a8306b riders -- " that must b
+  a pitfall " ) : lessons.md 's two top entries + the IMPORTANT.md lines
+  -- the interrupted session 's quiet death ( the short cmd.log = the
+  wrapper bypassed , the missing delivery.7z = the finish never ran ) ;
+  the successor session owes the FULL protocol ( the --setup open ,
+  every shell command through cmd.py , the --finish end ) .
 - THE FLEET RE-POINT ( 19566f4 , 16 files ) : the s101 harness + the
   5 agent_a + the 5 agent_b + the 4 agent_c consumers off the retired
   surface -- make_eager_df , update_dominance_scc_analysis ,
@@ -53,7 +81,10 @@ gates + the post-format re-run green .
 
 ## the open seats ( TODO.md )
 
-the s103 depth-search seat ( calculate_depth_given_immediate_dominators
+THE NEW COMPETITION ( the 37e5f6a rider -- " u also did not run a new
+competition " , the tui_ssa_comp shape : the agent fleet + the games +
+the judge TU + JUDGMENT.md , the NEXT session 's opener -- the
+fe3e476 warning rides ) ; the s103 depth-search seat ( calculate_depth_given_immediate_dominators
 ' own fuzz face -- written twice in the lost sessions , lost twice ,
 NOT landed ; the draw family 's valid-chain constraint recorded : a
 node whose parent is unreachable trips the assert , keep valid chains

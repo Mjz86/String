@@ -11,10 +11,10 @@
 
 ### The command wrapper is mandatory
 
-**Every command must go through `mjz_lib/graph/test/cmd.py`.** `cd` is the only exception. A missing capability means EXTEND the wrapper in the same session , never route around it. `python3 mjz_lib/graph/test/cmd.py --help` answers every flag ; `--setup` opens , `--run` runs ( PAR ) , `--intract` one interactive child , `--commit` / `--finish` the protocols , `--subsetup=DIR` / `--subkill=DIR` / `--subclear=DIR` / `--suspend` the seat lifecycle , `--domagent-saw` the wake-up , `--grep` / `--algo-*` the doc lanes , `--bg` the detached lane .
+**Every command must go through `mjz_lib/graph/test/cmd.py`.** `cd` is the only exception. A missing capability means EXTEND the wrapper in the same session , never route around it. `python3 mjz_lib/graph/test/cmd.py --help` answers every flag ; `--setup` opens , `--run` runs ( PAR ) , `--intract` one interactive child , `--commit` / `--finish` the protocols , `--merge` the rider merge , `--subsetup=DIR` / `--subkill=DIR` / `--subclear=DIR` / `--suspend` the seat lifecycle , `--domagent-saw` the wake-up , `--grep` / `--algo-*` the doc lanes , `--bg` the detached lane , `--auto-backup=<secs>` / `--auto-backup-start` / `--auto-backup-finish` the detached auto-backup seat ( the flag file ` backup.cmd.session.context.json ` -- deleting it stops the loop ) .
 
 - THE 4297ccc RIDER : the file read/create/edit tools that r native to the LLM r EXEMPTED from cmd.py ( they never ride the wrapper ) -- however be warned of the braket pifall ( a display may eat brackets : json , arrays -- `--mark=PAIR` shows them ) , and try to not abandon the upstream checks ( every SHELL command still rides the wrapper , the checks still own the loop ) ; also , in case of subagents , the block means they need to save ALL context , and STOP -- not just wait or read .
-- Single file , no local imports ( no bytecode cache in `graph/test` ) , SOLID seats ( `Console` , `CommandLog` , `Children` , `ParkedPool` , `Upstream` , `Runner` , `Fleet` , `SetupLanes` , `CommitProtocol` , `SubagentSeat` , `GrepSeat` , `AlgoDocSeat` , `App` ) , a clear `--help` screen .
+- Single file , no local imports ( no bytecode cache in `graph/test` ) , SOLID seats ( `Console` , `CommandLog` , `Children` , `ParkedPool` , `Upstream` , `Runner` , `Fleet` , `SetupLanes` , `CommitProtocol` , `SubagentSeat` , `GrepSeat` , `AlgoDocSeat` , `AutoBackupSeat` , `App` ) , a clear `--help` screen .
 - ONE `^C` kills every spawned child 's whole process group ( nothing orphans ) ; the install lanes skip anything already which-answered usable ( the toolchain path wins over PATH ) .
 - THE TOKEN ECONOMY ( the standing ask , see lessons.md for the mechanics ) : every print is concise + says something NEW -- the already-said stays silent ( the saw-map , the tell-once seats ) . THE RUN BLOCK : ` ⑤ <output> ⑤ ` + ` ⑤exit % ( %s ) ` , atomic , the command text never echoes ( cmd.log + `--out` keep the record ) . When a display might eat brackets ( json , arrays ) , pass `--mark=PAIR` so the eaten bracket SHOWS as a marker .
 - `cmd.log` rides UNTRACKED ( the .gitignore 's own line -- the entries stay LOCAL ; the archived backups carry it through `.git` ) .
@@ -23,6 +23,7 @@
 
 - `python3 mjz_lib/graph/test/cmd.py --commit "<message>"` at EVERY commit : the fetch + report + merge , the clang-format pass , the commit , the auto-archive.
 - `python3 mjz_lib/graph/test/cmd.py --finish "<message>"` at session end : the log first , the commands , the commit , the fetch loop until quiet , the final backup refresh , THE UNION DELIVERY ( one file : `delivery.7z` , `zip` the fallback -- never both ) + its verification .
+- THE AUTO-BACKUP LOOP ( the d50141a + 4ea67a6 asks ) : the detached 1-min default zipper over the standing backup pattern -- on at ` --setup ` , off at ` --finish ` , ` --auto-backup=<secs> ` re-times it , the flag file ` backup.cmd.session.context.json ` the channel ( deleting it stops it , every command re-checks the pid + silently relaunches a dead loop ) , the record ` auto_backup.log ` .
 - The download dir IS the file delivery archive -- exactly : ( 1 ) the delivery file , ( 2 ) ONE newest `<name>_<sha>_backup.zip` per repo key ( the surviving zip 's `.git` carries every branch ) . No `__pycache__` ever rides an archive .
 
 ### Subagent rules
@@ -61,6 +62,7 @@
 - KEEP LIBRARY COMMENTS MINIMAL -- names + `requires` first , `ALGO.md` second , comments the last resort .
 - KEEP `CONTINUE.md` + `IMPORTANT.md` SCANNABLE -- shorter format , same substance .
 - the LLM backend does not render brakets correctly , when seeing malformed mrakets use `--mark`
+- AN INTERRUPTED SESSION 's protocol is owed by its successor ( the 6ae7b91 pitfall ask ) : after a context loss , re-open with ` --setup ` , ride EVERY shell command through cmd.py , + END with ` --finish ` -- the forensic tells : the extermly short cmd.log ( the wrapper was bypassed ) + the missing delivery.7z ( the finish never ran ) .
 
 ## Compiler flags
 

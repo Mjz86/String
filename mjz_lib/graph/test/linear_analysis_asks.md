@@ -4348,3 +4348,87 @@ the branch ; a LIVE upstream arrival ( the real repo 's motion seen
 from the scratch clone ) fired the block mid-test + the suspend
 answered while blocked ; the retired --subagent spelling answered
 argparse 's unrecognized-argument error .
+
+## the auto-backup + the interrupted-session round ( 2026-12-26 , the thirty-fourth session -- the d50141a ask + the 55f7343 / b6b4c81 / 56532a7 / 4ea67a6 local prompt-commits + the live 728c467 / 37e5f6a / a02ef58 / 6a8306b / 6ae7b91 riders , paid same-session )
+
+THE ASK ( the chain 's newest rider , 6ae7b91 , his words verbatim ) :
+" oh , i know , u can have --auto-backup=interval flag ! , and
+--auto--backup--start and --auto--backup--finish , using a shared flag
+file in graph/test backup.cmd.session.context.json , we commuicate with
+detched thread , when deleting this itll stop auto backuping via zip to
+the download , hmm make autobackup of 1 min interval the deafult on
+startup , also , the proccess id would be checked each command , if the
+tag file exists but auto backup doesnt , it gets re launded silently ,
+to turn it off per session or on , the 2 above command flags r used ,
+u also did not run a new competition, also , your git.log was extermly
+short , meaning that u forgot to use cmd.py , and there was no
+delivery.7z so u forgot finish too , that must b a pitfall , btw ,
+these per sesstion flags and stiff live in the session context json "
++ the standing EXTREME-token rider ( every message lean , no ambiguity ) .
+
+THE PAYMENT : THE AutoBackupSeat rides cmd.py ( one SOLID seat , the
+bg-lane 's own detached spawn spell ) . THE FOUR DOORS : ` --auto-backup=<secs> `
+the interval door ( off answers ON at the interval , a standing loop
+re-times -- the flag rewrite IS the whole protocol , the loop re-reads
+the channel each tick ) ; ` --auto-backup-start ` ON per session ( the
+1-min default -- the ask 's own words -- a standing flag file keeps its
+own interval , the box-reset survivor ) ; ` --auto-backup-finish ` OFF
+per session ( THE DELETE IS THE STOP -- the ask 's own mechanism , the
+watcher exits at its tick , the pid killed prompt , never the
+interval-long tail ) ; ` --auto-backup-loop ` INTERNAL ( the detached
+child 's own door , the spawn seat launches it , never typed by hand )
+. THE SHARED FLAG FILE backup.cmd.session.context.json in graph/test (
+his own name -- the *.session.context.json ignore glob catches it ) :
+THE 6a8306b " btw " RIDER ANSWERED -- the per-session flags + stuff
+live in the session-context-json family , the interval + the on/off
+state ride the flag file itself ( pid + interval + repo + stamp , the
+atomic tmp+replace write ) . THE PID SEAT : EVERY command ( the
+dispatch door , the wrapper seats included ) checks the file 's pid --
+the file standing + the loop dead = the SILENT relaunch ( the log-only
+line , the console quiet ; the /proc cmdline marker kills the
+recycled-pid lie ) . THE DEFAULT-ON : --setup starts it ( the 1-min
+lane line , a standing file 's interval kept ) ; --finish stops it ( the
+per-session scope -- no detached writer rides the union delivery ,
+--setup restarts it at the next open ) . THE LOOP 's OWN SEATS : the
+newest-pid-wins exit ( a double spawn self-heals at the first tick ) ,
+the live re-time , the standing _single_archive zip ( the newest backup
+per repo key + the sweep , the same seat --commit rides ) , the record
+auto_backup.log ONLY ( gitignored like bg.log -- the detached child
+never races the dom 's cmd.log ) , + the pid-suffixed zip tmp ( the
+loop + a concurrent commit may zip the SAME sha in PAR -- one shared
+tmp name would interleave ) . THE USAGE GUARDS : one door per call ,
+the family rides ALONE ( the subsetup precedent ) , the interval
+floored at 5s ( a 1s tick would zip the box to death ) , + the author 's
+own double-dash spellings ( --auto--backup--start / --auto--backup--
+finish ) answer ( the --no--important precedent ) ; the sub wrapper
+REFUSES the family ( the dom 's seat ) .
+
+THE PITFALL RIDERS ( the a02ef58 + 6a8306b words -- " that must b a
+pitfall " ) : the interrupted session 's quiet death -- the context-loss
+recovery rode the work WITHOUT the wrapper ( the forensic tell : the
+extermly short cmd.log ) + never finished ( the tell : no delivery.7z
+in download/ ) ; the cures paid same-session : the lessons.md top entry
++ the IMPORTANT.md pitfall line ( the successor session owes the FULL
+protocol -- the --setup open , every shell command through cmd.py ,
+the --finish end ) + THIS session 's own --finish ( the delivery lands
+at the round 's close ) .
+
+THE PROBES ( all green , the wrapper lane ) : P1 the interval door (
+--auto-backup=5 : the pid + the channel file + the tell line ) ; P2 the
+ticks ( 3 zips in 14s at the 5s interval , the download dir ONE newest
+backup only , the loop 's cmdline verified ) ; P3 the silent relaunch
+( the kill + any command -- the new pid in the file , the cmd.log line ,
+the console quiet ) ; P4 the delete-stop ( the flag file removed -- the
+loop 's own exit line + the process gone ) ; P5 the verbs ( the start 's
+60s default , the repeat start 's " already on " , the finish 's off +
+the file gone + the process dead ) ; P6 the guards ( the 4s floor , the
+two-doors call , the rides-with---run call -- all exit 2 ; the
+double-dash spellings both answer ) ; P7 the setup 's default-on lane (
+the 60s line + the loop rides ) .
+
+THE OPEN SEATS : THE NEW COMPETITION ( the 37e5f6a rider -- " u also
+did not run a new competition " -- the tui_ssa_comp shape : the agent
+fleet + the games + the judge TU + JUDGMENT.md ; recorded at TODO.md 's
+head as the NEXT session 's opener -- the fe3e476 warning rides , the
+context window shrinks without notice + a competition is a full
+session 's work ) .
