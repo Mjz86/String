@@ -27,12 +27,9 @@ SOFTWARE.
 // op names the dependence class . the catalog lives in ALGO.md .
 #ifndef MJZ_SRC_GRAPH_ssa_linear_analysis_FILE_
 #define MJZ_SRC_GRAPH_ssa_linear_analysis_FILE_
-#include "../csr.hpp"
-#include "../dom_dominators.hpp"
-#include "../dom_forest.hpp"
-#include "../scc_analysis.hpp"
-#include "../scc_components.hpp"
-#include "../search_dominance_intervals.hpp"
+#include "csr.hpp"
+#include "dom_dominators.hpp"
+#include "search_dominance_intervals.hpp"
 MJZ_EXPORT
 //
 namespace mjz::graph_ns {
@@ -583,8 +580,7 @@ struct def_linear_analysis_result_t {
     };
 
     ////
-    dominance_data.resize(sz * 2 + packed_lattice_sz + 2 * forest_rows +
-                          2 * sz);
+    dominance_data.resize(sz * 2 + packed_lattice_sz + 2 * (forest_rows + sz));
     MJZ_RAII_RELEASE { dominance_data.resize(sz); };
     ///
 
