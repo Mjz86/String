@@ -26,10 +26,10 @@
 
 ### Subagent rules
 
-- A seat opens with `cmd.py --subsetup=DIR` ( before the first command in DIR ) : the generated thin wrapper `DIR/cmd.py` ( the engine import + the seat baked in -- THE ONLY sub door , the `--subagent` spelling retired ) + the worktree `DIR/wt` on branch `sub/<name>` . The subagent rides THE WRAPPER ( `python3 cmd.py ...` in its dir ) : `--run` / `--commit` / `--finish` work on ITS branch ( no fetch-merge , no archive seats ) , `--suspend` saves the context after an upstream block .
+- A seat opens with `cmd.py --subsetup=DIR` ( before the first command in DIR ) : the generated thin wrapper `DIR/cmd.py` ( the engine import + the seat baked in -- THE ONLY sub door , the `--subagent` spelling retired ) + the worktree `DIR/wt` on branch `sub/<name>` . The subagent rides THE WRAPPER for EVERY command ( `python3 cmd.py ...` in its dir -- the setup meta + the tell guide the usage ) : `--run` ( the --live / --mark / --cwd / --out / --err riders ) , `--bg` / `--bg-log` ( the log + the pid land in the seat dir -- the agents-directory form ) , `--grep` , `--intract` , `--commit` / `--finish` on ITS branch ( no fetch-merge , no archive seats ) , `--suspend` after a block ; the wrapper 's --help prints ONLY its own seats ( the 9594ca0 ask ) .
 - Save everything into `DIR/context.md` ( the tool saves its own run record there ) . The tell rides ONCE per agent era ( a fresh session or a `--domagent-saw` sweep resets the seats ) .
-- An upstream arrival STOPS the whole agent process group ( exit 75 ) + blocks every other subagent ( the shared flag ) ; the agent MUST stop + `--suspend` .
-- `--no-upstream` : ONLY the author tells when to use it .
+- An upstream arrival STOPS the whole agent process group ( exit 75 ) + blocks every other subagent ( the shared flag ) ; the agent MUST stop + `--suspend` . THE 8cd1a69 RULING : the agent is NEVER told what arrived ( the blind lane -- the block note alone answers ; the report body rides only the shared flag , the dom 's own record ) .
+- `--no-upstream` : ONLY the author tells when to use it ; the wrapper REFUSES it + `--no-log` ( the 8cd1a69 ask : the subagent has no control -- the seat always checks the upstream at each command 's end + always logs ) .
 - `--domagent-saw` : the dom 's wake-up -- the stored record + the fresh inspect + the tag removal + THE SEATS RESET ( every registered seat json swept -- fresh tells next spawn ) .
 - The sub `--finish` DELETES NOTHING ( the produced files + the branch stay for the dom 's inspection ) ; `--subkill=DIR` ( repeatable ) removes the git stuff + the wrapper -- context , log + the rest remain ; `--subclear=DIR` ( repeatable ) kills + clears the whole dir -- the parent 's final sweep .
 

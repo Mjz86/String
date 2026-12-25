@@ -1,4 +1,4 @@
-# CONTINUE -- next-session state ( fix branch , THE TWENTY-NINTH SESSION PAID : the e2e command round -- every cmd.py seat probed end to end in BOTH forms ( the engine + the generated wrapper ) from --bg to the plain check + the four fixes ( the algo-regex guard , the --start thin-open wiring , the EPIPE hang , the doc line ) ; THE TWENTY-EIGHTH before it : the seat-lifecycle round ( the 4d2ed4d + 853dd25 + 6b0e997 asks + THE LIVE b84a414 / ac51129 / 21e2639 RE-RULING -- the --subsetup generated thin wrapper + the worktree/branch thingy + the sub commit protocol + the KEEPS-everything finish + suspend + --subkill / --subclear + the --subagent flag retired ) ; THE TWENTY-SEVENTH before it : the EXTREME-token + run-shape + domsaw-refresh round ) ; THE TWENTY-SIXTH : the delivery-verification round ; THE TWENTY-FIFTH : the file-delivery-archive round ; the 24th : the rating + the 15-ask live chain + the minijzc vendor rounds )
+# CONTINUE -- next-session state ( fix branch , THE THIRTIETH SESSION PAID : the opened-wrapper round ( the 9594ca0 + 41f6fed + 8cd1a69 asks -- every non-admin seat rides the generated wrapper ( --bg / --bg-log / --grep / --intract + the --run riders ) with the agents-directory form ( bg.log + bg.pid in the seat dir ) , the seat 's own --help ( only its seats ) , the setup meta + the tell guiding the usage , THE BLIND LANE ( the agent never told what arrives ) , the --no-upstream / --no-log refusals ( always checked + always logged ) -- all verified e2e both forms incl a LIVE mid-run arrival ; THE TWENTY-NINTH before it : the e2e command round -- every cmd.py seat probed end to end in BOTH forms ( the engine + the generated wrapper ) from --bg to the plain check + the four fixes ( the algo-regex guard , the --start thin-open wiring , the EPIPE hang , the doc line ) ; THE TWENTY-EIGHTH before it : the seat-lifecycle round ( the 4d2ed4d + 853dd25 + 6b0e997 asks + THE LIVE b84a414 / ac51129 / 21e2639 RE-RULING -- the --subsetup generated thin wrapper + the worktree/branch thingy + the sub commit protocol + the KEEPS-everything finish + suspend + --subkill / --subclear + the --subagent flag retired ) ; THE TWENTY-SEVENTH before it : the EXTREME-token + run-shape + domsaw-refresh round ) ; THE TWENTY-SIXTH : the delivery-verification round ; THE TWENTY-FIFTH : the file-delivery-archive round ; the 24th : the rating + the 15-ask live chain + the minijzc vendor rounds )
 
 > **IMPORTANT.md IS A MUST READ -- EXAMINED FULLY , not a glance or a
 > 100-line view** ( the author 's 79deb7b ruling ) : every session starts
@@ -15,6 +15,30 @@ read this first , then ` git log --oneline -12 ` to see where we are .
   , cmd.py 9/10 , fix-vs-main the additive shape + the ONE inverted
   dependency -- THE AUTHOR then healed main himself ( 62a49c4 dropped
   the opt include on main too ) , the TODO item RETIRED .
+- THE 30th OPENED-WRAPPER ROUND ( the 9594ca0 + 41f6fed + 8cd1a69
+  asks , PAID + e2e'd both forms + a live mid-run arrival ) : the
+  wrapper 's seat rides the non-admin verbs ( --bg / --bg-log with
+  the log + pid in the SEAT dir , --grep , --intract , + the --run
+  riders --live / --mark / --cwd / --out / --err ) , the sub --help
+  prints ONLY its seats , the subsetup meta + the tell guide ( every
+  command through the wrapper ) , THE BLIND LANE ( the subagent
+  never told what arrives -- the block note alone , the stamp-only
+  own flag , the report body on the shared flag = the dom 's
+  record ) , --no-upstream + --no-log REFUSED in the wrapper ( the
+  8cd1a69 : no control -- always checked at each command 's end +
+  always logged ) .
+- THE 30th OPENED-WRAPPER ROUND ( the 9594ca0 + 41f6fed + 8cd1a69
+  asks , PAID + e2e'd both forms + a live mid-run arrival ) : the
+  wrapper 's seat rides the non-admin verbs ( --bg / --bg-log with
+  the log + pid in the SEAT dir , --grep , --intract , + the --run
+  riders --live / --mark / --cwd / --out / --err ) , the sub --help
+  prints ONLY its seats , the subsetup meta + the tell guide ( every
+  command through the wrapper ) , THE BLIND LANE ( the subagent
+  never told what arrives -- the block note alone , the stamp-only
+  own flag , the report body on the shared flag = the dom 's
+  record ) , --no-upstream + --no-log REFUSED in the wrapper ( the
+  8cd1a69 : no control -- always checked at each command 's end +
+  always logged ) .
 - THE cmd.py LIVE CHAIN ( every ask paid same-session -- the ledger 's
   24th section carries the earlier payments ) : REPO_NAME = REPO.name ;
   every commit auto-archives a per-repo backup zip ( THE 6a8af75 FILE
