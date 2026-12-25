@@ -311,9 +311,9 @@ struct def_linear_analysis_result_t {
   MJZ_CX_FN std::span<const uintlen_t> dominance_depth() const noexcept {
     return dominance_span_impl(0);
   }
-
-  MJZ_CX_FN uintlen_t get_def_alias(uintlen_t def_index) noexcept {
-    def_t &def = analysis_of_def[def_index];
+ 
+  MJZ_CX_FN uintlen_t get_def_alias(uintlen_t def_index) const noexcept {
+    const def_t def = analysis_of_def[def_index];
     if (!def.is_alias())
       return def_index;
     return def.target();
@@ -342,8 +342,8 @@ struct def_linear_analysis_result_t {
         analysis_of_def[prev].set_target(root);
       return analysis_of_def[def_index];
     };
-    auto get_updated_target =
-        [this] get_aliased_target(def_t def) noexcept -> uintlen_t {
+    auto get_aliased_target =
+        [this](def_t def) noexcept -> uintlen_t {
       if (def.is_unreducible_or_alias() || !def.has_target() ||
           !analysis_of_def[def.target()].is_alias())
         return def.target();
@@ -507,18 +507,17 @@ struct def_linear_analysis_result_t {
 
   MJZ_CX_FN uintlen_t update_opeartion_egare() noexcept {
     uintlen_t sz = imidiate_dependancies_of_def.node_count();
-    asserts(dependancy_scc_analysis.scc_indices_of_node.size() == sz &&
-            dominance_data.size() == sz * 2);
+    asserts(dominance_data.size() == sz);
     // the all-constlike draw : every word is an early-out , the sweep is
     // a no-op -- the count 's positivity is demanded only where the
     // walks join ( the 543a209 debug lanes ' seat ) .
     if (!total_nonconst_count)
       return 0;
     //
-    dominance_data.resize(sz * 3);
-    MJZ_RAII_RELEASE { dominance_data.resize(sz * 2); };
+    dominance_data.resize(sz * 2);
+    MJZ_RAII_RELEASE { dominance_data.resize(sz); };
     ///
-    std::span<uintlen_t> buffer = dominance_span_impl(2);
+    std::span<uintlen_t> buffer = dominance_span_impl(1);
     uintlen_t count{};
     for (uintlen_t def : imidiate_dependancies_of_def.node_index_range()) {
       if (!update_operation(def, get_updated_operation_eagar(
@@ -612,7 +611,7 @@ struct def_linear_analysis_result_t {
 
   MJZ_CX_FN uintlen_t update_opeartion_egare_sweep() noexcept {
     uintlen_t sz = imidiate_dependancies_of_def.node_count();
-    asserts(dominance_data.size() == sz * 2);
+    asserts(dominance_data.size() == sz);
     // the all-constlike draw : every word is an early-out , the sweep is
     // a no-op -- the count 's positivity is demanded only where the
     // walks join ( the 543a209 debug lanes ' seat ) .
@@ -631,12 +630,12 @@ struct def_linear_analysis_result_t {
     // pair ask )
     const uintlen_t packed = sz / 8 + 1;
     const uintlen_t forest_rows = dominance_max_depth + 1;
-    dominance_data.resize(sz * 3 + packed + 2 * forest_rows + 2 * sz);
-    MJZ_RAII_RELEASE { dominance_data.resize(sz * 2); };
+    dominance_data.resize(sz * 2 + packed + 2 * forest_rows + 2 * sz);
+    MJZ_RAII_RELEASE { dominance_data.resize(sz); };
     ///
     const std::span<uintlen_t> arena = std::span<uintlen_t>(dominance_data);
-    std::span<uintlen_t> masks = arena.subspan(sz * 2, packed);
-    std::span<uintlen_t> drain_storage = arena.subspan(sz * 2 + packed, sz);
+    std::span<uintlen_t> masks = arena.subspan(sz, packed);
+    std::span<uintlen_t> drain_storage = arena.subspan(sz + packed, sz);
     basic_dedup_worklist_t<version_v, std::span<uintlen_t> &> drain{
         drain_storage, uintlen_t(), uintlen_t()};
     const auto mask_of = [&masks](uintlen_t v) noexcept {
@@ -685,13 +684,13 @@ struct def_linear_analysis_result_t {
           .nodes_index = nodes.subspan(0, dominance_max_depth)};
     };
     const auto arrivals_by_level =
-        inv_csr_pair_on_arena(arena.subspan(sz * 3 + packed, forest_rows),
-                              arena.subspan(sz * 3 + packed + forest_rows, sz),
+        inv_csr_pair_on_arena(arena.subspan(sz * 2 + packed, forest_rows),
+                              arena.subspan(sz * 2 + packed + forest_rows, sz),
                               imidiate_dependancies_of_def.node_index_range() |
                                   std::views::transform(arrival_row));
     const auto queries_by_floor = inv_csr_pair_on_arena(
-        arena.subspan(sz * 3 + packed + sz + forest_rows, forest_rows),
-        arena.subspan(sz * 3 + packed + sz + 2 * forest_rows, sz),
+        arena.subspan(sz * 2 + packed + sz + forest_rows, forest_rows),
+        arena.subspan(sz * 2 + packed + sz + 2 * forest_rows, sz),
         imidiate_dependancies_of_def.node_index_range() |
             std::views::transform(query_row));
     // the sweep itself : L descends ( the max rides the depth callback

@@ -1,52 +1,95 @@
-# SESSION SUMMARY -- the prune + restyle + optimize round ( 2026-12-25 )
+# SESSION SUMMARY -- the 3dfa1cc pair round + the visual show round ( 2026-12-25 )
 
 ## the round in one line
-the author 's live chat ask -- " make it , the df one , and the eger stay
-as the only implementations " ( the 580b4a3 + 83e3b89 rider
-clarifications : the df one = update_opeartion_egare_df ) -- landed with
-the whole rider chain : THE KEPT TRIO ( eager + df + sweep ) , the seven
-other faces removed , the sweep restyled onto the library seats , the csr
-spanned family added , the perf re-measured , everything green .
+
+the author 's riders -- " i did somthing better i think , now fi=uzz
+test the new functions and use them instead of
+make_basic_inv_forest_spanned " ( 3dfa1cc ) + the three no-sentinel
+rulings + the c508ffd sweep-vs-eager question + the visual asks (
+the extensive md , the loops + the irreducibles , the gviz lane , the
+WSL slideshow ) -- landed with the csr builders REWIRED onto the
+author 's own new pair ( the setup-ends split + the sizes/fill/make/
+pass/append ) , the spanned family REMOVED ( the auto-merge
+resurrection caught + spliced ) , the sweep 's level forests riding
+the pair on the ONE arena with NO sentinel , the question ANSWERED (
+the md + the slideshow + ALGO ) , the graphviz lane in --setup , and
+every gate green .
 
 ## what landed
-- THE PRUNE : fixpoint / memo / loop / dp / levels / hld / lift REMOVED
-  from ssa_linear_analysis.hpp ; make ( ) rides the eager driver itself ;
-  the s101 seats re-pointed to the trio ; the 14 tui_ssa_comp usage
-  headers re-pointed ( the mirrors ride make + df + sweep ) .
-- THE RESTYLE ( the author 's live riders , each landed same-session ) :
-  the bucket hand chains -> the library 's inverse CSR ( 89c9765 +
-  e8f6f16 : the edges ride the PROVIDER callback at the count 's own
-  moment ) ; the max depth -> the depth callback 's byproduct (
-  dominance_max_depth , 8358c5c + 61f7ac0 ) ; the drain -> the dedup
-  ring ( basic_dedup_worklist_t , 65fdbdd : the flag clears at the pop ,
-  9-section slab -> 1 ) ; arrived -> the nonzero mask ( 43b692f ) ; the
-  masks packed 8-per-uintlen_t ( fc47d35 ) ; the query fold -> the
-  256-seat join table ( 45a4479 ) ; make_eager_sweep -> the LIGHT setup
-  ( the scc half rides only the scc-ordered faces ) .
-- THE CSR FAMILY ( 150786c + the 6c5a590 ruling : old bodies VERBATIM ,
-  additions only ) : make_basic_inv_forest_callbacked_into ( the
-  fundamental ) + the spanned twins for every traversal_result_t
-  builder ( inv / direct / undirect / the filtered pair / edgeless ) ;
-  the sweep 's forests ride ONE dominance_data arena ( 4 allocs -> 1 ) .
-- THE FINDS : the arena-layout OOB ( a phantom section gap -- the ring
-  offset assumed the unpacked masks ) caught by MALLOC_CHECK_ + fixed ;
-  the API-overwrite slip caught by the author ( 6c5a590 ) + reverted .
 
-## the verdicts ( the all-live staircase , g++ -O3 )
-eager 0.083 -> 6.1 -> 603 ms ( x75-x99 per x10 n , the Theta ( n^2 )
-law ) ; df 0.021 -> 284.7 ms LINEAR ; sweep 0.017 -> 232.1 ms LINEAR --
-the sweep now the FASTEST face at every magnitude , the words identical
-at every magnitude ( the eager cross-checked through 1e4 , df == sweep
-through 1e6 ) .
+- THE CSR REWIRE : the four draft slips fixed in the author 's own
+  seats ( fill_basic_forest 's ret.edges typo , the ends '
+  node_count derivation + the requires ' undeclared old_edge_index ,
+  the setup 's prefix bound -- node_counter the ROWS corrected to
+  node_count the SLOTS , the rectangular case 's own ) ; the spanned
+  family + the into removed ( the author 's own tree -- the
+  auto-merge had resurrected the 193 retired lines next to the pair ,
+  the post-merge ` git diff origin/fix ` subsumption check caught it ) .
+- THE SWEEP ON THE PAIR : the two level forests ride
+  make_edge_count_setup_inv_csr_nodes_index + _ends on the ONE
+  dominance_data arena -- the + 1 scratch seat hosts the self-heal
+  ( the shifted view hands the pair the counting slots , the ends '
+  post-increments turn the slots into the next-row starts -- the
+  pop_back 's arena twin ) , the views ride the starts + the EXACT
+  fill , NO sentinel ( the 99710bb + d86caea + e7e5df5 rulings :
+  get_node_basic_index_range 's last-row rule + basic_forest_t::
+  invariant ( ) the authority ) .
+- THE NEW s102 ROUND : the direct split vs the naive rows oracle +
+  the fill 's offset seats + the append 's pre-filled forest , the
+  pair BOTH arms vs the hand bucket twin ( the callback contracts ,
+  the no-sentinel views + invariant ( ) , the RECTANGULAR draws --
+  many rows into few slots , the sweep 's own shape , the prefix
+  bound 's own seat , the junk skip , the degenerate empties , the
+  undirect 3-arg map ) .
+- THE ANSWER ( sweep_vs_eager.md ) : the extensive visual md -- the
+  shared model , the same example walked by both faces
+  picture-by-picture , the same-cut drawing , the cross-subtree case
+  ( joined by BOTH -- the depth band , not the subtree membership ,
+  is the eager 's own cut ) , PLUS the cyclic sections : the natural
+  LOOP ( the drain ring vs the eager 's scc valve -- the two
+  classical fixpoint solvers ) , the NESTED loops , the IRREDUCIBLE
+  region , the irreducible-inside-a-natural-loop composite .
+- THE VISUALS : test/viz/ ( the 6 .gv sources + the rendered svgs --
+  the floor-region shading + the back edges + the clusters ) ; THE
+  GRAPHVIZ SETUP LANE ( the new --setup lane : the system dot probe
+  or the rootless deb spell over the debian pool , 6 debs 1.5 MB --
+  both paths verified live ) .
+- sweep_show.py ( the WSL-runnable stdlib tkinter slideshow ) : the
+  tunable dominance-ness + back-edge-having knobs , the mini-sweep
+  slides per phase ( the arrivals / the drain events / the queries --
+  the level cut line drawn live = the eager 's own floor rule ) , the
+  8-COLOR ADDITIVE OP MIXING ( the join IS the color mix : add red +
+  mult green = the linear yellow ) , the play button + the
+  original/current label toggle , the --selftest lane ( 120
+  knob-grid draws , the mini-sweep words == the mini-eager words , 0
+  divergences ) + the Xvfb GUI smoke .
+- THE CLEANUP ( the 3643e77 logoff ask ) : the ssa_linear_analysis
+  alignment verified ( the tree == the author 's 3dfa1cc + the pair
+  wiring alone ) , the wordmine digs OOB found + fixed ( the latent
+  frame <= 10 on the 10-slot array , b1fcc20 ) , the 491baa0 log
+  review ( every rider re-checked , nothing missed ) .
+
+## the verdicts ( the all-live staircase , g++ -O3 , the pair-rewired sweep )
+
+sweep 0.020 -> 0.235 -> 2.36 -> 25.0 -> 242.7 ms EXACTLY x10 per x10
+n through 1e6 -- LINEAR , the fastest face at every magnitude , the
+words identical at every magnitude ( eager == df == sweep through
+1e3 , df == sweep through 1e5 ) ; the eager 's Theta ( n^2 ) realized
+0.051 -> 155 ms through 1e4 ; the df 's long-band staircase bill ( the
+walkie-climb exhibit , m ( m+1 ) / 2 ) is the draw 's property -- the
+face untouched .
 
 ## the gates
-the fuzz aggregate seeds 2/3/11 x 15 iters ( 120920 / 127420 / 121635
-checks / 0 fails ) + the battery 18/0 + the judge-style all-13 tui TU
-( 324 facts PASS ) + the spanned-family differential ( every twin ==
-its original ) + MALLOC_CHECK_=3 clean .
+
+the fuzz seeds 2/3/11 x 15 iters 0 fails ( + the post-format re-run
+green ) + the battery 18/0 + the judge TU 324 facts / 0 failed + the
+strict clang-19 no-I compile + MALLOC_CHECK_=3 clean + the s102
+selftest 120/0 + the Xvfb GUI smoke + the headless render checks of
+every svg .
 
 ## the open seats ( TODO.md )
-the R-generalization of the spanned twins ( the 19edf8c + ae91013
-riders verbatim ) + the undone-ledger ( the 1e5c3b1 packed-pair table ,
-the callbacked-undirect twin , the unread in-scc member , the tui prose
-cosmetics ) .
+
+the pair 's R generalization ( the 19edf8c + ae91013 riders reshaped
+-- the twins r gone , the R seat now rides the pair ) , the 1e5c3b1
+packed-pair join table , the df round 's author-call seats -- the
+standing TODO list , unchanged by this round .

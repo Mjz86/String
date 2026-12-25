@@ -1,3 +1,4 @@
+
 #!/usr/bin/env python3
 # cmd.py -- THE COMMAND LINE PROTOCOL ( the author 's edb3687 / 2007a27 /
 # 9d69053 / ... / 2828243 asks : " you have a script , you give it
@@ -505,6 +506,22 @@ def git(repo, *args):
                            text=True)
 
 
+def git_fetch(repo, timeout=90):
+    """the bounded fetch ( the 86777a0 + 2170151 riders -- the 120s stall
+    seat : a slow network never parks the lane ; the timeout answers a
+    failed result whose stderr carries the why , so the seats read it as
+    a fetch failure , never as a stall )"""
+    try:
+        return subprocess.run(["git", "fetch", "origin"], cwd=str(repo),
+                              capture_output=True, text=True,
+                              timeout=timeout)
+    except subprocess.TimeoutExpired:
+        return subprocess.CompletedProcess(
+            ["git", "fetch", "origin"], 124, stdout="",
+            stderr=("the fetch timed out at %ss ( the slow-network seat -- "
+                    "the lane continues on the local state )") % timeout)
+
+
 def git_branch(repo, fallback="fix"):
     """the current branch ( the upstream lane answers origin/<branch> -- a
     detached HEAD rides the fallback )"""
@@ -680,7 +697,7 @@ class Upstream:
     def _fetch_report(self):
         """the pure poll : fetch + the report text ( the '' when quiet , the
         None when the fetch itself failed )"""
-        fetch = git(self.repo, "fetch", "origin")
+        fetch = git_fetch(self.repo)
         if fetch.returncode != 0:
             return None
         branch = git_branch(self.repo)
@@ -709,7 +726,7 @@ class Upstream:
         lifts ) ; THE 8cd1a69 ASK : show=False is the sub seats ' BLIND
         form -- the arrival is detected + logged , the agent is never
         told what arrived ( the block note alone answers )"""
-        fetch = git(self.repo, "fetch", "origin")
+        fetch = git_fetch(self.repo)
         if fetch.returncode != 0:
             why = (fetch.stderr.strip().splitlines() or [""])[0][:160]
             self.console.meta("( the fetch FAILED : %s )" % why)
@@ -801,6 +818,7 @@ class Options:
     setup: bool = False
     commit: str = None
     finish: str = None          # None = no finish , "" = --finish w/o msg
+    merge: str = None           # the 86777a0 rider : the --merge family ( "" = auto )
     cwd: str = None
     no_important: bool = False
     help: bool = False
@@ -2148,6 +2166,65 @@ class CommitProtocol:
                 session_saw("upstream", "quiet")
                 self.console.meta("( ○ upstream quiet )")
 
+    def merge_riders(self, explicit=None):
+        """THE --merge FAMILY ( the 86777a0 + 2170151 riders -- the common
+        operation gets its own lane ) : the bounded fetch + the report +
+        THE MERGE , the standing rider-message convention ( ` merge
+        origin/<branch> : the newest riders ( <the subjects> ) ` ) -- an
+        explicit message overrides ; the clang-format pass folds back into
+        the merge commit ( the --amend seat ) , the sha-postfixed backup +
+        the sweep ride ; on a conflict the merge aborts ( the report
+        stands , the manual handling takes the next step ) ; quiet answers
+        quiet ( NO empty merge commits )"""
+        fetch = git_fetch(self.repo)
+        if fetch.returncode != 0:
+            why = (fetch.stderr.strip().splitlines() or [""])[0][:160]
+            self.console.meta("( the fetch FAILED : %s )" % why)
+            return 1
+        branch = git_branch(self.repo)
+        report = git(self.repo, "log", "HEAD..origin/%s" % branch, "--stat",
+                     "--format=%n=== %h %ad ===%n%s", "--date=short")
+        text = report.stdout.strip()
+        if not text:
+            self.console.meta("( ○ upstream quiet -- nothing to merge )")
+            return 0
+        self.console.rule("⚑ upstream : the merge batch")
+        for line in trim_report(text).splitlines():
+            self.console.line(line)
+        subs = []
+        lines = text.splitlines()
+        for i, line in enumerate(lines):
+            if line.startswith("===") and i + 1 < len(lines):
+                subs.append(lines[i + 1].strip())
+        message = explicit if explicit else (
+            "merge origin/%s : the newest riders ( %s )"
+            % (branch, " ; ".join(subs)))
+        merge = git(self.repo, "merge", "origin/%s" % branch, "-m", message)
+        if merge.returncode != 0:
+            git(self.repo, "merge", "--abort")
+            self.console.meta("( the merge CONFLICTS -- aborted ; the report "
+                              "stands , the manual handling takes the next "
+                              "step )")
+            return 1
+        mark_upstream_seen(self.repo)
+        # the format pass folds into the merge commit ( the amend seat )
+        tc_cf = toolchain_binary(toolchain_dir(), "clang-format")
+        clang_bin = tc_cf or self.pip_tool("clang-format")
+        if clang_bin:
+            self.clang_format_changed(clang_bin)
+        status = git(self.repo, "status", "--porcelain")
+        if status.stdout.strip():
+            git(self.repo, "add", "-A")
+            git(self.repo, "commit", "--amend", "--no-edit")
+        new_sha = git(self.repo, "rev-parse", "--short", "HEAD").stdout.strip()
+        self._single_archive(new_sha)
+        self.console.line("merged + archived %s" % new_sha)
+        files_changed = git(self.repo, "diff-tree", "--no-commit-id",
+                            "--name-status", "-r", "HEAD")
+        self.console.line("files changed this merge :")
+        self.console.line(files_changed.stdout.strip() or "( none )")
+        return 0
+
     def zip_repo(self, out_path):
         """the backup zip walker ( .git INCLUDED -- the recovery vehicle ;
         the walk sorted for determinism ) -- THE 217f980 CURE : the
@@ -3291,6 +3368,14 @@ class App:
         PROTOCOL as a flag of cmd.py -- the engine rides inside now"""
         return self.protocol.run(opts.message, finish=False)
 
+    def seat_merge(self, opts):
+        """the --merge family ( the 86777a0 + 2170151 riders -- a common
+        operation gets its own lane ) : the rider merge WITHOUT a local
+        commit in flight ; the post-seat check rides ( the 2df0584 ask )"""
+        rc = self.protocol.merge_riders(opts.merge if opts.merge else None)
+        self.upstream.check()
+        return rc
+
     def seat_finish(self, opts):
         """the --finish family ( the 364f3cd rider ) : NOT a PAR seat -- the
         log entry rides FIRST , then the commands run , and AFTER
@@ -3694,6 +3779,8 @@ class App:
             return rc
         if opts.finish is not None:
             return self.seat_finish(opts)
+        if opts.merge is not None:
+            return self.seat_merge(opts)
         if opts.setup:
             seat = self.seat_setup
             rc = (self.fleet.beside(lambda: seat(opts), opts.run, opts)
@@ -3763,7 +3850,17 @@ def build_parser():
                         "report + merge / the clang-format + the commit / "
                         "the sha-backup zip + the sweep ) -- the message is "
                         "REQUIRED")
-    p.add_argument("-f", "--finish", nargs="?", const="", default=None, metavar="MSG",
+    p.add_argument("-m", "--merge", nargs="?", const="", default=None,
+                   metavar="[MSG]",
+                   help="THE --merge FAMILY ( the 86777a0 rider -- the common "
+                        "operation ) : the bounded fetch + the report + THE "
+                        "MERGE with the rider-message convention ( merge "
+                        "origin/<branch> : the newest riders ( the subjects ) "
+                        ") ; an explicit MSG overrides ; the clang-format pass "
+                        "folds into the merge commit , the sha-backup zip + the "
+                        "sweep ride ; a conflict aborts , quiet answers quiet")
+    p.add_argument("-f", "--finish", nargs="?", const="", default=None,
+                   metavar="MSG",
                    help="the session-end seat ( the fetch loop until quiet "
                         "+ the final backup refresh + THE UNION DELIVERY ) ; "
                         "an optional message makes it the finish commit "
@@ -3932,7 +4029,7 @@ def parse(argv):
     return Options(
         run=list(ns.run or []), out=ns.out, err=ns.err, mark=ns.mark,
         live=ns.live, start=False, setup=setup, commit=ns.commit,
-        finish=ns.finish, cwd=ns.cwd, no_important=no_important,
+        finish=ns.finish, merge=ns.merge, cwd=ns.cwd, no_important=no_important,
         help=ns.help, subagent=None, no_upstream=ns.no_upstream,
         domagent_saw=ns.domagent_saw, intract=ns.intract, grep=ns.grep,
         subsetup=ns.subsetup, subkill=ns.subkill, subclear=ns.subclear,
@@ -4378,3 +4475,4 @@ def main(argv=None, seat=None):
 if __name__ == "__main__":
     sys.exit(main())
 
+        
