@@ -233,8 +233,36 @@ struct def_linear_analysis_result_t {
       return equivalent(is_in_class(op_class), subclass || op_class == op());
     }
 
+    MJZ_CX_FN static op_flag_e join_lattice(uint8_t lattice) noexcept {
+      return make_static_data([]() noexcept {
+        std::array<op_flag_e, 256> ret{};
+        for (uintlen_t lattice{}; lattice < 256; ++lattice) {
+          op_flag_e acc = op_flag_e::impure_or_constlike_op;
+          for (uintlen_t bit{}; bit < 8; ++bit) {
+            if ((lattice >> bit) & 1) {
+              acc = join_op(acc, op_flag_e(bit));
+            }
+          }
+          ret[lattice] = acc;
+        }
+        return ret;
+      })[uintlen_t(lattice)];
+    }
+
+    MJZ_CX_FN void set_lattice(uint8_t lattice) noexcept {
+      set_op(join_lattice(lattice));
+    }
+
+    MJZ_CX_FN static uint8_t make_lattice(op_flag_e op_) noexcept {
+      return uint8_t(uint8_t(1) << uintlen_t(op_));
+    }
+
+    MJZ_CX_FN uint8_t get_lattice() const noexcept {
+      return make_lattice(op());
+    }
+
   public:
-    MJZ_CX_FN static op_flag_e join_op(op_flag_e a, op_flag_e b) noexcept {
+    MJZ_CX_FN static op_flag_e join_op_impl(op_flag_e a, op_flag_e b) noexcept {
       if (a == b)
         return a;
       if (b < a)
@@ -257,6 +285,18 @@ struct def_linear_analysis_result_t {
         return linear_transformation_op;
 
       return b;
+    }
+
+    MJZ_CX_FN static op_flag_e join_op(op_flag_e a, op_flag_e b) noexcept {
+      return make_static_data([]() noexcept {
+        std::array<op_flag_e, 64> ret{};
+        for (uintlen_t rhs{}; rhs < 8; ++rhs) {
+          for (uintlen_t lhs{}; lhs < 8; ++lhs) {
+            ret[lhs * 8 + rhs] = join_op_impl(op_flag_e(lhs), op_flag_e(rhs));
+          }
+        }
+        return ret;
+      })[uintlen_t(a) * 8 + uintlen_t(b)];
     }
   };
 
@@ -284,9 +324,7 @@ struct def_linear_analysis_result_t {
   */
   traversal_result_t<version_v> imidiate_dependancies_of_def{};
   traversal_result_t<version_v> imidiate_dependants_of_def{};
-  // the 2-section arena : idoms | depth
   std::vector<uintlen_t> dominance_data{};
-  // the max of dominance_depth ( the depth callback 's own byproduct )
   std::vector<def_t> analysis_of_def{};
   uintlen_t dominance_max_depth{};
   uintlen_t total_update_count{};
@@ -311,7 +349,7 @@ struct def_linear_analysis_result_t {
   MJZ_CX_FN std::span<const uintlen_t> dominance_depth() const noexcept {
     return dominance_span_impl(0);
   }
- 
+
   MJZ_CX_FN uintlen_t get_def_alias(uintlen_t def_index) const noexcept {
     const def_t def = analysis_of_def[def_index];
     if (!def.is_alias())
@@ -342,8 +380,7 @@ struct def_linear_analysis_result_t {
         analysis_of_def[prev].set_target(root);
       return analysis_of_def[def_index];
     };
-    auto get_aliased_target =
-        [this](def_t def) noexcept -> uintlen_t {
+    auto get_aliased_target = [this](def_t def) noexcept -> uintlen_t {
       if (def.is_unreducible_or_alias() || !def.has_target() ||
           !analysis_of_def[def.target()].is_alias())
         return def.target();
@@ -412,51 +449,12 @@ struct def_linear_analysis_result_t {
         dominance_depth(), dominance_span_impl(1));
     dominance_data.resize(sz);
   }
-
-  // the oracle ( the 7dd2a10 definition , verbatim ) -- the walk below :
-  //    the previous massages were about definitions , so , i wanna ground the
-  //    task ,   a def d has the target t that is the idom from the impure
-  //    entries to the def  (in the direction of dataflow wich
-  //    isimidiate_dependants_of_def), if idom=-1 (no visit) then def is
-  //    constlike/uninit, if idom=self then the target is invalid , or
-  //    conceptually the virtual root  , given a def with a valid target (other
-  //    idoms) ,  the operation in it is the join of the subgraph that is
-  //    strictly dominated by target and is  also an indirect/direct  dependancy
-  //    of the def ,  treversing the args using a visit and pruning will give
-  //    the subgraph  , also , by this definion , an impure def cannot become
-  //    non-impure ( and by extention it should not be touched at all ) and an
-  //    non-impure def cannot become impure ,   a constlike def cannot become
-  //    dependant on impure , if it does it is uninitikized , and a copy has
-  //    trivial joining semantics as it does litterally nothing , hoever ,  what
-  //    if a copy  was a target ? hmm , then we would have to extend the target
-  //    to the target of the copy ! , becuse a copy is just an alias , a copy
-  //    with 0 arg is uninit , a copy with 1 arg has its target be the arg , and
-  //    a copy with more than this is uninit , also , when comsidering copy
-  //    target selection we need to go all the way to a non copy def , becuse
-  //    the alias chain must end ,  if the target of a copy does not dominate it
-  //    , it is also uninitilized( <- maybe not required ? its hard to make this
-  //    a fixpoint , hoverwe , we at least can know that if a copy has only 1
-  //    arg , then either it ends in a non copy (ok) or in a copy with an arg ,
-  //    this continues , if the chain doesnt stop at a non copy , then we have a
-  //    degenarate copy loop that is constlike-ed becuse it has no impure , so ,
-  //    only need to make copy have 1 args) . make it so that this definition is
-  //    the oracle
-  //
-  //    it seems the geger vs fixpoint thing is anooying , u have to know that
-  //    the target itself is EXCLUDED from the join , the rson being that the
-  //    target is the prameter of the function , lets say tar=sin(x);  y=tar*7;
-  //    , y is mul in tar , tar is y's target , but that doesnt stop tar from
-  //    bring a pure-general function
-
   MJZ_CX_FN def_t get_updated_operation_eagar(
       mutable_index_range_c<version_v> auto &&zero_init_zero_out_buffer,
       uintlen_t def_index, const def_t old_def) noexcept {
     def_t cur = old_def;
     if (cur.is_unreducible_or_alias())
       return cur;
-    // the count is demanded only where the walk joins : a reached word
-    // is a live word , so the pre-pass count holds ( the all-constlike
-    // seat , the 543a209 debug lanes ) .
     asserts(!!total_nonconst_count);
     auto join_arg = [&](uintlen_t arg_index) noexcept {
       if (arg_index == def_index || arg_index == cur.target())
@@ -482,10 +480,6 @@ struct def_linear_analysis_result_t {
       uintlen_t arg_index = worklist.pop_next();
       join_arg(arg_index);
       for (uintlen_t dep : imidiate_dependancies_of_def.get_row_of(arg_index)) {
-        // 'dep == analysis_of_def[arg_index].target() ||' this  makes the
-        // subgraph not be fully traversed ! the subgraph from (def.target,def)
-        // ( all nodes that are strictly dominated by target can reach def
-        // transitivly as a dependancy  )
         if (analysis_of_def[dep].is_unreducible() ||
             def_depth[dep] <= diving_min)
           continue;
@@ -508,9 +502,6 @@ struct def_linear_analysis_result_t {
   MJZ_CX_FN uintlen_t update_opeartion_egare() noexcept {
     uintlen_t sz = imidiate_dependancies_of_def.node_count();
     asserts(dominance_data.size() == sz);
-    // the all-constlike draw : every word is an early-out , the sweep is
-    // a no-op -- the count 's positivity is demanded only where the
-    // walks join ( the 543a209 debug lanes ' seat ) .
     if (!total_nonconst_count)
       return 0;
     //
@@ -558,56 +549,6 @@ struct def_linear_analysis_result_t {
     ret.update_opeartion_egare();
     return ret;
   }
-
-  // the sweep face ( the b6b9715 rider 's own idea -- the recovered-log
-  // derivation riding SESSION_SUMMARY.md , the 27af5b9 ask ) : the
-  // level-descending arrival sweep with the 8-bit presence masks .
-  // " time " L runs from the max depth down to 0 , the live region at
-  // time L is { v : depth ( v ) > L } ( the walk 's diving floor -- the
-  // region only grows as L drops ) , the depth- ( L+1 ) class ARRIVES
-  // at time L ( the mask seeded with the own op-bit | the or of the
-  // already-arrived args ' masks , the intra-class revival rides the
-  // drain ) , every bit-gain RELAXES into the arrived users over the
-  // dependants CSR ( the masks only grow -- each ( node , bit ) pair
-  // flips once ) , and the QUERIES of the defs whose word-floor sits
-  // at L ( the target 's depth -- the idom seat , 0 for the targetless
-  // words ) read presence = the own op-bit | the or of the args '
-  // current masks ( every live arg sits strictly deeper than the floor
-  // so the arrival discipline IS the walk 's depth filter , and the
-  // target + the barriers + the not-yet-arrived all read as the empty
-  // mask ) . the barriers never arrive ( the mask stays 0 , the paths
-  // block exactly like the walk 's unreducible cut ) , the copies
-  // arrive + flow ( the identity bit joins nothing ) but never query .
-  // the bit-event bound : each label enters each mask once ( 8N events
-  // ) , every relaxation rides the dependants row ( <= 8E edge
-  // touches ) , the arrival inits scan the args rows ( E ) -- the
-  // whole face is O ( 8 * ( N + E ) ) , LINEAR , the constant = the
-  // lattice size , vs the eager 's Theta ( N^2 ) closure re-walks .
-  // THE SEATS ( the prune round 's restyle ) : the level rows r the
-  // library 's own inverse CSR ( the setup-ends pair over the node rows
-  // -- the buckets-to-elems direction , no hand chains ) : the
-  // arrivals ride depth-1 , the queries ride the word-floor ; the drain
-  // rides the library 's own dedup ring ( basic_dedup_worklist_t -- the
-  // 65fdbdd ask : the flag clears at the pop so the gainers re-enter ,
-  // the in-queue keep their one entry ( the pop reads the grown mask )
-  // , the queue memory drops the 8x slab ) .
-  // the presence fold 's 256-seat join table ( the semilattice laws --
-  // commutative + associative , the s101 vocab pins -- make the fold
-  // order-free , ONE load answers the 8 join_op calls , the 45a4479
-  // seat )
-  struct join_presence_table_t {
-    uintlen_t cells[256]{};
-    constexpr join_presence_table_t() noexcept {
-      for (uintlen_t p = 0; p < 256; ++p) {
-        op_flag_e acc = op_flag_e::impure_or_constlike_op;
-        for (uintlen_t bit = 0; bit < 8; ++bit)
-          if ((p >> bit) & 1u)
-            acc = def_t::join_op(acc, op_flag_e(bit));
-        cells[size_t(p)] = uintlen_t(acc);
-      }
-    }
-  };
-  static constexpr join_presence_table_t join_of_presence{};
 
   MJZ_CX_FN uintlen_t update_opeartion_egare_sweep() noexcept {
     uintlen_t sz = imidiate_dependancies_of_def.node_count();
