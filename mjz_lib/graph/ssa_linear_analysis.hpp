@@ -407,7 +407,7 @@ struct def_linear_analysis_result_t {
       if (old_def.is_unreducible_or_alias())
         continue;
       uint8_t past_full_lattice = old_def.get_full_lattice();
-      uint8_t lattice_of_options = uint8_t(past_full & ~old_def.get_lattice());
+      uint8_t lattice_of_options = uint8_t(past_full_lattice & ~old_def.get_lattice());
       if (!lattice_of_options)
         continue;
       relax_by_lattice(+def_index, def_ref, uint8_t(lattice_of_options));
