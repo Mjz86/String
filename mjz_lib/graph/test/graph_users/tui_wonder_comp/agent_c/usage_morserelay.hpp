@@ -555,8 +555,8 @@ inline int run_morserelay() {
                     "identical words as make() (the sweep)",
                     total, failed);
     morserelay_lattice_t probe = board;
-    morserelay_fact(probe.update_opeartion_oracle() == 0 &&
-                        probe.update_opeartions() == 0,
+    morserelay_fact(probe.update_operation_oracle() == 0 &&
+                        probe.update_operations() == 0,
                     "the eager re-sweep and the sweep re-run are both no-ops "
                     "at the fixpoint (0 changed words)",
                     total, failed);
@@ -751,7 +751,7 @@ inline int run_morserelay() {
       }
       {
         morserelay_lattice_t probe = board;
-        fails += uintlen_t(probe.update_opeartion_oracle() != 0);
+        fails += uintlen_t(probe.update_operation_oracle() != 0);
         ++checks;
         morserelay_lattice_t second = board;
         second.update_all_copy_targets();
@@ -763,8 +763,8 @@ inline int run_morserelay() {
             morserelay_lattice_t::make_copy_targets(args, seeds);
         const std::vector<word_t> staged = base.analysis_of_def;
         morserelay_lattice_t twin = base;
-        const uintlen_t sweep_count = base.update_opeartions();
-        const uintlen_t eager_count = twin.update_opeartion_oracle();
+        const uintlen_t sweep_count = base.update_operations();
+        const uintlen_t eager_count = twin.update_operation_oracle();
         uintlen_t staged_diff = 0;
         for (uintlen_t d = 0; d < n; ++d)
           staged_diff +=
@@ -980,8 +980,8 @@ inline void tui_morserelay_frame(uintlen_t frame, std::string &out) {
     morserelay_pad("  +------------------------------------------------------------+", out);
     morserelay_pad("", out);
     morserelay_pad("  driven faces : def_linear_analysis_result_t :: make /", out);
-    morserelay_pad("  make_oracle / make_copy_targets / update_opeartions /", out);
-    morserelay_pad("  update_opeartion_oracle / update_all_copy_targets /", out);
+    morserelay_pad("  make_oracle / make_copy_targets / update_operations /", out);
+    morserelay_pad("  update_operation_oracle / update_all_copy_targets /", out);
     morserelay_pad("  dominance_depth / total_nonconst_count / join_op /", out);
     morserelay_pad("  join_lattice + calculate_dominators_from_entries ( the", out);
     morserelay_pad("  impure-only entry set ) + the byte_str HUD.", out);

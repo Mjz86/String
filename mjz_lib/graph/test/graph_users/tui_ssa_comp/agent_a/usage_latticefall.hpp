@@ -126,7 +126,7 @@ inline lf_draft_t lf_forge(lf_op_t e1, lf_op_t e2) {
 inline uintlen_t lf_updated_words_(lf_op_t e1, lf_op_t e2) noexcept {
   lf_draft_t c = lf_draft_t::make_copy_targets(lf_gauntlet_forest(),
                                                lf_gauntlet_seeds(e1, e2));
-  return c.update_opeartions();
+  return c.update_operations();
 }
 
 inline bool lf_artifact_linear(const lf_draft_t &r) noexcept {

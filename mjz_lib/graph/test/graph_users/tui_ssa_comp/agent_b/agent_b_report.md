@@ -44,7 +44,7 @@ fails , 48 frames audited 24x80 ( 12 per game ) .**
   pinned seats .
 - wordmine : the rungs' word-targets are ALL H1 ( the idom
   contract ) , the eager bill is the honest replica of
-  `update_opeartion_egare` 's walk ( the same floor , the same cuts )
+  `update_operation_egare` 's walk ( the same floor , the same cuts )
   and the lower-bound exhibit for the whole re-walk class ; the
   crane is the new face ( see complexity_bonus.md ) .
 
@@ -75,7 +75,7 @@ before any game was written ) .
 
 see `complexity_bonus.md` ( in this folder ) . the short version :
 
-1. **the new face** `agent_b_update_opeartion_egare_lift` +
+1. **the new face** `agent_b_update_operation_egare_lift` +
    `agent_b_make_eager_lift_` ( `agent_b_lift_.hpp` ) : the df-band
    join equation on the idom tree -- binary lifting + HLD + one
    segment tree of `join_op` cells , O ( log^2 ) per band , O ( ( n +

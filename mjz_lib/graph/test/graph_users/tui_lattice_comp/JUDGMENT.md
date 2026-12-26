@@ -7,7 +7,7 @@ the other graph kernels welcome but the linear thingy encouraged , more
 projects = bonus , LESS TIME = scored higher ) . the fleet : FOUR themed
 agents x FOUR games over the NEW lattice surface ( the author 's
 d9ae1d2/8889925/f49e4b7 rework : make / make_copy_targets / make_oracle
-+ update_opeartions / update_opeartion_oracle + the packed lattices +
++ update_operations / update_operation_oracle + the packed lattices +
 the count returns ) .
 
 ## the judge TU

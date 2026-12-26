@@ -162,9 +162,9 @@ inline int run_fireflyglade() {
   {
     fg_draft_t staged = fg_draft_t::make_copy_targets(args, seeds);
     const std::vector<fg_def_t> pre = staged.analysis_of_def;
-    const uintlen_t sc = staged.update_opeartions();
+    const uintlen_t sc = staged.update_operations();
     fg_draft_t oc = fg_draft_t::make_copy_targets(args, seeds);
-    const uintlen_t occ = oc.update_opeartion_oracle();
+    const uintlen_t occ = oc.update_operation_oracle();
     uintlen_t diff{};
     for (uintlen_t f = 0; f < fg_flies; ++f)
       diff += uintlen_t(staged.analysis_of_def[size_t(f)].op() !=
@@ -175,7 +175,7 @@ inline int run_fireflyglade() {
   }
   {
     fg_draft_t again = r;
-    fg_fact(!again.update_opeartions() && !again.update_opeartion_oracle(),
+    fg_fact(!again.update_operations() && !again.update_operation_oracle(),
             "the valves : a second flash over the synced glade moves nothing",
             total, failed);
   }
@@ -191,7 +191,7 @@ inline int run_fireflyglade() {
     {
       fg_draft_t staged = fg_draft_t::make_copy_targets(args, dark);
       const std::vector<fg_def_t> pre = staged.analysis_of_def;
-      const uintlen_t sc = staged.update_opeartions();
+      const uintlen_t sc = staged.update_operations();
       uintlen_t diff{};
       for (uintlen_t f = 0; f < fg_flies; ++f)
         diff += uintlen_t(staged.analysis_of_def[size_t(f)].op() !=
@@ -264,9 +264,9 @@ inline int run_fireflyglade() {
         ++fails;
       fg_draft_t staged = fg_draft_t::make_copy_targets(fargs, fseeds);
       const std::vector<fg_def_t> pre = staged.analysis_of_def;
-      const uintlen_t sc = staged.update_opeartions();
+      const uintlen_t sc = staged.update_operations();
       fg_draft_t oc = fg_draft_t::make_copy_targets(fargs, fseeds);
-      const uintlen_t occ = oc.update_opeartion_oracle();
+      const uintlen_t occ = oc.update_operation_oracle();
       uintlen_t diff{};
       for (uintlen_t f = 0; f < n; ++f)
         diff += uintlen_t(staged.analysis_of_def[size_t(f)].op() !=
@@ -277,7 +277,7 @@ inline int run_fireflyglade() {
       ++checks;
       {
         fg_draft_t settled = sweep;
-        if (settled.update_opeartions() || settled.update_opeartion_oracle())
+        if (settled.update_operations() || settled.update_operation_oracle())
           ++fails;
       }
       // the depth law : every foldable word 's depth rides its idom 's + 1

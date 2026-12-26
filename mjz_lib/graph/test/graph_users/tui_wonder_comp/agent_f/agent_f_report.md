@@ -24,8 +24,8 @@ aggregate in ONE translation unit + the 48-frame audit ) exits 0 .
 ## the surfaces used
 
 - **cruciblefire** : `ssa_linear_analysis.hpp` -- THE STAR . `make` /
-  `make_copy_targets` / `make_oracle` + `update_opeartions` /
-  `update_opeartion_oracle` ( the criterion make()==make_oracle() , the
+  `make_copy_targets` / `make_oracle` + `update_operations` /
+  `update_operation_oracle` ( the criterion make()==make_oracle() , the
   count law sweep==oracle==diff==3 , the valves ) , `def_t` 's lattice
   words , `join_op` , `dominance_depth` .
 - **cupelbeads** : `scc.hpp` -> `scc_analysis.hpp` (

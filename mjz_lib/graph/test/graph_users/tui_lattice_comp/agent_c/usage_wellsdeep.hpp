@@ -155,7 +155,7 @@ inline int run_wellsdeep() {
           failed);
   {
     wd_draft_t again = r;
-    wd_fact(!again.update_opeartions() && !again.update_opeartion_oracle(),
+    wd_fact(!again.update_operations() && !again.update_operation_oracle(),
             "the settled field : both valves price zero", total, failed);
   }
 
@@ -202,7 +202,7 @@ inline int run_wellsdeep() {
       if (!agree)
         ++fails;
       ++checks;
-      if (sweep.update_opeartions())
+      if (sweep.update_operations())
         ++fails;
     }
     std::printf("self-fuzz: %u checks, %u fails\n", unsigned(checks),

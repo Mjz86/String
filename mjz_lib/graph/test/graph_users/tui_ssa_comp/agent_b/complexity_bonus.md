@@ -8,7 +8,7 @@ judge-checked lower-bound proof , or a sublinear factor . "
 the deliverable -- THREE parts , all in the agent folder , all
 re-runnable from `run_wordmine()` :
 
-1. **the new face** : `agent_b_update_opeartion_egare_lift` +
+1. **the new face** : `agent_b_update_operation_egare_lift` +
    `agent_b_make_eager_lift_` ( `agent_b_lift_.hpp` ) -- the df-band
    join equation computed with idom-tree machinery instead of
    one-hop climbs ;
@@ -116,7 +116,7 @@ same diving_min floor , the same unreducible descent cut ) .
 
 **the corollary** : any implementation of the operation-join that
 re-walks the arg subgraph per def ( the eager *and* the fixpoint
-heap-sweep class -- `update_opeartion_egare` , the `make` face ) pays
+heap-sweep class -- `update_operation_egare` , the `make` face ) pays
 Omega ( n^2 ) on this family . the one-step df climbs pay the same
 class : the band from `H_{1+j}` climbs j idom hops to the floor ,
 sum = Theta ( m^2 ) -- measured 374 climbs at m=24 ( MORE than the
@@ -176,13 +176,13 @@ crane's cells grow with the tree's log .
 
 ## the promotion note ( the kernel-promotion round )
 
-the game face IS a kernel member now : `update_opeartion_egare_hld()` +
+the game face IS a kernel member now : `update_operation_egare_hld()` +
 `make_eager_hld()` live inside
 `mjz_lib/graph/opt/ssa_linear_analysis.hpp` itself ( the author 's "
 implement all the preposed optimal algos as member functions like eger
 one , and compare their perf " ask ) -- the engine verbatim , the `_hld`
 suffix ( no collision with the parallel `_lift` seat ) , the author 's
-own spelling style kept ( the opeartion/egare names verbatim ) . the
+own spelling style kept ( the operation/egare names verbatim ) . the
 game-folder `agent_b_lift_.hpp` copy stays as the arcade artifact it
 was ; the kernel member is the deliverable .
 

@@ -181,10 +181,10 @@ inline int run_fuseechain() {
   {
     fc_draft_t staged = fc_draft_t::make_copy_targets(fc_forest(), fc_seeds());
     const std::vector<fc_def_t> pre = staged.analysis_of_def;
-    const uintlen_t sweep_count = staged.update_opeartions();
+    const uintlen_t sweep_count = staged.update_operations();
     fc_draft_t oracle_copy =
         fc_draft_t::make_copy_targets(fc_forest(), fc_seeds());
-    const uintlen_t oracle_count = oracle_copy.update_opeartion_oracle();
+    const uintlen_t oracle_count = oracle_copy.update_operation_oracle();
     uintlen_t diff{};
     for (uintlen_t d{}; d < 10; ++d)
       diff += uintlen_t(staged.analysis_of_def[d].op() != pre[d].op());
@@ -198,7 +198,7 @@ inline int run_fuseechain() {
             "the copy phase alone leaves the train SUM + the needle SEL ( the "
             "sweep owns the re-dyeing )",
             total, failed);
-    fc_fact(!staged.update_opeartions() && !staged.update_opeartion_oracle(),
+    fc_fact(!staged.update_operations() && !staged.update_operation_oracle(),
             "the valves : the second sweep + the second oracle price zero",
             total, failed);
   }
@@ -287,9 +287,9 @@ inline int run_fuseechain() {
         ++fails;
       fc_draft_t staged = fc_draft_t::make_copy_targets(args, sds);
       const std::vector<fc_def_t> pre = staged.analysis_of_def;
-      const uintlen_t sc = staged.update_opeartions();
+      const uintlen_t sc = staged.update_operations();
       fc_draft_t oracle_copy = fc_draft_t::make_copy_targets(args, sds);
-      const uintlen_t oc = oracle_copy.update_opeartion_oracle();
+      const uintlen_t oc = oracle_copy.update_operation_oracle();
       uintlen_t diff{};
       for (uintlen_t d{}; d < n; ++d)
         diff += uintlen_t(staged.analysis_of_def[size_t(d)].op() !=
@@ -298,7 +298,7 @@ inline int run_fuseechain() {
       if (sc != oc || sc != diff)
         ++fails;
       ++checks;
-      if (staged.update_opeartions() || staged.update_opeartion_oracle())
+      if (staged.update_operations() || staged.update_operation_oracle())
         ++fails;
     }
     std::printf("fuseechain self-fuzz: %u checks, %u fails\n",

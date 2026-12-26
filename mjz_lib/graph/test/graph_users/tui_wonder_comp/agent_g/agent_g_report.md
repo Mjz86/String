@@ -3,7 +3,7 @@
 the theme : creature games -- animals as graph walkers over the repo 's own
 kernels . every game re-derives over the PUBLIC surface ( the star
 linear-analysis lattice 's make / make_copy_targets / make_oracle +
-update_opeartions / update_opeartion_oracle ) , the judge TU runs all four
+update_operations / update_operation_oracle ) , the judge TU runs all four
 headers in ONE translation unit ( clean under the strict clang-19 line ,
 MALLOC_CHECK_=3 ) .
 

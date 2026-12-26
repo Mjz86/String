@@ -17,12 +17,12 @@ every def is a survey point whose lattice word is its contour -- the **target** 
 reading-chain dominator ( the contour the point hangs from ) , the **op** the
 elevation band ( the CONLIKE sea floor up to the SAGE summit ) . the loom weaves :
 the fold gives every point its contour , the sweep re-bands the north massif from
-POLY into SAGE ( the observatory 's glow , `update_opeartions` re-bands exactly ONE
+POLY into SAGE ( the observatory 's glow , `update_operations` re-bands exactly ONE
 point ) , the channel aliases the sea ( the one-arg copy contract ) , the wellspring
 drowns ( a const reading the impure goes uninit ) , and the harbor master 's contour
 rides the channel chain all the way back to the sea ( the copy-collapse ) .
 **THE CRITERION rides twice** : `make() == make_oracle()` word-for-word , and both
-`update_opeartions()/update_opeartion_oracle()` valves price the same count and then
+`update_operations()/update_operation_oracle()` valves price the same count and then
 zero ( the settled cloth ) . the fuzz carries a genuinely independent brute : the
 **removal-dominance idoms** ( x dominates v iff deleting x strands v off the impure
 coast ) + the definition sweep ( fold + the depth-floored subgraph join ) , over
@@ -77,7 +77,7 @@ nested ranges , the hut table , the climber 's card , the avalanche , the sleep 
 
 ## the surfaces used
 `ssa_linear_analysis.hpp` ( the star : make / make_copy_targets / make_oracle /
-update_opeartions / update_opeartion_oracle / the def_t vocabulary / join_lattice ) ,
+update_operations / update_operation_oracle / the def_t vocabulary / join_lattice ) ,
 `scc_analysis.hpp` , `scc_components.hpp` ( the plain with_index twin ) ,
 `dom_dominators.hpp` , `dom_forest.hpp` , `search_dominance_intervals.hpp` ,
 `idf_frontiers.hpp` , `idf_iterated.hpp` , `loop.hpp` , `csr.hpp` (

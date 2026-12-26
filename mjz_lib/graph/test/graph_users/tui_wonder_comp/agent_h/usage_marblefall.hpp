@@ -378,9 +378,9 @@ inline int run_marblefall() noexcept {
              pass, fail);
     mf_draft_t staged = mf_draft_t::make_copy_targets(args, mf_seeds_());
     const std::vector<mf_def_t> pre = staged.analysis_of_def;
-    const uintlen_t sc = staged.update_opeartions();
+    const uintlen_t sc = staged.update_operations();
     mf_draft_t staged2 = mf_draft_t::make_copy_targets(args, mf_seeds_());
-    const uintlen_t oc = staged2.update_opeartion_oracle();
+    const uintlen_t oc = staged2.update_operation_oracle();
     uintlen_t diff = 0;
     for (uintlen_t d = 0; d < mf_parts; ++d)
       diff += uintlen_t(staged.analysis_of_def[d].op() != pre[d].op());
@@ -388,7 +388,7 @@ inline int run_marblefall() noexcept {
              sc == oc && sc == diff && sc == 2, pass, fail);
     mf_draft_t again = r;
     mf_fact_("the valves : a second pass over the lit machine moves nothing",
-             !again.update_opeartions() && !again.update_opeartion_oracle(),
+             !again.update_operations() && !again.update_operation_oracle(),
              pass, fail);
   }
 
@@ -432,9 +432,9 @@ inline int run_marblefall() noexcept {
         ++fz_fail;
       mf_draft_t staged = mf_draft_t::make_copy_targets(args, seeds);
       const std::vector<mf_def_t> pre = staged.analysis_of_def;
-      const uintlen_t sc = staged.update_opeartions();
+      const uintlen_t sc = staged.update_operations();
       mf_draft_t staged2 = mf_draft_t::make_copy_targets(args, seeds);
-      const uintlen_t oc = staged2.update_opeartion_oracle();
+      const uintlen_t oc = staged2.update_operation_oracle();
       uintlen_t diff = 0;
       for (uintlen_t d = 0; d < n; ++d)
         diff += uintlen_t(staged.analysis_of_def[d].op() != pre[d].op());

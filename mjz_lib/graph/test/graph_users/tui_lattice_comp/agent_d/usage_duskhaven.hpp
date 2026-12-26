@@ -110,7 +110,7 @@ inline int run_duskhaven() {
           "ONE image of the haven", total, failed);
   {
     dh_draft_t again = r;
-    dh_fact(!again.update_opeartions() && !again.update_opeartion_oracle(),
+    dh_fact(!again.update_operations() && !again.update_operation_oracle(),
             "the settled haven : both valves price zero", total, failed);
   }
 
@@ -151,7 +151,7 @@ inline int run_duskhaven() {
       if (forest.node_count() != n)
         ++fails;
       ++checks;
-      if (sweep.update_opeartions())
+      if (sweep.update_operations())
         ++fails;
     }
     std::printf("self-fuzz: %u checks, %u fails\n", unsigned(checks),

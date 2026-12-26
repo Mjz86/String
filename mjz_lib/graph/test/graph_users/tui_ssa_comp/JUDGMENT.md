@@ -67,7 +67,7 @@ upstream arrival blocked each once -- the block protocol held : save ,
   de-risked on 4,000 draws BEFORE any game was written ( 0 divergences ,
   then the lift on 4,000 more ) , the 8x8 join matrix ruled cell-by-cell
   ( the differential caught the join ( impure , alias ) = impure cell the
-  first draft got wrong ) , the new face update_opeartion_egare_lift +
+  first draft got wrong ) , the new face update_operation_egare_lift +
   make_eager_lift computes the df-band join with binary lifting + HLD +
   one iterative segment tree of join_op cells ( O ( log^2 n ) per band ) ,
   and wordmine uses it AS the game 's crane -- the complexity face inside

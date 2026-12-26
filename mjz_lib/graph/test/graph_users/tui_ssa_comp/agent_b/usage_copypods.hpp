@@ -83,7 +83,7 @@ agent_b_updated_words_(const basic_forest_t<version_t{}, R> &args_of_def,
                        const seeds_t &seed_analysis_of_def) noexcept {
   agent_b_draft_t c =
       agent_b_draft_t::make_copy_targets(args_of_def, seed_analysis_of_def);
-  return c.update_opeartions();
+  return c.update_operations();
 }
 
 inline int agent_b_copypods_facts_(uintlen_t &pass, uintlen_t &fail) {
@@ -165,7 +165,7 @@ inline int agent_b_copypods_facts_(uintlen_t &pass, uintlen_t &fail) {
     agent_b_draft_t rc{r};
     rc.update_all_copy_targets();
     bool ok = rc.analysis_of_def == words;
-    rc.update_opeartion_oracle();
+    rc.update_operation_oracle();
     ok = ok && rc.analysis_of_def == words;
     agent_b_fact_(proj, ok,
                   "the copy pass + the eager sweep are no-ops at the "
@@ -306,7 +306,7 @@ inline int agent_b_copypods_fuzz_() {
       agent_b_draft_t rc{r};
       rc.update_all_copy_targets();
       bool ok = rc.analysis_of_def == words;
-      if (rc.update_opeartion_oracle())
+      if (rc.update_operation_oracle())
         ok = false;
       ok = ok && rc.analysis_of_def == words;
       if (!ok)

@@ -84,7 +84,7 @@ inline int run_chainvault() {
             "( the tower 's own height )",
             total, failed);
     cv_draft_t again = sweep;
-    cv_fact(!again.update_opeartions() && !again.update_opeartion_oracle(),
+    cv_fact(!again.update_operations() && !again.update_operation_oracle(),
             "the valves price zero over the seated chain", total, failed);
   }
   // THE READING BRAID : every cell reads the well + the one before --
@@ -140,7 +140,7 @@ inline int run_chainvault() {
       if (sweep.analysis_of_def != oracle.analysis_of_def)
         ++fails;
       ++checks;
-      if (sweep.update_opeartions() || sweep.update_opeartion_oracle())
+      if (sweep.update_operations() || sweep.update_operation_oracle())
         ++fails;
       ++checks;
       if (chain && sweep.dominance_max_depth != n)

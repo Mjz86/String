@@ -186,10 +186,10 @@ inline int run_escapewheel() {
     ew_draft_t staged =
         ew_draft_t::make_copy_targets(ew_forest(), ew_seeds());
     const std::vector<ew_def_t> pre = staged.analysis_of_def;
-    const uintlen_t sweep_count = staged.update_opeartions();
+    const uintlen_t sweep_count = staged.update_operations();
     ew_draft_t oracle_copy =
         ew_draft_t::make_copy_targets(ew_forest(), ew_seeds());
-    const uintlen_t oracle_count = oracle_copy.update_opeartion_oracle();
+    const uintlen_t oracle_count = oracle_copy.update_operation_oracle();
     uintlen_t diff{};
     for (uintlen_t d{}; d < 9; ++d)
       diff += uintlen_t(staged.analysis_of_def[d].op() != pre[d].op());
@@ -198,7 +198,7 @@ inline int run_escapewheel() {
             "the beat count : 2 words re-dyed ( the anchor + the wide tick ) , "
             "all three faces agree",
             total, failed);
-    ew_fact(!staged.update_opeartions() && !staged.update_opeartion_oracle(),
+    ew_fact(!staged.update_operations() && !staged.update_operation_oracle(),
             "the valves : the second sweep + the second oracle price zero",
             total, failed);
   }
@@ -398,9 +398,9 @@ inline int run_escapewheel() {
         ++fails;
       ew_draft_t staged = ew_draft_t::make_copy_targets(args, seeds);
       const std::vector<ew_def_t> pre = staged.analysis_of_def;
-      const uintlen_t sc = staged.update_opeartions();
+      const uintlen_t sc = staged.update_operations();
       ew_draft_t oracle_copy = ew_draft_t::make_copy_targets(args, seeds);
-      const uintlen_t oc = oracle_copy.update_opeartion_oracle();
+      const uintlen_t oc = oracle_copy.update_operation_oracle();
       uintlen_t diff{};
       for (uintlen_t d = 0; d < n; ++d)
         diff += uintlen_t(staged.analysis_of_def[size_t(d)].op() !=
@@ -409,7 +409,7 @@ inline int run_escapewheel() {
       if (sc != oc || sc != diff)
         ++fails;
       ++checks;
-      if (staged.update_opeartions() || staged.update_opeartion_oracle())
+      if (staged.update_operations() || staged.update_operation_oracle())
         ++fails;
       const uint8_t wick = uint8_t(next() % 256);
       ew_def_t w = ew_def_t::make_impure();

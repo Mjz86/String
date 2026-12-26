@@ -1459,8 +1459,8 @@ THE MESSAGE SET :
   one-arg make_basic_forest close , get_updated_target 's self-idom
   simple form + the 1-arg copy contract , find_root_cpy_def +
   get_aliased_target + get_def_alias + update_all_copy_targets +
-  total_nonconst_count , the update_opeartion_fixpoint /
-  update_opeartion_egare renames with the count return , the wake
+  total_nonconst_count , the update_operation_fixpoint /
+  update_operation_egare renames with the count return , the wake
   inversion + the re-entry push , the heap span section 5 , the eager 's
   aliased-arg comment ) landed on top of the c972928-round oracle ( the
   s101 draft updated to the definition-oracle in the same commit ) .
@@ -1482,8 +1482,8 @@ lines :
 
 * THE COMPILE BLOCKERS ( the standing drafts-may-not-compile pitfall ) :
   make ( ) still called the renamed-away update_fixpoint ( ) -- the call
-  follows the rename to update_opeartion_fixpoint ( ) ; the s101 harness
-  's ten r.update_egare ( ) calls follow to update_opeartion_egare ( ) .
+  follows the rename to update_operation_fixpoint ( ) ; the s101 harness
+  's ten r.update_egare ( ) calls follow to update_operation_egare ( ) .
 * HIS 8b648ba : the chain lambda returns true in the branch ( his own
   catch , applied verbatim ) .
 * THE COMPRESSION BODY : the second walk 's literal body
@@ -1612,7 +1612,7 @@ fixpoint r the same " ) : the old eager-no-op gate is VACUOUS for a
 monotone join -- at the fixpoint every local join is absorbed , the
 gate stays green whatever the eager computes from scratch . the real
 criterion is the DIFFERENTIAL : make_eager ( ) -- the kernel 's new
-twin face ( the same pipeline , update_opeartion_egare ( ) in the make
+twin face ( the same pipeline , update_operation_egare ( ) in the make
 ( ) seat ) -- and the words must be IDENTICAL to the fixpoint 's :
 
 * THE PINNED SEAT s101-pinned-eager-fixpoint-same : the three-cycle
@@ -1722,7 +1722,7 @@ required seat :
   invariant + the 300k-draw probe ) . the diving_min floor + the
   unreducible barriers + the join_arg shape stay his verbatim .
 * THE make_eager TWIN : the criterion 's entry -- the same pipeline
-  with update_opeartion_egare ( ) in the make ( ) seat , a PURE
+  with update_operation_egare ( ) in the make ( ) seat , a PURE
   ADDITION ( his make ( ) untouched -- the twin never risks his face ,
   the criterion harness calls the twin ) .
 
@@ -1792,7 +1792,7 @@ classes in the first 157 draws . THE WHY ( his " SEE WHY " , paid ) :
 
 THE FIX ( the title paid : the fixpoint AND the oracle ) :
 
-* THE KERNEL 's fixpoint driver ( update_opeartion_fixpoint ) : the
+* THE KERNEL 's fixpoint driver ( update_operation_fixpoint ) : the
   per-def rule is now THE WALK ( get_updated_operation_eagar with the
   shared span-6 buffer , the SCC-heap sweep + the priorities stay his
   verbatim ) -- the fixpoint face + the eager face r the SAME
@@ -1893,7 +1893,7 @@ THE FINDINGS ( the honest complexity map ) :
   the walk re-traverses every sibling 's closure , the DP joins each
   level once .
 
-THE NEW FUNCTION : update_opeartion_egare_levels ( ) + the
+THE NEW FUNCTION : update_operation_egare_levels ( ) + the
 make_eager_levels ( ) twin -- the level-shared DP over the arena 's
 span 4/5 ( the live-level marks + the per-level op words ) , the
 monotone pass bound 2n+8 ( the probe 's validated bound ) , the
@@ -2011,7 +2011,7 @@ still merge R1 , but we have to treverse back from target to any R1
 and join them too " .
 
 THE ANSWER TO 111c931 : the memo is EXACT and it is now THE FUNC --
-get_updated_operation_eagar_memo ( ) + update_opeartion_egare_memo (
+get_updated_operation_eagar_memo ( ) + update_operation_egare_memo (
 ) + the make_eager_memo ( ) twin : the popped node with the SAME
 target as the asking def rides the SAME floor ( diving_min ) , so its
 already-computed word W ( v ) = join ( seed ( v ) , seeds of PC ( v ) )
@@ -2064,7 +2064,7 @@ the children rows -- the kernel already carries the forest +
 the in-SCC dependants ) , the memo families = the tree 's subtrees ,
 the scheduling = the tree order ( the parents before the children ,
 the same-target families batched ) -- the natural driver for
-update_opeartion_egare_memo 's marks ; ( 2 ) the natural-loop nesting
+update_operation_egare_memo 's marks ; ( 2 ) the natural-loop nesting
 : the innermost loop N with the header H where every non-H member
 has H as its target -- the JOIN over N-minus-H IS the shared word
 for the whole family ( exactly the memo 's same-target ruling ,
@@ -2090,7 +2090,7 @@ analisys with goal of matching eager's quadratic walks but in lower
 time complexity O(nlogn) " .
 
 THE DELIVERY : THE LOOP-NESTED MEMO DRIVER --
-update_opeartion_egare_loop ( ) + the make_eager_loop ( ) twin -- the
+update_operation_egare_loop ( ) + the make_eager_loop ( ) twin -- the
 2e4ef5b prescription made concrete : ( 1 ) the SCHEDULE -- the
 DOMINATOR-FOREST POST-ORDER ( the pre-order DFS over the kernel 's own
 dominance_forest , the explicit stack in the arena 's scratch
@@ -2196,7 +2196,7 @@ target=invalid , then the treversal just becomes joining all the
 transitive dependancies , and by using the SCC ordering we can do that
 much easier in order for the nodes " .
 
-THE DELIVERY : THE I0-JUMP DP -- update_opeartion_egare_dp ( ) + the
+THE DELIVERY : THE I0-JUMP DP -- update_operation_egare_dp ( ) + the
 make_eager_dp ( ) twin -- the walk
 get_updated_operation_eagar_dp reads the reached node 's CURRENT word
 as the subtask answer : the SCC-ORDERED driver ( the canon rows
@@ -2316,7 +2316,7 @@ delete the old commit's file ... and report files changed this commit ,
 THE script should live in graph/tset , MENTION it in important.md as
 THE COMMIT PROTOCOL " .
 
-THE DELIVERY : THE INVERSE-FRONTIER BAND DP -- update_opeartion_egare_df
+THE DELIVERY : THE INVERSE-FRONTIER BAND DP -- update_operation_egare_df
 ( ) + the make_eager_df ( ) twin -- the walk get_updated_operation_eagar_df
 is the 932fa29 spelling made walkable : J ( d ) = is_unreducible ? the
 unreducible word ( the empty-set side of the definition -- the
@@ -4435,7 +4435,7 @@ session 's work ) .
 
 ## the lattice-integration + verification + the NEW COMPETITION round ( 2026-12-26 , the thirty-fifth session -- the user 's " do The new competition , hoverwer before that verify the upstreams changes r correct " ask + the author 's live ask chain : 9ef8486 ( the docs+callers+fuzz-more ask ) + the 170b12c / 64dcd9e / 6e5dc32 riders ( the themes + the 4x4 scope + the timing ask ) )
 
-THE VERIFICATION ROUND ( the user 's ask , paid first ) : the author 's d9ae1d2/8889925/f49e4b7 rework ( the file MOVED opt/ -> graph/ssa_linear_analysis.hpp + the lattice sweep THE face + the eager walk renamed make_oracle + the fixpoint/memo/loop/dp/levels/hld/lift/df faces + total_update_count + join_presence_table RETIRED ) arrived through the setup 's merge -- the merge DROPPED his deltas ( the resolution kept the old tree -- the diffstat named it ) . the integration : his form landed verbatim ( ssa.hpp + the renamed file + the git rm of the old path ) + every caller re-pointed ( the 16 files : the fleet + s101 + minijz -- the include paths , the face names make_eager_sweep->make / make_eager->make_oracle / update_opeartion_egare_sweep->update_opeartions / update_opeartion_egare->update_opeartion_oracle , the count facts re-derived over make_copy_targets + the return , the label truth pass ) + the include hygiene ( the fleet 's local derivation helpers carry their own scc_analysis + dom_forest includes now -- the author 's include-trim exposed the transitive reach ) .
+THE VERIFICATION ROUND ( the user 's ask , paid first ) : the author 's d9ae1d2/8889925/f49e4b7 rework ( the file MOVED opt/ -> graph/ssa_linear_analysis.hpp + the lattice sweep THE face + the eager walk renamed make_oracle + the fixpoint/memo/loop/dp/levels/hld/lift/df faces + total_update_count + join_presence_table RETIRED ) arrived through the setup 's merge -- the merge DROPPED his deltas ( the resolution kept the old tree -- the diffstat named it ) . the integration : his form landed verbatim ( ssa.hpp + the renamed file + the git rm of the old path ) + every caller re-pointed ( the 16 files : the fleet + s101 + minijz -- the include paths , the face names make_eager_sweep->make / make_eager->make_oracle / update_operation_egare_sweep->update_operations / update_operation_egare->update_operation_oracle , the count facts re-derived over make_copy_targets + the return , the label truth pass ) + the include hygiene ( the fleet 's local derivation helpers carry their own scc_analysis + dom_forest includes now -- the author 's include-trim exposed the transitive reach ) .
 
 THE FIND ( the round 's own bug ) : THE PACKED-LATTICE SHIFT UB -- the lattice_join 's " joinee << ( ( def % 8 ) * 8 ) " rides an int promotion ( the uint8_t operand ) -- every def at index 4..7 ( mod 8 ) shifts >= 32 = UNDEFINED , x86 masks the count to 5 bits + the bits land in a NEIGHBOR 's byte : the sweep answered wrong words on those draws ( the s101 pinned unreducible-arg-band-cut seat failed on EVERY seed , the sweep-vs-oracle differential lit up on ~half the random draws -- the small all-agree draws passed + hid it ) . THE FIND PATH : the minimal 5-node repro ( make vs make_oracle side by side ) + the INSTRUMENTED REPLICA ( the sweep re-implemented with a raw-masks dump at every arrival / pop / query -- the byte at d0 flipped 0 -> 2 between the arrival read + the query read ) . THE FIX : one token -- " uintlen_t ( joinee ) << ( ... ) " . the author 's own 055f78f landed THE SAME THREE FIXES upstream ( the restricted_arguments include + the public marker + the cast -- the trees converged , the merge confirmed it ) . the lessons pitfall + the TESTS lattice-round note carry it .
 

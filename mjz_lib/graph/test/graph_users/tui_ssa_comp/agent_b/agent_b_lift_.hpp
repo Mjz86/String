@@ -20,7 +20,7 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 */
-// agent_b_lift_.hpp -- the BONUS face : update_opeartion_egare_lift +
+// agent_b_lift_.hpp -- the BONUS face : update_operation_egare_lift +
 // make_eager_lift -- the df-band join equation ( the 932fa29 ruling :
 // J ( d ) = op ( d ) joined with the words on the idom-chain bands
 // climbing from each arg up to ( excluding ) the word-target , the
@@ -305,12 +305,12 @@ agent_b_lift_build_(agent_b_draft_t &r, agent_b_lift_stats_t_ *st) noexcept {
   return c;
 }
 
-// THE FACE : update_opeartion_egare_lift -- the df-band equation , the
+// THE FACE : update_operation_egare_lift -- the df-band equation , the
 // idom-tree machinery , the same scc-ordered Gauss-Seidel + the intra-scc
 // bounded repetition the df / dp / loop faces ride . returns the count of
 // words raised this call ( 0 at the fixpoint -- the no-op valve ) .
 inline uintlen_t
-agent_b_update_opeartion_egare_lift(agent_b_draft_t &r,
+agent_b_update_operation_egare_lift(agent_b_draft_t &r,
                                     agent_b_lift_stats_t_ *st) noexcept {
   const uintlen_t sz = r.imidiate_dependancies_of_def.node_count();
   if (sz != r.analysis_of_def.size())
@@ -374,7 +374,7 @@ agent_b_make_eager_lift_(const std::vector<std::vector<uintlen_t>> &rows,
   // the retired scc pipeline call dropped with the depth-only round --
   // update_all_copy_targets derives the idoms it needs on its own
   ret.update_all_copy_targets();
-  agent_b_update_opeartion_egare_lift(ret, st);
+  agent_b_update_operation_egare_lift(ret, st);
   return ret;
 }
 
@@ -409,7 +409,7 @@ inline agent_b_draw_t_ agent_b_staircase_(uintlen_t m) noexcept {
 }
 
 // the honest eager-walk replica ( for the BILL only ) : counts the pushes
-// the canonical update_opeartion_egare sweep would pay on these words --
+// the canonical update_operation_egare sweep would pay on these words --
 // the same worklist , the same diving_min floor , the same unreducible
 // descent cut .
 inline uint64_t agent_b_eager_hops_(agent_b_draft_t &r) noexcept {

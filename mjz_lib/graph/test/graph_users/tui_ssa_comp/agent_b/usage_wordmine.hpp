@@ -28,7 +28,7 @@ SOFTWARE.
 // QUADRATIC bill , m ( m + 1 ) / 2 hops exactly , the lower-bound exhibit
 // ( the proof in complexity_bonus.md ) . the miners bill three crews :
 // the shovels ( the eager re-walk ) , the walkie-talkies ( the df face '
-// s one-step band climbs ) and the crane -- update_opeartion_egare_lift
+// s one-step band climbs ) and the crane -- update_operation_egare_lift
 // , the new df-band face computed with idom-tree binary lifting + the
 // heavy-light segment tree : every band answered in O ( log^2 ) cells ,
 // the words landing IDENTICALLY ( the fuzz differential vs make ( ) +
@@ -208,7 +208,7 @@ inline int agent_b_wordmine_facts_(uintlen_t &pass, uintlen_t &fail) {
   {
     const agent_b_draw_t_ st = agent_b_staircase_(10);
     agent_b_draft_t r = agent_b_make_eager_lift_(st.rows, st.seeds);
-    const uintlen_t raised = agent_b_update_opeartion_egare_lift(r, nullptr);
+    const uintlen_t raised = agent_b_update_operation_egare_lift(r, nullptr);
     agent_b_fact_(proj, raised == 0,
                   "the lift sweep at the fixpoint is a no-op ( 0 raises )",
                   pass, fail);

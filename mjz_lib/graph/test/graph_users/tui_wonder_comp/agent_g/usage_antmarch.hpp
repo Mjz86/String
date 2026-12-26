@@ -297,9 +297,9 @@ inline int run_antmarch() {
   {
     am_draft_t staged = am_draft_t::make_copy_targets(args, seeds);
     const std::vector<am_def_t> pre = staged.analysis_of_def;
-    const uintlen_t sc = staged.update_opeartions();
+    const uintlen_t sc = staged.update_operations();
     am_draft_t oc = am_draft_t::make_copy_targets(args, seeds);
-    const uintlen_t occ = oc.update_opeartion_oracle();
+    const uintlen_t occ = oc.update_operation_oracle();
     uintlen_t diff{};
     for (uintlen_t i = 0; i < am_ants; ++i)
       diff += uintlen_t(staged.analysis_of_def[size_t(i)].op() !=
@@ -310,7 +310,7 @@ inline int run_antmarch() {
   }
   {
     am_draft_t again = r;
-    am_fact(!again.update_opeartions() && !again.update_opeartion_oracle(),
+    am_fact(!again.update_operations() && !again.update_operation_oracle(),
             "the valves : a second march over the settled column moves nothing",
             total, failed);
   }
@@ -387,9 +387,9 @@ inline int run_antmarch() {
         ++fails;
       am_draft_t staged = am_draft_t::make_copy_targets(fargs, fseeds);
       const std::vector<am_def_t> pre = staged.analysis_of_def;
-      const uintlen_t sc = staged.update_opeartions();
+      const uintlen_t sc = staged.update_operations();
       am_draft_t oc = am_draft_t::make_copy_targets(fargs, fseeds);
-      const uintlen_t occ = oc.update_opeartion_oracle();
+      const uintlen_t occ = oc.update_operation_oracle();
       uintlen_t diff{};
       for (uintlen_t i = 0; i < n; ++i)
         diff += uintlen_t(staged.analysis_of_def[size_t(i)].op() !=
@@ -400,7 +400,7 @@ inline int run_antmarch() {
       ++checks;
       {
         am_draft_t settled = sweep;
-        if (settled.update_opeartions() || settled.update_opeartion_oracle())
+        if (settled.update_operations() || settled.update_operation_oracle())
           ++fails;
       }
       am_ground_t br{};

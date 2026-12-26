@@ -47,7 +47,7 @@ inline uintlen_t gg_updated_words_(
     const seeds_t &seed_analysis_of_def) noexcept {
   gg_draft_t c = gg_draft_t::make_copy_targets(args_of_def,
                                                seed_analysis_of_def);
-  return c.update_opeartions();
+  return c.update_operations();
 }
 
 inline int run_gaugewise() {
@@ -90,9 +90,9 @@ inline int run_gaugewise() {
             "SEL + the POLY seats , the SUM + the LIN seated )",
             total, failed);
     gg_draft_t staged = gg_draft_t::make_copy_targets(args, seeds);
-    const uintlen_t sc = staged.update_opeartions();
+    const uintlen_t sc = staged.update_operations();
     gg_draft_t oracle_copy = gg_draft_t::make_copy_targets(args, seeds);
-    const uintlen_t oc = oracle_copy.update_opeartion_oracle();
+    const uintlen_t oc = oracle_copy.update_operation_oracle();
     gg_fact(sc == oc && sc == count, "both faces price the same gauge",
             total, failed);
   }
@@ -150,9 +150,9 @@ inline int run_gaugewise() {
       }
       gg_draft_t staged = gg_draft_t::make_copy_targets(args, seeds);
       const std::vector<gg_def_t> pre = staged.analysis_of_def;
-      const uintlen_t sc = staged.update_opeartions();
+      const uintlen_t sc = staged.update_operations();
       gg_draft_t oracle_copy = gg_draft_t::make_copy_targets(args, seeds);
-      const uintlen_t oc = oracle_copy.update_opeartion_oracle();
+      const uintlen_t oc = oracle_copy.update_operation_oracle();
       uintlen_t diff{};
       for (uintlen_t d = 0; d < n; ++d)
         diff += uintlen_t(staged.analysis_of_def[size_t(d)].op() !=
@@ -161,7 +161,7 @@ inline int run_gaugewise() {
       if (sc != oc || sc != diff)
         ++fails;
       ++checks;
-      if (sweep.update_opeartions() || sweep.update_opeartion_oracle())
+      if (sweep.update_operations() || sweep.update_operation_oracle())
         ++fails;
     }
     std::printf("self-fuzz: %u checks, %u fails\n", unsigned(checks),

@@ -23,7 +23,7 @@ STDLIB ONLY ( tkinter -- WSLg or any X server ) . the knobs :
                      words on every draw ( the equivalence check ,
                      no GUI ) .
 
-THE MODEL ( the faithful mini of update_opeartion_egare_sweep ) :
+THE MODEL ( the faithful mini of update_operation_egare_sweep ) :
 
     the dep rows ( d reads its args ) -- the roots at depth 1 ,
     every node reads an OLDER node so the graph is always reachable ;
@@ -203,7 +203,7 @@ def make_draw(n, dominance, backedge, seed):
 # ------------------------------------------------------- the mini-sweep
 
 class SweepRun:
-    """the faithful mini of update_opeartion_egare_sweep -- the slides
+    """the faithful mini of update_operation_egare_sweep -- the slides
     ride every phase ( the arrivals , the drain events , the queries )"""
 
     def __init__(self, draw):

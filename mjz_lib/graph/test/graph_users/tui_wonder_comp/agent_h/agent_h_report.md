@@ -33,7 +33,7 @@ criterion line is the exhibit -- sweep == oracle == hand-cranked brute, one
 image, second pass moves nothing.
 
 **Faces.** `make` / `make_oracle` / `make_copy_targets`,
-`update_opeartions` / `update_opeartion_oracle` (the count criterion: sweep
+`update_operations` / `update_operation_oracle` (the count criterion: sweep
 count == oracle count == #re-dyed defs, 2 == 2, idempotent), `def_t`
 (`make_impure` / `make_value_alias` / `make_def` / `make_const` /
 `make_uninitialized`), `op_flag_e` + `join_op` (associativity over all 512
@@ -132,8 +132,8 @@ station ledger with in/out conserved.
 - **Zero behavior bugs**: 4860/4860 differential checks green across the
   four surfaces (`ssa_linear_analysis`, `toposort`+`scc`+`search`, `dom`+
   `idf_frontiers`, `opt/flow`). No mismatch ever survived a probe.
-- **The `opeartions` spelling** (`ssa_linear_analysis.hpp`):
-  `update_opeartions` / `update_opeartion_oracle` misspell "operations".
+- **The `operations` spelling** (`ssa_linear_analysis.hpp`):
+  `update_operations` / `update_operation_oracle` misspell "operations".
   Every caller inherits the wart; my headers call it as spelled (not fixed
   here -- library headers are off-limits in this branch).
 - **Two encodings of "no idom"** in the lattice: unreachable-from-fires ->

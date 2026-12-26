@@ -524,7 +524,7 @@ wf_updated_words_(const basic_forest_t<version_t{}, R> &args_of_def,
                   const seeds_t &seed_analysis_of_def) noexcept {
   wf_draft_t c =
       wf_draft_t::make_copy_targets(args_of_def, seed_analysis_of_def);
-  return c.update_opeartions();
+  return c.update_operations();
 }
 
 inline int run_wordforge() {

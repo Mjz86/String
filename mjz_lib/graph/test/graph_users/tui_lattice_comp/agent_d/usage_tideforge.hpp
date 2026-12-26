@@ -111,10 +111,10 @@ inline int run_tideforge() {
           "ONE image of the yard", total, failed);
   {
     tf_draft_t staged = tf_draft_t::make_copy_targets(tf_args(), tf_seeds());
-    const uintlen_t sc = staged.update_opeartions();
+    const uintlen_t sc = staged.update_operations();
     tf_draft_t oracle_copy =
         tf_draft_t::make_copy_targets(tf_args(), tf_seeds());
-    const uintlen_t oc = oracle_copy.update_opeartion_oracle();
+    const uintlen_t oc = oracle_copy.update_operation_oracle();
     tf_fact(sc == oc && sc == 1,
             "the yard 's count : 1 stall re-dyed ( the ring 's west face ) , "
             "both faces agree",
@@ -122,7 +122,7 @@ inline int run_tideforge() {
   }
   {
     tf_draft_t again = r;
-    tf_fact(!again.update_opeartions() && !again.update_opeartion_oracle(),
+    tf_fact(!again.update_operations() && !again.update_operation_oracle(),
             "the settled yard : both valves price zero", total, failed);
   }
 
@@ -164,7 +164,7 @@ inline int run_tideforge() {
           derived.sccs.node_count() > n)
         ++fails;
       ++checks;
-      if (sweep.update_opeartions() || sweep.update_opeartion_oracle())
+      if (sweep.update_operations() || sweep.update_operation_oracle())
         ++fails;
     }
     std::printf("self-fuzz: %u checks, %u fails\n", unsigned(checks),

@@ -145,7 +145,7 @@ inline int run_mossladder() {
           failed);
   {
     ml_draft_t again = r;
-    ml_fact(!again.update_opeartions() && !again.update_opeartion_oracle(),
+    ml_fact(!again.update_operations() && !again.update_operation_oracle(),
             "the settled ladder : both valves price zero", total, failed);
   }
 

@@ -1,4 +1,4 @@
-# sweep_vs_eager.md -- how `update_opeartions` ( the lattice sweep ) and the oracle walk work , and why they ALWAYS agree ( the c508ffd + 0a14939 + 6b5eccd asks )
+# sweep_vs_eager.md -- how `update_operations` ( the lattice sweep ) and the oracle walk work , and why they ALWAYS agree ( the c508ffd + 0a14939 + 6b5eccd asks )
 
 > " i still dont understand why the sweep is equal to
 > eger , eger does a dominance bounded reachability thingy , but this

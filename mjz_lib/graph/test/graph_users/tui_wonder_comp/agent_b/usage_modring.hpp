@@ -183,9 +183,9 @@ inline int run_modring() {
              " rows ) and the analysis still lands : make == oracle",
              oracle.analysis_of_def == c.draft.analysis_of_def);
     mr_draft_t staged = mr_draft_t::make_copy_targets(forest, c.seeds);
-    const uintlen_t sweep = staged.update_opeartions();
+    const uintlen_t sweep = staged.update_operations();
     mr_draft_t staged_o = mr_draft_t::make_copy_targets(forest, c.seeds);
-    const uintlen_t oc = staged_o.update_opeartion_oracle();
+    const uintlen_t oc = staged_o.update_operation_oracle();
     log.fact("the sweep prices ZERO changes on the closed loop ( the lattice"
              " bits only climb )",
              sweep == 0 && oc == 0);

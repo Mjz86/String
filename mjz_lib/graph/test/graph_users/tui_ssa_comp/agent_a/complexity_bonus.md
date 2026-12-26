@@ -118,7 +118,7 @@ untouched ( the ask allows the new face inside my folder , which is where
 ## THE 27af5b9 UPDATE -- THE SWEEP FACE ( the dom 's own idea landed )
 
 the recovered-log derivation ( SESSION_SUMMARY.md 's gift ) is now a KERNEL
-member : update_opeartion_egare_sweep + make_eager_sweep -- the
+member : update_operation_egare_sweep + make_eager_sweep -- the
 level-descending arrival sweep with the 8-bit presence masks :
 
 * " time " L descends from the max depth to 0 ; the live region at time

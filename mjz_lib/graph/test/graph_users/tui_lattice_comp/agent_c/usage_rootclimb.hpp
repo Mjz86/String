@@ -121,7 +121,7 @@ inline int run_rootclimb() {
           "ONE image of the root garden", total, failed);
   {
     rc_draft_t again = r;
-    rc_fact(!again.update_opeartions() && !again.update_opeartion_oracle(),
+    rc_fact(!again.update_operations() && !again.update_operation_oracle(),
             "the valves price zero over the settled garden", total, failed);
   }
 
@@ -175,7 +175,7 @@ inline int run_rootclimb() {
       if (!law)
         ++fails;
       ++checks;
-      if (sweep.update_opeartions())
+      if (sweep.update_operations())
         ++fails;
     }
     std::printf("self-fuzz: %u checks, %u fails\n", unsigned(checks),

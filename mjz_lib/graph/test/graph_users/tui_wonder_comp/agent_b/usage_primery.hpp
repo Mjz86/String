@@ -188,9 +188,9 @@ inline int run_primery() {
     log.fact("criterion: make() == make_oracle() on the whole 45-def gallery",
              oracle.analysis_of_def == words);
     pr_draft_t staged = pr_draft_t::make_copy_targets(forest, g.seeds);
-    const uintlen_t sweep = staged.update_opeartions();
+    const uintlen_t sweep = staged.update_operations();
     pr_draft_t staged_o = pr_draft_t::make_copy_targets(forest, g.seeds);
-    const uintlen_t oc = staged_o.update_opeartion_oracle();
+    const uintlen_t oc = staged_o.update_operation_oracle();
     log.fact("the sweep prices ZERO changes and agrees with the oracle",
              sweep == 0 && oc == 0);
     log.fact("the death chains are clean: 45 nodes , 19 chain edges + 28"

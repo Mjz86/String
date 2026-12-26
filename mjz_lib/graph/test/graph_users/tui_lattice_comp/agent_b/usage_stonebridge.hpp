@@ -108,9 +108,9 @@ inline int run_stonebridge() {
             "the oracle walks the same cut ( ONE image )", total, failed);
     {
       sb_draft_t staged = sb_draft_t::make_copy_targets(args, seeds);
-      const uintlen_t sc = staged.update_opeartions();
+      const uintlen_t sc = staged.update_operations();
       sb_draft_t oracle_copy = sb_draft_t::make_copy_targets(args, seeds);
-      const uintlen_t oc = oracle_copy.update_opeartion_oracle();
+      const uintlen_t oc = oracle_copy.update_operation_oracle();
       sb_fact(sc == oc && sc == 0,
               "the cut crossing 's count : 0 re-dyed ( every word seated ) "
               "both faces agree", total, failed);
@@ -134,16 +134,16 @@ inline int run_stonebridge() {
             "the oracle closes the same circle ( ONE image )", total, failed);
     {
       sb_draft_t staged = sb_draft_t::make_copy_targets(args, seeds);
-      const uintlen_t sc = staged.update_opeartions();
+      const uintlen_t sc = staged.update_operations();
       sb_draft_t oracle_copy = sb_draft_t::make_copy_targets(args, seeds);
-      const uintlen_t oc = oracle_copy.update_opeartion_oracle();
+      const uintlen_t oc = oracle_copy.update_operation_oracle();
       sb_fact(sc == oc && sc == 3,
               "the circle 's count : all three re-dyed , both faces agree",
               total, failed);
     }
     {
       sb_draft_t again = r;
-      sb_fact(!again.update_opeartions() && !again.update_opeartion_oracle(),
+      sb_fact(!again.update_operations() && !again.update_operation_oracle(),
               "the settled circle : both valves price zero", total, failed);
     }
   }
@@ -182,14 +182,14 @@ inline int run_stonebridge() {
         continue;
       }
       sb_draft_t staged = sb_draft_t::make_copy_targets(args, seeds);
-      const uintlen_t sc = staged.update_opeartions();
+      const uintlen_t sc = staged.update_operations();
       sb_draft_t oracle_copy = sb_draft_t::make_copy_targets(args, seeds);
-      const uintlen_t oc = oracle_copy.update_opeartion_oracle();
+      const uintlen_t oc = oracle_copy.update_operation_oracle();
       ++checks;
       if (sc != oc)
         ++fails;
       ++checks;
-      if (sweep.update_opeartions() || sweep.update_opeartion_oracle())
+      if (sweep.update_operations() || sweep.update_operation_oracle())
         ++fails;
     }
     std::printf("self-fuzz: %u checks, %u fails\n", unsigned(checks),

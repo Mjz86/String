@@ -221,10 +221,10 @@ inline int run_guildwicks() {
           failed);
   {
     gw_draft_t staged = gw_draft_t::make_copy_targets(gw_forest(), gw_seeds());
-    const uintlen_t sweep_count = staged.update_opeartions();
+    const uintlen_t sweep_count = staged.update_operations();
     gw_draft_t oracle_copy =
         gw_draft_t::make_copy_targets(gw_forest(), gw_seeds());
-    const uintlen_t oracle_count = oracle_copy.update_opeartion_oracle();
+    const uintlen_t oracle_count = oracle_copy.update_operation_oracle();
     gw_fact(sweep_count == oracle_count && sweep_count == 2,
             "the braid 's count : 2 wicks re-dyed ( the braid + the wide "
             "pick ) , both faces agree", total, failed);
@@ -278,9 +278,9 @@ inline int run_guildwicks() {
       }
       gw_draft_t staged = gw_draft_t::make_copy_targets(args, seeds);
       const std::vector<gw_def_t> pre = staged.analysis_of_def;
-      const uintlen_t sc = staged.update_opeartions();
+      const uintlen_t sc = staged.update_operations();
       gw_draft_t oracle_copy = gw_draft_t::make_copy_targets(args, seeds);
-      const uintlen_t oc = oracle_copy.update_opeartion_oracle();
+      const uintlen_t oc = oracle_copy.update_operation_oracle();
       uintlen_t diff{};
       for (uintlen_t d = 0; d < n; ++d)
         diff += uintlen_t(staged.analysis_of_def[size_t(d)].op() !=
@@ -289,7 +289,7 @@ inline int run_guildwicks() {
       if (sc != oc || sc != diff)
         ++fails;
       ++checks;
-      if (sweep.update_opeartions() || sweep.update_opeartion_oracle())
+      if (sweep.update_operations() || sweep.update_operation_oracle())
         ++fails;
       ++checks;
       const uint8_t wick = uint8_t(next() % 256);

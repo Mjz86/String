@@ -409,7 +409,7 @@ inline latladder_draft_t latladder_arena_() {
 inline uintlen_t latladder_updated_words_() noexcept {
   latladder_draft_t c = latladder_draft_t::make_copy_targets(
       make_basic_forest<version_t{}>(latladder_rows_()), latladder_seeds_());
-  return c.update_opeartions();
+  return c.update_operations();
 }
 
 inline void tui_latladder_frame(uintlen_t frame, std::string &out);

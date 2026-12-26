@@ -84,8 +84,8 @@ the curtain .
 
 ## the surfaces used
 - `ssa_linear_analysis.hpp` -- the star : `def_linear_analysis_result_t` ::
-  make / make_copy_targets / make_oracle / update_opeartions /
-  update_opeartion_oracle , the def_t word API , the criterion
+  make / make_copy_targets / make_oracle / update_operations /
+  update_operation_oracle , the def_t word API , the criterion
   make() == make_oracle() pinned in every game and fuzzed on every round .
 - `csr.hpp` -- make_basic_forest , traversal_result_t , make_inv , is_graph ,
   edge/node counts .
@@ -109,8 +109,8 @@ deterministic , 12 distinct per game .
 ## the bug hunt
 no library bugs surfaced : the star kernel 's two faces ( the sweep and the
 eager oracle ) agreed on every fixture and every one of the ~3.5k fuzz
-draws -- the strongest statement I can make about `update_opeartions() ==
-update_opeartion_oracle()` is that it never blinked . one display-only oddity
+draws -- the strongest statement I can make about `update_operations() ==
+update_operation_oracle()` is that it never blinked . one display-only oddity
 chased and dismissed : `search_breadth_first.hpp` line 62 renders oddly in
 some pipelines ( the `[h` of `uninit_bfs_order[head++]` ) -- the bytes are
 clean ( od -c verifies `uninit_bfs_order[head++]` ) , pure terminal artifact ,

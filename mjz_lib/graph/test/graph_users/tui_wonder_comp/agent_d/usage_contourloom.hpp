@@ -402,11 +402,11 @@ inline int run_contourloom() {
                     staged.total_nonconst_count, 12);
     facts.check("the staged massif still wears its POLY band",
                 staged.analysis_of_def[8].op() == cl_op_t::mul_by_nonconst_op);
-    const uintlen_t sweep_cnt = staged.update_opeartions();
+    const uintlen_t sweep_cnt = staged.update_operations();
     facts.check_val("the sweep re-bands exactly ONE point ( the massif )",
                     sweep_cnt, 1);
     cl_draft_t staged2 = cl_draft_t::make_copy_targets(args, seeds);
-    const uintlen_t eager_cnt = staged2.update_opeartion_oracle();
+    const uintlen_t eager_cnt = staged2.update_operation_oracle();
     facts.check_val("the eager face re-bands the same ONE point", eager_cnt, 1);
     facts.check("both faces land the same cloth",
                 staged.analysis_of_def == staged2.analysis_of_def);
@@ -414,7 +414,7 @@ inline int run_contourloom() {
   {
     cl_draft_t settled = woven;
     facts.check("the settled cloth : both valves price zero",
-                !settled.update_opeartions() && !settled.update_opeartion_oracle());
+                !settled.update_operations() && !settled.update_operation_oracle());
   }
   {
     uintlen_t sage_band = 0;
@@ -507,7 +507,7 @@ inline int run_contourloom() {
         fuzz.note(sweep.analysis_of_def[size_t(d)] == brute[size_t(d)]);
       }
       cl_draft_t sweep2 = sweep;
-      fuzz.note(!sweep.update_opeartions() && !sweep2.update_opeartion_oracle());
+      fuzz.note(!sweep.update_operations() && !sweep2.update_operation_oracle());
       cl_draft_t fstaged = cl_draft_t::make_copy_targets(fargs, draws);
       cl_draft_t fstaged2 = cl_draft_t::make_copy_targets(fargs, draws);
       {
@@ -523,8 +523,8 @@ inline int run_contourloom() {
                 users_forest);
         fuzz.note(lib_idoms == idoms);
       }
-      fuzz.note(fstaged.update_opeartions() ==
-                fstaged2.update_opeartion_oracle());
+      fuzz.note(fstaged.update_operations() ==
+                fstaged2.update_operation_oracle());
     }
     fuzz.finish("contourloom");
     facts.check("the self-fuzz closes with zero fails", !fuzz.fails);

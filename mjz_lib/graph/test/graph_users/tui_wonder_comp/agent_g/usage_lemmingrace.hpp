@@ -246,9 +246,9 @@ inline int run_lemmingrace() {
   {
     lr_draft_t staged = lr_draft_t::make_copy_targets(args, t.seeds);
     const std::vector<lr_def_t> pre = staged.analysis_of_def;
-    const uintlen_t sc = staged.update_opeartions();
+    const uintlen_t sc = staged.update_operations();
     lr_draft_t oc = lr_draft_t::make_copy_targets(args, t.seeds);
-    const uintlen_t occ = oc.update_opeartion_oracle();
+    const uintlen_t occ = oc.update_operation_oracle();
     uintlen_t diff{};
     for (uintlen_t k = 0; k < t.npacks; ++k)
       diff += uintlen_t(staged.analysis_of_def[size_t(k)].op() !=
@@ -259,7 +259,7 @@ inline int run_lemmingrace() {
   }
   {
     lr_draft_t again = r;
-    lr_fact(!again.update_opeartions() && !again.update_opeartion_oracle(),
+    lr_fact(!again.update_operations() && !again.update_operation_oracle(),
             "the valves : a second race over the settled tundra moves nothing",
             total, failed);
   }
@@ -353,9 +353,9 @@ inline int run_lemmingrace() {
           ++fails;
         lr_draft_t staged = lr_draft_t::make_copy_targets(fargs, tu.seeds);
         const std::vector<lr_def_t> pre = staged.analysis_of_def;
-        const uintlen_t sc = staged.update_opeartions();
+        const uintlen_t sc = staged.update_operations();
         lr_draft_t oc = lr_draft_t::make_copy_targets(fargs, tu.seeds);
-        const uintlen_t occ = oc.update_opeartion_oracle();
+        const uintlen_t occ = oc.update_operation_oracle();
         uintlen_t diff{};
         for (uintlen_t k = 0; k < tu.npacks; ++k)
           diff += uintlen_t(staged.analysis_of_def[size_t(k)].op() !=
@@ -366,7 +366,7 @@ inline int run_lemmingrace() {
         ++checks;
         {
           lr_draft_t settled = sweep;
-          if (settled.update_opeartions() || settled.update_opeartion_oracle())
+          if (settled.update_operations() || settled.update_operation_oracle())
             ++fails;
         }
       }

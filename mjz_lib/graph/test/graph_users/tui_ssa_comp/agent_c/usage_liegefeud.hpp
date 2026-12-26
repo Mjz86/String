@@ -608,7 +608,7 @@ inline liegefeud_draft_t liegefeud_arena_() {
 inline uintlen_t liegefeud_updated_words_() noexcept {
   liegefeud_draft_t c = liegefeud_draft_t::make_copy_targets(
       make_basic_forest<version_t{}>(liegefeud_rows_()), liegefeud_seeds_());
-  return c.update_opeartions();
+  return c.update_operations();
 }
 
 inline void tui_liegefeud_frame(uintlen_t frame, std::string &out);

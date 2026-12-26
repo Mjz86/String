@@ -217,9 +217,9 @@ inline int run_flywaygate() {
   {
     fw_draft_t staged = fw_draft_t::make_copy_targets(args, seeds);
     const std::vector<fw_def_t> pre = staged.analysis_of_def;
-    const uintlen_t sc = staged.update_opeartions();
+    const uintlen_t sc = staged.update_operations();
     fw_draft_t oc = fw_draft_t::make_copy_targets(args, seeds);
-    const uintlen_t occ = oc.update_opeartion_oracle();
+    const uintlen_t occ = oc.update_operation_oracle();
     uintlen_t diff{};
     for (uintlen_t w = 0; w < fw_lakes; ++w)
       diff += uintlen_t(staged.analysis_of_def[size_t(w)].op() !=
@@ -230,7 +230,7 @@ inline int run_flywaygate() {
   }
   {
     fw_draft_t again = r;
-    fw_fact(!again.update_opeartions() && !again.update_opeartion_oracle(),
+    fw_fact(!again.update_operations() && !again.update_operation_oracle(),
             "the valves : a second flight over the settled sky moves nothing",
             total, failed);
   }
@@ -279,9 +279,9 @@ inline int run_flywaygate() {
         ++fails;
       fw_draft_t staged = fw_draft_t::make_copy_targets(fargs, fseeds);
       const std::vector<fw_def_t> pre = staged.analysis_of_def;
-      const uintlen_t sc = staged.update_opeartions();
+      const uintlen_t sc = staged.update_operations();
       fw_draft_t oc = fw_draft_t::make_copy_targets(fargs, fseeds);
-      const uintlen_t occ = oc.update_opeartion_oracle();
+      const uintlen_t occ = oc.update_operation_oracle();
       uintlen_t diff{};
       for (uintlen_t w = 0; w < n; ++w)
         diff += uintlen_t(staged.analysis_of_def[size_t(w)].op() !=
@@ -292,7 +292,7 @@ inline int run_flywaygate() {
       ++checks;
       {
         fw_draft_t settled = sweep;
-        if (settled.update_opeartions() || settled.update_opeartion_oracle())
+        if (settled.update_operations() || settled.update_operation_oracle())
           ++fails;
       }
       // the wave brute : a plain queue BFS vs the kernel 's callback walk

@@ -444,8 +444,8 @@ inline int run_switchyard() {
                                  staged.analysis_of_def[size_t(d)].op());
       switchyard_lattice_t sweep = staged;
       switchyard_lattice_t eager = staged;
-      const uintlen_t sweep_count = sweep.update_opeartions();
-      const uintlen_t eager_count = eager.update_opeartion_oracle();
+      const uintlen_t sweep_count = sweep.update_operations();
+      const uintlen_t eager_count = eager.update_operation_oracle();
       switchyard_fact(sweep_count == 1 && eager_count == 1 &&
                           staged_diff == 1,
                       "the count seat: the sweep , the eager walk and the "
@@ -459,8 +459,8 @@ inline int run_switchyard() {
                     "make ( the sweep ) land the identical words",
                     total, failed);
     switchyard_lattice_t probe = board;
-    switchyard_fact(probe.update_opeartion_oracle() == 0 &&
-                        probe.update_opeartions() == 0,
+    switchyard_fact(probe.update_operation_oracle() == 0 &&
+                        probe.update_operations() == 0,
                     "at the fixpoint both re-runs are no-ops ( 0 changed "
                     "words ) -- the board is settled",
                     total, failed);
@@ -564,8 +564,8 @@ inline int run_switchyard() {
             switchyard_lattice_t::make_copy_targets(args, seeds);
         const std::vector<word_t> staged = base.analysis_of_def;
         switchyard_lattice_t twin = base;
-        const uintlen_t sweep_count = base.update_opeartions();
-        const uintlen_t eager_count = twin.update_opeartion_oracle();
+        const uintlen_t sweep_count = base.update_operations();
+        const uintlen_t eager_count = twin.update_operation_oracle();
         uintlen_t staged_diff = 0;
         for (uintlen_t d = 0; d < n; ++d)
           staged_diff +=
@@ -577,7 +577,7 @@ inline int run_switchyard() {
       }
       {
         switchyard_lattice_t probe = board;
-        fails += uintlen_t(probe.update_opeartion_oracle() != 0);
+        fails += uintlen_t(probe.update_operation_oracle() != 0);
         ++checks;
         switchyard_lattice_t second = board;
         second.update_all_copy_targets();
@@ -787,8 +787,8 @@ inline void tui_switchyard_frame(uintlen_t frame, std::string &out) {
     switchyard_pad("  +------------------------------------------------------------+", out);
     switchyard_pad("", out);
     switchyard_pad("  driven faces : def_linear_analysis_result_t :: make /", out);
-    switchyard_pad("  make_copy_targets / make_oracle / update_opeartions /", out);
-    switchyard_pad("  update_opeartion_oracle / update_all_copy_targets /", out);
+    switchyard_pad("  make_copy_targets / make_oracle / update_operations /", out);
+    switchyard_pad("  update_operation_oracle / update_all_copy_targets /", out);
     switchyard_pad("  get_def_alias / dominance_depth / dominance_max_depth /", out);
     switchyard_pad("  total_nonconst_count + the dependants CSR rows +", out);
     switchyard_pad("  calculate_dominators_from_entries ( impure-only ).", out);

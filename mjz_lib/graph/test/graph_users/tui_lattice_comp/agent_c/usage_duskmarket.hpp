@@ -149,17 +149,17 @@ inline int run_duskmarket() {
           total, failed);
   {
     dk_draft_t staged = dk_draft_t::make_copy_targets(dk_forest(), dk_seeds());
-    const uintlen_t sc = staged.update_opeartions();
+    const uintlen_t sc = staged.update_operations();
     dk_draft_t oracle_copy = dk_draft_t::make_copy_targets(dk_forest(),
                                                            dk_seeds());
-    const uintlen_t oc = oracle_copy.update_opeartion_oracle();
+    const uintlen_t oc = oracle_copy.update_operation_oracle();
     dk_fact(sc == oc && sc == 1,
             "the market 's count : 1 stall re-dyed ( the ring's west face ) "
             "both faces agree", total, failed);
   }
   {
     dk_draft_t again = r;
-    dk_fact(!again.update_opeartions() && !again.update_opeartion_oracle(),
+    dk_fact(!again.update_operations() && !again.update_operation_oracle(),
             "the settled market : both valves price zero", total, failed);
   }
 
@@ -202,7 +202,7 @@ inline int run_duskmarket() {
           derived.sccs.node_count() > n)
         ++fails;
       ++checks;
-      if (sweep.update_opeartions() || sweep.update_opeartion_oracle())
+      if (sweep.update_operations() || sweep.update_operation_oracle())
         ++fails;
     }
     std::printf("self-fuzz: %u checks, %u fails\n", unsigned(checks),

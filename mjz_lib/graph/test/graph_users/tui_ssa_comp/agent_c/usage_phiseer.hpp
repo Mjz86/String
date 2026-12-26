@@ -514,7 +514,7 @@ inline phiseer_draft_t phiseer_arena_() {
 inline uintlen_t phiseer_updated_words_() noexcept {
   phiseer_draft_t c = phiseer_draft_t::make_copy_targets(
       make_basic_forest<version_t{}>(phiseer_rows_()), phiseer_seeds_());
-  return c.update_opeartions();
+  return c.update_operations();
 }
 
 inline void tui_phiseer_frame(uintlen_t frame, std::string &out);

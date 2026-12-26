@@ -216,13 +216,13 @@ inline int run_fracsplits() {
     log.fact("criterion: make() == make_oracle() on the whole market",
              oracle.analysis_of_def == words);
     fs_draft_t staged = fs_draft_t::make_copy_targets(forest, m.seeds);
-    const uintlen_t sweep = staged.update_opeartions();
+    const uintlen_t sweep = staged.update_operations();
     fs_draft_t staged_o = fs_draft_t::make_copy_targets(forest, m.seeds);
-    const uintlen_t oracle_c = staged_o.update_opeartion_oracle();
+    const uintlen_t oracle_c = staged_o.update_operation_oracle();
     log.fact("the sweep prices ZERO changes and agrees with the oracle",
              sweep == 0 && oracle_c == 0 && staged.analysis_of_def == words);
     log.fact("the fixpoint is final: a second sweep changes nothing",
-             fs_draft_t::make(forest, m.seeds).update_opeartions() == 0);
+             fs_draft_t::make(forest, m.seeds).update_operations() == 0);
     const auto users = forest.make_inv();
     log.fact("CSR: the market is a clean 17-node 16-edge graph",
              forest.is_graph() && forest.edge_count() == 16 &&

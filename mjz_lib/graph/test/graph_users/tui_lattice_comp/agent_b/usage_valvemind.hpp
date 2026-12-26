@@ -102,12 +102,12 @@ inline int run_valvemind() {
   // THE VALVES : every second pass prices zero
   {
     vm_draft_t again = r;
-    vm_fact(!again.update_opeartions(),
+    vm_fact(!again.update_operations(),
             "the sweep valve : the second pass prices zero", total, failed);
   }
   {
     vm_draft_t again = r;
-    vm_fact(!again.update_opeartion_oracle(),
+    vm_fact(!again.update_operation_oracle(),
             "the oracle valve : the second pass prices zero", total, failed);
   }
   {
@@ -163,7 +163,7 @@ inline int run_valvemind() {
         continue;
       }
       ++checks;
-      if (sweep.update_opeartions() || sweep.update_opeartion_oracle())
+      if (sweep.update_operations() || sweep.update_operation_oracle())
         ++fails;
       ++checks;
       vm_draft_t composite = sweep;

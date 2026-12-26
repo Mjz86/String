@@ -7,7 +7,7 @@ member functions like eger one , and compare their perf " ) -- the hoprace
 binary-lifting band racer is now a first-class face of
 `def_linear_analysis_result_t` ( opt/ssa_linear_analysis.hpp ) :
 
-- **`update_opeartion_egare_lift()`** -- the driver , the eager siblings '
+- **`update_operation_egare_lift()`** -- the driver , the eager siblings '
   own contract : returns the change count , no-op at the fixpoint , the
   all-constlike early-out , the RAII arena scratch discipline .
 - **`get_updated_operation_eagar_lift(lift_storage, lift_log, def, old_def)`**
@@ -23,7 +23,7 @@ binary-lifting band racer is now a first-class face of
   power-of-two window tiling .
 - **`make_eager_lift()`** -- the make twin ( the same pipeline as
   `make_eager_df` : update_dominance_scc_analysis +
-  update_all_copy_targets + update_opeartion_egare_lift ) .
+  update_all_copy_targets + update_operation_egare_lift ) .
 
 ### the complexity
 
@@ -80,5 +80,5 @@ binary-lifting band racer is now a first-class face of
 the face IS the hoprace game 's lifter ( usage_hoprace.hpp , the silver-medal
 bonus ) -- the same window math the 65,934-check game fuzz verified -- now
 riding the kernel 's own member-function pipeline , the author 's spellings
-kept verbatim ( update_opeartion_egare_lift / get_updated_operation_eagar_lift
+kept verbatim ( update_operation_egare_lift / get_updated_operation_eagar_lift
 / make_eager_lift ) .

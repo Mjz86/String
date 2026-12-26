@@ -59,7 +59,7 @@ inline int run_constgarden() {
             "the const garden : every word constlike , nonconst = 0",
             total, failed);
     cg_draft_t again = r;
-    cg_fact(!again.update_opeartions() && !again.update_opeartion_oracle(),
+    cg_fact(!again.update_operations() && !again.update_operation_oracle(),
             "the early-out : the sweep + the oracle price zero over the "
             "const garden",
             total, failed);
@@ -148,7 +148,7 @@ inline int run_constgarden() {
         continue;
       }
       ++checks;
-      if (sweep.update_opeartions() || sweep.update_opeartion_oracle())
+      if (sweep.update_operations() || sweep.update_operation_oracle())
         ++fails;
       ++checks;
       if (all_const && sweep.total_nonconst_count != 0)

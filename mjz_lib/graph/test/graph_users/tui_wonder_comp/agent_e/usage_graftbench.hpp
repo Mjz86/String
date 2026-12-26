@@ -192,9 +192,9 @@ inline int run_graftbench() {
             "wire is the join identity )",
             total, failed);
     gb_draft_t staged = gb_draft_t::make_copy_targets(args, gb_wire_seeds());
-    const uintlen_t sweep_count = staged.update_opeartions();
+    const uintlen_t sweep_count = staged.update_operations();
     gb_draft_t oracle_copy = gb_draft_t::make_copy_targets(args, gb_wire_seeds());
-    const uintlen_t oracle_count = oracle_copy.update_opeartion_oracle();
+    const uintlen_t oracle_count = oracle_copy.update_operation_oracle();
     gb_fact(sweep_count == oracle_count && sweep_count == 0,
             "the count : nothing re-dyed on the bench ( both faces agree "
             "on zero )",
@@ -204,7 +204,7 @@ inline int run_graftbench() {
             "the criterion : the sweep and the oracle graft ONE bench",
             total, failed);
     gb_draft_t again = r;
-    gb_fact(!again.update_opeartions() && !again.update_opeartion_oracle(),
+    gb_fact(!again.update_operations() && !again.update_operation_oracle(),
             "the valves : a second pass over the bench moves nothing", total,
             failed);
     gb_fact(r.total_nonconst_count == 7,
@@ -242,7 +242,7 @@ inline int run_graftbench() {
       if (sweep.analysis_of_def != oracle.analysis_of_def)
         ++fails;
       ++checks;
-      if (sweep.update_opeartions())
+      if (sweep.update_operations())
         ++fails;
       for (uintlen_t d = 0; d < n; ++d) {
         uintlen_t x = d;

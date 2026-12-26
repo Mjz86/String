@@ -223,9 +223,9 @@ inline int run_funicular() {
       const fu_draft_t oracle = fu_draft_t::make_oracle(forest, c->seeds);
       const bool ok = oracle.analysis_of_def == c->draft.analysis_of_def;
       fu_draft_t staged = fu_draft_t::make_copy_targets(forest, c->seeds);
-      const uintlen_t sweep = staged.update_opeartions();
+      const uintlen_t sweep = staged.update_operations();
       fu_draft_t staged_o = fu_draft_t::make_copy_targets(forest, c->seeds);
-      const uintlen_t oc = staged_o.update_opeartion_oracle();
+      const uintlen_t oc = staged_o.update_operation_oracle();
       log.fact("criterion: make() == make_oracle() ( sweep 0 == oracle 0 )",
                ok && sweep == 0 && oc == 0);
     }

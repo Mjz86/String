@@ -612,7 +612,7 @@ static void s101_pinned_seats(fuzz_state_t &st) {
     // with no impure dependency folds to the dependent const
     ok = ok && r.analysis_of_def[4] == la_def_t::make_dependent_const();
     // the eager face : at the fixpoint the eager re-sweep is a no-op
-    if (r.update_opeartion_oracle())
+    if (r.update_operation_oracle())
       ok = false;
     if (!ok)
       fail("s101-pinned-impure-chain", seed);
@@ -629,7 +629,7 @@ static void s101_pinned_seats(fuzz_state_t &st) {
     draft_t r = draft_t::make(args, seeds);
     bool ok = r.analysis_of_def[0] == la_def_t::make_impure();
     ok = ok && r.analysis_of_def[1] == la_def_t::make_general_pure_function(0);
-    if (r.update_opeartion_oracle())
+    if (r.update_operation_oracle())
       ok = false;
     if (!ok)
       fail("s101-pinned-sin-of-impure", seed);
@@ -648,7 +648,7 @@ static void s101_pinned_seats(fuzz_state_t &st) {
                                       la_def_t::make_const(7)};
     draft_t r = draft_t::make(args, seeds);
     bool ok = r.analysis_of_def[1] == la_def_t::make_uninitialized();
-    if (r.update_opeartion_oracle())
+    if (r.update_operation_oracle())
       ok = false;
     if (!ok)
       fail("s101-pinned-const-impure-copy", seed);
@@ -667,7 +667,7 @@ static void s101_pinned_seats(fuzz_state_t &st) {
     bool ok = r.analysis_of_def[0] == la_def_t::make_uninitialized();
     ok = ok && r.analysis_of_def[1] == la_def_t::make_dependent_const();
     ok = ok && r.analysis_of_def[2] == la_def_t::make_dependent_const();
-    if (r.update_opeartion_oracle())
+    if (r.update_operation_oracle())
       ok = false;
     if (!ok)
       fail("s101-pinned-non-visited-trio", seed);
@@ -687,7 +687,7 @@ static void s101_pinned_seats(fuzz_state_t &st) {
     bool ok = r.analysis_of_def[0] == la_def_t::make_impure();
     ok = ok && r.analysis_of_def[1] == la_def_t::make_args_only_added(0);
     ok = ok && r.analysis_of_def[2] == la_def_t::make_args_only_added(0);
-    if (r.update_opeartion_oracle())
+    if (r.update_operation_oracle())
       ok = false;
     if (!ok)
       fail("s101-pinned-cycle-words", seed);
@@ -703,7 +703,7 @@ static void s101_pinned_seats(fuzz_state_t &st) {
                                       la_def_t::make_value_alias(0)};
     draft_t r = draft_t::make(args, seeds);
     bool ok = r.analysis_of_def[1] == la_def_t::make_uninitialized();
-    if (r.update_opeartion_oracle())
+    if (r.update_operation_oracle())
       ok = false;
     if (!ok)
       fail("s101-pinned-many-arg-copy-uninit", seed);
@@ -721,7 +721,7 @@ static void s101_pinned_seats(fuzz_state_t &st) {
     draft_t r = draft_t::make(args, seeds);
     bool ok = r.analysis_of_def[0] == la_def_t::make_dependent_const();
     ok = ok && r.analysis_of_def[1] == la_def_t::make_dependent_const();
-    if (r.update_opeartion_oracle())
+    if (r.update_operation_oracle())
       ok = false;
     if (!ok)
       fail("s101-pinned-degenerate-copy-loop", seed);
@@ -739,7 +739,7 @@ static void s101_pinned_seats(fuzz_state_t &st) {
     draft_t r = draft_t::make(args, seeds);
     bool ok = r.analysis_of_def[1] == la_def_t::make_value_alias(0);
     ok = ok && r.analysis_of_def[2] == la_def_t::make_value_alias(0);
-    if (r.update_opeartion_oracle())
+    if (r.update_operation_oracle())
       ok = false;
     if (!ok)
       fail("s101-pinned-copy-chain-extension", seed);
@@ -759,7 +759,7 @@ static void s101_pinned_seats(fuzz_state_t &st) {
     draft_t r = draft_t::make(args, seeds);
     bool ok = r.analysis_of_def[1] == la_def_t::make_args_only_added(0);
     ok = ok && r.analysis_of_def[2] == la_def_t::make_value_alias(1);
-    if (r.update_opeartion_oracle())
+    if (r.update_operation_oracle())
       ok = false;
     if (!ok)
       fail("s101-pinned-copy-op-never-adopts", seed);
@@ -785,7 +785,7 @@ static void s101_pinned_seats(fuzz_state_t &st) {
     ok = ok && r.analysis_of_def[2] == la_def_t::make_value_alias(0);
     ok = ok && r.analysis_of_def[3] == la_def_t::make_value_alias(0);
     ok = ok && r.analysis_of_def[4] == la_def_t::make_polynomial(0);
-    if (r.update_opeartion_oracle())
+    if (r.update_operation_oracle())
       ok = false;
     if (!ok)
       fail("s101-pinned-compression-ruling", seed);
@@ -985,9 +985,9 @@ static void s101_random_rounds(fuzz_state_t &st) {
     // seats r the library 's own inverse CSR -- the restyle round ) .
     if (draft_t::make(args, seeds).analysis_of_def != r.analysis_of_def)
       fail("s101-eager-sweep-same", seed);
-    if (r.update_opeartions())
+    if (r.update_operations())
       fail("s101-eager-sweep-noop", seed);
-    if (r.update_opeartion_oracle())
+    if (r.update_operation_oracle())
       fail("s101-eager-noop", seed);
     // the lattice round 's count seat ( the 9ef8486 " fuzzed even more "
     // ask ) : the sweep 's own return == the oracle 's own return == the
@@ -999,8 +999,8 @@ static void s101_random_rounds(fuzz_state_t &st) {
       draft_t base = draft_t::make_copy_targets(args, seeds);
       const std::vector<la_def_t> staged = base.analysis_of_def;
       draft_t oracle_copy = base;
-      const uintlen_t sweep_count = base.update_opeartions();
-      const uintlen_t oracle_count = oracle_copy.update_opeartion_oracle();
+      const uintlen_t sweep_count = base.update_operations();
+      const uintlen_t oracle_count = oracle_copy.update_operation_oracle();
       uintlen_t staged_diff{};
       for (uintlen_t d = 0; d < n; ++d)
         staged_diff += uintlen_t(oracle_copy.analysis_of_def[size_t(d)].op() !=

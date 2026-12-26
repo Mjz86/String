@@ -494,7 +494,7 @@ struct def_linear_analysis_result_t {
     return true;
   }
 
-  MJZ_CX_FN uintlen_t update_opeartion_oracle() noexcept {
+  MJZ_CX_FN uintlen_t update_operation_oracle() noexcept {
     uintlen_t sz = imidiate_dependancies_of_def.node_count();
     asserts(dominance_data.size() == sz);
     if (!total_nonconst_count)
@@ -533,7 +533,7 @@ struct def_linear_analysis_result_t {
        const seeds_t &seed_analysis_of_def) noexcept {
     def_linear_analysis_result_t ret =
         make_copy_targets(args_of_def, seed_analysis_of_def);
-    ret.update_opeartions();
+    ret.update_operations();
     return ret;
   }
   template <class R, usable_type_range_c<def_t &, version_v> seeds_t>
@@ -542,11 +542,11 @@ struct def_linear_analysis_result_t {
               const seeds_t &seed_analysis_of_def) noexcept {
     def_linear_analysis_result_t ret =
         make_copy_targets(args_of_def, seed_analysis_of_def);
-    ret.update_opeartion_oracle();
+    ret.update_operation_oracle();
     return ret;
   }
 
-  MJZ_CX_FN uintlen_t update_opeartions() noexcept {
+  MJZ_CX_FN uintlen_t update_operations() noexcept {
     const uintlen_t sz = imidiate_dependancies_of_def.node_count();
     asserts(dominance_data.size() == sz);
     if (!total_nonconst_count)

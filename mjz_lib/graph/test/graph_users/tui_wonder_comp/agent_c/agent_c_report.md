@@ -55,7 +55,7 @@ idempotent , every cord to its non-copy source ). the authority seat :
 only the hot ( impure ) battery anchors the trace -- the cord off the
 cold const battery folds to the dependent hum. the two-plug cord
 answers UNINIT ( the 1-arg copy contract ). the count seat :
-update_opeartions() == update_opeartion_oracle() == the staged op-diff
+update_operations() == update_operation_oracle() == the staged op-diff
 == 1 ( exactly SELX lifts select -> garble through the traced
 subgraph ). the fuzz : 160 random cord boards x ( the brute words +
 the criterion + the compression end-state + the trace laws + the
@@ -101,7 +101,7 @@ index consistency + the duplex law + the return law + the row order )
 ## the surfaces driven
 
 - the star : ssa_linear_analysis.hpp -- make / make_oracle /
-  make_copy_targets / update_opeartions / update_opeartion_oracle /
+  make_copy_targets / update_operations / update_operation_oracle /
   update_all_copy_targets / analysis_of_def / dominance_depth /
   dominance_max_depth / total_nonconst_count / get_def_alias , and
   def_t's join_op / join_lattice / make_lattice / get_lattice , the

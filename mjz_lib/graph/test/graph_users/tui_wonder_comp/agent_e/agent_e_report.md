@@ -28,7 +28,7 @@ bloom wheel turning through the twelve months.
 
 - ssa_linear_analysis.hpp ( the star ) : es_ + gb_ -- join_op /
   join_lattice / make / make_oracle / make_copy_targets /
-  update_opeartions / update_opeartion_oracle / get_def_alias /
+  update_operations / update_operation_oracle / get_def_alias /
   dominance_depth.
 - reach.hpp + search_breadth_first.hpp : ph_ --
   reachability_checker_t::can_reach +
