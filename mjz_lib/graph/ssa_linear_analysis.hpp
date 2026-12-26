@@ -460,7 +460,7 @@ struct def_linear_analysis_result_t {
     auto get_updated_target = [this](uintlen_t def_index,
                                      const def_t old_def) noexcept -> def_t {
       def_t new_def = old_def;
-      if (old_def.is_impure() || old_def.is_uninitialized())
+      if (old_def.is_unpredictable())
         return new_def;
       uintlen_t new_target = dominance_data[def_index];
       if (new_target == def_index)
