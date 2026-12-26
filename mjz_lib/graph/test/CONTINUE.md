@@ -10,6 +10,7 @@ read this first , then ` git log --oneline -12 ` to see where we are .
 
 ## where the work stands
 
+- THE 36TH SUBAGENT-RUN " CORRECT WAY " COMPETITION ROUND ( 2026-12-26 , PAID ) : the 845a31a ask -- the upstream pull re-verified ( the trees converged , the lattice judge 0/20 + the battery 18/0 on the recovered tree ) + THE AUTO-BACKUP STAMP ( the StampConsole -- the loop 's lines carry the timestamp ) + THE --fleet-status SEAT ( the dom 's dashboard over the registered seats , the era timing from the seats ' git.logs -- never told ) + THE 8x4 COMPETITION through the REAL --subsetup seats ( the 8 themed branches merged clean , the judge TU 0 of 40 seats : 571 facts / 119,843 checks / 384 frames , JUDGMENT.md : GOLD w8_d , SILVER w8_e , BRONZE w8_g , the citation w8_b + the finds ledger incl. the join_lattice singleton-{CPY} round-trip break ) -- see SESSION_SUMMARY.md + tui_wonder_comp/JUDGMENT.md .
 - THE 35TH LATTICE-INTEGRATION + VERIFICATION + NEW-COMPETITION ROUND ( 2026-12-26 , PAID ) : the user 's verify ask -- the author 's d9ae1d2/8889925/f49e4b7 lattice rework landed + every caller re-pointed + THE PACKED-LATTICE SHIFT UB found + fixed ( the uint8_t shift promotion , the one-token uintlen_t ( joinee ) fix -- his 055f78f landed the same three fixes , the trees converged ) + the gates ( the judge 9/0 + the fuzz 3x15 + the minijz + the battery 18/0 ) + the 9ef8486 docs+fuzz asks ( the s101-counts-agree seat + the living docs ) -- see SESSION_SUMMARY.md + the ledger 's 35th section .
 - THE 35TH NEW COMPETITION ROUND ( 2026-12-26 , PAID ) : graph_users/tui_lattice_comp/ -- FOUR themed agents x FOUR games over the lattice surface ( the 170b12c/64dcd9e asks ) + the judge TU 0 of 20 seats + JUDGMENT.md ( GOLD agent_a , SILVER agent_c , BRONZE agent_b , the citation agent_d ) -- the fleet authored directly in-session ( the timing ask , the fe3e476 warning stands ) .
 
@@ -178,11 +179,7 @@ read this first , then ` git log --oneline -12 ` to see where we are .
 
 ## the next steps ( the natural rounds -- the author 's own open ideas first )
 
-- THE NEW COMPETITION ( the 37e5f6a rider -- " u also did not run a new
-  competition " ) : the tui_ssa_comp shape -- the agent fleet + the
-  games + the judge TU + JUDGMENT.md , the NEXT session 's opener ( the
-  fe3e476 warning rides : a competition is a full session 's work , the
-  context window shrinks without notice ) .
+- THE FINDS-LEDGER SEAT ( the w8_g find , the author 's call ) : the join_lattice(make_lattice(value_alias_op)) singleton-{CPY} round-trip break -- latent ( no sweep path feeds a singleton {CPY} ) , pinned by three fleets independently ( the fold-seed semantics vs the round-trip property ) -- his call whether the round-trip is wanted .
 - THE cmd.py FETCH-TIMEOUT SEAT ( the 24th session 's firsthand find )
   : a slow-network fetch stalls the lane 120s+ -- a timeout / a
   non-blocking final check is the natural extension if he asks .

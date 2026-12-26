@@ -225,6 +225,8 @@ round ( scripts/gen_tests_md.py ) .
 - ssa_destruct.hpp -- `battery:ssa_destruct_test.hpp`, `s57`, `s68`
 - opt/ssa_opt.hpp -- `battery:ssa_opt_test.hpp`, `s08`
 - graph_users/tui_comp/ ( the 32-project competition , the a2b2af5 ask ) -- `battery:graph_users.hpp` ( the eight agent aggregates , 33 projects / 1,089 facts / 93,002 self-fuzz checks / 462 audited frames -- the judge 's own re-run , JUDGMENT.md carries the verdict ) ; the gallery face is graph_users/tui_comp/tui_comp_frames.hpp
+- graph_users/tui_lattice_comp/ ( the 35th round 's directly-authored 4x4 fleet , the 170b12c/64dcd9e asks ) -- its own judge TU ( all 16 headers ONE translation unit + the 16 frame audits : 152 facts / ~13,150 self-fuzz checks / 192 frames -- 0 of 20 seats , JUDGMENT.md ) ; the reference fleet the subagent round rode against
+- graph_users/tui_wonder_comp/ ( THE 845a31a SUBAGENT-RUN " CORRECT WAY " ROUND , the 8x4 fleet through the real --subsetup seats ) -- its own judge TU ( scripts/judge_wonder.cpp : all 32 game headers + the 8 aggregates in ONE translation unit , strict clang-19 no-I , MALLOC_CHECK_=3 : 571 facts / 119,843 self-fuzz checks / 384 frames -- 0 of 40 seats , JUDGMENT.md carries the podium + the finds ledger incl. the join_lattice singleton-{CPY} round-trip break )
 - stated_query.hpp -- `battery:deps_family_probe.hpp`, `s27`, `s35`, `s37`, `s61`
 - udeps_query.hpp -- `battery:deps_family_probe.hpp`, `s27`, `s35`, `s37`, `s59`, `s61`
 - opt/use_lists.hpp -- `s42`

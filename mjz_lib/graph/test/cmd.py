@@ -377,6 +377,15 @@ class NullConsole(Console):
         pass
 
 
+class StampConsole(Console):
+    """the 845a31a ask : EVERY line carries the time stamp -- the auto-
+    backup log 's repetitive zipped line gains the when ( the loop hands
+    THIS to the archive seat ; the loop 's own notes stamp the same way )"""
+
+    def line(self, text="", style=None):
+        super().line(time.strftime("%Y-%m-%d %H:%M:%S ") + text, style)
+
+
 # ================================================================== the log
 # ( SRP : the CommandLog owns ONLY the cmd.log record -- the exact
 # command text , the stamp ; the mark pass NEVER rides it )
@@ -858,6 +867,7 @@ class Options:
     auto_backup_start: bool = False   # the 4ea67a6 ask : ON per session ( the 1-min default )
     auto_backup_finish: bool = False  # the 4ea67a6 ask : OFF per session ( the flag file deleted + the loop killed )
     auto_backup_loop: int = None     # INTERNAL : the detached loop 's own door ( the spawn seat 's child , never typed )
+    fleet_status: bool = False    # the 845a31a ask : the dom 's seat dashboard ( the agent-era timing the judgment owns )
 
     @property
     def pair(self):
@@ -1302,6 +1312,9 @@ class SubagentSeat:
             SUB_WRAPPER % {"engine": str(Path(__file__).resolve().parent),
                            "dir": str(self.dir), "branch": branch},
             encoding="utf-8")
+        self._register()   # the 845a31a ask : the dom 's dashboard sees the
+                            # seat the moment the dom opens it ( the open 's
+                            # own register , pulled forward )
         self.log.append("--subsetup : the seat stands ( wt/ on %s )" % branch)
         self.console.rule("subsetup : %s" % self.dir)
         self.console.meta("( the wrapper owns EVERY command : ` python3 "
@@ -1716,6 +1729,83 @@ def module_answers(mod):
         return True
     except ImportError:
         return False
+
+
+class FleetStatusSeat:
+    """the 845a31a ask ( " u can extend and shape cmd,.py to help u manage
+    these effectively " ) : the dom 's dashboard over the REGISTERED seats
+    ( the dab70b6 registry ) -- per seat : the branch tip + the seat 's own
+    commits + the changed files on the worktree + THE AGENT-ERA TIMING ( the
+    seat 's git.log first-to-last stamp span -- the 6c5abe8 ask 's own
+    source , read by the dom ALONE , never told to the agents ) + the block
+    state + the context.md save ; the totals close the view"""
+
+    def __init__(self, console, log):
+        self.console = console
+        self.log = log
+
+    def _era(self, seat_dir):
+        """the seat 's git.log first-to-last stamp span in minutes ( the
+        agent-era timing ; a log never born answers None )"""
+        try:
+            lines = [l for l in (Path(seat_dir) / SUBAGENT_LOG).read_text(
+                encoding="utf-8", errors="replace").splitlines()
+                if " | " in l]
+        except Exception:
+            return None
+        if not lines:
+            return None
+
+        def stamp_of(line):
+            try:
+                return time.mktime(time.strptime(
+                    line.split(" | ", 1)[0].strip(), "%Y-%m-%d %H:%M:%S"))
+            except ValueError:
+                return None
+
+        first, last = stamp_of(lines[0]), stamp_of(lines[-1])
+        if first is None or last is None or last < first:
+            return None
+        return (last - first) / 60.0
+
+    def report(self):
+        seats = session_get("subagents") or []
+        if not seats:
+            self.console.meta("( no registered seats -- nothing to show )")
+            return 0
+        self.console.rule("fleet status : %d seats" % len(seats))
+        tot_commits = tot_files = 0
+        eras = []
+        for seat_dir in seats:
+            d = Path(seat_dir)
+            name = re.sub(r"[^0-9A-Za-z._-]", "_", d.name or "seat")
+            wt = d / SUB_WORKTREE
+            tip, commits, files = "-", 0, 0
+            if wt.exists():
+                tip = git(wt, "rev-parse", "--short", "HEAD").stdout.strip() or "-"
+                commits = int(git(wt, "rev-list", "--count",
+                                  "fix..HEAD").stdout.strip() or 0)
+                out = git(wt, "diff", "--name-only", "fix...HEAD").stdout
+                files = len([l for l in out.splitlines() if l.strip()])
+            blocked = (d / SUBAGENT_FLAG).exists() or SHARED_FLAG.exists()
+            saved = (d / SUBAGENT_CONTEXT).exists()
+            era = self._era(d)
+            if era is not None:
+                eras.append(era)
+            tot_commits += commits
+            tot_files += files
+            state = ("BLOCKED" if blocked else "clear") + (" + saved" if saved else "")
+            self.console.line("%s : %s | %d commits | %d files | era %s | %s"
+                              % (name, tip, commits, files,
+                                 ("%.0fm" % era) if era is not None else "-",
+                                 state))
+        span = ("%.0fm..%.0fm" % (min(eras), max(eras))
+                if eras else "-")
+        self.console.line("( totals : %d seats , %d commits , %d files , the eras %s )"
+                          % (len(seats), tot_commits, tot_files, span))
+        self.log.append("--fleet-status : %d seats , %d commits , %d files"
+                        % (len(seats), tot_commits, tot_files))
+        return 0
 
 
 class SetupLanes:
@@ -3040,29 +3130,33 @@ class AutoBackupSeat:
         auto_backup.log only ( never cmd.log -- the dom 's log is the
         dom 's )"""
         mine = os.getpid()
+
+        def note(text):
+            # the 845a31a ask : the loop 's own notes carry the stamp too
+            print(time.strftime("%Y-%m-%d %H:%M:%S ") + text, flush=True)
+
         while True:
             time.sleep(interval)
             data = self._read()
             if data is None:
-                print("( the flag file gone -- the loop exits )", flush=True)
+                note("( the flag file gone -- the loop exits )")
                 return 0
             if data.get("pid") != mine:
-                print("( a newer loop owns the seat -- pid %s -- this one "
-                      "exits )" % data.get("pid"), flush=True)
+                note("( a newer loop owns the seat -- pid %s -- this one "
+                     "exits )" % data.get("pid"))
                 return 0
             if data.get("interval") and int(data["interval"]) != interval:
                 interval = int(data["interval"])
-                print("( re-timed : %ds )" % interval, flush=True)
+                note("( re-timed : %ds )" % interval)
             sha = git(REPO, "rev-parse", "--short", "HEAD").stdout.strip()
             if not sha:
-                print("( no HEAD -- the tick skips )", flush=True)
+                note("( no HEAD -- the tick skips )")
                 continue
-            protocol = CommitProtocol(REPO, Console(), NullCommandLog())
+            protocol = CommitProtocol(REPO, StampConsole(), NullCommandLog())
             try:
                 protocol._single_archive(sha, quiet_ls=True)
             except Exception as exc:
-                print("( the tick FAILED : %s -- the loop rides on )" % exc,
-                      flush=True)
+                note("( the tick FAILED : %s -- the loop rides on )" % exc)
 
 
 class TaskSeat:
@@ -3800,6 +3894,11 @@ class App:
             self.console.meta("( the tag already lifted by a quiet fetch )")
         return 0
 
+    def seat_fleet_status(self, opts):
+        """the --fleet-status door ( the 845a31a ask ) : the dom 's
+        dashboard over the registered seats ( see FleetStatusSeat )"""
+        return FleetStatusSeat(self.console, self.log).report()
+
     def seat_todo(self, opts):
         """the --new-todo / --del-todo seat ( the 4db15ad quality-of-life
         ask ) : the TODO.md add/remove lanes ( see TodoSeat )"""
@@ -3983,6 +4082,8 @@ class App:
             return self.seat_subagent(opts)
         if opts.domagent_saw:
             return self.seat_domagent_saw(opts)
+        if opts.fleet_status:
+            return self.seat_fleet_status(opts)
         if opts.subsetup is not None:
             return self.seat_subsetup(opts)
         if opts.subkill is not None:
@@ -4151,6 +4252,13 @@ def build_parser():
                         "RESET ( every registered subagent 's session json "
                         "swept , the entries cleared -- fresh tells at the "
                         "next spawn )")
+    p.add_argument("--fleet-status", dest="fleet_status", action="store_true",
+                   help="the 845a31a ask : the dom 's dashboard over the "
+                        "REGISTERED seats -- per seat the branch tip + the "
+                        "commits + the changed files + THE AGENT-ERA TIMING "
+                        "( the seat 's git.log stamp span -- the timing "
+                        "source the dom alone reads ) + the block state ; "
+                        "the totals close")
     p.add_argument("-g", "--grep", metavar="PATTERN", default=None,
                    help="the 0dfda7b ask : the repo grep WITHOUT a shell-out "
                         "-- the recursive regex search under the cwd ( --cwd "
@@ -4294,7 +4402,8 @@ def parse(argv):
         no_installdeps=no_installdeps, installdeps=ns.installdeps,
         auto_backup=ns.auto_backup, auto_backup_start=ns.auto_backup_start,
         auto_backup_finish=ns.auto_backup_finish,
-        auto_backup_loop=ns.auto_backup_loop)
+        auto_backup_loop=ns.auto_backup_loop,
+        fleet_status=getattr(ns, "fleet_status", False))
 
 
 # ------------------------------------------------------------ the help face
@@ -4418,6 +4527,12 @@ THE RIDERS ( they ride ALONG any seat ) :
                              fresh upstream report + the tag removal +
                              THE SEATS RESET ( the registered subagent
                              jsons swept , fresh tells at the next spawn )
+  --fleet-status             the 845a31a ask : the dom 's dashboard over the
+                             registered seats -- per seat : the branch tip +
+                             the commits + the changed files + THE AGENT-ERA
+                             TIMING ( the seat 's git.log stamp span -- the
+                             timing source the dom alone reads , never told
+                             ) + the block state ; the totals close
   --grep='<pattern>'         the 0dfda7b ask : the repo grep WITHOUT a
                              shell-out -- the recursive regex search under
                              the cwd ( --cwd= scopes the root ) , the walk
@@ -4611,7 +4726,8 @@ def main(argv=None, seat=None):
                                  or opts.auto_backup is not None
                                  or opts.auto_backup_start
                                  or opts.auto_backup_finish
-                                 or opts.auto_backup_loop is not None):
+                                 or opts.auto_backup_loop is not None
+                                 or opts.fleet_status):
             console.line("cmd.py : the wrapper rides --run / --bg / "
                          "--bg-log / --grep / --intract / --commit / "
                          "--finish / --suspend ( --help )")
@@ -4739,7 +4855,8 @@ def main(argv=None, seat=None):
                       or opts.del_note is not None or opts.reset_notes
                       or opts.algo_read is not None
                       or opts.algo_write is not None
-                      or opts.algo_append is not None)
+                      or opts.algo_append is not None
+                      or opts.fleet_status)
             if riders:
                 console.line("cmd.py : the --auto-backup family rides ALONE "
                              "( --help )")
