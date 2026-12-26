@@ -20,11 +20,6 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 */
-// ssa_linear_analysis.hpp -- the def-use lattice folding constant prop ,
-// copy prop and linear analysis into one fixpoint : every def carries one
-// word ( target << 3 | op ) whose target names the single def the value is
-// linear in ( the most rooted def , composed through the chains ) and whose
-// op names the dependence class . the catalog lives in ALGO.md .
 #ifndef MJZ_SRC_GRAPH_ssa_linear_analysis_FILE_
 #define MJZ_SRC_GRAPH_ssa_linear_analysis_FILE_
 #include "csr.hpp"
