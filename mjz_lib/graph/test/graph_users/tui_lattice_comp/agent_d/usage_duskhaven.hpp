@@ -35,12 +35,12 @@ using dh_op_t = dh_def_t::op_flag_e;
 
 // the haven : one lighthouse + two moors + the harbour meet .
 inline std::vector<std::vector<uintlen_t>> dh_rows() {
-  return {{},    // d0 the lighthouse ( impure )
-          {0},   // d1 moor one
-          {0},   // d2 moor two
+  return {{},     // d0 the lighthouse ( impure )
+          {0},    // d1 moor one
+          {0},    // d2 moor two
           {0, 1}, // d3 the first meet
           {2, 3}, // d4 the harbour meet
-          {4}};  // d5 the quay
+          {4}};   // d5 the quay
 }
 
 inline std::vector<dh_def_t> dh_seeds() {
@@ -59,10 +59,9 @@ inline auto dh_args() { return make_basic_forest<version_t{}>(dh_rows()); }
 inline std::vector<uintlen_t> dh_idoms_of_(const dh_draft_t &r) noexcept {
   const auto inv = r.imidiate_dependancies_of_def.make_inv();
   return calculate_dominators_from_entries<version_t{}>(
-      inv.node_index_range() |
-          std::views::filter([&r](uintlen_t def) noexcept {
-            return r.analysis_of_def[def].is_impure();
-          }),
+      inv.node_index_range() | std::views::filter([&r](uintlen_t def) noexcept {
+        return r.analysis_of_def[def].is_impure();
+      }),
       inv);
 }
 
@@ -86,13 +85,14 @@ inline int run_duskhaven() {
   dh_fact(forest.node_count() == 6,
           "the haven 's forest carries all six moorings", total, failed);
   // the idoms : the moors kneel to the lighthouse , the meets meet there
-  dh_fact(idoms[1] == 0 && idoms[2] == 0,
-          "both moors kneel to the lighthouse", total, failed);
-  dh_fact(idoms[3] == 0, "the first meet kneels to the lighthouse ( both "
-                         "moors meet there )",
+  dh_fact(idoms[1] == 0 && idoms[2] == 0, "both moors kneel to the lighthouse",
           total, failed);
-  dh_fact(idoms[4] == 0, "the harbour meet kneels to the lighthouse too",
+  dh_fact(idoms[3] == 0,
+          "the first meet kneels to the lighthouse ( both "
+          "moors meet there )",
           total, failed);
+  dh_fact(idoms[4] == 0, "the harbour meet kneels to the lighthouse too", total,
+          failed);
   // the words : the meets join their moors ' dyes
   dh_fact(r.analysis_of_def[3].op() == dh_op_t::general_pure_function_op,
           "the first meet folds SEL x SUM x MUL into SAGE ( the own seed "
@@ -101,9 +101,8 @@ inline int run_duskhaven() {
   dh_fact(r.analysis_of_def[4].op() == dh_op_t::general_pure_function_op,
           "the harbour meet joins MUL x SAGE into SAGE", total, failed);
   dh_fact(r.analysis_of_def[5].op() == dh_op_t::mul_by_nonconst_op &&
-             r.analysis_of_def[5].target() == 4,
-          "the quay keeps its POLY ( its arg IS its target )", total,
-          failed);
+              r.analysis_of_def[5].target() == 4,
+          "the quay keeps its POLY ( its arg IS its target )", total, failed);
   // the criterion + the valve
   dh_fact(dh_draft_t::make_oracle(dh_args(), dh_seeds()).analysis_of_def ==
               r.analysis_of_def,
@@ -131,10 +130,9 @@ inline int run_duskhaven() {
         const uintlen_t argc = d ? uintlen_t(next() % 4) : uintlen_t{};
         for (uintlen_t a{}; a < argc; ++a)
           rows[size_t(d)].push_back(uintlen_t(next() % d));
-        seeds[size_t(d)] =
-            d ? dh_def_t::make_def(dh_def_t::invalid_target,
-                                   dh_op_t(next() % 8))
-              : dh_def_t::make_impure();
+        seeds[size_t(d)] = d ? dh_def_t::make_def(dh_def_t::invalid_target,
+                                                  dh_op_t(next() % 8))
+                             : dh_def_t::make_impure();
       }
       const auto args = make_basic_forest<version_t{}>(rows);
       dh_draft_t sweep = dh_draft_t::make(args, seeds);
@@ -183,11 +181,10 @@ inline void tui_duskhaven_frame(uintlen_t frame, std::string &out) {
   dh_pane("DUSKHAVEN -- the forest + the words", "the haven:", out);
   dh_pane("the forest re-derives", "the sweep lands the words", out);
   dh_pane("", "", out);
-  const char *steps[9] = {"the lighthouse burns", "moor one kneels",
-                          "moor two kneels", "the first meet",
-                          "the harbour meet", "the quay rests",
-                          "the forest stands", "the moors close",
-                          "the haven rests"};
+  const char *steps[9] = {
+      "the lighthouse burns", "moor one kneels",  "moor two kneels",
+      "the first meet",       "the harbour meet", "the quay rests",
+      "the forest stands",    "the moors close",  "the haven rests"};
   for (uintlen_t i = 0; i < 9; ++i)
     dh_pane(std::string(i == frame % 9 ? "> " : "  ") + steps[i], "", out);
   dh_pane("", "", out);

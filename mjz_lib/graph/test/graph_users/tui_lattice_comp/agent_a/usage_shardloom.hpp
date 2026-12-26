@@ -42,22 +42,22 @@ inline constexpr uintlen_t sl_shards = 16;
 // low lanes ( 0..3 ) and the HIGH lanes ( 4..7 ) alike -- the packing
 // must keep every shard 's byte in its own lane .
 inline std::vector<std::vector<uintlen_t>> sl_rows() {
-  return {{},     // d0 the forge fire ( impure )
-          {0},    // d1 low lane
-          {0, 1}, // d2 low lane join
-          {2},    // d3 the carry
-          {1},    // d4 the FIRST high lane
-          {4, 2}, // d5 high joins low
-          {5},    // d6 the second high lane
-          {6, 3}, // d7 high joins the carry
-          {0},    // d8 the fresh low lane
-          {8, 7}, // d9 fresh meets high
-          {9},    // d10 the lone shard
+  return {{},      // d0 the forge fire ( impure )
+          {0},     // d1 low lane
+          {0, 1},  // d2 low lane join
+          {2},     // d3 the carry
+          {1},     // d4 the FIRST high lane
+          {4, 2},  // d5 high joins low
+          {5},     // d6 the second high lane
+          {6, 3},  // d7 high joins the carry
+          {0},     // d8 the fresh low lane
+          {8, 7},  // d9 fresh meets high
+          {9},     // d10 the lone shard
           {10, 4}, // d11 the reach across
-          {11},   // d12 the high lane of word 1
+          {11},    // d12 the high lane of word 1
           {12, 6}, // d13 word 1 meets word 0
-          {13},   // d14 the tail lane
-          {14}};  // d15 the last shard
+          {13},    // d14 the tail lane
+          {14}};   // d15 the last shard
 }
 
 inline std::vector<sl_def_t> sl_seeds() {
@@ -109,27 +109,27 @@ inline int run_shardloom() {
   // hold their OWN words -- the packing never leaks a byte across the
   // warp ( the pre-fix UB wrote d0 's byte when d4 joined )
   sl_fact(r.analysis_of_def[0].op() == sl_op_t::impure_or_constlike_op,
-          "d0 the forge fire stays ASH ( the low byte lane untouched )",
-          total, failed);
+          "d0 the forge fire stays ASH ( the low byte lane untouched )", total,
+          failed);
   sl_fact(r.analysis_of_def[4].op() == sl_op_t::select_merge_op &&
-             r.analysis_of_def[4].target() == 1,
+              r.analysis_of_def[4].target() == 1,
           "d4 the first high-lane shard keeps its SEL ( its arg IS its "
-          "target -- the parameter rule )", total, failed);
+          "target -- the parameter rule )",
+          total, failed);
   sl_fact(r.analysis_of_def[5].op() == sl_op_t::general_pure_function_op &&
-             r.analysis_of_def[5].target() == 0,
+              r.analysis_of_def[5].target() == 0,
           "d5 the cross-lane join rises SAGE", total, failed);
   sl_fact(r.analysis_of_def[7].op() == sl_op_t::general_pure_function_op &&
-             r.analysis_of_def[7].target() == 0,
-          "d7 the lane pair rises SAGE ( the running closure )", total,
-          failed);
+              r.analysis_of_def[7].target() == 0,
+          "d7 the lane pair rises SAGE ( the running closure )", total, failed);
   sl_fact(r.analysis_of_def[12].op() == sl_op_t::mul_by_nonconst_op &&
-             r.analysis_of_def[12].target() == 11,
+              r.analysis_of_def[12].target() == 11,
           "d12 the word-1 high lane keeps its POLY ( the parameter rule )",
           total, failed);
   sl_fact(r.analysis_of_def[15].op() == sl_op_t::args_only_added_op &&
-             r.analysis_of_def[15].target() == 14,
-          "d15 the last shard keeps its SUM ( the tail lane parameter )",
-          total, failed);
+              r.analysis_of_def[15].target() == 14,
+          "d15 the last shard keeps its SUM ( the tail lane parameter )", total,
+          failed);
 
   // the depth wiring : the lanes r the loom 's own geometry
   sl_fact(r.dominance_depth()[4] == 3 && r.dominance_depth()[12] == 3 &&
@@ -140,8 +140,7 @@ inline int run_shardloom() {
   // the criterion + the count on the cross-warp draw
   sl_fact(sl_draft_t::make_oracle(sl_forest(), sl_seeds()).analysis_of_def ==
               r.analysis_of_def,
-          "the sweep + the oracle flash ONE image of the loom", total,
-          failed);
+          "the sweep + the oracle flash ONE image of the loom", total, failed);
   {
     sl_draft_t staged = sl_draft_t::make_copy_targets(sl_forest(), sl_seeds());
     const std::vector<sl_def_t> pre = staged.analysis_of_def;
@@ -179,10 +178,9 @@ inline int run_shardloom() {
         const uintlen_t argc = d ? uintlen_t(next() % 4) : uintlen_t{};
         for (uintlen_t a{}; a < argc; ++a)
           rows[size_t(d)].push_back(uintlen_t(next() % d));
-        seeds[size_t(d)] =
-            d ? sl_def_t::make_def(sl_def_t::invalid_target,
-                                   sl_op_t(next() % 8))
-              : sl_def_t::make_impure();
+        seeds[size_t(d)] = d ? sl_def_t::make_def(sl_def_t::invalid_target,
+                                                  sl_op_t(next() % 8))
+                             : sl_def_t::make_impure();
       }
       const auto args = make_basic_forest<version_t{}>(rows);
       sl_draft_t sweep = sl_draft_t::make(args, seeds);
@@ -242,13 +240,11 @@ inline void tui_shardloom_frame(uintlen_t frame, std::string &out) {
   for (uintlen_t d = 0; d < 10; ++d) {
     char left[64];
     std::snprintf(left, sizeof(left), "%sshard %02u lane %u",
-                  d == frame % 10 ? ">" : " ", unsigned(d),
-                  unsigned(d % 8));
+                  d == frame % 10 ? ">" : " ", unsigned(d), unsigned(d % 8));
     sl_pane(left, "word " + std::to_string(d / 8), out);
   }
   sl_pane("", "", out);
-  sl_pane("the widening keeps the lane", "UB: the old neighbor write",
-          out);
+  sl_pane("the widening keeps the lane", "UB: the old neighbor write", out);
   sl_pane("criterion: sweep == oracle", "count: both faces agree", out);
   sl_pane("d0 stays ash forever", "the warp holds", out);
   {

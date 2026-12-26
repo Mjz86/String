@@ -43,8 +43,8 @@ using namespace mjz::graph_ns;
 inline constexpr uintlen_t tickertape_frames = 12;
 
 inline constexpr const char *tickertape_dispatch[11] = {
-    "TRW",   "NEWSA", "NEWSB", "QUOTE1", "QUOTE2",
-    "DIGEST", "BULLET", "COPY", "RUMA", "RUMB", "PRESS"};
+    "TRW",    "NEWSA", "NEWSB", "QUOTE1", "QUOTE2", "DIGEST",
+    "BULLET", "COPY",  "RUMA",  "RUMB",   "PRESS"};
 
 inline uint64_t tickertape_lcg(uint64_t &state) noexcept {
   constexpr uint64_t mul = 6364136223846793005ULL;
@@ -57,8 +57,7 @@ inline uint64_t tickertape_lcg(uint64_t &state) noexcept {
   return z;
 }
 
-inline int tickertape_fact(bool ok, const char *desc, int &total,
-                           int &failed) {
+inline int tickertape_fact(bool ok, const char *desc, int &total, int &failed) {
   ++total;
   failed += !ok;
   std::printf("tickertape: %s ... %s\n", desc, ok ? "PASS" : "FAIL");
@@ -98,35 +97,35 @@ inline tickertape_tape_t tickertape_run(const traversal_result_t<> &forest) {
   tape.in_degree.assign(size_t(n), 0);
   const pair_t<std::vector<uintlen_t>, uintlen_t> ret =
       calculate_acyclic_graph_topological_sort_events(
-      forest,
-      /*edge_found*/
-      [&](edge_id_t<version_t{}>, uintlen_t) noexcept { return false; },
-      /*node_found*/
-      [&](uintlen_t node, uintlen_t degree) noexcept {
-        tape.in_degree[size_t(node)] = degree;
-        return false;
-      },
-      /*node_entry*/
-      [&](uintlen_t node) noexcept {
-        tape.order.push_back(node);
-        return false;
-      },
-      /*node_exit*/
-      [&](uintlen_t, bool) noexcept { return false; },
-      /*edge_remove*/
-      [&](edge_id_t<version_t{}> edge, uintlen_t degree) noexcept {
-        tape.removes.emplace_back(edge.to, degree);
-        return false;
-      },
-      /*wave_entry*/
-      [&](uintlen_t, std::span<const uintlen_t> span) noexcept {
-        tape.waves.emplace_back(span.begin(), span.end());
-        return false;
-      },
-      /*wave_exit*/
-      [&](uintlen_t, std::span<const uintlen_t>, bool) noexcept {
-        return false;
-      });
+          forest,
+          /*edge_found*/
+          [&](edge_id_t<version_t{}>, uintlen_t) noexcept { return false; },
+          /*node_found*/
+          [&](uintlen_t node, uintlen_t degree) noexcept {
+            tape.in_degree[size_t(node)] = degree;
+            return false;
+          },
+          /*node_entry*/
+          [&](uintlen_t node) noexcept {
+            tape.order.push_back(node);
+            return false;
+          },
+          /*node_exit*/
+          [&](uintlen_t, bool) noexcept { return false; },
+          /*edge_remove*/
+          [&](edge_id_t<version_t{}> edge, uintlen_t degree) noexcept {
+            tape.removes.emplace_back(edge.to, degree);
+            return false;
+          },
+          /*wave_entry*/
+          [&](uintlen_t, std::span<const uintlen_t> span) noexcept {
+            tape.waves.emplace_back(span.begin(), span.end());
+            return false;
+          },
+          /*wave_exit*/
+          [&](uintlen_t, std::span<const uintlen_t>, bool) noexcept {
+            return false;
+          });
   tape.tick_count = ret.second;
   return tape;
 }
@@ -159,7 +158,7 @@ tickertape_brute(const std::vector<std::vector<uintlen_t>> &rows) {
     ++got.tick_count;
     const uintlen_t head = uintlen_t(queue.size());
     got.waves.emplace_back(queue.begin() + std::ptrdiff_t(tail),
-                          queue.begin() + std::ptrdiff_t(head));
+                           queue.begin() + std::ptrdiff_t(head));
     for (uintlen_t idx = tail; idx < head; ++idx) {
       const uintlen_t from = queue[idx];
       got.order.push_back(from);
@@ -181,7 +180,7 @@ inline std::vector<char>
 tickertape_jam_oracle(const std::vector<std::vector<uintlen_t>> &rows) {
   const uintlen_t n = uintlen_t(rows.size());
   std::vector<std::vector<char>> reach(size_t(n),
-                                        std::vector<char>(size_t(n), 0));
+                                       std::vector<char>(size_t(n), 0));
   for (uintlen_t d = 0; d < n; ++d) {
     std::vector<uintlen_t> stack{};
     for (uintlen_t to : rows[size_t(d)]) {
@@ -237,21 +236,20 @@ inline int run_tickertape() {
     const tickertape_oracle_t brute = tickertape_brute(rows);
     const std::vector<uintlen_t> want_in = {0, 1, 1, 1, 1, 2, 1, 2, 2, 1, 1};
     tickertape_fact(forest.node_count() == 11 && forest.edge_count() == 13,
-                    "the intake: 11 dispatches, 13 prerequisite wires",
-                    total, failed);
+                    "the intake: 11 dispatches, 13 prerequisite wires", total,
+                    failed);
     tickertape_fact(tape.in_degree == want_in,
                     "the morning intake degrees ( node_found ): TRW clear, "
                     "DIGEST COPY RUMA wait on two, the rumor pair on each "
                     "other",
                     total, failed);
     tickertape_fact(tape.order == brute.order &&
-                        tape.order == std::vector<uintlen_t>{
-                                         0, 1, 2, 3, 6, 4, 5, 7},
+                        tape.order ==
+                            std::vector<uintlen_t>{0, 1, 2, 3, 6, 4, 5, 7},
                     "the tape order pinned: TRW NEWSA NEWSB QUOTE1 BULLET "
                     "QUOTE2 DIGEST COPY -- my queue-exact Kahn agrees",
                     total, failed);
-    tickertape_fact(tape.tick_count == 5 &&
-                        tape.tick_count == brute.tick_count,
+    tickertape_fact(tape.tick_count == 5 && tape.tick_count == brute.tick_count,
                     "five ticks print the eight dispatches ( the wave count )",
                     total, failed);
     tickertape_fact(tape.waves == brute.waves &&
@@ -288,8 +286,8 @@ inline int run_tickertape() {
       uintlen_t want = 0;
       for (uintlen_t need : prereqs[size_t(tape.order[size_t(pos)])])
         want = std::max(want, brute.tick[size_t(need)]);
-      tick_ok = tick_ok && brute.tick[size_t(tape.order[size_t(pos)])] ==
-                               want + 1;
+      tick_ok =
+          tick_ok && brute.tick[size_t(tape.order[size_t(pos)])] == want + 1;
     }
     tickertape_fact(tick_ok && brute.tick[7] == 5,
                     "the tick of a dispatch is one past its last "
@@ -307,17 +305,15 @@ inline int run_tickertape() {
                     total, failed);
     {
       const auto [sequence, wave] =
-          calculate_acyclic_graph_sequenced_components<
-              version_t{}>(forest);
-      const std::vector<uintlen_t> want_wave = {1, 2, 2, 3, 3, 4, 3, 5, 0,
-                                               0, 0};
+          calculate_acyclic_graph_sequenced_components<version_t{}>(forest);
+      const std::vector<uintlen_t> want_wave = {1, 2, 2, 3, 3, 4,
+                                                3, 5, 0, 0, 0};
       bool seq_ok = uintlen_t(wave) == 5;
       for (uintlen_t d = 0; d < 11; ++d)
         seq_ok = seq_ok &&
                  uintlen_t(sequence[size_t(d)]) == want_wave[size_t(d)] &&
                  uintlen_t(sequence[size_t(11 + d)]) ==
-                     (d < 8 ? tape.order[size_t(d)]
-                            : uintlen_t(uintlen_t(-1)));
+                     (d < 8 ? tape.order[size_t(d)] : uintlen_t(uintlen_t(-1)));
       tickertape_fact(seq_ok,
                       "the sequenced twin: the wave numbers per dispatch "
                       "with the jammed answering 0, the tail answering the "
@@ -326,8 +322,7 @@ inline int run_tickertape() {
     }
     bool push_witness = false;
     for (const auto &rem : tape.removes)
-      push_witness =
-          push_witness || (rem.first == 7 && rem.second == 0);
+      push_witness = push_witness || (rem.first == 7 && rem.second == 0);
     tickertape_fact(push_witness,
                     "the push witness: COPY's last prerequisite decrement "
                     "lands at degree 0 ( the edge_remove that frees the "
@@ -358,8 +353,7 @@ inline int run_tickertape() {
               rows[size_t(d)].push_back(
                   uintlen_t(tickertape_lcg(state) % (n - d - 1) + d + 1));
           } else {
-            rows[size_t(d)].push_back(
-                uintlen_t(tickertape_lcg(state) % n));
+            rows[size_t(d)].push_back(uintlen_t(tickertape_lcg(state) % n));
           }
       }
       const auto forest = make_basic_forest<version_t{}>(rows);
@@ -385,8 +379,7 @@ inline int run_tickertape() {
               prereq_earlier &&
               std::find(tape.order.begin(),
                         tape.order.begin() + std::ptrdiff_t(pos),
-                        need) !=
-                  tape.order.begin() + std::ptrdiff_t(pos);
+                        need) != tape.order.begin() + std::ptrdiff_t(pos);
           tick_ok = tick_ok && brute.tick[size_t(need)] <
                                    brute.tick[size_t(tape.order[size_t(pos)])];
         }
@@ -394,8 +387,8 @@ inline int run_tickertape() {
       for (const auto &slot : tape.waves)
         for (uintlen_t d : slot)
           for (uintlen_t need : prereqs[size_t(d)])
-            same_tick = same_tick && std::find(slot.begin(), slot.end(),
-                                             need) == slot.end();
+            same_tick = same_tick &&
+                        std::find(slot.begin(), slot.end(), need) == slot.end();
       fails += uintlen_t(!prereq_earlier) + uintlen_t(!same_tick) +
                uintlen_t(!tick_ok);
       ++checks;
@@ -425,15 +418,16 @@ inline void tui_tickertape_frame(uintlen_t frame, std::string &out) {
   frame = frame % tickertape_frames;
   const std::string title =
       "THE TICKER TAPE  --  the multiplex scheduler, tick by tick";
-  tickertape_pad(
-      std::string(80, ' ')
-          .replace((80 - title.size()) / 2, title.size(), title),
-      out);
+  tickertape_pad(std::string(80, ' ').replace((80 - title.size()) / 2,
+                                              title.size(), title),
+                 out);
   tickertape_pad("", out);
   if (frame == 0) {
     tickertape_pad("  The multiplex room. Eleven dispatches wait on the", out);
-    tickertape_pad("  tape: the wire orders, the news wire, the quotes, the", out);
-    tickertape_pad("  digest, the bulletins. Each names its prerequisites;", out);
+    tickertape_pad("  tape: the wire orders, the news wire, the quotes, the",
+                   out);
+    tickertape_pad("  digest, the bulletins. Each names its prerequisites;",
+                   out);
     tickertape_pad("  the scheduler ( the repo's own callbacked Kahn )", out);
     tickertape_pad("  runs the tape in WAVES -- one tick of the mux per", out);
     tickertape_pad("  wave, and a dispatch prints in the tick AFTER its", out);
@@ -445,13 +439,16 @@ inline void tui_tickertape_frame(uintlen_t frame, std::string &out) {
     tickertape_pad("", out);
   }
   if (frame == 1) {
-    tickertape_pad("  the dispatch board ( every wire = one prerequisite ):", out);
+    tickertape_pad("  the dispatch board ( every wire = one prerequisite ):",
+                   out);
     tickertape_pad("", out);
-    tickertape_pad("     TRW     the opening wire order ( clears NEWSA NEWSB )", out);
+    tickertape_pad("     TRW     the opening wire order ( clears NEWSA NEWSB )",
+                   out);
     tickertape_pad("     NEWSA   -> QUOTE1 , BULLET      NEWSB -> QUOTE2", out);
     tickertape_pad("     QUOTE1  -> DIGEST              QUOTE2 -> DIGEST", out);
     tickertape_pad("     DIGEST  -> COPY                BULLET -> COPY", out);
-    tickertape_pad("     COPY    -> RUMA , and RUMA <-> RUMB is the rumor", out);
+    tickertape_pad("     COPY    -> RUMA , and RUMA <-> RUMB is the rumor",
+                   out);
     tickertape_pad("     PRESS   waits on RUMA", out);
     tickertape_pad("", out);
     tickertape_pad("  the morning intake ( node_found degrees ): TRW 0,", out);
@@ -461,12 +458,17 @@ inline void tui_tickertape_frame(uintlen_t frame, std::string &out) {
   if (frame == 2) {
     tickertape_pad("  tick 1 -- the opening wire clears the tape:", out);
     tickertape_pad("", out);
-    tickertape_pad("   .-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.", out);
-    tickertape_pad("   [ TRW                                              ]", out);
-    tickertape_pad("   '-.-'-.-'-.-'-.-'-.-'-.-'-.-'-.-'-.-'-.-'-.-'-.-'-.-'", out);
+    tickertape_pad("   .-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.-.",
+                   out);
+    tickertape_pad("   [ TRW                                              ]",
+                   out);
+    tickertape_pad("   '-.-'-.-'-.-'-.-'-.-'-.-'-.-'-.-'-.-'-.-'-.-'-.-'-.-'",
+                   out);
     tickertape_pad("", out);
-    tickertape_pad("  NEWSA and NEWSB lose their last prerequisite and enter", out);
-    tickertape_pad("  the queue. The mux will carry them together: neither", out);
+    tickertape_pad("  NEWSA and NEWSB lose their last prerequisite and enter",
+                   out);
+    tickertape_pad("  the queue. The mux will carry them together: neither",
+                   out);
     tickertape_pad("  needs the other.", out);
     tickertape_pad("", out);
     tickertape_pad("", out);
@@ -475,15 +477,21 @@ inline void tui_tickertape_frame(uintlen_t frame, std::string &out) {
     tickertape_pad("", out);
   }
   if (frame == 3) {
-    tickertape_pad("  ticks 2 and 3 -- the news pair, then the followers:", out);
+    tickertape_pad("  ticks 2 and 3 -- the news pair, then the followers:",
+                   out);
     tickertape_pad("", out);
-    tickertape_pad("   [ NEWSA  NEWSB ]                                    ", out);
-    tickertape_pad("   [ QUOTE1  BULLET  QUOTE2 ]                          ", out);
+    tickertape_pad("   [ NEWSA  NEWSB ]                                    ",
+                   out);
+    tickertape_pad("   [ QUOTE1  BULLET  QUOTE2 ]                          ",
+                   out);
     tickertape_pad("", out);
-    tickertape_pad("  tick 3 prints three at once: QUOTE1 and BULLET freed", out);
+    tickertape_pad("  tick 3 prints three at once: QUOTE1 and BULLET freed",
+                   out);
     tickertape_pad("  by NEWSA, QUOTE2 freed by NEWSB. The mux fairness", out);
-    tickertape_pad("  holds -- no dispatch in a slot needs another in the", out);
-    tickertape_pad("  same slot. DIGEST still waits ( two prerequisites ),", out);
+    tickertape_pad("  holds -- no dispatch in a slot needs another in the",
+                   out);
+    tickertape_pad("  same slot. DIGEST still waits ( two prerequisites ),",
+                   out);
     tickertape_pad("  COPY still waits ( DIGEST and BULLET ).", out);
     tickertape_pad("", out);
     tickertape_pad("", out);
@@ -493,9 +501,11 @@ inline void tui_tickertape_frame(uintlen_t frame, std::string &out) {
   if (frame == 4) {
     tickertape_pad("  tick 4 -- the digest ( the degree-2 witness ):", out);
     tickertape_pad("", out);
-    tickertape_pad("   [ DIGEST ]                                          ", out);
+    tickertape_pad("   [ DIGEST ]                                          ",
+                   out);
     tickertape_pad("", out);
-    tickertape_pad("  DIGEST's two prerequisites decrement its degree 2 ->", out);
+    tickertape_pad("  DIGEST's two prerequisites decrement its degree 2 ->",
+                   out);
     tickertape_pad("  1 ( QUOTE1's wire, tick 3 ) then 1 -> 0 ( QUOTE2's", out);
     tickertape_pad("  wire, tick 3 ) -- the edge_remove that lands at", out);
     tickertape_pad("  degree 0 is the push witness, and DIGEST prints in", out);
@@ -509,11 +519,13 @@ inline void tui_tickertape_frame(uintlen_t frame, std::string &out) {
   if (frame == 5) {
     tickertape_pad("  tick 5 -- the copy rides the critical wire:", out);
     tickertape_pad("", out);
-    tickertape_pad("   [ COPY ]                                            ", out);
+    tickertape_pad("   [ COPY ]                                            ",
+                   out);
     tickertape_pad("", out);
     tickertape_pad("  COPY rides tick 5 because its last prerequisite", out);
     tickertape_pad("  ( DIGEST ) rode tick 4: the tick of a dispatch is", out);
-    tickertape_pad("  one past the last prerequisite's tick. The critical", out);
+    tickertape_pad("  one past the last prerequisite's tick. The critical",
+                   out);
     tickertape_pad("  wire of the board runs TRW -> NEWSB -> QUOTE2 ->", out);
     tickertape_pad("  DIGEST -> COPY -- five stations, five ticks, the", out);
     tickertape_pad("  whole tape's deadline.", out);
@@ -529,9 +541,11 @@ inline void tui_tickertape_frame(uintlen_t frame, std::string &out) {
     tickertape_pad("     Neither ever drops to degree 0. The Kahn queue", out);
     tickertape_pad("     empties and the kernel fills the tail with -1:", out);
     tickertape_pad("", out);
-    tickertape_pad("     [ RUMA  RUMB  PRESS ]  -- jammed , never printed", out);
+    tickertape_pad("     [ RUMA  RUMB  PRESS ]  -- jammed , never printed",
+                   out);
     tickertape_pad("", out);
-    tickertape_pad("  the jam law: a dispatch jams iff it sits on a cycle", out);
+    tickertape_pad("  the jam law: a dispatch jams iff it sits on a cycle",
+                   out);
     tickertape_pad("  or needs one. RUMA and RUMB ARE the cycle ; PRESS", out);
     tickertape_pad("  needs it. The morning editor kills the rumor wire", out);
     tickertape_pad("  and the three print in the next run.", out);
@@ -542,10 +556,13 @@ inline void tui_tickertape_frame(uintlen_t frame, std::string &out) {
   if (frame == 7) {
     tickertape_pad("  the sequenced twin ( one call , two arrays ):", out);
     tickertape_pad("", out);
-    tickertape_pad("     dispatch   TRW NSA NSB Q1  Q2  DIG BUL CPY R A P", out);
-    tickertape_pad("     wave no.    1   2   2   3   3   4   3   5  0 0 0", out);
+    tickertape_pad("     dispatch   TRW NSA NSB Q1  Q2  DIG BUL CPY R A P",
+                   out);
+    tickertape_pad("     wave no.    1   2   2   3   3   4   3   5  0 0 0",
+                   out);
     tickertape_pad("", out);
-    tickertape_pad("     the jammed answer wave 0 ( never entered ) ; the", out);
+    tickertape_pad("     the jammed answer wave 0 ( never entered ) ; the",
+                   out);
     tickertape_pad("     second half answers the tape order itself, with", out);
     tickertape_pad("     -1 in the three jam seats -- the -1 tail IS the", out);
     tickertape_pad("     kernel's own leftover marking.", out);
@@ -557,14 +574,20 @@ inline void tui_tickertape_frame(uintlen_t frame, std::string &out) {
     tickertape_pad("", out);
   }
   if (frame == 8) {
-    tickertape_pad("  the tape audit ( my queue-exact Kahn ): 8 of 11 in 5", out);
+    tickertape_pad("  the tape audit ( my queue-exact Kahn ): 8 of 11 in 5",
+                   out);
     tickertape_pad("  ticks, 3 jammed:", out);
     tickertape_pad("", out);
-    tickertape_pad("     tick 1 : TRW                     ( the opening )", out);
-    tickertape_pad("     tick 2 : NEWSA NEWSB             ( the news pair )", out);
-    tickertape_pad("     tick 3 : QUOTE1 BULLET QUOTE2     ( the followers )", out);
-    tickertape_pad("     tick 4 : DIGEST                  ( degree-2 seat )", out);
-    tickertape_pad("     tick 5 : COPY                    ( critical wire )", out);
+    tickertape_pad("     tick 1 : TRW                     ( the opening )",
+                   out);
+    tickertape_pad("     tick 2 : NEWSA NEWSB             ( the news pair )",
+                   out);
+    tickertape_pad("     tick 3 : QUOTE1 BULLET QUOTE2     ( the followers )",
+                   out);
+    tickertape_pad("     tick 4 : DIGEST                  ( degree-2 seat )",
+                   out);
+    tickertape_pad("     tick 5 : COPY                    ( critical wire )",
+                   out);
     tickertape_pad("", out);
     tickertape_pad("  my oracle reproduces the kernel's queue discipline", out);
     tickertape_pad("  exactly: the same FIFO , the same index-order seed", out);
@@ -575,13 +598,17 @@ inline void tui_tickertape_frame(uintlen_t frame, std::string &out) {
   if (frame == 9) {
     tickertape_pad("  the mux fairness seat ( the within-tick law ):", out);
     tickertape_pad("", out);
-    tickertape_pad("  for every slot of every wave: no dispatch in the slot", out);
+    tickertape_pad("  for every slot of every wave: no dispatch in the slot",
+                   out);
     tickertape_pad("  has a prerequisite in the SAME slot. The scheduler", out);
-    tickertape_pad("  can safely multiplex one tick's whole slot onto one", out);
+    tickertape_pad("  can safely multiplex one tick's whole slot onto one",
+                   out);
     tickertape_pad("  line -- the wires between them are all settled.", out);
     tickertape_pad("", out);
-    tickertape_pad("  and the tape law: every printed dispatch's needs are", out);
-    tickertape_pad("  printed strictly earlier. Together the two laws ARE", out);
+    tickertape_pad("  and the tape law: every printed dispatch's needs are",
+                   out);
+    tickertape_pad("  printed strictly earlier. Together the two laws ARE",
+                   out);
     tickertape_pad("  the wave partition: the tick layers of the Kahn.", out);
     tickertape_pad("", out);
     tickertape_pad("", out);
@@ -589,11 +616,18 @@ inline void tui_tickertape_frame(uintlen_t frame, std::string &out) {
     tickertape_pad("", out);
   }
   if (frame == 10) {
-    tickertape_pad("  +------------------------------------------------------------+", out);
-    tickertape_pad("  |  THE TAPE CLOSES : 8 PRINTED , 3 JAMMED , 5 TICKS          |", out);
-    tickertape_pad("  +------------------------------------------------------------+", out);
+    tickertape_pad(
+        "  +------------------------------------------------------------+",
+        out);
+    tickertape_pad(
+        "  |  THE TAPE CLOSES : 8 PRINTED , 3 JAMMED , 5 TICKS          |",
+        out);
+    tickertape_pad(
+        "  +------------------------------------------------------------+",
+        out);
     tickertape_pad("", out);
-    tickertape_pad("  the day editor cuts the rumor wire ( RUMA <-> RUMB ),", out);
+    tickertape_pad("  the day editor cuts the rumor wire ( RUMA <-> RUMB ),",
+                   out);
     tickertape_pad("  re-files the three, and the evening run prints all", out);
     tickertape_pad("  eleven across six ticks. The mux ledger closes:", out);
     tickertape_pad("     slots run : 5      dispatches printed : 8", out);
@@ -604,17 +638,27 @@ inline void tui_tickertape_frame(uintlen_t frame, std::string &out) {
     tickertape_pad("  the tape rolls on into the night.", out);
   }
   if (frame == 11) {
-    tickertape_pad("  +------------------------------------------------------------+", out);
-    tickertape_pad("  |  THE TICKER TAPE  --  the multiplex closed out            |", out);
-    tickertape_pad("  +------------------------------------------------------------+", out);
+    tickertape_pad(
+        "  +------------------------------------------------------------+",
+        out);
+    tickertape_pad(
+        "  |  THE TICKER TAPE  --  the multiplex closed out            |", out);
+    tickertape_pad(
+        "  +------------------------------------------------------------+",
+        out);
     tickertape_pad("", out);
-    tickertape_pad("  driven faces : calculate_acyclic_graph_topological_", out);
-    tickertape_pad("  sort_events ( all seven callbacks ridden : edge_found ,", out);
-    tickertape_pad("  node_found , node_entry , node_exit , edge_remove ,", out);
-    tickertape_pad("  wave_entry , wave_exit ) + calculate_acyclic_graph_", out);
+    tickertape_pad("  driven faces : calculate_acyclic_graph_topological_",
+                   out);
+    tickertape_pad("  sort_events ( all seven callbacks ridden : edge_found ,",
+                   out);
+    tickertape_pad("  node_found , node_entry , node_exit , edge_remove ,",
+                   out);
+    tickertape_pad("  wave_entry , wave_exit ) + calculate_acyclic_graph_",
+                   out);
     tickertape_pad("  sequenced_components ( the wave + order twin ).", out);
     tickertape_pad("", out);
-    tickertape_pad("  12 pinned facts. self-fuzz : 140 random boards ( DAGs", out);
+    tickertape_pad("  12 pinned facts. self-fuzz : 140 random boards ( DAGs",
+                   out);
     tickertape_pad("  and rumor graphs ) x ( the queue-exact order + the", out);
     tickertape_pad("  tick count + the slots + the jam law + the tape", out);
     tickertape_pad("  laws ) -- 0 fails.", out);

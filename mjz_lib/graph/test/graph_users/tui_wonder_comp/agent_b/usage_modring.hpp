@@ -25,9 +25,9 @@ SOFTWARE.*/
 // terminates . the mixed-seat carousel adds trades : + , x , copies .
 #ifndef MJZ_SRC_TUI_WONDER_agent_b_modring_FILE_
 #define MJZ_SRC_TUI_WONDER_agent_b_modring_FILE_
-#include "agent_b_wonder_common.hpp"
 #include "../../../../scc.hpp"
 #include "../../../../ssa_linear_analysis.hpp"
+#include "agent_b_wonder_common.hpp"
 #include <numeric>
 namespace mjz::graph_ns::test_ns {
 namespace modring_ns {
@@ -92,7 +92,8 @@ inline mr_carousel_t mr_make(uintlen_t m, uintlen_t k, F &&on_ring) {
 }
 
 inline mr_carousel_t mr_carousel() {
-  return mr_make(mr_m_v, mr_k_v, [](uintlen_t, const std::vector<uintlen_t> &) noexcept {});
+  return mr_make(mr_m_v, mr_k_v,
+                 [](uintlen_t, const std::vector<uintlen_t> &) noexcept {});
 }
 
 // the mixed-seat carousel : + , x , a copy , + , x-nonconst
@@ -114,8 +115,7 @@ inline int run_modring() {
   const uintlen_t m = mr_m_v;
   log.fact("the carousel: m=12 seats spinning k=8 ( mod 12 )",
            c.m == 12 && c.k == 8);
-  log.fact("SCC sees gcd(m,k) = 4 rings",
-           c.rings == 4 && c.rings == c.g);
+  log.fact("SCC sees gcd(m,k) = 4 rings", c.rings == 4 && c.rings == c.g);
   {
     bool size3 = true;
     for (uintlen_t r = 0; r < c.rings; ++r)
@@ -156,8 +156,8 @@ inline int run_modring() {
     log.fact("the 4 rings partition the 12 seats exactly once each", part);
   }
   {
-    const mr_carousel_t one = mr_make(12, 5, [](uintlen_t,
-                                                const std::vector<uintlen_t> &) noexcept {});
+    const mr_carousel_t one = mr_make(
+        12, 5, [](uintlen_t, const std::vector<uintlen_t> &) noexcept {});
     log.fact("a spin of k=5 ( gcd 1 ) winds all 12 seats into ONE ring",
              one.rings == 1 && one.scc.sccs.get_row_of(0).size() == 12);
   }
@@ -170,8 +170,7 @@ inline int run_modring() {
     log.fact("the lattice flattens the ring into a queue : every seat is"
              " added IN its predecessor",
              queue);
-    log.fact("seat 0 ( the boarder ) is the one impure word",
-             w[0].is_impure());
+    log.fact("seat 0 ( the boarder ) is the one impure word", w[0].is_impure());
     log.fact("SCC sees rings ; the lattice sees a queue ; the seats cannot"
              " tell",
              c.rings == 4 && queue);
@@ -193,19 +192,19 @@ inline int run_modring() {
     log.fact("CSR: 12 nodes , 12 edges , the inverse row of seat 11 holds"
              " seat 0 -- the wrap edge is visible",
              forest.is_graph() && forest.edge_count() == 12 &&
-                 inv.get_row_of(11).size() == 1 &&
-                 inv.get_row_of(11)[0] == 0);
+                 inv.get_row_of(11).size() == 1 && inv.get_row_of(11)[0] == 0);
   }
   {
     const auto rows = mr_mixed_rows();
     const auto seeds = mr_mixed_seeds();
-    const mr_draft_t mix = mr_draft_t::make(
-        make_basic_forest<version_t{}>(rows), seeds);
+    const mr_draft_t mix =
+        mr_draft_t::make(make_basic_forest<version_t{}>(rows), seeds);
     const auto &w = mix.analysis_of_def;
     log.fact("the mixed carousel: the +2 seat is added in the boarder",
              w[1].op() == mr_op_t::args_only_added_op && w[1].target() == 0);
     log.fact("the x3 seat is mult-by-consts in the +2 seat",
-             w[2].op() == mr_op_t::args_mult_by_consts_op && w[2].target() == 1);
+             w[2].op() == mr_op_t::args_mult_by_consts_op &&
+                 w[2].target() == 1);
     log.fact("the copy seat is an alias of the x3 seat",
              w[3].is_alias() && w[3].target() == 2);
     log.fact("THE COPY-SKIP LAW: the seat reading copy+boarder is added IN"
@@ -213,10 +212,10 @@ inline int run_modring() {
              w[4].op() == mr_op_t::args_only_added_op && w[4].target() == 2);
     log.fact("the nonconst product seat is polynomial in the sum seat",
              w[5].op() == mr_op_t::mul_by_nonconst_op && w[5].target() == 4);
-    log.fact("criterion: make == oracle on the mixed carousel",
-             mr_draft_t::make_oracle(make_basic_forest<version_t{}>(rows),
-                                     seeds)
-                     .analysis_of_def == w);
+    log.fact(
+        "criterion: make == oracle on the mixed carousel",
+        mr_draft_t::make_oracle(make_basic_forest<version_t{}>(rows), seeds)
+                .analysis_of_def == w);
   }
   {
     uintlen_t checks = 0, fails = 0;
@@ -267,8 +266,8 @@ inline int run_modring() {
       if (!queue || !w[0].is_impure())
         ++fails;
       ++checks;
-      if (mr_draft_t::make_oracle(
-              make_basic_forest<version_t{}>(r.rows), r.seeds)
+      if (mr_draft_t::make_oracle(make_basic_forest<version_t{}>(r.rows),
+                                  r.seeds)
               .analysis_of_def != w)
         ++fails;
     }

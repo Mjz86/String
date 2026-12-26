@@ -46,7 +46,7 @@ inline int run_agent_c_all() {
 
 inline void tui_agent_c_all_frame(uintlen_t frame, std::string &out) {
   constexpr uintlen_t total = morserelay_frames + switchyard_frames +
-                               tickertape_frames + sparewire_frames;
+                              tickertape_frames + sparewire_frames;
   frame %= total;
   if (frame < morserelay_frames)
     tui_morserelay_frame(frame, out);
@@ -55,8 +55,8 @@ inline void tui_agent_c_all_frame(uintlen_t frame, std::string &out) {
   else if (frame < morserelay_frames + switchyard_frames + tickertape_frames)
     tui_tickertape_frame(frame - morserelay_frames - switchyard_frames, out);
   else
-    tui_sparewire_frame(frame - morserelay_frames - switchyard_frames -
-                        tickertape_frames, out);
+    tui_sparewire_frame(
+        frame - morserelay_frames - switchyard_frames - tickertape_frames, out);
 }
 
 } // namespace mjz::graph_ns::test_ns

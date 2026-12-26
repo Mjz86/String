@@ -68,8 +68,7 @@ inline auto qw_wave(const qw_forest_t &g, std::vector<uintlen_t> &level,
   uintlen_t visited_edges{};
   auto ret = calculate_breadth_first_levels_and_parent<version_t{}>(
       std::span<uintlen_t>(level), std::span<uintlen_t>(order),
-      std::span<uintlen_t>(parent), g,
-      std::views::iota(uintlen_t(), n),
+      std::span<uintlen_t>(parent), g, std::views::iota(uintlen_t(), n),
       [](uintlen_t, uintlen_t, uintlen_t) noexcept {},
       [&](edge_id_t<version_t{}>) noexcept { ++tree_edges; },
       [&](edge_id_t<version_t{}>) noexcept { ++visited_edges; });
@@ -139,8 +138,8 @@ inline int run_quenchwave() {
     bool pairs = true;
     for (uintlen_t b = 2; b < 7; ++b)
       pairs = pairs && bands[size_t(b)].size() == 2;
-    qw_fact(pairs, "bands 2..6 hold the paired rings ( two slots each )",
-            total, failed);
+    qw_fact(pairs, "bands 2..6 hold the paired rings ( two slots each )", total,
+            failed);
     qw_fact(bands[7].size() == 1 && bands[7][0] == 11,
             "band 7 holds the far wall alone ( q11 )", total, failed);
     qw_fact(level[3] == 3 && level[6] == 4 && level[9] == 6,
@@ -163,14 +162,15 @@ inline int run_quenchwave() {
   qw_fact(parent[0] == uintlen_t(-1),
           "the plunge itself rides no runner ( parent -1 )", total, failed);
   qw_fact(parent[3] == 1 && parent[4] == 2 && parent[11] == 9,
-          "the first runner wins : q03 <- q01 , q04 <- q02 , q11 <- q09",
-          total, failed);
+          "the first runner wins : q03 <- q01 , q04 <- q02 , q11 <- q09", total,
+          failed);
   {
     bool outward = true;
     for (uintlen_t s{}; s < qw_slots; ++s)
       outward = outward && order[size_t(s)] == s;
-    qw_fact(outward, "the wave 's own order runs the plunge outward ( q00 , "
-                    "q01 , ... , q11 )",
+    qw_fact(outward,
+            "the wave 's own order runs the plunge outward ( q00 , "
+            "q01 , ... , q11 )",
             total, failed);
   }
 
@@ -291,16 +291,14 @@ inline void tui_quenchwave_frame(uintlen_t frame, std::string &out) {
     for (uintlen_t s{}; s < qw_slots; ++s)
       if (level[size_t(s)] == b) {
         const uintlen_t col = 1 + s * 3;
-        art.replace(size_t(col), size_t(3), "q" +
-                                             (s < 10 ? std::string("0") +
-                                                           std::to_string(
-                                                               unsigned(s))
-                                                     : std::to_string(
-                                                           unsigned(s))));
+        art.replace(size_t(col), size_t(3),
+                    "q" + (s < 10
+                               ? std::string("0") + std::to_string(unsigned(s))
+                               : std::to_string(unsigned(s))));
       }
     char left[64];
-    std::snprintf(left, sizeof(left), "%s band %u : %s",
-                  active ? "~" : " ", unsigned(b), art.c_str());
+    std::snprintf(left, sizeof(left), "%s band %u : %s", active ? "~" : " ",
+                  unsigned(b), art.c_str());
     qw_pane(active ? std::string(left) + "  ~~~" : left,
             active ? "the wave front" : "settled", out);
   }
@@ -332,8 +330,7 @@ inline void tui_quenchwave_frame(uintlen_t frame, std::string &out) {
     std::snprintf(counts, sizeof(counts), "runners: %u tree , %u eddies",
                   unsigned(tree_edges), unsigned(visited_edges));
     char reach[48];
-    std::snprintf(reach, sizeof(reach), "reached %u of 12",
-                  unsigned(reached));
+    std::snprintf(reach, sizeof(reach), "reached %u of 12", unsigned(reached));
     qw_pane(counts, reach, out);
   }
   qw_pane(frame >= 10 ? "the stamp: QUENCHED" : "the stamp: cooling",

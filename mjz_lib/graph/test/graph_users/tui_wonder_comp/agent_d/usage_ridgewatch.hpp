@@ -45,20 +45,20 @@ namespace mjz::graph_ns::test_ns {
    shoulder 5 , the cirque bowl 3 laps via its floor latch 6 . */
 inline constexpr uintlen_t rw_stations_v = 9;
 inline const char *const rw_names_v[rw_stations_v] = {
-    "the trailhead",  "the great ridge", "the middle col", "cirque bowl",
-    "cirque floor",   "the shoulder",    "cirque latch",   "ridge latch",
-    "the summit cairn"};
+    "the trailhead", "the great ridge", "the middle col",
+    "cirque bowl",   "cirque floor",    "the shoulder",
+    "cirque latch",  "ridge latch",     "the summit cairn"};
 inline std::vector<std::vector<uintlen_t>> rw_succ_rows(bool avalanche) {
   std::vector<std::vector<uintlen_t>> rows{
-      {1},     // 0 trailhead
-      {2, 8},  // 1 great ridge ( the summit bypass arm )
-      {3},     // 2 middle col
-      {4},     // 3 cirque bowl
+      {1},       // 0 trailhead
+      {2, 8},    // 1 great ridge ( the summit bypass arm )
+      {3},       // 2 middle col
+      {4},       // 3 cirque bowl
       {5, 6, 7}, // 4 cirque floor : the three latches fan out
-      {2},    // 5 the shoulder : the MIDDLE lap 5->2
-      {3},    // 6 cirque latch : the INNER lap 6->3
-      {1},    // 7 ridge latch : the OUTER lap 7->1
-      {}};    // 8 summit cairn
+      {2},       // 5 the shoulder : the MIDDLE lap 5->2
+      {3},       // 6 cirque latch : the INNER lap 6->3
+      {1},       // 7 ridge latch : the OUTER lap 7->1
+      {}};       // 8 summit cairn
   if (avalanche)
     rows[5].clear(); // the avalanche shears the middle lap
   return rows;
@@ -97,8 +97,7 @@ struct rw_brute_t {
         for (uintlen_t p : preds[size_t(v)]) {
           any = true;
           for (uintlen_t x = 0; x < n; ++x)
-            d[size_t(x)] =
-                uint8_t(d[size_t(x)] & dom[size_t(p)][size_t(x)]);
+            d[size_t(x)] = uint8_t(d[size_t(x)] & dom[size_t(p)][size_t(x)]);
         }
         d[size_t(v)] = 1;
         if (any && d != dom[size_t(v)]) {
@@ -156,8 +155,8 @@ struct rw_brute_t {
       uintlen_t best = uintlen_t(-1), best_sz = uintlen_t(-1);
       for (uintlen_t h = 0; h < n; ++h)
         if (loops[size_t(h)].size() &&
-            std::binary_search(loops[size_t(h)].begin(),
-                               loops[size_t(h)].end(), v))
+            std::binary_search(loops[size_t(h)].begin(), loops[size_t(h)].end(),
+                               v))
           if (loops[size_t(h)].size() < best_sz) {
             best_sz = uintlen_t(loops[size_t(h)].size());
             best = h;
@@ -187,7 +186,8 @@ inline bool rw_row_set(const traversal_result_t<> &loops, uintlen_t header,
   return rw_set_is(a, want);
 }
 
-/* ------------------------------------------------------------------ the suite */
+/* ------------------------------------------------------------------ the suite
+ */
 inline int run_ridgewatch() {
   wd_facts_t facts{"ridgewatch"};
   const traversal_result_t<> g = rw_range(false);
@@ -201,34 +201,29 @@ inline int run_ridgewatch() {
   facts.check("the lane table is a clean graph (is_graph)", g.is_graph());
   facts.check("the watchman 's ladder ( idoms ) == hand",
               idoms == std::vector<uintlen_t>({0, 0, 1, 2, 3, 4, 4, 4, 1}));
-  facts.check("the brute snowplow draws the same ladder",
-              brute.idom == idoms);
+  facts.check("the brute snowplow draws the same ladder", brute.idom == idoms);
 
   const auto forest = make_dominator_forest_given_dominators(idoms);
   const auto ivs =
-      calculate_dominance_intervals_given_dominators_and_forest(forest,
-                                                                idoms);
-  const auto dominates =
-      is_superset_interval_of_fn(ivs.first, ivs.second);
-  facts.check("the interval face agrees with the brute dominance",
-              [&] {
-                for (uintlen_t x = 0; x < rw_stations_v; ++x)
-                  for (uintlen_t y = 0; y < rw_stations_v; ++y)
-                    if (dominates(x, y) != brute.dominates(x, y))
-                      return false;
-                return true;
-              }());
+      calculate_dominance_intervals_given_dominators_and_forest(forest, idoms);
+  const auto dominates = is_superset_interval_of_fn(ivs.first, ivs.second);
+  facts.check("the interval face agrees with the brute dominance", [&] {
+    for (uintlen_t x = 0; x < rw_stations_v; ++x)
+      for (uintlen_t y = 0; y < rw_stations_v; ++y)
+        if (dominates(x, y) != brute.dominates(x, y))
+          return false;
+    return true;
+  }());
   facts.check("each latch hangs from its own header ( the lap law )",
               dominates(1, 7) && dominates(2, 5) && dominates(3, 6));
 
   const traversal_result_t<> loops =
       calculate_natural_loops_with_header_given_dominance_intervals(
           ivs.first, ivs.second, preds, true);
-  facts.check_val("nine loop rows , FIFTEEN member seats",
-                  loops.edge_count(), 15);
+  facts.check_val("nine loop rows , FIFTEEN member seats", loops.edge_count(),
+                  15);
   facts.check("THREE massifs live above the tree line",
-              !loops.get_row_of(1).empty() &&
-                  !loops.get_row_of(2).empty() &&
+              !loops.get_row_of(1).empty() && !loops.get_row_of(2).empty() &&
                   !loops.get_row_of(3).empty());
   facts.check("the great ridge gathers the whole shoulder ( 7 stations )",
               rw_row_set(loops, 1, {1, 2, 3, 4, 5, 6, 7}));
@@ -287,9 +282,8 @@ inline int run_ridgewatch() {
     const std::vector<uintlen_t> idoms2 =
         calculate_dominators_from_entry<version_t{}>(0, g2, preds2);
     const auto forest2 = make_dominator_forest_given_dominators(idoms2);
-    const auto ivs2 =
-        calculate_dominance_intervals_given_dominators_and_forest(forest2,
-                                                                  idoms2);
+    const auto ivs2 = calculate_dominance_intervals_given_dominators_and_forest(
+        forest2, idoms2);
     const traversal_result_t<> loops2 =
         calculate_natural_loops_with_header_given_dominance_intervals(
             ivs2.first, ivs2.second, preds2, true);
@@ -327,17 +321,18 @@ inline int run_ridgewatch() {
         for (uintlen_t k = 0; k < extra; ++k)
           rows[size_t(v)].push_back(rng.pick(n));
         std::ranges::sort(rows[size_t(v)]);
-        rows[size_t(v)].erase(std::unique(rows[size_t(v)].begin(),
-                                           rows[size_t(v)].end()),
-                               rows[size_t(v)].end());
+        rows[size_t(v)].erase(
+            std::unique(rows[size_t(v)].begin(), rows[size_t(v)].end()),
+            rows[size_t(v)].end());
       }
       const traversal_result_t<> fg = make_basic_forest<version_t{}>(rows);
       const traversal_result_t<> fpreds = fg.make_inv();
       const std::vector<uintlen_t> fidoms =
           calculate_dominators_from_entry<version_t{}>(0, fg, fpreds);
       const auto fforest = make_dominator_forest_given_dominators(fidoms);
-      const auto fivs = calculate_dominance_intervals_given_dominators_and_forest(
-          fforest, fidoms);
+      const auto fivs =
+          calculate_dominance_intervals_given_dominators_and_forest(fforest,
+                                                                    fidoms);
       const auto fdominates =
           is_superset_interval_of_fn(fivs.first, fivs.second);
       const traversal_result_t<> floops =
@@ -374,7 +369,8 @@ inline int run_ridgewatch() {
   return int(facts.finish());
 }
 
-/* ------------------------------------------------------------------ the frames */
+/* ------------------------------------------------------------------ the frames
+ */
 inline void tui_ridgewatch_frame(uintlen_t idx, std::string &out) {
   out.clear();
   idx = idx % wd_frame_count_v;
@@ -385,8 +381,7 @@ inline void tui_ridgewatch_frame(uintlen_t idx, std::string &out) {
       calculate_dominators_from_entry<version_t{}>(0, g, preds);
   const auto forest = make_dominator_forest_given_dominators(idoms);
   const auto ivs =
-      calculate_dominance_intervals_given_dominators_and_forest(forest,
-                                                                idoms);
+      calculate_dominance_intervals_given_dominators_and_forest(forest, idoms);
   const traversal_result_t<> loops =
       calculate_natural_loops_with_header_given_dominance_intervals(
           ivs.first, ivs.second, preds, true);
@@ -408,9 +403,10 @@ inline void tui_ridgewatch_frame(uintlen_t idx, std::string &out) {
       "the summit cairn sits clear of every lap ( the bypass arm )",
       "the watchman sleeps : every massif re-climbed by the brute"};
   char buf[96];
-  std::snprintf(buf, sizeof buf,
-                "THE RIDGE WATCH -- frame %2llu/12 -- the cartographer 's garret",
-                (unsigned long long)idx);
+  std::snprintf(
+      buf, sizeof buf,
+      "THE RIDGE WATCH -- frame %2llu/12 -- the cartographer 's garret",
+      (unsigned long long)idx);
   wd_row(out, buf);
   std::snprintf(buf, sizeof buf, "the range : 9 stations / %2llu lanes / %s",
                 (unsigned long long)g.edge_count(),
@@ -442,7 +438,7 @@ inline void tui_ridgewatch_frame(uintlen_t idx, std::string &out) {
     const auto row = loops.get_row_of(h);
     if (row.empty())
       line += avalanche && h == 2 ? "( the col is bare rock now )"
-                                 : "( no massif , bare rock )";
+                                  : "( no massif , bare rock )";
     for (uintlen_t v : row) {
       std::snprintf(buf, sizeof buf, "%02llu ", (unsigned long long)v);
       line += buf;
@@ -455,11 +451,9 @@ inline void tui_ridgewatch_frame(uintlen_t idx, std::string &out) {
     std::string line = "  ";
     for (uintlen_t k = 0; k < 3 && v + k < rw_stations_v; ++k) {
       const uintlen_t iv = inner[size_t(v + k)];
-      std::snprintf(buf, sizeof buf, "%-12s rides %2llu  ",
-                    rw_names_v[v + k],
-                    (unsigned long long)(iv == uintlen_t(-1)
-                                             ? uintlen_t(0)
-                                             : iv + 1));
+      std::snprintf(
+          buf, sizeof buf, "%-12s rides %2llu  ", rw_names_v[v + k],
+          (unsigned long long)(iv == uintlen_t(-1) ? uintlen_t(0) : iv + 1));
       line += buf;
     }
     wd_row(out, line);

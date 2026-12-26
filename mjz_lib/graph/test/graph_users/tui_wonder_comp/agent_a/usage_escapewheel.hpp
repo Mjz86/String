@@ -98,15 +98,15 @@ inline ew_op_t ew_brute_fold(uint8_t lattice) noexcept {
 // ( CPY ) , the crutch straightens ( LIN ) , the wide tick braids ( POLY ) ,
 // the wheel 's face stays itself ( SAGE ) , the stamped hand cannot ride .
 inline std::vector<std::vector<uintlen_t>> ew_rows() {
-  return {{},    // d0 the driving weight ( impure )
-          {0},   // d1 the first tick
-          {1},   // d2 the going-train ratio
-          {0, 2}, // d3 the anchor 's join
-          {3},   // d4 the pallet ride
-          {4},   // d5 the crutch
+  return {{},        // d0 the driving weight ( impure )
+          {0},       // d1 the first tick
+          {1},       // d2 the going-train ratio
+          {0, 2},    // d3 the anchor 's join
+          {3},       // d4 the pallet ride
+          {4},       // d5 the crutch
           {0, 1, 5}, // d6 the wide tick
-          {6},   // d7 the wheel 's face
-          {7}};  // d8 the stamped hand
+          {6},       // d7 the wheel 's face
+          {7}};      // d8 the stamped hand
 }
 
 inline std::vector<ew_def_t> ew_seeds() {
@@ -147,26 +147,25 @@ inline int run_escapewheel() {
 
   // the words of the tick train ( the model is the referee )
   ew_fact(r.analysis_of_def[1].op() == ew_op_t::args_only_added_op &&
-             r.analysis_of_def[1].target() == 0,
+              r.analysis_of_def[1].target() == 0,
           "d1 the first tick counts SUM on the weight", total, failed);
   ew_fact(r.analysis_of_def[2].op() == ew_op_t::args_mult_by_consts_op &&
-             r.analysis_of_def[2].target() == 1,
+              r.analysis_of_def[2].target() == 1,
           "d2 the going train keeps MUL on its own arg ( the parameter rule )",
           total, failed);
   ew_fact(r.analysis_of_def[3].op() == ew_op_t::general_pure_function_op &&
-             r.analysis_of_def[3].target() == 0,
+              r.analysis_of_def[3].target() == 0,
           "d3 the anchor 's SEL rises SAGE over weight+ratio", total, failed);
-  ew_fact(r.analysis_of_def[4].is_alias() &&
-             r.analysis_of_def[4].target() == 3,
+  ew_fact(r.analysis_of_def[4].is_alias() && r.analysis_of_def[4].target() == 3,
           "d4 the pallet is a CPY of the anchor", total, failed);
   ew_fact(r.analysis_of_def[5].op() == ew_op_t::linear_transformation_op &&
-             r.analysis_of_def[5].target() == 3,
+              r.analysis_of_def[5].target() == 3,
           "d5 the crutch stays LIN on the anchor", total, failed);
   ew_fact(r.analysis_of_def[6].op() == ew_op_t::general_pure_function_op &&
-             r.analysis_of_def[6].target() == 0,
+              r.analysis_of_def[6].target() == 0,
           "d6 the wide tick 's POLY rises SAGE", total, failed);
   ew_fact(r.analysis_of_def[7].op() == ew_op_t::general_pure_function_op &&
-             r.analysis_of_def[7].target() == 6,
+              r.analysis_of_def[7].target() == 6,
           "d7 the wheel 's SAGE keeps its own arg ( the parameter rule )",
           total, failed);
   ew_fact(r.analysis_of_def[8].is_uninitialized(),
@@ -174,8 +173,7 @@ inline int run_escapewheel() {
           "it into the uninitialized",
           total, failed);
   ew_fact(r.total_nonconst_count == 9,
-          "all nine words price nonconst ( the barrel counts )", total,
-          failed);
+          "all nine words price nonconst ( the barrel counts )", total, failed);
 
   // THE CRITERION + THE COUNT + THE VALVES
   ew_fact(ew_draft_t::make_oracle(ew_forest(), ew_seeds()).analysis_of_def ==
@@ -183,8 +181,7 @@ inline int run_escapewheel() {
           "THE CRITERION : the sweep + the oracle flash ONE image of the tick",
           total, failed);
   {
-    ew_draft_t staged =
-        ew_draft_t::make_copy_targets(ew_forest(), ew_seeds());
+    ew_draft_t staged = ew_draft_t::make_copy_targets(ew_forest(), ew_seeds());
     const std::vector<ew_def_t> pre = staged.analysis_of_def;
     const uintlen_t sweep_count = staged.update_operations();
     ew_draft_t oracle_copy =
@@ -210,7 +207,7 @@ inline int run_escapewheel() {
     for (uintlen_t a{}; a < 8; ++a)
       for (uintlen_t b{}; b < 8; ++b)
         table_ok = table_ok && ew_def_t::join_op(ew_op_t(a), ew_op_t(b)) ==
-                                  ew_brute_join(ew_op_t(a), ew_op_t(b));
+                                   ew_brute_join(ew_op_t(a), ew_op_t(b));
     ew_fact(table_ok,
             "the 64-cell beat table : every caught pair prices like the brute "
             "ladder",
@@ -220,7 +217,7 @@ inline int run_escapewheel() {
     bool fold_ok = true;
     for (uintlen_t lattice{}; lattice < 256; ++lattice)
       fold_ok = fold_ok && ew_def_t::join_lattice(uint8_t(lattice)) ==
-                              ew_brute_fold(uint8_t(lattice));
+                               ew_brute_fold(uint8_t(lattice));
     ew_fact(fold_ok,
             "the 256-cell almanac : every presence byte prices like the brute "
             "fold",
@@ -231,14 +228,13 @@ inline int run_escapewheel() {
     for (uintlen_t a{}; a < 8; ++a)
       for (uintlen_t b{}; b < 8; ++b) {
         laws = laws && ew_def_t::join_op(ew_op_t(a), ew_op_t(b)) ==
-                          ew_def_t::join_op(ew_op_t(b), ew_op_t(a));
+                           ew_def_t::join_op(ew_op_t(b), ew_op_t(a));
         for (uintlen_t c{}; c < 8; ++c)
           laws = laws &&
                  ew_def_t::join_op(ew_def_t::join_op(ew_op_t(a), ew_op_t(b)),
                                    ew_op_t(c)) ==
-                     ew_def_t::join_op(ew_op_t(a),
-                                       ew_def_t::join_op(ew_op_t(b),
-                                                         ew_op_t(c)));
+                     ew_def_t::join_op(
+                         ew_op_t(a), ew_def_t::join_op(ew_op_t(b), ew_op_t(c)));
       }
     ew_fact(laws, "the beat laws : commutative + associative", total, failed);
   }
@@ -252,9 +248,9 @@ inline int run_escapewheel() {
   {
     bool identity = true;
     for (uintlen_t a{}; a < 8; ++a)
-      identity = identity && ew_def_t::join_op(ew_op_t(a),
-                                              ew_op_t::value_alias_op) ==
-                                ew_op_t(a);
+      identity =
+          identity &&
+          ew_def_t::join_op(ew_op_t(a), ew_op_t::value_alias_op) == ew_op_t(a);
     ew_fact(identity,
             "the transparent link : join(x, CPY) prices x for all eight "
             "teeth",
@@ -264,10 +260,10 @@ inline int run_escapewheel() {
     bool ash_identity = true;
     for (uintlen_t a{}; a < 8; ++a)
       if (a != uintlen_t(ew_op_t::value_alias_op))
-        ash_identity = ash_identity &&
-                       ew_def_t::join_op(ew_op_t(a),
-                                         ew_op_t::impure_or_constlike_op) ==
-                           ew_op_t(a);
+        ash_identity =
+            ash_identity &&
+            ew_def_t::join_op(ew_op_t(a), ew_op_t::impure_or_constlike_op) ==
+                ew_op_t(a);
     ew_fact(ash_identity &&
                 ew_def_t::join_op(ew_op_t::value_alias_op,
                                   ew_op_t::impure_or_constlike_op) ==
@@ -287,15 +283,14 @@ inline int run_escapewheel() {
 
   // THE CLASS LADDER : every tooth 's family membership ( the eight rows )
   {
-    const uint8_t expect[8][8] = {
-        {1, 1, 1, 1, 0, 1, 1, 1}, // ash
-        {0, 1, 0, 1, 0, 0, 1, 1}, // sum
-        {0, 0, 1, 1, 0, 0, 1, 1}, // mul
-        {0, 0, 0, 1, 0, 0, 1, 1}, // lin
-        {1, 1, 1, 1, 1, 1, 1, 1}, // cpy
-        {0, 0, 0, 0, 0, 1, 0, 1}, // sel
-        {0, 0, 0, 0, 0, 0, 1, 1}, // poly
-        {0, 0, 0, 0, 0, 0, 0, 1}}; // sage
+    const uint8_t expect[8][8] = {{1, 1, 1, 1, 0, 1, 1, 1},  // ash
+                                  {0, 1, 0, 1, 0, 0, 1, 1},  // sum
+                                  {0, 0, 1, 1, 0, 0, 1, 1},  // mul
+                                  {0, 0, 0, 1, 0, 0, 1, 1},  // lin
+                                  {1, 1, 1, 1, 1, 1, 1, 1},  // cpy
+                                  {0, 0, 0, 0, 0, 1, 0, 1},  // sel
+                                  {0, 0, 0, 0, 0, 0, 1, 1},  // poly
+                                  {0, 0, 0, 0, 0, 0, 0, 1}}; // sage
     bool ladder = true;
     for (uintlen_t d{}; d < 8; ++d)
       for (uintlen_t c{}; c < 8; ++c) {
@@ -312,10 +307,10 @@ inline int run_escapewheel() {
     for (uintlen_t d{}; d < 8; ++d)
       for (uintlen_t c{}; c < 8; ++c) {
         const ew_def_t tooth = ew_def_t::make_def(3, ew_op_t(d));
-        const bool want = tooth.is_unpredictable()
-                              ? (ew_op_t::impure_or_constlike_op == ew_op_t(c))
-                              : ew_def_t::join_op(ew_op_t(c), ew_op_t(d)) ==
-                                    ew_op_t(c);
+        const bool want =
+            tooth.is_unpredictable()
+                ? (ew_op_t::impure_or_constlike_op == ew_op_t(c))
+                : ew_def_t::join_op(ew_op_t(c), ew_op_t(d)) == ew_op_t(c);
         incls = incls && tooth.is_in_class(ew_op_t(c)) == want;
       }
     ew_fact(incls,
@@ -331,8 +326,9 @@ inline int run_escapewheel() {
         round = round && d.target() == t && d.op() == ew_op_t(o) &&
                 d.get().first == t;
       }
-    ew_fact(round, "the packing roundtrip : every word 's target + op read "
-                   "back through",
+    ew_fact(round,
+            "the packing roundtrip : every word 's target + op read "
+            "back through",
             total, failed);
   }
   {
@@ -340,10 +336,10 @@ inline int run_escapewheel() {
     for (uintlen_t o{}; o < 8; ++o) {
       const ew_def_t d = ew_def_t::make_def(3, ew_op_t(o));
       lat = lat && d.get_lattice() == uint8_t(uint8_t(1) << o) &&
-           ew_def_t::join_lattice(d.get_lattice()) ==
-               (o == uintlen_t(ew_op_t::value_alias_op)
-                    ? ew_op_t::impure_or_constlike_op
-                    : d.op());
+            ew_def_t::join_lattice(d.get_lattice()) ==
+                (o == uintlen_t(ew_op_t::value_alias_op)
+                     ? ew_op_t::impure_or_constlike_op
+                     : d.op());
     }
     ew_fact(lat,
             "the lattice roundtrip : seven teeth 's own bytes read back their "
@@ -387,8 +383,8 @@ inline int run_escapewheel() {
           seeds[size_t(d)] =
               ew_def_t::make_value_alias(uintlen_t(rows[size_t(d)].front()));
         else
-          seeds[size_t(d)] = ew_def_t::make_def(uintlen_t(next() % 8),
-                                                ew_op_t(next() % 8));
+          seeds[size_t(d)] =
+              ew_def_t::make_def(uintlen_t(next() % 8), ew_op_t(next() % 8));
       }
       const auto args = make_basic_forest<version_t{}>(rows);
       const ew_draft_t sweep = ew_draft_t::make(args, seeds);
@@ -428,10 +424,10 @@ inline int run_escapewheel() {
           ew_brute_join(ew_op_t(a), ew_op_t(b)))
         ++fails;
       const ew_def_t tooth = ew_def_t::make_def(3, ew_op_t(a));
-      const bool want = tooth.is_unpredictable()
-                            ? (ew_op_t::impure_or_constlike_op == ew_op_t(b))
-                            : ew_def_t::join_op(ew_op_t(b), ew_op_t(a)) ==
-                                  ew_op_t(b);
+      const bool want =
+          tooth.is_unpredictable()
+              ? (ew_op_t::impure_or_constlike_op == ew_op_t(b))
+              : ew_def_t::join_op(ew_op_t(b), ew_op_t(a)) == ew_op_t(b);
       ++checks;
       if (tooth.is_in_class(ew_op_t(b)) != want)
         ++fails;
@@ -465,8 +461,9 @@ inline void tui_escapewheel_frame(uintlen_t frame, std::string &out) {
   out.clear();
   frame = frame % ew_frames;
   const ew_draft_t r = ew_wind();
-  ew_line(out, "+----------------------------------------------------------------"
-              "----------+");
+  ew_line(out,
+          "+----------------------------------------------------------------"
+          "----------+");
   ew_line(out, "THE ESCAPEMENT -- the eight-tooth wheel + the anchor 's two "
                "pallets");
   const char *story[12] = {
@@ -507,8 +504,8 @@ inline void tui_escapewheel_frame(uintlen_t frame, std::string &out) {
   grid[center_r][center_c + 2] = char('a' + int(frame % 26));
   // the anchor above the wheel : the two pallets alternate TICK / TOCK
   {
-    const std::string anchor =
-        (frame % 2) ? std::string("  \\_/   TOCK") : std::string("  /_\\   TICK");
+    const std::string anchor = (frame % 2) ? std::string("  \\_/   TOCK")
+                                           : std::string("  /_\\   TICK");
     for (uintlen_t k{}; k < anchor.size(); ++k)
       grid[uintlen_t(center_r - 5)][uintlen_t(int(center_c) - 5 + int(k))] =
           anchor[k];
@@ -532,7 +529,7 @@ inline void tui_escapewheel_frame(uintlen_t frame, std::string &out) {
     put(7, std::string(" poly: ") + (word.is_polynomial() ? "yes" : "no"));
     put(8, std::string(" pure: ") + (word.is_pure_function() ? "yes" : "no"));
     put(10, std::string(" d1: ") + ew_tooth(r.analysis_of_def[1].op()) +
-                 " d2: " + ew_tooth(r.analysis_of_def[2].op()));
+                " d2: " + ew_tooth(r.analysis_of_def[2].op()));
     put(12, "the pair table: 64 cells");
     put(13, "the almanac fold: 256");
     put(15, "beat word: the join of");
@@ -568,8 +565,9 @@ inline void tui_escapewheel_frame(uintlen_t frame, std::string &out) {
   }
   for (uintlen_t i{}; i < grid_rows; ++i)
     ew_line(out, grid[i]);
-  ew_line(out, " [the escapement] beat " + std::to_string(frame + 1) + "/12"
-               " | agent_a | THE CLOCKWORK ORRERY | project 1/4");
+  ew_line(out, " [the escapement] beat " + std::to_string(frame + 1) +
+                   "/12"
+                   " | agent_a | THE CLOCKWORK ORRERY | project 1/4");
 }
 
 } // namespace mjz::graph_ns::test_ns

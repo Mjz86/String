@@ -44,10 +44,8 @@ inline std::vector<std::vector<uintlen_t>> sb_cut_rows() {
 
 inline std::vector<sb_def_t> sb_cut_seeds() {
   return {
-      sb_def_t::make_impure(),
-      sb_def_t::make_args_mult_by_consts(),
-      sb_def_t::make_const(3),
-      sb_def_t::make_args_only_added(),
+      sb_def_t::make_impure(),          sb_def_t::make_args_mult_by_consts(),
+      sb_def_t::make_const(3),          sb_def_t::make_args_only_added(),
       sb_def_t::make_args_only_added(),
   };
 }
@@ -102,7 +100,8 @@ inline int run_stonebridge() {
     sb_fact(r.analysis_of_def[4].op() == sb_op_t::args_only_added_op &&
                 r.analysis_of_def[4].target() == 0,
             "the add 's word stays ADD ( the band through the const DIES , w "
-            "joined )", total, failed);
+            "joined )",
+            total, failed);
     sb_fact(sb_draft_t::make_oracle(args, seeds).analysis_of_def ==
                 r.analysis_of_def,
             "the oracle walks the same cut ( ONE image )", total, failed);
@@ -113,7 +112,8 @@ inline int run_stonebridge() {
       const uintlen_t oc = oracle_copy.update_operation_oracle();
       sb_fact(sc == oc && sc == 0,
               "the cut crossing 's count : 0 re-dyed ( every word seated ) "
-              "both faces agree", total, failed);
+              "both faces agree",
+              total, failed);
     }
   }
 
@@ -128,7 +128,8 @@ inline int run_stonebridge() {
                     sb_op_t::linear_transformation_op &&
                 r.analysis_of_def[3].op() == sb_op_t::linear_transformation_op,
             "the cycle closes ADD_MULT all around ( the closure spans the "
-            "circle )", total, failed);
+            "circle )",
+            total, failed);
     sb_fact(sb_draft_t::make_oracle(args, seeds).analysis_of_def ==
                 r.analysis_of_def,
             "the oracle closes the same circle ( ONE image )", total, failed);
@@ -166,12 +167,11 @@ inline int run_stonebridge() {
       for (uintlen_t d = 0; d < n; ++d) {
         const uintlen_t argc = d ? uintlen_t(next() % 4) : uintlen_t{};
         for (uintlen_t a{}; a < argc; ++a)
-          rows[size_t(d)].push_back(
-              cyclic ? uintlen_t(next() % n) : uintlen_t(next() % d));
-        seeds[size_t(d)] =
-            d ? sb_def_t::make_def(sb_def_t::invalid_target,
-                                   sb_op_t(next() % 8))
-              : sb_def_t::make_impure();
+          rows[size_t(d)].push_back(cyclic ? uintlen_t(next() % n)
+                                           : uintlen_t(next() % d));
+        seeds[size_t(d)] = d ? sb_def_t::make_def(sb_def_t::invalid_target,
+                                                  sb_op_t(next() % 8))
+                             : sb_def_t::make_impure();
       }
       const auto args = make_basic_forest<version_t{}>(rows);
       sb_draft_t sweep = sb_draft_t::make(args, seeds);
@@ -222,11 +222,10 @@ inline void tui_stonebridge_frame(uintlen_t frame, std::string &out) {
   sb_pane("STONEBRIDGE -- the criterion span", "the two crossings:", out);
   sb_pane("the sweep + the oracle agree", "everywhere , always", out);
   sb_pane("", "", out);
-  const char *cross[9] = {"the well anchors", "the band climbs",
-                          "the const blocks",  "the cut dies",
-                          "the add keeps ADD", "the circle opens",
-                          "the closure spans", "the three close LIN",
-                          "the bridge holds"};
+  const char *cross[9] = {
+      "the well anchors",  "the band climbs",     "the const blocks",
+      "the cut dies",      "the add keeps ADD",   "the circle opens",
+      "the closure spans", "the three close LIN", "the bridge holds"};
   for (uintlen_t i = 0; i < 9; ++i)
     sb_pane(std::string(i == frame % 9 ? "> " : "  ") + cross[i], "", out);
   sb_pane("", "", out);

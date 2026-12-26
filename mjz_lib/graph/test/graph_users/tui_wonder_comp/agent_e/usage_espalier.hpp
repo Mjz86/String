@@ -54,22 +54,28 @@ inline std::vector<std::vector<uintlen_t>> es_rows() {
 }
 
 inline std::vector<es_def_t> es_seeds() {
-  std::vector<es_def_t> seeds(es_wall, es_def_t::make_def(es_def_t::invalid_target,
-                                                          es_op_t::select_merge_op));
+  std::vector<es_def_t> seeds(
+      es_wall,
+      es_def_t::make_def(es_def_t::invalid_target, es_op_t::select_merge_op));
   seeds[0] = es_def_t::make_impure();
-  seeds[4] = es_def_t::make_def(es_def_t::invalid_target, es_op_t::args_only_added_op);
+  seeds[4] =
+      es_def_t::make_def(es_def_t::invalid_target, es_op_t::args_only_added_op);
   seeds[5] = es_def_t::make_def(es_def_t::invalid_target,
                                 es_op_t::args_mult_by_consts_op);
-  seeds[7] = es_def_t::make_def(es_def_t::invalid_target, es_op_t::value_alias_op);
-  seeds[9] = es_def_t::make_def(es_def_t::invalid_target, es_op_t::mul_by_nonconst_op);
+  seeds[7] =
+      es_def_t::make_def(es_def_t::invalid_target, es_op_t::value_alias_op);
+  seeds[9] =
+      es_def_t::make_def(es_def_t::invalid_target, es_op_t::mul_by_nonconst_op);
   seeds[10] = es_def_t::make_def(es_def_t::invalid_target,
-                                es_op_t::linear_transformation_op);
+                                 es_op_t::linear_transformation_op);
   return seeds;
 }
 
 inline auto es_forest() { return make_basic_forest<version_t{}>(es_rows()); }
 
-inline es_draft_t es_trained() { return es_draft_t::make(es_forest(), es_seeds()); }
+inline es_draft_t es_trained() {
+  return es_draft_t::make(es_forest(), es_seeds());
+}
 
 // the whole 8x8 join wall , as the library folds it ( the referee 's grid )
 inline constexpr uintlen_t es_join_wall[8][8] = {
@@ -95,33 +101,35 @@ inline int run_espalier() {
   bool wall_ok = true;
   for (uintlen_t a{}; a < 8; ++a)
     for (uintlen_t b{}; b < 8; ++b)
-      wall_ok = wall_ok && uintlen_t(es_def_t::join_op(es_op_t(a), es_op_t(b))) ==
-                              es_join_wall[a][b];
+      wall_ok =
+          wall_ok && uintlen_t(es_def_t::join_op(es_op_t(a), es_op_t(b))) ==
+                         es_join_wall[a][b];
   es_fact(wall_ok, "the 64-cell join wall matches the referee 's grid", total,
           failed);
 
   // the graft wire is the join identity
   bool identity = true;
   for (uintlen_t x{}; x < 8; ++x)
-    identity = identity && es_def_t::join_op(es_op_t::value_alias_op, es_op_t(x)) ==
-                               es_op_t(x) &&
-               es_def_t::join_op(es_op_t(x), es_op_t::value_alias_op) == es_op_t(x);
+    identity =
+        identity &&
+        es_def_t::join_op(es_op_t::value_alias_op, es_op_t(x)) == es_op_t(x) &&
+        es_def_t::join_op(es_op_t(x), es_op_t::value_alias_op) == es_op_t(x);
   es_fact(identity, "the graft wire ( CPY ) is the join identity , both hands",
           total, failed);
 
   // the canopy absorbs every word
   bool canopy = true;
   for (uintlen_t x{}; x < 8; ++x)
-    canopy = canopy && es_def_t::join_op(es_op_t::general_pure_function_op,
-                                        es_op_t(x)) ==
-                           es_op_t::general_pure_function_op;
+    canopy = canopy &&
+             es_def_t::join_op(es_op_t::general_pure_function_op, es_op_t(x)) ==
+                 es_op_t::general_pure_function_op;
   es_fact(canopy, "the canopy ( SAGE ) absorbs every word beneath it", total,
           failed);
 
   // the compost eats the alias ; itself it keeps
   es_fact(es_def_t::join_op(es_op_t::impure_or_constlike_op,
                             es_op_t::value_alias_op) ==
-              es_op_t::impure_or_constlike_op &&
+                  es_op_t::impure_or_constlike_op &&
               es_def_t::join_op(es_op_t::value_alias_op,
                                 es_op_t::impure_or_constlike_op) ==
                   es_op_t::impure_or_constlike_op &&
@@ -142,20 +150,19 @@ inline int run_espalier() {
     for (uintlen_t a{}; a < 8; ++a) {
       laws = laws && es_def_t::join_op(es_op_t(a), es_op_t(a)) == es_op_t(a);
       for (uintlen_t b{}; b < 8; ++b) {
-        laws = laws &&
-               es_def_t::join_op(es_op_t(a), es_op_t(b)) ==
-                   es_def_t::join_op(es_op_t(b), es_op_t(a));
+        laws = laws && es_def_t::join_op(es_op_t(a), es_op_t(b)) ==
+                           es_def_t::join_op(es_op_t(b), es_op_t(a));
         for (uintlen_t c{}; c < 8; ++c)
           laws = laws &&
                  es_def_t::join_op(es_def_t::join_op(es_op_t(a), es_op_t(b)),
                                    es_op_t(c)) ==
                      es_def_t::join_op(
-                         es_op_t(a),
-                         es_def_t::join_op(es_op_t(b), es_op_t(c)));
+                         es_op_t(a), es_def_t::join_op(es_op_t(b), es_op_t(c)));
       }
     }
-    es_fact(laws, "the lattice laws ( idem , comm , assoc ) hold over all "
-                   "512 triples",
+    es_fact(laws,
+            "the lattice laws ( idem , comm , assoc ) hold over all "
+            "512 triples",
             total, failed);
   }
 
@@ -173,15 +180,17 @@ inline int run_espalier() {
             total, failed);
     bool round = true;
     for (uintlen_t o{}; o < 8; ++o) {
-      const es_def_t d = es_def_t::make_def(es_def_t::invalid_target, es_op_t(o));
+      const es_def_t d =
+          es_def_t::make_def(es_def_t::invalid_target, es_op_t(o));
       const uint8_t bit = uint8_t(uint8_t(1) << o);
       round = round && d.get_lattice() == bit && d.op() == es_op_t(o) &&
               es_def_t::join_lattice(bit) ==
                   (o == 4 ? es_op_t::impure_or_constlike_op : es_op_t(o));
     }
-    es_fact(round, "every word carries its own presence bit + folds back "
-                   "there -- save the graft wire , whose lone presence the "
-                   "compost eats",
+    es_fact(round,
+            "every word carries its own presence bit + folds back "
+            "there -- save the graft wire , whose lone presence the "
+            "compost eats",
             total, failed);
   }
 
@@ -189,11 +198,12 @@ inline int run_espalier() {
   {
     bool cordons = true;
     for (uintlen_t d = 1; d < 4; ++d)
-      cordons = cordons && r.analysis_of_def[size_t(d)].op() ==
-                              es_op_t::select_merge_op &&
-               r.dominance_depth()[size_t(d)] == 2;
-    es_fact(cordons, "the three cordons keep their SEL word at depth 2 ( the "
-                     "wide weave )",
+      cordons = cordons &&
+                r.analysis_of_def[size_t(d)].op() == es_op_t::select_merge_op &&
+                r.dominance_depth()[size_t(d)] == 2;
+    es_fact(cordons,
+            "the three cordons keep their SEL word at depth 2 ( the "
+            "wide weave )",
             total, failed);
   }
 
@@ -232,8 +242,7 @@ inline int run_espalier() {
   // the top splice hangs from the soil itself
   es_fact(r.analysis_of_def[11].op() == es_op_t::general_pure_function_op &&
               r.dominance_depth()[size_t(11)] == 2 &&
-              r.dominance_max_depth == 3 &&
-              r.total_nonconst_count == es_wall,
+              r.dominance_max_depth == 3 && r.total_nonconst_count == es_wall,
           "the top splice hangs from the soil ( depth 2 ) , the wall is 3 "
           "deep and wholly nonconst",
           total, failed);
@@ -242,7 +251,8 @@ inline int run_espalier() {
   {
     es_draft_t staged = es_draft_t::make_copy_targets(es_forest(), es_seeds());
     const uintlen_t sweep_count = staged.update_operations();
-    es_draft_t oracle_copy = es_draft_t::make_copy_targets(es_forest(), es_seeds());
+    es_draft_t oracle_copy =
+        es_draft_t::make_copy_targets(es_forest(), es_seeds());
     const uintlen_t oracle_count = oracle_copy.update_operation_oracle();
     es_fact(sweep_count == oracle_count && sweep_count == 3,
             "the wall 's count : 3 re-dyed words ( the splice , the fan seed "
@@ -275,9 +285,9 @@ inline int run_espalier() {
         const uintlen_t argc = d ? uintlen_t(next() % 3) + 1 : uintlen_t{};
         for (uintlen_t a{}; a < argc; ++a)
           rows[size_t(d)].push_back(uintlen_t(next() % d));
-        seeds[size_t(d)] =
-            d ? es_def_t::make_def(es_def_t::invalid_target, es_op_t(next() % 8))
-              : es_def_t::make_impure();
+        seeds[size_t(d)] = d ? es_def_t::make_def(es_def_t::invalid_target,
+                                                  es_op_t(next() % 8))
+                             : es_def_t::make_impure();
       }
       const auto args = make_basic_forest<version_t{}>(rows);
       es_draft_t sweep = es_draft_t::make(args, seeds);
@@ -314,7 +324,8 @@ inline int run_espalier() {
       ++checks;
       if (es_def_t::join_op(es_op_t(a), es_op_t(b)) !=
               es_def_t::join_op(es_op_t(b), es_op_t(a)) ||
-          es_def_t::join_op(es_def_t::join_op(es_op_t(a), es_op_t(b)), es_op_t(c)) !=
+          es_def_t::join_op(es_def_t::join_op(es_op_t(a), es_op_t(b)),
+                            es_op_t(c)) !=
               es_def_t::join_op(es_op_t(a),
                                 es_def_t::join_op(es_op_t(b), es_op_t(c))) ||
           es_def_t::join_lattice(uint8_t(mask)) != folded)
@@ -332,7 +343,7 @@ inline int run_espalier() {
 
 // the frames : the wall being trained wire by wire
 inline void es_pane(const std::string &left, const std::string &right,
-                   std::string &out) {
+                    std::string &out) {
   std::string l = left.substr(0, 48);
   std::string r = right.substr(0, 29);
   while (l.size() < 48)
@@ -374,11 +385,13 @@ inline void tui_espalier_frame(uintlen_t frame, std::string &out) {
     const uintlen_t w = r.analysis_of_def[size_t(spot)].op();
     std::string row;
     for (uintlen_t x{}; x < 8; ++x)
-      row += std::string(es_words[es_def_t::join_op(es_op_t(w), es_op_t(x))]) + " ";
+      row += std::string(es_words[es_def_t::join_op(es_op_t(w), es_op_t(x))]) +
+             " ";
     char joinrow[64];
     std::snprintf(joinrow, sizeof(joinrow), "join(%s,.) wall", es_words[w]);
     es_pane(joinrow, row.substr(0, 29), out);
-    std::snprintf(joinrow, sizeof(joinrow), "count: 3 re-dyed ( sweep == oracle )");
+    std::snprintf(joinrow, sizeof(joinrow),
+                  "count: 3 re-dyed ( sweep == oracle )");
     es_pane(joinrow, "valve: 0 moves", out);
   }
   {

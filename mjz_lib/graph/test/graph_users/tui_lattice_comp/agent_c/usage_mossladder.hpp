@@ -37,13 +37,13 @@ using ml_forest_t = traversal_result_t<version_t{}>;
 // the mossy climb : a rooted tree over one spring -- the ladder the
 // climb walks .
 inline std::vector<std::vector<uintlen_t>> ml_rows() {
-  return {{},    // d0 the spring ( impure )
-          {0},   // d1 rung 1
-          {1},   // d2 rung 2
-          {1},   // d3 the side ledge
+  return {{},     // d0 the spring ( impure )
+          {0},    // d1 rung 1
+          {1},    // d2 rung 2
+          {1},    // d3 the side ledge
           {2, 3}, // d4 the meeting rung
-          {4},   // d5 rung 5
-          {5}};  // d6 the top
+          {4},    // d5 rung 5
+          {5}};   // d6 the top
 }
 
 inline std::vector<ml_def_t> ml_seeds() {
@@ -69,10 +69,9 @@ inline ml_draft_t ml_climb() {
 inline std::vector<uintlen_t> ml_idoms_of_(const ml_draft_t &r) noexcept {
   const auto inv = r.imidiate_dependancies_of_def.make_inv();
   return calculate_dominators_from_entries<version_t{}>(
-      inv.node_index_range() |
-          std::views::filter([&r](uintlen_t def) noexcept {
-            return r.analysis_of_def[def].is_impure();
-          }),
+      inv.node_index_range() | std::views::filter([&r](uintlen_t def) noexcept {
+        return r.analysis_of_def[def].is_impure();
+      }),
       inv);
 }
 
@@ -119,14 +118,13 @@ inline int run_mossladder() {
 
   // THE CLIMB TWIN : dominates over the derived idoms
   ml_fact(ml_dominates_(idoms, 0, 6),
-          "the spring dominates the top ( the climb meets it )", total,
-          failed);
+          "the spring dominates the top ( the climb meets it )", total, failed);
   ml_fact(!ml_dominates_(idoms, 2, 6),
           "rung 2 does NOT dominate the top ( the meeting's idom is rung 1 -- "
-          "the climb never meets rung 2 )", total, failed);
+          "the climb never meets rung 2 )",
+          total, failed);
   ml_fact(!ml_dominates_(idoms, 3, 2),
-          "the ledge does NOT dominate rung 2 ( the siblings )", total,
-          failed);
+          "the ledge does NOT dominate rung 2 ( the siblings )", total, failed);
   ml_fact(!ml_dominates_(idoms, 6, 3),
           "the top does NOT dominate the ledge ( the climb never meets )",
           total, failed);
@@ -169,10 +167,9 @@ inline int run_mossladder() {
         const uintlen_t argc = d ? uintlen_t(next() % 3) + 1 : uintlen_t{};
         for (uintlen_t a{}; a < argc; ++a)
           rows[size_t(d)].push_back(uintlen_t(next() % d));
-        seeds[size_t(d)] =
-            d ? ml_def_t::make_def(ml_def_t::invalid_target,
-                                   ml_op_t(next() % 8))
-              : ml_def_t::make_impure();
+        seeds[size_t(d)] = d ? ml_def_t::make_def(ml_def_t::invalid_target,
+                                                  ml_op_t(next() % 8))
+                             : ml_def_t::make_impure();
       }
       const auto args = make_basic_forest<version_t{}>(rows);
       ml_draft_t sweep = ml_draft_t::make(args, seeds);
@@ -187,8 +184,8 @@ inline int run_mossladder() {
       const uintlen_t b = uintlen_t(next() % n);
       // the brute : the idom chain walk collected
       std::vector<uintlen_t> chain;
-      for (uintlen_t cur = b, hops{};
-           hops < n + 1 && cur != uintlen_t(-1); ++hops) {
+      for (uintlen_t cur = b, hops{}; hops < n + 1 && cur != uintlen_t(-1);
+           ++hops) {
         chain.push_back(cur);
         if (cur == derived[size_t(cur)])
           break;
@@ -233,12 +230,11 @@ inline void tui_mossladder_frame(uintlen_t frame, std::string &out) {
   ml_pane("MOSSLADDER -- the climb twin", "the ladder:", out);
   ml_pane("dominates rides the idoms", "x == x kept", out);
   ml_pane("", "", out);
-  const char *rungs[9] = {"d0 the spring", "d1 rung 1", "d2 rung 2",
-                          "d3 the ledge", "d4 the meeting", "d5 rung 5",
-                          "d6 the top", "the climb", "the quirk"};
+  const char *rungs[9] = {"d0 the spring", "d1 rung 1",      "d2 rung 2",
+                          "d3 the ledge",  "d4 the meeting", "d5 rung 5",
+                          "d6 the top",    "the climb",      "the quirk"};
   for (uintlen_t d = 0; d < 9; ++d)
-    ml_pane(std::string(d == frame % 9 ? "> " : "  ") + rungs[d], "",
-            out);
+    ml_pane(std::string(d == frame % 9 ? "> " : "  ") + rungs[d], "", out);
   ml_pane("", "", out);
   ml_pane("spring doms top", "ledge doms nothing", out);
   ml_pane("criterion: ONE image", "valve: zero", out);

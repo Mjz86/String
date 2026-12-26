@@ -74,13 +74,13 @@ inline gw_op_t gw_join_table(gw_op_t a, gw_op_t b) noexcept {
 
 // the guild arena : a seven-wick braid over one impure loom .
 inline std::vector<std::vector<uintlen_t>> gw_rows() {
-  return {{},    // d0 the loom ( impure )
-          {0},   // d1 the first thread
-          {0, 1}, // d2 the braid join
-          {2},   // d3 the dye carry
+  return {{},        // d0 the loom ( impure )
+          {0},       // d1 the first thread
+          {0, 1},    // d2 the braid join
+          {2},       // d3 the dye carry
           {0, 1, 2}, // d4 the wide pick
-          {4},   // d5 the shuttle
-          {5}};  // d6 the cloth fell
+          {4},       // d5 the shuttle
+          {5}};      // d6 the cloth fell
 }
 
 inline std::vector<gw_def_t> gw_seeds() {
@@ -121,23 +121,24 @@ inline int run_guildwicks() {
 
   // the words of the braid : the join climbs the loom 's threads
   gw_fact(r.analysis_of_def[1].op() == gw_op_t::args_only_added_op &&
-             r.analysis_of_def[1].target() == 0,
+              r.analysis_of_def[1].target() == 0,
           "d1 the first thread stays SUM on the loom", total, failed);
   gw_fact(r.analysis_of_def[2].op() == gw_op_t::linear_transformation_op &&
-             r.analysis_of_def[2].target() == 0,
+              r.analysis_of_def[2].target() == 0,
           "d2 the braid joins SUM x MUL into LIN", total, failed);
   gw_fact(r.analysis_of_def[3].op() == gw_op_t::linear_transformation_op &&
-             r.analysis_of_def[3].target() == 2,
+              r.analysis_of_def[3].target() == 2,
           "d3 the carry adopts the braid 's LIN", total, failed);
   gw_fact(r.analysis_of_def[4].op() == gw_op_t::general_pure_function_op &&
-             r.analysis_of_def[4].target() == 0,
+              r.analysis_of_def[4].target() == 0,
           "d4 the wide pick rises SAGE ( the sel betrayal )", total, failed);
   gw_fact(r.analysis_of_def[5].op() == gw_op_t::mul_by_nonconst_op &&
-             r.analysis_of_def[5].target() == 4,
+              r.analysis_of_def[5].target() == 4,
           "d5 the shuttle keeps its POLY ( its arg IS its target -- the "
-          "parameter rule )", total, failed);
+          "parameter rule )",
+          total, failed);
   gw_fact(r.analysis_of_def[6].op() == gw_op_t::general_pure_function_op &&
-             r.analysis_of_def[6].target() == 5,
+              r.analysis_of_def[6].target() == 5,
           "d6 the cloth fell keeps its SAGE ( the parameter rule again )",
           total, failed);
   gw_fact(r.total_nonconst_count == 7,
@@ -152,9 +153,8 @@ inline int run_guildwicks() {
       for (uintlen_t b{}; b < 8; ++b) {
         const gw_op_t lhs = gw_op_t(a);
         const gw_op_t rhs = gw_op_t(b);
-        table_ok = table_ok &&
-                   gw_def_t::join_op(lhs, rhs) ==
-                       gw_def_t::join_op_impl(lhs, rhs);
+        table_ok = table_ok && gw_def_t::join_op(lhs, rhs) ==
+                                   gw_def_t::join_op_impl(lhs, rhs);
       }
     gw_fact(table_ok,
             "the 64-cell pair table prices every join like the impl climb",
@@ -178,13 +178,13 @@ inline int run_guildwicks() {
     for (uintlen_t a{}; a < 8; ++a)
       for (uintlen_t b{}; b < 8; ++b) {
         laws = laws && gw_join_table(gw_op_t(a), gw_op_t(b)) ==
-                          gw_join_table(gw_op_t(b), gw_op_t(a));
+                           gw_join_table(gw_op_t(b), gw_op_t(a));
         for (uintlen_t c{}; c < 8; ++c)
-          laws = laws &&
-                 gw_join_table(gw_join_table(gw_op_t(a), gw_op_t(b)),
-                              gw_op_t(c)) ==
-                     gw_join_table(gw_op_t(a),
-                                   gw_join_table(gw_op_t(b), gw_op_t(c)));
+          laws =
+              laws && gw_join_table(gw_join_table(gw_op_t(a), gw_op_t(b)),
+                                    gw_op_t(c)) ==
+                          gw_join_table(gw_op_t(a),
+                                        gw_join_table(gw_op_t(b), gw_op_t(c)));
       }
     gw_fact(laws, "the table 's laws : commutative + associative", total,
             failed);
@@ -193,8 +193,8 @@ inline int run_guildwicks() {
     bool idem = true;
     for (uintlen_t a{}; a < 8; ++a)
       idem = idem && gw_join_table(gw_op_t(a), gw_op_t(a)) == gw_op_t(a);
-    gw_fact(idem, "the table 's idempotence : every dye joins itself",
-            total, failed);
+    gw_fact(idem, "the table 's idempotence : every dye joins itself", total,
+            failed);
   }
   // the ladder rulings the tables must price
   gw_fact(gw_join_table(gw_op_t::args_only_added_op,
@@ -204,11 +204,12 @@ inline int run_guildwicks() {
   gw_fact(gw_join_table(gw_op_t::polynomial_op, gw_op_t::select_merge_op) ==
               gw_op_t::general_pure_function_op,
           "the ruled crown pair : POLY x SEL answers SAGE", total, failed);
-  gw_fact(gw_join_table(gw_op_t::impure_or_constlike_op,
-                        gw_op_t::value_alias_op) ==
-              gw_op_t::impure_or_constlike_op,
-          "the alias absorption : ASH x CPY answers ASH ( the value_alias "
-          "check fires before the impure identity )", total, failed);
+  gw_fact(
+      gw_join_table(gw_op_t::impure_or_constlike_op, gw_op_t::value_alias_op) ==
+          gw_op_t::impure_or_constlike_op,
+      "the alias absorption : ASH x CPY answers ASH ( the value_alias "
+      "check fires before the impure identity )",
+      total, failed);
   gw_fact(gw_join_table(gw_op_t::value_alias_op, gw_op_t::select_merge_op) ==
               gw_op_t::select_merge_op,
           "the alias rule : CPY x SEL answers SEL", total, failed);
@@ -217,8 +218,7 @@ inline int run_guildwicks() {
   // the count agreement ( the count warden 's early probe )
   gw_fact(gw_draft_t::make_oracle(gw_forest(), gw_seeds()).analysis_of_def ==
               r.analysis_of_def,
-          "the sweep + the oracle flash ONE image of the braid", total,
-          failed);
+          "the sweep + the oracle flash ONE image of the braid", total, failed);
   {
     gw_draft_t staged = gw_draft_t::make_copy_targets(gw_forest(), gw_seeds());
     const uintlen_t sweep_count = staged.update_operations();
@@ -227,7 +227,8 @@ inline int run_guildwicks() {
     const uintlen_t oracle_count = oracle_copy.update_operation_oracle();
     gw_fact(sweep_count == oracle_count && sweep_count == 2,
             "the braid 's count : 2 wicks re-dyed ( the braid + the wide "
-            "pick ) , both faces agree", total, failed);
+            "pick ) , both faces agree",
+            total, failed);
   }
   // the self-fuzz : the LCG braid worlds -- the table + the fold + the
   // two faces + the count valve on every draw
@@ -262,11 +263,11 @@ inline int run_guildwicks() {
           continue;
         }
         if (argc == 1 && (next() % 4) == 0)
-          seeds[size_t(d)] = gw_def_t::make_value_alias(
-              uintlen_t(rows[size_t(d)].front()));
+          seeds[size_t(d)] =
+              gw_def_t::make_value_alias(uintlen_t(rows[size_t(d)].front()));
         else
-          seeds[size_t(d)] = gw_def_t::make_def(
-              uintlen_t(next() % 8), gw_op_t(next() % 8));
+          seeds[size_t(d)] =
+              gw_def_t::make_def(uintlen_t(next() % 8), gw_op_t(next() % 8));
       }
       const auto args = make_basic_forest<version_t{}>(rows);
       gw_draft_t sweep = gw_draft_t::make(args, seeds);
@@ -329,17 +330,17 @@ inline void tui_guildwicks_frame(uintlen_t frame, std::string &out) {
   gw_pane("GUILDWICKS -- the lattice tables", "the loom:", out);
   gw_pane("every wick prices the same", "both tables agree", out);
   gw_pane("", "", out);
-  const char *steps[9] = {"loom threads the ash", "SUM rides d1",
-                          "MUL joins the braid", "LIN carries d3",
-                          "SEL betrays the pick", "SAGE crowns d4",
-                          "the shuttle d5", "the fell d6", "the cloth done"};
+  const char *steps[9] = {
+      "loom threads the ash", "SUM rides d1",         "MUL joins the braid",
+      "LIN carries d3",       "SEL betrays the pick", "SAGE crowns d4",
+      "the shuttle d5",       "the fell d6",          "the cloth done"};
   for (uintlen_t i = 0; i < 9; ++i) {
     char left[64];
     std::snprintf(left, sizeof(left), "%s%s", i == frame % 9 ? "> " : "  ",
                   steps[i]);
-    gw_pane(left, i < 7 ? gw_dye(r.analysis_of_def[size_t(i < 6 ? i + 1 : 6)]
-                                     .op())
-                        : "done",
+    gw_pane(left,
+            i < 7 ? gw_dye(r.analysis_of_def[size_t(i < 6 ? i + 1 : 6)].op())
+                  : "done",
             out);
   }
   gw_pane("", "", out);

@@ -66,8 +66,7 @@ inline void wb_pad(std::string &out, const std::string &line) {
   out.append(size_t(wb_width_v - cols), ' ');
   out.push_back('\n');
 }
-inline void wb_render(std::string &out,
-                      const std::vector<std::string> &lines) {
+inline void wb_render(std::string &out, const std::vector<std::string> &lines) {
   out.clear();
   size_t i = 0;
   for (; i < lines.size() && i < wb_height_v; ++i)

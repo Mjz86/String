@@ -52,7 +52,7 @@ using morserelay_forest_t = traversal_result_t<version_t{}>;
 using morserelay_op_t = morserelay_word_t::op_flag_e;
 
 inline constexpr const char *morserelay_station[12] = {
-    "BATT", "KEY", "DASH", "MIX", "SWBD", "HARM",
+    "BATT", "KEY",  "DASH", "MIX", "SWBD", "HARM",
     "FAR",  "REP1", "REP2", "TAP", "LONE", "CAGE"};
 
 inline uint64_t morserelay_lcg(uint64_t &state) noexcept {
@@ -66,8 +66,7 @@ inline uint64_t morserelay_lcg(uint64_t &state) noexcept {
   return z;
 }
 
-inline int morserelay_fact(bool ok, const char *desc, int &total,
-                           int &failed) {
+inline int morserelay_fact(bool ok, const char *desc, int &total, int &failed) {
   ++total;
   failed += !ok;
   std::printf("morserelay: %s ... %s\n", desc, ok ? "PASS" : "FAIL");
@@ -76,8 +75,7 @@ inline int morserelay_fact(bool ok, const char *desc, int &total,
 
 inline std::vector<std::vector<uintlen_t>> morserelay_cascade_rows() {
   return std::vector<std::vector<uintlen_t>>{
-      {},    {0},    {0},   {1, 2}, {1, 2}, {3},
-      {4, 5}, {1},   {7},   {7, 8}, {},     {10}};
+      {}, {0}, {0}, {1, 2}, {1, 2}, {3}, {4, 5}, {1}, {7}, {7, 8}, {}, {10}};
 }
 
 inline std::vector<morserelay_word_t> morserelay_cascade_seeds() {
@@ -151,8 +149,8 @@ morserelay_dom_oracle(const morserelay_forest_t &args,
         visited[size_t(w)] = 1;
         stack.push_back(w);
       }
-  std::vector<std::vector<char>> dom(
-      size_t(n), std::vector<char>(size_t(n), 1));
+  std::vector<std::vector<char>> dom(size_t(n),
+                                     std::vector<char>(size_t(n), 1));
   for (uintlen_t e : entries) {
     dom[size_t(e)].assign(size_t(n), 0);
     dom[size_t(e)][size_t(e)] = 1;
@@ -170,8 +168,7 @@ morserelay_dom_oracle(const morserelay_forest_t &args,
           continue;
         has_pred = true;
         for (uintlen_t k = 0; k < n; ++k)
-          next[size_t(k)] =
-              char(next[size_t(k)] && dom[size_t(p)][size_t(k)]);
+          next[size_t(k)] = char(next[size_t(k)] && dom[size_t(p)][size_t(k)]);
       }
       next[size_t(d)] = 1;
       if (!has_pred)
@@ -224,8 +221,7 @@ morserelay_depth_of(const std::vector<uintlen_t> &idoms) noexcept {
       v = idoms[size_t(v)];
     }
     if (depths[size_t(v)] == uintlen_t(-1))
-      depths[size_t(v)] =
-          idoms[size_t(v)] == v ? 0 : uintlen_t(-1);
+      depths[size_t(v)] = idoms[size_t(v)] == v ? 0 : uintlen_t(-1);
     const uintlen_t base = depths[size_t(v)];
     if (base != uintlen_t(-1))
       for (uintlen_t i = 0; i < chain.size(); ++i)
@@ -286,11 +282,10 @@ morserelay_fold(const morserelay_forest_t &args,
 // then the subgraph walk -- the join of the whole closure strictly
 // deeper than the word target , the unreducible barriers , the
 // diving_min depth floor , the root's own target arg skipped
-inline morserelay_word_t
-morserelay_classify(const morserelay_forest_t &args,
-                    const std::vector<morserelay_word_t> &cur,
-                    const std::vector<uintlen_t> &idoms,
-                    const std::vector<uintlen_t> &depths, uintlen_t d) noexcept {
+inline morserelay_word_t morserelay_classify(
+    const morserelay_forest_t &args, const std::vector<morserelay_word_t> &cur,
+    const std::vector<uintlen_t> &idoms, const std::vector<uintlen_t> &depths,
+    uintlen_t d) noexcept {
   const morserelay_word_t next =
       morserelay_fold(args, cur, idoms, d, cur[size_t(d)]);
   if (next.is_unreducible() || next.is_alias())
@@ -325,8 +320,7 @@ morserelay_classify(const morserelay_forest_t &args,
         continue;
       if (folded(u).is_unreducible())
         continue;
-      if (diving_min != uintlen_t(-1) &&
-          depths[size_t(u)] <= diving_min)
+      if (diving_min != uintlen_t(-1) && depths[size_t(u)] <= diving_min)
         continue;
       wl.push_back(u);
     }
@@ -366,19 +360,18 @@ inline int run_morserelay() {
 
   { // ( 1 ) the relay handbook
     const bool dot_dash = word_t::join_op(op_t::args_only_added_op,
-                                         op_t::args_mult_by_consts_op) ==
+                                          op_t::args_mult_by_consts_op) ==
                           op_t::linear_transformation_op;
     morserelay_fact(dot_dash,
                     "handbook: join(DOT,DASH) = MIXED -- the two disciplines "
                     "on one line read as one linear distortion",
                     total, failed);
-    const bool mixed_ladder =
-        word_t::join_op(op_t::linear_transformation_op,
-                        op_t::args_only_added_op) ==
-            op_t::linear_transformation_op &&
-        word_t::join_op(op_t::linear_transformation_op,
-                        op_t::args_mult_by_consts_op) ==
-            op_t::linear_transformation_op;
+    const bool mixed_ladder = word_t::join_op(op_t::linear_transformation_op,
+                                              op_t::args_only_added_op) ==
+                                  op_t::linear_transformation_op &&
+                              word_t::join_op(op_t::linear_transformation_op,
+                                              op_t::args_mult_by_consts_op) ==
+                                  op_t::linear_transformation_op;
     morserelay_fact(mixed_ladder,
                     "handbook: the mixed line absorbs the dot and the dash "
                     "(the ladder max)",
@@ -386,30 +379,27 @@ inline int run_morserelay() {
     const bool repeat_transparent =
         word_t::join_op(op_t::value_alias_op, op_t::args_only_added_op) ==
             op_t::args_only_added_op &&
-        word_t::join_op(op_t::general_pure_function_op,
-                        op_t::value_alias_op) ==
+        word_t::join_op(op_t::general_pure_function_op, op_t::value_alias_op) ==
             op_t::general_pure_function_op;
     morserelay_fact(repeat_transparent,
                     "handbook: join(REPEAT,X) = X both orders -- a repeat "
                     "relay never changes the class it carries",
                     total, failed);
     const bool copy_of_const =
-        word_t::join_op(op_t::impure_or_constlike_op,
-                        op_t::value_alias_op) ==
+        word_t::join_op(op_t::impure_or_constlike_op, op_t::value_alias_op) ==
         op_t::impure_or_constlike_op;
     morserelay_fact(copy_of_const,
                     "handbook: join(STATIC,REPEAT) = STATIC -- a copy of a "
                     "const IS the const (the noise floor wins)",
                     total, failed);
-    const bool garble = word_t::join_op(op_t::select_merge_op,
-                                       op_t::args_only_added_op) ==
-                            op_t::general_pure_function_op &&
-                        word_t::join_op(op_t::select_merge_op,
-                                       op_t::value_alias_op) ==
-                            op_t::select_merge_op &&
-                        word_t::join_op(op_t::general_pure_function_op,
-                                        op_t::select_merge_op) ==
-                            op_t::general_pure_function_op;
+    const bool garble =
+        word_t::join_op(op_t::select_merge_op, op_t::args_only_added_op) ==
+            op_t::general_pure_function_op &&
+        word_t::join_op(op_t::select_merge_op, op_t::value_alias_op) ==
+            op_t::select_merge_op &&
+        word_t::join_op(op_t::general_pure_function_op,
+                        op_t::select_merge_op) ==
+            op_t::general_pure_function_op;
     morserelay_fact(garble,
                     "handbook: join(SWITCH,DOT) = GARBLE but "
                     "join(SWITCH,REPEAT) = SWITCH, and GARBLE absorbs all",
@@ -419,11 +409,11 @@ inline int run_morserelay() {
       for (int b = 0; b < 8; ++b) {
         semilattice =
             semilattice && word_t::join_op(op_t(a), op_t(b)) ==
-                                    morserelay_join_expect(op_t(a), op_t(b));
+                               morserelay_join_expect(op_t(a), op_t(b));
+        semilattice = semilattice && word_t::join_op(op_t(a), op_t(b)) ==
+                                         word_t::join_op(op_t(b), op_t(a));
         semilattice = semilattice &&
-                      word_t::join_op(op_t(a), op_t(b)) ==
-                          word_t::join_op(op_t(b), op_t(a));
-        semilattice = semilattice && (a != b || word_t::join_op(op_t(a), op_t(b)) == op_t(a));
+                      (a != b || word_t::join_op(op_t(a), op_t(b)) == op_t(a));
       }
     morserelay_fact(semilattice,
                     "handbook: all 64 joins hit my expectation table, "
@@ -448,9 +438,8 @@ inline int run_morserelay() {
         round_trip =
             round_trip && word_t::join_lattice(w.get_lattice()) == op_t(oc);
     }
-    morserelay_fact(round_trip &&
-                        word_t::join_lattice(uint8_t(1u << 4)) ==
-                            op_t::impure_or_constlike_op,
+    morserelay_fact(round_trip && word_t::join_lattice(uint8_t(1u << 4)) ==
+                                      op_t::impure_or_constlike_op,
                     "handbook: make_lattice/get_lattice round-trip every op "
                     "code; the singleton mask folds back for all but the "
                     "REPEAT bit -- join(impure,REPEAT) = impure, the fold "
@@ -462,8 +451,7 @@ inline int run_morserelay() {
     const auto rows = morserelay_cascade_rows();
     const auto seeds = morserelay_cascade_seeds();
     const auto args = make_basic_forest<version_t{}>(rows);
-    const morserelay_lattice_t board =
-        morserelay_lattice_t::make(args, seeds);
+    const morserelay_lattice_t board = morserelay_lattice_t::make(args, seeds);
     const std::vector<morserelay_word_t> &w = board.analysis_of_def;
     morserelay_fact(args.node_count() == 12 && args.edge_count() == 14,
                     "the cascade: 12 stations, 14 cords (one entry per arg)",
@@ -513,16 +501,13 @@ inline int run_morserelay() {
     uintlen_t nonconst = 0;
     for (const word_t &word : w)
       nonconst += uintlen_t(!word.is_constlike());
-    morserelay_fact(board.total_nonconst_count == nonconst &&
-                        nonconst == 10,
+    morserelay_fact(board.total_nonconst_count == nonconst && nonconst == 10,
                     "total_nonconst_count = 10: the ten live words counted "
                     "(the battery counts, the const hums do not)",
                     total, failed);
-    const std::vector<uintlen_t> idoms =
-        morserelay_dom_oracle(args, seeds);
-    const std::vector<uintlen_t> want_idoms = {0, 0, 0, 0, 0, 3,
-                                               0, 1, 7, 7, uintlen_t(-1),
-                                               uintlen_t(-1)};
+    const std::vector<uintlen_t> idoms = morserelay_dom_oracle(args, seeds);
+    const std::vector<uintlen_t> want_idoms = {
+        0, 0, 0, 0, 0, 3, 0, 1, 7, 7, uintlen_t(-1), uintlen_t(-1)};
     morserelay_fact(idoms == want_idoms,
                     "my dom-set oracle: HARM hangs off MIX, REP2 off REP1, "
                     "TAP off REP1, the booth pair unvisited (-1)",
@@ -538,8 +523,7 @@ inline int run_morserelay() {
                     "the PUBLIC kernel's dominators over the dependants CSR "
                     "with the impure-only entry set agree with my oracle",
                     total, failed);
-    const std::vector<uintlen_t> depths =
-        morserelay_depth_of(idoms);
+    const std::vector<uintlen_t> depths = morserelay_depth_of(idoms);
     bool depth_ok = board.dominance_depth()[1] == depths[1] + 1 &&
                     board.dominance_depth()[7] == depths[7] + 1 &&
                     board.dominance_depth()[8] == depths[8] + 1 &&
@@ -569,41 +553,36 @@ inline int run_morserelay() {
   }
 
   { // ( 3 ) the three-cycle board ( the criterion's own seat )
-    const std::vector<std::vector<uintlen_t>> rows{
-        {}, {0, 2}, {0, 3}, {0, 1}};
+    const std::vector<std::vector<uintlen_t>> rows{{}, {0, 2}, {0, 3}, {0, 1}};
     const auto args = make_basic_forest<version_t{}>(rows);
     const std::vector<word_t> seeds{
         word_t::make_impure(), word_t::make_args_only_added(),
-        word_t::make_args_only_added(),
-        word_t::make_args_mult_by_consts()};
-    const morserelay_lattice_t cycle =
-        morserelay_lattice_t::make(args, seeds);
-    bool ok = cycle.analysis_of_def[1] ==
-              word_t::make_linear_transformation(0);
-    ok = ok && cycle.analysis_of_def[2] ==
-                   word_t::make_linear_transformation(0);
-    ok = ok && cycle.analysis_of_def[3] ==
-                   word_t::make_linear_transformation(0);
+        word_t::make_args_only_added(), word_t::make_args_mult_by_consts()};
+    const morserelay_lattice_t cycle = morserelay_lattice_t::make(args, seeds);
+    bool ok = cycle.analysis_of_def[1] == word_t::make_linear_transformation(0);
+    ok =
+        ok && cycle.analysis_of_def[2] == word_t::make_linear_transformation(0);
+    ok =
+        ok && cycle.analysis_of_def[3] == word_t::make_linear_transformation(0);
     morserelay_fact(ok,
                     "the three-cycle round the battery closes MIXED(0) all "
                     "around -- one late DASH ride needs the full closure",
                     total, failed);
-    morserelay_fact(morserelay_lattice_t::make_oracle(args, seeds)
-                        .analysis_of_def == cycle.analysis_of_def,
-                    "the criterion on the cycle: the eager walk and the "
-                    "sweep land the identical three words",
-                    total, failed);
+    morserelay_fact(
+        morserelay_lattice_t::make_oracle(args, seeds).analysis_of_def ==
+            cycle.analysis_of_def,
+        "the criterion on the cycle: the eager walk and the "
+        "sweep land the identical three words",
+        total, failed);
   }
 
   { // ( 4 ) the echo loop + the split cord
     const std::vector<std::vector<uintlen_t>> rows{{1}, {0}};
     const auto args = make_basic_forest<version_t{}>(rows);
     const std::vector<word_t> seeds{word_t::make_value_alias(1),
-                                     word_t::make_value_alias(0)};
-    const morserelay_lattice_t echo =
-        morserelay_lattice_t::make(args, seeds);
-    morserelay_fact(echo.analysis_of_def[0] ==
-                            word_t::make_dependent_const() &&
+                                    word_t::make_value_alias(0)};
+    const morserelay_lattice_t echo = morserelay_lattice_t::make(args, seeds);
+    morserelay_fact(echo.analysis_of_def[0] == word_t::make_dependent_const() &&
                         echo.analysis_of_def[1] ==
                             word_t::make_dependent_const(),
                     "the echo loop ( two cords into each other, no battery "
@@ -645,10 +624,9 @@ inline int run_morserelay() {
         ++checks;
         ++checks;
         for (int c = 0; c < 8; ++c)
-          fails += uintlen_t(word_t::join_op(
-                                word_t::join_op(op_t(a), op_t(b)), op_t(c)) !=
-                            word_t::join_op(
-                                op_t(a), word_t::join_op(op_t(b), op_t(c))));
+          fails += uintlen_t(
+              word_t::join_op(word_t::join_op(op_t(a), op_t(b)), op_t(c)) !=
+              word_t::join_op(op_t(a), word_t::join_op(op_t(b), op_t(c))));
         ++checks;
       }
     for (uintlen_t draw = 0; draw < 150; ++draw) {
@@ -657,12 +635,11 @@ inline int run_morserelay() {
       std::vector<std::vector<uintlen_t>> rows(n);
       for (uintlen_t d = 0; d < n; ++d) {
         const uintlen_t argc =
-            acyclic && !d ? uintlen_t{}
-                          : uintlen_t(morserelay_lcg(state) % 5);
+            acyclic && !d ? uintlen_t{} : uintlen_t(morserelay_lcg(state) % 5);
         for (uintlen_t a = 0; a < argc; ++a)
-          rows[size_t(d)].push_back(
-              acyclic ? uintlen_t(morserelay_lcg(state) % d)
-                      : uintlen_t(morserelay_lcg(state) % n));
+          rows[size_t(d)].push_back(acyclic
+                                        ? uintlen_t(morserelay_lcg(state) % d)
+                                        : uintlen_t(morserelay_lcg(state) % n));
       }
       const auto args = make_basic_forest<version_t{}>(rows);
       std::vector<word_t> seeds(n);
@@ -670,7 +647,8 @@ inline int run_morserelay() {
         if (rows[size_t(d)].empty()) {
           switch (morserelay_lcg(state) % 4) {
           case 0:
-            seeds[size_t(d)] = word_t::make_const(1 + morserelay_lcg(state) % 8);
+            seeds[size_t(d)] =
+                word_t::make_const(1 + morserelay_lcg(state) % 8);
             break;
           case 1:
             seeds[size_t(d)] = word_t::make_impure();
@@ -686,10 +664,9 @@ inline int run_morserelay() {
         }
         switch (morserelay_lcg(state) % 8) {
         case 0:
-          seeds[size_t(d)] =
-              rows[size_t(d)].size() == 1
-                  ? word_t::make_value_alias(rows[size_t(d)][0])
-                  : word_t::make_args_only_added();
+          seeds[size_t(d)] = rows[size_t(d)].size() == 1
+                                 ? word_t::make_value_alias(rows[size_t(d)][0])
+                                 : word_t::make_args_only_added();
           break;
         case 1:
           seeds[size_t(d)] = word_t::make_select_merge(
@@ -718,16 +695,16 @@ inline int run_morserelay() {
       }
       const morserelay_lattice_t board =
           morserelay_lattice_t::make(args, seeds);
-      const std::vector<uintlen_t> idoms =
-          morserelay_dom_oracle(args, seeds);
+      const std::vector<uintlen_t> idoms = morserelay_dom_oracle(args, seeds);
       const std::vector<word_t> want =
           morserelay_brute_words(args, seeds, idoms);
       for (uintlen_t d = 0; d < n; ++d) {
         fails += uintlen_t(board.analysis_of_def[size_t(d)] != want[size_t(d)]);
         ++checks;
       }
-      fails += uintlen_t(morserelay_lattice_t::make_oracle(args, seeds)
-                             .analysis_of_def != board.analysis_of_def);
+      fails += uintlen_t(
+          morserelay_lattice_t::make_oracle(args, seeds).analysis_of_def !=
+          board.analysis_of_def);
       ++checks;
       const std::vector<uintlen_t> lib_idoms =
           calculate_dominators_from_entries<version_t{}>(
@@ -740,8 +717,7 @@ inline int run_morserelay() {
         fails += uintlen_t(lib_idoms[size_t(d)] != idoms[size_t(d)]);
         ++checks;
       }
-      const std::vector<uintlen_t> depths =
-          morserelay_depth_of(idoms);
+      const std::vector<uintlen_t> depths = morserelay_depth_of(idoms);
       for (uintlen_t d = 0; d < n; ++d) {
         if (idoms[size_t(d)] == uintlen_t(-1))
           continue;
@@ -767,11 +743,10 @@ inline int run_morserelay() {
         const uintlen_t eager_count = twin.update_operation_oracle();
         uintlen_t staged_diff = 0;
         for (uintlen_t d = 0; d < n; ++d)
-          staged_diff +=
-              uintlen_t(twin.analysis_of_def[size_t(d)].op() !=
-                        staged[size_t(d)].op());
-        fails += uintlen_t(sweep_count != eager_count ||
-                           sweep_count != staged_diff);
+          staged_diff += uintlen_t(twin.analysis_of_def[size_t(d)].op() !=
+                                   staged[size_t(d)].op());
+        fails +=
+            uintlen_t(sweep_count != eager_count || sweep_count != staged_diff);
         ++checks;
       }
     }
@@ -800,54 +775,76 @@ inline void tui_morserelay_frame(uintlen_t frame, std::string &out) {
   frame = frame % morserelay_frames;
   const std::string title =
       "THE MORSE RELAY  --  one message, twelve stations, one lattice";
-  morserelay_pad(
-      std::string(80, ' ')
-          .replace((80 - title.size()) / 2, title.size(), title),
-      out);
+  morserelay_pad(std::string(80, ' ').replace((80 - title.size()) / 2,
+                                              title.size(), title),
+                 out);
   morserelay_pad("", out);
   if (frame == 0) {
-    morserelay_pad("  Night at the coast cascade. The office must get one", out);
-    morserelay_pad("  message down twelve relay stations before dawn. Every", out);
-    morserelay_pad("  relay stamps its line discipline on the signal, and", out);
-    morserelay_pad("  the arrival class is a lattice word of the repo's own", out);
-    morserelay_pad("  ssa_linear_analysis:  STATIC  DOT  DASH  MIXED  REPEAT", out);
-    morserelay_pad("  SWITCH  HARMONIC  GARBLE.  The relay handbook is the", out);
+    morserelay_pad("  Night at the coast cascade. The office must get one",
+                   out);
+    morserelay_pad("  message down twelve relay stations before dawn. Every",
+                   out);
+    morserelay_pad("  relay stamps its line discipline on the signal, and",
+                   out);
+    morserelay_pad("  the arrival class is a lattice word of the repo's own",
+                   out);
+    morserelay_pad("  ssa_linear_analysis:  STATIC  DOT  DASH  MIXED  REPEAT",
+                   out);
+    morserelay_pad("  SWITCH  HARMONIC  GARBLE.  The relay handbook is the",
+                   out);
     morserelay_pad("  join table: a repeat never changes the class it", out);
     morserelay_pad("  carries, dot+dash reads as one mixed line, and any", out);
     morserelay_pad("  switchboard past the trivial classes garbles. The", out);
     morserelay_pad("  operator keys the message, the board folds it --", out);
-    morserelay_pad("  and the criterion asks that the eager oracle and the", out);
+    morserelay_pad("  and the criterion asks that the eager oracle and the",
+                   out);
     morserelay_pad("  sweep land the identical words.", out);
     morserelay_pad("", out);
   }
   if (frame == 1) {
-    morserelay_pad("  the relay handbook ( def_t::join_op , the semilattice )", out);
+    morserelay_pad("  the relay handbook ( def_t::join_op , the semilattice )",
+                   out);
     morserelay_pad("", out);
-    morserelay_pad("     join( DOT , DASH )   = MIXED    the two disciplines mix", out);
-    morserelay_pad("     join( MIXED, DOT )   = MIXED    the ladder max holds", out);
-    morserelay_pad("     join( REPEAT, X )   = X        a repeat is transparent", out);
-    morserelay_pad("     join( STATIC, REPEAT)= STATIC   a copy of a const IS it", out);
-    morserelay_pad("     join( SWITCH, DOT ) = GARBLE   a pick garbles past", out);
+    morserelay_pad(
+        "     join( DOT , DASH )   = MIXED    the two disciplines mix", out);
+    morserelay_pad("     join( MIXED, DOT )   = MIXED    the ladder max holds",
+                   out);
+    morserelay_pad(
+        "     join( REPEAT, X )   = X        a repeat is transparent", out);
+    morserelay_pad(
+        "     join( STATIC, REPEAT)= STATIC   a copy of a const IS it", out);
+    morserelay_pad("     join( SWITCH, DOT ) = GARBLE   a pick garbles past",
+                   out);
     morserelay_pad("                                the trivial classes", out);
-    morserelay_pad("     join( GARBLE, X )   = GARBLE   the top absorbs all", out);
+    morserelay_pad("     join( GARBLE, X )   = GARBLE   the top absorbs all",
+                   out);
     morserelay_pad("", out);
-    morserelay_pad("  the lattice: STATIC < DOT < DASH < MIXED < REPEAT <", out);
-    morserelay_pad("  SWITCH < HARMONIC < GARBLE  ( join_lattice folds the", out);
-    morserelay_pad("  8-bit mask through the 256-cell table -- same answers ).", out);
+    morserelay_pad("  the lattice: STATIC < DOT < DASH < MIXED < REPEAT <",
+                   out);
+    morserelay_pad("  SWITCH < HARMONIC < GARBLE  ( join_lattice folds the",
+                   out);
+    morserelay_pad("  8-bit mask through the 256-cell table -- same answers ).",
+                   out);
     morserelay_pad("", out);
   }
   if (frame == 2) {
-    morserelay_pad("  the cascade board ( every cord = one arg of one def ):", out);
-    morserelay_pad("     BATT  feeds KEY , DASH           MIX  feeds HARM", out);
+    morserelay_pad("  the cascade board ( every cord = one arg of one def ):",
+                   out);
+    morserelay_pad("     BATT  feeds KEY , DASH           MIX  feeds HARM",
+                   out);
     morserelay_pad("     KEY  feeds MIX , SWBD , REP1     HARM feeds FAR", out);
     morserelay_pad("     DASH feeds MIX , SWBD            SWBD feeds FAR", out);
-    morserelay_pad("     REP1 feeds REP2 , TAP            LONE feeds CAGE", out);
+    morserelay_pad("     REP1 feeds REP2 , TAP            LONE feeds CAGE",
+                   out);
     morserelay_pad("     REP2 feeds TAP", out);
     morserelay_pad("", out);
-    morserelay_pad("  BATT is the impure noise floor. KEY keys dots, DASH", out);
+    morserelay_pad("  BATT is the impure noise floor. KEY keys dots, DASH",
+                   out);
     morserelay_pad("  keys dashes. MIX carries both. SWBD picks between", out);
-    morserelay_pad("  KEY and DASH. REP1 and REP2 are plain repeat cords,", out);
-    morserelay_pad("  TAP taps the repeat line, LONE is a const battery in", out);
+    morserelay_pad("  KEY and DASH. REP1 and REP2 are plain repeat cords,",
+                   out);
+    morserelay_pad("  TAP taps the repeat line, LONE is a const battery in",
+                   out);
     morserelay_pad("  its booth, CAGE relays the lone const onward.", out);
     morserelay_pad("", out);
   }
@@ -861,21 +858,25 @@ inline void tui_morserelay_frame(uintlen_t frame, std::string &out) {
     morserelay_pad("     REP2 TAP  <- REP1                ( depth 4 )", out);
     morserelay_pad("     LONE CAGE -- unvisited ( -1 ): no impure path", out);
     morserelay_pad("", out);
-    morserelay_pad("  every word's target field IS its immediate dominator:", out);
+    morserelay_pad("  every word's target field IS its immediate dominator:",
+                   out);
     morserelay_pad("  HARM's word rides MIX, REP2's rides REP1, and the", out);
-    morserelay_pad("  booth pair never gets visited -- their words fold to", out);
+    morserelay_pad("  booth pair never gets visited -- their words fold to",
+                   out);
     morserelay_pad("  the const seats instead.", out);
     morserelay_pad("", out);
   }
   if (frame == 4) {
     morserelay_pad("  the words arrive ( make ( ) -- the sweep ):", out);
     morserelay_pad("", out);
-    morserelay_pad("     BATT  STATIC                    ( the noise floor )", out);
+    morserelay_pad("     BATT  STATIC                    ( the noise floor )",
+                   out);
     morserelay_pad("     KEY   DOT(BATT)    DASH  DASH(BATT)", out);
     morserelay_pad("     MIX   MIXED(BATT)  SWBD  GARBLE(BATT)", out);
     morserelay_pad("     HARM  HARMONIC(MIX)  FAR  GARBLE(BATT)", out);
     morserelay_pad("     REP1  REPEAT(KEY)   REP2 REPEAT(KEY)", out);
-    morserelay_pad("     TAP   DOT(KEY)  <- the target re-pointed through", out);
+    morserelay_pad("     TAP   DOT(KEY)  <- the target re-pointed through",
+                   out);
     morserelay_pad("                         the repeat chain to the KEY", out);
     morserelay_pad("     LONE  CONST(7)      CAGE  DEP-CONST ( the hum )", out);
     morserelay_pad("", out);
@@ -885,11 +886,15 @@ inline void tui_morserelay_frame(uintlen_t frame, std::string &out) {
   if (frame == 5) {
     morserelay_pad("  the repeat relays and the compression ruling:", out);
     morserelay_pad("", out);
-    morserelay_pad("     REP1 = copy( KEY )  -> REPEAT( KEY )   unchanged", out);
-    morserelay_pad("     REP2 = copy( REP1 ) -> REPEAT( KEY )   compressed:", out);
-    morserelay_pad("                            after the third pass no copy", out);
+    morserelay_pad("     REP1 = copy( KEY )  -> REPEAT( KEY )   unchanged",
+                   out);
+    morserelay_pad("     REP2 = copy( REP1 ) -> REPEAT( KEY )   compressed:",
+                   out);
+    morserelay_pad("                            after the third pass no copy",
+                   out);
     morserelay_pad("                            targets another copy", out);
-    morserelay_pad("     TAP  rides REP1 as its idom , and the alias level", out);
+    morserelay_pad("     TAP  rides REP1 as its idom , and the alias level",
+                   out);
     morserelay_pad("           re-points TAP straight through the cord", out);
     morserelay_pad("           chain:  DOT( KEY )", out);
     morserelay_pad("", out);
@@ -905,24 +910,33 @@ inline void tui_morserelay_frame(uintlen_t frame, std::string &out) {
     morserelay_pad("     SWBD picks between the KEY ( dot ) and the DASH", out);
     morserelay_pad("     line. A pick past the trivial classes garbles:", out);
     morserelay_pad("         join( SWITCH , DOT ) = GARBLE", out);
-    morserelay_pad("     and GARBLE rides the battery all the way to FAR --", out);
+    morserelay_pad("     and GARBLE rides the battery all the way to FAR --",
+                   out);
     morserelay_pad("     the far end's word is GARBLE(BATT).", out);
     morserelay_pad("", out);
-    morserelay_pad("     the switchboard feeding a repeat reads SWITCH: a", out);
+    morserelay_pad("     the switchboard feeding a repeat reads SWITCH: a",
+                   out);
     morserelay_pad("     copy of a pick IS the pick. But the harmonic", out);
-    morserelay_pad("     seat HARM rides MIX ( the mixed line ) and keeps", out);
-    morserelay_pad("     HARMONIC( MIX ): the distortion class survives one", out);
+    morserelay_pad("     seat HARM rides MIX ( the mixed line ) and keeps",
+                   out);
+    morserelay_pad("     HARMONIC( MIX ): the distortion class survives one",
+                   out);
     morserelay_pad("     provider hop.", out);
     morserelay_pad("", out);
   }
   if (frame == 7) {
-    morserelay_pad("  the three-cycle seat ( the criterion's own board ):", out);
+    morserelay_pad("  the three-cycle seat ( the criterion's own board ):",
+                   out);
     morserelay_pad("", out);
-    morserelay_pad("     three stations round the battery , each reading the", out);
-    morserelay_pad("     battery and the next one around: DOT , DOT , DASH.", out);
+    morserelay_pad("     three stations round the battery , each reading the",
+                   out);
+    morserelay_pad("     battery and the next one around: DOT , DOT , DASH.",
+                   out);
     morserelay_pad("", out);
-    morserelay_pad("     the sweep closes MIXED(0) all around -- the late", out);
-    morserelay_pad("     DASH only arrives through the full closure , and a", out);
+    morserelay_pad("     the sweep closes MIXED(0) all around -- the late",
+                   out);
+    morserelay_pad("     DASH only arrives through the full closure , and a",
+                   out);
     morserelay_pad("     one-sweep local join can NOT close it.", out);
     morserelay_pad("     THE CRITERION:  make_oracle ( ) == make ( ) --", out);
     morserelay_pad("     the eager walk and the sweep land the identical", out);
@@ -937,58 +951,87 @@ inline void tui_morserelay_frame(uintlen_t frame, std::string &out) {
     morserelay_pad("", out);
     morserelay_pad("         E1 = copy( E2 )    E2 = copy( E1 )", out);
     morserelay_pad("", out);
-    morserelay_pad("     the chain never leaves the copies -- a degenerate", out);
+    morserelay_pad("     the chain never leaves the copies -- a degenerate",
+                   out);
     morserelay_pad("     impure-free loop -- and both words fold to the", out);
-    morserelay_pad("     DEPENDENT-CONST hum: no noise , no source , just", out);
+    morserelay_pad("     DEPENDENT-CONST hum: no noise , no source , just",
+                   out);
     morserelay_pad("     the constant the line reads as.", out);
-    morserelay_pad("     the operator hears it as a flat tone at midnight.", out);
+    morserelay_pad("     the operator hears it as a flat tone at midnight.",
+                   out);
     morserelay_pad("", out);
   }
   if (frame == 9) {
     morserelay_pad("  the split cord:", out);
     morserelay_pad("", out);
     morserelay_pad("     a repeat relay wired to two args at once:", out);
-    morserelay_pad("         S = copy( BATT , S )   -- the second arg is its", out);
+    morserelay_pad("         S = copy( BATT , S )   -- the second arg is its",
+                   out);
     morserelay_pad("                                own self-loop", out);
     morserelay_pad("     the word answers UNINIT -- the 1-arg copy", out);
     morserelay_pad("     contract: a copy with more than one arg is the", out);
     morserelay_pad("     uninitialized word , and the idom anchor alone", out);
     morserelay_pad("     can not save it.", out);
     morserelay_pad("", out);
-    morserelay_pad("     the tape prints the verdict: UNINIT words carry no", out);
-    morserelay_pad("     class at all -- the line must be rewired by hand.", out);
+    morserelay_pad("     the tape prints the verdict: UNINIT words carry no",
+                   out);
+    morserelay_pad("     class at all -- the line must be rewired by hand.",
+                   out);
     morserelay_pad("", out);
   }
   if (frame == 10) {
-    morserelay_pad("  +------------------------------------------------------------+", out);
-    morserelay_pad("  |  THE MESSAGE ARRIVES :  GARBLE ( BATT )  AT THE FAR END   |", out);
-    morserelay_pad("  +------------------------------------------------------------+", out);
+    morserelay_pad(
+        "  +------------------------------------------------------------+",
+        out);
+    morserelay_pad(
+        "  |  THE MESSAGE ARRIVES :  GARBLE ( BATT )  AT THE FAR END   |", out);
+    morserelay_pad(
+        "  +------------------------------------------------------------+",
+        out);
     morserelay_pad("", out);
     morserelay_pad("  the night's verdict, from the tape:", out);
-    morserelay_pad("     dot + dash = MIXED            a clean mixed line", out);
-    morserelay_pad("     the pick at SWBD = GARBLE     the switchboard's toll", out);
-    morserelay_pad("     repeats never change a class   the cords held fast", out);
-    morserelay_pad("     the echo booth hums DEP-CONST the unvisited pair", out);
+    morserelay_pad("     dot + dash = MIXED            a clean mixed line",
+                   out);
+    morserelay_pad("     the pick at SWBD = GARBLE     the switchboard's toll",
+                   out);
+    morserelay_pad("     repeats never change a class   the cords held fast",
+                   out);
+    morserelay_pad("     the echo booth hums DEP-CONST the unvisited pair",
+                   out);
     morserelay_pad("", out);
-    morserelay_pad("  the operator re-keys the pick as a straight repeat and", out);
-    morserelay_pad("  the far end reads MIXED -- the message lands clean.", out);
+    morserelay_pad("  the operator re-keys the pick as a straight repeat and",
+                   out);
+    morserelay_pad("  the far end reads MIXED -- the message lands clean.",
+                   out);
     morserelay_pad("  dawn shift takes over the board.", out);
   }
   if (frame == 11) {
-    morserelay_pad("  +------------------------------------------------------------+", out);
-    morserelay_pad("  |  THE MORSE RELAY  --  the night cascade , closed out      |", out);
-    morserelay_pad("  +------------------------------------------------------------+", out);
+    morserelay_pad(
+        "  +------------------------------------------------------------+",
+        out);
+    morserelay_pad(
+        "  |  THE MORSE RELAY  --  the night cascade , closed out      |", out);
+    morserelay_pad(
+        "  +------------------------------------------------------------+",
+        out);
     morserelay_pad("", out);
-    morserelay_pad("  driven faces : def_linear_analysis_result_t :: make /", out);
-    morserelay_pad("  make_oracle / make_copy_targets / update_operations /", out);
-    morserelay_pad("  update_operation_oracle / update_all_copy_targets /", out);
+    morserelay_pad("  driven faces : def_linear_analysis_result_t :: make /",
+                   out);
+    morserelay_pad("  make_oracle / make_copy_targets / update_operations /",
+                   out);
+    morserelay_pad("  update_operation_oracle / update_all_copy_targets /",
+                   out);
     morserelay_pad("  dominance_depth / total_nonconst_count / join_op /", out);
-    morserelay_pad("  join_lattice + calculate_dominators_from_entries ( the", out);
+    morserelay_pad("  join_lattice + calculate_dominators_from_entries ( the",
+                   out);
     morserelay_pad("  impure-only entry set ) + the byte_str HUD.", out);
     morserelay_pad("", out);
-    morserelay_pad("  31 pinned facts. self-fuzz : the 64-pair + 512-triple", out);
-    morserelay_pad("  handbook sweep , then 150 cascade draws x ( the brute", out);
-    morserelay_pad("  jacobi words + the criterion + the dom wiring + the", out);
+    morserelay_pad("  31 pinned facts. self-fuzz : the 64-pair + 512-triple",
+                   out);
+    morserelay_pad("  handbook sweep , then 150 cascade draws x ( the brute",
+                   out);
+    morserelay_pad("  jacobi words + the criterion + the dom wiring + the",
+                   out);
     morserelay_pad("  depths + the no-ops + the counts ) -- 0 fails.", out);
   }
   const char *phase[12] = {

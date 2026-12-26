@@ -27,9 +27,9 @@ SOFTWARE.*/
 // the SAME numbers as orphan sums over two atoms .
 #ifndef MJZ_SRC_TUI_WONDER_agent_b_primery_FILE_
 #define MJZ_SRC_TUI_WONDER_agent_b_primery_FILE_
-#include "agent_b_wonder_common.hpp"
 #include "../../../../search_breadth_first.hpp"
 #include "../../../../ssa_linear_analysis.hpp"
+#include "agent_b_wonder_common.hpp"
 #include <numeric>
 namespace mjz::graph_ns::test_ns {
 namespace primery_ns {
@@ -106,8 +106,7 @@ inline pr_gallery_t pr_make_gallery(uintlen_t N, F &&on_shot) {
     g.seeds.push_back(pr_def_t::make_args_only_added());
     ++g.twins;
   }
-  g.draft =
-      pr_draft_t::make(make_basic_forest<version_t{}>(g.rows), g.seeds);
+  g.draft = pr_draft_t::make(make_basic_forest<version_t{}>(g.rows), g.seeds);
   return g;
 }
 
@@ -157,9 +156,8 @@ inline int run_primery() {
   log.fact("the wall of 2..30: 10 primes ( impure atoms ) and 19 composites",
            g.primes == 10 && g.composites == 19);
   log.fact("3 shooters ( 2,3,5 ) fire 24 shots : lanes 14 + 8 + 2",
-           g.shots == 24 && g.lanes.size() == 3 &&
-               g.lanes[0].size() == 14 && g.lanes[1].size() == 8 &&
-               g.lanes[2].size() == 2);
+           g.shots == 24 && g.lanes.size() == 3 && g.lanes[0].size() == 14 &&
+               g.lanes[1].size() == 8 && g.lanes[2].size() == 2);
   log.fact("the first shooter to reach a composite is its smallest prime:"
            " spf(9)=3 spf(25)=5 spf(27)=3",
            g.spf[9] == 3 && g.spf[25] == 5 && g.spf[27] == 3);
@@ -170,8 +168,7 @@ inline int run_primery() {
         continue;
       const pr_def_t &w = words[n];
       ledger = ledger && w.op() == pr_op_t::args_mult_by_consts_op &&
-               w.target() == n / g.spf[n] &&
-               n == g.spf[n] * w.target();
+               w.target() == n / g.spf[n] && n == g.spf[n] * w.target();
     }
     log.fact("THE LEDGER: every composite reads mult-by-consts IN its"
              " cofactor , and n == spf(n) * target -- the lattice word IS"
@@ -205,10 +202,9 @@ inline int run_primery() {
       sums = sums && row[0] + row[1] == n && pr_is_prime(row[0]) &&
              pr_is_prime(row[1]);
       const pr_def_t &w = words[size_t(g.twin_of[n])];
-      twins_word =
-          twins_word && w.op() == pr_op_t::args_only_added_op &&
-          w.target() == ((n == 4 || n == 6) ? row[0]
-                                            : pr_def_t::invalid_target);
+      twins_word = twins_word && w.op() == pr_op_t::args_only_added_op &&
+                   w.target() ==
+                       ((n == 4 || n == 6) ? row[0] : pr_def_t::invalid_target);
     }
     log.fact("14 Goldbach twin stalls : every even 4..30 splits as p + (n-p)"
              " with both halves prime",
@@ -216,15 +212,14 @@ inline int run_primery() {
     log.fact("the twins of 4 ( 2+2 ) and 6 ( 3+3 ) lean on ONE atom twice ;"
              " the other 12 lean on TWO atoms -- no single root",
              twins_word);
-    log.fact("THE DUALITY: 10 reads { mult , t=5 } ( 10 = 2*5 ) at the sieve"
-             " stall and { added , t=none } ( 10 = 3+7 ) at the twin stall"
-             " -- the bazaar has no single truth",
-             words[10].op() == pr_op_t::args_mult_by_consts_op &&
-                 words[10].target() == 5 &&
-                 words[size_t(g.twin_of[10])].op() ==
-                     pr_op_t::args_only_added_op &&
-                 words[size_t(g.twin_of[10])].target() ==
-                     pr_def_t::invalid_target);
+    log.fact(
+        "THE DUALITY: 10 reads { mult , t=5 } ( 10 = 2*5 ) at the sieve"
+        " stall and { added , t=none } ( 10 = 3+7 ) at the twin stall"
+        " -- the bazaar has no single truth",
+        words[10].op() == pr_op_t::args_mult_by_consts_op &&
+            words[10].target() == 5 &&
+            words[size_t(g.twin_of[10])].op() == pr_op_t::args_only_added_op &&
+            words[size_t(g.twin_of[10])].target() == pr_def_t::invalid_target);
   }
   {
     bool waves = true;
@@ -249,8 +244,8 @@ inline int run_primery() {
     uint64_t state = 0xb1d2e3f45a6b7c8dull;
     for (uintlen_t round = 0; round < 90; ++round) {
       const uintlen_t N = 20 + uintlen_t(wb_lcg(state) % 71);
-      pr_gallery_t gg = pr_make_gallery(
-          N, [](uintlen_t, uintlen_t) noexcept {});
+      pr_gallery_t gg =
+          pr_make_gallery(N, [](uintlen_t, uintlen_t) noexcept {});
       const auto forest = make_basic_forest<version_t{}>(gg.rows);
       ++checks;
       if (pr_draft_t::make_oracle(forest, gg.seeds).analysis_of_def !=
@@ -314,8 +309,9 @@ inline void tui_primery_frame(uintlen_t idx, std::string &out) {
   std::vector<std::string> lines{};
   lines.push_back("#=======================================#"
                   "======================================#");
-  lines.push_back(std::string(" PRIMERY -- the prime-sieve shooting gallery  [ frame ") +
-                  wb_num(idx) + " / 12 ]");
+  lines.push_back(
+      std::string(" PRIMERY -- the prime-sieve shooting gallery  [ frame ") +
+      wb_num(idx) + " / 12 ]");
   lines.push_back("#=======================================#"
                   "======================================#");
   const auto wall = [&](uintlen_t stage) {
@@ -324,10 +320,9 @@ inline void tui_primery_frame(uintlen_t idx, std::string &out) {
     std::string r{};
     for (uintlen_t n = 2; n <= pr_N_v; ++n) {
       const bool prime = g.spf[n] == n;
-      const bool struck =
-          !prime && ((stage >= 1 && g.spf[n] == 2) ||
-                     (stage >= 2 && g.spf[n] == 3) ||
-                     (stage >= 3 && g.spf[n] >= 5));
+      const bool struck = !prime && ((stage >= 1 && g.spf[n] == 2) ||
+                                     (stage >= 2 && g.spf[n] == 3) ||
+                                     (stage >= 3 && g.spf[n] >= 5));
       std::string cell = "  ";
       if (prime)
         cell = wb_num(n) + " ";
@@ -361,8 +356,9 @@ inline void tui_primery_frame(uintlen_t idx, std::string &out) {
     lines.push_back(std::string(" ") + who[idx] + " :");
     wall(idx);
     lines.push_back("");
-    lines.push_back(idx == 3 ? " the survivors are the ten primes ."
-                             : " the evens fall first , then the 3-multiples ...");
+    lines.push_back(idx == 3
+                        ? " the survivors are the ten primes ."
+                        : " the evens fall first , then the 3-multiples ...");
     if (idx == 3)
       lines.push_back(" 2 3 5 7 11 13 17 19 23 29 -- all impure atoms .");
   } else if (idx == 4) {
@@ -396,14 +392,14 @@ inline void tui_primery_frame(uintlen_t idx, std::string &out) {
     lines.push_back(" the Goldbach twin stalls ( the even wall ):");
     for (uintlen_t n = 4; n <= pr_N_v; n += 2) {
       const auto &row = g.rows[size_t(g.twin_of[n])];
-      std::string r = "  " + wb_num(n) + " = " + wb_num(row[0]) + " + " +
-                      wb_num(row[1]);
+      std::string r =
+          "  " + wb_num(n) + " = " + wb_num(row[0]) + " + " + wb_num(row[1]);
       while (r.size() < 24)
         r += ' ';
-      r += "word added t=" + (words[size_t(g.twin_of[n])].target() ==
-                                      pr_def_t::invalid_target
-                                  ? std::string("none")
-                                  : wb_num(words[size_t(g.twin_of[n])].target()));
+      r += "word added t=" +
+           (words[size_t(g.twin_of[n])].target() == pr_def_t::invalid_target
+                ? std::string("none")
+                : wb_num(words[size_t(g.twin_of[n])].target()));
       lines.push_back(r);
     }
     lines.push_back(" 4 ( 2+2 ) and 6 ( 3+3 ) lean on one atom twice .");

@@ -58,8 +58,7 @@ inline uint64_t sparewire_lcg(uint64_t &state) noexcept {
   return z;
 }
 
-inline int sparewire_fact(bool ok, const char *desc, int &total,
-                          int &failed) {
+inline int sparewire_fact(bool ok, const char *desc, int &total, int &failed) {
   ++total;
   failed += !ok;
   std::printf("sparewire: %s ... %s\n", desc, ok ? "PASS" : "FAIL");
@@ -67,8 +66,8 @@ inline int sparewire_fact(bool ok, const char *desc, int &total,
 }
 
 inline std::vector<std::vector<uintlen_t>> sparewire_rows() {
-  return std::vector<std::vector<uintlen_t>>{
-      {4, 1}, {2}, {3}, {1}, {5}, {0}, {0}, {6}, {7, 6}};
+  return std::vector<std::vector<uintlen_t>>{{4, 1}, {2}, {3}, {1},   {5},
+                                             {0},    {0}, {6}, {7, 6}};
 }
 
 // my own mutual-reachability closure : x and y share a stronghold iff
@@ -77,7 +76,7 @@ inline std::vector<std::vector<char>>
 sparewire_reach(const std::vector<std::vector<uintlen_t>> &rows) {
   const uintlen_t n = uintlen_t(rows.size());
   std::vector<std::vector<char>> reach(size_t(n),
-                                        std::vector<char>(size_t(n), 0));
+                                       std::vector<char>(size_t(n), 0));
   for (uintlen_t d = 0; d < n; ++d) {
     reach[size_t(d)][size_t(d)] = 1;
     std::vector<uintlen_t> stack{d};
@@ -99,8 +98,7 @@ sparewire_rows_of(const traversal_result_t<> &forest, uintlen_t row) {
 
 inline std::vector<std::vector<uintlen_t>>
 sparewire_sorted_rows(const traversal_result_t<> &forest) {
-  std::vector<std::vector<uintlen_t>> rows(
-      size_t(forest.node_count()));
+  std::vector<std::vector<uintlen_t>> rows(size_t(forest.node_count()));
   for (uintlen_t r = 0; r < forest.node_count(); ++r) {
     rows[size_t(r)] = sparewire_rows_of(forest, r);
     std::sort(rows[size_t(r)].begin(), rows[size_t(r)].end());
@@ -115,21 +113,19 @@ inline int run_sparewire() {
     const auto rows = sparewire_rows();
     const auto forest = make_basic_forest<version_t{}>(rows);
     const auto [sccs, scc_of] =
-        calculate_strongly_connected_components_with_index<version_t{}>(
-            forest);
+        calculate_strongly_connected_components_with_index<version_t{}>(forest);
     const std::vector<std::vector<char>> reach = sparewire_reach(rows);
     const std::vector<std::vector<uintlen_t>> members =
         sparewire_sorted_rows(sccs);
     sparewire_fact(forest.node_count() == 9 && forest.edge_count() == 11 &&
                        sccs.node_count() == 5,
-                   "the night map: 9 towers, 11 wires, 5 strongholds",
-                   total, failed);
+                   "the night map: 9 towers, 11 wires, 5 strongholds", total,
+                   failed);
     bool partition_ok = true;
     for (uintlen_t x = 0; x < 9; ++x)
       for (uintlen_t y = 0; y < 9; ++y)
-        partition_ok =
-            partition_ok && ((scc_of[x] == scc_of[y]) ==
-                             bool(reach[x][y] && reach[y][x]));
+        partition_ok = partition_ok && ((scc_of[x] == scc_of[y]) ==
+                                        bool(reach[x][y] && reach[y][x]));
     sparewire_fact(partition_ok,
                    "my mutual-reachability closure names the same "
                    "strongholds as the kernel's SCC index ( all 81 pairs )",
@@ -149,10 +145,9 @@ inline int run_sparewire() {
     }
     bool index_ok = true;
     for (uintlen_t t = 0; t < 9; ++t)
-      index_ok = index_ok &&
-                 std::find(members[size_t(scc_of[t])].begin(),
-                           members[size_t(scc_of[t])].end(),
-                           t) != members[size_t(scc_of[t])].end();
+      index_ok = index_ok && std::find(members[size_t(scc_of[t])].begin(),
+                                       members[size_t(scc_of[t])].end(),
+                                       t) != members[size_t(scc_of[t])].end();
     sparewire_fact(index_ok,
                    "every tower sits in its own stronghold's row ( the "
                    "index array is consistent )",
@@ -178,10 +173,9 @@ inline int run_sparewire() {
         trunk_wires += uintlen_t(ring ? 0 : 1);
         if (ring) {
           std::vector<std::vector<uintlen_t>> cut = rows;
-          cut[size_t(u)].erase(std::find(cut[size_t(u)].begin(),
-                                         cut[size_t(u)].end(), v));
-          const std::vector<std::vector<char>> cut_reach =
-              sparewire_reach(cut);
+          cut[size_t(u)].erase(
+              std::find(cut[size_t(u)].begin(), cut[size_t(u)].end(), v));
+          const std::vector<std::vector<char>> cut_reach = sparewire_reach(cut);
           return_law = return_law && cut_reach[v][u];
         }
       }
@@ -236,13 +230,11 @@ inline int run_sparewire() {
           {1, 0}, {2, 1}, {3, 2}, {4, 2}, {4, 3}};
       bool dag_ok = dag == want;
       for (const auto &e : dag)
-        dag_ok =
-            dag_ok && e.first > e.second; // reverse topological : every
-                                          // trunk's target stronghold
-                                          // sits in an earlier row
-      sparewire_fact(dag_ok && scc_of[8] > scc_of[7] &&
-                         scc_of[7] > scc_of[6] && scc_of[6] > scc_of[0] &&
-                         scc_of[0] > scc_of[1],
+        dag_ok = dag_ok && e.first > e.second; // reverse topological : every
+                                               // trunk's target stronghold
+                                               // sits in an earlier row
+      sparewire_fact(dag_ok && scc_of[8] > scc_of[7] && scc_of[7] > scc_of[6] &&
+                         scc_of[6] > scc_of[0] && scc_of[0] > scc_of[1],
                      "the condensation: 5 trunk edges form the stronghold "
                      "DAG, and the kernel's row order answers the reverse "
                      "topological order ( HALL's stronghold last )",
@@ -260,8 +252,7 @@ inline int run_sparewire() {
       for (uintlen_t d = 0; d < n; ++d) {
         const uintlen_t out = uintlen_t(sparewire_lcg(state) % 4);
         for (uintlen_t e = 0; e < out; ++e)
-          rows[size_t(d)].push_back(
-              uintlen_t(sparewire_lcg(state) % n));
+          rows[size_t(d)].push_back(uintlen_t(sparewire_lcg(state) % n));
       }
       const auto forest = make_basic_forest<version_t{}>(rows);
       const auto [sccs, scc_of] =
@@ -271,16 +262,15 @@ inline int run_sparewire() {
       bool partition_ok = true;
       for (uintlen_t x = 0; x < n; ++x)
         for (uintlen_t y = 0; y < n; ++y)
-          partition_ok =
-              partition_ok && ((scc_of[x] == scc_of[y]) ==
-                               bool(reach[x][y] && reach[y][x]));
+          partition_ok = partition_ok && ((scc_of[x] == scc_of[y]) ==
+                                          bool(reach[x][y] && reach[y][x]));
       fails += uintlen_t(!partition_ok);
       ++checks;
       bool index_ok = true;
       for (uintlen_t t = 0; t < n; ++t) {
         const auto row = sparewire_rows_of(sccs, scc_of[t]);
-        index_ok = index_ok && std::find(row.begin(), row.end(), t) !=
-                                  row.end();
+        index_ok =
+            index_ok && std::find(row.begin(), row.end(), t) != row.end();
       }
       fails += uintlen_t(!index_ok);
       ++checks;
@@ -290,8 +280,8 @@ inline int run_sparewire() {
         for (uintlen_t v : rows[size_t(u)]) {
           if (scc_of[u] == scc_of[v]) {
             std::vector<std::vector<uintlen_t>> cut = rows;
-            cut[size_t(u)].erase(std::find(cut[size_t(u)].begin(),
-                                           cut[size_t(u)].end(), v));
+            cut[size_t(u)].erase(
+                std::find(cut[size_t(u)].begin(), cut[size_t(u)].end(), v));
             const std::vector<std::vector<char>> cut_reach =
                 sparewire_reach(cut);
             return_law = return_law && cut_reach[v][u];
@@ -336,10 +326,9 @@ inline void tui_sparewire_frame(uintlen_t frame, std::string &out) {
   frame = frame % sparewire_frames;
   const std::string title =
       "THE SPARE WIRE  --  the storm, the rings, the lonely trunks";
-  sparewire_pad(
-      std::string(80, ' ')
-          .replace((80 - title.size()) / 2, title.size(), title),
-      out);
+  sparewire_pad(std::string(80, ' ').replace((80 - title.size()) / 2,
+                                             title.size(), title),
+                out);
   sparewire_pad("", out);
   if (frame == 0) {
     sparewire_pad("  The storm is loose over the line. The warden walks", out);
@@ -421,7 +410,8 @@ inline void tui_sparewire_frame(uintlen_t frame, std::string &out) {
     sparewire_pad("  the storm's first strike ( the spare law ):", out);
     sparewire_pad("", out);
     sparewire_pad("     lightning takes MESA -> RATE.", out);
-    sparewire_pad("     the roundhouse still answers: RATE -> NODE -> MESA", out);
+    sparewire_pad("     the roundhouse still answers: RATE -> NODE -> MESA",
+                  out);
     sparewire_pad("     stands -- the return route never needed the", out);
     sparewire_pad("     outgoing wire ( a simple path home cannot pass", out);
     sparewire_pad("     through the cut ). All six ring wires pass the", out);
@@ -481,10 +471,12 @@ inline void tui_sparewire_frame(uintlen_t frame, std::string &out) {
     sparewire_pad("  the warden's ledger ( the night's tally ):", out);
     sparewire_pad("", out);
     sparewire_pad("     wires walked : 11        rings : 2", out);
-    sparewire_pad("     ring wires chalked white : 6   ( every cut survives )", out);
+    sparewire_pad("     ring wires chalked white : 6   ( every cut survives )",
+                  out);
     sparewire_pad("     trunks chalked red : 5        lone towers : 3", out);
     sparewire_pad("     pairs lost to the roundhouse cut : 3 of 9", out);
-    sparewire_pad("     dark seats after the trunk cut : the bastion side", out);
+    sparewire_pad("     dark seats after the trunk cut : the bastion side",
+                  out);
     sparewire_pad("", out);
     sparewire_pad("  the ledger closes with the storm easing and one", out);
     sparewire_pad("  red trunk left to double at dawn.", out);
@@ -494,9 +486,15 @@ inline void tui_sparewire_frame(uintlen_t frame, std::string &out) {
     sparewire_pad("", out);
   }
   if (frame == 10) {
-    sparewire_pad("  +------------------------------------------------------------+", out);
-    sparewire_pad("  |  THE STORM PASSES :  THE RINGS CORRECTED , THE TRUNK HELD  |", out);
-    sparewire_pad("  +------------------------------------------------------------+", out);
+    sparewire_pad(
+        "  +------------------------------------------------------------+",
+        out);
+    sparewire_pad(
+        "  |  THE STORM PASSES :  THE RINGS CORRECTED , THE TRUNK HELD  |",
+        out);
+    sparewire_pad(
+        "  +------------------------------------------------------------+",
+        out);
     sparewire_pad("", out);
     sparewire_pad("  dawn: the crew doubles BAST -> DESK with a second", out);
     sparewire_pad("  trunk, the roundhouse's cut wire is re-strung, the", out);
@@ -508,9 +506,14 @@ inline void tui_sparewire_frame(uintlen_t frame, std::string &out) {
     sparewire_pad("", out);
   }
   if (frame == 11) {
-    sparewire_pad("  +------------------------------------------------------------+", out);
-    sparewire_pad("  |  THE SPARE WIRE  --  the patrol closed out                |", out);
-    sparewire_pad("  +------------------------------------------------------------+", out);
+    sparewire_pad(
+        "  +------------------------------------------------------------+",
+        out);
+    sparewire_pad(
+        "  |  THE SPARE WIRE  --  the patrol closed out                |", out);
+    sparewire_pad(
+        "  +------------------------------------------------------------+",
+        out);
     sparewire_pad("", out);
     sparewire_pad("  driven faces : calculate_strongly_connected_", out);
     sparewire_pad("  components_with_index ( the SCC forest rows + the", out);
@@ -521,7 +524,8 @@ inline void tui_sparewire_frame(uintlen_t frame, std::string &out) {
     sparewire_pad("  10 pinned facts. self-fuzz : 130 random wire maps x", out);
     sparewire_pad("  ( the partition agreement over all pairs + the", out);
     sparewire_pad("  index consistency + the duplex law + the return", out);
-    sparewire_pad("  law + the reverse-topological row order ) -- 0 fails.", out);
+    sparewire_pad("  law + the reverse-topological row order ) -- 0 fails.",
+                  out);
   }
   const char *phase[12] = {
       "the storm rolls in. nine towers, eleven wires, one lamp.",

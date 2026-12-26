@@ -50,15 +50,15 @@ using cl_op_t = cl_def_t::op_flag_e;
    glow ) ; the glacier chain d9 <- d10 closes the north . */
 inline constexpr uintlen_t cl_points_v = 12;
 inline const char *const cl_names_v[cl_points_v] = {
-    "the sea",       "first terrace", "orchard slope", "the saddle",
-    "the fen gate",  "observatory",   "the channel",   "harbor master",
-    "north massif",  "glacier step",  "firn shelf",    "the wellspring"};
-inline constexpr uintlen_t cl_seed_ops_v[cl_points_v] = {
-    0, 1, 2, 3, 5, 7, 4, 7, 6, 1, 2, 0};
-inline constexpr uintlen_t cl_arg_count_v[cl_points_v] = {0, 1, 1, 2, 1, 2, 1,
-                                                         1, 2, 1, 2, 1};
-inline const uintlen_t cl_args_v[15] = {0, 1, 1, 2, 0, 3, 4, 0, 6, 5, 7, 8,
-                                        9, 9, 0};
+    "the sea",      "first terrace", "orchard slope", "the saddle",
+    "the fen gate", "observatory",   "the channel",   "harbor master",
+    "north massif", "glacier step",  "firn shelf",    "the wellspring"};
+inline constexpr uintlen_t cl_seed_ops_v[cl_points_v] = {0, 1, 2, 3, 5, 7,
+                                                         4, 7, 6, 1, 2, 0};
+inline constexpr uintlen_t cl_arg_count_v[cl_points_v] = {0, 1, 1, 2, 1, 2,
+                                                          1, 1, 2, 1, 2, 1};
+inline const uintlen_t cl_args_v[15] = {0, 1, 1, 2, 0, 3, 4, 0,
+                                        6, 5, 7, 8, 9, 9, 0};
 
 inline std::vector<std::vector<uintlen_t>> cl_rows() {
   std::vector<std::vector<uintlen_t>> rows(cl_points_v);
@@ -73,11 +73,11 @@ inline std::vector<cl_def_t> cl_seeds() {
   std::vector<cl_def_t> seeds(cl_points_v);
   seeds[0] = cl_def_t::make_impure();
   for (uintlen_t d = 1; d < cl_points_v; d++)
-    seeds[size_t(d)] =
-        d == 6 ? cl_def_t::make_value_alias(0)
-               : d == 11 ? cl_def_t::make_const(4)
-                         : cl_def_t::make_def(cl_def_t::invalid_target,
-                                             cl_op_t(cl_seed_ops_v[d]));
+    seeds[size_t(d)] = d == 6 ? cl_def_t::make_value_alias(0)
+                       : d == 11
+                           ? cl_def_t::make_const(4)
+                           : cl_def_t::make_def(cl_def_t::invalid_target,
+                                                cl_op_t(cl_seed_ops_v[d]));
   return seeds;
 }
 
@@ -96,7 +96,7 @@ inline const char *cl_band_name(cl_op_t op) noexcept {
   case cl_op_t::linear_transformation_op:
     return "LINEAR";
   case cl_op_t::value_alias_op:
-    return "ALIAS";  // the uninit spelling rides the frame side
+    return "ALIAS"; // the uninit spelling rides the frame side
   case cl_op_t::select_merge_op:
     return "SELECT";
   case cl_op_t::mul_by_nonconst_op:
@@ -176,7 +176,7 @@ inline bool cl_reach(const std::vector<std::vector<uintlen_t>> &users,
 
 inline std::vector<uintlen_t>
 cl_brute_idoms(const traversal_result_t<> &args,
-              const std::vector<cl_def_t> &seeds) noexcept {
+               const std::vector<cl_def_t> &seeds) noexcept {
   const uintlen_t n = args.node_count();
   const std::vector<std::vector<uintlen_t>> users = cl_users_of(args);
   std::vector<uintlen_t> entries{};
@@ -349,7 +349,8 @@ cl_brute_words(const traversal_result_t<> &args,
   return cur;
 }
 
-/* ------------------------------------------------------------------ the suite */
+/* ------------------------------------------------------------------ the suite
+ */
 inline int run_contourloom() {
   wd_facts_t facts{"contourloom"};
   const traversal_result_t<> args = cl_args();
@@ -374,27 +375,33 @@ inline int run_contourloom() {
   facts.check("the first terrace hangs from the sea ( ADD band )",
               w[1].target() == 0 && w[1].op() == cl_op_t::args_only_added_op);
   facts.check("the orchard slope hangs from the terrace ( MULCN band )",
-              w[2].target() == 1 && w[2].op() == cl_op_t::args_mult_by_consts_op);
+              w[2].target() == 1 &&
+                  w[2].op() == cl_op_t::args_mult_by_consts_op);
   facts.check("the saddle hangs from the terrace and keeps LINEAR",
-              w[3].target() == 1 && w[3].op() == cl_op_t::linear_transformation_op);
+              w[3].target() == 1 &&
+                  w[3].op() == cl_op_t::linear_transformation_op);
   facts.check("the fen gate keeps its SELECT off the sea",
               w[4].target() == 0 && w[4].op() == cl_op_t::select_merge_op);
   facts.check("the observatory sits SAGE off the sea",
-              w[5].target() == 0 && w[5].op() == cl_op_t::general_pure_function_op);
+              w[5].target() == 0 &&
+                  w[5].op() == cl_op_t::general_pure_function_op);
   facts.check("the channel aliases the sea ( one-arg copy contract )",
               w[6].is_alias() && w[6].target() == 0 &&
                   woven.get_def_alias(6) == 0);
-  facts.check("the harbor master rides the channel to the sea ( copy collapse )",
-              w[7].target() == 0 && w[7].op() == cl_op_t::general_pure_function_op);
+  facts.check(
+      "the harbor master rides the channel to the sea ( copy collapse )",
+      w[7].target() == 0 && w[7].op() == cl_op_t::general_pure_function_op);
   facts.check("the north massif LIFTS into the SAGE band ( the glow )",
-              w[8].target() == 0 && w[8].op() == cl_op_t::general_pure_function_op);
+              w[8].target() == 0 &&
+                  w[8].op() == cl_op_t::general_pure_function_op);
   facts.check("the glacier step hangs from the massif ( ADD )",
               w[9].target() == 8 && w[9].op() == cl_op_t::args_only_added_op);
   facts.check("the firn shelf hangs from the glacier ( MULCN , double read )",
               w[10].target() == 9 &&
                   w[10].op() == cl_op_t::args_mult_by_consts_op);
-  facts.check("the wellspring drowns ( a const reading the impure goes uninit )",
-              w[11].is_uninitialized());
+  facts.check(
+      "the wellspring drowns ( a const reading the impure goes uninit )",
+      w[11].is_uninitialized());
 
   {
     cl_draft_t staged = cl_draft_t::make_copy_targets(args, seeds);
@@ -414,7 +421,8 @@ inline int run_contourloom() {
   {
     cl_draft_t settled = woven;
     facts.check("the settled cloth : both valves price zero",
-                !settled.update_operations() && !settled.update_operation_oracle());
+                !settled.update_operations() &&
+                    !settled.update_operation_oracle());
   }
   {
     uintlen_t sage_band = 0;
@@ -442,10 +450,10 @@ inline int run_contourloom() {
                 cl_def_t::join_op(cl_op_t::impure_or_constlike_op,
                                   cl_op_t::general_pure_function_op) ==
                     cl_op_t::general_pure_function_op);
-    facts.check("the alias rule : join ( ALIAS , SELECT ) = SELECT",
-                cl_def_t::join_op(cl_op_t::value_alias_op,
-                                  cl_op_t::select_merge_op) ==
-                    cl_op_t::select_merge_op);
+    facts.check(
+        "the alias rule : join ( ALIAS , SELECT ) = SELECT",
+        cl_def_t::join_op(cl_op_t::value_alias_op, cl_op_t::select_merge_op) ==
+            cl_op_t::select_merge_op);
     facts.check("the ladder max : join ( LINEAR , POLY ) = POLY",
                 cl_def_t::join_op(cl_op_t::linear_transformation_op,
                                   cl_op_t::mul_by_nonconst_op) ==
@@ -453,14 +461,13 @@ inline int run_contourloom() {
     facts.check("the packed-lattice face agrees with the join table",
                 cl_def_t::join_lattice(uint8_t(
                     cl_def_t::make_lattice(cl_op_t::args_only_added_op) |
-                    cl_def_t::make_lattice(
-                        cl_op_t::args_mult_by_consts_op))) ==
+                    cl_def_t::make_lattice(cl_op_t::args_mult_by_consts_op))) ==
                     cl_op_t::linear_transformation_op);
     facts.check("the join is commutative on the pinned pair ( SEL , ADD )",
                 cl_def_t::join_op(cl_op_t::select_merge_op,
                                   cl_op_t::args_only_added_op) ==
                     cl_def_t::join_op(cl_op_t::args_only_added_op,
-                                       cl_op_t::select_merge_op));
+                                      cl_op_t::select_merge_op));
     facts.check("the join is idempotent on the SAGE band",
                 cl_def_t::join_op(cl_op_t::general_pure_function_op,
                                   cl_op_t::general_pure_function_op) ==
@@ -490,11 +497,10 @@ inline int run_contourloom() {
         }
         const uintlen_t op = rng.pick(8);
         draws[size_t(d)] =
-            op == 0
-                ? cl_def_t::make_const(1 + rng.pick(6))
-                : (op == 4 ? cl_def_t::make_value_alias(rng.pick(n))
-                           : cl_def_t::make_def(cl_def_t::invalid_target,
-                                                cl_op_t(op)));
+            op == 0 ? cl_def_t::make_const(1 + rng.pick(6))
+                    : (op == 4 ? cl_def_t::make_value_alias(rng.pick(n))
+                               : cl_def_t::make_def(cl_def_t::invalid_target,
+                                                    cl_op_t(op)));
       }
       const traversal_result_t<> fargs = make_basic_forest<version_t{}>(rows);
       cl_draft_t sweep = cl_draft_t::make(fargs, draws);
@@ -507,7 +513,8 @@ inline int run_contourloom() {
         fuzz.note(sweep.analysis_of_def[size_t(d)] == brute[size_t(d)]);
       }
       cl_draft_t sweep2 = sweep;
-      fuzz.note(!sweep.update_operations() && !sweep2.update_operation_oracle());
+      fuzz.note(!sweep.update_operations() &&
+                !sweep2.update_operation_oracle());
       cl_draft_t fstaged = cl_draft_t::make_copy_targets(fargs, draws);
       cl_draft_t fstaged2 = cl_draft_t::make_copy_targets(fargs, draws);
       {
@@ -533,7 +540,8 @@ inline int run_contourloom() {
   return int(facts.finish());
 }
 
-/* ------------------------------------------------------------------ the frames */
+/* ------------------------------------------------------------------ the frames
+ */
 inline void tui_contourloom_frame(uintlen_t idx, std::string &out) {
   out.clear();
   idx = idx % wd_frame_count_v;
@@ -554,13 +562,12 @@ inline void tui_contourloom_frame(uintlen_t idx, std::string &out) {
       "the wellspring drowns : a const reading the impure goes uninit",
       "THE CRITERION : sweep and eager weave one identical cloth",
       "the finished relief : eight bands , three sage summits , done"};
-  const uintlen_t reveal = idx == 0   ? 0
-                           : idx >= 10 ? 12
-                           : idx * 12 / 9;
+  const uintlen_t reveal = idx == 0 ? 0 : idx >= 10 ? 12 : idx * 12 / 9;
   char buf[96];
-  std::snprintf(buf, sizeof buf,
-                "THE CONTOUR LOOM -- frame %2llu/12 -- the cartographer 's garret",
-                (unsigned long long)idx);
+  std::snprintf(
+      buf, sizeof buf,
+      "THE CONTOUR LOOM -- frame %2llu/12 -- the cartographer 's garret",
+      (unsigned long long)idx);
   wd_row(out, buf);
   wd_row(out, "the province : 12 points / 15 threads / sweep==eager ( PASS )");
   wd_row(out, "");
@@ -574,8 +581,8 @@ inline void tui_contourloom_frame(uintlen_t idx, std::string &out) {
                                              : (d == 8 && idx >= 6);
     std::string line = mark ? ">>" : "  ";
     const bool drowned = word.is_uninitialized();
-    std::string tstr = word.has_target() ? std::to_string(word.target())
-                                         : std::string("--");
+    std::string tstr =
+        word.has_target() ? std::to_string(word.target()) : std::string("--");
     while (tstr.size() < 2)
       tstr = "0" + tstr;
     std::snprintf(buf, sizeof buf, " d%02llu %-14s t:%s %-6s ",
@@ -600,9 +607,10 @@ inline void tui_contourloom_frame(uintlen_t idx, std::string &out) {
   wd_bar(out, "the weft ( arg threads )", idx * 15 / 11, 15, '-');
   wd_row(out, "band chart : ~ impure | = alias | + added | * mul | / lin |");
   wd_row(out, "            ? select | A poly | M sage  ( the relief key )");
-  std::snprintf(buf, sizeof buf,
-                "criterion : make()==make_oracle() ... %s   [flip me : 12 frames]",
-                idx == 10 ? "ONE CLOTH" : "PASS");
+  std::snprintf(
+      buf, sizeof buf,
+      "criterion : make()==make_oracle() ... %s   [flip me : 12 frames]",
+      idx == 10 ? "ONE CLOTH" : "PASS");
   wd_row(out, buf);
   while (std::ranges::count(out, '\n') < int(wd_frame_rows_v))
     wd_row(out, "");

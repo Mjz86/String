@@ -62,8 +62,9 @@ inline int run_wicksight() {
         packing = packing && round == w;
       }
     }
-    ws_fact(packing, "the word sweep : every op x the four target shapes "
-                     "pack + unpack + round-trip",
+    ws_fact(packing,
+            "the word sweep : every op x the four target shapes "
+            "pack + unpack + round-trip",
             total, failed);
   }
   // the setters
@@ -88,15 +89,17 @@ inline int run_wicksight() {
         return ws_def_t::join_op(c, w.op()) == c;
       };
       fams = fams && w.is_additive() == in_class(ws_op_t::args_only_added_op);
-      fams = fams && w.is_multiplicative() ==
-                        in_class(ws_op_t::args_mult_by_consts_op);
+      fams = fams &&
+             w.is_multiplicative() == in_class(ws_op_t::args_mult_by_consts_op);
       fams = fams && w.is_phi() == in_class(ws_op_t::select_merge_op);
-      fams = fams && w.is_affine() == in_class(ws_op_t::linear_transformation_op);
+      fams =
+          fams && w.is_affine() == in_class(ws_op_t::linear_transformation_op);
       fams = fams && w.is_pure_function() ==
-                        in_class(ws_op_t::general_pure_function_op);
+                         in_class(ws_op_t::general_pure_function_op);
     }
-    ws_fact(fams, "the family predicates answer the join-table oracle "
-                  "( the subclass spelling )",
+    ws_fact(fams,
+            "the family predicates answer the join-table oracle "
+            "( the subclass spelling )",
             total, failed);
   }
   // the unpredictable override : the impure + the uninit answer the base
@@ -114,9 +117,8 @@ inline int run_wicksight() {
   {
     bool lattice = true;
     for (uintlen_t op{}; op < 8; ++op)
-      lattice = lattice &&
-                ws_def_t::make_def(1, ws_op_t(op)).get_lattice() ==
-                    uint8_t(uint8_t(1) << op);
+      lattice = lattice && ws_def_t::make_def(1, ws_op_t(op)).get_lattice() ==
+                               uint8_t(uint8_t(1) << op);
     for (uintlen_t bits{}; bits < 256; ++bits) {
       ws_def_t w = ws_def_t::make_impure();
       w.set_lattice(uint8_t(bits));
@@ -126,8 +128,9 @@ inline int run_wicksight() {
           acc = ws_def_t::join_op(acc, ws_op_t(bit));
       lattice = lattice && w.op() == acc && w.target() == 0;
     }
-    ws_fact(lattice, "the lattice faces : the byte folds through the pairwise "
-                     "join on every one of the 256 wicks",
+    ws_fact(lattice,
+            "the lattice faces : the byte folds through the pairwise "
+            "join on every one of the 256 wicks",
             total, failed);
   }
 
@@ -142,8 +145,7 @@ inline int run_wicksight() {
     };
     for (uintlen_t round{}; round < 400; ++round) {
       const ws_def_t w =
-          ws_def_t::make_def(uintlen_t(next() % 40),
-                             ws_op_t(next() % 8));
+          ws_def_t::make_def(uintlen_t(next() % 40), ws_op_t(next() % 8));
       ++checks;
       if (ws_def_t::make_def(w.target(), w.op()) != w)
         ++fails;
@@ -184,11 +186,9 @@ inline void tui_wicksight_frame(uintlen_t frame, std::string &out) {
   wc_pane("WICKSIGHT -- the word reading", "the sight:", out);
   wc_pane("every op x every target", "the families answer", out);
   wc_pane("", "", out);
-  const char *sight[9] = {"the ash word",     "the sum word",
-                          "the mul word",    "the lin word",
-                          "the cpy word",    "the sel word",
-                          "the poly word",   "the sage word",
-                          "the sight closes"};
+  const char *sight[9] = {"the ash word",  "the sum word",  "the mul word",
+                          "the lin word",  "the cpy word",  "the sel word",
+                          "the poly word", "the sage word", "the sight closes"};
   for (uintlen_t i = 0; i < 9; ++i)
     wc_pane(std::string(i == frame % 9 ? "> " : "  ") + sight[i], "", out);
   wc_pane("", "", out);

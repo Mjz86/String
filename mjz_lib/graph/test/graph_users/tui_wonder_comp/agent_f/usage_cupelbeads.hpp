@@ -40,18 +40,18 @@ inline constexpr uintlen_t cb_specks = 12;
 // 4 , the junction 7 ( feeds the drain end + the ring ) , the self bead
 // 8 , its feeder 9 , the twin 10 <-> 11 .
 inline std::vector<std::vector<uintlen_t>> cb_rows() {
-  return {{1},     // s00 the inlet
-          {2},     // s01
-          {3},     // s02
-          {},      // s03 the drain end
-          {5},     // s04 the ring
-          {6},     // s05
-          {4},     // s06
-          {3, 6},  // s07 the junction
-          {8},     // s08 the self bead
-          {8},     // s09
-          {11},    // s10 the twin
-          {10}};   // s11
+  return {{1},    // s00 the inlet
+          {2},    // s01
+          {3},    // s02
+          {},     // s03 the drain end
+          {5},    // s04 the ring
+          {6},    // s05
+          {4},    // s06
+          {3, 6}, // s07 the junction
+          {8},    // s08 the self bead
+          {8},    // s09
+          {11},   // s10 the twin
+          {10}};  // s11
 }
 
 inline cb_forest_t cb_cupel() {
@@ -205,8 +205,9 @@ inline int run_cupelbeads() {
             failed);
     cb_fact(self, "the self-loop speck s08 coalesces into a singleton BEAD",
             total, failed);
-    cb_fact(specks == 6, "the six acyclic specks stay single ( the "
-                         "litharge soaks the cupel )",
+    cb_fact(specks == 6,
+            "the six acyclic specks stay single ( the "
+            "litharge soaks the cupel )",
             total, failed);
   }
   {
@@ -214,14 +215,14 @@ inline int run_cupelbeads() {
     for (uintlen_t cls{}; cls < a.sccs.node_count(); ++cls)
       glowing += uintlen_t(a.scc_has_cycle[cls]);
     cb_fact(glowing == 3,
-            "exactly 3 classes glow ( the ring + the self + the twin )",
-            total, failed);
+            "exactly 3 classes glow ( the ring + the self + the twin )", total,
+            failed);
   }
 
   // the drainer : the junction speck holds TWO drain edges ( to the drain
   // end + to the ring bead ) -- the condensation DAG .
-  cb_fact(a.dag_of_sccs.edge_count() == 6,
-          "the drainer carries 6 class edges", total, failed);
+  cb_fact(a.dag_of_sccs.edge_count() == 6, "the drainer carries 6 class edges",
+          total, failed);
   {
     const auto junction = a.dag_of_sccs.get_row_of(5);
     bool two = std::ranges::size(junction) == 2;
@@ -247,19 +248,19 @@ inline int run_cupelbeads() {
         if (cv != cw && cv <= cw)
           law = false;
       }
-    cb_fact(law, "the reverse-topological law : every cross edge falls one "
-                 "seat down the class list",
+    cb_fact(law,
+            "the reverse-topological law : every cross edge falls one "
+            "seat down the class list",
             total, failed);
   }
-  cb_fact(a.scc_indices_of_node[3] == 0 &&
-              a.scc_indices_of_node[0] == 3,
+  cb_fact(a.scc_indices_of_node[3] == 0 && a.scc_indices_of_node[0] == 3,
           "the drain end sits at class seat 0 , the inlet at seat 3 ( the "
           "draw reads the melt backward )",
           total, failed);
   cb_fact(a.scc_indices_of_node[4] == 4 && a.scc_indices_of_node[6] == 4 &&
               a.scc_indices_of_node[10] == 8,
-          "the ring bead owns seats for s04..s06 , the twin for s10+s11",
-          total, failed);
+          "the ring bead owns seats for s04..s06 , the twin for s10+s11", total,
+          failed);
 
   // the partial order : the draw 's own comparison -- the inlet orders
   // before the drain end .
@@ -267,13 +268,12 @@ inline int run_cupelbeads() {
           "the partial order : the inlet orders before the drain end", total,
           failed);
   cb_fact(a.compare_fn()(0, 3),
-          "compare_fn : the inlet orders before the drain end", total,
-          failed);
+          "compare_fn : the inlet orders before the drain end", total, failed);
 
   // the independent brute : the Kosaraju partition + the cross-edge dag .
   cb_fact(cb_kosaraju(cb_rows()) == cb_kernel_partition(a),
-          "the brute : the Kosaraju partition == the kernel 's classes",
-          total, failed);
+          "the brute : the Kosaraju partition == the kernel 's classes", total,
+          failed);
   {
     const std::vector<std::vector<uintlen_t>> rows = cb_rows();
     std::vector<std::pair<uintlen_t, uintlen_t>> brute{};
@@ -292,8 +292,8 @@ inline int run_cupelbeads() {
         kernel.emplace_back(cls, dst);
     std::ranges::sort(kernel);
     cb_fact(brute == kernel,
-            "the brute : the raw cross edges == the condensation DAG",
-            total, failed);
+            "the brute : the raw cross edges == the condensation DAG", total,
+            failed);
   }
 
   // the self-fuzz : LCG samples -- the Kosaraju partition + the drainer +
@@ -422,8 +422,8 @@ inline void tui_cupelbeads_frame(uintlen_t frame, std::string &out) {
     std::string row2 = "       / " + beads + "      /";
     cb_pane(row2, "O = bead , . = speck", out);
     char heat[48];
-    std::snprintf(heat, sizeof(heat), "heat %u C drawn %02u",
-                  unsigned(muffle), unsigned(drawn));
+    std::snprintf(heat, sizeof(heat), "heat %u C drawn %02u", unsigned(muffle),
+                  unsigned(drawn));
     cb_pane("      |  the litharge soaks   |", heat, out);
     cb_pane("       `----------------'  ", "drawn classes soak", out);
   }

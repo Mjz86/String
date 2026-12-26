@@ -45,8 +45,8 @@ inline std::vector<std::vector<uintlen_t>> dl_rows_() noexcept {
 }
 
 inline std::array<const char *, dl_tiles> dl_names_() noexcept {
-  return {"PUSH the trigger", "ARM west",   "ARM east", "GATE the merge",
-          "RUN the straight",  "SERP head",  "SERP tail", "TAIL shadow"};
+  return {"PUSH the trigger", "ARM west",  "ARM east",  "GATE the merge",
+          "RUN the straight", "SERP head", "SERP tail", "TAIL shadow"};
 }
 
 inline traversal_result_t<> dl_board_() noexcept {
@@ -71,8 +71,8 @@ inline std::string dl_num_(std::uint64_t v) noexcept {
 inline void tui_delayline_frame(uintlen_t idx, std::string &out) noexcept;
 
 // the brute : the museum 's own hand-turned kahn + closure scc .
-inline std::vector<uintlen_t> dl_brute_waves_(
-    const std::vector<std::vector<uintlen_t>> &rows) noexcept {
+inline std::vector<uintlen_t>
+dl_brute_waves_(const std::vector<std::vector<uintlen_t>> &rows) noexcept {
   const uintlen_t n = uintlen_t(rows.size());
   std::vector<uintlen_t> indeg(n, 0);
   for (uintlen_t u = 0; u < n; ++u)
@@ -98,8 +98,8 @@ inline std::vector<uintlen_t> dl_brute_waves_(
   return wave;
 }
 
-inline std::vector<uintlen_t> dl_brute_scc_(
-    const std::vector<std::vector<uintlen_t>> &rows) noexcept {
+inline std::vector<uintlen_t>
+dl_brute_scc_(const std::vector<std::vector<uintlen_t>> &rows) noexcept {
   const uintlen_t n = uintlen_t(rows.size());
   std::vector<std::vector<char>> adj(n, std::vector<char>(n, 0));
   for (uintlen_t u = 0; u < n; ++u)
@@ -130,11 +130,11 @@ inline int run_delayline() noexcept {
 
   // the fall order : the settled run , then the -1 tail the cycle blocks .
   {
-    auto [order, waves] = calculate_acyclic_graph_topological_sort_components(g);
+    auto [order, waves] =
+        calculate_acyclic_graph_topological_sort_components(g);
     dl_fact_("the settled order reads PUSH , both ARMs , the GATE , the RUN",
-             order ==
-                 std::vector<uintlen_t>{0, 1, 2, 3, 4, uintlen_t(-1),
-                                        uintlen_t(-1), uintlen_t(-1)},
+             order == std::vector<uintlen_t>{0, 1, 2, 3, 4, uintlen_t(-1),
+                                             uintlen_t(-1), uintlen_t(-1)},
              pass, fail);
     dl_fact_("the scheduler rings four waves ( one per tick of delay )",
              waves == 4, pass, fail);
@@ -166,7 +166,8 @@ inline int run_delayline() noexcept {
                                         wv.get_row_of(3).end()) ==
                      std::vector<uintlen_t>{4},
              pass, fail);
-    auto [seq, wc2] = calculate_acyclic_graph_topological_sort_sequenced_components(g);
+    auto [seq, wc2] =
+        calculate_acyclic_graph_topological_sort_sequenced_components(g);
     dl_fact_("the per-tile sequencer ticks 1,2,2,3,4 then never ( 1-based )",
              std::vector<uintlen_t>(seq.begin(), seq.begin() + 8) ==
                      std::vector<uintlen_t>{1, 2, 2, 3, 4, 0, 0, 0} &&
@@ -183,8 +184,8 @@ inline int run_delayline() noexcept {
     uintlen_t cyclic = 0;
     for (const auto &row : sccs.cyclic_range())
       cyclic += uintlen_t(row.size() == 2);
-    dl_fact_("the cyclic_range gate flags exactly one 2-tile serpent", cyclic == 1,
-             pass, fail);
+    dl_fact_("the cyclic_range gate flags exactly one 2-tile serpent",
+             cyclic == 1, pass, fail);
   }
 
   // the ripple : the impatient clock that walks through the serpent .
@@ -216,38 +217,36 @@ inline int run_delayline() noexcept {
   // the events : the wave entry snapshots , pinned as a stream .
   {
     std::vector<std::string> stream{};
-    const auto [order, waves] =
-        calculate_acyclic_graph_topological_sort_events(
-            g,
-            /*edge_found*/ [](edge_id_t<>, uintlen_t) noexcept { return false; },
-            /*node_found*/ [](uintlen_t, uintlen_t) noexcept { return false; },
-            /*node_entry*/ [](uintlen_t) noexcept { return false; },
-            /*node_exit*/
-            [](uintlen_t, bool) noexcept { return false; },
-            /*edge_remove*/
-            [](edge_id_t<>, uintlen_t) noexcept { return false; },
-            /*wave_entry*/
-            [&stream](uintlen_t w, std::span<const uintlen_t> sp) noexcept {
-              std::string s = "wave ";
-              s += dl_num_(w);
-              s += " :";
-              for (uintlen_t v : sp) {
-                s += " ";
-                s += dl_num_(v);
-              }
-              stream.push_back(s);
-              return false;
-            },
-            /*wave_exit*/
-            [](uintlen_t, std::span<const uintlen_t>, bool) noexcept {
-              return false;
-            });
-    dl_fact_("the event stream rings wave 1:0 , wave 2:1 2 , wave 3:3 , wave 4:4",
-             stream ==
-                 std::vector<std::string>{
-                     "wave 1 : 0", "wave 2 : 1 2", "wave 3 : 3",
-                     "wave 4 : 4"},
-             pass, fail);
+    const auto [order, waves] = calculate_acyclic_graph_topological_sort_events(
+        g,
+        /*edge_found*/ [](edge_id_t<>, uintlen_t) noexcept { return false; },
+        /*node_found*/ [](uintlen_t, uintlen_t) noexcept { return false; },
+        /*node_entry*/ [](uintlen_t) noexcept { return false; },
+        /*node_exit*/
+        [](uintlen_t, bool) noexcept { return false; },
+        /*edge_remove*/
+        [](edge_id_t<>, uintlen_t) noexcept { return false; },
+        /*wave_entry*/
+        [&stream](uintlen_t w, std::span<const uintlen_t> sp) noexcept {
+          std::string s = "wave ";
+          s += dl_num_(w);
+          s += " :";
+          for (uintlen_t v : sp) {
+            s += " ";
+            s += dl_num_(v);
+          }
+          stream.push_back(s);
+          return false;
+        },
+        /*wave_exit*/
+        [](uintlen_t, std::span<const uintlen_t>, bool) noexcept {
+          return false;
+        });
+    dl_fact_(
+        "the event stream rings wave 1:0 , wave 2:1 2 , wave 3:3 , wave 4:4",
+        stream == std::vector<std::string>{"wave 1 : 0", "wave 2 : 1 2",
+                                           "wave 3 : 3", "wave 4 : 4"},
+        pass, fail);
     (void)order;
     (void)waves;
   }
@@ -273,8 +272,8 @@ inline int run_delayline() noexcept {
       ++fz;
       bool waves_ok = wc <= n; // the sequencer 's waves ring 1-based
       for (uintlen_t v = 0; v < n; ++v)
-        waves_ok = waves_ok &&
-                   seq[v] == (bw[v] == uintlen_t(-1) ? 0 : bw[v] + 1);
+        waves_ok =
+            waves_ok && seq[v] == (bw[v] == uintlen_t(-1) ? 0 : bw[v] + 1);
       if (!waves_ok)
         ++fz_fail;
       auto [sccs, comp] =
@@ -314,7 +313,7 @@ inline int run_delayline() noexcept {
           calculate_acyclic_graph_topological_sort_components(graph);
       ++fz;
       std::vector<uintlen_t> pos(n, uintlen_t(-1)); // order holds the NODE
-      for (uintlen_t p = 0; p < n; ++p) // per position -- invert it
+      for (uintlen_t p = 0; p < n; ++p)             // per position -- invert it
         if (order_v[p] != uintlen_t(-1))
           pos[order_v[p]] = p;
       bool topo_ok = true;
@@ -323,8 +322,8 @@ inline int run_delayline() noexcept {
           if (pos[u] != uintlen_t(-1) && pos[v] != uintlen_t(-1))
             topo_ok = topo_ok && pos[u] < pos[v];
       for (uintlen_t v = 0; v < n; ++v)
-        topo_ok = topo_ok &&
-                  ((bw[v] == uintlen_t(-1)) == (pos[v] == uintlen_t(-1)));
+        topo_ok =
+            topo_ok && ((bw[v] == uintlen_t(-1)) == (pos[v] == uintlen_t(-1)));
       if (!topo_ok || waves_v != wc)
         ++fz_fail;
     }
@@ -405,8 +404,8 @@ inline void tui_delayline_frame(uintlen_t idx, std::string &out) noexcept {
                                 : "VERDICT";
   rows[0] = "DELAYLINE == the museum 's domino delay line";
   rows[1] = "a push , a fork , a gate , a serpent that never settles";
-  rows[2] = std::string("act: ") + act + "  the brass timer : tick " +
-            dl_num_(sweep);
+  rows[2] =
+      std::string("act: ") + act + "  the brass timer : tick " + dl_num_(sweep);
 
   rows[3] = "+---- THE BOARD ( T = topples ) ----------------------------+";
   for (uintlen_t d = 0; d < dl_tiles; ++d) {
@@ -422,11 +421,11 @@ inline void tui_delayline_frame(uintlen_t idx, std::string &out) noexcept {
     ln += settled ? (fallen ? "FALLEN  \\_"
                             : (falling ? "FALLING \\ " : "STANDING |"))
                   : (d == 5 || d == 6 ? (idx & 1 ? "SPINNING /" : "SPINNING \\")
-                                       : "WAITING |");
+                                      : "WAITING |");
     while (ln.size() < 58)
       ln += " ";
     ln += settled ? "delay " + dl_num_(bw[d] + 1) + " ticks"
-                 : (d == 5 || d == 6 ? "delay NEVER" : "blocked");
+                  : (d == 5 || d == 6 ? "delay NEVER" : "blocked");
     rows[4 + d] = ln;
   }
   rows[12] = "+---- THE WIRE MAP --------------------------------------------+";
@@ -440,15 +439,14 @@ inline void tui_delayline_frame(uintlen_t idx, std::string &out) noexcept {
     ln += " : ";
     for (uintlen_t d = 0; d < dl_tiles; ++d) {
       const bool settled = bw[d] != uintlen_t(-1);
-      ln += settled
-               ? (bw[d] < t ? 'o' : (bw[d] == t ? 'X' : '.'))
-               : ((d == 5 || d == 6) ? '~' : '?');
+      ln += settled ? (bw[d] < t ? 'o' : (bw[d] == t ? 'X' : '.'))
+                    : ((d == 5 || d == 6) ? '~' : '?');
     }
     ln += "   ( X = falls now , o = fallen , ~ = spins )";
     rows[17 + t] = ln;
   }
   rows[21] = " the settled run rings " + dl_num_(waves) +
-              " waves ; the serpent rings forever";
+             " waves ; the serpent rings forever";
   rows[22] = " the SCC sweep names the serpent { SERP_h , SERP_t }";
   rows[23] = " plaque 7 of the museum of small machines -- [frame " +
              dl_num_(idx) + "/12]";

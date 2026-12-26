@@ -28,8 +28,8 @@ SOFTWARE.
 // the same flyway ) . the gates merge their winds to SAGE , the fog gates
 // ( the uninit barriers ) hold their seats , and the criterion says the
 // sweep and the oracle agree on ONE sky .
-#include "../../../../ssa_linear_analysis.hpp"
 #include "../../../../search_breadth_first.hpp"
+#include "../../../../ssa_linear_analysis.hpp"
 
 namespace mjz::graph_ns::test_ns {
 
@@ -78,19 +78,17 @@ inline std::vector<std::vector<uintlen_t>> fw_legs() {
 inline std::vector<fw_def_t> fw_seeds() {
   std::vector<fw_def_t> seeds(fw_lakes);
   seeds[0] = fw_def_t::make_impure();
-  const fw_op_t winds[6] = {fw_op_t::value_alias_op,
-                             fw_op_t::select_merge_op,
-                             fw_op_t::mul_by_nonconst_op,
-                             fw_op_t::args_only_added_op,
-                             fw_op_t::args_mult_by_consts_op,
-                             fw_op_t::linear_transformation_op};
+  const fw_op_t winds[6] = {
+      fw_op_t::value_alias_op,         fw_op_t::select_merge_op,
+      fw_op_t::mul_by_nonconst_op,     fw_op_t::args_only_added_op,
+      fw_op_t::args_mult_by_consts_op, fw_op_t::linear_transformation_op};
   for (uintlen_t w = 1; w < 12; ++w)
-    seeds[size_t(w)] =
-        fw_def_t::make_def(fw_def_t::invalid_target, winds[size_t((w - 1) % 6)]);
-  seeds[12] = fw_def_t::make_def(fw_def_t::invalid_target,
-                                 fw_op_t::args_only_added_op);
-  seeds[13] = fw_def_t::make_def(fw_def_t::invalid_target,
-                                 fw_op_t::select_merge_op);
+    seeds[size_t(w)] = fw_def_t::make_def(fw_def_t::invalid_target,
+                                          winds[size_t((w - 1) % 6)]);
+  seeds[12] =
+      fw_def_t::make_def(fw_def_t::invalid_target, fw_op_t::args_only_added_op);
+  seeds[13] =
+      fw_def_t::make_def(fw_def_t::invalid_target, fw_op_t::select_merge_op);
   return seeds;
 }
 
@@ -102,7 +100,9 @@ inline fw_forest_t fw_downstream() {
   return make_basic_forest<version_t{}>(fw_legs());
 }
 
-inline fw_draft_t fw_sky() { return fw_draft_t::make(fw_upstream(), fw_seeds()); }
+inline fw_draft_t fw_sky() {
+  return fw_draft_t::make(fw_upstream(), fw_seeds());
+}
 
 // the wave : the breadth-first legs from the nursery
 inline std::pair<std::vector<uintlen_t>, uintlen_t> fw_wave() {
@@ -140,15 +140,14 @@ inline int run_flywaygate() {
   const uintlen_t seen = packed % 100;
 
   // THE CRITERION : one sky over the flyway
-  fw_fact(fw_draft_t::make_oracle(args, seeds).analysis_of_def ==
-              r.analysis_of_def,
-          "THE CRITERION : sweep == oracle over the whole flyway", total,
-          failed);
+  fw_fact(
+      fw_draft_t::make_oracle(args, seeds).analysis_of_def == r.analysis_of_def,
+      "THE CRITERION : sweep == oracle over the whole flyway", total, failed);
 
   // the wave : six legs , twelve lakes seen
   fw_fact(maxlvl == 6 && seen == 12,
-          "the wave : the front takes 6 legs and sees the 12 live lakes",
-          total, failed);
+          "the wave : the front takes 6 legs and sees the 12 live lakes", total,
+          failed);
   bool leg2 = true;
   for (uintlen_t w = 1; w <= 3; ++w)
     leg2 = leg2 && level[size_t(w)] == 2;
@@ -167,7 +166,8 @@ inline int run_flywaygate() {
     fw_fact(misses == 2 && missed.size() == 2 && missed[0] == 12 &&
                 missed[1] == 13,
             "for_each_unreachable_block : the wave misses the two lost lakes "
-            "w12 + w13", total, failed);
+            "w12 + w13",
+            total, failed);
   }
   fw_fact(r.analysis_of_def[12].op() == fw_op_t::impure_or_constlike_op &&
               !r.analysis_of_def[12].has_target(),
@@ -257,7 +257,8 @@ inline int run_flywaygate() {
         const uintlen_t outc = uintlen_t(next() % 3);
         for (uintlen_t k{}; k < outc; ++k) {
           const uintlen_t v = w + 1 + uintlen_t(next() % (n - w - 1));
-          if (std::ranges::find(legs[size_t(w)], v) == std::ranges::end(legs[size_t(w)]))
+          if (std::ranges::find(legs[size_t(w)], v) ==
+              std::ranges::end(legs[size_t(w)]))
             legs[size_t(w)].push_back(v);
         }
       }
@@ -269,8 +270,8 @@ inline int run_flywaygate() {
       std::vector<fw_def_t> fseeds(n);
       fseeds[0] = fw_def_t::make_impure();
       for (uintlen_t w = 1; w < n; ++w)
-        fseeds[size_t(w)] = fw_def_t::make_def(fw_def_t::invalid_target,
-                                               fw_op_t(next() % 8));
+        fseeds[size_t(w)] =
+            fw_def_t::make_def(fw_def_t::invalid_target, fw_op_t(next() % 8));
       const auto fargs = make_basic_forest<version_t{}>(rows);
       const fw_draft_t sweep = fw_draft_t::make(fargs, fseeds);
       const fw_draft_t oracle = fw_draft_t::make_oracle(fargs, fseeds);
@@ -334,8 +335,8 @@ inline int run_flywaygate() {
       if (kmiss != bmiss)
         ++fails;
     }
-    std::printf("flywaygate self-fuzz: %u checks, %u fails\n",
-                unsigned(checks), unsigned(fails));
+    std::printf("flywaygate self-fuzz: %u checks, %u fails\n", unsigned(checks),
+                unsigned(fails));
     if (fails)
       ++failed;
   }
@@ -360,14 +361,22 @@ inline constexpr uintlen_t fw_frames = 12;
 
 inline const char *fw_wind_name(fw_op_t o) {
   switch (o) {
-  case fw_op_t::impure_or_constlike_op: return "ASH ";
-  case fw_op_t::args_only_added_op: return "SUM ";
-  case fw_op_t::args_mult_by_consts_op: return "MUL ";
-  case fw_op_t::linear_transformation_op: return "LIN ";
-  case fw_op_t::value_alias_op: return "CPY ";
-  case fw_op_t::select_merge_op: return "SEL ";
-  case fw_op_t::mul_by_nonconst_op: return "POL ";
-  case fw_op_t::general_pure_function_op: return "SAGE";
+  case fw_op_t::impure_or_constlike_op:
+    return "ASH ";
+  case fw_op_t::args_only_added_op:
+    return "SUM ";
+  case fw_op_t::args_mult_by_consts_op:
+    return "MUL ";
+  case fw_op_t::linear_transformation_op:
+    return "LIN ";
+  case fw_op_t::value_alias_op:
+    return "CPY ";
+  case fw_op_t::select_merge_op:
+    return "SEL ";
+  case fw_op_t::mul_by_nonconst_op:
+    return "POL ";
+  case fw_op_t::general_pure_function_op:
+    return "SAGE";
   }
   return "????";
 }
@@ -378,9 +387,8 @@ inline void tui_flywaygate_frame(uintlen_t frame, std::string &out) {
   const fw_draft_t r = fw_sky();
   const auto [level, packed] = fw_wave();
   const uintlen_t front = frame / 2 + 1;
-  fw_pane("FLYWAYGATE -- the migration gates", "the front: leg " +
-                                                   std::to_string(unsigned(front)),
-          out);
+  fw_pane("FLYWAYGATE -- the migration gates",
+          "the front: leg " + std::to_string(unsigned(front)), out);
   fw_pane("the wave rides the BFS legs", "the winds ride the ladder", out);
   fw_pane("", "", out);
   // the delta map , the front sweeping leg by leg
@@ -410,8 +418,9 @@ inline void tui_flywaygate_frame(uintlen_t frame, std::string &out) {
     fw_pane("          \\  /", "the wave tops at 6", out);
     std::snprintf(line, sizeof(line), "        %s  the winter ground", tok[11]);
     fw_pane(line, "criterion: sweep == oracle", out);
-    std::snprintf(line, sizeof(line), "   %s %s  the lost lakes ( never reached )",
-                  tok[12], tok[13]);
+    std::snprintf(line, sizeof(line),
+                  "   %s %s  the lost lakes ( never reached )", tok[12],
+                  tok[13]);
     fw_pane(line, "count: 5 winds re-dyed", out);
   }
   fw_pane("", "", out);

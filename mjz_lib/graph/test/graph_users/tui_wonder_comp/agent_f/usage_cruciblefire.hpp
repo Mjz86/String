@@ -58,25 +58,25 @@ inline std::vector<std::vector<uintlen_t>> cf_rows() {
 inline std::vector<cf_def_t> cf_seeds() {
   std::vector<cf_def_t> seeds(cf_charges);
   seeds[0] = cf_def_t::make_impure();
-  seeds[1] = cf_def_t::make_def(cf_def_t::invalid_target,
-                                cf_op_t::args_only_added_op);
+  seeds[1] =
+      cf_def_t::make_def(cf_def_t::invalid_target, cf_op_t::args_only_added_op);
   seeds[2] = cf_def_t::make_def(cf_def_t::invalid_target,
                                 cf_op_t::args_mult_by_consts_op);
-  seeds[3] = cf_def_t::make_def(cf_def_t::invalid_target,
-                                cf_op_t::select_merge_op);
+  seeds[3] =
+      cf_def_t::make_def(cf_def_t::invalid_target, cf_op_t::select_merge_op);
   seeds[4] = cf_def_t::make_value_alias(1);
   seeds[5] = cf_def_t::make_const(7);
-  seeds[6] = cf_def_t::make_def(cf_def_t::invalid_target,
-                                cf_op_t::args_only_added_op);
-  seeds[7] = cf_def_t::make_def(cf_def_t::invalid_target,
-                                cf_op_t::mul_by_nonconst_op);
+  seeds[6] =
+      cf_def_t::make_def(cf_def_t::invalid_target, cf_op_t::args_only_added_op);
+  seeds[7] =
+      cf_def_t::make_def(cf_def_t::invalid_target, cf_op_t::mul_by_nonconst_op);
   seeds[8] = cf_def_t::make_uninitialized();
   seeds[9] = cf_def_t::make_def(cf_def_t::invalid_target,
                                 cf_op_t::linear_transformation_op);
-  seeds[10] = cf_def_t::make_def(cf_def_t::invalid_target,
-                                cf_op_t::args_only_added_op);
-  seeds[11] = cf_def_t::make_def(cf_def_t::invalid_target,
-                                 cf_op_t::args_only_added_op);
+  seeds[10] =
+      cf_def_t::make_def(cf_def_t::invalid_target, cf_op_t::args_only_added_op);
+  seeds[11] =
+      cf_def_t::make_def(cf_def_t::invalid_target, cf_op_t::args_only_added_op);
   return seeds;
 }
 
@@ -84,7 +84,9 @@ inline cf_forest_t cf_forest() {
   return make_basic_forest<version_t{}>(cf_rows());
 }
 
-inline cf_draft_t cf_melt() { return cf_draft_t::make(cf_forest(), cf_seeds()); }
+inline cf_draft_t cf_melt() {
+  return cf_draft_t::make(cf_forest(), cf_seeds());
+}
 
 // the assay 's grade names for the lattice words .
 inline const char *cf_grade(uintlen_t op) noexcept {
@@ -197,10 +199,9 @@ inline int run_cruciblefire() {
   cf_fact(r.analysis_of_def[3].op() == cf_op_t::general_pure_function_op,
           "c03 the MELD seed folds to BLACK ( the join of BRASS + TOOL )",
           total, failed);
-  cf_fact(r.analysis_of_def[4].is_alias() &&
-              r.analysis_of_def[4].target() == 1,
-          "c04 the pure pour stays the copy of c01 ( POUR , target 1 )",
-          total, failed);
+  cf_fact(r.analysis_of_def[4].is_alias() && r.analysis_of_def[4].target() == 1,
+          "c04 the pure pour stays the copy of c01 ( POUR , target 1 )", total,
+          failed);
   cf_fact(r.analysis_of_def[7].op() == cf_op_t::mul_by_nonconst_op,
           "c07 the WILD charge keeps its word ( its own floor blocks the "
           "band -- the depth gate )",
@@ -229,16 +230,14 @@ inline int run_cruciblefire() {
   // brute agree on ONE image of the melt .
   cf_fact(cf_draft_t::make_oracle(cf_forest(), cf_seeds()).analysis_of_def ==
               r.analysis_of_def,
-          "the criterion : make ( ) == make_oracle ( ) on the crucible",
-          total, failed);
-  cf_fact(cf_brute_words(cf_draft_t::make_copy_targets(cf_forest(),
-                                                       cf_seeds())) ==
-              r.analysis_of_def,
+          "the criterion : make ( ) == make_oracle ( ) on the crucible", total,
+          failed);
+  cf_fact(cf_brute_words(cf_draft_t::make_copy_targets(
+              cf_forest(), cf_seeds())) == r.analysis_of_def,
           "the brute : the naive closure fixpoint stills at the same melt",
           total, failed);
   {
-    cf_draft_t staged =
-        cf_draft_t::make_copy_targets(cf_forest(), cf_seeds());
+    cf_draft_t staged = cf_draft_t::make_copy_targets(cf_forest(), cf_seeds());
     const std::vector<cf_def_t> pre = staged.analysis_of_def;
     const uintlen_t sc = staged.update_operations();
     cf_draft_t oracle_copy =
@@ -282,8 +281,8 @@ inline int run_cruciblefire() {
         if (!d)
           seeds[size_t(d)] = cf_def_t::make_impure();
         else if (roll < 10)
-          seeds[size_t(d)] = cf_def_t::make_def(
-              cf_def_t::invalid_target, cf_op_t(roll % 8));
+          seeds[size_t(d)] =
+              cf_def_t::make_def(cf_def_t::invalid_target, cf_op_t(roll % 8));
         else if (roll < 13 && !rows[size_t(d)].empty())
           seeds[size_t(d)] =
               cf_def_t::make_value_alias(rows[size_t(d)].front());
@@ -301,8 +300,7 @@ inline int run_cruciblefire() {
         continue;
       }
       ++checks;
-      if (cf_brute_words(
-              cf_draft_t::make_copy_targets(args, seeds)) !=
+      if (cf_brute_words(cf_draft_t::make_copy_targets(args, seeds)) !=
           sweep.analysis_of_def)
         ++fails;
       cf_draft_t staged = cf_draft_t::make_copy_targets(args, seeds);
@@ -353,8 +351,8 @@ inline void tui_cruciblefire_frame(uintlen_t frame, std::string &out) {
   char buf[64];
 
   cf_pane("CRUCIBLEFIRE -- the alloy crucible", "the melt clock", out);
-  std::snprintf(buf, sizeof(buf), "T+%02u:00  heat %u C",
-                 unsigned(frame), unsigned(heat));
+  std::snprintf(buf, sizeof(buf), "T+%02u:00  heat %u C", unsigned(frame),
+                unsigned(heat));
   cf_pane("the charge floor: 12 charges", buf, out);
 
   for (uintlen_t d = 0; d < cf_charges; ++d) {
@@ -365,10 +363,14 @@ inline void tui_cruciblefire_frame(uintlen_t frame, std::string &out) {
     char right[48];
     std::snprintf(left, sizeof(left), "%sc%02u %-5s %s",
                   d == frame % 12 ? ">" : " ", unsigned(d), cf_grade(op),
-                  !depth ? "frozen" : molten ? "molten" : "solid ");
+                  !depth   ? "frozen"
+                  : molten ? "molten"
+                           : "solid ");
     std::snprintf(right, sizeof(right), "d%u word %u %s", unsigned(depth),
                   unsigned(op),
-                  !depth ? "cold" : molten ? "oozing" : "waiting");
+                  !depth   ? "cold"
+                  : molten ? "oozing"
+                           : "waiting");
     cf_pane(left, right, out);
   }
 

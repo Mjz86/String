@@ -44,9 +44,9 @@ inline std::vector<std::vector<uintlen_t>> sw_rows_() noexcept {
 }
 
 inline std::array<const char *, sw_stages> sw_names_() noexcept {
-  return {"FETCH the crank",    "DECODE the wheel",  "TAKEN the west arm",
-          "SKIP the east arm",  "LOOPHD the head",   "BODY the body",
-          "RAISE the arm",      "LOWER the rest",    "HALT the tray",
+  return {"FETCH the crank",   "DECODE the wheel", "TAKEN the west arm",
+          "SKIP the east arm", "LOOPHD the head",  "BODY the body",
+          "RAISE the arm",     "LOWER the rest",   "HALT the tray",
           "GHOST offstage"};
 }
 
@@ -73,8 +73,9 @@ inline void tui_semaphoreworks_frame(uintlen_t idx, std::string &out) noexcept;
 
 // the brute : the museum 's own dom dataflow ( bitset iteration ) over
 // either direction of the same tower .
-inline std::vector<uintlen_t> sw_brute_idoms_(
-    const std::vector<std::vector<uintlen_t>> &rows, uintlen_t entry) noexcept {
+inline std::vector<uintlen_t>
+sw_brute_idoms_(const std::vector<std::vector<uintlen_t>> &rows,
+                uintlen_t entry) noexcept {
   const uintlen_t n = uintlen_t(rows.size());
   std::vector<std::vector<uintlen_t>> preds(n);
   for (uintlen_t u = 0; u < n; ++u)
@@ -155,12 +156,13 @@ inline std::vector<uintlen_t> sw_brute_idoms_(
 
 // the brute frontier : X in DF( Y ) iff Y dominates a pred of X and Y does
 // not STRICTLY dominate X ( unreachable nodes dominate only themselves ) .
-inline std::vector<std::vector<uintlen_t>> sw_brute_df_(
-    const std::vector<std::vector<uintlen_t>> &rows,
-    const std::vector<uintlen_t> &idoms) noexcept {
+inline std::vector<std::vector<uintlen_t>>
+sw_brute_df_(const std::vector<std::vector<uintlen_t>> &rows,
+             const std::vector<uintlen_t> &idoms) noexcept {
   const uintlen_t n = uintlen_t(rows.size());
-  std::vector<std::vector<char>> dom(n, std::vector<char>(n, 0)); // dom[ y ][ x ]
-  for (uintlen_t v = 0; v < n; ++v) {                              // = y dominates x
+  std::vector<std::vector<char>> dom(n,
+                                     std::vector<char>(n, 0)); // dom[ y ][ x ]
+  for (uintlen_t v = 0; v < n; ++v) { // = y dominates x
     std::vector<uintlen_t> chain{v};
     uintlen_t at = v;
     while (idoms[at] != uintlen_t(-1) && idoms[at] != at) {
@@ -201,18 +203,20 @@ inline int run_semaphoreworks() noexcept {
       std::views::iota(uintlen_t{}, uintlen_t(1)), g);
   const auto pdoms = calculate_post_dominators_from_exits<version_t{}>(
       std::views::iota(uintlen_t(8), uintlen_t(9)), g);
-  const auto df = calculate_dominance_frontiers_given_dominators(
-      idoms, g.make_inv());
+  const auto df =
+      calculate_dominance_frontiers_given_dominators(idoms, g.make_inv());
   const auto idf = calculate_inverse_dominance_frontiers_given_dominators(
       idoms, g.make_inv());
 
   // the dominator ladder : the stations every signal must pass .
   {
-    const std::vector<uintlen_t> want = {0, 0, 1, 1, 1, 4, 5, 6, 7, uintlen_t(-1)};
+    const std::vector<uintlen_t> want = {0, 0, 1, 1, 1,
+                                         4, 5, 6, 7, uintlen_t(-1)};
     sw_fact_("the ladder pins FETCH<DECODE<ARMS<HEAD<BODY<RAISE<LOWER<HALT",
              idoms == want, pass, fail);
-    sw_fact_("DECODE dominates the loop head ( the branch sits above the loop )",
-             idoms[4] == 1, pass, fail);
+    sw_fact_(
+        "DECODE dominates the loop head ( the branch sits above the loop )",
+        idoms[4] == 1, pass, fail);
     sw_fact_("the loop head dominates the body and the arm",
              idoms[5] == 4 && idoms[6] == 5, pass, fail);
     bool fetch_all = true;
@@ -222,8 +226,8 @@ inline int run_semaphoreworks() noexcept {
         at = idoms[at];
       fetch_all = fetch_all && at == 0;
     }
-    sw_fact_("FETCH dominates every live stage of the tower", fetch_all,
-             pass, fail);
+    sw_fact_("FETCH dominates every live stage of the tower", fetch_all, pass,
+             fail);
     sw_fact_("the GHOST stage answers the -1 ( the unreachable seat )",
              idoms[9] == uintlen_t(-1), pass, fail);
   }
@@ -397,8 +401,8 @@ inline void tui_semaphoreworks_frame(uintlen_t idx, std::string &out) noexcept {
   const auto names = sw_names_();
   const auto idoms = calculate_dominators_from_entries<version_t{}>(
       std::views::iota(uintlen_t{}, uintlen_t(1)), g);
-  const auto df = calculate_dominance_frontiers_given_dominators(
-      idoms, g.make_inv());
+  const auto df =
+      calculate_dominance_frontiers_given_dominators(idoms, g.make_inv());
   std::array<std::string, 24> rows{};
 
   const uintlen_t walk = idx < 9 ? idx : 8; // the signal 's seat
@@ -411,8 +415,8 @@ inline void tui_semaphoreworks_frame(uintlen_t idx, std::string &out) noexcept {
                                 : "VERDICT";
   rows[0] = "SEMWORKS == the museum 's semaphore cpu";
   rows[1] = "nine brass stages , one ghost , flags that must merge";
-  rows[2] = std::string("act: ") + act + "   signal at : " +
-            sw_num_(walk) + " ( " + names[walk] + " )";
+  rows[2] = std::string("act: ") + act + "   signal at : " + sw_num_(walk) +
+            " ( " + names[walk] + " )";
   rows[3] = "+---- THE TOWER ( idom = the station above ) ---------------+";
   for (uintlen_t d = 0; d < sw_stages; ++d) {
     std::string ln = " ";
@@ -437,9 +441,9 @@ inline void tui_semaphoreworks_frame(uintlen_t idx, std::string &out) noexcept {
   rows[14] = "+---- THE PHI LADDER ( dominance frontiers ) ------------------+";
   {
     static const uintlen_t who[5] = {2, 3, 4, 5, 6};
-    static const char *const note[5] = {
-        "the west arm", "the east arm", "the header quirk",
-        "the loop body", "the backedge"};
+    static const char *const note[5] = {"the west arm", "the east arm",
+                                        "the header quirk", "the loop body",
+                                        "the backedge"};
     for (uintlen_t k = 0; k < 5; ++k) {
       const uintlen_t d = who[k];
       std::string ln = " DF(";

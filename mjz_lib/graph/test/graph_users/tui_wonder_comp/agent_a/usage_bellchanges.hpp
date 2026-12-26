@@ -27,8 +27,8 @@ SOFTWARE.
 // its inversions + 1 -- the bubble distance from rounds ) , the Gaussian
 // ring curve 1 3 5 6 5 3 1 , the hunt chain down to 4321 , and the tower
 // rings as ONE component ( the SCC seat ) .
-#include "../../../../search_breadth_first.hpp"
 #include "../../../../scc.hpp"
+#include "../../../../search_breadth_first.hpp"
 
 #include <array>
 
@@ -87,8 +87,7 @@ inline bc_forest_t bc_tower() {
 // THE INDEPENDENT RING ORACLE : the author 's own BFS queue -- no kernel ,
 // no CSR , the plain queue over the plain rows .
 inline std::pair<std::vector<uintlen_t>, std::vector<uintlen_t>>
-bc_brute_bfs(const std::vector<std::vector<uintlen_t>> &rows,
-             uintlen_t entry) {
+bc_brute_bfs(const std::vector<std::vector<uintlen_t>> &rows, uintlen_t entry) {
   const uintlen_t n = uintlen_t(rows.size());
   std::vector<uintlen_t> level(n, 0), par(n, uintlen_t(-1));
   std::vector<uintlen_t> que{};
@@ -141,8 +140,9 @@ inline int run_bellchanges() {
           back = back || w == u;
         mirror = mirror && back;
       }
-    bc_fact(mirror, "the mirror law : every arc rides both ways ( the swaps "
-                     "are their own inverses )",
+    bc_fact(mirror,
+            "the mirror law : every arc rides both ways ( the swaps "
+            "are their own inverses )",
             total, failed);
   }
 
@@ -168,8 +168,8 @@ inline int run_bellchanges() {
     uintlen_t ring[16]{};
     for (uintlen_t i{}; i < 24; ++i)
       ring[level[i]]++;
-    bool curve = ring[1] == 1 && ring[2] == 3 && ring[3] == 5 &&
-                 ring[4] == 6 && ring[5] == 5 && ring[6] == 3 && ring[7] == 1;
+    bool curve = ring[1] == 1 && ring[2] == 3 && ring[3] == 5 && ring[4] == 6 &&
+                 ring[5] == 5 && ring[6] == 3 && ring[7] == 1;
     for (uintlen_t l = 8; l < 16; ++l)
       curve = curve && !ring[l];
     bc_fact(curve,
@@ -200,9 +200,9 @@ inline int run_bellchanges() {
     bool parent_law = true;
     for (uintlen_t i{}; i < 24; ++i)
       if (i)
-        parent_law = parent_law && level[par[i]] + 1 == level[i] &&
-                     bc_inversions(p[size_t(par[i])]) + 1 ==
-                         bc_inversions(p[size_t(i)]);
+        parent_law =
+            parent_law && level[par[i]] + 1 == level[i] &&
+            bc_inversions(p[size_t(par[i])]) + 1 == bc_inversions(p[size_t(i)]);
     bc_fact(parent_law,
             "the parent law : every change 's parent sits one ring lower and "
             "one inversion lighter",
@@ -223,9 +223,9 @@ inline int run_bellchanges() {
   // the unreachable seat + the SCC seat
   {
     uintlen_t unreachable{};
-    const uintlen_t found = for_each_unreachable_block(
-        tower, std::vector<uintlen_t>{0},
-        [&](uintlen_t) noexcept { unreachable++; });
+    const uintlen_t found =
+        for_each_unreachable_block(tower, std::vector<uintlen_t>{0},
+                                   [&](uintlen_t) noexcept { unreachable++; });
     bc_fact(found == 0 && unreachable == 0,
             "for_each_unreachable_block finds none : the rounds reach every "
             "change",
@@ -257,8 +257,9 @@ inline int run_bellchanges() {
     bool same = true;
     for (uintlen_t i{}; i < 24; ++i)
       same = same && blevel[i] == level[i] && bpar[i] == par[i];
-    bc_fact(same, "the brute BFS queue rings the same levels + the same "
-                  "parents for all 24",
+    bc_fact(same,
+            "the brute BFS queue rings the same levels + the same "
+            "parents for all 24",
             total, failed);
   }
 
@@ -352,8 +353,8 @@ inline int run_bellchanges() {
         std::vector<uintlen_t> lv(n, 0), od(n, 0), pa(n, 0);
         const auto g = calculate_breadth_first_levels_and_parent(
             std::span(lv), std::span(od), std::span(pa), f,
-            std::vector<uintlen_t>{entry}, dummy_lambda_t{},
-            dummy_lambda_t{}, dummy_lambda_t{});
+            std::vector<uintlen_t>{entry}, dummy_lambda_t{}, dummy_lambda_t{},
+            dummy_lambda_t{});
         const auto [blevel, bpar] = bc_brute_bfs(crows, entry);
         ++checks;
         uintlen_t brute_reached{};
@@ -364,7 +365,8 @@ inline int run_bellchanges() {
           same = same && blevel[i] == lv[i];
         for (uintlen_t i{}; i < n; ++i)
           if (blevel[i] && i != entry)
-            same = same && (bpar[i] == pa[i] || blevel[bpar[i]] + 1 == blevel[i]);
+            same =
+                same && (bpar[i] == pa[i] || blevel[bpar[i]] + 1 == blevel[i]);
         if (!same)
           ++fails;
         ++checks;
@@ -419,8 +421,9 @@ inline void tui_bellchanges_frame(uintlen_t frame, std::string &out) {
       std::span(level), std::span(order), std::span(par), tower,
       std::vector<uintlen_t>{0}, e_cb, t_cb, v_cb);
 
-  bc_line(out, "+----------------------------------------------------------------"
-              "----------+");
+  bc_line(out,
+          "+----------------------------------------------------------------"
+          "----------+");
   bc_line(out, "THE BELL TOWER -- four bells ring the changes of the extent");
   const char *story[12] = {
       "the tower: treble 1, second 2, third 3, tenor 4 ring rounds 1234",
@@ -500,8 +503,8 @@ inline void tui_bellchanges_frame(uintlen_t frame, std::string &out) {
       chain.push_back(at);
     for (uintlen_t i = chain.size(); i-- > 0;) {
       const uintlen_t c = chain[i];
-      std::string line = "   " + bc_name(p[size_t(c)]) + "  ring " +
-                         std::to_string(level[c]);
+      std::string line =
+          "   " + bc_name(p[size_t(c)]) + "  ring " + std::to_string(level[c]);
       if (i)
         line += "   swap -> " + bc_name(p[size_t(chain[i - 1])]);
       bc_line(out, line);
@@ -558,7 +561,7 @@ inline void tui_bellchanges_frame(uintlen_t frame, std::string &out) {
     }
   }
   bc_line(out, " [the bell tower] frame " + std::to_string(frame + 1) +
-               "/12 | agent_a | THE CLOCKWORK ORRERY | project 2/4");
+                   "/12 | agent_a | THE CLOCKWORK ORRERY | project 2/4");
 }
 
 } // namespace mjz::graph_ns::test_ns

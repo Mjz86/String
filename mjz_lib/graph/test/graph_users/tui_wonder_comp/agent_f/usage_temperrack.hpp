@@ -62,20 +62,20 @@ inline tr_forest_t tr_rack() {
 inline tr_forest_t tr_preds(const tr_forest_t &g) { return g.make_inv(); }
 
 inline std::vector<uintlen_t> tr_idoms(const tr_forest_t &g,
-                                        const tr_forest_t &preds) {
-  return calculate_dominators_from_entry<version_t{}>(uintlen_t(0), g,
-                                                      preds);
+                                       const tr_forest_t &preds) {
+  return calculate_dominators_from_entry<version_t{}>(uintlen_t(0), g, preds);
 }
 
-inline std::vector<uintlen_t> tr_depths_of(const std::vector<uintlen_t> &idoms) {
+inline std::vector<uintlen_t>
+tr_depths_of(const std::vector<uintlen_t> &idoms) {
   std::vector<uintlen_t> depth(idoms.size(), uintlen_t());
   calculate_depth_given_immediate_dominators<version_t{}>(
       std::span<uintlen_t>(depth), std::span<const uintlen_t>(idoms));
   return depth;
 }
 
-inline std::vector<std::vector<uintlen_t>> tr_pred_rows(
-    const std::vector<std::vector<uintlen_t>> &rows) noexcept {
+inline std::vector<std::vector<uintlen_t>>
+tr_pred_rows(const std::vector<std::vector<uintlen_t>> &rows) noexcept {
   const uintlen_t n = uintlen_t(rows.size());
   std::vector<std::vector<uintlen_t>> preds(n);
   for (uintlen_t v{}; v < n; ++v)
@@ -86,8 +86,8 @@ inline std::vector<std::vector<uintlen_t>> tr_pred_rows(
 
 // the independent brute : Cooper-Harvey-Kennedy -- the reverse
 // post-order , the pred intersections , iterated to the still point .
-inline std::vector<uintlen_t> tr_brute_idoms(
-    const std::vector<std::vector<uintlen_t>> &rows) noexcept {
+inline std::vector<uintlen_t>
+tr_brute_idoms(const std::vector<std::vector<uintlen_t>> &rows) noexcept {
   const uintlen_t n = uintlen_t(rows.size());
   const std::vector<std::vector<uintlen_t>> preds = tr_pred_rows(rows);
   // the reverse post-order from the entry over the successors .
@@ -159,9 +159,9 @@ inline std::vector<uintlen_t> tr_brute_idoms(
 // the independent brute : the classic natural loops -- every back edge
 // ( an edge into a dominator ) names a header , the body is the reverse
 // reach that avoids the header , the unions group per header .
-inline std::vector<std::pair<uintlen_t, std::vector<uintlen_t>>> tr_brute_loops(
-    const std::vector<std::vector<uintlen_t>> &rows,
-    const std::vector<uintlen_t> &idoms) noexcept {
+inline std::vector<std::pair<uintlen_t, std::vector<uintlen_t>>>
+tr_brute_loops(const std::vector<std::vector<uintlen_t>> &rows,
+               const std::vector<uintlen_t> &idoms) noexcept {
   const uintlen_t n = uintlen_t(rows.size());
   const std::vector<std::vector<uintlen_t>> preds = tr_pred_rows(rows);
   auto dominates = [&idoms](uintlen_t h, uintlen_t u) noexcept {
@@ -229,8 +229,9 @@ inline int run_temperrack() {
   const auto intervals =
       calculate_dominance_intervals_given_dominators_and_forest<version_t{}>(
           dom_forest, idoms);
-  const auto loops = calculate_natural_loops_with_header_given_dominance_intervals<
-      version_t{}>(intervals.first, intervals.second, preds, false);
+  const auto loops =
+      calculate_natural_loops_with_header_given_dominance_intervals<
+          version_t{}>(intervals.first, intervals.second, preds, false);
   std::vector<uintlen_t> inner(tr_blades, uintlen_t(-1));
   std::vector<uintlen_t> outer(loops.node_count());
   std::vector<uintlen_t> nest(loops.node_count());
@@ -289,20 +290,22 @@ inline int run_temperrack() {
     bool spine = true;
     for (uintlen_t b = 1; b < 8; ++b)
       spine = spine && idoms[size_t(b)] == b - 1;
-    tr_fact(spine, "the spine 's idoms chain down ( r1..r7 each under the "
-                   "blade before )",
+    tr_fact(spine,
+            "the spine 's idoms chain down ( r1..r7 each under the "
+            "blade before )",
             total, failed);
     tr_fact(idoms[8] == 1 && idoms[9] == 1,
-            "the sink + the twin header both hang off the dispatch r1",
-            total, failed);
+            "the sink + the twin header both hang off the dispatch r1", total,
+            failed);
     tr_fact(idoms[10] == 9 && idoms[11] == 10,
             "the twin exit r11 hangs off the twin tail r10", total, failed);
     const auto children = dom_forest.get_row_of(1);
     bool three = std::ranges::size(children) == 3;
     for (uintlen_t c : children)
       three = three && (c == 2 || c == 8 || c == 9);
-    tr_fact(three, "the dominator forest : the dispatch branches into the "
-                   "outer header + the sink + the twin header",
+    tr_fact(three,
+            "the dominator forest : the dispatch branches into the "
+            "outer header + the sink + the twin header",
             total, failed);
   }
   tr_fact(depth[7] == 8 && depth[8] == 3 && depth[11] == 5,
@@ -324,7 +327,7 @@ inline int run_temperrack() {
       const auto row = loops.get_row_of(l);
       const std::set<uintlen_t> kernel_row(row.begin(), row.end());
       const std::set<uintlen_t> brute_row(brute[size_t(l)].second.begin(),
-                                           brute[size_t(l)].second.end());
+                                          brute[size_t(l)].second.end());
       loops_ok = loops_ok && kernel_row == brute_row &&
                  brute[size_t(l)].first == row[0];
     }
@@ -354,11 +357,12 @@ inline int run_temperrack() {
         ++count;
         container = k;
       }
-      nest_ok = nest_ok && count == nest[l] &&
-                (!count || outer[l] == container);
+      nest_ok =
+          nest_ok && count == nest[l] && (!count || outer[l] == container);
     }
-    tr_fact(nest_ok, "the brute : the containment nesting == the kernel 's "
-                     "nest + outermost seats",
+    tr_fact(nest_ok,
+            "the brute : the containment nesting == the kernel 's "
+            "nest + outermost seats",
             total, failed);
   }
 
@@ -388,8 +392,7 @@ inline int run_temperrack() {
       }
       const auto fuzz_g = make_basic_forest<version_t{}>(rows);
       const auto fuzz_preds = fuzz_g.make_inv();
-      const std::vector<uintlen_t> fuzz_idoms =
-          tr_idoms(fuzz_g, fuzz_preds);
+      const std::vector<uintlen_t> fuzz_idoms = tr_idoms(fuzz_g, fuzz_preds);
       const std::vector<uintlen_t> brute_idoms = tr_brute_idoms(rows);
       ++checks;
       if (fuzz_idoms != brute_idoms) {
@@ -477,8 +480,9 @@ inline void tui_temperrack_frame(uintlen_t frame, std::string &out) {
   const auto intervals =
       calculate_dominance_intervals_given_dominators_and_forest<version_t{}>(
           dom_forest, idoms);
-  const auto loops = calculate_natural_loops_with_header_given_dominance_intervals<
-      version_t{}>(intervals.first, intervals.second, preds, false);
+  const auto loops =
+      calculate_natural_loops_with_header_given_dominance_intervals<
+          version_t{}>(intervals.first, intervals.second, preds, false);
   std::vector<uintlen_t> inner(tr_blades, uintlen_t(-1));
   std::vector<uintlen_t> outer(loops.node_count());
   std::vector<uintlen_t> nest(loops.node_count());
@@ -500,9 +504,11 @@ inline void tui_temperrack_frame(uintlen_t frame, std::string &out) {
     std::snprintf(left, sizeof(left), "%sr%02u %-9s %s",
                   b == frame % 12 ? ">" : " ", unsigned(b),
                   on_cycle ? "in-cycle" : "anneal ",
-                  spinning ? "spins " : on_cycle ? "armed" : "still ");
-    std::snprintf(right, sizeof(right), "idom %02u d%u", unsigned(idoms[size_t(b)]),
-                  unsigned(depth[size_t(b)]));
+                  spinning   ? "spins "
+                  : on_cycle ? "armed"
+                             : "still ");
+    std::snprintf(right, sizeof(right), "idom %02u d%u",
+                  unsigned(idoms[size_t(b)]), unsigned(depth[size_t(b)]));
     tr_pane(left, right, out);
   }
 
@@ -517,9 +523,8 @@ inline void tui_temperrack_frame(uintlen_t frame, std::string &out) {
       ++pos;
     }
     char left[64];
-    std::snprintf(left, sizeof(left), "L%u hdr r%02u nest %u : %s",
-                  unsigned(l), unsigned(row.front()), unsigned(nest[l]),
-                  spin.c_str());
+    std::snprintf(left, sizeof(left), "L%u hdr r%02u nest %u : %s", unsigned(l),
+                  unsigned(row.front()), unsigned(nest[l]), spin.c_str());
     tr_pane(left, l == 1 ? "rides inside L0" : "outermost", out);
   }
   tr_pane("", "", out);

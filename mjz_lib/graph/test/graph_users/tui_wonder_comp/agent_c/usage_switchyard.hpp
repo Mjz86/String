@@ -50,9 +50,9 @@ using switchyard_word_t = switchyard_lattice_t::def_t;
 using switchyard_forest_t = traversal_result_t<version_t{}>;
 using switchyard_op_t = switchyard_word_t::op_flag_e;
 
-inline constexpr const char *switchyard_socket[9] = {
-    "BAT-A", "BAT-B", "CORD1", "CORD2", "CORD3", "TAPX", "SELX", "LONE",
-    "SPLIT"};
+inline constexpr const char *switchyard_socket[9] = {"BAT-A", "BAT-B", "CORD1",
+                                                     "CORD2", "CORD3", "TAPX",
+                                                     "SELX",  "LONE",  "SPLIT"};
 
 inline uint64_t switchyard_lcg(uint64_t &state) noexcept {
   constexpr uint64_t mul = 6364136223846793005ULL;
@@ -65,8 +65,7 @@ inline uint64_t switchyard_lcg(uint64_t &state) noexcept {
   return z;
 }
 
-inline int switchyard_fact(bool ok, const char *desc, int &total,
-                           int &failed) {
+inline int switchyard_fact(bool ok, const char *desc, int &total, int &failed) {
   ++total;
   failed += !ok;
   std::printf("switchyard: %s ... %s\n", desc, ok ? "PASS" : "FAIL");
@@ -74,8 +73,8 @@ inline int switchyard_fact(bool ok, const char *desc, int &total,
 }
 
 inline std::vector<std::vector<uintlen_t>> switchyard_rows() {
-  return std::vector<std::vector<uintlen_t>>{
-      {}, {}, {0}, {2}, {3}, {4}, {5, 2}, {1}, {0, 2}};
+  return std::vector<std::vector<uintlen_t>>{{},  {},     {0}, {2},   {3},
+                                             {4}, {5, 2}, {1}, {0, 2}};
 }
 
 inline std::vector<switchyard_word_t> switchyard_seeds() {
@@ -115,8 +114,8 @@ switchyard_dom_oracle(const switchyard_forest_t &args,
         visited[size_t(w)] = 1;
         stack.push_back(w);
       }
-  std::vector<std::vector<char>> dom(
-      size_t(n), std::vector<char>(size_t(n), 1));
+  std::vector<std::vector<char>> dom(size_t(n),
+                                     std::vector<char>(size_t(n), 1));
   for (uintlen_t e : entries) {
     dom[size_t(e)].assign(size_t(n), 0);
     dom[size_t(e)][size_t(e)] = 1;
@@ -134,8 +133,7 @@ switchyard_dom_oracle(const switchyard_forest_t &args,
           continue;
         has_pred = true;
         for (uintlen_t k = 0; k < n; ++k)
-          next[size_t(k)] =
-              char(next[size_t(k)] && dom[size_t(p)][size_t(k)]);
+          next[size_t(k)] = char(next[size_t(k)] && dom[size_t(p)][size_t(k)]);
       }
       next[size_t(d)] = 1;
       if (!has_pred)
@@ -206,8 +204,8 @@ switchyard_fold(const switchyard_forest_t &args,
     return next;
   const uintlen_t new_target = idoms[size_t(d)];
   if (new_target == d) {
-    next = switchyard_word_t::make_def(
-        switchyard_word_t::invalid_target, old_word.op());
+    next = switchyard_word_t::make_def(switchyard_word_t::invalid_target,
+                                       old_word.op());
   } else {
     const bool non_visited = uintlen_t(-1) == new_target;
     const bool was_consteval = old_word.is_constlike();
@@ -241,12 +239,10 @@ switchyard_fold(const switchyard_forest_t &args,
   return switchyard_word_t::make_dependent_const();
 }
 
-inline switchyard_word_t
-switchyard_classify(const switchyard_forest_t &args,
-                    const std::vector<switchyard_word_t> &cur,
-                    const std::vector<uintlen_t> &idoms,
-                    const std::vector<uintlen_t> &depths,
-                    uintlen_t d) noexcept {
+inline switchyard_word_t switchyard_classify(
+    const switchyard_forest_t &args, const std::vector<switchyard_word_t> &cur,
+    const std::vector<uintlen_t> &idoms, const std::vector<uintlen_t> &depths,
+    uintlen_t d) noexcept {
   const switchyard_word_t next =
       switchyard_fold(args, cur, idoms, d, cur[size_t(d)]);
   if (next.is_unreducible() || next.is_alias())
@@ -281,8 +277,7 @@ switchyard_classify(const switchyard_forest_t &args,
         continue;
       if (folded(u).is_unreducible())
         continue;
-      if (diving_min != uintlen_t(-1) &&
-          depths[size_t(u)] <= diving_min)
+      if (diving_min != uintlen_t(-1) && depths[size_t(u)] <= diving_min)
         continue;
       wl.push_back(u);
     }
@@ -322,8 +317,7 @@ inline int run_switchyard() {
     const auto rows = switchyard_rows();
     const auto seeds = switchyard_seeds();
     const auto args = make_basic_forest<version_t{}>(rows);
-    const switchyard_lattice_t board =
-        switchyard_lattice_t::make(args, seeds);
+    const switchyard_lattice_t board = switchyard_lattice_t::make(args, seeds);
     const std::vector<word_t> &w = board.analysis_of_def;
     switchyard_fact(args.node_count() == 9 && args.edge_count() == 9,
                     "the board: 9 sockets, 9 cords ( two batteries , the "
@@ -339,21 +333,20 @@ inline int run_switchyard() {
                     total, failed);
     bool end_state = true;
     for (uintlen_t d = 0; d < 9; ++d)
-      end_state = end_state &&
-                  (!w[size_t(d)].is_alias() ||
-                   (w[size_t(d)].has_target() &&
-                    !w[size_t(w[size_t(d)].target())].is_alias()));
+      end_state = end_state && (!w[size_t(d)].is_alias() ||
+                                (w[size_t(d)].has_target() &&
+                                 !w[size_t(w[size_t(d)].target())].is_alias()));
     switchyard_fact(end_state,
                     "the compression ruling holds on the whole board: "
                     "after the pass no target is a copy",
                     total, failed);
     bool trace_ok = true;
     for (uintlen_t d = 0; d < 9; ++d)
-      trace_ok = trace_ok &&
-                 board.get_def_alias(d) ==
-                     (w[size_t(d)].is_alias() ? w[size_t(d)].target() : d) &&
-                 board.get_def_alias(board.get_def_alias(d)) ==
-                     board.get_def_alias(d);
+      trace_ok =
+          trace_ok &&
+          board.get_def_alias(d) ==
+              (w[size_t(d)].is_alias() ? w[size_t(d)].target() : d) &&
+          board.get_def_alias(board.get_def_alias(d)) == board.get_def_alias(d);
     switchyard_fact(trace_ok && board.get_def_alias(4) == 0 &&
                         board.get_def_alias(5) == 5,
                     "get_def_alias traces CORD3 back to BAT-A and answers "
@@ -384,8 +377,7 @@ inline int run_switchyard() {
                     "total_nonconst_count = 7 ( the impure source , three "
                     "cords , the tap , the pick , the dead split )",
                     total, failed);
-    const std::vector<uintlen_t> idoms =
-        switchyard_dom_oracle(args, seeds);
+    const std::vector<uintlen_t> idoms = switchyard_dom_oracle(args, seeds);
     const std::vector<uintlen_t> want_idoms = {0, uintlen_t(-1), 0, 2, 3, 4,
                                                2, uintlen_t(-1), 0};
     switchyard_fact(idoms == want_idoms,
@@ -403,15 +395,13 @@ inline int run_switchyard() {
                     "the public kernel's dominators ( the impure-only "
                     "entry set over the dependants CSR ) agree",
                     total, failed);
-    const std::vector<uintlen_t> depths =
-        switchyard_depth_of(idoms);
+    const std::vector<uintlen_t> depths = switchyard_depth_of(idoms);
     bool depth_ok = true;
     uintlen_t my_max = 0;
     for (uintlen_t d = 0; d < 9; ++d)
       if (depths[size_t(d)] != uintlen_t(-1)) {
         depth_ok = depth_ok &&
-                   board.dominance_depth()[size_t(d)] ==
-                       depths[size_t(d)] + 1;
+                   board.dominance_depth()[size_t(d)] == depths[size_t(d)] + 1;
         my_max = std::max(my_max, depths[size_t(d)]);
       }
     switchyard_fact(depth_ok && board.dominance_max_depth == my_max + 1 &&
@@ -433,8 +423,7 @@ inline int run_switchyard() {
     {
       const switchyard_lattice_t staged =
           switchyard_lattice_t::make_copy_targets(args, seeds);
-      switchyard_fact(staged.analysis_of_def[6] ==
-                          word_t::make_select_merge(0),
+      switchyard_fact(staged.analysis_of_def[6] == word_t::make_select_merge(0),
                       "the staged board ( make_copy_targets alone ) already "
                       "traces every cord -- SELX still answers the raw pick",
                       total, failed);
@@ -446,18 +435,18 @@ inline int run_switchyard() {
       switchyard_lattice_t eager = staged;
       const uintlen_t sweep_count = sweep.update_operations();
       const uintlen_t eager_count = eager.update_operation_oracle();
-      switchyard_fact(sweep_count == 1 && eager_count == 1 &&
-                          staged_diff == 1,
+      switchyard_fact(sweep_count == 1 && eager_count == 1 && staged_diff == 1,
                       "the count seat: the sweep , the eager walk and the "
                       "staged op-diff all agree -- exactly ONE word ( SELX ) "
                       "moves select -> garble",
                       total, failed);
     }
-    switchyard_fact(switchyard_lattice_t::make_oracle(args, seeds)
-                        .analysis_of_def == board.analysis_of_def,
-                    "THE CRITERION: make_oracle ( the eager tracer ) and "
-                    "make ( the sweep ) land the identical words",
-                    total, failed);
+    switchyard_fact(
+        switchyard_lattice_t::make_oracle(args, seeds).analysis_of_def ==
+            board.analysis_of_def,
+        "THE CRITERION: make_oracle ( the eager tracer ) and "
+        "make ( the sweep ) land the identical words",
+        total, failed);
     switchyard_lattice_t probe = board;
     switchyard_fact(probe.update_operation_oracle() == 0 &&
                         probe.update_operations() == 0,
@@ -482,12 +471,11 @@ inline int run_switchyard() {
       std::vector<std::vector<uintlen_t>> rows(n);
       for (uintlen_t d = 0; d < n; ++d) {
         const uintlen_t argc =
-            acyclic && !d ? uintlen_t{}
-                          : uintlen_t(switchyard_lcg(state) % 4);
+            acyclic && !d ? uintlen_t{} : uintlen_t(switchyard_lcg(state) % 4);
         for (uintlen_t a = 0; a < argc; ++a)
-          rows[size_t(d)].push_back(
-              acyclic ? uintlen_t(switchyard_lcg(state) % d)
-                      : uintlen_t(switchyard_lcg(state) % n));
+          rows[size_t(d)].push_back(acyclic
+                                        ? uintlen_t(switchyard_lcg(state) % d)
+                                        : uintlen_t(switchyard_lcg(state) % n));
       }
       const auto args = make_basic_forest<version_t{}>(rows);
       std::vector<word_t> seeds(n);
@@ -495,8 +483,8 @@ inline int run_switchyard() {
         if (rows[size_t(d)].empty()) {
           switch (switchyard_lcg(state) % 3) {
           case 0:
-            seeds[size_t(d)] = word_t::make_const(
-                1 + switchyard_lcg(state) % 8);
+            seeds[size_t(d)] =
+                word_t::make_const(1 + switchyard_lcg(state) % 8);
             break;
           case 1:
             seeds[size_t(d)] = word_t::make_impure();
@@ -509,10 +497,9 @@ inline int run_switchyard() {
         }
         switch (switchyard_lcg(state) % 6) {
         case 0:
-          seeds[size_t(d)] =
-              rows[size_t(d)].size() == 1
-                  ? word_t::make_value_alias(rows[size_t(d)][0])
-                  : word_t::make_args_only_added();
+          seeds[size_t(d)] = rows[size_t(d)].size() == 1
+                                 ? word_t::make_value_alias(rows[size_t(d)][0])
+                                 : word_t::make_args_only_added();
           break;
         case 1:
           seeds[size_t(d)] = word_t::make_args_only_added();
@@ -533,28 +520,26 @@ inline int run_switchyard() {
       }
       const switchyard_lattice_t board =
           switchyard_lattice_t::make(args, seeds);
-      const std::vector<uintlen_t> idoms =
-          switchyard_dom_oracle(args, seeds);
+      const std::vector<uintlen_t> idoms = switchyard_dom_oracle(args, seeds);
       const std::vector<word_t> want =
           switchyard_brute_words(args, seeds, idoms);
       for (uintlen_t d = 0; d < n; ++d) {
-        fails += uintlen_t(
-            board.analysis_of_def[size_t(d)] != want[size_t(d)]);
+        fails += uintlen_t(board.analysis_of_def[size_t(d)] != want[size_t(d)]);
         ++checks;
       }
-      fails += uintlen_t(switchyard_lattice_t::make_oracle(args, seeds)
-                             .analysis_of_def != board.analysis_of_def);
+      fails += uintlen_t(
+          switchyard_lattice_t::make_oracle(args, seeds).analysis_of_def !=
+          board.analysis_of_def);
       ++checks;
       bool end_state = true;
       for (uintlen_t d = 0; d < n; ++d) {
         const word_t word = board.analysis_of_def[size_t(d)];
         end_state = end_state &&
-                    (!word.is_alias() || !board.analysis_of_def[size_t(
-                                             word.target())].is_alias());
+                    (!word.is_alias() ||
+                     !board.analysis_of_def[size_t(word.target())].is_alias());
         end_state = end_state && board.get_def_alias(d) ==
                                      (word.is_alias() ? word.target() : d);
-        end_state = end_state && board.get_def_alias(
-                                     board.get_def_alias(d)) ==
+        end_state = end_state && board.get_def_alias(board.get_def_alias(d)) ==
                                      board.get_def_alias(d);
       }
       fails += uintlen_t(!end_state);
@@ -568,11 +553,10 @@ inline int run_switchyard() {
         const uintlen_t eager_count = twin.update_operation_oracle();
         uintlen_t staged_diff = 0;
         for (uintlen_t d = 0; d < n; ++d)
-          staged_diff +=
-              uintlen_t(twin.analysis_of_def[size_t(d)].op() !=
-                        staged[size_t(d)].op());
-        fails += uintlen_t(sweep_count != eager_count ||
-                           sweep_count != staged_diff);
+          staged_diff += uintlen_t(twin.analysis_of_def[size_t(d)].op() !=
+                                   staged[size_t(d)].op());
+        fails +=
+            uintlen_t(sweep_count != eager_count || sweep_count != staged_diff);
         ++checks;
       }
       {
@@ -581,8 +565,7 @@ inline int run_switchyard() {
         ++checks;
         switchyard_lattice_t second = board;
         second.update_all_copy_targets();
-        fails += uintlen_t(second.analysis_of_def !=
-                           board.analysis_of_def);
+        fails += uintlen_t(second.analysis_of_def != board.analysis_of_def);
         ++checks;
       }
     }
@@ -611,13 +594,13 @@ inline void tui_switchyard_frame(uintlen_t frame, std::string &out) {
   frame = frame % switchyard_frames;
   const std::string title =
       "THE CIPHER SWITCHYARD  --  trace every cord to its source";
-  switchyard_pad(
-      std::string(80, ' ')
-          .replace((80 - title.size()) / 2, title.size(), title),
-      out);
+  switchyard_pad(std::string(80, ' ').replace((80 - title.size()) / 2,
+                                              title.size(), title),
+                 out);
   switchyard_pad("", out);
   if (frame == 0) {
-    switchyard_pad("  Midnight on the cipher board. Two batteries and six", out);
+    switchyard_pad("  Midnight on the cipher board. Two batteries and six",
+                   out);
     switchyard_pad("  wired sockets, cords crossed under the lamps. The", out);
     switchyard_pad("  night tracer's job: behind every patch cord, name", out);
     switchyard_pad("  the true source. The repo's own copy-targets fold", out);
@@ -695,7 +678,8 @@ inline void tui_switchyard_frame(uintlen_t frame, std::string &out) {
   if (frame == 5) {
     switchyard_pad("  the two-plug cord ( the 1-arg copy contract ):", out);
     switchyard_pad("", out);
-    switchyard_pad("     SPLIT is one repeat wired to two args at once --", out);
+    switchyard_pad("     SPLIT is one repeat wired to two args at once --",
+                   out);
     switchyard_pad("     BAT-A and CORD1 both feed it.", out);
     switchyard_pad("", out);
     switchyard_pad("     the fold answers UNINIT: a copy with more than", out);
@@ -713,13 +697,15 @@ inline void tui_switchyard_frame(uintlen_t frame, std::string &out) {
     switchyard_pad("     SELX picks between TAPX ( a DOT word off the", out);
     switchyard_pad("     traced ladder ) and CORD1 ( the first cord ).", out);
     switchyard_pad("", out);
-    switchyard_pad("     the staged board ( the copy pass alone ) answers", out);
+    switchyard_pad("     the staged board ( the copy pass alone ) answers",
+                   out);
     switchyard_pad("     the raw pick: SWITCH( BAT-A ).", out);
     switchyard_pad("     the sweep then joins the DOT line into the pick", out);
     switchyard_pad("     and the word lifts to GARBLE( BAT-A ).", out);
     switchyard_pad("", out);
     switchyard_pad("     the count seat: the sweep , the eager walk and", out);
-    switchyard_pad("     the staged op-diff all agree -- exactly ONE word", out);
+    switchyard_pad("     the staged op-diff all agree -- exactly ONE word",
+                   out);
     switchyard_pad("     moves on this board: select -> garble.", out);
   }
   if (frame == 7) {
@@ -730,7 +716,8 @@ inline void tui_switchyard_frame(uintlen_t frame, std::string &out) {
     switchyard_pad("        uninit answer , the copy 1-arg contract )", out);
     switchyard_pad("     2. the compression -- the copy chains re-point", out);
     switchyard_pad("        every cord straight at the root source", out);
-    switchyard_pad("     3. the alias level -- the live words whose target", out);
+    switchyard_pad("     3. the alias level -- the live words whose target",
+                   out);
     switchyard_pad("        sat on a cord re-point through it", out);
     switchyard_pad("     4. the sweep -- the classes join through the", out);
     switchyard_pad("        traced subgraph ( the SELX lift to GARBLE )", out);
@@ -756,7 +743,8 @@ inline void tui_switchyard_frame(uintlen_t frame, std::string &out) {
     switchyard_pad("  the night's ledger so far:", out);
     switchyard_pad("", out);
     switchyard_pad("     sockets traced :  6 of 8", out);
-    switchyard_pad("     cords compressed: 3 ( the ladder , all to BAT-A )", out);
+    switchyard_pad("     cords compressed: 3 ( the ladder , all to BAT-A )",
+                   out);
     switchyard_pad("     live target re-pointed through a cord : TAPX", out);
     switchyard_pad("     dead sockets : SPLIT ( UNINIT )", out);
     switchyard_pad("     humming sockets : LONE ( DEP-CONST )", out);
@@ -767,14 +755,23 @@ inline void tui_switchyard_frame(uintlen_t frame, std::string &out) {
     switchyard_pad("     the lamp burns low. one socket left to check.", out);
   }
   if (frame == 10) {
-    switchyard_pad("  +------------------------------------------------------------+", out);
-    switchyard_pad("  |  THE LAST SOCKET : SELX  --  THE PICK NAMES ITS SOURCE      |", out);
-    switchyard_pad("  +------------------------------------------------------------+", out);
+    switchyard_pad(
+        "  +------------------------------------------------------------+",
+        out);
+    switchyard_pad(
+        "  |  THE LAST SOCKET : SELX  --  THE PICK NAMES ITS SOURCE      |",
+        out);
+    switchyard_pad(
+        "  +------------------------------------------------------------+",
+        out);
     switchyard_pad("", out);
     switchyard_pad("  the tracer puts the lamp on SELX last. The pick's", out);
-    switchyard_pad("  own word: GARBLE( BAT-A ) -- the choice between the", out);
-    switchyard_pad("  traced DOT tap and the first cord garbles the class", out);
-    switchyard_pad("  past the trivial words, and the source behind every", out);
+    switchyard_pad("  own word: GARBLE( BAT-A ) -- the choice between the",
+                   out);
+    switchyard_pad("  traced DOT tap and the first cord garbles the class",
+                   out);
+    switchyard_pad("  past the trivial words, and the source behind every",
+                   out);
     switchyard_pad("  garbled pick on this board is the hot battery.", out);
     switchyard_pad("  the log closes: every cord answered, the two dead", out);
     switchyard_pad("  seats chalked, the ladder compressed.", out);
@@ -782,18 +779,29 @@ inline void tui_switchyard_frame(uintlen_t frame, std::string &out) {
     switchyard_pad("  clean by nine.", out);
   }
   if (frame == 11) {
-    switchyard_pad("  +------------------------------------------------------------+", out);
-    switchyard_pad("  |  THE CIPHER SWITCHYARD  --  the trace closed out           |", out);
-    switchyard_pad("  +------------------------------------------------------------+", out);
+    switchyard_pad(
+        "  +------------------------------------------------------------+",
+        out);
+    switchyard_pad(
+        "  |  THE CIPHER SWITCHYARD  --  the trace closed out           |",
+        out);
+    switchyard_pad(
+        "  +------------------------------------------------------------+",
+        out);
     switchyard_pad("", out);
-    switchyard_pad("  driven faces : def_linear_analysis_result_t :: make /", out);
-    switchyard_pad("  make_copy_targets / make_oracle / update_operations /", out);
-    switchyard_pad("  update_operation_oracle / update_all_copy_targets /", out);
-    switchyard_pad("  get_def_alias / dominance_depth / dominance_max_depth /", out);
+    switchyard_pad("  driven faces : def_linear_analysis_result_t :: make /",
+                   out);
+    switchyard_pad("  make_copy_targets / make_oracle / update_operations /",
+                   out);
+    switchyard_pad("  update_operation_oracle / update_all_copy_targets /",
+                   out);
+    switchyard_pad("  get_def_alias / dominance_depth / dominance_max_depth /",
+                   out);
     switchyard_pad("  total_nonconst_count + the dependants CSR rows +", out);
     switchyard_pad("  calculate_dominators_from_entries ( impure-only ).", out);
     switchyard_pad("", out);
-    switchyard_pad("  18 pinned facts. self-fuzz : 160 random cord boards x", out);
+    switchyard_pad("  18 pinned facts. self-fuzz : 160 random cord boards x",
+                   out);
     switchyard_pad("  ( the brute jacobi words + the criterion + the", out);
     switchyard_pad("  compression end-state + the trace laws + the count", out);
     switchyard_pad("  seat + the no-ops ) -- 0 fails.", out);

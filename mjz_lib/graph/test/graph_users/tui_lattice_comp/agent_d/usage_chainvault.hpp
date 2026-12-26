@@ -43,8 +43,8 @@ inline std::vector<cv_def_t> cv_chain_seeds(uintlen_t n) {
   std::vector<cv_def_t> seeds(n);
   seeds[0] = cv_def_t::make_impure();
   for (uintlen_t d = 1; d < n; ++d)
-    seeds[size_t(d)] = cv_def_t::make_def(cv_def_t::invalid_target,
-                                          cv_op_t(d % 8));
+    seeds[size_t(d)] =
+        cv_def_t::make_def(cv_def_t::invalid_target, cv_op_t(d % 8));
   return seeds;
 }
 
@@ -95,8 +95,8 @@ inline int run_chainvault() {
     std::vector<cv_def_t> seeds(n);
     seeds[0] = cv_def_t::make_impure();
     for (uintlen_t d = 1; d < n; ++d)
-      seeds[size_t(d)] = cv_def_t::make_def(cv_def_t::invalid_target,
-                                            cv_op_t(1));
+      seeds[size_t(d)] =
+          cv_def_t::make_def(cv_def_t::invalid_target, cv_op_t(1));
     const auto args = make_basic_forest<version_t{}>(rows);
     cv_draft_t sweep = cv_draft_t::make(args, seeds);
     const cv_draft_t oracle = cv_draft_t::make_oracle(args, seeds);
@@ -107,11 +107,11 @@ inline int run_chainvault() {
             total, failed);
     bool seated = true;
     for (uintlen_t d = 2; d < n; ++d)
-      seated = seated &&
-               sweep.analysis_of_def[size_t(d)].op() ==
-                   cv_op_t::args_only_added_op;
-    cv_fact(seated, "the all-SUM braid seats every word ( the join stays "
-                    "SUM all the way )",
+      seated = seated && sweep.analysis_of_def[size_t(d)].op() ==
+                             cv_op_t::args_only_added_op;
+    cv_fact(seated,
+            "the all-SUM braid seats every word ( the join stays "
+            "SUM all the way )",
             total, failed);
   }
 
@@ -175,11 +175,10 @@ inline void tui_chainvault_frame(uintlen_t frame, std::string &out) {
   cv_pane("CHAINVAULT -- the staircases", "the vault:", out);
   cv_pane("the pure chain seats all", "the braid climbs", out);
   cv_pane("", "", out);
-  const char *steps[9] = {"the well burns", "the first chain",
-                          "the cells seat", "the depth stacks",
-                          "the braid opens", "the closure runs",
-                          "the words climb", "the valves rest",
-                          "the vault closes"};
+  const char *steps[9] = {
+      "the well burns",   "the first chain", "the cells seat",
+      "the depth stacks", "the braid opens", "the closure runs",
+      "the words climb",  "the valves rest", "the vault closes"};
   for (uintlen_t i = 0; i < 9; ++i)
     cv_pane(std::string(i == frame % 9 ? "> " : "  ") + steps[i], "", out);
   cv_pane("", "", out);

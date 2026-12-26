@@ -37,7 +37,7 @@ using vm_forest_t = traversal_result_t<version_t{}>;
 // the valve garden : the wells + the const seeds + the copies + the
 // loop -- every settled face of the model in one bed .
 inline std::vector<std::vector<uintlen_t>> vm_rows() {
-  return {{},     // d0 the spring ( impure )
+  return {{},      // d0 the spring ( impure )
           {0},     // d1 the conduit
           {1},     // d2 the rise
           {0, 0},  // d3 the wide gate
@@ -84,17 +84,20 @@ inline int run_valvemind() {
 
   // the words of the garden
   vm_fact(r.analysis_of_def[2].op() == vm_op_t::args_mult_by_consts_op &&
-             r.analysis_of_def[2].target() == 1,
+              r.analysis_of_def[2].target() == 1,
           "d2 the rise keeps its MUL ( its arg IS its target -- the "
-          "parameter rule )", total, failed);
+          "parameter rule )",
+          total, failed);
   vm_fact(!r.analysis_of_def[6].has_target() &&
-             r.analysis_of_def[6].op() == vm_op_t::impure_or_constlike_op,
+              r.analysis_of_def[6].op() == vm_op_t::impure_or_constlike_op,
           "d6 the vault 's echo folds to the DEPENDENT-CONST ( the const's "
-          "copy )", total, failed);
+          "copy )",
+          total, failed);
   vm_fact(!r.analysis_of_def[7].has_target() &&
-             r.analysis_of_def[7].op() == vm_op_t::impure_or_constlike_op,
+              r.analysis_of_def[7].op() == vm_op_t::impure_or_constlike_op,
           "d7 the broken echo answers the same terminal word ( the arity "
-          "break folds the dependent const )", total, failed);
+          "break folds the dependent const )",
+          total, failed);
   vm_fact(r.analysis_of_def[8].op() == vm_op_t::general_pure_function_op,
           "d8 the last gate reads the uninit + the meeting : SAGE", total,
           failed);
@@ -148,11 +151,11 @@ inline int run_valvemind() {
           continue;
         }
         if (argc == 1 && (next() % 4) == 0)
-          seeds[size_t(d)] = vm_def_t::make_value_alias(
-              uintlen_t(rows[size_t(d)].front()));
+          seeds[size_t(d)] =
+              vm_def_t::make_value_alias(uintlen_t(rows[size_t(d)].front()));
         else
-          seeds[size_t(d)] = vm_def_t::make_def(vm_def_t::invalid_target,
-                                                vm_op_t(next() % 8));
+          seeds[size_t(d)] =
+              vm_def_t::make_def(vm_def_t::invalid_target, vm_op_t(next() % 8));
       }
       const auto args = make_basic_forest<version_t{}>(rows);
       vm_draft_t sweep = vm_draft_t::make(args, seeds);
@@ -201,14 +204,12 @@ inline void tui_valvemind_frame(uintlen_t frame, std::string &out) {
   vm_pane("VALVEMIND -- the fixpoint minds", "the garden:", out);
   vm_pane("the settled words never move", "every valve prices zero", out);
   vm_pane("", "", out);
-  const char *valves[9] = {"the spring settles", "the conduit settles",
-                           "the rise settles",     "the gate settles",
-                           "the meeting settles",  "the vault holds",
-                           "the echo stays",       "the broken stays",
-                           "the last gate rests"};
+  const char *valves[9] = {
+      "the spring settles", "the conduit settles", "the rise settles",
+      "the gate settles",   "the meeting settles", "the vault holds",
+      "the echo stays",     "the broken stays",    "the last gate rests"};
   for (uintlen_t i = 0; i < 9; ++i)
-    vm_pane(std::string(i == frame % 9 ? "> " : "  ") + valves[i], "",
-            out);
+    vm_pane(std::string(i == frame % 9 ? "> " : "  ") + valves[i], "", out);
   vm_pane("", "", out);
   vm_pane("sweep valve: 0", "oracle valve: 0", out);
   vm_pane("copy valve: same", "criterion: ONE image", out);

@@ -59,8 +59,8 @@ inline auto bw_forest(const std::vector<std::vector<uintlen_t>> &rows) {
 }
 
 // the hand almanac : per-source flood fill ( mutual wet = one clump )
-inline std::vector<std::vector<bool>> bw_flood(
-    const std::vector<std::vector<uintlen_t>> &rows) {
+inline std::vector<std::vector<bool>>
+bw_flood(const std::vector<std::vector<uintlen_t>> &rows) {
   const uintlen_t n = uintlen_t(rows.size());
   std::vector<std::vector<bool>> wet(n, std::vector<bool>(n, false));
   for (uintlen_t u{}; u < n; ++u) {
@@ -105,8 +105,9 @@ inline int run_bloomwheel() {
       members = members && (m == 4 || m == 5 || m == 6);
     for (uintlen_t m : sccs.get_row_of(2))
       members = members && m < 4;
-    bw_fact(members, "the clumps : the seasons { 0 1 2 3 } , the side bed "
-                     "{ 4 5 6 } , the loner { 7 }",
+    bw_fact(members,
+            "the clumps : the seasons { 0 1 2 3 } , the side bed "
+            "{ 4 5 6 } , the loner { 7 }",
             total, failed);
     static constexpr uintlen_t want[bw_plants] = {2, 2, 2, 2, 1, 1, 1, 0};
     bool numbers = true;
@@ -126,8 +127,9 @@ inline int run_bloomwheel() {
       for (uintlen_t v : g.get_row_of(u))
         if (idx[size_t(u)] != idx[size_t(v)])
           law = law && idx[size_t(v)] < idx[size_t(u)];
-    bw_fact(law, "the almanac 's order : every cross-clump pollen edge "
-                 "climbs to a LOWER number",
+    bw_fact(law,
+            "the almanac 's order : every cross-clump pollen edge "
+            "climbs to a LOWER number",
             total, failed);
   }
 
@@ -141,11 +143,12 @@ inline int run_bloomwheel() {
     bool clumps = true;
     for (uintlen_t u{}; u < bw_plants; ++u)
       for (uintlen_t v{}; v < bw_plants; ++v)
-        clumps = clumps && (idx[size_t(u)] == idx[size_t(v)]) ==
-                              (wet[size_t(u)][size_t(v)] &&
-                               wet[size_t(v)][size_t(u)]);
-    bw_fact(clumps, "the clump law : same clump iff the pollen wets both "
-                    "ways ( 64 pairs )",
+        clumps = clumps &&
+                 (idx[size_t(u)] == idx[size_t(v)]) ==
+                     (wet[size_t(u)][size_t(v)] && wet[size_t(v)][size_t(u)]);
+    bw_fact(clumps,
+            "the clump law : same clump iff the pollen wets both "
+            "ways ( 64 pairs )",
             total, failed);
   }
 
@@ -158,8 +161,9 @@ inline int run_bloomwheel() {
     uintlen_t sum{};
     for (uintlen_t c{}; c < sccs.node_count(); ++c)
       sum += uintlen_t(std::ranges::size(sccs.get_row_of(c)));
-    bw_fact(sum == bw_plants, "the partition law : the clumps cover all 8 "
-                              "plants exactly once",
+    bw_fact(sum == bw_plants,
+            "the partition law : the clumps cover all 8 "
+            "plants exactly once",
             total, failed);
   }
 
@@ -168,14 +172,15 @@ inline int run_bloomwheel() {
     const auto [sccs, idx] =
         calculate_strongly_connected_components_with_index<version_t{}>(
             bw_forest(bw_twin_rows()));
-    bw_fact(sccs.node_count() == 4, "the twin wheels close FOUR clumps",
-            total, failed);
+    bw_fact(sccs.node_count() == 4, "the twin wheels close FOUR clumps", total,
+            failed);
     static constexpr uintlen_t want[7] = {2, 2, 1, 1, 0, 0, 3};
     bool numbers = true;
     for (uintlen_t p{}; p < 7; ++p)
       numbers = numbers && idx[size_t(p)] == want[p];
-    bw_fact(numbers, "the twins : { 0 1 } and { 2 3 } and { 4 5 } trade "
-                     "pollen , the loner 6 numbered last",
+    bw_fact(numbers,
+            "the twins : { 0 1 } and { 2 3 } and { 4 5 } trade "
+            "pollen , the loner 6 numbered last",
             total, failed);
   }
 
@@ -187,9 +192,11 @@ inline int run_bloomwheel() {
     std::ignore = idx;
     bool annuals = sccs.node_count() == 7;
     for (uintlen_t c{}; c < sccs.node_count(); ++c)
-      annuals = annuals && uintlen_t(std::ranges::size(sccs.get_row_of(c))) == 1;
-    bw_fact(annuals, "the annuals : no cycles , every plant its own clump "
-                     "( 7 singles )",
+      annuals =
+          annuals && uintlen_t(std::ranges::size(sccs.get_row_of(c))) == 1;
+    bw_fact(annuals,
+            "the annuals : no cycles , every plant its own clump "
+            "( 7 singles )",
             total, failed);
   }
 
@@ -203,7 +210,8 @@ inline int run_bloomwheel() {
                 uintlen_t(std::ranges::size(sccs.get_row_of(0))) == 2,
             "the mirror pair : two plants trading pollen close ONE clump",
             total, failed);
-    const std::vector<std::vector<uintlen_t>> rows{{0, 1}, {0}, {3}, {2, 4}, {}};
+    const std::vector<std::vector<uintlen_t>> rows{
+        {0, 1}, {0}, {3}, {2, 4}, {}};
     const auto [sccs2, idx2] =
         calculate_strongly_connected_components_with_index<version_t{}>(
             bw_forest(rows));
@@ -261,10 +269,9 @@ inline int run_bloomwheel() {
         bool trades = false;
         for (uintlen_t v{}; v < n; ++v)
           trades = trades || (v != u && wet[size_t(u)][size_t(v)] &&
-                                           wet[size_t(v)][size_t(u)]);
-        solo_law = solo_law &&
-                   (uintlen_t(std::ranges::size(sccs.get_row_of(idx[size_t(u)]))) ==
-                    1) == !trades;
+                              wet[size_t(v)][size_t(u)]);
+        solo_law = solo_law && (uintlen_t(std::ranges::size(sccs.get_row_of(
+                                    idx[size_t(u)]))) == 1) == !trades;
       }
       ++checks;
       if (!solo_law)
@@ -282,7 +289,7 @@ inline int run_bloomwheel() {
 
 // the frames : the wheel turning through the twelve months
 inline void bw_pane(const std::string &left, const std::string &right,
-                   std::string &out) {
+                    std::string &out) {
   std::string l = left.substr(0, 48);
   std::string r = right.substr(0, 29);
   while (l.size() < 48)
@@ -300,31 +307,29 @@ inline void tui_bloomwheel_frame(uintlen_t frame, std::string &out) {
   const auto [sccs, idx] =
       calculate_strongly_connected_components_with_index<version_t{}>(
           bw_forest(bw_wheel_rows()));
-  static constexpr const char *bw_months[12] = {
-      "jan", "feb", "mar", "apr", "may", "jun",
-      "jul", "aug", "sep", "oct", "nov", "dec"};
-  static constexpr const char *bw_names[8] = {"spring", "summer", "autumn",
-                                               "winter", "roses", "ferns",
-                                               "mosses", "the annual"};
+  static constexpr const char *bw_months[12] = {"jan", "feb", "mar", "apr",
+                                                "may", "jun", "jul", "aug",
+                                                "sep", "oct", "nov", "dec"};
+  static constexpr const char *bw_names[8] = {"spring", "summer",    "autumn",
+                                              "winter", "roses",     "ferns",
+                                              "mosses", "the annual"};
   const uintlen_t month = frame;
   const uintlen_t on_clump = idx[size_t((month * 8) / 12)];
-  bw_pane("THE BLOOM WHEEL -- the cycle almanac", "month: " +
-                                                     std::string(bw_months[month]),
-         out);
+  bw_pane("THE BLOOM WHEEL -- the cycle almanac",
+          "month: " + std::string(bw_months[month]), out);
   bw_pane("the seasons return , the side bed blooms", "clumps: 3", out);
   bw_pane("", "", out);
   for (uintlen_t p{}; p < 8; ++p) {
     char left[64];
     char right[48];
-    std::snprintf(left, sizeof(left), "%s%02u %-10s %s",
-                  idx[size_t(p)] == on_clump ? ">" : " ", unsigned(p),
-                  bw_names[p],
-                  uintlen_t(std::ranges::size(sccs.get_row_of(idx[size_t(p)]))) >
-                          1
-                      ? "cycle"
-                      : "solo");
-    std::snprintf(right, sizeof(right), "clump %u season %s", unsigned(idx[size_t(p)]),
-                  (month / 3) == p % 4 ? "*" : ".");
+    std::snprintf(
+        left, sizeof(left), "%s%02u %-10s %s",
+        idx[size_t(p)] == on_clump ? ">" : " ", unsigned(p), bw_names[p],
+        uintlen_t(std::ranges::size(sccs.get_row_of(idx[size_t(p)]))) > 1
+            ? "cycle"
+            : "solo");
+    std::snprintf(right, sizeof(right), "clump %u season %s",
+                  unsigned(idx[size_t(p)]), (month / 3) == p % 4 ? "*" : ".");
     bw_pane(left, right, out);
   }
   bw_pane("", "", out);

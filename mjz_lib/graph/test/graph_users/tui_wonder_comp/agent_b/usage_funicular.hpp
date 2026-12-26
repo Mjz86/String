@@ -27,9 +27,9 @@ SOFTWARE.*/
 // ( when both bases are unknown ) .
 #ifndef MJZ_SRC_TUI_WONDER_agent_b_funicular_FILE_
 #define MJZ_SRC_TUI_WONDER_agent_b_funicular_FILE_
-#include "agent_b_wonder_common.hpp"
 #include "../../../../scc.hpp"
 #include "../../../../ssa_linear_analysis.hpp"
+#include "agent_b_wonder_common.hpp"
 #include <numeric>
 namespace mjz::graph_ns::test_ns {
 namespace funicular_ns {
@@ -52,8 +52,12 @@ struct fu_cable_t {
   std::vector<fu_def_t> seeds{};
   fu_draft_t draft{};
 
-  uintlen_t p_at(int k) const { return k < 0 ? uintlen_t(k == -1) : p[size_t(k)]; }
-  uintlen_t q_at(int k) const { return k < 0 ? uintlen_t(k == -2) : q[size_t(k)]; }
+  uintlen_t p_at(int k) const {
+    return k < 0 ? uintlen_t(k == -1) : p[size_t(k)];
+  }
+  uintlen_t q_at(int k) const {
+    return k < 0 ? uintlen_t(k == -2) : q[size_t(k)];
+  }
 };
 
 template <class F>
@@ -93,8 +97,7 @@ inline fu_cable_t fu_make_cable(const std::vector<uintlen_t> &a,
     c.rows.push_back({at - 1, at - 2});
     c.seeds.push_back(fu_def_t::make_linear_transformation());
   }
-  c.draft =
-      fu_draft_t::make(make_basic_forest<version_t{}>(c.rows), c.seeds);
+  c.draft = fu_draft_t::make(make_basic_forest<version_t{}>(c.rows), c.seeds);
   return c;
 }
 
@@ -155,7 +158,8 @@ inline int run_funicular() {
   {
     bool coprime = true;
     for (uintlen_t k = 0; k < fu_stations_v; ++k)
-      coprime = coprime && std::gcd(uint64_t(cargo.p[k]), uint64_t(cargo.q[k])) == 1;
+      coprime =
+          coprime && std::gcd(uint64_t(cargo.p[k]), uint64_t(cargo.q[k])) == 1;
     log.fact("every cargo convergent p_k/q_k is fully reduced ( gcd 1 )",
              coprime);
     log.fact("the top station 518/229 IS the exact value of the nested"
@@ -176,10 +180,9 @@ inline int run_funicular() {
       fibq = fibq && golden.q[k] == fib[k + 1];
     }
     for (uintlen_t n = 1; n + 1 < fib.size(); ++n)
-      cassini = cassini &&
-                uint64_t(fib[n - 1]) * uint64_t(fib[n + 1]) -
-                        uint64_t(fib[n]) * uint64_t(fib[n]) ==
-                    uint64_t((n % 2) ? uintlen_t(-1) : 1);
+      cassini = cassini && uint64_t(fib[n - 1]) * uint64_t(fib[n + 1]) -
+                                   uint64_t(fib[n]) * uint64_t(fib[n]) ==
+                               uint64_t((n % 2) ? uintlen_t(-1) : 1);
     log.fact("the p cable IS F(k+2) and the q cable IS F(k+1)", fibp && fibq);
     log.fact("Cassini holds on the whole Fibonacci run: F(n-1)F(n+1) -"
              " F(n)^2 = (-1)^n",
@@ -189,7 +192,7 @@ inline int run_funicular() {
     bool shrink = true;
     for (uintlen_t k = 0; k + 2 < fu_stations_v; ++k)
       shrink = shrink && uint64_t(golden.q[k]) * golden.q[k + 1] <
-                            uint64_t(golden.q[k + 1]) * golden.q[k + 2];
+                             uint64_t(golden.q[k + 1]) * golden.q[k + 2];
     log.fact("the golden swing amplitude 1/(q_k q(k+1)) shrinks station by"
              " station",
              shrink);
@@ -230,8 +233,7 @@ inline int run_funicular() {
                ok && sweep == 0 && oc == 0);
     }
     const auto g = make_basic_forest<version_t{}>(cargo.rows);
-    const auto an =
-        calculate_strongly_connected_components_canon_analysis(g);
+    const auto an = calculate_strongly_connected_components_canon_analysis(g);
     bool singles = an.sccs.node_count() == 16;
     for (bool cyc : an.scc_has_cycle)
       singles = singles && !cyc;
@@ -247,8 +249,8 @@ inline int run_funicular() {
       std::vector<uintlen_t> a{};
       for (uintlen_t k = 0; k < K; ++k)
         a.push_back(1 + uintlen_t(wb_lcg(state) % 9));
-      const fu_cable_t c = fu_make_cable(a, [](uintlen_t, uintlen_t,
-                                               uintlen_t) noexcept {});
+      const fu_cable_t c =
+          fu_make_cable(a, [](uintlen_t, uintlen_t, uintlen_t) noexcept {});
       const auto forest = make_basic_forest<version_t{}>(c.rows);
       ++checks;
       if (fu_draft_t::make_oracle(forest, c.seeds).analysis_of_def !=
@@ -262,13 +264,14 @@ inline int run_funicular() {
         det = det && (d == 1 || d == -1) && (prev == 0 || d == -prev);
         prev = int(d);
         gcds = gcds && std::gcd(uint64_t(c.p[k]), uint64_t(c.q[k])) == 1;
-        words = words && c.draft.analysis_of_def[2 + k].op() ==
-                             fu_op_t::linear_transformation_op &&
-                 c.draft.analysis_of_def[2 + k].target() == 1 &&
-                 c.draft.analysis_of_def[qf + 2 + k].op() ==
-                     fu_op_t::linear_transformation_op &&
-                 c.draft.analysis_of_def[qf + 2 + k].target() ==
-                     fu_def_t::invalid_target;
+        words = words &&
+                c.draft.analysis_of_def[2 + k].op() ==
+                    fu_op_t::linear_transformation_op &&
+                c.draft.analysis_of_def[2 + k].target() == 1 &&
+                c.draft.analysis_of_def[qf + 2 + k].op() ==
+                    fu_op_t::linear_transformation_op &&
+                c.draft.analysis_of_def[qf + 2 + k].target() ==
+                    fu_def_t::invalid_target;
       }
       exact = fu_exact_tail_value(a, c.p.back(), c.q.back());
       ++checks;
@@ -307,8 +310,9 @@ inline void tui_funicular_frame(uintlen_t idx, std::string &out) {
   std::vector<std::string> lines{};
   lines.push_back("========================================"
                   "========================================");
-  lines.push_back(std::string(" FUNICULAR -- the continued-fraction climb  [ frame ") +
-                  wb_num(idx) + " / 12 ]");
+  lines.push_back(
+      std::string(" FUNICULAR -- the continued-fraction climb  [ frame ") +
+      wb_num(idx) + " / 12 ]");
   lines.push_back("========================================"
                   "========================================");
   const auto station_row = [&](const fu_cable_t &c, uintlen_t k) {
@@ -316,11 +320,11 @@ inline void tui_funicular_frame(uintlen_t idx, std::string &out) {
     r += wb_num(c.p[k]) + "/" + wb_num(c.q[k]);
     while (r.size() < 24)
       r += ' ';
-    r += std::string("det ") + (fu_det(c, k) < 0 ? std::string("-1") : std::string("+1"));
+    r += std::string("det ") +
+         (fu_det(c, k) < 0 ? std::string("-1") : std::string("+1"));
     r += std::string("   word linear t=") +
-         (c.draft.analysis_of_def[2 + k].target() == 1
-              ? std::string("platform")
-              : std::string("none"));
+         (c.draft.analysis_of_def[2 + k].target() == 1 ? std::string("platform")
+                                                       : std::string("none"));
     return r;
   };
   if (idx == 0) {
@@ -357,7 +361,8 @@ inline void tui_funicular_frame(uintlen_t idx, std::string &out) {
     lines.push_back(" the values : 2, 7, 9, 43, 95, 518");
     lines.push_back(" the weights : 1, 3, 4, 19, 42, 229");
     lines.push_back("");
-    lines.push_back(" the det identity gives |p/q - prev| = 1/(q q') exactly .");
+    lines.push_back(
+        " the det identity gives |p/q - prev| = 1/(q q') exactly .");
   } else if (idx == 4) {
     lines.push_back(" the golden cable [1;1,1,1,1,1] :");
     for (uintlen_t k = 0; k < fu_stations_v; ++k)

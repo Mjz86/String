@@ -45,14 +45,13 @@ namespace mjz::graph_ns::test_ns {
    its body 6 back over itself ; the lantern isle 7 gathers the bypass . */
 inline constexpr uintlen_t fl_blocks_v = 9;
 inline const char *const fl_names_v[fl_blocks_v] = {
-    "the lock house", "the fork mere", "north dike",   "south dike",
-    "the confluence", "the outer weir", "the inner fen", "lantern isle",
-    "the open lock"};
+    "the lock house", "the fork mere",  "north dike",
+    "south dike",     "the confluence", "the outer weir",
+    "the inner fen",  "lantern isle",   "the open lock"};
 inline const char *const fl_short_v[fl_blocks_v] = {
-    "lock", "fork", "ndike", "sdike", "confl", "weir",
-    "inner", "lant", "gate"};
+    "lock", "fork", "ndike", "sdike", "confl", "weir", "inner", "lant", "gate"};
 inline std::vector<std::vector<uintlen_t>> fl_succ_rows() {
-  return {{1},     // 0 lock house
+  return {{1},    // 0 lock house
           {2, 3}, // 1 fork mere
           {4},    // 2 north dike
           {4},    // 3 south dike
@@ -76,7 +75,8 @@ template <uintlen_t n_v> struct fl_oracle_t {
   uintlen_t idom[n_v]{};
   uintlen_t pidom[n_v]{};
 
-  explicit fl_oracle_t(const std::vector<std::vector<uintlen_t>> &succs) noexcept {
+  explicit fl_oracle_t(
+      const std::vector<std::vector<uintlen_t>> &succs) noexcept {
     for (uintlen_t y = 0; y < n_v; ++y)
       for (uintlen_t s : succs[size_t(y)])
         pred[s][y] = true;
@@ -139,7 +139,8 @@ template <uintlen_t n_v> struct fl_oracle_t {
             d = first ? pdf_dom[s] : (d & pdf_dom[s]);
             first = false;
           }
-        if (d) d |= (1u << v);
+        if (d)
+          d |= (1u << v);
         if (d != pdf_dom[v] && d) {
           pdf_dom[v] = d;
           go = true;
@@ -162,7 +163,8 @@ template <uintlen_t n_v> struct fl_oracle_t {
   }
 
   /* the spill : IDF(defs) = the worklist closure over the fen table */
-  std::vector<uintlen_t> spill(const uintlen_t *defs, uintlen_t dn) const noexcept {
+  std::vector<uintlen_t> spill(const uintlen_t *defs,
+                               uintlen_t dn) const noexcept {
     bool in[n_v]{}, emit[n_v]{};
     uintlen_t q[n_v]{}, qh = 0, qt = 0;
     auto enq = [&](uintlen_t v) noexcept {
@@ -212,7 +214,8 @@ inline bool fl_row_is(const traversal_result_t<> &forest, uintlen_t node,
   return true;
 }
 
-/* ------------------------------------------------------------------ the suite */
+/* ------------------------------------------------------------------ the suite
+ */
 inline int run_fenlamp() {
   wd_facts_t facts{"fenlamp"};
   const traversal_result_t<> succ = fl_fen();
@@ -226,13 +229,12 @@ inline int run_fenlamp() {
   facts.check("the lane table is a clean graph (is_graph)", succ.is_graph());
   facts.check("the lamplighter 's ladder ( library idoms ) == hand",
               fl_vec_is(idoms, {0, 0, 1, 1, 1, 4, 5, 6, 5}));
-  facts.check("the bitset oracle draws the same ladder",
-              [&] {
-                for (uintlen_t b = 0; b < fl_blocks_v; ++b)
-                  if (oracle.idom[b] != idoms[b])
-                    return false;
-                return true;
-              }());
+  facts.check("the bitset oracle draws the same ladder", [&] {
+    for (uintlen_t b = 0; b < fl_blocks_v; ++b)
+      if (oracle.idom[b] != idoms[b])
+        return false;
+    return true;
+  }());
   {
     const traversal_result_t<> df =
         calculate_dominance_frontiers_given_dominators<version_t{}>(idoms,
@@ -261,8 +263,7 @@ inline int run_fenlamp() {
         for (uintlen_t v : row)
           ok = ok && i < want.size() && v == want[i++];
       }
-      facts.check("the bitset oracle matches the library fen table",
-                  ok);
+      facts.check("the bitset oracle matches the library fen table", ok);
     }
     /* the lamps : the iterated frontiers are the light 's reach */
     const auto idf_of = [&](const std::vector<uintlen_t> &d) noexcept {
@@ -301,13 +302,12 @@ inline int run_fenlamp() {
         calculate_post_dominators_from_exit<version_t{}>(8, succ, preds);
     facts.check("the post twin ladder == hand [ 1 4 4 4 5 8 8 8 8 ]",
                 fl_vec_is(ipdoms, {1, 4, 4, 4, 5, 8, 8, 8, 8}));
-    facts.check("the oracle 's ferry ladder agrees",
-                [&] {
-                  for (uintlen_t b = 0; b < fl_blocks_v; ++b)
-                    if (oracle.pidom[b] != ipdoms[b])
-                      return false;
-                  return true;
-                }());
+    facts.check("the oracle 's ferry ladder agrees", [&] {
+      for (uintlen_t b = 0; b < fl_blocks_v; ++b)
+        if (oracle.pidom[b] != ipdoms[b])
+          return false;
+      return true;
+    }());
     const traversal_result_t<> pdf =
         calculate_post_dominance_frontiers_given_post_dominators<version_t{}>(
             ipdoms, succ);
@@ -331,9 +331,9 @@ inline int run_fenlamp() {
         for (uintlen_t k = 0; k < extra; ++k)
           fsucc[size_t(v)].push_back(rng.pick(n));
         std::ranges::sort(fsucc[size_t(v)]);
-        fsucc[size_t(v)].erase(std::unique(fsucc[size_t(v)].begin(),
-                                          fsucc[size_t(v)].end()),
-                              fsucc[size_t(v)].end());
+        fsucc[size_t(v)].erase(
+            std::unique(fsucc[size_t(v)].begin(), fsucc[size_t(v)].end()),
+            fsucc[size_t(v)].end());
       }
       const traversal_result_t<> fg = make_basic_forest<version_t{}>(fsucc);
       const traversal_result_t<> fpreds = fg.make_inv();
@@ -490,7 +490,8 @@ inline int run_fenlamp() {
   return int(facts.finish());
 }
 
-/* ------------------------------------------------------------------ the frames */
+/* ------------------------------------------------------------------ the frames
+ */
 inline void tui_fenlamp_frame(uintlen_t idx, std::string &out) {
   out.clear();
   idx = idx % wd_frame_count_v;
@@ -499,8 +500,7 @@ inline void tui_fenlamp_frame(uintlen_t idx, std::string &out) {
   const std::vector<uintlen_t> idoms =
       calculate_dominators_from_entry<version_t{}>(0, succ, preds);
   const traversal_result_t<> df =
-      calculate_dominance_frontiers_given_dominators<version_t{}>(idoms,
-                                                                  preds);
+      calculate_dominance_frontiers_given_dominators<version_t{}>(idoms, preds);
   const char *const story[wd_frame_count_v] = {
       "the lamplighter leaves the lock house at dusk , nine blocks to walk",
       "the ladder of the fens : who hangs from whom ( the idom tree )",
@@ -523,9 +523,9 @@ inline void tui_fenlamp_frame(uintlen_t idx, std::string &out) {
   wd_row(out, "");
   /* the water map : each block with its idom parent + its spill row */
   for (uintlen_t b = 0; b < fl_blocks_v; ++b) {
-    std::snprintf(buf, sizeof buf, "  b%1llu %-14s idom:%1llu  spill:",
-                  (unsigned long long)b, fl_names_v[b],
-                  (unsigned long long)idoms[size_t(b)]);
+    std::snprintf(buf, sizeof buf,
+                  "  b%1llu %-14s idom:%1llu  spill:", (unsigned long long)b,
+                  fl_names_v[b], (unsigned long long)idoms[size_t(b)]);
     std::string line = buf;
     const auto row = df.get_row_of(b);
     if (row.empty())
@@ -556,8 +556,7 @@ inline void tui_fenlamp_frame(uintlen_t idx, std::string &out) {
              std::views::iota(uintlen_t(), fl_blocks_v),
              [&](uintlen_t b) noexcept { return !df.get_row_of(b).empty(); })),
          9, '~');
-  wd_bar(out, "spilled-into fens",
-         uintlen_t(df.edge_count()), 4, 'o');
+  wd_bar(out, "spilled-into fens", uintlen_t(df.edge_count()), 4, 'o');
   wd_row(out, "idom 0 = self ( the root ) ; spill = DF(block) ; a block with");
   wd_row(out, "a dry row is solid ground -- the light passes it by .");
   while (std::ranges::count(out, '\n') < int(wd_frame_rows_v))

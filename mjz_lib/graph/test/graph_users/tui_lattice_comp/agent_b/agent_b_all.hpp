@@ -26,9 +26,9 @@ SOFTWARE.
 #ifndef MJZ_TUI_LATTICE_agent_b_all_FILE_
 #define MJZ_TUI_LATTICE_agent_b_all_FILE_
 
+#include "usage_gaugewise.hpp"
 #include "usage_ledgerproud.hpp"
 #include "usage_stonebridge.hpp"
-#include "usage_gaugewise.hpp"
 #include "usage_valvemind.hpp"
 
 namespace mjz::graph_ns::test_ns {

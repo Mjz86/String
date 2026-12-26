@@ -42,11 +42,11 @@ inline int gg_fact(bool ok, const char *desc, int &total, int &failed) {
 }
 
 template <class R, class seeds_t>
-inline uintlen_t gg_updated_words_(
-    const basic_forest_t<version_t{}, R> &args_of_def,
-    const seeds_t &seed_analysis_of_def) noexcept {
-  gg_draft_t c = gg_draft_t::make_copy_targets(args_of_def,
-                                               seed_analysis_of_def);
+inline uintlen_t
+gg_updated_words_(const basic_forest_t<version_t{}, R> &args_of_def,
+                  const seeds_t &seed_analysis_of_def) noexcept {
+  gg_draft_t c =
+      gg_draft_t::make_copy_targets(args_of_def, seed_analysis_of_def);
   return c.update_operations();
 }
 
@@ -56,17 +56,16 @@ inline int run_gaugewise() {
 
   // THE PURE CHAIN : every arg IS its target -- the count is ZERO
   {
-    const std::vector<std::vector<uintlen_t>> rows{
-        {}, {0}, {1}, {2}, {3}};
+    const std::vector<std::vector<uintlen_t>> rows{{}, {0}, {1}, {2}, {3}};
     const std::vector<gg_def_t> seeds{
         gg_def_t::make_impure(), gg_def_t::make_args_only_added(),
         gg_def_t::make_args_mult_by_consts(),
-        gg_def_t::make_linear_transformation(),
-        gg_def_t::make_select_merge()};
+        gg_def_t::make_linear_transformation(), gg_def_t::make_select_merge()};
     const auto args = make_basic_forest<version_t{}>(rows);
     const uintlen_t count = gg_updated_words_(args, seeds);
-    gg_fact(count == 0, "the pure chain 's gauge reads ZERO ( the parameter "
-                        "rule seats every word )",
+    gg_fact(count == 0,
+            "the pure chain 's gauge reads ZERO ( the parameter "
+            "rule seats every word )",
             total, failed);
     const gg_draft_t r = gg_draft_t::make(args, seeds);
     gg_fact(gg_draft_t::make_oracle(args, seeds).analysis_of_def ==
@@ -78,11 +77,12 @@ inline int run_gaugewise() {
   {
     const std::vector<std::vector<uintlen_t>> rows{
         {}, {0}, {0, 1}, {0, 1, 2}, {0, 1, 2, 3}, {0, 1, 2, 3, 4}};
-    std::vector<gg_def_t> seeds{
-        gg_def_t::make_impure(), gg_def_t::make_args_only_added(),
-        gg_def_t::make_args_mult_by_consts(),
-        gg_def_t::make_linear_transformation(),
-        gg_def_t::make_select_merge(), gg_def_t::make_polynomial()};
+    std::vector<gg_def_t> seeds{gg_def_t::make_impure(),
+                                gg_def_t::make_args_only_added(),
+                                gg_def_t::make_args_mult_by_consts(),
+                                gg_def_t::make_linear_transformation(),
+                                gg_def_t::make_select_merge(),
+                                gg_def_t::make_polynomial()};
     const auto args = make_basic_forest<version_t{}>(rows);
     const uintlen_t count = gg_updated_words_(args, seeds);
     gg_fact(count == 3,
@@ -93,8 +93,8 @@ inline int run_gaugewise() {
     const uintlen_t sc = staged.update_operations();
     gg_draft_t oracle_copy = gg_draft_t::make_copy_targets(args, seeds);
     const uintlen_t oc = oracle_copy.update_operation_oracle();
-    gg_fact(sc == oc && sc == count, "both faces price the same gauge",
-            total, failed);
+    gg_fact(sc == oc && sc == count, "both faces price the same gauge", total,
+            failed);
   }
   // THE BARRIER GAUGE : the uninit in the middle cuts its own band but
   // the wide reads flow around
@@ -102,9 +102,9 @@ inline int run_gaugewise() {
     std::vector<std::vector<uintlen_t>> rows{
         {}, {0}, {0, 1}, {0, 1, 2}, {0, 1, 2, 3}, {0, 1, 2, 3, 4}};
     std::vector<gg_def_t> seeds{
-        gg_def_t::make_impure(), gg_def_t::make_args_only_added(),
+        gg_def_t::make_impure(),        gg_def_t::make_args_only_added(),
         gg_def_t::make_uninitialized(), gg_def_t::make_linear_transformation(),
-        gg_def_t::make_select_merge(), gg_def_t::make_polynomial()};
+        gg_def_t::make_select_merge(),  gg_def_t::make_polynomial()};
     const auto args = make_basic_forest<version_t{}>(rows);
     const uintlen_t count = gg_updated_words_(args, seeds);
     gg_fact(count == 2,
@@ -135,10 +135,9 @@ inline int run_gaugewise() {
         const uintlen_t argc = d ? uintlen_t(next() % 4) : uintlen_t{};
         for (uintlen_t a{}; a < argc; ++a)
           rows[size_t(d)].push_back(uintlen_t(next() % d));
-        seeds[size_t(d)] =
-            d ? gg_def_t::make_def(gg_def_t::invalid_target,
-                                   gg_op_t(next() % 8))
-              : gg_def_t::make_impure();
+        seeds[size_t(d)] = d ? gg_def_t::make_def(gg_def_t::invalid_target,
+                                                  gg_op_t(next() % 8))
+                             : gg_def_t::make_impure();
       }
       const auto args = make_basic_forest<version_t{}>(rows);
       gg_draft_t sweep = gg_draft_t::make(args, seeds);
@@ -194,9 +193,9 @@ inline void tui_gaugewise_frame(uintlen_t frame, std::string &out) {
   gg_pane("the count reads the shape", "chain 0 fan 4 cut 3", out);
   gg_pane("", "", out);
   const char *gauges[9] = {"the pure chain reads 0", "the wide fan reads 4",
-                           "the barrier reads 3",   "both faces agree",
-                           "the valve reads 0",     "the staged diff agrees",
-                           "the gauges close",      "the books balance",
+                           "the barrier reads 3",    "both faces agree",
+                           "the valve reads 0",      "the staged diff agrees",
+                           "the gauges close",       "the books balance",
                            "the house rests"};
   for (uintlen_t i = 0; i < 9; ++i)
     gg_pane(std::string(i == frame % 9 ? "> " : "  ") + gauges[i], "", out);

@@ -59,8 +59,8 @@ inline auto ph_closed() {
 }
 
 // the wetting wave : BFS levels from the springs ( level 1 = a spring )
-inline pair_t<uintlen_t, uintlen_t> ph_wave_from(const auto &g, auto &&springs,
-                                                 std::vector<uintlen_t> &level) {
+inline pair_t<uintlen_t, uintlen_t>
+ph_wave_from(const auto &g, auto &&springs, std::vector<uintlen_t> &level) {
   level.assign(g.node_count(), 0);
   std::vector<uintlen_t> order(g.node_count(), 0);
   std::vector<uintlen_t> parent(g.node_count(), 0);
@@ -79,8 +79,8 @@ inline std::vector<uintlen_t> ph_wave(const auto &g) {
 }
 
 // the hand oracle : per-source flood fill
-inline std::vector<std::vector<bool>> ph_flood(
-    const std::vector<std::vector<uintlen_t>> &rows) {
+inline std::vector<std::vector<bool>>
+ph_flood(const std::vector<std::vector<uintlen_t>> &rows) {
   const uintlen_t n = uintlen_t(rows.size());
   std::vector<std::vector<bool>> wet(n, std::vector<bool>(n, false));
   for (uintlen_t u{}; u < n; ++u) {
@@ -121,8 +121,9 @@ inline int run_phloemfeed() {
     bool wave_ok = true;
     for (uintlen_t b{}; b < ph_beds; ++b)
       wave_ok = wave_ok && wave[size_t(b)] == want[b];
-    ph_fact(wave_ok, "the wetting wave : tank 1 , splitter 2 , the beds "
-                     "3-4 , the drain at 5",
+    ph_fact(wave_ok,
+            "the wetting wave : tank 1 , splitter 2 , the beds "
+            "3-4 , the drain at 5",
             total, failed);
   }
 
@@ -147,16 +148,16 @@ inline int run_phloemfeed() {
     for (uintlen_t b = 1; b < ph_beds; ++b)
       if (b != 8)
         no_back = no_back && !open_chk.can_reach(b, 0);
-    ph_fact(no_back, "the open system has no backflow ( no bed reaches the "
-                     "tank )",
+    ph_fact(no_back,
+            "the open system has no backflow ( no bed reaches the "
+            "tank )",
             total, failed);
   }
 
   // the drain collects from both arms
   ph_fact(open_chk.can_reach(5, 7) && open_chk.can_reach(6, 7) &&
               open_chk.can_reach(0, 7) && !open_chk.can_reach(7, 5),
-          "the drain collects from both arms ( one-way pipes )", total,
-          failed);
+          "the drain collects from both arms ( one-way pipes )", total, failed);
 
   // the closed system : the sap returns through the collector
   ph_fact(closed_chk.can_reach(3, 0) && closed_chk.can_reach(9, 0) &&
@@ -184,11 +185,13 @@ inline int run_phloemfeed() {
     bool agree = true;
     for (uintlen_t u{}; u < ph_beds; ++u)
       for (uintlen_t v{}; v < ph_beds; ++v)
-        agree = agree &&
-                open_chk.can_reach(u, v) == truth_open[size_t(u)][size_t(v)] &&
-                closed_chk.can_reach(u, v) == truth_closed[size_t(u)][size_t(v)];
-    ph_fact(agree, "the oracle answers the hand flood on all 100 pairs x2 "
-                   "systems",
+        agree =
+            agree &&
+            open_chk.can_reach(u, v) == truth_open[size_t(u)][size_t(v)] &&
+            closed_chk.can_reach(u, v) == truth_closed[size_t(u)][size_t(v)];
+    ph_fact(agree,
+            "the oracle answers the hand flood on all 100 pairs x2 "
+            "systems",
             total, failed);
   }
 
@@ -206,9 +209,11 @@ inline int run_phloemfeed() {
   {
     bool one_story = true;
     for (uintlen_t b{}; b < ph_beds; ++b)
-      one_story = one_story && (wave[size_t(b)] > 0) == open_chk.can_reach(0, b);
-    ph_fact(one_story, "the wave and the oracle tell one story ( wet level "
-                       "iff the tank wets the bed )",
+      one_story =
+          one_story && (wave[size_t(b)] > 0) == open_chk.can_reach(0, b);
+    ph_fact(one_story,
+            "the wave and the oracle tell one story ( wet level "
+            "iff the tank wets the bed )",
             total, failed);
   }
 
@@ -263,13 +268,14 @@ inline int run_phloemfeed() {
             q.push_back(v);
           }
       }
-      const std::vector<uintlen_t> level = ph_wave(make_basic_forest<version_t{}>(rows));
+      const std::vector<uintlen_t> level =
+          ph_wave(make_basic_forest<version_t{}>(rows));
       ++checks;
       bool wave_ok = true;
       for (uintlen_t u{}; u < n; ++u)
-        wave_ok = wave_ok &&
-                  level[size_t(u)] ==
-                      uintlen_t(seen[size_t(u)] ? d[size_t(u)] + 1 : 0);
+        wave_ok =
+            wave_ok && level[size_t(u)] ==
+                           uintlen_t(seen[size_t(u)] ? d[size_t(u)] + 1 : 0);
       if (!wave_ok)
         ++fails;
     }
@@ -285,7 +291,7 @@ inline int run_phloemfeed() {
 
 // the frames : the sap climbing level by level through the pipes
 inline void ph_pane(const std::string &left, const std::string &right,
-                   std::string &out) {
+                    std::string &out) {
   std::string l = left.substr(0, 48);
   std::string r = right.substr(0, 29);
   while (l.size() < 48)
@@ -304,19 +310,19 @@ inline void tui_phloemfeed_frame(uintlen_t frame, std::string &out) {
   const std::vector<uintlen_t> wave = ph_wave(g);
   ph_checker_t chk{ph_open_rows()};
   static constexpr const char *ph_names[10] = {
-      "tank", "splitter", "valve A", "bed A", "bed B",
-      "bed C", "bed D", "drain", "dry bed", "collector"};
+      "tank",  "splitter", "valve A", "bed A",   "bed B",
+      "bed C", "bed D",    "drain",   "dry bed", "collector"};
   const uintlen_t wet_through = frame % 7;
-  ph_pane("THE PHLOEM FEED -- the sap irrigation", "the wetting wave:",
-         out);
+  ph_pane("THE PHLOEM FEED -- the sap irrigation", "the wetting wave:", out);
   ph_pane("the tank feeds the splitter", "level by level", out);
   ph_pane("", "", out);
   for (uintlen_t b{}; b < 10; ++b) {
     char left[64];
     char right[48];
     const bool wet = wave[size_t(b)] <= wet_through && wave[size_t(b)] > 0;
-    std::snprintf(left, sizeof(left), "%s%02u %-9s %s", b == frame % 10 ? ">" : " ",
-                  unsigned(b), ph_names[b], wet ? "~ sap ~" : ". dry .");
+    std::snprintf(left, sizeof(left), "%s%02u %-9s %s",
+                  b == frame % 10 ? ">" : " ", unsigned(b), ph_names[b],
+                  wet ? "~ sap ~" : ". dry .");
     std::snprintf(right, sizeof(right), "lvl %u reach0 %s",
                   unsigned(wave[size_t(b)]),
                   chk.can_reach(0, b) ? "yes" : "no ");

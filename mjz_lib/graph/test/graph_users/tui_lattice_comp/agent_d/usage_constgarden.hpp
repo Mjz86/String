@@ -48,16 +48,15 @@ inline int run_constgarden() {
 
   // THE ALL-CONSTLIKE GARDEN : the early-out lane ( 543a209 )
   {
-    const std::vector<std::vector<uintlen_t>> rows{
-        {}, {0}, {0, 1}, {0, 1, 2}};
+    const std::vector<std::vector<uintlen_t>> rows{{}, {0}, {0, 1}, {0, 1, 2}};
     const std::vector<cg_def_t> seeds{
         cg_def_t::make_const(1), cg_def_t::make_const(2),
         cg_def_t::make_const(3), cg_def_t::make_dependent_const()};
     const auto args = make_basic_forest<version_t{}>(rows);
     const cg_draft_t r = cg_draft_t::make(args, seeds);
     cg_fact(r.total_nonconst_count == 0,
-            "the const garden : every word constlike , nonconst = 0",
-            total, failed);
+            "the const garden : every word constlike , nonconst = 0", total,
+            failed);
     cg_draft_t again = r;
     cg_fact(!again.update_operations() && !again.update_operation_oracle(),
             "the early-out : the sweep + the oracle price zero over the "
@@ -70,8 +69,7 @@ inline int run_constgarden() {
   // THE CONST-WITH-LIVE-IDOM GARDEN ( b3d4068 ) : the const reading a
   // live word answers the UNINIT terminal
   {
-    const std::vector<std::vector<uintlen_t>> rows{
-        {}, {0}, {1}, {0, 2}};
+    const std::vector<std::vector<uintlen_t>> rows{{}, {0}, {1}, {0, 2}};
     const std::vector<cg_def_t> seeds{
         cg_def_t::make_impure(), cg_def_t::make_args_only_added(),
         cg_def_t::make_const(3), cg_def_t::make_args_mult_by_consts()};
@@ -91,8 +89,7 @@ inline int run_constgarden() {
   }
   // THE UNINIT GARDEN ( 2cf5662 ) : the uninit never changes
   {
-    const std::vector<std::vector<uintlen_t>> rows{
-        {}, {0}, {1}, {0, 2}};
+    const std::vector<std::vector<uintlen_t>> rows{{}, {0}, {1}, {0, 2}};
     const std::vector<cg_def_t> seeds{
         cg_def_t::make_impure(), cg_def_t::make_uninitialized(),
         cg_def_t::make_uninitialized(), cg_def_t::make_general_pure_function()};
@@ -106,8 +103,8 @@ inline int run_constgarden() {
             "the uninit words never change ( the 2cf5662 ruling )", total,
             failed);
     cg_fact(r.analysis_of_def[3].op() == cg_op_t::general_pure_function_op,
-            "the wide reader joins nothing past the uninit barriers",
-            total, failed);
+            "the wide reader joins nothing past the uninit barriers", total,
+            failed);
   }
 
   // the self-fuzz : the terminal gardens on LCG draws
@@ -133,11 +130,10 @@ inline int run_constgarden() {
         else if (!d)
           seeds[size_t(d)] = cg_def_t::make_impure();
         else
-          seeds[size_t(d)] =
-              (next() % 3) == 0
-                  ? cg_def_t::make_uninitialized()
-                  : cg_def_t::make_def(cg_def_t::invalid_target,
-                                        cg_op_t(next() % 8));
+          seeds[size_t(d)] = (next() % 3) == 0
+                                 ? cg_def_t::make_uninitialized()
+                                 : cg_def_t::make_def(cg_def_t::invalid_target,
+                                                      cg_op_t(next() % 8));
       }
       const auto args = make_basic_forest<version_t{}>(rows);
       cg_draft_t sweep = cg_draft_t::make(args, seeds);
@@ -183,11 +179,10 @@ inline void tui_constgarden_frame(uintlen_t frame, std::string &out) {
   cg_pane("CONSTGARDEN -- the terminal gardens", "the seats:", out);
   cg_pane("the const early-out", "the uninit never moves", out);
   cg_pane("", "", out);
-  const char *steps[9] = {"the all-constlike draw", "the count prices zero",
-                          "nothing moves", "the const reads live",
-                          "the UNINIT answer", "the b3d4068 ruling",
-                          "the uninit garden", "the 2cf5662 ruling",
-                          "the gardens rest"};
+  const char *steps[9] = {
+      "the all-constlike draw", "the count prices zero", "nothing moves",
+      "the const reads live",   "the UNINIT answer",     "the b3d4068 ruling",
+      "the uninit garden",      "the 2cf5662 ruling",    "the gardens rest"};
   for (uintlen_t i = 0; i < 9; ++i)
     cg_pane(std::string(i == frame % 9 ? "> " : "  ") + steps[i], "", out);
   cg_pane("", "", out);

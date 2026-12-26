@@ -52,15 +52,13 @@ inline std::vector<std::vector<uintlen_t>> bf_rows() {
 inline std::vector<bf_def_t> bf_seeds() {
   std::vector<bf_def_t> seeds(bf_beacons);
   seeds[0] = bf_def_t::make_impure();
-  const bf_op_t dyes[6] = {bf_op_t::args_only_added_op,
-                           bf_op_t::args_mult_by_consts_op,
-                           bf_op_t::linear_transformation_op,
-                           bf_op_t::value_alias_op,
-                           bf_op_t::select_merge_op,
-                           bf_op_t::mul_by_nonconst_op};
+  const bf_op_t dyes[6] = {
+      bf_op_t::args_only_added_op,       bf_op_t::args_mult_by_consts_op,
+      bf_op_t::linear_transformation_op, bf_op_t::value_alias_op,
+      bf_op_t::select_merge_op,          bf_op_t::mul_by_nonconst_op};
   for (uintlen_t d = 1; d < bf_beacons; ++d)
-    seeds[size_t(d)] = bf_def_t::make_def(bf_def_t::invalid_target,
-                                          dyes[(d - 1) % 6]);
+    seeds[size_t(d)] =
+        bf_def_t::make_def(bf_def_t::invalid_target, dyes[(d - 1) % 6]);
   return seeds;
 }
 
@@ -93,7 +91,8 @@ inline int run_beaconfold() {
   bool depths_ok = true;
   for (uintlen_t d = 1; d < bf_beacons; ++d)
     depths_ok = depths_ok && r.dominance_depth()[size_t(d)] == 2;
-  bf_fact(depths_ok, "the braid rides ONE floor -- every beacon 's idom is the fire",
+  bf_fact(depths_ok,
+          "the braid rides ONE floor -- every beacon 's idom is the fire",
           total, failed);
   bf_fact(r.dominance_max_depth == 2,
           "the braid 's max depth is 2 ( the wide weave )", total, failed);
@@ -116,9 +115,8 @@ inline int run_beaconfold() {
   bool crowned = true;
   for (uintlen_t d = 5; d < bf_beacons; ++d)
     if (d != 10)
-      crowned = crowned &&
-                r.analysis_of_def[size_t(d)].op() ==
-                    bf_op_t::general_pure_function_op;
+      crowned = crowned && r.analysis_of_def[size_t(d)].op() ==
+                               bf_op_t::general_pure_function_op;
   bf_fact(crowned, "b5..b11 ( save the b10 barrier ) carry the SAGE crown",
           total, failed);
   bf_fact(r.analysis_of_def[10].op() == bf_op_t::value_alias_op,
@@ -135,14 +133,14 @@ inline int run_beaconfold() {
     const uintlen_t oracle_count = oracle_copy.update_operation_oracle();
     bf_fact(sweep_count == oracle_count && sweep_count == 7,
             "the braid 's count : 7 beacons re-dyed ( the barrier seeds + the "
-            "seated dyes stay ) , both faces agree", total, failed);
+            "seated dyes stay ) , both faces agree",
+            total, failed);
   }
 
   // the criterion : the sweep + the oracle flash ONE image + the valve
   bf_fact(bf_draft_t::make_oracle(bf_forest(), bf_seeds()).analysis_of_def ==
               r.analysis_of_def,
-          "the sweep + the oracle flash ONE image of the tower", total,
-          failed);
+          "the sweep + the oracle flash ONE image of the tower", total, failed);
   {
     bf_draft_t again = r;
     bf_fact(!again.update_operations() && !again.update_operation_oracle(),
@@ -155,22 +153,20 @@ inline int run_beaconfold() {
     std::vector<bf_def_t> seeds = bf_seeds();
     seeds[6] = bf_def_t::make_uninitialized();
     const bf_draft_t cut = bf_draft_t::make(bf_forest(), seeds);
-    bool below_ok = cut.analysis_of_def[5].op() ==
-                     bf_op_t::general_pure_function_op;
+    bool below_ok =
+        cut.analysis_of_def[5].op() == bf_op_t::general_pure_function_op;
     bf_fact(below_ok,
-            "the dyes beneath the dead beacon still close ( b5 SAGE )",
-            total, failed);
+            "the dyes beneath the dead beacon still close ( b5 SAGE )", total,
+            failed);
     bool above_ok = cut.analysis_of_def[6].op() == bf_op_t::value_alias_op;
     for (uintlen_t d = 7; d < bf_beacons; ++d)
       if (d != 10)
-        above_ok =
-            above_ok &&
-            cut.analysis_of_def[size_t(d)].op() ==
-                bf_op_t::general_pure_function_op;
+        above_ok = above_ok && cut.analysis_of_def[size_t(d)].op() ==
+                                   bf_op_t::general_pure_function_op;
     bf_fact(above_ok,
             "the dead beacon answers the UNINIT barrier + the closure flows "
-            "AROUND it ( the sibling arg carries the SAGE onward )", total,
-            failed);
+            "AROUND it ( the sibling arg carries the SAGE onward )",
+            total, failed);
     bf_fact(bf_draft_t::make_oracle(bf_forest(), seeds).analysis_of_def ==
                 cut.analysis_of_def,
             "the oracle walks the same cut ( ONE image on the broken tower )",
@@ -195,10 +191,9 @@ inline int run_beaconfold() {
         const uintlen_t argc = d ? uintlen_t(next() % 3) + 1 : uintlen_t{};
         for (uintlen_t a{}; a < argc; ++a)
           rows[size_t(d)].push_back(uintlen_t(next() % d));
-        seeds[size_t(d)] =
-            d ? bf_def_t::make_def(bf_def_t::invalid_target,
-                                   bf_op_t(next() % 8))
-              : bf_def_t::make_impure();
+        seeds[size_t(d)] = d ? bf_def_t::make_def(bf_def_t::invalid_target,
+                                                  bf_op_t(next() % 8))
+                             : bf_def_t::make_impure();
       }
       const auto args = make_basic_forest<version_t{}>(rows);
       bf_draft_t sweep = bf_draft_t::make(args, seeds);
@@ -258,9 +253,8 @@ inline void tui_beaconfold_frame(uintlen_t frame, std::string &out) {
   for (uintlen_t d = 0; d < 10; ++d) {
     char left[64];
     char right[48];
-    std::snprintf(left, sizeof(left), "%sb%02u %s",
-                  d == frame % 10 ? ">" : " ", unsigned(d),
-                  d ? "watch the floor below" : "the fire burns");
+    std::snprintf(left, sizeof(left), "%sb%02u %s", d == frame % 10 ? ">" : " ",
+                  unsigned(d), d ? "watch the floor below" : "the fire burns");
     std::snprintf(right, sizeof(right), "depth %u word %u",
                   unsigned(r.dominance_depth()[size_t(d)]),
                   unsigned(r.analysis_of_def[size_t(d)].op()));

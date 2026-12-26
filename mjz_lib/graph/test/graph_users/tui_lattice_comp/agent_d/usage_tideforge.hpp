@@ -88,8 +88,8 @@ inline int run_tideforge() {
         ring = d1 && d2 && d3;
       }
     }
-    tf_fact(ring, "the tide 's three stalls form ONE SCC ( the circle )",
-            total, failed);
+    tf_fact(ring, "the tide 's three stalls form ONE SCC ( the circle )", total,
+            failed);
     tf_fact(sccs.sccs.node_count() == 4,
             "the yard counts four classes ( the ring + three solitaries )",
             total, failed);
@@ -100,9 +100,8 @@ inline int run_tideforge() {
           "lattice flows )",
           total, failed);
   tf_fact(r.analysis_of_def[4].op() == tf_op_t::select_merge_op &&
-             r.analysis_of_def[4].target() == 0,
-          "the mooring keeps its SEL ( its arg IS its target )", total,
-          failed);
+              r.analysis_of_def[4].target() == 0,
+          "the mooring keeps its SEL ( its arg IS its target )", total, failed);
   tf_fact(r.analysis_of_def[5].op() == tf_op_t::general_pure_function_op,
           "the beached reader joins the SEL into SAGE", total, failed);
   // the criterion + the count + the valve
@@ -143,12 +142,11 @@ inline int run_tideforge() {
       for (uintlen_t d = 0; d < n; ++d) {
         const uintlen_t argc = d ? uintlen_t(next() % 4) : uintlen_t{};
         for (uintlen_t a{}; a < argc; ++a)
-          rows[size_t(d)].push_back(
-              cyclic ? uintlen_t(next() % n) : uintlen_t(next() % d));
-        seeds[size_t(d)] =
-            d ? tf_def_t::make_def(tf_def_t::invalid_target,
-                                   tf_op_t(next() % 8))
-              : tf_def_t::make_impure();
+          rows[size_t(d)].push_back(cyclic ? uintlen_t(next() % n)
+                                           : uintlen_t(next() % d));
+        seeds[size_t(d)] = d ? tf_def_t::make_def(tf_def_t::invalid_target,
+                                                  tf_op_t(next() % 8))
+                             : tf_def_t::make_impure();
       }
       const auto args = make_basic_forest<version_t{}>(rows);
       tf_draft_t sweep = tf_draft_t::make(args, seeds);
@@ -160,8 +158,7 @@ inline int run_tideforge() {
       }
       const auto derived = tf_scc_of_(sweep);
       ++checks;
-      if (derived.sccs.node_count() == 0 ||
-          derived.sccs.node_count() > n)
+      if (derived.sccs.node_count() == 0 || derived.sccs.node_count() > n)
         ++fails;
       ++checks;
       if (sweep.update_operations() || sweep.update_operation_oracle())
@@ -196,11 +193,10 @@ inline void tui_tideforge_frame(uintlen_t frame, std::string &out) {
   tf_pane("TIDEFORGE -- the circles + the words", "the yard:", out);
   tf_pane("the SCC kernel rides along", "the sweep lands them", out);
   tf_pane("", "", out);
-  const char *steps[9] = {"the shore burns", "the circle opens",
-                          "stall one folds", "stall two rides",
-                          "stall three", "the mooring holds",
-                          "the reader crowns", "the tide closes",
-                          "the yard rests"};
+  const char *steps[9] = {
+      "the shore burns",   "the circle opens", "stall one folds",
+      "stall two rides",   "stall three",      "the mooring holds",
+      "the reader crowns", "the tide closes",  "the yard rests"};
   for (uintlen_t i = 0; i < 9; ++i)
     tf_pane(std::string(i == frame % 9 ? "> " : "  ") + steps[i], "", out);
   tf_pane("", "", out);

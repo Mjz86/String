@@ -139,7 +139,8 @@ inline int run_fuseechain() {
     bool law = true;
     for (uintlen_t d{}; d < 10; ++d)
       if (r.analysis_of_def[d].is_alias())
-        law = law && !r.analysis_of_def[r.analysis_of_def[d].target()].is_alias();
+        law =
+            law && !r.analysis_of_def[r.analysis_of_def[d].target()].is_alias();
     fc_fact(law,
             "THE COMPRESSION LAW : no alias points at an alias -- every "
             "chain flattens to its root in ONE hop",
@@ -209,8 +210,8 @@ inline int run_fuseechain() {
   {
     bool chase = true;
     for (uintlen_t l = 1; l <= 5; ++l)
-      chase = chase && fc_brute_root(rows, seeds, l) ==
-                         r.analysis_of_def[l].target();
+      chase = chase &&
+              fc_brute_root(rows, seeds, l) == r.analysis_of_def[l].target();
     fc_fact(chase,
             "the brute chase : every link 's seed walk lands on the barrel , "
             "the library 's target agrees",
@@ -256,8 +257,8 @@ inline int run_fuseechain() {
         if (!argc)
           sds[size_t(d)] = fc_def_t::make_impure();
         else
-          sds[size_t(d)] = fc_def_t::make_def(
-              uintlen_t(next() % (d + 1)), fc_op_t(next() % 8));
+          sds[size_t(d)] = fc_def_t::make_def(uintlen_t(next() % (d + 1)),
+                                              fc_op_t(next() % 8));
       }
       const auto args = make_basic_forest<version_t{}>(rws);
       const fc_draft_t sweep = fc_draft_t::make(args, sds);
@@ -270,10 +271,10 @@ inline int run_fuseechain() {
       bool law = true;
       for (uintlen_t d{}; d < n; ++d)
         if (sweep.analysis_of_def[size_t(d)].is_alias())
-          law = law &&
-                !sweep.analysis_of_def[sweep.analysis_of_def[size_t(d)]
-                                           .target()]
-                     .is_alias();
+          law =
+              law &&
+              !sweep.analysis_of_def[sweep.analysis_of_def[size_t(d)].target()]
+                   .is_alias();
       if (!law)
         ++fails;
       // the brute chase : every still-link 's target == the seed walk root
@@ -282,7 +283,7 @@ inline int run_fuseechain() {
       for (uintlen_t d{}; d < n; ++d)
         if (sweep.analysis_of_def[size_t(d)].is_alias())
           chase = chase && fc_brute_root(rws, sds, d) ==
-                              sweep.analysis_of_def[size_t(d)].target();
+                               sweep.analysis_of_def[size_t(d)].target();
       if (!chase)
         ++fails;
       fc_draft_t staged = fc_draft_t::make_copy_targets(args, sds);
@@ -301,8 +302,8 @@ inline int run_fuseechain() {
       if (staged.update_operations() || staged.update_operation_oracle())
         ++fails;
     }
-    std::printf("fuseechain self-fuzz: %u checks, %u fails\n",
-                unsigned(checks), unsigned(fails));
+    std::printf("fuseechain self-fuzz: %u checks, %u fails\n", unsigned(checks),
+                unsigned(fails));
     if (fails)
       ++failed;
   }
@@ -332,8 +333,9 @@ inline void tui_fuseechain_frame(uintlen_t frame, std::string &out) {
   const auto rows = fc_rows();
   const auto seeds = fc_seeds();
   const fc_draft_t r = fc_wind();
-  fc_line(out, "+----------------------------------------------------------------"
-              "----------+");
+  fc_line(out,
+          "+----------------------------------------------------------------"
+          "----------+");
   fc_line(out, "THE FUSEE -- the mainspring 's chain onto the spiral cone");
   const char *story[12] = {
       "the power plant: the barrel, five links, the cone, the great wheel",
@@ -381,8 +383,8 @@ inline void tui_fuseechain_frame(uintlen_t frame, std::string &out) {
 
   const auto word_line = [&](uintlen_t d, const char *what) {
     fc_line(out, std::string("  ") + what + " : op " +
-                 fc_word(r.analysis_of_def[d].op()) + " @ target " +
-                 std::to_string(r.analysis_of_def[d].target()));
+                     fc_word(r.analysis_of_def[d].op()) + " @ target " +
+                     std::to_string(r.analysis_of_def[d].target()));
   };
 
   if (frame <= 5) {
@@ -400,16 +402,19 @@ inline void tui_fuseechain_frame(uintlen_t frame, std::string &out) {
     fc_line(out, " ( every link prices CPY @ the barrel -- the compression "
                  "contract )");
   } else if (frame == 6) {
-    fc_line(out, " the copy-target face: make_copy_targets + the flatten pass:");
+    fc_line(out,
+            " the copy-target face: make_copy_targets + the flatten pass:");
     fc_line(out, "   L1 <- L2 <- L3 <- L4 <- L5   ( the seed chain )");
-    fc_line(out, "   L1 -> 0    L2 -> 0    ...    L5 -> 0   ( the flat image )");
+    fc_line(out,
+            "   L1 -> 0    L2 -> 0    ...    L5 -> 0   ( the flat image )");
     fc_line(out, " no alias points at an alias -- one hop answers the root .");
     fc_line(out, "");
     fc_line(out, " the brute chase ( the seed walk ) agrees: the barrel .");
   } else if (frame == 7) {
     word_line(6, "the great wheel");
     fc_line(out, " the wheel turns LINEAR in the barrel -- the fusee 's own");
-    fc_line(out, " arithmetic: w' = w * r(thread) , the ratio rides the cone .");
+    fc_line(out,
+            " arithmetic: w' = w * r(thread) , the ratio rides the cone .");
   } else if (frame == 8) {
     word_line(7, "the strike count");
     word_line(8, "the strike train");
@@ -419,7 +424,8 @@ inline void tui_fuseechain_frame(uintlen_t frame, std::string &out) {
   } else if (frame == 9) {
     word_line(9, "the almanac needle");
     fc_line(out, " join(SEL, LIN, CPY) = SAGE -- the needle 's page is");
-    fc_line(out, " unpredictable ( SEL -> SAGE , the second of the 2 re-dyes )");
+    fc_line(out,
+            " unpredictable ( SEL -> SAGE , the second of the 2 re-dyes )");
   } else if (frame == 10) {
     fc_line(out, " the copy phase alone ( make_copy_targets ):");
     fc_line(out, "   the train stays SUM , the needle stays SEL --");
@@ -436,7 +442,8 @@ inline void tui_fuseechain_frame(uintlen_t frame, std::string &out) {
     fc_line(out, "   valves      : 0 / 0");
     fc_line(out, "   criterion   : sweep == oracle");
     fc_line(out, "");
-    fc_line(out, " the fusee keeps the clock 's pull even -- the almanac closes .");
+    fc_line(out,
+            " the fusee keeps the clock 's pull even -- the almanac closes .");
   }
   // pad to 23 rows then the footer
   {
@@ -449,7 +456,7 @@ inline void tui_fuseechain_frame(uintlen_t frame, std::string &out) {
     }
   }
   fc_line(out, " [the fusee] frame " + std::to_string(frame + 1) +
-               "/12 | agent_a | THE CLOCKWORK ORRERY | project 4/4");
+                   "/12 | agent_a | THE CLOCKWORK ORRERY | project 4/4");
 }
 
 } // namespace mjz::graph_ns::test_ns

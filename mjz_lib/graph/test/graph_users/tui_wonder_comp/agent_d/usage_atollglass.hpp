@@ -45,9 +45,8 @@ using ag_analysis_t = scc_analysis_t<version_t{}>;
    sea collects all . */
 inline constexpr uintlen_t ag_stations_v = 10;
 inline const char *const ag_names_v[ag_stations_v] = {
-    "the harbor",  "north reef",  "ring west", "ring east",
-    "ferry shoal", "ring crown",  "lagoon eye", "west islet",
-    "east islet",  "the open sea"};
+    "the harbor", "north reef", "ring west",  "ring east",  "ferry shoal",
+    "ring crown", "lagoon eye", "west islet", "east islet", "the open sea"};
 inline constexpr uintlen_t ag_lanes_v[ag_stations_v][3] = {
     {2, 1, 4},  // 0 harbor -> reef , shoal
     {1, 2, 0},  // 1 reef -> ring west
@@ -134,19 +133,19 @@ inline bool ag_row_is(const traversal_result_t<> &forest, uintlen_t node,
   return true;
 }
 
-/* ------------------------------------------------------------------ the suite */
+/* ------------------------------------------------------------------ the suite
+ */
 inline int run_atollglass() {
   wd_facts_t facts{"atollglass"};
   const traversal_result_t<> g = ag_sea(false, false);
-  const ag_analysis_t atlas = calculate_strongly_connected_components_canon_analysis<
-      version_t{}>(g);
+  const ag_analysis_t atlas =
+      calculate_strongly_connected_components_canon_analysis<version_t{}>(g);
   const std::vector<std::vector<uintlen_t>> islands = ag_brute_islands(g);
 
   facts.check_val("the atlas owns ten stations", g.node_count(), 10);
   facts.check_val("wired by fourteen lanes", g.edge_count(), 14);
   facts.check("the lane table is a clean graph (is_graph)", g.is_graph());
-  facts.check_val("the glass counts SEVEN islands",
-                  atlas.sccs.node_count(), 7);
+  facts.check_val("the glass counts SEVEN islands", atlas.sccs.node_count(), 7);
   facts.check_val("the brute closure counts the same SEVEN",
                   uintlen_t(islands.size()), 7);
   facts.check_val("the condensation chart carries SEVEN distinct ferries",
@@ -156,9 +155,8 @@ inline int run_atollglass() {
     const uintlen_t f_idx = atlas.scc_indices_of_node[7];
     const uintlen_t g_idx = atlas.scc_indices_of_node[9];
     for (uintlen_t e = 0; e < atlas.dag_of_sccs.edge_count(); ++e)
-      twin_ferry = twin_ferry ||
-                   (atlas.dag_of_sccs.get_edge_from(e) == f_idx &&
-                    atlas.dag_of_sccs.get_edge_to(e) == g_idx);
+      twin_ferry = twin_ferry || (atlas.dag_of_sccs.get_edge_from(e) == f_idx &&
+                                  atlas.dag_of_sccs.get_edge_to(e) == g_idx);
     facts.check("the islets run the twin ferry to the open sea ( twice )",
                 twin_ferry);
     facts.check("the twin lanes fold to ONE charted ferry ( the dedup )",
@@ -169,8 +167,7 @@ inline int run_atollglass() {
     facts.check("the great atoll gathers the ring { 2 , 3 , 5 }",
                 ag_row_is(atlas.sccs, atoll, {2, 3, 5}));
     facts.check("the ring stations all name ONE island",
-                atlas.scc_indices_of_node[2] ==
-                        atlas.scc_indices_of_node[3] &&
+                atlas.scc_indices_of_node[2] == atlas.scc_indices_of_node[3] &&
                     atlas.scc_indices_of_node[5] == atoll);
     const uintlen_t twin = atlas.scc_indices_of_node[7];
     facts.check("the islets twin into { 7 , 8 }",
@@ -180,8 +177,8 @@ inline int run_atollglass() {
     uintlen_t cyclic = 0;
     for (uintlen_t c = 0; c < atlas.sccs.node_count(); ++c)
       cyclic += uintlen_t(atlas.scc_has_cycle[c]);
-    facts.check_val("THREE islands are cyclic ( atoll + eye + twin )",
-                    cyclic, 3);
+    facts.check_val("THREE islands are cyclic ( atoll + eye + twin )", cyclic,
+                    3);
     facts.check("the lagoon eye is a cyclic singleton ( the self-loop )",
                 ag_row_is(atlas.sccs, atlas.scc_indices_of_node[6], {6}) &&
                     atlas.scc_has_cycle[atlas.scc_indices_of_node[6]]);
@@ -191,9 +188,8 @@ inline int run_atollglass() {
   {
     bool tide = true;
     for (uintlen_t e = 0; e < g.edge_count(); ++e)
-      tide = tide &&
-             atlas.scc_indices_of_node[g.get_edge_from(e)] >=
-                 atlas.scc_indices_of_node[g.get_edge_to(e)];
+      tide = tide && atlas.scc_indices_of_node[g.get_edge_from(e)] >=
+                         atlas.scc_indices_of_node[g.get_edge_to(e)];
     facts.check("the tide law : every lane runs island-down ( reverse topo )",
                 tide);
     facts.check("the harbor sails first , the open sea sails last",
@@ -203,7 +199,8 @@ inline int run_atollglass() {
                 atlas.partial_node_order(1) < 5 &&
                     atlas.partial_node_order(4) < 5);
     facts.check("the tide comparator orders the harbor before the sea",
-                atlas.three_way_compare_order(0, 9) == std::partial_ordering::less);
+                atlas.three_way_compare_order(0, 9) ==
+                    std::partial_ordering::less);
   }
   {
     const auto [plain_sccs, plain_idx] =
@@ -211,9 +208,9 @@ inline int run_atollglass() {
     bool same = plain_idx == atlas.scc_indices_of_node;
     for (uintlen_t c = 0; same && c < atlas.sccs.node_count(); ++c) {
       std::vector<uintlen_t> a(atlas.sccs.get_row_of(c).begin(),
-                                atlas.sccs.get_row_of(c).end());
+                               atlas.sccs.get_row_of(c).end());
       std::vector<uintlen_t> b(plain_sccs.get_row_of(c).begin(),
-                                plain_sccs.get_row_of(c).end());
+                               plain_sccs.get_row_of(c).end());
       same = same && a == b;
     }
     facts.check("the canon twin answers the plain face , island by island",
@@ -256,12 +253,12 @@ inline int run_atollglass() {
     const ag_analysis_t after =
         calculate_strongly_connected_components_canon_analysis<version_t{}>(
             both);
-    facts.check_val("typhoon + swallowed eye : NINE islands , ONE cycle left",
-                    after.sccs.node_count() * 10 +
-                        uintlen_t(std::ranges::count_if(
-                            after.scc_has_cycle,
-                            [](bool b) noexcept { return b; })),
-                    91);
+    facts.check_val(
+        "typhoon + swallowed eye : NINE islands , ONE cycle left",
+        after.sccs.node_count() * 10 +
+            uintlen_t(std::ranges::count_if(after.scc_has_cycle,
+                                            [](bool b) noexcept { return b; })),
+        91);
     facts.check("the twin islet pair outlasts every storm",
                 ag_row_is(after.sccs, after.scc_indices_of_node[7], {7, 8}));
   }
@@ -285,10 +282,10 @@ inline int run_atollglass() {
       const auto reach = ag_brute_closure(fg);
       for (uintlen_t u = 0; u < n; ++u)
         for (uintlen_t v = 0; v < n; ++v)
-          fuzz.note((fa.scc_indices_of_node[size_t(u)] ==
-                     fa.scc_indices_of_node[size_t(v)]) ==
-                    bool(reach[size_t(u)][size_t(v)] &&
-                         reach[size_t(v)][size_t(u)]));
+          fuzz.note(
+              (fa.scc_indices_of_node[size_t(u)] ==
+               fa.scc_indices_of_node[size_t(v)]) ==
+              bool(reach[size_t(u)][size_t(v)] && reach[size_t(v)][size_t(u)]));
       for (uintlen_t c = 0; c < fa.sccs.node_count(); ++c) {
         const auto members = fa.sccs.get_row_of(c);
         bool loop = members.size() > 1;
@@ -304,8 +301,7 @@ inline int run_atollglass() {
                   fa.scc_indices_of_node[fg.get_edge_to(e)]);
       {
         const auto [plain_sccs, plain_idx] =
-            calculate_strongly_connected_components_with_index<version_t{}>(
-                fg);
+            calculate_strongly_connected_components_with_index<version_t{}>(fg);
         fuzz.note(plain_idx == fa.scc_indices_of_node);
         uintlen_t cross = 0;
         std::vector<std::vector<uint8_t>> seen(
@@ -329,7 +325,8 @@ inline int run_atollglass() {
   return int(facts.finish());
 }
 
-/* ------------------------------------------------------------------ the frames */
+/* ------------------------------------------------------------------ the frames
+ */
 inline void tui_atollglass_frame(uintlen_t idx, std::string &out) {
   out.clear();
   idx = idx % wd_frame_count_v;
@@ -353,9 +350,10 @@ inline void tui_atollglass_frame(uintlen_t idx, std::string &out) {
       "the eye swallows its own loop : the singleton goes still",
       "the atlas restated : brute closure == the canon , island by island"};
   char buf[96];
-  std::snprintf(buf, sizeof buf,
-                "THE ATOLL GLASS -- frame %2llu/12 -- the cartographer 's garret",
-                (unsigned long long)idx);
+  std::snprintf(
+      buf, sizeof buf,
+      "THE ATOLL GLASS -- frame %2llu/12 -- the cartographer 's garret",
+      (unsigned long long)idx);
   wd_row(out, buf);
   std::snprintf(buf, sizeof buf,
                 "%s : %2llu islands / cyclic %2llu / ferries %2llu",
@@ -409,8 +407,7 @@ inline void tui_atollglass_frame(uintlen_t idx, std::string &out) {
       if (atlas.partial_node_order(v) == i) {
         const uintlen_t c = atlas.scc_indices_of_node[v];
         std::snprintf(buf, sizeof buf, "sail %llu : (%c) %s %s",
-                      (unsigned long long)i, char('A' + c % 26),
-                      ag_names_v[v],
+                      (unsigned long long)i, char('A' + c % 26), ag_names_v[v],
                       atlas.scc_has_cycle[c] ? "[cyc]" : "    ");
         line += buf;
         wrote = true;

@@ -41,15 +41,15 @@ using namespace mjz::graph_ns;
 inline constexpr uintlen_t mf_parts = 14;
 
 inline std::vector<std::vector<uintlen_t>> mf_rows_() noexcept {
-  return {{},     {0},  {1},  {1},  {2},  {3},  {5, 2}, {},  {6},
-          {1, 2}, {8, 9}, {10}, {1}, {12, 10}};
+  return {{}, {0}, {1},    {1},    {2},  {3}, {5, 2},
+          {}, {6}, {1, 2}, {8, 9}, {10}, {1}, {12, 10}};
 }
 
 inline std::array<const char *, mf_parts> mf_names_() noexcept {
-  return {"HOPPER the fire",   "RAIL_A brass rail",  "RAIL_B rail chain",
-          "GATE_A adding gate", "GATE_C carry gate",  "GEAR_2 doubling gear",
+  return {"HOPPER the fire",    "RAIL_A brass rail", "RAIL_B rail chain",
+          "GATE_A adding gate", "GATE_C carry gate", "GEAR_2 doubling gear",
           "GATE_B adding gate", "WEIGHT brass 7g",   "SPRING iron spring",
-          "CARRY the chooser",  "TOP crown node",     "SPLIT the wye",
+          "CARRY the chooser",  "TOP crown node",    "SPLIT the wye",
           "DEAD rail ( dead )", "LEDGER the tally"};
 }
 
@@ -306,14 +306,13 @@ inline int run_marblefall() noexcept {
     bool alias_id = true, fire_bot = true;
     for (uintlen_t x = 0; x < 8; ++x) {
       alias_id =
-          alias_id && mf_def_t::join_op(mf_op_t(x), mf_op_t::value_alias_op) ==
-                          mf_op_t(x);
+          alias_id &&
+          mf_def_t::join_op(mf_op_t(x), mf_op_t::value_alias_op) == mf_op_t(x);
       if (x == uintlen_t(mf_op_t::value_alias_op))
         continue; // the alias word itself yields to the fire below
-      fire_bot =
-          fire_bot &&
-          mf_def_t::join_op(mf_op_t(x), mf_op_t::impure_or_constlike_op) ==
-              mf_op_t(x);
+      fire_bot = fire_bot &&
+                 mf_def_t::join_op(
+                     mf_op_t(x), mf_op_t::impure_or_constlike_op) == mf_op_t(x);
     }
     mf_fact_("the alias word is the join identity , the fire the bottom",
              alias_id && fire_bot, pass, fail);
@@ -326,13 +325,13 @@ inline int run_marblefall() noexcept {
            pass, fail);
   mf_fact_("RAIL_B retargets through RAIL_A to the ROOTED hopper",
            r.analysis_of_def[2].is_alias() &&
-               r.analysis_of_def[2].target() == 0 &&
-               r.get_def_alias(2) == 0,
+               r.analysis_of_def[2].target() == 0 && r.get_def_alias(2) == 0,
            pass, fail);
 
   // the gates : the dependence words , read off the one sweep .
   mf_fact_("GATE_A keeps its ADD word ( marbles pile additively )",
-           r.analysis_of_def[3].op() == mf_op_t::args_only_added_op, pass, fail);
+           r.analysis_of_def[3].op() == mf_op_t::args_only_added_op, pass,
+           fail);
   mf_fact_("GATE_C keeps its SELECT word ( the carry chooses )",
            r.analysis_of_def[4].op() == mf_op_t::select_merge_op, pass, fail);
   mf_fact_("GEAR_2 stays MUL-in-GATE_A ( the arg RIDES the target )",
@@ -340,8 +339,8 @@ inline int run_marblefall() noexcept {
                r.analysis_of_def[5].target() == 3,
            pass, fail);
   mf_fact_("GATE_B folds ADD x MULC into the LINEAR word",
-           r.analysis_of_def[6].op() == mf_op_t::linear_transformation_op,
-           pass, fail);
+           r.analysis_of_def[6].op() == mf_op_t::linear_transformation_op, pass,
+           fail);
   mf_fact_("the WEIGHT stays a CONST ( unvisited constlike keeps its word )",
            r.analysis_of_def[7].is_const() &&
                r.analysis_of_def[7].target() == 7,
@@ -409,11 +408,10 @@ inline int run_marblefall() noexcept {
           rows[d].push_back(uintlen_t(nxt() % d));
         const uintlen_t pick = uintlen_t(nxt() % 3);
         const uintlen_t op = uintlen_t(nxt() % 8);
-        seeds[d] = pick == 0 ? mf_def_t::make_def(0, mf_op_t(op))
-                  : pick == 1
-                      ? mf_def_t::make_def(d ? d - 1 : 0, mf_op_t(op))
-                      : mf_def_t::make_def(mf_def_t::invalid_target,
-                                           mf_op_t(op));
+        seeds[d] = pick == 0   ? mf_def_t::make_def(0, mf_op_t(op))
+                   : pick == 1 ? mf_def_t::make_def(d ? d - 1 : 0, mf_op_t(op))
+                               : mf_def_t::make_def(mf_def_t::invalid_target,
+                                                    mf_op_t(op));
       }
       rows[0].clear();
       seeds[0] = mf_def_t::make_impure();
@@ -515,15 +513,15 @@ inline void tui_marblefall_frame(uintlen_t idx, std::string &out) noexcept {
   std::array<std::string, 24> rows{};
 
   const uintlen_t dropped = idx == 0    ? 0
-                           : idx == 1   ? 2
-                           : idx == 11  ? 22
-                                       : 2 * idx;
-  const char *act = idx == 0     ? "REST"
-                    : idx < 8    ? "DROP"
-                    : idx == 8   ? "GEAR"
-                    : idx == 9   ? "CARRY"
-                    : idx == 10  ? "TALLY"
-                                  : "VERDICT";
+                            : idx == 1  ? 2
+                            : idx == 11 ? 22
+                                        : 2 * idx;
+  const char *act = idx == 0    ? "REST"
+                    : idx < 8   ? "DROP"
+                    : idx == 8  ? "GEAR"
+                    : idx == 9  ? "CARRY"
+                    : idx == 10 ? "TALLY"
+                                : "VERDICT";
   rows[0] = "MARBLEFALL == the museum 's marble adder";
   rows[1] = "thirteen marbles plus nine , by gravity alone";
   {
@@ -576,7 +574,7 @@ inline void tui_marblefall_frame(uintlen_t idx, std::string &out) noexcept {
     l2 += mf_num_(a + b);
     rows[20] = l2;
     rows[21] = " the counter reads " + mf_num_(a + b) +
-                (idx == 11 ? " : gravity computes" : " : the crank turns");
+               (idx == 11 ? " : gravity computes" : " : the crank turns");
   }
   rows[22] = " criterion : sweep == oracle == brute ( one image )";
   rows[23] = " plaque 6 of the museum of small machines -- [frame " +

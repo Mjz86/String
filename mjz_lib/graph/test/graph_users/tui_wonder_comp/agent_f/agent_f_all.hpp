@@ -28,8 +28,8 @@ SOFTWARE.
 
 #include "usage_cruciblefire.hpp"
 #include "usage_cupelbeads.hpp"
-#include "usage_temperrack.hpp"
 #include "usage_quenchwave.hpp"
+#include "usage_temperrack.hpp"
 
 namespace mjz::graph_ns::test_ns {
 

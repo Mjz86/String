@@ -39,20 +39,20 @@ using gt_forest_t = traversal_result_t<version_t{}>;
 // then wheel , locked by mutual arcs ) , 5 the lone escape wheel , the
 // drive arcs ride downstream only .
 inline std::vector<std::vector<uintlen_t>> gt_rows() {
-  return {{1},    // 0 the great barrel wheel ( the driver )
-          {2},    // 1 arbor A pinion ( the center wheel )
-          {1, 3}, // 2 arbor A wheel + drive to B
-          {4},    // 3 arbor B pinion ( the third wheel )
-          {3, 5, 6}, // 4 arbor B wheel + drives the escape + the moon
-          {},    // 5 the escape wheel ( lone , ticks with the anchor )
-          {7},   // 6 arbor C pinion ( the moon sphere )
-          {6, 8}, // 7 arbor C wheel + drive to D
-          {9},   // 8 arbor D pinion ( the hour wheel )
+  return {{1},         // 0 the great barrel wheel ( the driver )
+          {2},         // 1 arbor A pinion ( the center wheel )
+          {1, 3},      // 2 arbor A wheel + drive to B
+          {4},         // 3 arbor B pinion ( the third wheel )
+          {3, 5, 6},   // 4 arbor B wheel + drives the escape + the moon
+          {},          // 5 the escape wheel ( lone , ticks with the anchor )
+          {7},         // 6 arbor C pinion ( the moon sphere )
+          {6, 8},      // 7 arbor C wheel + drive to D
+          {9},         // 8 arbor D pinion ( the hour wheel )
           {8, 10, 12}, // 9 arbor D wheel + drives E + F
-          {11},  // 10 arbor E pinion ( jupiter )
-          {10},  // 11 arbor E wheel
-          {13},  // 12 arbor F pinion ( saturn )
-          {12}}; // 13 arbor F wheel
+          {11},        // 10 arbor E pinion ( jupiter )
+          {10},        // 11 arbor E wheel
+          {13},        // 12 arbor F pinion ( saturn )
+          {12}};       // 13 arbor F wheel
 }
 
 // the teeth : the barrel wheel , then every pinion + wheel pair , the
@@ -68,7 +68,8 @@ inline gt_forest_t gt_mechanism() {
 // THE INDEPENDENT LOCK ORACLE : the author 's own closure -- every gear
 // pair mutually reachable rides one solid cluster ( no kernel , no Tarasan
 // stack , the plain reachability matrix ) .
-inline std::vector<uintlen_t> gt_brute_scc(const std::vector<std::vector<uintlen_t>> &rows) {
+inline std::vector<uintlen_t>
+gt_brute_scc(const std::vector<std::vector<uintlen_t>> &rows) {
   const uintlen_t n = uintlen_t(rows.size());
   std::vector<std::vector<uint8_t>> reach(n, std::vector<uint8_t>(n, 0));
   for (uintlen_t u{}; u < n; ++u) {
@@ -91,8 +92,8 @@ inline std::vector<uintlen_t> gt_brute_scc(const std::vector<std::vector<uintlen
       continue;
     comp[size_t(u)] = ncomp;
     for (uintlen_t v = u + 1; v < n; ++v)
-      if (comp[size_t(v)] == uintlen_t(-1) &&
-          reach[size_t(u)][size_t(v)] && reach[size_t(v)][size_t(u)])
+      if (comp[size_t(v)] == uintlen_t(-1) && reach[size_t(u)][size_t(v)] &&
+          reach[size_t(v)][size_t(u)])
         comp[size_t(v)] = ncomp;
     ++ncomp;
   }
@@ -150,10 +151,10 @@ inline int run_geartrain() {
 
   // the mechanism census
   gt_fact(mech.is_graph() && mech.node_count() == 14 && mech.edge_count() == 19,
-          "the mechanism : 14 gears over 19 arcs ( 12 arbor + 7 drive )",
-          total, failed);
+          "the mechanism : 14 gears over 19 arcs ( 12 arbor + 7 drive )", total,
+          failed);
   {
-    const uintlen_t pairs[6][2] = {{1, 2}, {3, 4}, {6, 7},
+    const uintlen_t pairs[6][2] = {{1, 2}, {3, 4},   {6, 7},
                                    {8, 9}, {10, 11}, {12, 13}};
     bool arbors = true;
     for (const auto &pair : pairs) {
@@ -188,18 +189,20 @@ inline int run_geartrain() {
     bool partition = true;
     for (uintlen_t i{}; i < 14; ++i)
       for (uintlen_t j = i + 1; j < 14; ++j)
-        partition = partition &&
-                    (brute_comp[size_t(i)] == brute_comp[size_t(j)]) ==
-                        (scc_indices[i] == scc_indices[j]);
+        partition =
+            partition && (brute_comp[size_t(i)] == brute_comp[size_t(j)]) ==
+                             (scc_indices[i] == scc_indices[j]);
     gt_fact(same && partition,
             "THE LOCK : the SCC kernel + the brute closure agree -- 8 solid "
             "clusters ( six arbors + the lone barrel + the lone escape )",
             total, failed);
     gt_fact(scc_indices[0] == 7 && scc_indices[1] == 6 && scc_indices[2] == 6 &&
-                scc_indices[3] == 5 && scc_indices[4] == 5 && scc_indices[5] == 0 &&
-                scc_indices[6] == 4 && scc_indices[7] == 4 && scc_indices[8] == 3 &&
-                scc_indices[9] == 3 && scc_indices[10] == 1 && scc_indices[11] == 1 &&
-                scc_indices[12] == 2 && scc_indices[13] == 2,
+                scc_indices[3] == 5 && scc_indices[4] == 5 &&
+                scc_indices[5] == 0 && scc_indices[6] == 4 &&
+                scc_indices[7] == 4 && scc_indices[8] == 3 &&
+                scc_indices[9] == 3 && scc_indices[10] == 1 &&
+                scc_indices[11] == 1 && scc_indices[12] == 2 &&
+                scc_indices[13] == 2,
             "the pinned clusters : the barrel rides alone , the six arbors "
             "lock pairwise , the escape rides alone",
             total, failed);
@@ -226,9 +229,9 @@ inline int run_geartrain() {
           "the condensation : 8 clusters over 7 drive arcs", total, failed);
   {
     const std::vector<std::vector<uintlen_t>> want = {
-        {},    // 0 the escape cluster
-        {},    // 1 jupiter
-        {},    // 2 saturn
+        {},     // 0 the escape cluster
+        {},     // 1 jupiter
+        {},     // 2 saturn
         {1, 2}, // 3 the hour arbor drives the planets
         {3},    // 4 the moon arbor drives the hour
         {0, 4}, // 5 the third arbor drives the escape + the moon
@@ -258,8 +261,9 @@ inline int run_geartrain() {
     bool same = bwaves == waves && border.size() == order.size();
     for (uintlen_t i{}; i < order.size(); ++i)
       same = same && border[i] == order[i];
-    gt_fact(same, "the brute peel : the author 's own Kahn queue answers the "
-                  "same waves + the same order",
+    gt_fact(same,
+            "the brute peel : the author 's own Kahn queue answers the "
+            "same waves + the same order",
             total, failed);
   }
   {
@@ -270,8 +274,8 @@ inline int run_geartrain() {
     for (uintlen_t u{}; u < 8; ++u)
       for (uintlen_t v : crows[size_t(u)])
         valid = valid && pos[size_t(u)] < pos[size_t(v)];
-    gt_fact(valid, "the topological law : every drive arc peels forward",
-            total, failed);
+    gt_fact(valid, "the topological law : every drive arc peels forward", total,
+            failed);
   }
 
   // the BFS levels over the drive : every cluster 's depth from the barrel
@@ -309,9 +313,9 @@ inline int run_geartrain() {
   }
   {
     uintlen_t unreachable{};
-    std::ignore = for_each_unreachable_block(
-        mech, std::vector<uintlen_t>{0},
-        [&](uintlen_t) noexcept { unreachable++; });
+    std::ignore =
+        for_each_unreachable_block(mech, std::vector<uintlen_t>{0},
+                                   [&](uintlen_t) noexcept { unreachable++; });
     gt_fact(unreachable == 0,
             "the barrel reaches all 14 gears ( the drive never strands )",
             total, failed);
@@ -377,8 +381,9 @@ inline int run_geartrain() {
       }
       frac = frac && numer % denom == 0 && numer / denom == ratio[size_t(dst)];
     }
-    gt_fact(frac, "the fraction climb : every planet 's turns re-derive as one "
-                  "undivided fraction down its drive path",
+    gt_fact(frac,
+            "the fraction climb : every planet 's turns re-derive as one "
+            "undivided fraction down its drive path",
             total, failed);
   }
 
@@ -423,9 +428,8 @@ inline int run_geartrain() {
       bool partition = true;
       for (uintlen_t i{}; i < n; ++i)
         for (uintlen_t j = i + 1; j < n; ++j)
-          partition = partition &&
-                      (bcomp[size_t(i)] == bcomp[size_t(j)]) ==
-                          (fidx[i] == fidx[j]);
+          partition = partition && (bcomp[size_t(i)] == bcomp[size_t(j)]) ==
+                                       (fidx[i] == fidx[j]);
       if (!partition)
         ++fails;
       // the condensation + the peel + the levels
@@ -498,8 +502,8 @@ inline int run_geartrain() {
       if (!levels)
         ++fails;
     }
-    std::printf("geartrain self-fuzz: %u checks, %u fails\n",
-                unsigned(checks), unsigned(fails));
+    std::printf("geartrain self-fuzz: %u checks, %u fails\n", unsigned(checks),
+                unsigned(fails));
     if (fails)
       ++failed;
   }
@@ -544,8 +548,9 @@ inline void tui_geartrain_frame(uintlen_t frame, std::string &out) {
   const auto [order, waves] =
       calculate_acyclic_graph_topological_sort_components(drive);
 
-  gt_line(out, "+----------------------------------------------------------------"
-              "----------+");
+  gt_line(out,
+          "+----------------------------------------------------------------"
+          "----------+");
   gt_line(out, "THE ORRERY -- fourteen gears , six locked arbors , the drive");
   const char *story[12] = {
       "the mechanism: the barrel turns, the train walks, the planets crawl",
@@ -575,16 +580,16 @@ inline void tui_geartrain_frame(uintlen_t frame, std::string &out) {
       if (col < 80)
         sky[col] = glyph;
     };
-    stamp(8, '*');      // the minute hand ( the center arbor )
-    stamp(192, 'e');    // the escape wheel 's face
-    stamp(240, 'm');    // the moon sphere
-    stamp(4800, 'J');   // jupiter
-    stamp(6000, 'S');   // saturn
+    stamp(8, '*');    // the minute hand ( the center arbor )
+    stamp(192, 'e');  // the escape wheel 's face
+    stamp(240, 'm');  // the moon sphere
+    stamp(4800, 'J'); // jupiter
+    stamp(6000, 'S'); // saturn
     gt_line(out, sky);
     gt_line(out, " the sky: ()=the barrel-sun , *=minute 8 , e=escape 192 , "
-                "m=moon 240");
+                 "m=moon 240");
     gt_line(out, "         J=jupiter 4800 , S=saturn 6000 turns per barrel "
-                "turn");
+                 "turn");
   }
 
   if (frame == 0) {
@@ -597,16 +602,18 @@ inline void tui_geartrain_frame(uintlen_t frame, std::string &out) {
     gt_line(out, "        |                                      v");
     gt_line(out, "        |                              arbor D [12/60]");
     gt_line(out, "        |                               /        \\");
-    gt_line(out, "        |                    arbor E [15/64]   arbor F [12/80]");
+    gt_line(out,
+            "        |                    arbor E [15/64]   arbor F [12/80]");
     gt_line(out, "");
-    gt_line(out, " 19 arcs : 12 arbor arcs ( six mutual pairs ) + 7 drive arcs .");
+    gt_line(out,
+            " 19 arcs : 12 arbor arcs ( six mutual pairs ) + 7 drive arcs .");
     gt_line(out, " the kernels : SCC ( the lock ) + the condensation +");
     gt_line(out, " the acyclic toposort ( the waves ) + the BFS levels .");
   } else if (frame <= 6) {
     const uintlen_t wave = frame;
     const char *names[8] = {"the escape wheel", "jupiter's arbor",
-                            "saturn's arbor", "the hour arbor",
-                            "the moon arbor", "the third arbor",
+                            "saturn's arbor",   "the hour arbor",
+                            "the moon arbor",   "the third arbor",
                             "the center arbor", "the barrel"};
     const uintlen_t depths[8] = {4, 6, 6, 5, 4, 3, 2, 1};
     const uintlen_t ratios[8] = {192, 4800, 6000, 1200, 240, 48, 8, 1};
@@ -713,7 +720,7 @@ inline void tui_geartrain_frame(uintlen_t frame, std::string &out) {
     }
   }
   gt_line(out, " [the orrery] frame " + std::to_string(frame + 1) +
-               "/12 | agent_a | THE CLOCKWORK ORRERY | project 3/4");
+                   "/12 | agent_a | THE CLOCKWORK ORRERY | project 3/4");
 }
 
 } // namespace mjz::graph_ns::test_ns

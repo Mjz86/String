@@ -26,8 +26,8 @@ SOFTWARE.*/
 // the +1 stalls stay additive , the n(n+1) stalls are polynomial .
 #ifndef MJZ_SRC_TUI_WONDER_agent_b_fracsplits_FILE_
 #define MJZ_SRC_TUI_WONDER_agent_b_fracsplits_FILE_
-#include "agent_b_wonder_common.hpp"
 #include "../../../../ssa_linear_analysis.hpp"
+#include "agent_b_wonder_common.hpp"
 #include <numeric>
 namespace mjz::graph_ns::test_ns {
 namespace fracsplits_ns {
@@ -99,17 +99,15 @@ inline fs_market_t fs_make_market() {
   fs_split_each(m, [](uintlen_t, uintlen_t, uintlen_t) noexcept {});
   // the reseller stalls : the first resells its parent coin untouched ,
   // the second resells the resale ( an alias of an alias )
-  m.stalls.push_back({m.stalls[fs_reseller_parent_v].den,
-                      fs_reseller_parent_v, 3, false});
+  m.stalls.push_back(
+      {m.stalls[fs_reseller_parent_v].den, fs_reseller_parent_v, 3, false});
   m.rows.push_back({fs_reseller_parent_v});
   m.seeds.push_back(fs_def_t::make_value_alias(fs_reseller_parent_v));
-  m.stalls.push_back({m.stalls[fs_reseller_parent_v].den,
-                      fs_reseller2_parent_v, 4, false});
+  m.stalls.push_back(
+      {m.stalls[fs_reseller_parent_v].den, fs_reseller2_parent_v, 4, false});
   m.rows.push_back({fs_reseller2_parent_v});
-  m.seeds.push_back(
-      fs_def_t::make_value_alias(fs_reseller2_parent_v));
-  m.draft =
-      fs_draft_t::make(make_basic_forest<version_t{}>(m.rows), m.seeds);
+  m.seeds.push_back(fs_def_t::make_value_alias(fs_reseller2_parent_v));
+  m.draft = fs_draft_t::make(make_basic_forest<version_t{}>(m.rows), m.seeds);
   return m;
 }
 
@@ -147,8 +145,7 @@ inline int run_fracsplits() {
   log.fact("the market: 17 stalls = 1 mint + 14 split children + 2 resellers",
            m.stalls.size() == 17 && m.rows.size() == 17);
   log.fact("7 +1-stalls and 7 n(n+1)-stalls; levels hold 1, 2, 4, 8 coins",
-           m.lefts == 7 && m.rights == 7 &&
-               fs_level_dens(m, 1).size() == 2 &&
+           m.lefts == 7 && m.rights == 7 && fs_level_dens(m, 1).size() == 2 &&
                fs_level_dens(m, 2).size() == 4 &&
                fs_level_dens(m, 3).size() == 8);
   log.fact("the tree mints (3,6) (4,12) (7,42) (5,20) (13,156) (8,56) (43,"
@@ -194,12 +191,10 @@ inline int run_fracsplits() {
       const fs_stall_t &s = m.stalls[i];
       const fs_def_t &w = words[i];
       rooted = rooted && w.target() == s.parent;
-      lefts_added =
-          lefts_added && (!s.product ? w.op() == fs_op_t::args_only_added_op
-                                     : true);
+      lefts_added = lefts_added &&
+                    (!s.product ? w.op() == fs_op_t::args_only_added_op : true);
       rights_poly = rights_poly &&
-                    (s.product ? w.op() == fs_op_t::mul_by_nonconst_op
-                               : true);
+                    (s.product ? w.op() == fs_op_t::mul_by_nonconst_op : true);
     }
     log.fact("every +1-stall reads added IN its parent", lefts_added);
     log.fact("every n(n+1)-stall reads poly IN its parent", rights_poly);
@@ -226,8 +221,7 @@ inline int run_fracsplits() {
     const auto users = forest.make_inv();
     log.fact("CSR: the market is a clean 17-node 16-edge graph",
              forest.is_graph() && forest.edge_count() == 16 &&
-                 forest.node_count() == 17 &&
-                 users.get_row_of(0).size() == 2);
+                 forest.node_count() == 17 && users.get_row_of(0).size() == 2);
     log.fact("the dependants of stall 4 ( 1/12 ) are its two children",
              users.get_row_of(4).size() == 2 && users.get_row_of(4)[0] == 9 &&
                  users.get_row_of(4)[1] == 10);
@@ -284,7 +278,7 @@ inline int run_fracsplits() {
         const fs_def_t &w = sweep.analysis_of_def[i];
         words_ok = words_ok && w.target() == s.parent &&
                    (!s.product ? w.op() == fs_op_t::args_only_added_op
-                                : w.op() == fs_op_t::mul_by_nonconst_op);
+                               : w.op() == fs_op_t::mul_by_nonconst_op);
         ident = ident && fs_split_identity(s.den);
       }
       ++checks;
@@ -336,8 +330,9 @@ inline void tui_fracsplits_frame(uintlen_t idx, std::string &out) {
       "+----------------------------------------------------------------"
       "-------------+";
   lines.push_back(bar);
-  lines.push_back(std::string(" FRACSPLITS -- the fraction flea-market  [ frame ") +
-                  wb_num(idx) + " / 12 ]");
+  lines.push_back(
+      std::string(" FRACSPLITS -- the fraction flea-market  [ frame ") +
+      wb_num(idx) + " / 12 ]");
   lines.push_back(bar);
   const auto stall_line = [&](uintlen_t i) {
     const fs_stall_t &s = m.stalls[i];
@@ -345,8 +340,7 @@ inline void tui_fracsplits_frame(uintlen_t idx, std::string &out) {
     while (r.size() < 16)
       r += ' ';
     r += std::string("word ") + fs_word(words[i]) + " t=";
-    r += words[i].is_impure() ? std::string("-")
-                              : wb_num(words[i].target());
+    r += words[i].is_impure() ? std::string("-") : wb_num(words[i].target());
     return r;
   };
   if (idx == 0) {
@@ -389,7 +383,8 @@ inline void tui_fracsplits_frame(uintlen_t idx, std::string &out) {
       r += std::string("[") + fs_word(words[i]) + "]";
       lines.push_back(r);
     }
-    lines.push_back(" ( levels 0..3 , left = +1 stall , right = n(n+1) stall )");
+    lines.push_back(
+        " ( levels 0..3 , left = +1 stall , right = n(n+1) stall )");
   } else if (idx == 5) {
     lines.push_back(" the ledger -- every split verified by cross products :");
     for (uintlen_t i = 0; i < 15; ++i) {
@@ -409,11 +404,12 @@ inline void tui_fracsplits_frame(uintlen_t idx, std::string &out) {
   } else if (idx == 7) {
     lines.push_back(" the reseller stalls resell coins untouched .");
     lines.push_back(" stall 15 resells stall 14 ( 1/1806 ) :");
-    lines.push_back(std::string("   word: ") + fs_word(words[15]) + "  target = " +
-                    wb_num(words[15].target()) + " ( its source )");
+    lines.push_back(std::string("   word: ") + fs_word(words[15]) +
+                    "  target = " + wb_num(words[15].target()) +
+                    " ( its source )");
     lines.push_back(" stall 16 resells THE RESALE ( stall 15 ) :");
-    lines.push_back(std::string("   word: ") + fs_word(words[16]) + "  target = " +
-                    wb_num(words[16].target()) +
+    lines.push_back(std::string("   word: ") + fs_word(words[16]) +
+                    "  target = " + wb_num(words[16].target()) +
                     " ( the ORIGINAL owner )");
     lines.push_back(" the second-hand word skips the middleman :");
     lines.push_back(" the resale chain compresses to the first");
@@ -462,7 +458,8 @@ inline void tui_fracsplits_frame(uintlen_t idx, std::string &out) {
     lines.push_back("            the level sums balancing to the root ,");
     lines.push_back("            the resale chain skipping the middleman .");
     lines.push_back(" fails on the last run : 0 .");
-    lines.push_back(" the fuzz oracle is independent arithmetic -- no lattice .");
+    lines.push_back(
+        " the fuzz oracle is independent arithmetic -- no lattice .");
   } else {
     lines.push_back(" FRACSPLITS -- curtain .");
     lines.push_back(" the flea-market keeps its absurd law :");

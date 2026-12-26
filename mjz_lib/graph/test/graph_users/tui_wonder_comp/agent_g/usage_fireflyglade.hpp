@@ -61,14 +61,11 @@ inline std::vector<std::vector<uintlen_t>> fg_rows() {
 inline std::vector<fg_def_t> fg_seeds() {
   std::vector<fg_def_t> seeds(fg_flies);
   seeds[0] = fg_def_t::make_impure();
-  const fg_op_t dyes[8] = {fg_op_t::args_only_added_op,
-                            fg_op_t::args_mult_by_consts_op,
-                            fg_op_t::linear_transformation_op,
-                            fg_op_t::value_alias_op,
-                            fg_op_t::select_merge_op,
-                            fg_op_t::mul_by_nonconst_op,
-                            fg_op_t::general_pure_function_op,
-                            fg_op_t::impure_or_constlike_op};
+  const fg_op_t dyes[8] = {
+      fg_op_t::args_only_added_op,       fg_op_t::args_mult_by_consts_op,
+      fg_op_t::linear_transformation_op, fg_op_t::value_alias_op,
+      fg_op_t::select_merge_op,          fg_op_t::mul_by_nonconst_op,
+      fg_op_t::general_pure_function_op, fg_op_t::impure_or_constlike_op};
   for (uintlen_t f = 1; f < fg_flies; ++f)
     seeds[size_t(f)] = fg_def_t::make_def(fg_def_t::invalid_target,
                                           dyes[size_t((f * 7 + 3) % 8)]);
@@ -79,7 +76,9 @@ inline fg_forest_t fg_forest() {
   return make_basic_forest<version_t{}>(fg_rows());
 }
 
-inline fg_draft_t fg_glen() { return fg_draft_t::make(fg_forest(), fg_seeds()); }
+inline fg_draft_t fg_glen() {
+  return fg_draft_t::make(fg_forest(), fg_seeds());
+}
 
 inline int fg_fact(bool ok, const char *desc, int &total, int &failed) {
   ++total;
@@ -100,10 +99,9 @@ inline int run_fireflyglade() {
   const auto seeds = fg_seeds();
 
   // THE CRITERION : the glade flashes ONE image
-  fg_fact(fg_draft_t::make_oracle(args, seeds).analysis_of_def ==
-              r.analysis_of_def,
-          "THE CRITERION : sweep == oracle over the whole glade", total,
-          failed);
+  fg_fact(
+      fg_draft_t::make_oracle(args, seeds).analysis_of_def == r.analysis_of_def,
+      "THE CRITERION : sweep == oracle over the whole glade", total, failed);
 
   // the bush 's seats : the twins ride 2 , the twigs ride 3
   fg_fact(r.dominance_depth()[1] == 2 && r.dominance_depth()[2] == 2,
@@ -116,7 +114,8 @@ inline int run_fireflyglade() {
           failed);
   fg_fact(r.dominance_depth()[9] == 2,
           "THE CROWN JUNCTION RIDES 2 : f9 's idom is the lantern itself ( "
-          "the fork merge shortcuts the bush )", total, failed);
+          "the fork merge shortcuts the bush )",
+          total, failed);
   fg_fact(r.dominance_depth()[10] == 3 && r.dominance_depth()[11] == 3,
           "the crown pair rides 3 ( beneath the junction )", total, failed);
   fg_fact(r.dominance_max_depth == 3, "the glade 's max depth is 3", total,
@@ -140,8 +139,8 @@ inline int run_fireflyglade() {
           "f7 's SEL merge crowns SAGE ( join over the dead ember 's twin )",
           total, failed);
   fg_fact(r.analysis_of_def[9].op() == fg_op_t::general_pure_function_op,
-          "the crown f9 syncs to SAGE ( the running join of the band )",
-          total, failed);
+          "the crown f9 syncs to SAGE ( the running join of the band )", total,
+          failed);
   fg_fact(r.analysis_of_def[10].op() == fg_op_t::args_mult_by_consts_op &&
               r.analysis_of_def[11].op() == fg_op_t::args_only_added_op,
           "the crown pair keeps MUL and SUM ( the chain above the junction )",
@@ -150,9 +149,8 @@ inline int run_fireflyglade() {
   // the collision cell : the ASH x CPY identities collide -- the singleton
   // {CPY} lattice folds to ASH ( join_lattice(0b00010000) == 0 , while
   // join_op(CPY,CPY) == CPY ) . pinned as the fleet 's bug find .
-  fg_fact(fg_def_t::join_lattice(
-              fg_def_t::make_lattice(fg_op_t::value_alias_op)) ==
-              fg_op_t::impure_or_constlike_op,
+  fg_fact(fg_def_t::join_lattice(fg_def_t::make_lattice(
+              fg_op_t::value_alias_op)) == fg_op_t::impure_or_constlike_op,
           "the collision cell : the singleton {CPY} lattice folds to ASH ( "
           "join_lattice(0b00010000) == 0 != CPY ) -- the make_lattice/"
           "join_lattice round-trip breaks only here ( BUG FIND , pinned )",
@@ -171,7 +169,8 @@ inline int run_fireflyglade() {
                         pre[size_t(f)].op());
     fg_fact(sc == occ && sc == diff && sc == 2,
             "the count : 2 flashes re-dyed ( the SEL + the crown ) , sweep == "
-            "oracle == diff", total, failed);
+            "oracle == diff",
+            total, failed);
   }
   {
     fg_draft_t again = r;
@@ -187,7 +186,8 @@ inline int run_fireflyglade() {
     const fg_draft_t cut = fg_draft_t::make(args, dark);
     fg_fact(cut.analysis_of_def[9].op() == fg_op_t::linear_transformation_op,
             "the darkened crown : f9 keeps its own LIN ( nothing climbs to "
-            "SAGE -- both lower fireflies sit dark )", total, failed);
+            "SAGE -- both lower fireflies sit dark )",
+            total, failed);
     {
       fg_draft_t staged = fg_draft_t::make_copy_targets(args, dark);
       const std::vector<fg_def_t> pre = staged.analysis_of_def;
@@ -227,7 +227,7 @@ inline int run_fireflyglade() {
         ++fails;
       ++checks;
       if (fg_def_t::join_op(fg_def_t::join_op(fg_op_t(a), fg_op_t(b)),
-                             fg_op_t(c)) !=
+                            fg_op_t(c)) !=
           fg_def_t::join_op(fg_op_t(a),
                             fg_def_t::join_op(fg_op_t(b), fg_op_t(c))))
         ++fails;
@@ -253,8 +253,8 @@ inline int run_fireflyglade() {
         const uintlen_t argc = uintlen_t(next() % 2) + 1;
         for (uintlen_t k{}; k < argc; ++k)
           frows[size_t(f)].push_back(uintlen_t(next() % f));
-        fseeds[size_t(f)] = fg_def_t::make_def(fg_def_t::invalid_target,
-                                                fg_op_t(next() % 8));
+        fseeds[size_t(f)] =
+            fg_def_t::make_def(fg_def_t::invalid_target, fg_op_t(next() % 8));
       }
       const auto fargs = make_basic_forest<version_t{}>(frows);
       const fg_draft_t sweep = fg_draft_t::make(fargs, fseeds);
@@ -317,14 +317,22 @@ inline constexpr uintlen_t fg_frames = 12;
 
 inline const char *fg_dye_name(fg_op_t o) {
   switch (o) {
-  case fg_op_t::impure_or_constlike_op: return "ASH ";
-  case fg_op_t::args_only_added_op: return "SUM ";
-  case fg_op_t::args_mult_by_consts_op: return "MUL ";
-  case fg_op_t::linear_transformation_op: return "LIN ";
-  case fg_op_t::value_alias_op: return "CPY ";
-  case fg_op_t::select_merge_op: return "SEL ";
-  case fg_op_t::mul_by_nonconst_op: return "POL ";
-  case fg_op_t::general_pure_function_op: return "SAGE";
+  case fg_op_t::impure_or_constlike_op:
+    return "ASH ";
+  case fg_op_t::args_only_added_op:
+    return "SUM ";
+  case fg_op_t::args_mult_by_consts_op:
+    return "MUL ";
+  case fg_op_t::linear_transformation_op:
+    return "LIN ";
+  case fg_op_t::value_alias_op:
+    return "CPY ";
+  case fg_op_t::select_merge_op:
+    return "SEL ";
+  case fg_op_t::mul_by_nonconst_op:
+    return "POL ";
+  case fg_op_t::general_pure_function_op:
+    return "SAGE";
   }
   return "????";
 }
@@ -334,9 +342,8 @@ inline void tui_fireflyglade_frame(uintlen_t frame, std::string &out) {
   frame = frame % fg_frames;
   const fg_draft_t r = fg_glen();
   const uintlen_t wave = frame < 6 ? frame : uintlen_t(3);
-  fg_pane("FIREFLYGLADE -- the flash bush", "the wave: level " +
-                                              std::to_string(unsigned(wave)),
-          out);
+  fg_pane("FIREFLYGLADE -- the flash bush",
+          "the wave: level " + std::to_string(unsigned(wave)), out);
   fg_pane("the lantern lights the floors upward", "the sync: ONE image", out);
   fg_pane("", "", out);
   // the bush , lit by the wave : depth <= wave flashes ( * ) , else dark ( . )

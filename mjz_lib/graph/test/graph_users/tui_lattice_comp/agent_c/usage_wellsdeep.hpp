@@ -37,14 +37,14 @@ using wd_forest_t = traversal_result_t<version_t{}>;
 
 // the well field : two impure wells + the deep chains + the junction .
 inline std::vector<std::vector<uintlen_t>> wd_rows() {
-  return {{},    // d0 the north well ( impure )
-          {},    // d1 the south well ( impure )
-          {0},   // d2 the north chain 1
-          {2},   // d3 the north chain 2
-          {3},   // d4 the north deep
-          {1},   // d5 the south chain
-          {5},   // d6 the south deep
-          {0, 1}, // d7 the junction ( both wells )
+  return {{},         // d0 the north well ( impure )
+          {},         // d1 the south well ( impure )
+          {0},        // d2 the north chain 1
+          {2},        // d3 the north chain 2
+          {3},        // d4 the north deep
+          {1},        // d5 the south chain
+          {5},        // d6 the south deep
+          {0, 1},     // d7 the junction ( both wells )
           {7, 4, 6}}; // d8 the confluence
 }
 
@@ -75,10 +75,9 @@ inline wd_draft_t wd_dive() {
 inline std::vector<uintlen_t> wd_idoms_of_(const wd_draft_t &r) noexcept {
   const auto inv = r.imidiate_dependancies_of_def.make_inv();
   return calculate_dominators_from_entries<version_t{}>(
-      inv.node_index_range() |
-          std::views::filter([&r](uintlen_t def) noexcept {
-            return r.analysis_of_def[def].is_impure();
-          }),
+      inv.node_index_range() | std::views::filter([&r](uintlen_t def) noexcept {
+        return r.analysis_of_def[def].is_impure();
+      }),
       inv);
 }
 
@@ -106,7 +105,8 @@ inline int run_wellsdeep() {
           "each chain 's first link kneels to its own well", total, failed);
   wd_fact(idoms[7] == 7,
           "the junction is its OWN idom ( the two-well meet -- the virtual "
-          "root 's child , the invalid target )", total, failed);
+          "root 's child , the invalid target )",
+          total, failed);
   wd_fact(idoms[8] == 8,
           "the confluence is its OWN idom too ( the three-way meet )", total,
           failed);
@@ -119,40 +119,39 @@ inline int run_wellsdeep() {
     wd_draft_t probe = wd_draft_t::make_copy_targets(wd_forest(), wd_seeds());
     std::vector<uintlen_t> staged_idoms = wd_idoms_of_(probe);
     calculate_depth_given_immediate_dominators<version_t{}>(
-        std::span<uintlen_t>(depth),
-        std::span<const uintlen_t>(staged_idoms));
+        std::span<uintlen_t>(depth), std::span<const uintlen_t>(staged_idoms));
     bool agree = true;
     for (uintlen_t d = 0; d < sz; ++d)
       agree = agree && depth[size_t(d)] == probe.dominance_depth()[size_t(d)];
     wd_fact(agree,
             "the derived depths == the struct 's own depth section ( the "
-            "0c26adc discipline )", total, failed);
-    wd_fact(probe.dominance_depth()[8] == 1 &&
-                probe.dominance_depth()[4] == 4,
+            "0c26adc discipline )",
+            total, failed);
+    wd_fact(probe.dominance_depth()[8] == 1 && probe.dominance_depth()[4] == 4,
             "the confluence sits at depth 1 ( the virtual root's child ) "
-            "the north deep at 4", total, failed);
+            "the north deep at 4",
+            total, failed);
     wd_fact(probe.dominance_max_depth == 4,
-            "the field 's max depth is 4 ( the north chain )", total,
-            failed);
+            "the field 's max depth is 4 ( the north chain )", total, failed);
   }
 
   // the words : the confluence joins every chain 's closure
   wd_fact(r.analysis_of_def[8].op() == wd_op_t::general_pure_function_op &&
-             !r.analysis_of_def[8].has_target(),
+              !r.analysis_of_def[8].has_target(),
           "the confluence keeps its SAGE seed ( the virtual-root word , no "
-          "target )", total, failed);
+          "target )",
+          total, failed);
   wd_fact(r.analysis_of_def[4].op() == wd_op_t::linear_transformation_op,
           "the north deep keeps LIN ( SUM x MUL x LIN )", total, failed);
   wd_fact(r.analysis_of_def[6].op() == wd_op_t::mul_by_nonconst_op &&
-             r.analysis_of_def[6].target() == 5,
+              r.analysis_of_def[6].target() == 5,
           "the south deep keeps its POLY ( its arg IS its target )", total,
           failed);
 
   // the criterion + the valve
   wd_fact(wd_draft_t::make_oracle(wd_forest(), wd_seeds()).analysis_of_def ==
               r.analysis_of_def,
-          "the sweep + the oracle flash ONE image of the field", total,
-          failed);
+          "the sweep + the oracle flash ONE image of the field", total, failed);
   {
     wd_draft_t again = r;
     wd_fact(!again.update_operations() && !again.update_operation_oracle(),
@@ -177,10 +176,9 @@ inline int run_wellsdeep() {
         const uintlen_t argc = d ? uintlen_t(next() % 4) : uintlen_t{};
         for (uintlen_t a{}; a < argc; ++a)
           rows[size_t(d)].push_back(uintlen_t(next() % d));
-        seeds[size_t(d)] =
-            d ? wd_def_t::make_def(wd_def_t::invalid_target,
-                                   wd_op_t(next() % 8))
-              : wd_def_t::make_impure();
+        seeds[size_t(d)] = d ? wd_def_t::make_def(wd_def_t::invalid_target,
+                                                  wd_op_t(next() % 8))
+                             : wd_def_t::make_impure();
       }
       const auto args = make_basic_forest<version_t{}>(rows);
       wd_draft_t sweep = wd_draft_t::make(args, seeds);
@@ -196,8 +194,7 @@ inline int run_wellsdeep() {
           std::span<uintlen_t>(depth), std::span<const uintlen_t>(derived));
       bool agree = true;
       for (uintlen_t d = 0; d < n; ++d)
-        agree = agree &&
-                depth[size_t(d)] == sweep.dominance_depth()[size_t(d)];
+        agree = agree && depth[size_t(d)] == sweep.dominance_depth()[size_t(d)];
       ++checks;
       if (!agree)
         ++fails;
@@ -237,8 +234,8 @@ inline void tui_wellsdeep_frame(uintlen_t frame, std::string &out) {
   wd_pane("the idoms re-derive publicly", "the depths agree", out);
   wd_pane("", "", out);
   const char *names[9] = {"d0 north well", "d1 south well", "d2 north 1",
-                           "d3 north 2", "d4 north deep", "d5 south 1",
-                           "d6 south deep", "d7 junction", "d8 confluence"};
+                          "d3 north 2",    "d4 north deep", "d5 south 1",
+                          "d6 south deep", "d7 junction",   "d8 confluence"};
   for (uintlen_t d = 0; d < 9; ++d) {
     char left[64];
     char right[48];

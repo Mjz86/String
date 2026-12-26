@@ -53,12 +53,10 @@ inline std::vector<std::vector<uintlen_t>> am_rows() {
 inline std::vector<am_def_t> am_seeds() {
   std::vector<am_def_t> seeds(am_ants);
   seeds[0] = am_def_t::make_impure();
-  const am_op_t dyes[6] = {am_op_t::args_only_added_op,
-                           am_op_t::args_mult_by_consts_op,
-                           am_op_t::linear_transformation_op,
-                           am_op_t::value_alias_op,
-                           am_op_t::select_merge_op,
-                           am_op_t::mul_by_nonconst_op};
+  const am_op_t dyes[6] = {
+      am_op_t::args_only_added_op,       am_op_t::args_mult_by_consts_op,
+      am_op_t::linear_transformation_op, am_op_t::value_alias_op,
+      am_op_t::select_merge_op,          am_op_t::mul_by_nonconst_op};
   for (uintlen_t i = 1; i < am_ants; ++i)
     seeds[size_t(i)] =
         am_def_t::make_def(am_def_t::invalid_target, dyes[size_t((i - 1) % 6)]);
@@ -69,7 +67,9 @@ inline am_forest_t am_forest() {
   return make_basic_forest<version_t{}>(am_rows());
 }
 
-inline am_draft_t am_march() { return am_draft_t::make(am_forest(), am_seeds()); }
+inline am_draft_t am_march() {
+  return am_draft_t::make(am_forest(), am_seeds());
+}
 
 inline int am_fact(bool ok, const char *desc, int &total, int &failed) {
   ++total;
@@ -248,10 +248,9 @@ inline int run_antmarch() {
   const auto seeds = am_seeds();
 
   // THE CRITERION : the sweep + the oracle march ONE column
-  am_fact(am_draft_t::make_oracle(args, seeds).analysis_of_def ==
-              r.analysis_of_def,
-          "THE CRITERION : sweep == oracle over the whole column", total,
-          failed);
+  am_fact(
+      am_draft_t::make_oracle(args, seeds).analysis_of_def == r.analysis_of_def,
+      "THE CRITERION : sweep == oracle over the whole column", total, failed);
 
   // the ladder : the queen rides 1 , the scout rope cuts the staircase
   am_fact(r.dominance_depth()[1] == 2 && r.dominance_depth()[3] == 4,
@@ -260,8 +259,10 @@ inline int run_antmarch() {
   bool band = true;
   for (uintlen_t i = 4; i < am_ants; ++i)
     band = band && r.dominance_depth()[size_t(i)] == 3;
-  am_fact(band, "the leapfrog : every ant past a3 rides depth 3 ( the rope "
-                "beats the chain )", total, failed);
+  am_fact(band,
+          "the leapfrog : every ant past a3 rides depth 3 ( the rope "
+          "beats the chain )",
+          total, failed);
   am_fact(r.dominance_max_depth == 4, "the column 's max depth is 4", total,
           failed);
 
@@ -269,8 +270,9 @@ inline int run_antmarch() {
   am_fact(r.analysis_of_def[5].target() == 1,
           "a5 's target is the scout a1 ( the i-3 rope , not the i-1 chain )",
           total, failed);
-  am_fact(r.analysis_of_def[1].target() == 0 && r.analysis_of_def[2].target() == 1,
-          "a1 smells the queen , a2 smells a1 ( the chain tip )", total, failed);
+  am_fact(
+      r.analysis_of_def[1].target() == 0 && r.analysis_of_def[2].target() == 1,
+      "a1 smells the queen , a2 smells a1 ( the chain tip )", total, failed);
 
   // the pheromone climb : the chain keeps its own dye
   am_fact(r.analysis_of_def[1].op() == am_op_t::args_only_added_op &&
@@ -290,8 +292,10 @@ inline int run_antmarch() {
   for (uintlen_t i : {5u, 6u, 7u, 8u, 9u, 11u})
     sage = sage && r.analysis_of_def[size_t(i)].op() ==
                        am_op_t::general_pure_function_op;
-  am_fact(sage, "the live rope carries SAGE over both barriers ( a5..a9 , "
-                "a11 )", total, failed);
+  am_fact(sage,
+          "the live rope carries SAGE over both barriers ( a5..a9 , "
+          "a11 )",
+          total, failed);
 
   // the count : both faces + the diff agree
   {
@@ -326,7 +330,8 @@ inline int run_antmarch() {
                              am_op_t::mul_by_nonconst_op;
     am_fact(frozen,
             "the dead a5 splits the band : a6..a9 freeze at POL ( the join "
-            "ceiling rides the sibling arg )", total, failed);
+            "ceiling rides the sibling arg )",
+            total, failed);
     am_fact(cut.analysis_of_def[11].op() == am_op_t::general_pure_function_op,
             "a11 still breaks to SAGE ( the SEL x POL join )", total, failed);
     am_fact(am_draft_t::make_oracle(args, cut_seeds).analysis_of_def ==
@@ -345,11 +350,12 @@ inline int run_antmarch() {
     bool words_ok = br.words == copyt.analysis_of_def;
     bool depth_ok = true;
     for (uintlen_t i = 0; i < am_ants; ++i)
-      depth_ok = depth_ok &&
-                 br.depth[size_t(i)] == copyt.dominance_depth()[size_t(i)];
+      depth_ok =
+          depth_ok && br.depth[size_t(i)] == copyt.dominance_depth()[size_t(i)];
     am_fact(words_ok && depth_ok,
             "the ground oracle : the textbook dominator fixpoint pins the "
-            "copy-target twin ( words + depths )", total, failed);
+            "copy-target twin ( words + depths )",
+            total, failed);
     const std::vector<am_def_t> eager = am_eager_ops(rows, br.words, br.depth);
     am_fact(eager == r.analysis_of_def,
             "the flash oracle : the eager band walk pins the final words",
@@ -376,8 +382,8 @@ inline int run_antmarch() {
         const uintlen_t ropes = uintlen_t(next() % 3);
         for (uintlen_t k{}; k < ropes; ++k)
           frows[size_t(i)].push_back(uintlen_t(next() % i));
-        fseeds[size_t(i)] = am_def_t::make_def(am_def_t::invalid_target,
-                                                am_op_t(next() % 8));
+        fseeds[size_t(i)] =
+            am_def_t::make_def(am_def_t::invalid_target, am_op_t(next() % 8));
       }
       const auto fargs = make_basic_forest<version_t{}>(frows);
       const am_draft_t sweep = am_draft_t::make(fargs, fseeds);
@@ -432,7 +438,7 @@ inline int run_antmarch() {
 
 // the frames : the column marching , frame by frame .
 inline void am_pane(const std::string &left, const std::string &right,
-                   std::string &out) {
+                    std::string &out) {
   std::string l = left.substr(0, 48);
   std::string r = right.substr(0, 29);
   while (l.size() < 48)
@@ -446,14 +452,22 @@ inline constexpr uintlen_t am_frames = 12;
 
 inline const char *am_dye_name(am_op_t o) {
   switch (o) {
-  case am_op_t::impure_or_constlike_op: return "ASH ";
-  case am_op_t::args_only_added_op: return "SUM ";
-  case am_op_t::args_mult_by_consts_op: return "MUL ";
-  case am_op_t::linear_transformation_op: return "LIN ";
-  case am_op_t::value_alias_op: return "CPY ";
-  case am_op_t::select_merge_op: return "SEL ";
-  case am_op_t::mul_by_nonconst_op: return "POL ";
-  case am_op_t::general_pure_function_op: return "SAGE";
+  case am_op_t::impure_or_constlike_op:
+    return "ASH ";
+  case am_op_t::args_only_added_op:
+    return "SUM ";
+  case am_op_t::args_mult_by_consts_op:
+    return "MUL ";
+  case am_op_t::linear_transformation_op:
+    return "LIN ";
+  case am_op_t::value_alias_op:
+    return "CPY ";
+  case am_op_t::select_merge_op:
+    return "SEL ";
+  case am_op_t::mul_by_nonconst_op:
+    return "POL ";
+  case am_op_t::general_pure_function_op:
+    return "SAGE";
   }
   return "????";
 }
@@ -470,9 +484,12 @@ inline void tui_antmarch_frame(uintlen_t frame, std::string &out) {
     char right[48];
     const char *dye = "queen";
     if (i) {
-      dye = i % 6 == 1 ? "SUM  " : i % 6 == 2 ? "MUL  "
-                    : i % 6 == 3 ? "LIN  "
-                    : i % 6 == 4 ? "dead " : i % 6 == 5 ? "SEL  " : "POL  ";
+      dye = i % 6 == 1   ? "SUM  "
+            : i % 6 == 2 ? "MUL  "
+            : i % 6 == 3 ? "LIN  "
+            : i % 6 == 4 ? "dead "
+            : i % 6 == 5 ? "SEL  "
+                         : "POL  ";
     }
     std::snprintf(left, sizeof(left), "%sa%02u %s ant", i == frame ? ">" : " ",
                   unsigned(i), dye);
@@ -491,8 +508,8 @@ inline void tui_antmarch_frame(uintlen_t frame, std::string &out) {
       std::snprintf(tok, sizeof(tok), "a%02u>", unsigned(ant));
       trail += tok;
     }
-    am_pane("the march: " + trail.substr(0, 34), "frame " +
-              std::to_string(unsigned(frame)) + "/12", out);
+    am_pane("the march: " + trail.substr(0, 34),
+            "frame " + std::to_string(unsigned(frame)) + "/12", out);
   }
   am_pane("criterion: sweep == oracle", "count: 6 re-dyed", out);
   am_pane("valves: 0 moves", "max depth: 4", out);

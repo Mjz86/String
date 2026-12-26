@@ -77,15 +77,15 @@ inline std::vector<std::vector<uintlen_t>> gb_wire_rows() {
 inline std::vector<gb_def_t> gb_wire_seeds() {
   std::vector<gb_def_t> seeds(7);
   seeds[0] = gb_def_t::make_impure();
-  seeds[1] = gb_def_t::make_def(gb_def_t::invalid_target,
-                                gb_op_t::args_only_added_op);
+  seeds[1] =
+      gb_def_t::make_def(gb_def_t::invalid_target, gb_op_t::args_only_added_op);
   seeds[2] = gb_def_t::make_def(gb_def_t::invalid_target,
                                 gb_op_t::args_mult_by_consts_op);
   seeds[3] = gb_def_t::make_value_alias(2);
   seeds[4] = gb_def_t::make_value_alias(3);
   seeds[5] = gb_def_t::make_value_alias(4);
-  seeds[6] = gb_def_t::make_def(gb_def_t::invalid_target,
-                                gb_op_t::select_merge_op);
+  seeds[6] =
+      gb_def_t::make_def(gb_def_t::invalid_target, gb_op_t::select_merge_op);
   return seeds;
 }
 
@@ -103,32 +103,33 @@ inline int run_graftbench() {
 
   // the soil chain : every scion names the soil in ONE hop
   {
-    const gb_draft_t bench =
-        gb_draft_t::make_copy_targets(make_basic_forest<version_t{}>(gb_soil_rows()),
-                                      gb_soil_seeds());
+    const gb_draft_t bench = gb_draft_t::make_copy_targets(
+        make_basic_forest<version_t{}>(gb_soil_rows()), gb_soil_seeds());
     bool flat = true;
     for (uintlen_t d = 1; d < 6; ++d) {
       flat = flat && bench.analysis_of_def[size_t(d)].target() == 0 &&
              bench.get_def_alias(d) == 0 &&
              !bench.analysis_of_def[size_t(0)].is_alias();
     }
-    gb_fact(flat, "the soil chain flattens : every scion names the soil in "
-                  "ONE hop",
+    gb_fact(flat,
+            "the soil chain flattens : every scion names the soil in "
+            "ONE hop",
             total, failed);
     bool hunt = true;
     for (uintlen_t d = 1; d < 6; ++d)
-      hunt = hunt &&
-             !bench.analysis_of_def[size_t(bench.analysis_of_def[size_t(d)]
-                                               .target())]
-                  .is_alias();
-    gb_fact(hunt, "no scion points at another scion ( the chain is flat , no "
-                  "two-hop hunt )",
+      hunt = hunt && !bench
+                          .analysis_of_def[size_t(
+                              bench.analysis_of_def[size_t(d)].target())]
+                          .is_alias();
+    gb_fact(hunt,
+            "no scion points at another scion ( the chain is flat , no "
+            "two-hop hunt )",
             total, failed);
     bool depths = true;
     for (uintlen_t d = 0; d < 6; ++d)
       depths = depths && bench.dominance_depth()[size_t(d)] == d + 1;
-    gb_fact(depths, "the chain descends : depth 1..6 , one step a scion",
-            total, failed);
+    gb_fact(depths, "the chain descends : depth 1..6 , one step a scion", total,
+            failed);
     gb_fact(bench.total_nonconst_count == 6,
             "the whole bench is nonconst ( 6 scions + the soil )", total,
             failed);
@@ -138,17 +139,17 @@ inline int run_graftbench() {
   {
     std::vector<gb_def_t> seeds = gb_soil_seeds();
     seeds[0] = gb_def_t::make_const(9);
-    const gb_draft_t bench =
-        gb_draft_t::make_copy_targets(make_basic_forest<version_t{}>(gb_soil_rows()),
-                                      seeds);
+    const gb_draft_t bench = gb_draft_t::make_copy_targets(
+        make_basic_forest<version_t{}>(gb_soil_rows()), seeds);
     bool dead = true;
     for (uintlen_t d = 1; d < 6; ++d)
       dead = dead && bench.analysis_of_def[size_t(d)].is_dependent_const() &&
              !bench.analysis_of_def[size_t(d)].has_target() &&
              bench.dominance_depth()[size_t(d)] == 0 &&
              bench.get_def_alias(d) == d;
-    gb_fact(dead, "grafting onto a const stock ( no soil ) : every scion "
-                  "answers the dependent-const word , depth 0",
+    gb_fact(dead,
+            "grafting onto a const stock ( no soil ) : every scion "
+            "answers the dependent-const word , depth 0",
             total, failed);
     gb_fact(!bench.total_nonconst_count,
             "a const stock keeps the whole bench const", total, failed);
@@ -156,9 +157,8 @@ inline int run_graftbench() {
 
   // the two stocks : a scion bound to two stocks takes no stock at all
   {
-    const gb_draft_t bench =
-        gb_draft_t::make_copy_targets(make_basic_forest<version_t{}>(gb_twin_rows()),
-                                      gb_twin_seeds());
+    const gb_draft_t bench = gb_draft_t::make_copy_targets(
+        make_basic_forest<version_t{}>(gb_twin_rows()), gb_twin_seeds());
     gb_fact(bench.analysis_of_def[2].is_uninitialized() &&
                 !bench.analysis_of_def[2].is_alias(),
             "the scion bound to TWO stocks answers UNINIT ( no stock at all )",
@@ -180,20 +180,22 @@ inline int run_graftbench() {
       onto_wire = onto_wire && r.analysis_of_def[size_t(d)].is_alias() &&
                   r.analysis_of_def[size_t(d)].target() == 2 &&
                   r.get_def_alias(d) == 2;
-    gb_fact(onto_wire, "the scions past the wires flatten onto the WIRE "
-                       "( one hop to d2 )",
+    gb_fact(onto_wire,
+            "the scions past the wires flatten onto the WIRE "
+            "( one hop to d2 )",
             total, failed);
     gb_fact(r.analysis_of_def[1].op() == gb_op_t::args_only_added_op &&
                 r.analysis_of_def[2].op() == gb_op_t::args_mult_by_consts_op,
-            "the SUM + MUL wires keep their own words through the pass",
-            total, failed);
+            "the SUM + MUL wires keep their own words through the pass", total,
+            failed);
     gb_fact(r.analysis_of_def[6].op() == gb_op_t::select_merge_op,
             "the SEL crown above the graft wires keeps its word ( the graft "
             "wire is the join identity )",
             total, failed);
     gb_draft_t staged = gb_draft_t::make_copy_targets(args, gb_wire_seeds());
     const uintlen_t sweep_count = staged.update_operations();
-    gb_draft_t oracle_copy = gb_draft_t::make_copy_targets(args, gb_wire_seeds());
+    gb_draft_t oracle_copy =
+        gb_draft_t::make_copy_targets(args, gb_wire_seeds());
     const uintlen_t oracle_count = oracle_copy.update_operation_oracle();
     gb_fact(sweep_count == oracle_count && sweep_count == 0,
             "the count : nothing re-dyed on the bench ( both faces agree "
@@ -201,8 +203,8 @@ inline int run_graftbench() {
             total, failed);
     gb_fact(gb_draft_t::make_oracle(args, gb_wire_seeds()).analysis_of_def ==
                 r.analysis_of_def,
-            "the criterion : the sweep and the oracle graft ONE bench",
-            total, failed);
+            "the criterion : the sweep and the oracle graft ONE bench", total,
+            failed);
     gb_draft_t again = r;
     gb_fact(!again.update_operations() && !again.update_operation_oracle(),
             "the valves : a second pass over the bench moves nothing", total,
@@ -256,8 +258,9 @@ inline int run_graftbench() {
           ++fails;
         ++checks;
         if (sweep.analysis_of_def[size_t(d)].is_alias() &&
-            sweep.analysis_of_def[size_t(sweep.analysis_of_def[size_t(d)]
-                                             .target())]
+            sweep
+                .analysis_of_def[size_t(
+                    sweep.analysis_of_def[size_t(d)].target())]
                 .is_alias())
           ++fails;
       }
@@ -274,7 +277,7 @@ inline int run_graftbench() {
 
 // the frames : the bench pressing the chain flat scion by scion
 inline void gb_pane(const std::string &left, const std::string &right,
-                   std::string &out) {
+                    std::string &out) {
   std::string l = left.substr(0, 48);
   std::string r = right.substr(0, 29);
   while (l.size() < 48)
@@ -302,9 +305,8 @@ inline void tui_graftbench_frame(uintlen_t frame, std::string &out) {
     for (uintlen_t d = 1; d < 6; ++d)
       bench.analysis_of_def[size_t(d)] = gb_def_t::make_value_alias(d - 1);
   }
-  gb_pane("THE GRAFTING BENCH -- the scion compiler", "round: " +
-                                                          std::string(pressed ? "pressed flat" : "raw chain"),
-         out);
+  gb_pane("THE GRAFTING BENCH -- the scion compiler",
+          "round: " + std::string(pressed ? "pressed flat" : "raw chain"), out);
   gb_pane("copy words flatten onto root stocks", "get_def_alias", out);
   gb_pane("", "", out);
   for (uintlen_t d = 0; d < 10; ++d) {

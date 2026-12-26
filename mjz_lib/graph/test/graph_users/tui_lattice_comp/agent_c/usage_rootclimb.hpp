@@ -36,12 +36,12 @@ using rc_forest_t = traversal_result_t<version_t{}>;
 // the root garden : a deep copy chain over one impure spring + the
 // live readers past it .
 inline std::vector<std::vector<uintlen_t>> rc_rows() {
-  return {{},  // d0 the spring ( impure )
-          {0}, // d1 the first copy
-          {1}, // d2 the second copy
-          {2}, // d3 the third copy
-          {3}, // d4 the ROOT non-copy above the chain
-          {4}, // d5 the live reader
+  return {{},      // d0 the spring ( impure )
+          {0},     // d1 the first copy
+          {1},     // d2 the second copy
+          {2},     // d3 the third copy
+          {3},     // d4 the ROOT non-copy above the chain
+          {4},     // d5 the live reader
           {5, 2}}; // d6 the wide reader ( chain + live )
 }
 
@@ -81,22 +81,22 @@ inline int run_rootclimb() {
   // THE COMPRESSION END STATE : the three-deep chain retargets at the
   // root in ONE call ( no alias 's target an alias )
   rc_fact(r.analysis_of_def[1].is_alias() &&
-             r.analysis_of_def[1].target() == 0 &&
-             r.analysis_of_def[2].target() == 0 &&
-             r.analysis_of_def[3].target() == 0,
+              r.analysis_of_def[1].target() == 0 &&
+              r.analysis_of_def[2].target() == 0 &&
+              r.analysis_of_def[3].target() == 0,
           "the whole chain retargets at the SPRING ( the one-hop retarget "
           "-- the compression end state )",
           total, failed);
   {
     bool law = true;
     for (uintlen_t d = 0; d < 7; ++d)
-      law = law &&
-            !(r.analysis_of_def[size_t(d)].is_alias() &&
-              r.analysis_of_def[size_t(d)].has_target() &&
-              r.analysis_of_def[r.analysis_of_def[size_t(d)].target()]
-                  .is_alias());
-    rc_fact(law, "THE WORD LAW : no alias 's target an alias ( the "
-                 "compression end state )",
+      law = law && !(r.analysis_of_def[size_t(d)].is_alias() &&
+                     r.analysis_of_def[size_t(d)].has_target() &&
+                     r.analysis_of_def[r.analysis_of_def[size_t(d)].target()]
+                         .is_alias());
+    rc_fact(law,
+            "THE WORD LAW : no alias 's target an alias ( the "
+            "compression end state )",
             total, failed);
   }
   // get_def_alias : the chain 's idempotence ( the root never moves )
@@ -108,7 +108,7 @@ inline int run_rootclimb() {
           "the live words alias themselves", total, failed);
   // the wide reader past the chain : the words
   rc_fact(r.analysis_of_def[5].op() == rc_op_t::args_mult_by_consts_op &&
-             r.analysis_of_def[5].target() == 4,
+              r.analysis_of_def[5].target() == 4,
           "the live reader keeps its MUL ( its arg IS its target )", total,
           failed);
   rc_fact(r.analysis_of_def[6].op() == rc_op_t::linear_transformation_op,
@@ -149,11 +149,11 @@ inline int run_rootclimb() {
           continue;
         }
         if (argc == 1 && (next() % 4) == 0)
-          seeds[size_t(d)] = rc_def_t::make_value_alias(
-              uintlen_t(rows[size_t(d)].front()));
+          seeds[size_t(d)] =
+              rc_def_t::make_value_alias(uintlen_t(rows[size_t(d)].front()));
         else
-          seeds[size_t(d)] = rc_def_t::make_def(rc_def_t::invalid_target,
-                                                rc_op_t(next() % 8));
+          seeds[size_t(d)] =
+              rc_def_t::make_def(rc_def_t::invalid_target, rc_op_t(next() % 8));
       }
       const auto args = make_basic_forest<version_t{}>(rows);
       rc_draft_t sweep = rc_draft_t::make(args, seeds);
@@ -168,8 +168,7 @@ inline int run_rootclimb() {
         law = law &&
               !(sweep.analysis_of_def[size_t(d)].is_alias() &&
                 sweep.analysis_of_def[size_t(d)].has_target() &&
-                sweep.analysis_of_def[sweep.analysis_of_def[size_t(d)]
-                                          .target()]
+                sweep.analysis_of_def[sweep.analysis_of_def[size_t(d)].target()]
                     .is_alias());
       ++checks;
       if (!law)
@@ -207,11 +206,10 @@ inline void tui_rootclimb_frame(uintlen_t frame, std::string &out) {
   rc_pane("ROOTCLIMB -- the word laws", "the garden:", out);
   rc_pane("the chain compresses once", "no alias targets an alias", out);
   rc_pane("", "", out);
-  const char *steps[9] = {"the spring burns", "the first copy",
-                          "the second copy", "the third copy",
-                          "the root stands", "the live reader",
-                          "the wide reader", "the law holds",
-                          "the garden rests"};
+  const char *steps[9] = {
+      "the spring burns", "the first copy",  "the second copy",
+      "the third copy",   "the root stands", "the live reader",
+      "the wide reader",  "the law holds",   "the garden rests"};
   for (uintlen_t i = 0; i < 9; ++i)
     rc_pane(std::string(i == frame % 9 ? "> " : "  ") + steps[i], "", out);
   rc_pane("", "", out);

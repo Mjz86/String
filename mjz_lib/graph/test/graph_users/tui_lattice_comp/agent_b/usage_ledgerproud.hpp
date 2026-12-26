@@ -36,14 +36,14 @@ using lp_forest_t = traversal_result_t<version_t{}>;
 
 // the counting house : a wide fan over two impure wells .
 inline std::vector<std::vector<uintlen_t>> lp_rows() {
-  return {{},    // d0 the north well ( impure )
-          {0},   // d1 the first clerk
+  return {{},     // d0 the north well ( impure )
+          {0},    // d1 the first clerk
           {0, 1}, // d2 the tally join
-          {1},   // d3 the runner
+          {1},    // d3 the runner
           {2, 3}, // d4 the cross-tally
-          {4},   // d5 the auditor
+          {4},    // d5 the auditor
           {0, 4}, // d6 the senior tally
-          {6}};  // d7 the master 's line
+          {6}};   // d7 the master 's line
 }
 
 inline std::vector<lp_def_t> lp_seeds() {
@@ -85,9 +85,10 @@ inline int run_ledgerproud() {
   lp_fact(r.analysis_of_def[4].op() == lp_op_t::general_pure_function_op,
           "d4 the cross-tally meets the SEL : SAGE", total, failed);
   lp_fact(r.analysis_of_def[7].op() == lp_op_t::args_only_added_op &&
-             r.analysis_of_def[7].target() == 6,
+              r.analysis_of_def[7].target() == 6,
           "d7 the master 's line keeps its SUM ( its arg IS its target -- "
-          "the parameter rule )", total, failed);
+          "the parameter rule )",
+          total, failed);
 
   // THE LEDGER 'S THREE COLUMNS : the sweep 's return , the oracle 's
   // return , the staged diff -- one price
@@ -102,8 +103,7 @@ inline int run_ledgerproud() {
     for (uintlen_t d = 0; d < 8; ++d)
       diff += uintlen_t(staged.analysis_of_def[size_t(d)] != pre[size_t(d)]);
     lp_fact(sweep_count == oracle_count && sweep_count == diff,
-            "the ledger 's three columns price the same entry", total,
-            failed);
+            "the ledger 's three columns price the same entry", total, failed);
     char buf[32];
     std::snprintf(buf, sizeof(buf), "%u", unsigned(sweep_count));
     const std::string shown = buf;
@@ -114,8 +114,8 @@ inline int run_ledgerproud() {
   // words ( the copy pass alone ) , make adds the ops pass -- the diff
   // between the two pages IS the count
   {
-    const lp_draft_t staged = lp_draft_t::make_copy_targets(lp_forest(),
-                                                            lp_seeds());
+    const lp_draft_t staged =
+        lp_draft_t::make_copy_targets(lp_forest(), lp_seeds());
     const lp_draft_t final_ = lp_draft_t::make(lp_forest(), lp_seeds());
     uintlen_t diff{};
     for (uintlen_t d = 0; d < 8; ++d)
@@ -123,15 +123,16 @@ inline int run_ledgerproud() {
                         staged.analysis_of_def[size_t(d)]);
     lp_draft_t probe = lp_draft_t::make_copy_targets(lp_forest(), lp_seeds());
     const uintlen_t sc = probe.update_operations();
-    lp_fact(diff == sc, "the staged page vs the final page : the diff == the "
-                        "sweep 's own return", total, failed);
+    lp_fact(diff == sc,
+            "the staged page vs the final page : the diff == the "
+            "sweep 's own return",
+            total, failed);
   }
 
   // the criterion + the valve
   lp_fact(lp_draft_t::make_oracle(lp_forest(), lp_seeds()).analysis_of_def ==
               r.analysis_of_def,
-          "the sweep + the oracle flash ONE image of the books", total,
-          failed);
+          "the sweep + the oracle flash ONE image of the books", total, failed);
   {
     lp_draft_t again = r;
     lp_fact(!again.update_operations() && !again.update_operation_oracle(),
@@ -156,10 +157,9 @@ inline int run_ledgerproud() {
         const uintlen_t argc = d ? uintlen_t(next() % 4) : uintlen_t{};
         for (uintlen_t a{}; a < argc; ++a)
           rows[size_t(d)].push_back(uintlen_t(next() % d));
-        seeds[size_t(d)] =
-            d ? lp_def_t::make_def(lp_def_t::invalid_target,
-                                   lp_op_t(next() % 8))
-              : lp_def_t::make_impure();
+        seeds[size_t(d)] = d ? lp_def_t::make_def(lp_def_t::invalid_target,
+                                                  lp_op_t(next() % 8))
+                             : lp_def_t::make_impure();
       }
       const auto args = make_basic_forest<version_t{}>(rows);
       lp_draft_t sweep = lp_draft_t::make(args, seeds);
@@ -215,11 +215,10 @@ inline void tui_ledgerproud_frame(uintlen_t frame, std::string &out) {
   lp_pane("LEDGERPROUD -- the count wardens", "the books:", out);
   lp_pane("three columns , one price", "sweep == oracle == diff", out);
   lp_pane("", "", out);
-  const char *cols[9] = {"the staged page opens", "the sweep prices it",
-                         "the oracle prices it", "the diff prices it",
-                         "the columns agree", "the entry is written",
-                         "the valve checks zero", "the books close",
-                         "the house stands"};
+  const char *cols[9] = {
+      "the staged page opens", "the sweep prices it", "the oracle prices it",
+      "the diff prices it",    "the columns agree",   "the entry is written",
+      "the valve checks zero", "the books close",     "the house stands"};
   for (uintlen_t i = 0; i < 9; ++i)
     lp_pane(std::string(i == frame % 9 ? "> " : "  ") + cols[i], "", out);
   lp_pane("", "", out);

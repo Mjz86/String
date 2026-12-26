@@ -50,16 +50,22 @@ inline std::vector<uintlen_t> cb_caps_() noexcept {
 }
 
 inline std::array<const char *, cb_stations> cb_names_() noexcept {
-  return {"HOPPER the crank", "ROLLER west", "ROLLER east", "SORTER threep",
-          "SORTER fourp", "SORTER fivep", "PURSE sixp", "PURSE sevenp",
-          "TRAY the count"};
+  return {"HOPPER the crank", "ROLLER west",  "ROLLER east",
+          "SORTER threep",    "SORTER fourp", "SORTER fivep",
+          "PURSE sixp",       "PURSE sevenp", "TRAY the count"};
 }
 
 inline std::array<std::array<const char *, 2>, 11> cb_chutes_() noexcept {
   return {std::array<const char *, 2>{"HOPPER", "ROLLER_w"},
-          {"HOPPER", "ROLLER_e"}, {"ROLLER_w", "SORTER_3"}, {"ROLLER_w", "SORTER_4"},
-          {"ROLLER_e", "SORTER_4"}, {"ROLLER_e", "SORTER_5"}, {"SORTER_3", "PURSE_6"},
-          {"SORTER_4", "PURSE_6"}, {"SORTER_5", "PURSE_7"}, {"PURSE_6", "TRAY"},
+          {"HOPPER", "ROLLER_e"},
+          {"ROLLER_w", "SORTER_3"},
+          {"ROLLER_w", "SORTER_4"},
+          {"ROLLER_e", "SORTER_4"},
+          {"ROLLER_e", "SORTER_5"},
+          {"SORTER_3", "PURSE_6"},
+          {"SORTER_4", "PURSE_6"},
+          {"SORTER_5", "PURSE_7"},
+          {"PURSE_6", "TRAY"},
           {"PURSE_7", "TRAY"}};
 }
 
@@ -85,10 +91,9 @@ inline std::string cb_num_(std::uint64_t v) noexcept {
 inline void tui_coinbrass_frame(uintlen_t idx, std::string &out) noexcept;
 
 // the brute : the museum 's own edmonds-karp , a queue per augmentation .
-inline uintlen_t cb_brute_flow_(
-    const std::vector<std::vector<uintlen_t>> &rows,
-    const std::vector<uintlen_t> &caps, uintlen_t src,
-    uintlen_t snk) noexcept {
+inline uintlen_t cb_brute_flow_(const std::vector<std::vector<uintlen_t>> &rows,
+                                const std::vector<uintlen_t> &caps,
+                                uintlen_t src, uintlen_t snk) noexcept {
   const uintlen_t n = uintlen_t(rows.size());
   struct arc_t_ {
     uintlen_t to{};
@@ -168,9 +173,10 @@ inline int run_coinbrass() noexcept {
         "every sorter and purse conserves its coins ( one sorter idles at 0 )",
         cons && idle == 1, pass, fail);
   }
-  cb_fact_("the min cut is the bottleneck pair { SORTER5->PURSE7 , PURSE6->TRAY }",
-           mc.cut_edges == std::vector<uintlen_t>{5, 9} && mc.weight == 8,
-           pass, fail);
+  cb_fact_(
+      "the min cut is the bottleneck pair { SORTER5->PURSE7 , PURSE6->TRAY }",
+      mc.cut_edges == std::vector<uintlen_t>{5, 9} && mc.weight == 8, pass,
+      fail);
   {
     uintlen_t cut_caps = 0;
     for (uintlen_t e : mc.cut_edges)
@@ -221,8 +227,8 @@ inline int run_coinbrass() noexcept {
              pass, fail);
     bool four_hop_run = false;
     for (uintlen_t e = 0; e < g.edge_count(); ++e)
-      four_hop_run = four_hop_run || (g.get_edge_from(e) == 0 &&
-                                      lvl[g.get_edge_to(e)] == 2);
+      four_hop_run = four_hop_run ||
+                     (g.get_edge_from(e) == 0 && lvl[g.get_edge_to(e)] == 2);
     cb_fact_("the hopper feeds both rollers on the two-hop shelf", four_hop_run,
              pass, fail);
   }
@@ -245,7 +251,8 @@ inline int run_coinbrass() noexcept {
             fcaps.push_back(uintlen_t(nxt() % 10));
           }
       const auto graph = make_basic_forest<version_t{}>(rows);
-      const auto lib = calculate_maximum_flow(uintlen_t(0), n - 1, graph, fcaps);
+      const auto lib =
+          calculate_maximum_flow(uintlen_t(0), n - 1, graph, fcaps);
       const auto cut = calculate_st_min_cut(uintlen_t(0), n - 1, graph, fcaps);
       const uintlen_t brute = cb_brute_flow_(rows, fcaps, 0, n - 1);
       ++fz;
@@ -369,8 +376,8 @@ inline void tui_coinbrass_frame(uintlen_t idx, std::string &out) noexcept {
   rows[0] = "COINBRASS == the museum 's coin-sorting brass works [f " +
             cb_num_(idx) + "/12]";
   rows[1] = "a hopper , two rollers , three sorters , two purses , one tray";
-  rows[2] = std::string("act: ") + act + "   delivered : " +
-            cb_num_(delivered) + " of 8 coins";
+  rows[2] = std::string("act: ") + act +
+            "   delivered : " + cb_num_(delivered) + " of 8 coins";
   for (uintlen_t e = 0; e < 11; ++e) {
     std::string ln = " e";
     ln += cb_num_(e);
@@ -389,13 +396,14 @@ inline void tui_coinbrass_frame(uintlen_t idx, std::string &out) noexcept {
     ln += "]";
     while (ln.size() < 56)
       ln += " ";
-    const bool cut = mc.source_side[g.get_edge_from(e)] &&
-                     !mc.source_side[g.get_edge_to(e)];
+    const bool cut =
+        mc.source_side[g.get_edge_from(e)] && !mc.source_side[g.get_edge_to(e)];
     ln += cut ? (idx >= 10 ? "== THE BOTTLENECK ==" : "the bottleneck")
               : (mf.edge_flow[e] == caps[e] ? "full" : "room");
     rows[3 + e] = ln;
   }
-  rows[14] = "+---- THE STATIONS + the verdict : 8 == cut 3+5 -----------------+";
+  rows[14] =
+      "+---- THE STATIONS + the verdict : 8 == cut 3+5 -----------------+";
   for (uintlen_t v = 0; v < cb_stations; ++v) {
     std::string ln = " ";
     ln += cb_num_(v);
@@ -408,10 +416,10 @@ inline void tui_coinbrass_frame(uintlen_t idx, std::string &out) noexcept {
       inn += uintlen_t(g.get_edge_to(e) == v) * mf.edge_flow[e];
       outf += uintlen_t(g.get_edge_from(e) == v) * mf.edge_flow[e];
     }
-    ln += v == 0 ? std::string("cranks out ") + cb_num_(outf)
-         : v == 8 ? std::string("trays in ") + cb_num_(inn)
-                  : std::string("in ") + cb_num_(inn) + "  out " +
-                        cb_num_(outf) + "  ( conserved )";
+    ln += v == 0   ? std::string("cranks out ") + cb_num_(outf)
+          : v == 8 ? std::string("trays in ") + cb_num_(inn)
+                   : std::string("in ") + cb_num_(inn) + "  out " +
+                         cb_num_(outf) + "  ( conserved )";
     while (ln.size() < 60)
       ln += " ";
     ln += mc.source_side[v] ? "SRC-side" : "SNK-side";

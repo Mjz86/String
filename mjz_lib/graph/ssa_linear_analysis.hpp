@@ -22,10 +22,10 @@ SOFTWARE.
 */
 #ifndef MJZ_SRC_GRAPH_ssa_linear_analysis_FILE_
 #define MJZ_SRC_GRAPH_ssa_linear_analysis_FILE_
+#include "../restricted_arguments.hpp"
 #include "csr.hpp"
 #include "dom_dominators.hpp"
 #include "search_dominance_intervals.hpp"
-#include "../restricted_arguments.hpp"
 MJZ_EXPORT
 //
 namespace mjz::graph_ns {
@@ -37,14 +37,30 @@ struct def_linear_analysis_result_t {
     uintlen_t packed_target_op_{};
 
     enum op_flag_e : uintlen_t {
+      //  impure: funcion inputs , and  operations that depend on things not
+      //  specified by their dependancy
       impure_or_constlike_op = 0b000,
+      // y-x , x+y+z, -y
       args_only_added_op = 0b001,
+      // x*3 , ect
       args_mult_by_consts_op = 0b010,
+      // 6*x+8
       linear_transformation_op = 0b011,
+      // z=y , we do copyprop on it
       value_alias_op = 0b100,
+      // phi nodes ,  cmove ,    a bitor b , a bitand b , a xor b
+      // the reason bit ops and phis are togheter ,
+      // is becz u can reduce a cmove
+      // to bit masks, and a phi to cmoves
+      // hoverwer this is reductive tho it saves lattice space ,
+      // we would need a bigger lattice ,
+      // and 8 is already pretty big of a constant
+      // more would make the lattice need more than a byte
       select_merge_op = 0b101,
+      // x*y , x*y +x*3+7, x*x
       mul_by_nonconst_op = 0b110,
       polynomial_op = mul_by_nonconst_op,
+      // x! , sin(x)
       general_pure_function_op = 0b111,
     };
 
@@ -136,7 +152,7 @@ struct def_linear_analysis_result_t {
     }
 
     MJZ_CX_FN bool is_unreducible() const noexcept {
-      return is_impure() || is_constlike() || is_uninitialized();
+      return is_unpredictable() || is_constlike();
     }
 
     MJZ_CX_FN bool is_unreducible_or_alias() const noexcept {
@@ -243,6 +259,21 @@ struct def_linear_analysis_result_t {
       })[uintlen_t(lattice)];
     }
 
+    MJZ_CX_FN static uint8_t full_lattice(uint8_t lattice) noexcept {
+      return make_static_data([]() noexcept {
+        std::array<uint8_t, 256> ret{};
+        for (uintlen_t lattice{}; lattice < 256; ++lattice) {
+          op_flag_e op = join_lattice(uint8_t(lattice));
+          uintlen_t acc{lattice};
+          for (uintlen_t bit{}; bit < 8; ++bit) {
+            acc |= uintlen_t(op == join_op(op, op_flag_e(bit))) << bit;
+          }
+          asserts(join_lattice(ret[lattice] = uint8_t(acc)) == op);
+        }
+        return ret;
+      })[uintlen_t(lattice)];
+    }
+
     MJZ_CX_FN void set_lattice(uint8_t lattice) noexcept {
       set_op(join_lattice(lattice));
     }
@@ -252,7 +283,21 @@ struct def_linear_analysis_result_t {
     }
 
     MJZ_CX_FN uint8_t get_lattice() const noexcept {
+      if (is_unpredictable())
+        return uint8_t();
       return make_lattice(op());
+    }
+
+    MJZ_CX_FN uint8_t get_full_lattice() const noexcept {
+      if (is_unpredictable())
+        return uint8_t();
+      return make_static_data([]() noexcept {
+        std::array<uint8_t, 8> ret{};
+        for (uintlen_t bit{}; bit < 8; ++bit) {
+          ret[bit] = full_lattice(uint8_t(uintlen_t(1) << bit));
+        }
+        return ret;
+      })[uintlen_t(op())];
     }
 
   public:
@@ -340,13 +385,49 @@ struct def_linear_analysis_result_t {
     return dominance_span_impl(0);
   }
 
+  // the main reason for this pass is to reduce the operation complexity class
+  // tho not full algereic simplification ( x-x cant become const during
+  // analisys ) the motivating example is  z=x*y  , which z normaly is a
+  // polynomial , but if y=constlike , then we can say its only multiplicitive.
+  // this optionally runs btween update_operation and update_all_copy_targets
+  MJZ_CX_FN uintlen_t relax_operation_pass(auto &&relax_by_lattice) noexcept
+    requires requires(uintlen_t def_index, def_t &def_ref,
+                      uint8_t lattice_of_options) {
+      {
+        relax_by_lattice(+def_index, def_ref, uint8_t(lattice_of_options))
+      } noexcept -> std::same_as<void>;
+    }
+  {
+
+    uintlen_t relaxed_count{};
+    for (uintlen_t def_index :
+         std::views::iota(uintlen_t(), uintlen_t(analysis_of_def.size()))) {
+      def_t &def_ref = analysis_of_def[def_index];
+      const def_t old_def = def_ref;
+      if (old_def.is_unreducible_or_alias())
+        continue;
+      uint8_t past_full_lattice = old_def.get_full_lattice();
+      uint8_t lattice_of_options = uint8_t(past_full & ~old_def.get_lattice());
+      if (!lattice_of_options)
+        continue;
+      relax_by_lattice(+def_index, def_ref, uint8_t(lattice_of_options));
+      asserts(old_def.target() == def_ref.target() &&
+              (past_full_lattice | def_ref.get_full_lattice()) ==
+                  past_full_lattice &&
+              !def_ref.is_unreducible_or_alias());
+      if (def_ref == old_def)
+        continue;
+      relaxed_count++;
+    }
+    return relaxed_count;
+  }
+
   MJZ_CX_FN uintlen_t get_def_alias(uintlen_t def_index) const noexcept {
     const def_t def = analysis_of_def[def_index];
     if (!def.is_alias())
       return def_index;
     return def.target();
   }
-
   MJZ_CX_FN void update_all_copy_targets() noexcept {
     auto find_root_cpy_def = [this](uintlen_t def_index) noexcept -> def_t {
       uintlen_t first = def_index;
@@ -439,6 +520,7 @@ struct def_linear_analysis_result_t {
         dominance_depth(), dominance_span_impl(1));
     dominance_data.resize(sz);
   }
+
   MJZ_CX_FN def_t get_updated_operation_eagar(
       mutable_index_range_c<version_v> auto &&zero_init_zero_out_buffer,
       uintlen_t def_index, const def_t old_def) noexcept {
@@ -594,7 +676,8 @@ struct def_linear_analysis_result_t {
     auto lattice_join = [&](uintlen_t def_index,
                             const uint8_t joinee) noexcept {
       packed_lattice_masks[def_index / sizeof(uintlen_t)] |=
-          uintlen_t(joinee) << ((def_index % sizeof(uintlen_t)) * 8);
+          uintlen_t(def_t::full_lattice(joinee))
+          << ((def_index % sizeof(uintlen_t)) * 8);
 
       inspect_change_q.push(def_index);
     };
@@ -604,8 +687,9 @@ struct def_linear_analysis_result_t {
         inv_csr_pair_on_arena([&](uintlen_t def) noexcept {
           const auto depth = dominance_depth();
           const def_t &word = analysis_of_def[def];
-          if (word.is_unreducible() || !depth[def])
+          if (word.is_unreducible())
             return std::views::iota(uintlen_t(), uintlen_t());
+          asserts(!depth[def]);
           return std::views::iota(depth[def] - 1, depth[def]);
         });
     ////
@@ -613,8 +697,9 @@ struct def_linear_analysis_result_t {
         inv_csr_pair_on_arena([&](uintlen_t def) noexcept {
           const auto depth = dominance_depth();
           const def_t &word = analysis_of_def[def];
-          if (word.is_unreducible() || word.is_alias() || !depth[def])
+          if (word.is_unreducible_or_alias())
             return std::views::iota(uintlen_t(), uintlen_t());
+          asserts(!depth[def]);
           const uintlen_t floor_ =
               word.has_target() ? depth[word.target()] : uintlen_t();
           return std::views::iota(floor_, floor_ + 1);
@@ -627,6 +712,7 @@ struct def_linear_analysis_result_t {
 
       for (uintlen_t def : arrivals_by_level.get_row_of(lvl)) {
         uint8_t def_lattice = analysis_of_def[def].get_lattice();
+        asserts(!!def_lattice);
         for (uintlen_t arg : imidiate_dependancies_of_def.get_row_of(def))
           def_lattice = uint8_t(def_lattice | lattice_of(arg));
         lattice_join(def, def_lattice);
@@ -635,6 +721,7 @@ struct def_linear_analysis_result_t {
       while (!inspect_change_q.is_empty()) {
         const uintlen_t def_index = inspect_change_q.pop_next();
         uint8_t def_lattice = lattice_of(def_index);
+        asserts(!!def_lattice);
         for (uintlen_t user :
              imidiate_dependants_of_def.get_row_of(def_index)) {
           const uint8_t cur = lattice_of(user);
@@ -646,6 +733,7 @@ struct def_linear_analysis_result_t {
       for (uintlen_t def : queries_by_floor.get_row_of(lvl)) {
         def_t new_def = analysis_of_def[def];
         uint8_t def_lattice = new_def.get_lattice();
+        asserts(!!def_lattice);
         for (uintlen_t arg : imidiate_dependancies_of_def.get_row_of(def))
           def_lattice = uint8_t(def_lattice | lattice_of(arg));
         new_def.set_lattice(def_lattice);

@@ -27,8 +27,8 @@ SOFTWARE.
 // ride the lattice over that line : the dark mill keeps its barrier , the
 // junction where the run branches meet joins to SAGE , the cliff pair keeps
 // its dyes . the criterion : the sweep and the oracle agree on ONE tundra .
-#include "../../../../ssa_linear_analysis.hpp"
 #include "../../../../scc.hpp"
+#include "../../../../ssa_linear_analysis.hpp"
 
 namespace mjz::graph_ns::test_ns {
 
@@ -120,18 +120,15 @@ struct lr_tundra_t {
     // the dread seeds : the rock 's pack carries the fire
     seeds.assign(npacks, {});
     const uintlen_t root_pack = pack_of[0];
-    const lr_op_t dyes[6] = {lr_op_t::args_only_added_op,
-                             lr_op_t::args_mult_by_consts_op,
-                             lr_op_t::linear_transformation_op,
-                             lr_op_t::value_alias_op,
-                             lr_op_t::select_merge_op,
-                             lr_op_t::mul_by_nonconst_op};
+    const lr_op_t dyes[6] = {
+        lr_op_t::args_only_added_op,       lr_op_t::args_mult_by_consts_op,
+        lr_op_t::linear_transformation_op, lr_op_t::value_alias_op,
+        lr_op_t::select_merge_op,          lr_op_t::mul_by_nonconst_op};
     for (uintlen_t k = 0; k < npacks; ++k)
-      seeds[size_t(k)] =
-          order[size_t(k)] == root_pack
-              ? lr_def_t::make_impure()
-              : lr_def_t::make_def(lr_def_t::invalid_target,
-                                   dyes[size_t((k - 1) % 6)]);
+      seeds[size_t(k)] = order[size_t(k)] == root_pack
+                             ? lr_def_t::make_impure()
+                             : lr_def_t::make_def(lr_def_t::invalid_target,
+                                                  dyes[size_t((k - 1) % 6)]);
   }
 
   lr_draft_t dread_words() const {
@@ -204,8 +201,8 @@ inline int run_lemmingrace() {
             failed);
   }
   lr_fact(t.pack_of[10] != t.pack_of[11],
-          "the cliff pair dens sit in two different packs ( the split )",
-          total, failed);
+          "the cliff pair dens sit in two different packs ( the split )", total,
+          failed);
   lr_fact(t.order.size() == t.npacks,
           "the Kahn line completes : the condensation is a DAG ( 10 of 10 )",
           total, failed);
@@ -213,14 +210,16 @@ inline int run_lemmingrace() {
   // the dread ladder : the junction joins , the dark mill holds
   lr_fact(r.analysis_of_def[6].op() == lr_op_t::general_pure_function_op,
           "the junction : dread 6 ( pack d8 -- where the run branches meet ) "
-          "joins to SAGE", total, failed);
+          "joins to SAGE",
+          total, failed);
   lr_fact(r.analysis_of_def[7].op() == lr_op_t::general_pure_function_op,
           "the last fork : dread 7 ( pack d9 ) joins to SAGE too", total,
           failed);
   lr_fact(r.analysis_of_def[4].op() == lr_op_t::value_alias_op &&
               !r.analysis_of_def[4].has_target(),
           "the dark mill : dread 4 ( pack {d5,d6} ) answers the UNINIT "
-          "barrier ( no target )", total, failed);
+          "barrier ( no target )",
+          total, failed);
   lr_fact(r.analysis_of_def[8].op() == lr_op_t::args_mult_by_consts_op &&
               r.analysis_of_def[8].target() == 7,
           "the cliff pair keeps MUL with the idom at the last fork", total,
@@ -228,18 +227,16 @@ inline int run_lemmingrace() {
   lr_fact(r.analysis_of_def[9].op() == lr_op_t::linear_transformation_op,
           "the second cliff keeps LIN ( the chain over the fork )", total,
           failed);
-  lr_fact(r.dominance_max_depth == 4, "the dread ladder tops at depth 4",
-          total, failed);
+  lr_fact(r.dominance_max_depth == 4, "the dread ladder tops at depth 4", total,
+          failed);
   {
     bool two_joiners = true;
     for (uintlen_t k = 0; k < t.npacks; ++k)
       if (std::ranges::size(t.dread[size_t(k)]) == 2)
-        two_joiners = two_joiners &&
-                      r.analysis_of_def[size_t(k)].op() ==
-                          lr_op_t::general_pure_function_op;
-    lr_fact(two_joiners,
-            "every two-arg dread ( the junctions ) syncs to SAGE", total,
-            failed);
+        two_joiners = two_joiners && r.analysis_of_def[size_t(k)].op() ==
+                                         lr_op_t::general_pure_function_op;
+    lr_fact(two_joiners, "every two-arg dread ( the junctions ) syncs to SAGE",
+            total, failed);
   }
 
   // the count + the valves
@@ -273,7 +270,8 @@ inline int run_lemmingrace() {
           total, failed);
   lr_fact(lr_walk_pos(6) == 10 && lr_walk_pos(11) == 10,
           "the dive : by frame 6 the lemming sits at the cliff d10 ( the "
-          "run ends -- run[10] empty )", total, failed);
+          "run ends -- run[10] empty )",
+          total, failed);
 
   // the self-fuzz : LCG tundras -- the SCC brute ( the mutual-reachability
   // classes ) + the condensation acyclicity + the Kahn completeness + the
@@ -304,7 +302,8 @@ inline int run_lemmingrace() {
       tu.build(run);
       // the SCC brute : the mutual-reachability classes
       {
-        std::vector<std::vector<uintlen_t>> reach(n, std::vector<uintlen_t>(n, 0));
+        std::vector<std::vector<uintlen_t>> reach(n,
+                                                  std::vector<uintlen_t>(n, 0));
         for (uintlen_t u = 0; u < n; ++u) {
           reach[size_t(u)][size_t(u)] = 1;
           std::vector<uintlen_t> q{u};
@@ -397,14 +396,22 @@ inline constexpr uintlen_t lr_frames = 12;
 
 inline const char *lr_dye_name(lr_op_t o) {
   switch (o) {
-  case lr_op_t::impure_or_constlike_op: return "ASH ";
-  case lr_op_t::args_only_added_op: return "SUM ";
-  case lr_op_t::args_mult_by_consts_op: return "MUL ";
-  case lr_op_t::linear_transformation_op: return "LIN ";
-  case lr_op_t::value_alias_op: return "CPY ";
-  case lr_op_t::select_merge_op: return "SEL ";
-  case lr_op_t::mul_by_nonconst_op: return "POL ";
-  case lr_op_t::general_pure_function_op: return "SAGE";
+  case lr_op_t::impure_or_constlike_op:
+    return "ASH ";
+  case lr_op_t::args_only_added_op:
+    return "SUM ";
+  case lr_op_t::args_mult_by_consts_op:
+    return "MUL ";
+  case lr_op_t::linear_transformation_op:
+    return "LIN ";
+  case lr_op_t::value_alias_op:
+    return "CPY ";
+  case lr_op_t::select_merge_op:
+    return "SEL ";
+  case lr_op_t::mul_by_nonconst_op:
+    return "POL ";
+  case lr_op_t::general_pure_function_op:
+    return "SAGE";
   }
   return "????";
 }
@@ -415,9 +422,8 @@ inline void tui_lemmingrace_frame(uintlen_t frame, std::string &out) {
   const lr_tundra_t t = lr_tundra();
   const lr_draft_t r = t.dread_words();
   const uintlen_t pos = lr_walk_pos(frame);
-  lr_pane("LEMMINGRACE -- the circling run", "the lemming rides den " +
-                                                std::to_string(unsigned(pos)),
-          out);
+  lr_pane("LEMMINGRACE -- the circling run",
+          "the lemming rides den " + std::to_string(unsigned(pos)), out);
   lr_pane("the mills circle as the packs", "the dread rides the Kahn line",
           out);
   lr_pane("", "", out);
@@ -429,7 +435,9 @@ inline void tui_lemmingrace_frame(uintlen_t frame, std::string &out) {
                         (t.pack_of[size_t(d)] == t.pack_of[1] ||
                          t.pack_of[size_t(d)] == t.pack_of[5]);
       std::snprintf(tok[size_t(d)], sizeof(tok[0]), "d%02u%c", unsigned(d),
-                    d == pos ? '@' : mill ? 'o' : '.');
+                    d == pos ? '@'
+                    : mill   ? 'o'
+                             : '.');
     }
     char line[64];
     std::snprintf(line, sizeof(line), "    %s  the rock ( the split )", tok[0]);
