@@ -236,7 +236,7 @@ struct def_linear_analysis_result_t {
       return make_static_data([]() noexcept {
         std::array<op_flag_e, 256> ret{};
         for (uintlen_t lattice{}; lattice < 256; ++lattice) {
-          op_flag_e acc = op_flag_e::impure_or_constlike_op;
+          op_flag_e acc = op_flag_e::value_alias_op;
           for (uintlen_t bit{}; bit < 8; ++bit) {
             if ((lattice >> bit) & 1) {
               acc = join_op(acc, op_flag_e(bit));
