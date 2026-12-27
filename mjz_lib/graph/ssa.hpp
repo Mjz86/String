@@ -22,13 +22,14 @@ SOFTWARE.
 */
 #ifndef MJZ_SRC_GRAPH_ssa_FILE_
 #define MJZ_SRC_GRAPH_ssa_FILE_
-#include "bijective.hpp"
 #include "csr.hpp"
 #include "dom.hpp"
 #include "idf.hpp"
 #include "ssa_copy_propagate.hpp"
+#include "ssa_destruct.hpp"
 #include "ssa_edge_class.hpp"
 #include "ssa_events.hpp"
+#include "ssa_linear_analysis.hpp"
 #include "ssa_live.hpp"
 #include "ssa_phi_placement.hpp"
 #include "ssa_rename.hpp"

@@ -84,6 +84,12 @@ template <typename T, version_t version_v>
 concept mutable_index_range_c =
     mutable_index_range_exact_c<std::remove_cvref_t<T>, version_v>;
 
+template <typename T, version_t version_v>
+concept range_of_usable_index_ranges_c = requires(T &&obj) {
+  { obj } -> usable_range_exact_c<version_v>;
+  { obj[uintlen_t()] } -> usable_index_range_c<version_v>;
+};
+
 template <version_t version_v = version_t{}, usable_index_range_c<version_v> R>
 MJZ_CX_FN std::vector<uintlen_t> range_bijective_inv(R &&index_range) noexcept {
   uintlen_t sz = std::ranges::size(index_range);

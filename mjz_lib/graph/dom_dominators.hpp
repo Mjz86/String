@@ -27,14 +27,14 @@ MJZ_EXPORT
 //
 namespace mjz::graph_ns {
 template <version_t version_v = version_t{},
-          class R1 = std::span<const uintlen_t>,
-          class R2 = std::span<const uintlen_t>>
-MJZ_CX_FN void calculate_dominators_from_entry(
-    std::vector<uintlen_t> &ret, uintlen_t entry_node,
-    const basic_forest_t<version_v, R1> &edge_of_node_,
-    const basic_forest_t<version_v, R2> &pred_of_node_) noexcept {
-  auto adj = edge_of_node_.range();
-  uintlen_t total_node_count = edge_of_node_.node_count();
+          range_of_usable_index_ranges_c<version_v> R1,
+          range_of_usable_index_ranges_c<version_v> R2>
+MJZ_CX_FN void calculate_dominators_from_entry_and_ranges(
+    std::vector<uintlen_t> &ret, uintlen_t entry_node, R1 &&edge_of_node_,
+    R2 &&pred_of_node_) noexcept {
+  auto &adj = edge_of_node_;
+  const auto &pred = pred_of_node_;
+  uintlen_t total_node_count = std::ranges::size(edge_of_node_);
   uintlen_t ret_append_intact_sz = ret.size();
   if (!total_node_count) {
     return;
@@ -72,8 +72,6 @@ MJZ_CX_FN void calculate_dominators_from_entry(
   // lifetimes dont overlap
   auto call_stack = disjoint_set_union_label_path;
 
-  const auto pred = pred_of_node_.range();
-
   {
     uintlen_t current_node = entry_node;
     asserts(current_node < total_node_count);
@@ -91,8 +89,9 @@ MJZ_CX_FN void calculate_dominators_from_entry(
       }
       if (i < std::ranges::size(adj[current_node])) {
         uintlen_t connection_node = adj[current_node][intlen_t(i)];
-        if (uintlen_t(-1) !=
-            semi_dominator_discovery_ordinal[connection_node]) {
+        if (total_node_count <= connection_node ||
+            uintlen_t(-1) !=
+                semi_dominator_discovery_ordinal[connection_node]) {
           i++;
           fresh_call = false;
           continue;
@@ -152,6 +151,8 @@ MJZ_CX_FN void calculate_dominators_from_entry(
     uintlen_t current_ordered_node = inverse_depth_first_ordinal[k];
 
     for (uintlen_t connection_node : pred[current_ordered_node]) {
+      if (total_node_count <= connection_node)
+        continue;
       if (uintlen_t(-1) == semi_dominator_discovery_ordinal[connection_node])
         continue;
       uintlen_t current_node = disjoint_set_union_path_find(connection_node);
@@ -205,6 +206,17 @@ MJZ_CX_FN void calculate_dominators_from_entry(
 template <version_t version_v = version_t{},
           class R1 = std::span<const uintlen_t>,
           class R2 = std::span<const uintlen_t>>
+MJZ_CX_FN void calculate_dominators_from_entry(
+    std::vector<uintlen_t> &ret, uintlen_t entry_node,
+    const basic_forest_t<version_v, R1> &edge_of_node_,
+    const basic_forest_t<version_v, R2> &pred_of_node_) noexcept {
+  return calculate_dominators_from_entry_and_ranges<version_v>(
+      ret, entry_node, edge_of_node_.range(), pred_of_node_.range());
+}
+
+template <version_t version_v = version_t{},
+          class R1 = std::span<const uintlen_t>,
+          class R2 = std::span<const uintlen_t>>
 MJZ_CX_FN std::vector<uintlen_t> calculate_post_dominators_from_exit(
     uintlen_t exit_node, const basic_forest_t<version_v, R1> &edge_of_node_,
     const basic_forest_t<version_v, R2> &pred_of_node_) noexcept {
@@ -224,6 +236,152 @@ MJZ_CX_FN std::vector<uintlen_t> calculate_dominators_from_entry(
                                   pred_of_node_);
   return ret;
 }
+
+template <version_t version_v = version_t{},
+          range_of_usable_index_ranges_c<version_v> R1,
+          range_of_usable_index_ranges_c<version_v> R2>
+MJZ_CX_FN void calculate_dominators_from_vroot_pred_impl(
+    std::vector<uintlen_t> &ret, auto &&is_entry_node, R1 &&edge_of_node_,
+    R2 &&pred_of_node_) noexcept
+  requires requires(uintlen_t node) {
+    { bool(is_entry_node(+node)) } noexcept;
+  }
+{
+  const uintlen_t root_node = std::ranges::size(edge_of_node_);
+  uintlen_t ret_offset = ret.size();
+  auto index_view = std::views::iota(uintlen_t(), root_node + 1);
+  auto edge_of_node_extended =
+      index_view | std::views::transform([&](uintlen_t node) noexcept {
+        uintlen_t node_edge_count{root_node};
+        if (root_node != node) {
+          node_edge_count = uintlen_t(std::ranges::size(edge_of_node_[node]));
+        }
+        return std::views::iota(uintlen_t(), node_edge_count) |
+               std::views::transform([&is_entry_node, &edge_of_node_, root_node,
+                                      node](uintlen_t edge) noexcept {
+                 if (root_node != node)
+                   return edge_of_node_[node][edge];
+                 if (bool(is_entry_node(+edge)))
+                   return edge;
+                 return uintlen_t(-1);
+               });
+      });
+  auto pred_of_node_extended =
+      index_view | std::views::transform([&](uintlen_t node) noexcept {
+        uintlen_t node_edge_count{};
+        if (root_node != node) {
+          node_edge_count = uintlen_t(std::ranges::size(pred_of_node_[node]));
+          node_edge_count++;
+        }
+        return std::views::iota(uintlen_t(), node_edge_count) |
+               std::views::transform(
+                   [&is_entry_node, &pred_of_node_, root_node, node,
+                    node_edge_count](uintlen_t edge) noexcept {
+                     if (edge + 1 != node_edge_count)
+                       return pred_of_node_[node][edge];
+                     if (bool(is_entry_node(+node)))
+                       return root_node;
+                     return uintlen_t(-1);
+                   });
+      });
+  calculate_dominators_from_entry_and_ranges<version_v>(
+      ret, root_node, edge_of_node_extended, pred_of_node_extended);
+  for (uintlen_t node : std::views::iota(uintlen_t(), root_node)) {
+    if (ret[node + ret_offset] == root_node)
+      ret[node + ret_offset] = node;
+  }
+  ret.resize(root_node + ret_offset);
+}
+
+template <version_t version_v = version_t{},
+          range_of_usable_index_ranges_c<version_v> R1,
+          range_of_usable_index_ranges_c<version_v> R2>
+MJZ_CX_FN void calculate_dominators_from_entries_pred(
+    std::vector<uintlen_t> &ret, auto &&is_entry_node, R1 &&edge_of_node_,
+    R2 &&pred_of_node_) noexcept
+  requires requires(uintlen_t node) {
+    { bool(is_entry_node(+node)) } noexcept;
+  }
+{
+  calculate_dominators_from_vroot_pred_impl<version_v>(
+      ret, is_entry_node, edge_of_node_, pred_of_node_);
+}
+
+template <version_t version_v = version_t{},
+          class R1 = std::span<const uintlen_t>,
+          class R2 = std::span<const uintlen_t>>
+MJZ_CX_FN void calculate_dominators_from_entries_pred(
+    std::vector<uintlen_t> &ret, auto &&is_entry_node,
+    const basic_forest_t<version_v, R1> &edge_of_node_,
+    const basic_forest_t<version_v, R2> &pred_of_node_) noexcept
+  requires requires(uintlen_t node) {
+    { bool(is_entry_node(+node)) } noexcept;
+  }
+{
+  calculate_dominators_from_entries_pred<version_v>(
+      ret, is_entry_node, edge_of_node_.range(), pred_of_node_.range());
+}
+
+template <version_t version_v = version_t{},
+          class R1 = std::span<const uintlen_t>,
+          class R2 = std::span<const uintlen_t>>
+MJZ_CX_FN std::vector<uintlen_t> calculate_dominators_from_entries_pred(
+    auto &&is_entry_node, const basic_forest_t<version_v, R1> &edge_of_node_,
+    const basic_forest_t<version_v, R2> &pred_of_node_) noexcept
+  requires requires(uintlen_t node) {
+    { bool(is_entry_node(+node)) } noexcept;
+  }
+{
+  std::vector<uintlen_t> ret{};
+  calculate_dominators_from_entries_pred<version_v>(
+      ret, is_entry_node, edge_of_node_, pred_of_node_);
+  return ret;
+}
+template <version_t version_v = version_t{},
+          range_of_usable_index_ranges_c<version_v> R1,
+          range_of_usable_index_ranges_c<version_v> R2>
+MJZ_CX_FN void calculate_post_dominators_from_exits_pred(
+    std::vector<uintlen_t> &ret, auto &&is_exit_node, R1 &&edge_of_node_,
+    R2 &&pred_of_node_) noexcept
+  requires requires(uintlen_t node) {
+    { bool(is_exit_node(+node)) } noexcept;
+  }
+{
+  calculate_dominators_from_entries_pred<version_v>(
+      ret, is_exit_node, pred_of_node_, edge_of_node_);
+}
+
+template <version_t version_v = version_t{},
+          class R1 = std::span<const uintlen_t>,
+          class R2 = std::span<const uintlen_t>>
+MJZ_CX_FN void calculate_post_dominators_from_exits_pred(
+    std::vector<uintlen_t> &ret, auto &&is_exit_node,
+    const basic_forest_t<version_v, R1> &edge_of_node_,
+    const basic_forest_t<version_v, R2> &pred_of_node_) noexcept
+  requires requires(uintlen_t node) {
+    { bool(is_exit_node(+node)) } noexcept;
+  }
+{
+  calculate_post_dominators_from_exits_pred<version_v>(
+      ret, is_exit_node, edge_of_node_.range(), pred_of_node_.range());
+}
+
+template <version_t version_v = version_t{},
+          class R1 = std::span<const uintlen_t>,
+          class R2 = std::span<const uintlen_t>>
+MJZ_CX_FN std::vector<uintlen_t> calculate_post_dominators_from_exits_pred(
+    auto &&is_exit_node, const basic_forest_t<version_v, R1> &edge_of_node_,
+    const basic_forest_t<version_v, R2> &pred_of_node_) noexcept
+  requires requires(uintlen_t node) {
+    { bool(is_exit_node(+node)) } noexcept;
+  }
+{
+  std::vector<uintlen_t> ret{};
+  calculate_post_dominators_from_exits_pred<version_v>(
+      ret, is_exit_node, edge_of_node_, pred_of_node_);
+  return ret;
+}
+
 template <version_t version_v = version_t{},
           index_range_of_c<version_v> Rt = std::span<const uintlen_t>>
 MJZ_CX_FN std::vector<uintlen_t> calculate_dominators_from_entries_impl(
@@ -233,7 +391,7 @@ MJZ_CX_FN std::vector<uintlen_t> calculate_dominators_from_entries_impl(
   edge_of_node_.nodes_index.push_back(edge_of_node_.edges.size());
 
   std::ranges::copy(entries_range, std::back_inserter(edge_of_node_.edges));
-  std::vector<uintlen_t> idoms = calculate_dominators_from_entry(
+  std::vector<uintlen_t> idoms = calculate_dominators_from_entry<version_v>(
       root_node, edge_of_node_, edge_of_node_.make_inv());
   for (uintlen_t node : std::views::iota(uintlen_t(), root_node)) {
     if (idoms[node] == root_node)
