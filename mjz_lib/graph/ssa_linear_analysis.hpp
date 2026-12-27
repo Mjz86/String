@@ -30,321 +30,321 @@ MJZ_EXPORT
 //
 namespace mjz::graph_ns {
 
-template <version_t version_v = version_t{}>
-struct def_linear_analysis_result_t {
-  struct def_t {
+template <version_t version_v = version_t{}> struct ssa_linear_analysis_def_t {
+  using def_t = ssa_linear_analysis_def_t<version_v>;
 
-    uintlen_t packed_target_op_{};
+  uintlen_t packed_target_op_{};
 
-    enum op_flag_e : uintlen_t {
-      //  impure: funcion inputs , and  operations that depend on things not
-      //  specified by their dependancy
-      //  target = 0 -> impure
-      // target != 0  -> constlike
-      impure_or_constlike_op = 0b000,
-      // y+x+8 , x+y+z, 5+y
-      args_only_added_op = 0b001,
-      // x*3, -x , -9*x , ect
-      args_mult_by_consts_op = 0b010,
-      // 6*x+8
-      linear_transformation_op = 0b011,
-      // z=y , we do copyprop on it
-      value_alias_op = 0b100,
-      // phi nodes ,  cmove ,    a bitor b , a bitand b , a xor b
-      // the reason bit ops and phis are togheter ,
-      // is becz u can reduce a cmove
-      // to bit masks, and a phi to cmoves
-      // hoverwer this is reductive tho it saves lattice space ,
-      // we would need a bigger lattice ,
-      // and 8 is already pretty big of a constant
-      // more would make the lattice need more than a byte
-      select_merge_op = 0b101,
-      // x*y , x*y +x*3+7, x*x
-      mul_by_nonconst_op = 0b110,
-      polynomial_op = mul_by_nonconst_op,
-      // x! , sin(x)
-      general_pure_function_op = 0b111,
-    };
-
-    static constexpr uintlen_t op_bits = 3;
-    static constexpr uintlen_t op_mask = 0b111;
-
-    static constexpr uintlen_t invalid_target = uintlen_t(-1) >> op_bits;
-
-    MJZ_CX_FN static def_t make_def(uintlen_t target_, op_flag_e op_) noexcept {
-      return {(target_ << op_bits) | uintlen_t(op_)};
-    }
-    MJZ_CX_FN void set_target(uintlen_t target_) noexcept {
-      *this = make_def(target_, op());
-    }
-
-    MJZ_CX_FN void set_op(op_flag_e op_) noexcept {
-      *this = make_def(target(), op_);
-    }
-
-    MJZ_CX_FN uintlen_t target() const noexcept {
-      return packed_target_op_ >> op_bits;
-    }
-
-    MJZ_CX_FN op_flag_e op() const noexcept {
-      return op_flag_e(packed_target_op_ & op_mask);
-    }
-
-    MJZ_CX_FN pair_t<uintlen_t, op_flag_e> get() const noexcept {
-      return {target(), op()};
-    }
-
-    MJZ_CX_FN uintlen_t raw() const noexcept { return packed_target_op_; }
-
-    MJZ_CX_FN bool operator==(const def_t &) const noexcept = default;
-
-    MJZ_CX_FN static def_t
-    make_args_only_added(uintlen_t index = invalid_target) noexcept {
-      return make_def(index, args_only_added_op);
-    }
-
-    MJZ_CX_FN static def_t
-    make_args_mult_by_consts(uintlen_t index = invalid_target) noexcept {
-      return make_def(index, args_mult_by_consts_op);
-    }
-
-    MJZ_CX_FN static def_t
-    make_linear_transformation(uintlen_t index = invalid_target) noexcept {
-      return make_def(index, linear_transformation_op);
-    }
-
-    MJZ_CX_FN static def_t make_value_alias(uintlen_t index) noexcept {
-      return make_def(index, value_alias_op);
-    }
-
-    MJZ_CX_FN static def_t make_uninitialized() noexcept {
-      return make_value_alias(invalid_target);
-    }
-
-    MJZ_CX_FN static def_t
-    make_const(uintlen_t non_zero_intern_index) noexcept {
-      return make_def(non_zero_intern_index, impure_or_constlike_op);
-    }
-
-    MJZ_CX_FN static def_t make_impure() noexcept {
-      return make_def(0, impure_or_constlike_op);
-    }
-
-    MJZ_CX_FN static def_t make_dependent_const() noexcept {
-      return make_const(invalid_target);
-    }
-
-    MJZ_CX_FN static def_t
-    make_polynomial(uintlen_t index = invalid_target) noexcept {
-      return make_def(index, polynomial_op);
-    }
-
-    MJZ_CX_FN static def_t
-    make_general_pure_function(uintlen_t index = invalid_target) noexcept {
-      return make_def(index, general_pure_function_op);
-    }
-
-    MJZ_CX_FN static def_t
-    make_select_merge(uintlen_t index = invalid_target) noexcept {
-      return make_def(index, select_merge_op);
-    }
-
-    MJZ_CX_FN bool is_impure_or_constlike() const noexcept {
-      return op() == impure_or_constlike_op;
-    }
-
-    MJZ_CX_FN bool is_unreducible() const noexcept {
-      return is_unpredictable() || is_constlike();
-    }
-
-    MJZ_CX_FN bool is_unreducible_or_alias() const noexcept {
-      return is_unreducible() || is_alias();
-    }
-    MJZ_CX_FN bool is_foldable() const noexcept { return !is_impure(); }
-    MJZ_CX_FN bool has_foldable_target() const noexcept {
-      return is_foldable() && has_target();
-    }
-
-    MJZ_CX_FN bool has_target() const noexcept {
-      return target() != invalid_target;
-    }
-    MJZ_CX_FN bool target_is_zero() const noexcept { return target() == 0; }
-
-    MJZ_CX_FN bool is_impure() const noexcept {
-      return equivalent(!raw(), is_impure_or_constlike() && target_is_zero());
-    }
-
-    MJZ_CX_FN bool is_uninitialized() const noexcept {
-      return op() == value_alias_op && !has_target();
-    }
-    MJZ_CX_FN bool is_unpredictable() const noexcept {
-      return is_uninitialized() || is_impure();
-    }
-
-    MJZ_CX_FN bool is_const() const noexcept {
-      return is_impure_or_constlike() && has_target() && !target_is_zero();
-    }
-
-    MJZ_CX_FN bool is_dependent_const() const noexcept {
-      return is_impure_or_constlike() && !has_target();
-    }
-
-    MJZ_CX_FN bool is_constlike() const noexcept {
-      return is_dependent_const() || is_const();
-    }
-
-    MJZ_CX_FN bool is_alias() const noexcept {
-      return op() == value_alias_op && has_target();
-    }
-
-    MJZ_CX_FN bool is_triviallike() const noexcept {
-      return is_alias() || is_constlike();
-    }
-
-    MJZ_CX_FN bool is_additive() const noexcept {
-      return equivalent_class(is_triviallike(), args_only_added_op);
-    }
-
-    MJZ_CX_FN bool is_multiplicative() const noexcept {
-      return equivalent_class(is_triviallike(), args_mult_by_consts_op);
-    }
-
-    MJZ_CX_FN bool is_phi() const noexcept {
-      return equivalent_class(is_triviallike(), select_merge_op);
-    }
-
-    MJZ_CX_FN bool is_affine() const noexcept {
-      return equivalent_class(is_additive() || is_multiplicative(),
-                              linear_transformation_op);
-    }
-
-    MJZ_CX_FN bool is_polynomial() const noexcept {
-      return equivalent_class(is_affine(), polynomial_op);
-    }
-
-    MJZ_CX_FN bool is_pure_function() const noexcept {
-      return equivalent_class(is_polynomial() || is_phi(),
-                              general_pure_function_op);
-    }
-
-    MJZ_CX_FN bool is_in_class(op_flag_e op_) const noexcept {
-      if (is_unpredictable())
-        return impure_or_constlike_op == op_;
-      return join_op(op_, op()) == op_;
-    }
-
-  private:
-    MJZ_CX_FN static bool equivalent(bool a, bool b) noexcept {
-      asserts(a == b);
-      return a;
-    }
-
-    MJZ_CX_FN bool equivalent_class(bool subclass,
-                                    op_flag_e op_class) const noexcept {
-      return equivalent(is_in_class(op_class), subclass || op_class == op());
-    }
-
-  public:
-    MJZ_CX_FN static op_flag_e join_lattice(uint8_t lattice) noexcept {
-      return make_static_data([]() noexcept {
-        std::array<op_flag_e, 256> ret{};
-        for (uintlen_t lattice{}; lattice < 256; ++lattice) {
-          op_flag_e acc = op_flag_e::value_alias_op;
-          for (uintlen_t bit{}; bit < 8; ++bit) {
-            if ((lattice >> bit) & 1) {
-              acc = join_op(acc, op_flag_e(bit));
-            }
-          }
-          ret[lattice] = acc;
-        }
-        return ret;
-      })[uintlen_t(lattice)];
-    }
-
-    MJZ_CX_FN static uint8_t full_lattice(uint8_t lattice) noexcept {
-      return make_static_data([]() noexcept {
-        std::array<uint8_t, 256> ret{};
-        for (uintlen_t lattice{}; lattice < 256; ++lattice) {
-          op_flag_e op = join_lattice(uint8_t(lattice));
-          uintlen_t acc{lattice};
-          for (uintlen_t bit{}; bit < 8; ++bit) {
-            acc |= uintlen_t(op == join_op(op, op_flag_e(bit))) << bit;
-          }
-          asserts(join_lattice(ret[lattice] = uint8_t(acc)) == op);
-        }
-        return ret;
-      })[uintlen_t(lattice)];
-    }
-
-    MJZ_CX_FN void set_lattice(uint8_t lattice) noexcept {
-      set_op(join_lattice(lattice));
-    }
-
-    MJZ_CX_FN static uint8_t make_lattice(op_flag_e op_) noexcept {
-      return uint8_t(uint8_t(1) << uintlen_t(op_));
-    }
-
-    MJZ_CX_FN uint8_t get_lattice() const noexcept {
-      if (is_unpredictable())
-        return uint8_t();
-      return make_lattice(op());
-    }
-
-    MJZ_CX_FN uint8_t get_full_lattice() const noexcept {
-      if (is_unpredictable())
-        return uint8_t();
-      return make_static_data([]() noexcept {
-        std::array<uint8_t, 8> ret{};
-        for (uintlen_t bit{}; bit < 8; ++bit) {
-          ret[bit] = full_lattice(uint8_t(uintlen_t(1) << bit));
-        }
-        return ret;
-      })[uintlen_t(op())];
-    }
-
-  public:
-    MJZ_CX_FN static op_flag_e join_op_impl(op_flag_e a, op_flag_e b) noexcept {
-      if (a == b)
-        return a;
-      if (b < a)
-        std::swap(b, a);
-      if (value_alias_op == b)
-        return a;
-      if (value_alias_op == a)
-        return b;
-      if (impure_or_constlike_op == a)
-        return b;
-      if (select_merge_op == b || select_merge_op == a) {
-        return general_pure_function_op;
-      }
-      auto chk = [a, b](op_flag_e a_, op_flag_e b_) noexcept {
-        if (b_ < a_)
-          std::swap(b_, a_);
-        return a_ == a && b_ == b;
-      };
-      if (chk(args_only_added_op, args_mult_by_consts_op))
-        return linear_transformation_op;
-
-      return b;
-    }
-
-    MJZ_CX_FN static op_flag_e join_op(op_flag_e a, op_flag_e b) noexcept {
-      return make_static_data([]() noexcept {
-        std::array<op_flag_e, 64> ret{};
-        for (uintlen_t rhs{}; rhs < 8; ++rhs) {
-          for (uintlen_t lhs{}; lhs < 8; ++lhs) {
-            ret[lhs * 8 + rhs] = join_op_impl(op_flag_e(lhs), op_flag_e(rhs));
-          }
-        }
-        return ret;
-      })[uintlen_t(a) * 8 + uintlen_t(b)];
-    }
+  enum op_flag_e : uintlen_t {
+    //  impure: funcion inputs , and  operations that depend on things not
+    //  specified by their dependancy
+    //  target = 0 -> impure
+    // target != 0  -> constlike
+    impure_or_constlike_op = 0b000,
+    // y+x+8 , x+y+z, 5+y
+    args_only_added_op = 0b001,
+    // x*3, -x , -9*x , ect
+    args_mult_by_consts_op = 0b010,
+    // 6*x+8
+    linear_transformation_op = 0b011,
+    // z=y , we do copyprop on it
+    value_alias_op = 0b100,
+    // phi nodes ,  cmove ,    a bitor b , a bitand b , a xor b
+    // the reason bit ops and phis are togheter ,
+    // is becz u can reduce a cmove
+    // to bit masks, and a phi to cmoves
+    // hoverwer this is reductive tho it saves lattice space ,
+    // we would need a bigger lattice ,
+    // and 8 is already pretty big of a constant
+    // more would make the lattice need more than a byte
+    select_merge_op = 0b101,
+    // x*y , x*y +x*3+7, x*x
+    mul_by_nonconst_op = 0b110,
+    polynomial_op = mul_by_nonconst_op,
+    // x! , sin(x)
+    general_pure_function_op = 0b111,
   };
 
+  static constexpr uintlen_t op_bits = 3;
+  static constexpr uintlen_t op_mask = 0b111;
+
+  static constexpr uintlen_t invalid_target = uintlen_t(-1) >> op_bits;
+
+  MJZ_CX_FN static def_t make_def(uintlen_t target_, op_flag_e op_) noexcept {
+    return {(target_ << op_bits) | uintlen_t(op_)};
+  }
+  MJZ_CX_FN void set_target(uintlen_t target_) noexcept {
+    *this = make_def(target_, op());
+  }
+
+  MJZ_CX_FN void set_op(op_flag_e op_) noexcept {
+    *this = make_def(target(), op_);
+  }
+
+  MJZ_CX_FN uintlen_t target() const noexcept {
+    return packed_target_op_ >> op_bits;
+  }
+
+  MJZ_CX_FN op_flag_e op() const noexcept {
+    return op_flag_e(packed_target_op_ & op_mask);
+  }
+
+  MJZ_CX_FN pair_t<uintlen_t, op_flag_e> get() const noexcept {
+    return {target(), op()};
+  }
+
+  MJZ_CX_FN uintlen_t raw() const noexcept { return packed_target_op_; }
+
+  MJZ_CX_FN bool operator==(const def_t &) const noexcept = default;
+
+  MJZ_CX_FN static def_t
+  make_args_only_added(uintlen_t index = invalid_target) noexcept {
+    return make_def(index, args_only_added_op);
+  }
+
+  MJZ_CX_FN static def_t
+  make_args_mult_by_consts(uintlen_t index = invalid_target) noexcept {
+    return make_def(index, args_mult_by_consts_op);
+  }
+
+  MJZ_CX_FN static def_t
+  make_linear_transformation(uintlen_t index = invalid_target) noexcept {
+    return make_def(index, linear_transformation_op);
+  }
+
+  MJZ_CX_FN static def_t make_value_alias(uintlen_t index) noexcept {
+    return make_def(index, value_alias_op);
+  }
+
+  MJZ_CX_FN static def_t make_uninitialized() noexcept {
+    return make_value_alias(invalid_target);
+  }
+
+  MJZ_CX_FN static def_t make_const(uintlen_t non_zero_intern_index) noexcept {
+    return make_def(non_zero_intern_index, impure_or_constlike_op);
+  }
+
+  MJZ_CX_FN static def_t make_impure() noexcept {
+    return make_def(0, impure_or_constlike_op);
+  }
+
+  MJZ_CX_FN static def_t make_dependent_const() noexcept {
+    return make_const(invalid_target);
+  }
+
+  MJZ_CX_FN static def_t
+  make_polynomial(uintlen_t index = invalid_target) noexcept {
+    return make_def(index, polynomial_op);
+  }
+
+  MJZ_CX_FN static def_t
+  make_general_pure_function(uintlen_t index = invalid_target) noexcept {
+    return make_def(index, general_pure_function_op);
+  }
+
+  MJZ_CX_FN static def_t
+  make_select_merge(uintlen_t index = invalid_target) noexcept {
+    return make_def(index, select_merge_op);
+  }
+
+  MJZ_CX_FN bool is_impure_or_constlike() const noexcept {
+    return op() == impure_or_constlike_op;
+  }
+
+  MJZ_CX_FN bool is_unreducible() const noexcept {
+    return is_unpredictable() || is_constlike();
+  }
+
+  MJZ_CX_FN bool is_unreducible_or_alias() const noexcept {
+    return is_unreducible() || is_alias();
+  }
+  MJZ_CX_FN bool is_foldable() const noexcept { return !is_impure(); }
+  MJZ_CX_FN bool has_foldable_target() const noexcept {
+    return is_foldable() && has_target();
+  }
+
+  MJZ_CX_FN bool has_target() const noexcept {
+    return target() != invalid_target;
+  }
+  MJZ_CX_FN bool target_is_zero() const noexcept { return target() == 0; }
+
+  MJZ_CX_FN bool is_impure() const noexcept {
+    return equivalent(!raw(), is_impure_or_constlike() && target_is_zero());
+  }
+
+  MJZ_CX_FN bool is_uninitialized() const noexcept {
+    return op() == value_alias_op && !has_target();
+  }
+  MJZ_CX_FN bool is_unpredictable() const noexcept {
+    return is_uninitialized() || is_impure();
+  }
+
+  MJZ_CX_FN bool is_const() const noexcept {
+    return is_impure_or_constlike() && has_target() && !target_is_zero();
+  }
+
+  MJZ_CX_FN bool is_dependent_const() const noexcept {
+    return is_impure_or_constlike() && !has_target();
+  }
+
+  MJZ_CX_FN bool is_constlike() const noexcept {
+    return is_dependent_const() || is_const();
+  }
+
+  MJZ_CX_FN bool is_alias() const noexcept {
+    return op() == value_alias_op && has_target();
+  }
+
+  MJZ_CX_FN bool is_triviallike() const noexcept {
+    return is_alias() || is_constlike();
+  }
+
+  MJZ_CX_FN bool is_additive() const noexcept {
+    return equivalent_class(is_triviallike(), args_only_added_op);
+  }
+
+  MJZ_CX_FN bool is_multiplicative() const noexcept {
+    return equivalent_class(is_triviallike(), args_mult_by_consts_op);
+  }
+
+  MJZ_CX_FN bool is_phi() const noexcept {
+    return equivalent_class(is_triviallike(), select_merge_op);
+  }
+
+  MJZ_CX_FN bool is_affine() const noexcept {
+    return equivalent_class(is_additive() || is_multiplicative(),
+                            linear_transformation_op);
+  }
+
+  MJZ_CX_FN bool is_polynomial() const noexcept {
+    return equivalent_class(is_affine(), polynomial_op);
+  }
+
+  MJZ_CX_FN bool is_pure_function() const noexcept {
+    return equivalent_class(is_polynomial() || is_phi(),
+                            general_pure_function_op);
+  }
+
+  MJZ_CX_FN bool is_in_class(op_flag_e op_) const noexcept {
+    if (is_unpredictable())
+      return impure_or_constlike_op == op_;
+    return join_op(op_, op()) == op_;
+  }
+
+private:
+  MJZ_CX_FN static bool equivalent(bool a, bool b) noexcept {
+    asserts(a == b);
+    return a;
+  }
+
+  MJZ_CX_FN bool equivalent_class(bool subclass,
+                                  op_flag_e op_class) const noexcept {
+    return equivalent(is_in_class(op_class), subclass || op_class == op());
+  }
+
+public:
+  MJZ_CX_FN static op_flag_e join_lattice(uint8_t lattice) noexcept {
+    return make_static_data([]() noexcept {
+      std::array<op_flag_e, 256> ret{};
+      for (uintlen_t lattice{}; lattice < 256; ++lattice) {
+        op_flag_e acc = op_flag_e::value_alias_op;
+        for (uintlen_t bit{}; bit < 8; ++bit) {
+          if ((lattice >> bit) & 1) {
+            acc = join_op(acc, op_flag_e(bit));
+          }
+        }
+        ret[lattice] = acc;
+      }
+      return ret;
+    })[uintlen_t(lattice)];
+  }
+
+  MJZ_CX_FN static uint8_t full_lattice(uint8_t lattice) noexcept {
+    return make_static_data([]() noexcept {
+      std::array<uint8_t, 256> ret{};
+      for (uintlen_t lattice{}; lattice < 256; ++lattice) {
+        op_flag_e op = join_lattice(uint8_t(lattice));
+        uintlen_t acc{lattice};
+        for (uintlen_t bit{}; bit < 8; ++bit) {
+          acc |= uintlen_t(op == join_op(op, op_flag_e(bit))) << bit;
+        }
+        asserts(join_lattice(ret[lattice] = uint8_t(acc)) == op);
+      }
+      return ret;
+    })[uintlen_t(lattice)];
+  }
+
+  MJZ_CX_FN void set_lattice(uint8_t lattice) noexcept {
+    set_op(join_lattice(lattice));
+  }
+
+  MJZ_CX_FN static uint8_t make_lattice(op_flag_e op_) noexcept {
+    return uint8_t(uint8_t(1) << uintlen_t(op_));
+  }
+
+  MJZ_CX_FN uint8_t get_lattice() const noexcept {
+    if (is_unpredictable())
+      return uint8_t();
+    return make_lattice(op());
+  }
+
+  MJZ_CX_FN uint8_t get_full_lattice() const noexcept {
+    if (is_unpredictable())
+      return uint8_t();
+    return make_static_data([]() noexcept {
+      std::array<uint8_t, 8> ret{};
+      for (uintlen_t bit{}; bit < 8; ++bit) {
+        ret[bit] = full_lattice(uint8_t(uintlen_t(1) << bit));
+      }
+      return ret;
+    })[uintlen_t(op())];
+  }
+
+public:
+  MJZ_CX_FN static op_flag_e join_op_impl(op_flag_e a, op_flag_e b) noexcept {
+    if (a == b)
+      return a;
+    if (b < a)
+      std::swap(b, a);
+    if (value_alias_op == b)
+      return a;
+    if (value_alias_op == a)
+      return b;
+    if (impure_or_constlike_op == a)
+      return b;
+    if (select_merge_op == b || select_merge_op == a) {
+      return general_pure_function_op;
+    }
+    auto chk = [a, b](op_flag_e a_, op_flag_e b_) noexcept {
+      if (b_ < a_)
+        std::swap(b_, a_);
+      return a_ == a && b_ == b;
+    };
+    if (chk(args_only_added_op, args_mult_by_consts_op))
+      return linear_transformation_op;
+
+    return b;
+  }
+
+  MJZ_CX_FN static op_flag_e join_op(op_flag_e a, op_flag_e b) noexcept {
+    return make_static_data([]() noexcept {
+      std::array<op_flag_e, 64> ret{};
+      for (uintlen_t rhs{}; rhs < 8; ++rhs) {
+        for (uintlen_t lhs{}; lhs < 8; ++lhs) {
+          ret[lhs * 8 + rhs] = join_op_impl(op_flag_e(lhs), op_flag_e(rhs));
+        }
+      }
+      return ret;
+    })[uintlen_t(a) * 8 + uintlen_t(b)];
+  }
+};
+
+template <class crtp_type_t, version_t version_v = version_t{}>
+struct def_linear_analysis_generic_t {
+  using def_t = ssa_linear_analysis_def_t<version_v>;
   using op_flag_e = typename def_t::op_flag_e;
   /*
- - imidiate_dependancies_of_def:
-
+get_dependancies_base:
 
  -------
  given a copy:
@@ -368,21 +368,43 @@ struct def_linear_analysis_result_t {
  arg definitions.
  */
 
-  traversal_result_t<version_v> imidiate_dependancies_of_def{};
-  traversal_result_t<version_v> imidiate_dependants_of_def{};
   std::vector<uintlen_t> dominance_data{};
   std::vector<def_t> analysis_of_def{};
   uintlen_t dominance_max_depth{};
   uintlen_t total_nonconst_count{};
 
+  MJZ_CX_FN uintlen_t node_count() const noexcept {
+    return analysis_of_def.size();
+  }
+  MJZ_CX_FN const crtp_type_t &crtp() const noexcept {
+    static_cast<const crtp_type_t &>(*this);
+  }
+  MJZ_CX_FN decltype(auto) get_dependants_base(uintlen_t def) const noexcept
+    requires requires(const crtp_type_t &o) {
+      { o.get_dependants(+def) } noexcept -> usable_index_range_c<version_v>;
+    }
+  {
+    return crtp().get_dependants(+def);
+  }
+  MJZ_CX_FN decltype(auto) get_dependancies_base(uintlen_t def) const noexcept
+    requires requires(const crtp_type_t &o) {
+      { o.get_dependancies(+def) } noexcept -> usable_index_range_c<version_v>;
+    }
+  {
+    return crtp().get_dependancies(+def);
+  }
+  MJZ_CX_FN auto node_index_range() const noexcept {
+    return std::views::iota(uintlen_t(), node_count());
+  }
+
   MJZ_CX_FN std::span<uintlen_t>
   dominance_span_impl(uintlen_t section) noexcept {
-    uintlen_t sz = imidiate_dependants_of_def.node_count();
+    uintlen_t sz = node_count();
     return std::span<uintlen_t>(dominance_data).subspan(sz * section, sz);
   }
   MJZ_CX_FN std::span<const uintlen_t>
   dominance_span_impl(uintlen_t section) const noexcept {
-    uintlen_t sz = imidiate_dependants_of_def.node_count();
+    uintlen_t sz = node_count();
     return std::span<const uintlen_t>(dominance_data).subspan(sz * section, sz);
   }
   MJZ_CX_FN std::span<uintlen_t> dominance_depth() noexcept {
@@ -477,8 +499,7 @@ struct def_linear_analysis_result_t {
         return def_t::make_def(def_t::invalid_target, old_def.op());
       const bool non_visited = uintlen_t(-1) == new_target;
       if (old_def.is_alias() && !non_visited &&
-          uintlen_t(std::ranges::size(
-              imidiate_dependancies_of_def.get_row_of(def_index))) != 1)
+          uintlen_t(std::ranges::size(get_dependancies_base(def_index))) != 1)
         return def_t::make_uninitialized();
       const bool was_consteval = old_def.is_constlike();
       if (non_visited) {
@@ -496,34 +517,40 @@ struct def_linear_analysis_result_t {
     };
 
     total_nonconst_count = 0;
-    imidiate_dependants_of_def = imidiate_dependancies_of_def.make_inv();
-    const uintlen_t sz = imidiate_dependants_of_def.node_count();
+    const uintlen_t sz = node_count();
     dominance_data.clear();
     calculate_dominators_from_entries_pred<version_v>(
         dominance_data,
         [this](uintlen_t def) noexcept {
           return analysis_of_def[def].is_impure();
         },
-        imidiate_dependants_of_def, imidiate_dependancies_of_def);
-    for (uintlen_t def_index : imidiate_dependants_of_def.node_index_range()) {
+        node_index_range() |
+            std::views::transform([this](uintlen_t def) noexcept {
+              return get_dependants_base(def);
+            }),
+        node_index_range() |
+            std::views::transform([this](uintlen_t def) noexcept {
+              return get_dependancies_base(def);
+            }));
+    for (uintlen_t def_index : node_index_range()) {
       total_nonconst_count +=
           uintlen_t(!(analysis_of_def[def_index] = get_updated_target(
                           def_index, analysis_of_def[def_index]))
                          .is_constlike());
     }
 
-    for (uintlen_t def_index : imidiate_dependants_of_def.node_index_range()) {
+    for (uintlen_t def_index : node_index_range()) {
       find_root_cpy_def(def_index);
     }
 
-    for (uintlen_t def_index : imidiate_dependants_of_def.node_index_range()) {
+    for (uintlen_t def_index : node_index_range()) {
       def_t &def = analysis_of_def[def_index];
       def.set_target(get_aliased_target(def));
       asserts(def.target() == get_aliased_target(def));
     }
 
     dominance_data.resize(sz * 2);
-    for (uintlen_t def_index : imidiate_dependants_of_def.node_index_range()) {
+    for (uintlen_t def_index : node_index_range()) {
       dominance_data[sz + def_index] =
           std::exchange(dominance_data[def_index], uintlen_t());
     }
@@ -562,7 +589,7 @@ struct def_linear_analysis_result_t {
     while (!worklist.is_empty()) {
       uintlen_t arg_index = worklist.pop_next();
       join_arg(arg_index);
-      for (uintlen_t dep : imidiate_dependancies_of_def.get_row_of(arg_index)) {
+      for (uintlen_t dep : get_dependancies_base(arg_index)) {
         if (analysis_of_def[dep].is_unreducible() ||
             def_depth[dep] <= diving_min)
           continue;
@@ -583,7 +610,7 @@ struct def_linear_analysis_result_t {
   }
 
   MJZ_CX_FN uintlen_t update_operation_oracle() noexcept {
-    uintlen_t sz = imidiate_dependancies_of_def.node_count();
+    uintlen_t sz = node_count();
     asserts(dominance_data.size() == sz);
     if (!total_nonconst_count)
       return 0;
@@ -593,7 +620,7 @@ struct def_linear_analysis_result_t {
     ///
     std::span<uintlen_t> buffer = dominance_span_impl(1);
     uintlen_t count{};
-    for (uintlen_t def : imidiate_dependancies_of_def.node_index_range()) {
+    for (uintlen_t def : node_index_range()) {
       if (!update_operation(def, get_updated_operation_eagar(
                                      buffer, def, analysis_of_def[def])))
         continue;
@@ -602,40 +629,8 @@ struct def_linear_analysis_result_t {
     return count;
   }
 
-  template <class R, usable_type_range_c<def_t &, version_v> seeds_t>
-  MJZ_CX_FN static def_linear_analysis_result_t
-  make_copy_targets(const graph_ns::basic_forest_t<version_v, R> &args_of_def,
-                    const seeds_t &seed_analysis_of_def) noexcept {
-    def_linear_analysis_result_t ret{};
-    ret.imidiate_dependancies_of_def =
-        make_basic_forest<version_v>(args_of_def.range());
-    ret.analysis_of_def.assign(std::ranges::begin(seed_analysis_of_def),
-                               std::ranges::end(seed_analysis_of_def));
-    ret.update_all_copy_targets();
-    return ret;
-  }
-
-  template <class R, usable_type_range_c<def_t &, version_v> seeds_t>
-  MJZ_CX_FN static def_linear_analysis_result_t
-  make(const graph_ns::basic_forest_t<version_v, R> &args_of_def,
-       const seeds_t &seed_analysis_of_def) noexcept {
-    def_linear_analysis_result_t ret =
-        make_copy_targets(args_of_def, seed_analysis_of_def);
-    ret.update_operations();
-    return ret;
-  }
-  template <class R, usable_type_range_c<def_t &, version_v> seeds_t>
-  MJZ_CX_FN static def_linear_analysis_result_t
-  make_oracle(const graph_ns::basic_forest_t<version_v, R> &args_of_def,
-              const seeds_t &seed_analysis_of_def) noexcept {
-    def_linear_analysis_result_t ret =
-        make_copy_targets(args_of_def, seed_analysis_of_def);
-    ret.update_operation_oracle();
-    return ret;
-  }
-
   MJZ_CX_FN uintlen_t update_operations() noexcept {
-    const uintlen_t sz = imidiate_dependancies_of_def.node_count();
+    const uintlen_t sz = node_count();
     asserts(dominance_data.size() == sz);
     if (!total_nonconst_count)
       return 0;
@@ -653,8 +648,8 @@ struct def_linear_analysis_result_t {
 
     ///
     auto inv_csr_pair_on_arena = [&](auto &&rows_transform_arg) noexcept {
-      auto &&rows = imidiate_dependancies_of_def.node_index_range() |
-                    std::views::transform(rows_transform_arg);
+      auto &&rows =
+          node_index_range() | std::views::transform(rows_transform_arg);
       std::span<uintlen_t> nodes = bump_calloc(forest_rows);
       std::span<uintlen_t> edges = bump_calloc(sz);
       const std::span<uintlen_t> nds = nodes.subspan(1, dominance_max_depth);
@@ -724,7 +719,7 @@ struct def_linear_analysis_result_t {
       for (uintlen_t def : arrivals_by_level.get_row_of(lvl)) {
         uint8_t def_lattice = analysis_of_def[def].get_lattice();
         asserts(!!def_lattice);
-        for (uintlen_t arg : imidiate_dependancies_of_def.get_row_of(def))
+        for (uintlen_t arg : get_dependancies_base(def))
           def_lattice = uint8_t(def_lattice | lattice_of(arg));
         lattice_join(def, def_lattice);
       }
@@ -733,8 +728,7 @@ struct def_linear_analysis_result_t {
         const uintlen_t def_index = inspect_change_q.pop_next();
         uint8_t def_lattice = lattice_of(def_index);
         asserts(!!def_lattice);
-        for (uintlen_t user :
-             imidiate_dependants_of_def.get_row_of(def_index)) {
+        for (uintlen_t user : get_dependants_base(def_index)) {
           const uint8_t cur = lattice_of(user);
           if (!cur || uint8_t(cur | def_lattice) == cur)
             continue;
@@ -745,7 +739,7 @@ struct def_linear_analysis_result_t {
         def_t new_def = analysis_of_def[def];
         uint8_t def_lattice = new_def.get_lattice();
         asserts(!!def_lattice);
-        for (uintlen_t arg : imidiate_dependancies_of_def.get_row_of(def))
+        for (uintlen_t arg : get_dependancies_base(def))
           def_lattice = uint8_t(def_lattice | lattice_of(arg));
         new_def.set_lattice(def_lattice);
         if (!update_operation(def, new_def))
@@ -757,5 +751,58 @@ struct def_linear_analysis_result_t {
   }
 };
 
+template <class crtp_type_t, version_t version_v = version_t{}>
+struct def_linear_analysis_result_t
+    : def_linear_analysis_generic_t<crtp_type_t, version_v> {
+  traversal_result_t<version_v> imidiate_dependancies_of_def{};
+  traversal_result_t<version_v> imidiate_dependants_of_def{};
+  MJZ_CX_FN decltype(auto) get_dependants(uintlen_t def) const noexcept {
+    return imidiate_dependants_of_def.get_row_of(+def);
+  }
+  MJZ_CX_FN decltype(auto) get_dependancies(uintlen_t def) const noexcept {
+    return imidiate_dependancies_of_def.get_row_of(+def);
+  }
+  template <class R, usable_type_range_c<def_t &, version_v> seeds_t>
+  MJZ_CX_FN static def_linear_analysis_result_t
+  make_base(const graph_ns::basic_forest_t<version_v, R> &args_of_def,
+            const seeds_t &seed_analysis_of_def) noexcept {
+    def_linear_analysis_result_t ret{};
+    ret.imidiate_dependancies_of_def =
+        make_basic_forest<version_v>(args_of_def.range());
+    ret.imidiate_dependants_of_def =
+        ret.imidiate_dependancies_of_def.make_inv();
+    ret.analysis_of_def.assign(std::ranges::begin(seed_analysis_of_def),
+                               std::ranges::end(seed_analysis_of_def));
+    return ret;
+  }
+  template <class R, usable_type_range_c<def_t &, version_v> seeds_t>
+  MJZ_CX_FN static def_linear_analysis_result_t
+  make_copy_targets(const graph_ns::basic_forest_t<version_v, R> &args_of_def,
+                    const seeds_t &seed_analysis_of_def) noexcept {
+    def_linear_analysis_result_t ret =
+        make_base(args_of_def, seed_analysis_of_def);
+    ret.update_all_copy_targets();
+    return ret;
+  }
+
+  template <class R, usable_type_range_c<def_t &, version_v> seeds_t>
+  MJZ_CX_FN static def_linear_analysis_result_t
+  make(const graph_ns::basic_forest_t<version_v, R> &args_of_def,
+       const seeds_t &seed_analysis_of_def) noexcept {
+    def_linear_analysis_result_t ret =
+        make_copy_targets(args_of_def, seed_analysis_of_def);
+    ret.update_operations();
+    return ret;
+  }
+  template <class R, usable_type_range_c<def_t &, version_v> seeds_t>
+  MJZ_CX_FN static def_linear_analysis_result_t
+  make_oracle(const graph_ns::basic_forest_t<version_v, R> &args_of_def,
+              const seeds_t &seed_analysis_of_def) noexcept {
+    def_linear_analysis_result_t ret =
+        make_copy_targets(args_of_def, seed_analysis_of_def);
+    ret.update_operation_oracle();
+    return ret;
+  }
+}
 } // namespace mjz::graph_ns
 #endif // MJZ_SRC_GRAPH_ssa_linear_analysis_FILE_
