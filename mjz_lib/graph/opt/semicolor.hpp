@@ -858,7 +858,13 @@ struct kms_engine_t final {
         ++report->wigderson_rounds;
         (*on_progress)(semicolor_phase_e::wigderson_split_v, +Nv.size(),
                        +double(Nv.size()));
-        color_set_(Nv, depth + 1); // the odd-cycle fallback ( Sec 8 )
+        if (depth < depth_cap)       // the cap guards THIS recursion too ( the
+          color_set_(Nv, depth + 1); // odd-cycle fallback ( Sec 8 )
+        else // the capped odd-cycle : the safety net , one-per-color (
+             // the dropped set would stay uncolored -- the -1 sentinel
+             // reaching the compaction 's remap , the OOB )
+          for (uintlen_t w : Nv)
+            (*color)[w] = next_color++;
       } else {
         ++report->wigderson_rounds;
         (*on_progress)(semicolor_phase_e::wigderson_split_v, +Nv.size(),

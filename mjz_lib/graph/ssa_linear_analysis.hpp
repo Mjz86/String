@@ -246,14 +246,14 @@ public:
   MJZ_CX_FN static op_flag_e join_lattice(uint8_t lattice) noexcept {
     return make_static_data([]() noexcept {
       std::array<op_flag_e, 256> ret{};
-      for (uintlen_t lattice{}; lattice < 256; ++lattice) {
+      for (uintlen_t lat{}; lat < 256; ++lat) {
         op_flag_e acc = op_flag_e::value_alias_op;
         for (uintlen_t bit{}; bit < 8; ++bit) {
-          if ((lattice >> bit) & 1) {
+          if ((lat >> bit) & 1) {
             acc = join_op(acc, op_flag_e(bit));
           }
         }
-        ret[lattice] = acc;
+        ret[lat] = acc;
       }
       return ret;
     })[uintlen_t(lattice)];
@@ -262,13 +262,13 @@ public:
   MJZ_CX_FN static uint8_t full_lattice(uint8_t lattice) noexcept {
     return make_static_data([]() noexcept {
       std::array<uint8_t, 256> ret{};
-      for (uintlen_t lattice{}; lattice < 256; ++lattice) {
-        op_flag_e op = join_lattice(uint8_t(lattice));
-        uintlen_t acc{lattice};
+      for (uintlen_t lat{}; lat < 256; ++lat) {
+        op_flag_e op = join_lattice(uint8_t(lat));
+        uintlen_t acc{lat};
         for (uintlen_t bit{}; bit < 8; ++bit) {
           acc |= uintlen_t(op == join_op(op, op_flag_e(bit))) << bit;
         }
-        asserts(join_lattice(ret[lattice] = uint8_t(acc)) == op);
+        asserts(join_lattice(ret[lat] = uint8_t(acc)) == op);
       }
       return ret;
     })[uintlen_t(lattice)];
@@ -377,7 +377,7 @@ get_dependancies_base:
     return analysis_of_def.size();
   }
   MJZ_CX_FN const crtp_type_t &crtp() const noexcept {
-    static_cast<const crtp_type_t &>(*this);
+    return static_cast<const crtp_type_t &>(*this);
   }
   MJZ_CX_FN decltype(auto) get_dependants_base(uintlen_t def) const noexcept
     requires requires(const crtp_type_t &o) {
@@ -436,8 +436,8 @@ get_dependancies_base:
       if (old_def.is_unreducible_or_alias())
         continue;
       uint8_t past_full_lattice = old_def.get_full_lattice();
-      constexpr uint8_t relax_allows = ~def_t::full_lattice(
-          def_t::make_lattice(def_t::impure_or_constlike_op));
+      constexpr uint8_t relax_allows = uint8_t(~def_t::full_lattice(
+          def_t::make_lattice(def_t::impure_or_constlike_op)));
       uint8_t lattice_of_options =
           uint8_t(past_full_lattice & ~old_def.get_lattice() & relax_allows);
       if (!lattice_of_options)
@@ -525,13 +525,15 @@ get_dependancies_base:
           return analysis_of_def[def].is_impure();
         },
         node_index_range() |
-            std::views::transform([this](uintlen_t def) noexcept {
-              return get_dependants_base(def);
-            }),
+            std::views::transform(
+                [this](uintlen_t def) noexcept -> decltype(auto) {
+                  return get_dependants_base(def);
+                }),
         node_index_range() |
-            std::views::transform([this](uintlen_t def) noexcept {
-              return get_dependancies_base(def);
-            }));
+            std::views::transform(
+                [this](uintlen_t def) noexcept -> decltype(auto) {
+                  return get_dependancies_base(def);
+                }));
     for (uintlen_t def_index : node_index_range()) {
       total_nonconst_count +=
           uintlen_t(!(analysis_of_def[def_index] = get_updated_target(
@@ -751,9 +753,11 @@ get_dependancies_base:
   }
 };
 
-template <class crtp_type_t, version_t version_v = version_t{}>
+template <version_t version_v = version_t{}>
 struct def_linear_analysis_result_t
-    : def_linear_analysis_generic_t<crtp_type_t, version_v> {
+    : def_linear_analysis_generic_t<def_linear_analysis_result_t<version_v>,
+                                    version_v> {
+  using def_t = ssa_linear_analysis_def_t<version_v>;
   traversal_result_t<version_v> imidiate_dependancies_of_def{};
   traversal_result_t<version_v> imidiate_dependants_of_def{};
   MJZ_CX_FN decltype(auto) get_dependants(uintlen_t def) const noexcept {
@@ -803,6 +807,6 @@ struct def_linear_analysis_result_t
     ret.update_operation_oracle();
     return ret;
   }
-}
+};
 } // namespace mjz::graph_ns
 #endif // MJZ_SRC_GRAPH_ssa_linear_analysis_FILE_

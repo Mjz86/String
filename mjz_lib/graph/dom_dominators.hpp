@@ -259,8 +259,10 @@ MJZ_CX_FN void calculate_dominators_from_vroot_pred_impl(
         return std::views::iota(uintlen_t(), node_edge_count) |
                std::views::transform([&is_entry_node, &edge_of_node_, root_node,
                                       node](uintlen_t edge) noexcept {
-                 if (root_node != node)
-                   return edge_of_node_[node][edge];
+                 if (root_node != node) {
+                   auto &&row = edge_of_node_[node];
+                   return *(std::ranges::begin(row) + intlen_t(edge));
+                 }
                  if (bool(is_entry_node(+edge)))
                    return edge;
                  return uintlen_t(-1);
@@ -277,8 +279,10 @@ MJZ_CX_FN void calculate_dominators_from_vroot_pred_impl(
                std::views::transform(
                    [&is_entry_node, &pred_of_node_, root_node, node,
                     node_edge_count](uintlen_t edge) noexcept {
-                     if (edge + 1 != node_edge_count)
-                       return pred_of_node_[node][edge];
+                     if (edge + 1 != node_edge_count) {
+                       auto &&row = pred_of_node_[node];
+                       return *(std::ranges::begin(row) + intlen_t(edge));
+                     }
                      if (bool(is_entry_node(+node)))
                        return root_node;
                      return uintlen_t(-1);

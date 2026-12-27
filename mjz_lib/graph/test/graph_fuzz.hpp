@@ -337,6 +337,7 @@ SOFTWARE.
 #define _GLIBCXX_ASSERTIONS 1
 #endif
 #include "cmdline.hpp"
+#include "graph_fuzz/base/s111_base_stack_views_family.hpp"
 #include "graph_fuzz/base/s32a_partial_remap_inverse.hpp"
 #include "graph_fuzz/base/s58_base_kernels.hpp"
 #include "graph_fuzz/base/s97_spsc_ring.hpp"
@@ -352,6 +353,9 @@ SOFTWARE.
 #include "graph_fuzz/color/s93_timeline_packed.hpp"
 #include "graph_fuzz/constraints/s19_difference_constraints.hpp"
 #include "graph_fuzz/csr/s102_builder_pair_round.hpp"
+#include "graph_fuzz/csr/s106_csr_builders_family.hpp"
+#include "graph_fuzz/csr/s107_csr_edge_ids_family.hpp"
+#include "graph_fuzz/csr/s108_csr_predicates_family.hpp"
 #include "graph_fuzz/csr/s11_compress_nodes.hpp"
 #include "graph_fuzz/csr/s31_named_edges.hpp"
 #include "graph_fuzz/csr/s32b_inv_transform_edge_only.hpp"
@@ -367,12 +371,17 @@ SOFTWARE.
 #include "graph_fuzz/csr/s83_events_twins.hpp"
 #include "graph_fuzz/csr/s90_csr_canon_round.hpp"
 #include "graph_fuzz/csr/s96_checked_rows.hpp"
+#include "graph_fuzz/cuts/s121_cut_matching_family.hpp"
 #include "graph_fuzz/cuts/s49_cut_family.hpp"
 #include "graph_fuzz/degenerate/s59_degenerate_family.hpp"
 #include "graph_fuzz/dependence/s17_gcd_distribution.hpp"
+#include "graph_fuzz/deps/s113_deps_query_state.hpp"
+#include "graph_fuzz/deps/s114_udeps_query_state.hpp"
+#include "graph_fuzz/deps/s115_bdeps_rdeps_state.hpp"
 #include "graph_fuzz/deps/s27_dependency_graph_family.hpp"
 #include "graph_fuzz/deps/s35_error_faces.hpp"
 #include "graph_fuzz/deps/s37_completion_round.hpp"
+#include "graph_fuzz/dijkstra/s123_distances_dijkstra_mst.hpp"
 #include "graph_fuzz/dijkstra/s12e_dijkstra_bellman_ford.hpp"
 #include "graph_fuzz/dijkstra/s26_dijkstra_family.hpp"
 #include "graph_fuzz/dijkstra/s33_early_exit.hpp"
@@ -381,11 +390,17 @@ SOFTWARE.
 #include "graph_fuzz/dom/s01_dominators_from_entries.hpp"
 #include "graph_fuzz/dom/s100_lca_family.hpp"
 #include "graph_fuzz/dom/s105_dominator_pred_family.hpp"
+#include "graph_fuzz/dom/s109_dominator_faces_family.hpp"
+#include "graph_fuzz/dom/s110_dom_intervals_family.hpp"
+#include "graph_fuzz/dom/s117_lca_family.hpp"
 #include "graph_fuzz/dom/s36a_zero_count_faces.hpp"
 #include "graph_fuzz/dom/s46a_post_dominators_from_exit.hpp"
 #include "graph_fuzz/dot/s28_dot_printer.hpp"
+#include "graph_fuzz/dsu/s122_dsu_scc_order_bits.hpp"
 #include "graph_fuzz/dsu/s29_disjoint_set_union.hpp"
+#include "graph_fuzz/euler/s120_euler_rmas_family.hpp"
 #include "graph_fuzz/euler/s53_euler_family.hpp"
+#include "graph_fuzz/flow/s119_flow_family.hpp"
 #include "graph_fuzz/flow/s48_flow_family.hpp"
 #include "graph_fuzz/fold/s95_fold_gropus.hpp"
 #include "graph_fuzz/fuzz_common.hpp"
@@ -397,6 +412,7 @@ SOFTWARE.
 #include "graph_fuzz/gaps/s62_hard_shapes.hpp"
 #include "graph_fuzz/gaps/s63_resolved_faces.hpp"
 #include "graph_fuzz/idf/s03_phi_placement.hpp"
+#include "graph_fuzz/idf/s124_ssa_events_idf_family.hpp"
 #include "graph_fuzz/idf/s46c_inverse_dominance_frontiers.hpp"
 #include "graph_fuzz/idf/s46e_iterated_dominance_frontiers.hpp"
 #include "graph_fuzz/idf/s76_callbacked_idf_intervals.hpp"
@@ -413,6 +429,9 @@ SOFTWARE.
 #include "graph_fuzz/loop/s46f_loop_nesting.hpp"
 #include "graph_fuzz/matching/s50_matching_family.hpp"
 #include "graph_fuzz/mst/s51_mst_family.hpp"
+#include "graph_fuzz/opt/s116_semicolor_family.hpp"
+#include "graph_fuzz/opt/s127_opt_bits_a.hpp"
+#include "graph_fuzz/opt/s128_opt_bits_b.hpp"
 #include "graph_fuzz/opt/s65_opt_kernels.hpp"
 #include "graph_fuzz/opt/s66_opt_kernels_2.hpp"
 #include "graph_fuzz/opt/s67_opt_kernels_3.hpp"
@@ -426,11 +445,13 @@ SOFTWARE.
 #include "graph_fuzz/opt/s77_gap_fill.hpp"
 #include "graph_fuzz/opt/s79_value_faces.hpp"
 #include "graph_fuzz/opt/s80_table_faces.hpp"
+#include "graph_fuzz/optimize/s126_sccp_ssaopt_optimize.hpp"
 #include "graph_fuzz/optimize/s12c_degree_orderings.hpp"
 #include "graph_fuzz/optimize/s30a_edge_ordering.hpp"
 #include "graph_fuzz/optimize/s32d_transformer_ordering.hpp"
 #include "graph_fuzz/pipeline/s88_analysis_pipeline_round.hpp"
 #include "graph_fuzz/pressure/s21_live_range_splits.hpp"
+#include "graph_fuzz/reach/s118_reach_family.hpp"
 #include "graph_fuzz/reach/s38_reach_hard.hpp"
 #include "graph_fuzz/reach/s60_reach_cascade.hpp"
 #include "graph_fuzz/regalloc/s10a_live_range_scan.hpp"
@@ -444,6 +465,7 @@ SOFTWARE.
 #include "graph_fuzz/scc/s92_condensation_dag.hpp"
 #include "graph_fuzz/schedule/s18_critical_path_mii.hpp"
 #include "graph_fuzz/search/s02_dominance_intervals.hpp"
+#include "graph_fuzz/search/s125_search_toposort_family.hpp"
 #include "graph_fuzz/search/s36h_duplicate_visit_order.hpp"
 #include "graph_fuzz/search/s39_breadth_first.hpp"
 #include "graph_fuzz/search/s40_depth_first_intervals.hpp"
@@ -457,6 +479,8 @@ SOFTWARE.
 #include "graph_fuzz/ssa/s06_uninitialized_reads.hpp"
 #include "graph_fuzz/ssa/s101_linear_analysis_draft.hpp"
 #include "graph_fuzz/ssa/s103_relax_operation.hpp"
+#include "graph_fuzz/ssa/s112_def_t_eager_family.hpp"
+#include "graph_fuzz/ssa/s129_generic_crtp_family.hpp"
 #include "graph_fuzz/ssa/s56_rename_tables.hpp"
 #include "graph_fuzz/ssa/s94_copy_rename_live_defs.hpp"
 #include "graph_fuzz/ssa/s99_linear_analysis.hpp"
@@ -840,6 +864,64 @@ static void fuzz_iteration(std::mt19937_64 &rng, uint64_t seed) {
   // the monotone shrink / the unreducible barrier / the idempotence valve )
   // + the motivating mul-demotion pin . appended , the stream stays put .
   s103_relax_operation(st);
+  // the s106-s112 coverage round : the per-family seats for the
+  // functions that had no fuzz -- the csr builder family ( s106 : the
+  // sizes/pass split , the edgeless trio , the inv-csr pair , the
+  // callbacked builder , the filtered twins , the undirect family ,
+  // the parents-includes , the data-map family , the bijection twins
+  // , the named-edge ctor ) + the edge-id conversion family ( s107 )
+  // + the predicate/view/transform faces ( s108 ) + the dominator
+  // kernel 's OTHER faces ( s109 : from_entry / and_ranges / the impl
+  // core / the pred overloads ' singleton boards / the sorted-sccs
+  // face / the post twins ) + the dominance interval + depth faces
+  // ( s110 ) + the base views / word stack / worklist faces ( s111 )
+  // + the def_t packing / lattice join / eager faces + the scoped
+  // block walk ( s112 ) . appended , the stream stays put .
+  s106_csr_builders_family(st);
+  s107_csr_edge_ids_family(st);
+  s108_csr_predicates_family(st);
+  s109_dominator_faces_family(st);
+  s110_dom_intervals_family(st);
+  s111_base_stack_views_family(st);
+  s112_def_t_eager_family(st);
+  // the s113-s128 coverage round : the remaining families that had no
+  // fuzz -- the deps state machine trio ( s113 deps_query 57 / s114
+  // udeps 48 / s115 bdeps+rdeps 38 ) + the semicolor math/color
+  // kernels ( s116 23 ) + the lca leftovers ( s117 15 ) + the reach
+  // family ( s118 17 ) + the max-flow family ( s119 15 ) + the euler
+  // + rmas kernels ( s120 26 ) + the cut/matching/biconnect family
+  // ( s121 29 ) + the dsu/scc/order/loop/cd/fold/bijective/color/dot
+  // kernels ( s122 35 ) + the distances/dijkstra/A*/mst family ( s123
+  // 24 ) + the ssa events/rename/destruct/edge-class/idf/phi family
+  // ( s124 28 ) + the search/toposort/stated-query family ( s125 25 )
+  // + the sccp/ssa-opt/optimize family ( s126 21 ) + the opt small
+  // kernels A ( s127 28 : bits/census/constraints/dependence/divcert/
+  // edge/fix/hoist/ipa/lcm/liveness/cse/layoutb/ai ) + the opt small
+  // kernels B ( s128 32 : pressure/route/schedule/split/ssa_debug/
+  // escape/inv/lcssa/linform/mem/shrinkwrap/apply/cfg/dse/vn/region/
+  // use_lists/structure ) . appended , the stream stays put .
+  s113_deps_query_state(st);
+  s114_udeps_query_state(st);
+  s115_bdeps_rdeps_state(st);
+  s116_semicolor_family(st);
+  s117_lca_family(st);
+  s118_reach_family(st);
+  s119_flow_family(st);
+  s120_euler_rmas_family(st);
+  s121_cut_matching_family(st);
+  s122_dsu_scc_order_bits(st);
+  s123_distances_dijkstra_mst(st);
+  s124_ssa_events_idf_family(st);
+  s125_search_toposort_family(st);
+  s126_sccp_ssaopt_optimize(st);
+  s127_opt_bits_a(st);
+  s128_opt_bits_b(st);
+  // the 44th round : the author 's CRTP rework -- the generic face
+  // ( the zero-copy adapter riding def_linear_analysis_generic_t over
+  // the user 's own rows + the self-CRTP result faces + the small
+  // faces + the words differential vs the sweep + the oracle ) .
+  // appended , the stream stays put .
+  s129_generic_crtp_family(st);
 }
 
 } // namespace fuzz_ns

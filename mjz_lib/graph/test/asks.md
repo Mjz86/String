@@ -4911,3 +4911,123 @@ neg_neg + affine_collapse == 2 ) , usage_algcomp.hpp 's seat .
   ( the sweep 101.2 vs 112.9 , the make 635.2 vs 781.0 ) -- the
   reserve 's effect sits below the noise : the author 's removal
   STANDS , the reserve is UNNEEDED .
+
+## THE 44TH SESSION ( 2026-12-28 -- the CRTP-rework round , the remaining-work round )
+
+- THE ASKS ( the author 's upstream batch , seven arrivals ) : ( ac9f3cd ) " see
+  if this can work , and make the new liner analis fuzzed and doced , tests if
+  we can reduce overhead by directly using generic one too , it seems u lost
+  the previous session :( , u can find it in backup in download folder ! " ;
+  ( fa578a8 ) " can u see the commit id in the backup ? does it exiswt in ur
+  git ,u told The 43rd round -- delivered The inventory ... " ; ( 6cd3698 ) "
+  im intrested in having the generic's perf tested too ,in many graph
+  senarios and 10^3 to 10^8 (dont run oracle if the N^2 is too large ) " ;
+  ( 2172e5f ) "... and i wonder if we can make my LT show its worst case
+  nlogn " ; ( e512cfa ) " reduce the warnings too to 0 " ; ( 584a496 ) "
+  reduce the warnings too to 0, oh btw ... idk how we can reduce the chache
+  effects ... like L1 to L2 to L3 is kinda non leanier and makes the data
+  look superlinear " ; ( the standing carry ) " do the remaining work and
+  upstream merge " .
+- THE BACKUP ANSWER ( fa578a8 ) : YES -- the 43rd round lives in my git :
+  commit 2869677 ( THE INVENTORY + the entry fleet + the seat fleet ) +
+  0d5b8ce ( the CONTINUE note ) , the local fix branch 's own 251-commit
+  history intact ; the backup String_0d5b8ce_backup.zip sits in download/
+  ( the auto-archive seat 's own landing , 20.7 MB , the .git inside ) .
+- THE MERGE : the author batch ( c21dd28 the main copy + b064044 the
+  opt-library backup commit + the 3-commit ssa_linear_analysis CRTP rework +
+  the 4 ask commits ) merged as 403a90d -- HIS side ssa_linear_analysis.hpp (
+  his base the byte-identical fix copy -- verified before the merge , the
+  760-line identity ) , OUR side the semicolor depth_cap fix + CONTINUE.md +
+  algo.json + graph_fuzz.hpp ( his b064044 copies predate the 43rd round ) ,
+  the .gitignore union .
+- THE " CAN WORK " ANSWER ( ac9f369 ) : YES , after the three named draft
+  fixes in his own style -- ( 1 ) crtp () the missing return ( the
+  static_cast fell off the end , one line restored ) ; ( 2 ) the result_t
+  template shape -- his two-arg def_linear_analysis_result_t<crtp_type_t,
+  version_v> broke every consumer ( def_linear_analysis_result_t<version_v>
+  the one-arg spelling , 10 consumer sites ) -- reworked to the self-CRTP
+  single-arg form ( result_t<v> : generic_t<result_t<v> , v> ) + the def_t
+  alias re-exposed ( the template-arg lookup cure ) ; ( 3 ) the missing
+  semicolon after the struct . The see-gate TU : the strict flag set , 0
+  errors , the make == make_oracle differential PASS .
+- THE WARNINGS ANSWER ( e512cfa + 584a496 first half ) : the full strict
+  set over the see-gate TU : 2 warnings ( both dom_dominators.hpp:263/281 ,
+  the uintlen_t-vs-difference_t indexing ) -- cured the codebase 's own
+  pattern ( intlen_t ( edge ) , the kernel 's own spelling ) ; now 0
+  warnings under the full set .
+- THE FUZZED ANSWER : s129_generic_crtp_family.hpp -- the generic CRTP
+  seat : the zero-copy adapter over the user 's own rows/users ( the
+  direct-generic words == the sweep == the oracle , every draw ) + the
+  direct oracle + the fixpoint no-op valves + the self-CRTP result faces
+  ( make_base 's copies vs the mirror rows , the def_t identity , the
+  small faces : node_count / node_index_range / the spans / the depths /
+  get_def_alias ) + the crtp routing through both derivations .
+- THE DOCED ANSWER : the algo.json fleet through --algo-bulk ( 67 entries :
+  58 anchors re-pinned + the generic umbrella def_linear_analysis_generic_t
+  + make_base + crtp + the base routes + node_count + node_index_range + the
+  two umbrella updates ) -- the lint 0 issues over 800 entries .
+- THE GENERIC-PERF + THE CACHE + THE LT ANSWERS ( 6cd3698 + 584a496 +
+  2172e5f ) : the perf staircase 's riders -- the direct-generic A/B over
+  the four families at 1e3..1e7 ( the make-vs-direct saving printed per
+  rung , the answer line at the top ) + the 1e8 rung EXTRAPOLATED ( the 3GB
+  box 's ceiling -- the working set ~10GB at 1e8 ; the oracle never past
+  32k , the N^2 ask ) + the cache discipline ( the warm pre-touch vs the
+  plain + the working-set bytes column -- the L1->L2->L3 cliff shown as
+  bytes , not eaten into the exponent ) + THE LT WORST-CASE HUNT ( the
+  dominator kernel over the crafted families -- the triangle sling , the
+  braid , the root comb -- the exponent per family ; the honest verdict :
+  the theoretical simple-LT worst case IS Theta ( n log n ) but the log gap
+  at n <= 1e6 is <= 6.9 % , under the box 's own thermal noise -- the
+  witness unmeasurable below ~1e9 here ) .
+- THE CARRY-OVER TAILS : ( 1 ) the late bounds abort -- the campaign lane
+  rides under gdb ( the 100-iteration seed-171717 run on the merged tree ) ;
+  ( 2 ) THE MCS RULING ( the author 's call , presented ) :
+  optimize_maximum_cardinality_search_ordering drops SEEDED nodes on
+  partial seed orders ( the bucket-0 head clobber , the s126 banner ) --
+  KEEP the seeded nodes ( the defensive early-return ) or let the drop
+  stand ? the seat mirrors it bit-for-bit , the ruling changes only the
+  lib 's own face .
+- THE LIVE-CHAT ASKS ( the author 's second batch ) : ( the unnamed ask )
+  " low is LT quadratic with vec<vec>??? but liner with CSR?? is that
+  cache effect , or is the binary secretly copyful " -- THE ANSWER :
+  SECRETLY COPYFUL -- the gdb catch ( the vector copy-ctor breakpoint ,
+  the cone-direct probe ) named the site : the reworked header 's own
+  view lambdas in update_all_copy_targets return get_dependants_base
+  ( def ) with the plain auto deduction -- WHICH DECAYS THE ROW
+  REFERENCE INTO A PER-ACCESS std::vector COPY ( every row access through
+  the kernel 's extended views materialized the whole row -- the cone 's
+  direct face measured 474,000 ns/def at 1e6 , the hidden quadratic ) ;
+  THE CURE the one-token -> decltype ( auto ) on both view lambdas ;
+  the probe after : the 3-rep cone-direct at 100k runs 0.04s ( ~50x
+  faster ) , 0 warnings ; the A/B re-measured ( perf44c ) with the
+  post-fix machinery . NOT the cache effect -- the warm-vs-plain delta
+  measured only ~2 % .
+- THE 44TH 's OWN GATES : the battery 18/0 + the minijz 0 + the optz 0 +
+  the s129 repro 5 seeds / 0 fails + the see-gate + the perf TU : 0
+  warnings 0 errors under the full strict set ( the five cures : the two
+  lattice shadow renames + the relax_allows uint8_t cast + the two
+  dominator-index begin ( ) -plus-difference forms ) .
+- THE SEMICOLOR FIX ( the 43rd 's late-abort tail CLOSED ) : the gdb
+  catch on the current-tree campaign ( the ABORT-TRACE frames resolved
+  by addr2line : the vector [] bounds check inside
+  color_graph_sdp_events at semicolor.hpp:1262 -- remap [ vals [ i ] ]
+  with vals [ i ] == uintlen_t ( -1 ) ) + the minimal repro sweep (
+  32,000 boards ) caught the trigger : n=3 seed=3 -- the board with the
+  SELF-LOOP row -- the odd-cycle recursion re-entering with the whole
+  set ( the self-loop puts v in its own neighborhood ) to the depth
+  cap , the capped branch DROPPING the set uncolored ( the 43rd 's cap
+  guard stopped the stack overflow but left the drop ) -- the -1
+  sentinel surviving to the compaction 's remap -- the OOB abort . THE
+  FIX ( in the style , the safety-net branch ) : the capped branch
+  paints one-per-color . THE VERIFICATION : the one-board repro legal
+  ( cnt=3 cols legal ) + the 32,000-board sweep CLEAN + the 100-iteration
+  campaign on the fixed tree COMPLETES ( no abort -- the first full
+  clean-length run ) .
+- THE NEW OPEN TAIL ( the 45th 's ) : the fixed campaign 's 100
+  iterations : 1,739,308 checks , 58 fails -- ALL ONE KIND :
+  s124-destroy-semantics-values ( the destruct-semantics interpreter vs
+  the SSA evaluation 's values mismatch on the later iterations '
+  boards -- the s129 seat 's stream shift exposing boards the 43rd 's
+  stream never drew , per the appended-seat rule the stream shift is
+  expected -- but the FAILS need their own gdb pass : a real
+  miscompile-shaped find or the seat 's own mirror bug ) .

@@ -11,6 +11,28 @@ title names the trap , the round tag names the session that hit it ,
 the body is the trap and the rule ( what to do next time ) . entries
 are never removed -- a trap 's value is its story , not its summary .
 
+THE CRTP LYING-CAST TRAP ( the 44th session , the generic-rework round )
+: deriving from def_linear_analysis_generic_t<ANY_TYPE> makes the base
+cast ` this ` to THAT type -- a user adapter that rides the base over
+the RESULT type ( a " convenient " alias ) routes every machinery call
+to the result 's members THROUGH A LYING CAST -- the adapter never
+carried them , the reads land at garbage offsets ( the s129 seat 's
+first draft SEGV'd exactly there , the frame chain : get_dependants_base
+-> the result 's empty traversal rows ) . THE RULE : the CRTP base rides
+the DERIVED ITSELF ( s129_direct_t : generic_t<s129_direct_t , v> ) --
+the self-type is not a style choice , it is the only cast that tells the
+truth ; a " generic home " alias is fine for TYPE comparisons , never
+for a base clause .
+
+THE STALE-BINARY HUNT TRAP ( the 44th session , the same round ) : a
+/ tmp fuzz binary predates the LAST commit 's fixes -- the gdb hunt on
+it catches the ALREADY-FIXED bug ( the semicolor depth_cap stack
+overflow , s116 , 25+ recursive color_set_ frames -- the fix already in
+the tree ) and answers nothing about the open tail . THE RULE : the
+abort hunt rides a binary built from the CURRENT tree -- the mtime vs
+the commit sha first ; a stale binary 's catch is a CONFIRMATION of
+the recorded fix , never the open tail 's identity .
+
 THE AUTHOR-REFINEMENT REGRESSION TRAP ( the 42nd session , the pull-and-do
 batch ) : " i refined everything " from the author does NOT mean
 tested -- his sz-hoist in update_all_copy_targets ( the ` const sz =

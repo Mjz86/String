@@ -39,10 +39,6 @@ SOFTWARE.*/
 #ifndef MJZ_SRC_GRAPH_USERS_opt_comp_usage_algmetric_FILE_
 #define MJZ_SRC_GRAPH_USERS_opt_comp_usage_algmetric_FILE_
 #include "agent_b_common.hpp"
-#include <algorithm>
-#include <string>
-#include <string_view>
-#include <vector>
 
 MJZ_EXPORT
 //

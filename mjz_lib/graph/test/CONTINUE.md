@@ -1,4 +1,4 @@
-# CONTINUE -- next-session state ( fix branch , THE FORTY-SECOND SESSION PAID : THE PULL + THE AUTHOR-REFINEMENT REGRESSION FIXED ( the sz-hoist OOB on every first make -- the s101 bounds abort , the capture moved below the assignment ) + THE ALGO.JSON CATALOG ( 609 entries , the 21-seat subagent fleet , the no-history discipline , the lint 0 issues ) + THE CMD.PY --ALGO SEATS ( the read lanes + the write lanes : the repeatable --kv riders + the --in json object + the append / del / bulk / check ) + THE PERF STAIRCASE ( the four families , the sanity rider PASS , the reserve verdict : UNNEEDED ) -- the seats : ssa_linear_analysis.hpp + graph/test/algo.json + cmd.py )
+# CONTINUE -- next-session state ( fix branch , THE FORTY-FOURTH SESSION PAID : THE UPSTREAM MERGE ( the author 's CRTP rework of ssa_linear_analysis.hpp -- his base the byte-identical fix copy , his side won ) + THE " CAN WORK " FIXES ( the crtp missing return + the result_t self-CRTP single-arg shape + the missing semicolon -- every consumer keeps compiling ) + THE s129 GENERIC SEAT ( the zero-copy adapter differential : direct == sweep == oracle ) + THE ALGO FLEET ( the generic umbrella + 7 new faces + the 58 re-anchors , the lint 0 over 800 ) + THE PERF RIDERS ( the direct-vs-make A/B at 1e3..1e7 + the 1e8 extrapolation + the warm-pre-touch cache discipline + THE LT WORST-CASE HUNT ) + THE WARNINGS 0 ( the two intlen_t cures ) -- the seats : ssa_linear_analysis.hpp + dom_dominators.hpp + graph_fuzz/ssa/s129_generic_crtp_family.hpp + linear_analysis_perf.hpp + graph/test/algo.json )
 
 > **IMPORTANT.md IS A MUST READ -- EXAMINED FULLY , not a glance or a
 > 100-line view** ( the author 's 79deb7b ruling ) : every session starts
@@ -8,7 +8,60 @@
 
 read this first , then ` git log --oneline -12 ` to see where we are .
 
+## the 44th round 's tail ( the next session )
+
+- THE MERGE : 403a90d -- the author batch ( c21dd28 the main copy +
+  b064044 the opt-library backup commit + the 3-commit rework + the ask
+  commits ac9f3cd / fa578a8 / 6cd3698 / 2172e5f / e512cfa / 584a496 /
+  the unnamed copyful ask -- the ask commits land as .gitignore markers ,
+  the messages r the asks ) . HIS side ssa_linear_analysis.hpp , OUR
+  side the semicolor depth_cap fix + the 43rd docs , the .gitignore
+  union .
+- THE REWORK 's FIVE draft fixes ( the " see if this can work " ask ) :
+  ( 1 ) crtp () 's missing return ; ( 2 ) the result_t two-arg shape
+  reworked to the self-CRTP single-arg form ( the 10 consumer sites keep
+  compiling ) + the def_t alias re-exposed ; ( 3 ) the missing
+  semicolon ; ( 4 ) THE HIDDEN-COPY find ( the author 's own live ask :
+  " is that cache effect , or is the binary secretly copyful " ) -- the
+  view lambdas ' plain auto decayed the row reference into a per-access
+  std::vector COPY -- the cone 's direct face 474,000 ns/def @1e6 , the
+  hidden quadratic -- the one-token -> decltype ( auto ) cure , the
+  probe 50x faster after ; ( 5 ) the warnings 0 ( the two lattice
+  shadow renames + the relax_allows uint8_t cast + the two
+  dominator-index begin ( ) forms ) . THE GATES after : the battery 18/0
+  + minijz 0 + optz 0 + the s129 repro 5 seeds / 0 fails + the see-gate
+  + the perf TU 0 warnings / 0 errors .
+- THE s129 SEAT : the CRTP lying-cast trap ( the first draft derived
+  over draft_t -- the machinery routed to the result 's members through
+  the lying cast , a SEGV -- the fix : the base rides the adapter
+  ITSELF ) -- lessons.md carries the entry . THE DEPTH MIRROR TRAP :
+  the post-pass arena 's section 0 holds the DEPTHS ( the idoms moved
+  to section 1 then discarded -- the idom-walk check must ride its own
+  idom mirror or the s112 CHK oracle , not the arena ) .
+- THE SEMICOLOR CAPPED-DROP FIX ( the 43rd 's late-abort tail CLOSED ) :
+  the gdb + addr2line catch localized the abort to
+  color_graph_sdp_events ' compaction ( remap [ vals [ i ] ] with the
+  -1 sentinel ) ; the minimal repro ( n=3 seed=3 , the self-loop row )
+  named the cause : the odd-cycle recursion re-entering with the whole
+  set ( the self-loop puts v in its own Nv ) to the depth cap , the
+  capped branch DROPPING the set uncolored ; the fix : the safety-net
+  one-per-color paint at the cap ; the verification : the 32,000-board
+  sweep CLEAN + the 100-iteration campaign COMPLETES ( no abort ) .
+- THE OPEN TAIL : ( 1 ) THE s124 FIND -- the fixed campaign 's 100
+  iterations : 1,739,308 checks , 58 fails , ALL the one kind
+  s124-destroy-semantics-values ( the seat 's stream shift after the
+  s129 append exposed new boards -- the values mismatch needs its own
+  gdb pass : a real find or the mirror 's bug ) ; ( 2 ) THE MCS RULING
+  still rides the author 's call ( the s126 banner ) ; ( 3 ) the
+  fresh-tree 100-iteration campaign on the FINAL tree ( the decay-fix
+  machinery ) if the box 's compile lanes keep starving -- the seats '
+  40-iteration prefix green first .
+- THE PERF RIDERS ' measured numbers : SESSION_SUMMARY.md + asks ' 44th
+  section carry them ( the post-fix A/B re-measured in perf44c ) .
+
 ## where the work stands
+
+- THE 43RD ROUND ( 2026-12-27 , PAID ) : THE INVENTORY ( the parser over every mjz_*_FN declaration -- 826 symbols -- crossed against the catalog + the fuzz corpus : 179 functions without an algo section , 537 without a fuzz seat , the two lambda-local proxy methods excluded as unreachable ) + THE ENTRY FLEET ( the 14-seat fleet : 178 new algo.json entries -- def_t 's 58 faces ( the factories , the predicates , the lattice family , the linear analysis result faces ) , the csr edge-id family ( 16 ) + the builder family ( 9 ) + calculate_depth_given_immediate_dominators , the udeps/deps/bdeps/rdeps families , semicolor , lca , flow , euler , structure , rmas , matching , scc/reach/biconnect/sccp/vn -- the catalog 609 -> 793 , the lint 0 issues ) + THE SEAT FLEET ( s106-s128 : 23 new fuzz seats covering the 537 no-fuzz functions -- the priority seats for the main-file families ( s106 the csr builders / s107 the edge-id conversions / s108 the predicates+transforms / s109 the dominator kernel 's other faces / s110 the dominance interval + depth faces / s111 the base views + word stack + worklists / s112 the def_t packing + lattice join + eager faces + the scoped block walk ) + the rest seats ( s113-s128 : the deps state machine trio , semicolor , lca , reach , flow , euler+rmas , cut+matching+biconnect , the dsu/scc/order bits , distances+dijkstra+mst , the ssa events family , search+toposort , sccp+ssa-opt+optimize , the opt small kernels A+B ) -- every seat a differential vs an independent plain-c++ mirror , the mirrors debugged to 0 fails on the 5-seed battery ( the s110 mirror 's empty vectors , the s111 link-word corruption + the dedup drain OOB , the s112 packing wrap + the one-pass idoms walk , the s125 node-id-vs-queue-position conflation , the s126 phi tables + the no-phi board feeding a 0-row forest to a forest-indexing kernel , the s119 edge-id misalignment + the conservation sign , the s120 self-contradictory shape check , the s122 header-seeded loop closure , the s115 arena drain mirror ) + THE VERIFIED BACKFILL ( the 529 seat-id landings on the covered entries ' verified fields ) + TWO REAL LIB FINDS : ( 1 ) the semicolor depth_cap bypass -- color_set_ 's odd-cycle fallback recursed WITHOUT the cap ( checked only later at the singleton gate ) -- a dense board drove it to depth 16790 + a stack overflow -- the cap now guards the recursion too ( the author 's style , one line ) ; ( 2 ) THE MCS partial-seed drop -- optimize_maximum_cardinality_search_ordering silently loses SEEDED nodes when a popped row carries an unseeded neighbor ( the bucket-0 head clobber ) -- documented in the s126 banner , the seat mirrors it bit-for-bit , the ruling rides the next session ; THE GATES : the compile clean ( clang-19 O2 ) + the campaign 40 iterations 0 fails at seed 171717 + the full 100-iteration run still carries ONE late bounds abort in a new seat ( the next session 's gdb pass -- the exact seat unidentified , the 2-40-iteration prefix is clean ) + the battery green ; the docs : the entry fleet + the seat fleet + the verified backfill + the two finds -- CONTINUE.md carries the tail
 
 - THE 42nd ROUND ( 2026-12-27 , PAID ) : the pull-and-do batch ( the author 's refined-everything 6-commit merge , his side won the conflicts ) -- THE FIND + THE FIX ( his sz-hoist in update_all_copy_targets -- ` const sz = dependants.node_count ( ) ` above the make_inv assignment , the first pass 's forest default-empty , every FIRST make OOB'd ; the s101 DEBUG+BOUNDS abort at 300 iters seed 171717 ; the capture moved below the assignment ; the gates after : the battery 18/0 + the fuzz 2,682,681 / 0 fails ) , THE ALGO.JSON ( 609 entries -- the parse + the scrub + THE 21-SEAT FLEET re-grounding every entry against the live headers : the anchors re-pinned , the umbrella-split file fields corrected , a dozen stale-prose corrections ; the author 's format spec the schema ; the lint 0 issues ) , THE CMD.PY SEATS ( --algo-read / --algo-get / --algo-list / --algo-fields + --algo-set / --algo-new ( the repeatable --kv riders + the --in json object ) / --algo-append name.field / --algo-del / --algo-bulk / --algo-check + the @file disambiguator -- the raw file never opens ) , THE MENTIONS ( every live doc pointer -> algo.json , ALGO.md the stub ) , THE PERF STAIRCASE ( mixed @1e6 : the sweep 128.0 , the make 982.0 , the dom kernel 804.3 ns/def ; the chain : the sweep 50.2 LINEAR ; the cone : the sweep 46.7 LINEAR vs the oracle 1.476 ns/def^2 QUADRATIC ; the cyclic : the sweep 63.9 , the make 176.8 ns/def ; the sanity rider PASS ; THE RESERVE VERDICT : the A/B + the hot-box tiebreak -- the thermal noise ( the untouched inv-CSR face moved 37 % between runs ) swallows the reserve effect , the author 's removal STANDS ) -- see SESSION_SUMMARY.md + asks ' 42nd section + lessons ' top two entries .
 
