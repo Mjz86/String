@@ -1,0 +1,16 @@
+// the dominator tree of the same draw -- the idom spine + the depths ;
+// the floor cut = everything at depth <= 2 stays above the line
+digraph dom_tree {
+  node [shape=box, style="rounded,filled", fillcolor="#c8e6c9", fontname="Helvetica"];
+  0  [label="0 ashhead\ndepth 1", shape=doublecircle, fillcolor="#eeeeee"];
+  H1 [label="H1\ndepth 2", fillcolor="#f5f5f5"];
+  Z  [label="Z\ndepth 2", fillcolor="#f5f5f5"];
+  H2 [label="H2\ndepth 3"];
+  Y  [label="Y\ndepth 3"];
+  H3 [label="H3\ndepth 4"];
+  R  [label="R\ndepth 3"];
+  0 -> H1; 0 -> Z; H1 -> H2; H1 -> R [color="#8e24aa", style=bold];
+  Z -> Y; H2 -> H3;
+  { rank=same; H2; Y; R; }
+  { rank=same; H1; Z; }
+}

@@ -1,0 +1,25 @@
+// the sweep_vs_eager.md example draw -- the dependency edges (d reads
+// its row) + the depth classes ; R's args + the cross-subtree Y r the
+// story ( the 6b5eccd ask : the gviz visuals )
+digraph example_draw {
+  rankdir=BT;
+  node [shape=box, style="rounded,filled", fillcolor=white, fontname="Helvetica"];
+  edge [color="#444444"];
+  subgraph cluster_deep {
+    label="the floor region { depth > 2 } -- BOTH faces join these";
+    style=filled; fillcolor="#e8f4ea"; color="#2e7d32";
+    H2   [label="H2\nmult\ndepth 3", fillcolor="#c8e6c9"];
+    Y    [label="Y\nmult\ndepth 3\n(NOT in H1's subtree)", fillcolor="#c8e6c9"];
+    R    [label="R  (the rung)\nadd\ndepth 3\ntarget = H1", fillcolor="#c8e6c9"];
+    H3   [label="H3\nadd\ndepth 4\ndeps { H2 , Y }", fillcolor="#c8e6c9"];
+  }
+  0 [label="0  ashhead\nimpure\ndepth 1", shape=doublecircle, fillcolor="#eeeeee"];
+  H1 [label="H1\nsum\ndepth 2\n(the floor)", fillcolor="#f5f5f5"];
+  Z  [label="Z\npoly\ndepth 2\n(the other subtree)", fillcolor="#f5f5f5"];
+  0 -> H1; 0 -> Z;
+  H1 -> H2; H2 -> R; H2 -> H3;
+  Z -> Y;
+  Y -> H3 [color="#1565c0", style=bold, label="the cross-subtree dep"];
+  H3 -> R [color="#8e24aa", style=bold, label="the args"];
+  H2 -> R [color="#8e24aa"];
+}

@@ -1,0 +1,21 @@
+// the irreducible region : the cycle X <-> Y with TWO entries -- no
+// single header , both idoms = the root , the depths flatten to 2
+digraph irreducible {
+  rankdir=BT;
+  node [shape=box, style="rounded,filled", fillcolor=white, fontname="Helvetica"];
+  edge [color="#444444"];
+  subgraph cluster_irr {
+    label="the irreducible cycle ( TWO entries , no header )";
+    style=filled; fillcolor="#fce4ec"; color="#c2185b";
+    X [label="X\nadd\ndepth 2 ( the idom = the root alone )", fillcolor="#f8bbd0"];
+    Y [label="Y\nmult\ndepth 2 ( the idom = the root alone )", fillcolor="#f8bbd0"];
+  }
+  0 [label="0  ashhead\nimpure\ndepth 1", shape=doublecircle, fillcolor="#eeeeee"];
+  E1 [label="E1\nsum\ndepth 2", fillcolor="#f5f5f5"];
+  E2 [label="E2\nselect\ndepth 2", fillcolor="#f5f5f5"];
+  0 -> E1; 0 -> E2;
+  E1 -> X [color="#6a1b9a", style=bold, label="entry 1"];
+  E2 -> Y [color="#6a1b9a", style=bold, label="entry 2"];
+  X -> Y [color="#c2185b", style=bold];
+  Y -> X [color="#c2185b", style=bold];
+}

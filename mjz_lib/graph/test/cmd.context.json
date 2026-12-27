@@ -1,0 +1,11 @@
+{
+ "_conflict_policy": "any side wins -- this file is low-stakes state ; a merge conflict here is resolved by force ( take either side ) , never a blocker",
+ "notes": [
+  {
+   "at": "mjz_lib/graph/ssa.hpp",
+   "note": "the ssa umbrella is opt-free ( the 02187c0/62a49c4 ruling ) -- the consumers carry direct includes",
+   "time": "2026-12-24 20:14:00"
+  }
+ ],
+ "session_tasks": []
+}

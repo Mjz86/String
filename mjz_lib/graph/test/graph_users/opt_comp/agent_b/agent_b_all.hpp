@@ -1,0 +1,44 @@
+/*MIT License
+
+Copyright (c) 2026 Mjz86
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.*/
+// agent_b_all.hpp -- THE ALGEBRA ENGINE 's aggregator ( agent b , the
+// opt-comp competition seat ) : the engine + the gate seat + the fuzz seat .
+// the driver : any TU includes this header + calls run_agent_b_comp_all ( )
+// ( 0 on pass ) -- or the single faces run_agent_b_comp_test ( ) /
+// run_agent_b_comp_fuzz ( draws , seed ) .
+#ifndef MJZ_SRC_GRAPH_USERS_opt_comp_agent_b_all_FILE_
+#define MJZ_SRC_GRAPH_USERS_opt_comp_agent_b_all_FILE_
+#include "agent_b_common.hpp"
+#include "usage_algcomp.hpp"
+#include "usage_algfuzz.hpp"
+
+MJZ_EXPORT
+//
+namespace mjz::graph_ns::test_ns::minijz_ns::algbr_ns {
+
+inline int run_agent_b_comp_all() noexcept {
+  const int gate = run_agent_b_comp_test();
+  const int fuzz = run_agent_b_comp_fuzz(300, 0x5eedc0deull);
+  return gate + fuzz;
+}
+
+} // namespace mjz::graph_ns::test_ns::minijz_ns::algbr_ns
+#endif // MJZ_SRC_GRAPH_USERS_opt_comp_agent_b_all_FILE_
