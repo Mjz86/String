@@ -1,3 +1,86 @@
+# SESSION_SUMMARY -- THE FORTY-FIFTH SESSION ( 2026-12-28 , fix branch )
+
+the task ask ( " inspect the latest upstream messages around the
+fuzzing failures , and implement fuzzing and tests for non test
+functions added in 6080d24 " ) :
+
+( 1 ) THE 4-FAILURE INSPECTION ( the 6080d24 report , decoded +
+reproduced ) : the author 's three per-iteration seeds decode to ONE
+campaign -- seed 2078217661088 ( st.seed = seed * 1000003 + i , the
+house derivation ) : iteration 6 fires [ai-converged] +
+[ai-converged-narrow] at seed 2078223895740983270 , iteration 36 fires
+[s124-destroy-semantics-values] at seed 2078223895740983300 -- the
+40-iter window on the 6080d24 tree reproduces the exact report ( 2 +
+48 fails , 672,564 checks ) . THE VERDICTS : the ai-converged pair is
+the s127 banner 's DOCUMENTED lib bug ( opt/ai.hpp solve_forward 's
+non-sticky widening -- kept failing on purpose , the sticky-hull fix
+shape spelled in the banner , the ruling the author 's ) ; the s124
+kind is the 44th 's open tail ( the gdb pass owed ) ; THE RING HALT (
+the worst one ) is WINDOWS-ONLY -- the author 's early-return hack
+lifted locally , the full suite runs CLEAN on this linux box ( 13,977
+checks / 0 fails ) , the stall shape is the threaded seats '
+sleep-poll loops ( the 2M live-thread fifo + the two-ring interactive
+) , the hack restored verbatim after .
+
+( 2 ) THE UPSTREAM PAIR ( landed mid-session , both merged ) :
+ec0a333 " fix " ( the clang-format pass over the mangled
+MJZ_MAYBE_UNUSED doubles + the csr includes_edge_fn asserts -- no
+behavioral delta , proven by the identical 40-iter fail set on both
+trees ) + 2eb2c9f " alignfix " ( THE REAL UB FIX : the A*-path arena
+freed the ALIGNED pointer -- std::align moves it -- the original
+calloc base now kept + freed , one RAII line ) .
+
+( 3 ) THE s130 SEAT ( the 6080d24 library faces -- the ask 's
+implementation half ) : graph_fuzz/base/s130_bijective_inv_family.hpp
+, the NEW non-test function of 6080d24 ( range_bijective_inv ( range
+, sz ) , the explicit-size two-arg overload ) + the reworked one-arg
+wrapper , against the INDEPENDENT backwards-walk mirror ( the first
+claim from the right == the impl 's forward last write ) : ( a ) the
+two-arg face over the whole value domain ( in-range ids , past-the-end
+junk >= sz , the -1 sentinel , duplicates -- the bounds rule the
+pre-6080d24 face VIOLATED ( the old one-arg wrote junk out of bounds
+; the debug + bounds lanes would have caught it ) , one fully random
++ one relation-forced draw per iteration ( sz < len / == / > dense )
+; ( b ) the pinned boards ( the late-position claim [ 5 , 0 , 0 ] @ 2
+-> [ 2 , -1 ] ( the stored position is the INPUT position , never
+clamped ) , the tail junk , the last-writer pin , the in-range
+duplicate pin , the empty row @ sz 3 , the singleton @ sz 0 ) ; ( c )
+the wrapper equivalence ( 1-arg == 2-arg @ distance == the mirror ,
+the junk boards + the s32a partial-injective consumer shape ) ; ( d )
+THE GENERALIZED INPUT DOMAIN ( the filter + take_while pipelines --
+forward-only , NOT sized , no operator [ ] , static_asserts pin the
+face the old usable_index_range_c rejected -- through BOTH forms ,
+the wrapper 's distance WALKS the non-sized range ) ; ( e ) the
+constexpr pins ( both forms round-trip INSIDE the constexpr
+evaluation , the vector never escapes it ) . THE GATES : the strict
+clang-19 aggregate 0 warnings / 0 errors ; the battery 18/0 ; the
+fuzz windows 0 inv2 fails ( the 40-iter author window + 4x100-iter
+windows at seeds 2 / 3 / 11 / 171717 , ~8.6M checks total -- the only
+fails the two documented kinds ) .
+
+( 4 ) THE ALGO FLEET : the STALE 1-arg range_bijective_inv entry
+re-cut ( it still documented the pre-6080d24 OOB contract -- " a
+value >= sz writes out of bounds ( no guard ) " -- now the skip rule
++ the any-input-range domain + the wrapper 's double walk ) + the NEW
+2-arg overload entry ( the explicit sz , the unclamped positions ,
+the decoupled result size ) + the MCS entry 's history-tells scrubbed
+-- the lint 0 issues over 801 entries .
+
+( 5 ) THE STREAM-SHIFT RULE ( the appended-seat mechanics , measured )
+: the campaign rng is ONE SHARED OBJECT across iterations -- 1 iter
+answers the old checks + the seat 's own 7 ( 14,130 -> 14,137 ) , 2
+iters re-deal every later board ( 34,143 vs 29,725 -- the fail SET
+changes shape , 50 -> 23 s124 fails on this tree , the ai-converged
+board at iteration 6 never drawn ) -- the appended-seat rule of the
+44th 's notes confirmed empirically ; the known-kind analysis must
+ride the KINDS , never the counts .
+
+( 6 ) THE TOOL RIDER : the ASAN lane 's runtime restored on this /tmp
+-wiped box ( the libclang-rt-19-dev deb from the apt.llvm.org pool ,
+extracted into /tmp/clang19/root , the NEW lib/linux layout symlinked
+into the lib/x86_64-pc-linux-gnu dir the linker wants -- lessons '
+tool section carries the spell ) .
+
 # SESSION_SUMMARY -- THE FORTY-FOURTH SESSION ( 2026-12-28 , fix branch )
 
 the carry-over ask ( " do the remaining work and upstream merge " ) + the

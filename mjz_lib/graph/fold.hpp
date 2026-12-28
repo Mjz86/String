@@ -40,7 +40,7 @@ MJZ_CX_FN traversal_result_t<version_v> calculate_equal_expression_gropus(
   }
 {
   traversal_result_t<version_v> ret{};
-  ret.edges = make_index_vector_range(expression_count);
+  ret.edges = make_index_vector_range<version_v>(expression_count);
   std::ranges::sort(ret.edges, [&three_way_comp_expression_indexies](
                                    uintlen_t lhs, uintlen_t rhs) noexcept {
     std::strong_ordering ord =

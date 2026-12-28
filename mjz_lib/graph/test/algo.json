@@ -1980,22 +1980,22 @@
   {
    "name": "range_bijective_inv<version_v>(index_range)",
    "aka": "range_bijective_inv<version_v>",
-   "signature": "`range_bijective_inv<version_v>(index_range)`",
+   "signature": "`range_bijective_inv<version_v>(index_range)` — the wrapper: delegates to the two-arg overload at sz = distance(range)",
    "file": "base.hpp",
    "lines": [
-    94
+    108
    ],
    "group": 1,
    "origin": "main",
    "style": "canon",
    "task": "Inverts a permutation-with-holes — the shared helper the csr transform / inv_transform family and bijective.hpp ride to undo index maps.",
-   "summary": "Result sized sz, initialized none_v (-1); entries whose value is -1 are skipped, all others write `inverse[value] = position`.",
-   "contract": "INPUT: a sized random-access index range (usable_index_range_c); values must be -1 or < sz — a value >= sz writes out of bounds (no guard). OUTPUT: the inverse vector; slots no position maps to stay -1.",
+   "summary": "Result sized distance(range), initialized none_v (-1); every entry with value < sz writes inverse[value] = its position, the rest (the -1 sentinel, any junk >= sz) are skipped.",
+   "contract": "INPUT: any range of uintlen_t-convertibles (index_range_of_c — input ranges, pipelines and views included; the wrapper WALKS a non-sized range for the distance). OUTPUT: the inverse vector of length distance(range); duplicate values keep the LAST writer; slots no position maps to stay -1.",
    "complexity": "O(n) time, O(n) output; one walk.",
-   "method": "Single pass: inverse[value] = i for non-hole entries; holes skip their own slot and leave the target untouched.",
-   "weaknesses": "A non-injective input silently keeps only the last writer (stale -1s elsewhere); values >= sz write OOB; allocating face only — no client-storage variant.",
-   "strengths": "none_v tolerance both ways (holes stay holes); one shared spelling for every inverse-index consumer in the lib.",
-   "verified": "s58 s32a s111"
+   "method": "Delegates: range_bijective_inv(range, distance(range)); single pass, inverse[v] = i for v < sz.",
+   "weaknesses": "A non-injective input silently keeps only the last writer (stale -1s elsewhere); the non-sized input is walked twice (the distance pass + the fill pass); allocating face only — no client-storage variant.",
+   "strengths": "none_v tolerance both ways (holes stay holes); the bounds rule (junk ids >= sz are SKIPPED, never OOB); any input range rides (no random-access/sized requirement).",
+   "verified": "s58 s32a s111 s130"
   },
   {
    "name": "is_superset_interval_of_fn<version_v>(interval_begin, interval_end)",
@@ -8228,7 +8228,7 @@
    "contract": "Input: graph rows. Output: the MCS permutation of [0,N).",
    "complexity": "O(N + E) — the two-argument kernel's.",
    "method": "One-line delegation to the two-argument face with the iota view.",
-   "weaknesses": "THE CAPPED ODD-CYCLE DROP ( the 44th round ' s gdb find , the late bounds abort ' s own cause ) : the depth_cap guard stopped the unbounded recursion but the capped branch DROPPED the neighborhood uncolored -- the -1 sentinel then reached the compaction ' s remap ( the OOB abort ) ; the fix : the capped branch paints one-per-color ( the safety net ) . THE PARTIAL-SEED DROP ( the prior find , the ruling the author ' s ) : SEEDED nodes silently lost when a popped row carries an unseeded neighbor ( the bucket-0 head clobber ) . else the prior weaknesses stand .",
+   "weaknesses": "THE CAPPED ODD-CYCLE DROP ( a gdb find , the late bounds abort ' s own cause ) : the depth_cap guard stopped the unbounded recursion but the capped branch DROPPED the neighborhood uncolored -- the -1 sentinel then reached the compaction ' s remap ( the OOB abort ) ; the fix : the capped branch paints one-per-color ( the safety net ) . THE PARTIAL-SEED DROP ( the prior find , the ruling pending ) : SEEDED nodes silently lost when a popped row carries an unseeded neighbor ( the bucket-0 head clobber ) . else the prior weaknesses stand .",
    "strengths": "Thin; covers the default use.",
    "verified": "s44 s61 s36a"
   },
@@ -16420,6 +16420,25 @@
    "name": "def_linear_analysis_generic_t::node_index_range()",
    "lines": [
     396
+   ]
+  },
+  {
+   "name": "range_bijective_inv<version_v>(index_range, sz)",
+   "aka": "range_bijective_inv<version_v>",
+   "signature": "`range_bijective_inv<version_v>(index_range, sz)`",
+   "file": "base.hpp",
+   "origin": "main",
+   "style": "canon",
+   "task": "The explicit-size inverse — inverts an index map whose RESULT size is known independently of the range length (the partial-remap boards, the compressed domains); the shared helper face the one-arg wrapper delegates to.",
+   "summary": "Result sized sz, initialized none_v (-1); every entry with value < sz writes inverse[value] = its INPUT position (never clamped — a position past sz still claims its in-range slot), the rest (the -1 sentinel, any junk >= sz) are skipped.",
+   "contract": "INPUT: any range of uintlen_t-convertibles (index_range_of_c — no size, no random access, no operator[] needed) + the result size sz (sz < len, sz == len and sz > len all legal). OUTPUT: the inverse vector of length sz; duplicate values keep the LAST writer; slots no position maps to stay -1; a longer-than-sz range still writes (the stored position may exceed sz).",
+   "complexity": "O(len) time (the whole range walks), O(sz) output; one pass.",
+   "method": "Single forward pass over the range: position i, value v — v < sz claims inverse[v] = i (later writes override), everything else skips; the position counter runs the whole range regardless of sz.",
+   "weaknesses": "A non-injective input silently keeps only the last writer (stale -1s elsewhere); the stored positions may exceed sz (the caller reading them as indices needs its own bounds care); allocating face only — no client-storage variant.",
+   "strengths": "The bounds rule (junk ids >= sz are SKIPPED, never OOB — the old one-arg face wrote them out of bounds); any input range rides (pipelines, views); the explicit sz decouples the result size from the range length.",
+   "verified": "s130",
+   "lines": [
+    94
    ]
   }
  ]

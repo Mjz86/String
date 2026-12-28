@@ -338,6 +338,7 @@ SOFTWARE.
 #endif
 #include "cmdline.hpp"
 #include "graph_fuzz/base/s111_base_stack_views_family.hpp"
+#include "graph_fuzz/base/s130_bijective_inv_family.hpp"
 #include "graph_fuzz/base/s32a_partial_remap_inverse.hpp"
 #include "graph_fuzz/base/s58_base_kernels.hpp"
 #include "graph_fuzz/base/s97_spsc_ring.hpp"
@@ -922,6 +923,13 @@ static void fuzz_iteration(std::mt19937_64 &rng, uint64_t seed) {
   // faces + the words differential vs the sweep + the oracle ) .
   // appended , the stream stays put .
   s129_generic_crtp_family(st);
+  // the 45th round : the 6080d24 library faces -- the
+  // range_bijective_inv two-arg overload ( the explicit result size ,
+  // the bounds-guarded junk ids , the generalized input ranges ) +
+  // the reworked one-arg wrapper , against the backwards-walk mirror
+  // ( the pinned boards + the filter / take_while pipelines + the
+  // constexpr pins ) . appended , the stream stays put .
+  s130_bijective_inv_family(st);
 }
 
 } // namespace fuzz_ns

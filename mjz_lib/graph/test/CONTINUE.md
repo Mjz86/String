@@ -1,4 +1,4 @@
-# CONTINUE -- next-session state ( fix branch , THE FORTY-FOURTH SESSION PAID : THE UPSTREAM MERGE ( the author 's CRTP rework of ssa_linear_analysis.hpp -- his base the byte-identical fix copy , his side won ) + THE " CAN WORK " FIXES ( the crtp missing return + the result_t self-CRTP single-arg shape + the missing semicolon -- every consumer keeps compiling ) + THE s129 GENERIC SEAT ( the zero-copy adapter differential : direct == sweep == oracle ) + THE ALGO FLEET ( the generic umbrella + 7 new faces + the 58 re-anchors , the lint 0 over 800 ) + THE PERF RIDERS ( the direct-vs-make A/B at 1e3..1e7 + the 1e8 extrapolation + the warm-pre-touch cache discipline + THE LT WORST-CASE HUNT ) + THE WARNINGS 0 ( the two intlen_t cures ) -- the seats : ssa_linear_analysis.hpp + dom_dominators.hpp + graph_fuzz/ssa/s129_generic_crtp_family.hpp + linear_analysis_perf.hpp + graph/test/algo.json )
+# CONTINUE -- next-session state ( fix branch , THE FORTY-FIFTH SESSION PAID : THE 4-FAILURE INSPECTION ( the author 's 6080d24 report decoded + reproduced bit-for-bit : the campaign seed 2078217661088 -- iteration 6 the ai-converged pair ( the s127 banner 's documented widening bug ) , iteration 36 the s124 open tail , the ring halt WINDOWS-ONLY ( the full suite 13,977 / 0 fails on this box ) ) + THE UPSTREAM PAIR MERGED ( ec0a333 the clang-format + the csr includes_edge asserts ; 2eb2c9f THE ALIGNFIX -- the A*-path std::align free-of-the-ALIGNED-pointer UB , the original calloc base kept ) + THE s130 SEAT ( the 6080d24 library faces : the range_bijective_inv two-arg overload + the reworked wrapper , the backwards-walk mirror , the pinned boards + the filter / take_while pipelines + the constexpr pins , 0 fails over ~8.6M checks ) + THE ALGO FLEET ( the stale 1-arg entry re-cut + the 2-arg entry new + the MCS history-tells scrubbed , the lint 0 over 801 ) -- the seats : graph_fuzz/base/s130_bijective_inv_family.hpp + graph_fuzz.hpp + s58 's banner + algo.json + TESTS.md )
 
 > **IMPORTANT.md IS A MUST READ -- EXAMINED FULLY , not a glance or a
 > 100-line view** ( the author 's 79deb7b ruling ) : every session starts
@@ -8,7 +8,41 @@
 
 read this first , then ` git log --oneline -12 ` to see where we are .
 
-## the 44th round 's tail ( the next session )
+## the 45th round 's tail ( the next session )
+
+- THE INSPECTION ( the 6080d24 " 4 failures " ask ) : ( 1 ) THE
+  REPRODUCTION -- the author 's per-iteration seeds decode to ONE campaign
+  ( seed 2078217661088 , st.seed = seed * 1000003 + i ) : iteration 6
+  fires [ai-converged] + [ai-converged-narrow] ( the s127 banner 's
+  DOCUMENTED lib bug -- opt/ai.hpp solve_forward 's non-sticky widening ,
+  kept failing on purpose , the sticky-hull fix shape spelled in the
+  banner -- the author 's call ) , iterations 11..41 fire
+  [s124-destroy-semantics-values] ( the 44th 's open tail -- the gdb pass
+  still owed : a real find or the mirror 's bug ) ; the 40-iter window on
+  the 6080d24 tree reproduces the exact report ( 2 + 48 fails ) . ( 2 )
+  THE RING HALT -- Windows-only : the author 's early-return hack stands
+  , the full suite runs CLEAN here ( the hack lifted locally : 13,977
+  checks / 0 fails ) -- the stall shape is the threaded seats ' sleep-poll
+  loops ( the 2M live-thread fifo + the two-ring interactive ) , the
+  ruling rides the author . ( 3 ) the upstream pair ec0a333 + 2eb2c9f
+  landed mid-session + merged ( the alignfix is a REAL UB fix ) .
+- THE s130 SEAT stands green : 0 inv2 fails over the 40-iter author
+  window + the 4x100-iter windows ( seeds 2 / 3 / 11 / 171717 ) + the
+  battery 18/0 + the strict clang-19 aggregate 0 warnings ; the ASAN
+  lane 's runtime restored ( the libclang-rt-19-dev deb + the symlink
+  spell -- see lessons ' tool section ) .
+- THE STREAM-SHIFT RULE re-confirmed empirically ( lessons ' entry ) : the
+  shared rng carries ACROSS iterations -- 1 iter = the old checks + the
+  seat 's own , 2 iters re-deal every later board ; the s124 fail SET
+  changes shape under every append ( 50 -> 23 on this tree ) -- the
+  known-kind analysis must ride the KINDS not the counts .
+- THE OPEN TAIL ( unchanged , the 46th 's ) : ( 1 ) THE s124 gdb pass (
+  the values mismatch -- the destruct-semantics interpreter vs the SSA
+  evaluation ) ; ( 2 ) THE MCS ruling ( the s126 banner ) ; ( 3 ) the
+  ai.hpp sticky-widening fix ( the s127 banner 's shape , the author 's
+  call ) ; ( 4 ) the ring halt on the author 's win box .
+
+## the 44th round 's tail ( paid )
 
 - THE MERGE : 403a90d -- the author batch ( c21dd28 the main copy +
   b064044 the opt-library backup commit + the 3-commit rework + the ask

@@ -11,6 +11,46 @@ title names the trap , the round tag names the session that hit it ,
 the body is the trap and the rule ( what to do next time ) . entries
 are never removed -- a trap 's value is its story , not its summary .
 
+THE SEED-DECODE REPRODUCTION SPELL ( the 45th session , the 4-failure
+inspection ) : a FUZZ FAIL line carries the PER-ITERATION seed ( st.seed
+= campaign_seed * 1000003 + i , the house derivation ) -- the reported
+seed itself names its campaign : solve ( seed - i ) % 1000003 == 0 over
+i < iters , the quotient IS the campaign seed , the remainder the
+iteration index . the author 's three seeds decoded to ONE campaign (
+2078217661088 : iteration 6 the ai-converged pair , iteration 36 the
+s124 kind ) , the 40-iter window reproduced the report bit-for-bit .
+THE RULE : before hunting a reported failure , DECODE the seed -- a
+reproducible one-window answer beats a blind rerun ; and the report 's
+counts r the TREE 's ( the stream shifts under every seat append -- the
+KINDS stay , the counts do not ) .
+
+THE CROSS-ITERATION STREAM SHIFT ( the 45th session , the appended-seat
+mechanics measured ) : the campaign 's mt19937_64 is ONE SHARED OBJECT
+-- fuzz_iteration draws it straight through , no per-iteration re-seed
+-- so a seat APPENDED at the end changes every LATER ITERATION 's boards
+( " the stream stays put " is about the seat ORDER , never the later
+draws ) . the measured proof : 1 iter = the old checks + the seat 's
+own 7 ; 2 iters re-deal everything after ( 34,143 vs 29,725 checks ,
+the fail set 50 -> 23 , the ai-converged board at iteration 6 never
+drawn ) . THE RULE : comparing fail COUNTS across tree states is
+meaningless -- compare the KINDS ( a documented kind stays documented ;
+a NEW kind on an appended tree is the only real signal ) ; a pinned
+reproduction rides the tree it was reported on .
+
+THE ASAN-RUNTIME / TMP-WIPE SPELL ( the 45th session , the tool lane )
+: the /tmp wipe takes the clang ASAN runtimes with it ( the lib dir
+under /tmp/clang19/root .../clang/19/lib is GONE , the linker 's
+cannot-find libclang_rt.asan ) . the deb : libclang-rt-19-dev_<the
+SAME version string as the clang lane>_amd64.deb from the apt.llvm.org
+bookworm pool , dpkg-deb -x into /tmp/clang19/root -- BUT the deb 's
+layout is lib/clang/19/lib/LINUX now , the linker wants
+lib/x86_64-pc-linux-gnu : the four symlinks ( asan / asan_cxx /
+asan_static / asan-preinit ) bridge it . gcc 's own -fsanitize=address
+works out of the box but its aggregate TU OOMs the small box AND gcc
+refuses clang 's -fexperimental-library / -ferror-limit ( -fmax-errors
+is the gcc spelling ) . THE RULE : after a box reset , probe the ASAN
+link on a 3-line TU BEFORE launching the 5-minute aggregate build .
+
 THE CRTP LYING-CAST TRAP ( the 44th session , the generic-rework round )
 : deriving from def_linear_analysis_generic_t<ANY_TYPE> makes the base
 cast ` this ` to THAT type -- a user adapter that rides the base over
@@ -23,6 +63,7 @@ the DERIVED ITSELF ( s129_direct_t : generic_t<s129_direct_t , v> ) --
 the self-type is not a style choice , it is the only cast that tells the
 truth ; a " generic home " alias is fine for TYPE comparisons , never
 for a base clause .
+
 
 THE STALE-BINARY HUNT TRAP ( the 44th session , the same round ) : a
 / tmp fuzz binary predates the LAST commit 's fixes -- the gdb hunt on

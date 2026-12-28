@@ -63,8 +63,9 @@ static void s58_base_kernels(fuzz_state_t &st) {
   std::printf("  [s58]\n");
   { // 58a. the inverse kernel : range_bijective_inv over its whole
     //      documented domain . the ids are < size or exactly - 1 (
-    //      the caller 's contract , the kernel does not guard a past
-    //      the end id ) .
+    //      the caller 's contract -- the 6080d24 kernel now GUARDS the
+    //      past-the-end ids ( skips them ) , the junk + the two-arg
+    //      boards r s130 's ) .
     { // the bijective face : a random permutation of 0..n-1 , the
       // inverse must invert it BOTH ways ( inv[perm[i]] == i for
       // every i , perm[inv[j]] == j for every j ) .
