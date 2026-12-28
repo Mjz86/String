@@ -176,7 +176,7 @@ MJZ_CX_FN uintlen_t resolve_parallel_copies(uintlen_t pair_count,
     if (temp_edge != uintlen_t(-1)) {
       const auto &[op_index, src_var, dest_var] =
           assignment_graph.sorted_src_dest_pairs[temp_edge];
-      emit_move(edge_id_t<version_v>{op_index, temp, dest_var},
+      emit_move(edge_id_t<version_v>{op_index, src_var, dest_var},
                 total_emit_count++);
     } else {
       emit_move(edge_id_t<version_v>{uintlen_t(-1), head_var, temp},
