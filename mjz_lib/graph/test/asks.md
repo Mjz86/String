@@ -5107,3 +5107,120 @@ neg_neg + affine_collapse == 2 ) , usage_algcomp.hpp 's seat .
   the fixed 0 fails ; the ring suite 13,977 / 0 fails with the hack
   lifted ; THE SPLIT BATTERY 15/0 ( the aggregate TU OOMs this 7-GB
   box , the per-suite drivers the cure ) .
+
+## THE 47TH SESSION ( 2026-12-28 -- the new-components round , the elision round )
+
+- THE ASKS ( the author 's rapid batch , all mid-session ) : ( 1e283af )
+  " add new fuzz and doc to new components " -- the rework itself : the
+  ssa_destruct.hpp temp-elision resolve_parallel_copies + destroy_ssa_generic
+  + make_rotate_index_view in base.hpp ; ( 4b03c71 + 87be816 + 9810df9 )
+  his own three-fix chain converging on the same compile + logic cures ;
+  ( 0fbfc2d + b689f81 ) " for all the new funcs like destroy_ssa_generic add
+  new fuzz and doc to new components , also fuzz the new elision as a
+  requierment , i think this is at the theoretical limit of phi minimal copy
+  without graph coloring , is it " -- THE THEORY QUESTION .
+- THE THEORY ANSWER ( " is it " -- YES , with the model boundaries named ) :
+  the claim -- the elided resolver is at the theoretical limit of phi
+  minimal copy without graph coloring -- is CORRECT . the floor argument :
+  ( 1 ) every non-self pair needs >= 1 move ( each distinct dst must be
+  written its final value -- a move writes one dst , the dsts are
+  distinct by the phi-slot contract ) ; ( 2 ) every WAY-OUT-FREE k-cycle
+  forces +1 ( the scratch argument : a cyclic permutation with no
+  out-of-cycle escapee cannot serialize in k moves -- the last read of
+  some member survives past its own slot 's write , so a location
+  outside the cycle 's written set must park it -- either a minted temp
+  ( the classic save move ) or an EXISTING out-of-cycle dst ( the
+  escape pair -- no extra move , it was going to be written anyway ) ) ;
+  ( 3 ) the scheme hits the floor exactly : moves == the non-self pairs
+  + the way-out-free cycles ( the minted count ) -- VERIFIED empirically
+  : the move-count law held on 500,000 random boards + the battery 's
+  2000-board sweep , the naive-parallel-model differential 0 fails .
+  THE STRUCTURAL FACT that makes it sound : the dst-uniqueness ( the
+  lib 's own debug assert ) forces every >= 2 scc of the assignment
+  graph to be exactly a SIMPLE CYCLE ( one in-edge per member ) -- so
+  the head rotation ( make_rotate_index_view ) preserves the chain 's
+  relative order and any way-out member is a legal head . THE MODEL
+  BOUNDARIES ( the honest caveats ) : ( a ) the move model -- one dst
+  per move -- an ISA xchg-style double-write could beat it on pure
+  swaps ( outside the model ) ; ( b ) the locations are FIXED -- the
+  only route BELOW the floor is coalescing ( two phis sharing one
+  location = the interference graph coloring the author excludes ) ;
+  ( c ) the floor rides the dst-uniqueness contract ( the phi-slot
+  semantics ) .
+- THE DRAFT 'S FIVE BUGS ( his ask round-tripped through the fixes -- three
+  his own arrivals cured , two this session ) : ( 1 ) the save emission
+  emitted { temp , dest } ( x <- x ) instead of the verbatim escape pair
+  ( his 4b03c71 -- the same one-token cure ) ; ( 2 ) the basic_index_range_t
+  range-for ( his 87be816 's .iota ( ) ) ; ( 3 ) the transform-of-a-view
+  pipe ( his 87be816 's begin-plus-difference lambda ) ; ( 4 ) THE
+  CYCLE_INDEX TABLE -- the build mapped member -> its POSITION in the
+  members layout while the way-out search asked member -> its SCC ROW (
+  the wrong table answered -- a false way-out on in-cycle dests , a
+  skipped real escape ) -- fixed : the member -> its row build ; ( 5 )
+  THE NODE-VS-VAR LEAK -- the way-out dest was captured as the raw
+  assignment-graph NODE id and leaked into the emitted moves + broke the
+  restore skip ( caught by the 500k-board probe : one mismatch in 50k ,
+  the restore read " location 1 " -- a node id -- instead of the escape
+  slot ) -- his 9810df9 cured it his way ( temp = dest_var from the
+  verbatim triple ) .
+- THE FUZZ + DOC ( the ask ) : s131_elision_family.hpp -- the three new
+  components ( the rotate view 's math mirror , THE ELISION differential
+  + the move-count law + the coverage stat , destroy_ssa_generic 's
+  classification mirror + the resolution-set equivalence ) ; the
+  battery 's elision arms ( the pinned board + the 2000-board
+  differential + the no-way-out classic pin ) ; the classic-model seats
+  re-cut for the -1 tell ( s57 's greedy way-out model + the src check ,
+  s25 's elision-slot liveness exemption , s68 's saved-value replay +
+  discipline , the s124 census + the copy-stream elision faces , the
+  ssa_pipeline destroy ( ) tell + the save-before-read checks ) ; the
+  docs : algo.json 's three new/re-cut entries ( the lint 0 over 803 ) +
+  TESTS + lessons .
+- THE LATE ARRIVAL ( 1f6f1af , mid-gate ) : his own re-cut of the way-out
+  check -- the cycle_index table REPLACED by an inline positional test
+  ( the right idea : the internal edge is the row successor , no table
+  needed ) -- but the expected internal dst was indexed by the CANDIDATE
+  counter instead of the member 's row position : a pure swap drew a
+  FALSE elision ( the internal edge accepted as the way-out , the value
+  lost ) -- the 500k probe caught it at 1-in-200k . THE FIX ( his shape
+  , the positional index ) : the member at row position k skips the
+  candidate whose dest == rcycle [ ( k + 1 ) % count ] -- the probe
+  500k / 0 + the pinned board exact after .
+- THE GATES : the destruct battery suite PASSED ( the elision arms + the
+  round trips green under the debug + bounds lanes ) ; the campaign
+  windows on the FINAL tree : the author 's 40-iter window 699,141
+  checks / 0 fails + the seed-171717 100-iter window 1,732,042 / 0 ;
+  the 500k-board probe 0 fails ( the naive parallel model + the
+  move-count law ) + the pinned board exact .
+
+- THE MEASUREMENT ASKS ( 53aa462 + ce7a37c ) : " try to see how many
+  temps this actually reduces " + " id 60 % a good number ? " -- THE
+  ANSWER , three corpora : ( A ) the abstract resolver domain ( the
+  random injective-dst boards , 200k ) : 41,750 cycles , 60.0 % elide (
+  25,048 temps + 25,048 save moves saved ) -- THE CEILING RATE ; ( B )
+  the strict-SSA phi-lowering domain ( the harness programs , 4,000 ) :
+  ZERO cycles -- STRUCTURALLY never ( the cross-var reaching defs
+  cannot make a phi slot read another phi slot of the same set , and
+  the same-var self-operand drops as a self copy ) -- the classic
+  resolver never minted a temp here either , the elision is
+  costless-but-unused in the lib 's own pipeline ; ( C ) the
+  non-strict / coalescing shapes ( the same-block phi-slot operands ,
+  4,000 ) : 312 cycles , 11.9 % elide . SO : 60 % is " good " as the
+  abstract-domain rate -- the practical reading : when a cycle WITH an
+  escape exists the elision is a free win ( one move + one location
+  saved , never a cost ) , the strict pipeline draws no cycles at all
+  , and the swap-heavy coalescing clients save ~12 % of their temps .
+  The elision is a pure Pareto improvement ( no extra moves , no extra
+  locations , no behavior change on the acyclic sets ) .
+- THE REFINED QUESTION ( 4c239da ) : " id 60 % a good number ? or 12 ,
+  or 0 ? " -- THE ANSWER : all three are real , one per corpus -- the
+  number to CLAIM is the one for the client 's own domain . the strict
+  rename pipeline ( the lib 's own destroy_ssa consumer ) : 0 ( the
+  cycles never form -- but the classic minted nothing there either ,
+  the elision is a free no-op ) . the coalescing / swap clients ( the
+  non-strict faces , the register-allocator-style uses ) : ~12 % of
+  the cycles elide ( a temp + a move each ) . the abstract resolver
+  domain ( the API contract 's own fuzz corpus ) : 60 % -- the
+  ceiling . THE ONE-LINE VERDICT : the elision never costs anything
+  and pays one move + one temp per escape-bearing cycle -- the
+  60 / 12 / 0 are the SAME improvement measured on three corpora , not
+  three different qualities .

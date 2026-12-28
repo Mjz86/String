@@ -457,6 +457,10 @@ struct pi_func_t {
     // minted temp : the locations of the cycle it breaks ) .
     std::vector<std::vector<uintlen_t>> temp_cycles{};
     std::vector<std::array<uintlen_t, 2>> temp_ids{};
+    // the ELIDED cycles ( the -1 tell ) : one row per elision -- the
+    // edge , the cycle 's members , the elision slot ( the out-of-
+    // cycle dst the saves/restores ride instead of a minted temp ) .
+    std::vector<std::array<uintlen_t, 3>> elisions{};
     const uintlen_t first_temp = source_count * 2 + phis_f.edge_count();
     auto [copy_count_ret, temps_ret] = destroy_ssa<pi_version_v>(
         succs_f, preds_f, succ_to_pred, phis_f,
@@ -480,13 +484,36 @@ struct pi_func_t {
         },
         /*temp_callback*/
         [&](bi_edge_id_t<pi_version_v> edge, auto &&cycle_locations,
-            uintlen_t) noexcept -> uintlen_t {
+            uintlen_t sequence) noexcept -> uintlen_t {
           // the body compiles for EVERY range face : the requires check
           // instantiates it with the dummy iota view too , and the
           // iterator-pair ctor chokes on the iota iterators ( libstdc++ )
-          temp_cycles.emplace_back();
+          std::vector<uintlen_t> members{};
           for (uintlen_t v : cycle_locations)
-            temp_cycles.back().push_back(v);
+            members.push_back(v);
+          if (sequence == uintlen_t(-1)) {
+            // THE ELISION TELL : no mint -- the cycle 's head value
+            // escapes to an out-of-cycle dst ( the elision slot ) .
+            // the head is the rotated first member ; the slot is the
+            // head 's pair whose dst is NOT a cycle member .
+            std::vector<std::pair<uintlen_t, uintlen_t>> pairs{};
+            for (uintlen_t phi : phis_f.index_range()[size_t(edge.to)])
+              pairs.push_back(
+                  {source_count + phi, phi_operand_of(phi, edge.pred_index)});
+            uintlen_t slot = uintlen_t(-1);
+            for (const auto &[p_dst, p_src] : pairs) {
+              bool dst_member = false;
+              for (uintlen_t m : members)
+                dst_member = dst_member || m == p_dst;
+              if (members[size_t(0)] == p_src && !dst_member) {
+                slot = p_dst;
+                break;
+              }
+            }
+            elisions.push_back({edge.succ_index, members[size_t(0)], slot});
+            return uintlen_t(0);
+          }
+          temp_cycles.push_back(std::move(members));
           // the client 's mint : the old kernel id space , reproduced
           // ( sequential from the first free slot ) .
           const uintlen_t temp_id = first_temp + uintlen_t(temp_ids.size());
@@ -562,8 +589,27 @@ struct pi_func_t {
         asserts(asserts.assume_rn, in_row);
         const uintlen_t operand = phi_operand_of(phi, pred_edge);
         asserts(asserts.assume_rn, dst == source_count + phi || is_temp(dst));
+        // the elision face : the restore may read THE ELISION SLOT ( an
+        // out-of-cycle phi slot doubling as the save ) instead of a
+        // minted temp -- the row 's phi must still read the elided
+        // cycle 's head , and the save row must precede it .
+        uintlen_t elision_head = uintlen_t(-2);
+        for (const auto &el : elisions)
+          if (el[0] == succ_edge && el[2] == src)
+            elision_head = el[1];
+        const bool reads_elision = elision_head != uintlen_t(-2);
         asserts(asserts.assume_rn,
-                src == operand || src == uintlen_t(-1) || is_temp(src));
+                src == operand || src == uintlen_t(-1) || is_temp(src) ||
+                    (reads_elision && elision_head == operand));
+        if (reads_elision && src != operand) {
+          bool save_seen = false;
+          for (const auto &s : copies)
+            if (s[2] == succ_edge && s[0] == src && s[8] < sequence) {
+              save_seen = true;
+              break;
+            }
+          asserts(asserts.assume_rn, save_seen);
+        }
         if (is_temp(dst))
           asserts(asserts.assume_rn, !is_temp(src));
         if (is_temp(src))

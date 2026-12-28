@@ -487,6 +487,7 @@ SOFTWARE.
 #include "graph_fuzz/ssa/s99_linear_analysis.hpp"
 #include "graph_fuzz/ssa_debug/s43_debug_remap.hpp"
 #include "graph_fuzz/ssa_destruct/s07_destruct_semantics.hpp"
+#include "graph_fuzz/ssa_destruct/s131_elision_family.hpp"
 #include "graph_fuzz/ssa_destruct/s57_parallel_copies.hpp"
 #include "graph_fuzz/ssa_opt/s08_constant_propagation.hpp"
 #include "graph_fuzz/ssa_opt/s09_dead_code_elimination.hpp"
@@ -522,6 +523,7 @@ static void fuzz_iteration(std::mt19937_64 &rng, uint64_t seed) {
   s05_phi_operand_correspondence(st);
   s06_uninitialized_reads(st);
   s07_destruct_semantics(st);
+  s131_elision_family(st);
   s08_constant_propagation(st);
   s09_dead_code_elimination(st);
   auto ranges_s10 = s10a_live_range_scan(st);

@@ -27,7 +27,7 @@ round ( scripts/gen_tests_md.py ) .
 - `lca_test.hpp` -- opt/lca.hpp ( the O ( 1 ) LCA / least-common-dominator seats : the all-pairs matrix , the multi-root + unreachable none seats , the junk decode , the cycle , the empty , the dominator integration )
 - `opt_kernels_test.hpp` -- opt/* ( the kernel KATs )
 - `scc_order_probe.hpp` -- scc.hpp ( the order contract )
-- `ssa_destruct_test.hpp` -- ssa_destruct.hpp
+- `ssa_destruct_test.hpp` -- ssa_destruct.hpp ( THE ELISION ROUND : the four direct resolver calls carry the 6th view callback + THE ELISION ARMS -- the pinned board ( the {4,6} cycle , 4 's value escaping to 2 : one elision , zero mints , 5 moves where the classic pays 6 , the exact move list ) + the 2000-board LCG differential ( the injective-dst boards vs the naive parallel model + the move-count law + both classes fire ) + the no-way-out swap stays classic ( the mint fires , 3 moves ) )
 - `ssa_unpack_test.hpp` -- ssa.hpp / idf.hpp / ssa_destruct.hpp ( the unpack / dummy-phi round : the one-arg phis at non-IDF homes through placement + rename + uninit + destruct + semantics + the pre-split gate )
 - `ssa_opt_test.hpp` -- ssa_opt.hpp
 - `ssa_test.hpp` -- ssa.hpp / dom.hpp
@@ -120,7 +120,8 @@ round ( scripts/gen_tests_md.py ) .
 - `s54` -- `graph_fuzz/distances/s54_distances_family.hpp` -- algo.hpp, csr.hpp, opt/distances.hpp
 - `s55` -- `graph_fuzz/rmas/s55_rmas_family.hpp` -- algo.hpp, csr.hpp, opt/rmas.hpp, scc.hpp
 - `s56` -- `graph_fuzz/ssa/s56_rename_tables.hpp` -- algo.hpp, csr.hpp, dom.hpp
-- `s57` -- `graph_fuzz/ssa_destruct/s57_parallel_copies.hpp` -- algo.hpp, csr.hpp, ssa_destruct.hpp
+- `s57` -- `graph_fuzz/ssa_destruct/s57_parallel_copies.hpp` -- algo.hpp, csr.hpp, ssa_destruct.hpp ( THE ELISION RE-CUT : the greedy reference now models the way-out -- the elided cycle resolves whole , no temp -- + the pair-src check accepts the elision slot + the -1 tell callback )
+- `s131` -- `graph_fuzz/ssa_destruct/s131_elision_family.hpp` -- THE NEW-COMPONENTS ROUND ( the author 's 1e283af rework + the 0fbfc2d / b689f81 ask : " for all the new funcs like destroy_ssa_generic add new fuzz and doc to new components , also fuzz the new elision as a requierment " ) -- s131a make_rotate_index_view ( the rotation math vs the materialized mirror over every middle + the count-multiple identities + the degenerates , the sized + random-access static pins , the constexpr identity round-trips ) ; s131b THE TEMP ELISION ( the ask 's requirement : resolve_parallel_copies over the random injective-dst boards -- the contract the lib 's own debug assert states -- vs the NAIVE PARALLEL MODEL replayed over the emitted stream + THE MOVE-COUNT LAW : moves == the non-self pairs + the minted temps -- the theoretical floor , the author 's " minimal phi copy without graph coloring " claim , verified per board -- + the coverage stat : both the elided and the minted boards fire ) ; s131c destroy_ssa_generic ( the edge classification -- the critical / the phi-less flags -- vs the definitional mirror over the live program tables + the resolution-set equivalence : the phi-bearing edges of the generic walk are exactly the edges whose copy rows exist under destroy_ssa )
 - `s58` -- `graph_fuzz/base/s58_base_kernels.hpp` -- base.hpp
 - `s59` -- `graph_fuzz/degenerate/s59_degenerate_family.hpp` -- algo.hpp, bdeps_query.hpp, opt/biconnect.hpp, csr.hpp, opt/cut.hpp, deps_query.hpp, opt/distances.hpp, opt/euler.hpp, opt/flow.hpp, opt/matching.hpp, opt/mst.hpp, rdeps_query.hpp, opt/rmas.hpp, udeps_query.hpp
 - `s60` -- `graph_fuzz/reach/s60_reach_cascade.hpp` -- reach.hpp

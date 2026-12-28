@@ -11,6 +11,37 @@ title names the trap , the round tag names the session that hit it ,
 the body is the trap and the rule ( what to do next time ) . entries
 are never removed -- a trap 's value is its story , not its summary .
 
+THE WAY-OUT POSITION FACT ( the 47th session , the temp-elision round )
+: the dst-uniqueness ( the lib 's own debug assert -- each location
+written by at most one pair ) forces every >= 2 scc of the assignment
+graph to be EXACTLY A SIMPLE CYCLE -- one in-edge per member -- and in
+the scc row order ( the dfs visit order ) each member 's ONE in-cycle
+edge writes the NEXT ROW MEMBER ( wrapping ) . THAT is why the head
+rotation is sound ( a rotation preserves the chain 's relative order )
+and why the way-out test needs NO side table : the internal edge is
+recognized POSITIONALLY ( the member at row position k skips the
+candidate whose dest == rcycle [ ( k + 1 ) % count ] ) . THE TRAP THE
+AUTHOR 'S 1f6f1af DRAFT HIT : indexing the expected internal dst by
+the CANDIDATE counter ( next_i per edge ) instead of the MEMBER 's row
+position -- a pure swap { a <- b , b <- a } drew a FALSE elision ( the
+internal edge accepted as the way-out , the value lost , 2 moves for
+a swap that needs 3 ) . THE RULE : the way-out check rides the member
+' s position in the row ( fixed per member ) , never the candidate
+counter ; and the 500k-board differential ( the naive parallel model
++ the move-count law ) is the gate -- the misalignment drew 1 mismatch
+in 200k boards on the FIRST run .
+
+THE VEXING-PARSE PAIR ( the 47th session , the battery arm ) :
+` std::vector < T > v ( size_t ( n ) ) ; ` declares a FUNCTION when the
+parser can read the parenthesized cast as a parameter declaration ( T
+( name ) is a legal parameter form ) -- and the naive brace cure
+` v { size_t ( n ) } ` is the INITIALIZER-LIST trap for vector ( ONE
+element holding the value n , not n elements -- the bounds lane
+aborts at v [ 1 ] ) . THE SPELL : the double-paren form
+` std::vector < T > v ( ( size_t ( n ) ) ) ; ` . THE RULE : a
+single-argument sized vector declaration ALWAYS earns the extra parens
+.
+
 THE SEED-DECODE REPRODUCTION SPELL ( the 45th session , the 4-failure
 inspection ) : a FUZZ FAIL line carries the PER-ITERATION seed ( st.seed
 = campaign_seed * 1000003 + i , the house derivation ) -- the reported

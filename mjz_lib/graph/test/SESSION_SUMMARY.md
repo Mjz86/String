@@ -1,3 +1,51 @@
+# SESSION_SUMMARY -- THE FORTY-SEVENTH SESSION ( 2026-12-28 , fix branch )
+
+the ask ( the author 's 1e283af rework + the 0fbfc2d / b689f81 question
+batch : " for all the new funcs like destroy_ssa_generic add new fuzz
+and doc to new components , also fuzz the new elision as a requierment ,
+i think this is at the theoretical limit of phi minimal copy without
+graph coloring , is it " ) :
+
+( 1 ) THE THEORY ANSWER -- YES ( the move-count floor argument + the
+empirical law ) : every non-self pair costs >= 1 move , every
+way-out-free cycle forces + 1 ( the scratch argument ) , the elided
+resolver hits exactly moves == non-self pairs + way-out-free cycles --
+verified on 500k random boards + the battery 's 2000-board sweep ( the
+naive-parallel differential + the move-count law , 0 fails ) . THE
+STRUCTURAL FACT : the dst-uniqueness forces every >= 2 scc to a simple
+cycle -- the head rotation is sound . THE BOUNDARIES : the move model
+( no xchg double-writes ) , the fixed locations ( coalescing = the
+graph coloring route excluded ) , the dst-uniqueness contract .
+
+( 2 ) THE DRAFT 'S FIVE BUGS ( three cured by his own 4b03c71 /
+87be816 / 9810df9 chain , two this session -- the cycle_index
+member->row table + the node-vs-var temp leak the 500k probe caught )
+.
+
+( 3 ) THE NEW FUZZ ( the ask 's requirement ) : s131_elision_family.hpp
+( the rotate view mirror + THE ELISION differential + the move-count
+law + destroy_ssa_generic 's classification + resolution-set
+equivalence ) , the battery 's elision arms ( the pinned board + the
+2000-board differential + the classic no-way-out pin ) , the five
+classic-model seats re-cut for the -1 tell ( s57 's greedy way-out ,
+s25 's liveness exemption , s68 's saved-value replay , the s124
+census + copy faces , the pipeline destroy ( ) tell ) .
+
+( 4 ) THE DOCS : algo.json 's three new / re-cut entries ( the lint 0
+over 803 ) + TESTS + lessons + asks .
+
+( 5 ) THE MEASUREMENT ( the 53aa462 ask ) : the three corpora -- the
+abstract resolver domain 60.0 % of the cycles elide ( 25,048 of 41,750
+over 200k boards ) ; the strict-SSA phi-lowering domain ZERO cycles (
+structurally never -- the classic never minted there either ) ; the
+non-strict coalescing shapes 11.9 % -- the same improvement measured
+on three corpora , a pure Pareto win ( one move + one temp per
+escape-bearing cycle , never a cost ) .
+
+( 6 ) THE GATES : the destruct battery suite PASSED ; the author 's
+40-iter window 699,141 / 0 fails + the seed-171717 100-iter window
+1,732,042 / 0 ; the 500k-board probe 0 fails + the pinned board exact .
+
 # SESSION_SUMMARY -- THE FORTY-SIXTH SESSION ( 2026-12-28 , fix branch )
 
 the ask ( the author 's 816664d arrival , " fix thoese fuzz fails i

@@ -128,6 +128,54 @@ static void s57_parallel_copies(fuzz_state_t &st) {
             break;
           }
           if (!progress && !work.empty()) {
+            // the cycle from work [ 0 ] : the member chain . the
+            // ELISION test -- some member 's value escapes to an
+            // out-of-cycle dst ( a real pair reads it + writes outside
+            // the cycle ) : the escape pair doubles as the save , NO
+            // temp , the cycle resolves whole ( the counter tallies
+            // nothing for the plain pairs ) .
+            std::vector<uintlen_t> members{work[size_t(0)].first};
+            pair_t<uintlen_t, uintlen_t> cur = work[size_t(0)];
+            for (;;) {
+              const uintlen_t src = cur.second;
+              if (src == fuzz_none_v)
+                break;
+              bool closed = false;
+              for (uintlen_t m : members)
+                closed = closed || m == src;
+              if (closed)
+                break;
+              uintlen_t j = uintlen_t(-1);
+              for (uintlen_t q = 0; q < work.size(); ++q)
+                if (work[size_t(q)].first == src) {
+                  j = q;
+                  break;
+                }
+              if (j == uintlen_t(-1))
+                break;
+              members.push_back(src);
+              cur = work[size_t(j)];
+            }
+            bool way_out = false;
+            for (const auto &pc : pcs) {
+              bool reads_member = false, dst_member = false;
+              for (uintlen_t m : members) {
+                reads_member = reads_member || pc.second == m;
+                dst_member = dst_member || pc.first == m;
+              }
+              way_out = way_out || (reads_member && !dst_member &&
+                                    pc.second != fuzz_none_v);
+            }
+            if (way_out) {
+              for (uintlen_t q = work.size(); q-- > 0;) {
+                bool in_cycle = false;
+                for (uintlen_t m : members)
+                  in_cycle = in_cycle || work[size_t(q)].first == m;
+                if (in_cycle)
+                  work.erase(work.begin() + std::ptrdiff_t(q));
+              }
+              continue;
+            }
             work[0].second = 10000 + gst.temps++; // the break 's temp
           }
         }
@@ -161,7 +209,8 @@ static void s57_parallel_copies(fuzz_state_t &st) {
             got_moves.push_back(move_rec_t{arc.to, arc.from, arc.index, seq});
             if (arc.from == fuzz_none_v)
               ++got_zeros;
-          });
+          },
+          [](auto &&) noexcept {});
       for (const auto &pc : pcs)
         got_self +=
             uintlen_t(pc.first == pc.second && pc.second != fuzz_none_v);
@@ -196,7 +245,17 @@ static void s57_parallel_copies(fuzz_state_t &st) {
           }
           if (mv.pair_i >= pcs.size() || mv.dst != pcs[mv.pair_i].first)
             fail("pcopy-pair-dst", seed);
+          // the elision face : the restore may read THE ELISION SLOT (
+          // an out-of-cycle dst of a pair reading the same member this
+          // row 's pair reads -- the escape pair doubles as the save ) .
+          bool reads_elision = false;
           if (mv.src != pcs[mv.pair_i].second && !from_temp)
+            for (const auto &pc : pcs)
+              reads_elision = reads_elision ||
+                              (pc.first == mv.src &&
+                               pc.second == pcs[size_t(mv.pair_i)].second &&
+                               pc.second != fuzz_none_v);
+          if (mv.src != pcs[mv.pair_i].second && !from_temp && !reads_elision)
             fail("pcopy-pair-src", seed);
           const bool self = pcs[mv.pair_i].first == pcs[mv.pair_i].second &&
                             pcs[mv.pair_i].second != fuzz_none_v;
@@ -559,6 +618,9 @@ static void s57_parallel_copies(fuzz_state_t &st) {
       std::vector<std::array<uintlen_t, 3>> removed{};
       std::vector<std::array<uintlen_t, 2>> temps{}; // ( id , succ_edge )
       std::vector<std::vector<uintlen_t>> temp_cycles{};
+      // the elided cycles ( the -1 tell ) : { the edge , the head , the
+      // elision slot } -- no mint , the saves/restores ride the slot .
+      std::vector<std::array<uintlen_t, 3>> elisions{};
       const uintlen_t first_temp = source_count * 2 + phi_total;
       auto [copy_count_ret, temps_ret] = destroy_ssa<pi_version_v>(
           succs_f, preds_f, bij, phis_f,
@@ -582,10 +644,31 @@ static void s57_parallel_copies(fuzz_state_t &st) {
           },
           /*temp_callback*/
           [&](bi_edge_id_t<pi_version_v> edge, auto &&cycle_locations,
-              uintlen_t) noexcept -> uintlen_t {
-            temp_cycles.emplace_back();
+              uintlen_t sequence) noexcept -> uintlen_t {
+            std::vector<uintlen_t> members{};
             for (uintlen_t v : cycle_locations)
-              temp_cycles.back().push_back(v);
+              members.push_back(v);
+            if (sequence == fuzz_none_v) {
+              // THE ELISION TELL : no mint -- the head 's value escapes
+              // to an out-of-cycle dst ( the elision slot ) .
+              uintlen_t slot = fuzz_none_v;
+              for (uintlen_t phi : phis_f.index_range()[size_t(edge.to)]) {
+                const uintlen_t op = operand_of(phi, edge.pred_index);
+                if (op != members[size_t(0)] || op == fuzz_none_v)
+                  continue;
+                const uintlen_t dst = source_count + phi;
+                bool dst_member = false;
+                for (uintlen_t m : members)
+                  dst_member = dst_member || m == dst;
+                if (!dst_member) {
+                  slot = dst;
+                  break;
+                }
+              }
+              elisions.push_back({edge.succ_index, members[size_t(0)], slot});
+              return uintlen_t(0);
+            }
+            temp_cycles.push_back(std::move(members));
             // the client 's mint : the old kernel id space ,
             // sequential from the first free slot .
             const uintlen_t temp_id = first_temp + uintlen_t(temps.size());
@@ -658,8 +741,29 @@ static void s57_parallel_copies(fuzz_state_t &st) {
           const uintlen_t op = operand_of(r.phi, r.pred_edge);
           if (r.dst != source_count + r.phi && !is_temp(r.dst))
             fail("destroy-dst", seed);
-          if (r.src != op && r.src != fuzz_none_v && !is_temp(r.src))
+          // the elision face : the restore may read THE ELISION SLOT (
+          // an out-of-cycle phi slot doubling as the save ) -- the row
+          // 's phi must still read the elided cycle 's head + the save
+          // row must precede it .
+          uintlen_t elision_head = uintlen_t(-2);
+          for (const auto &el : elisions)
+            if (el[0] == r.succ_edge && el[2] == r.src)
+              elision_head = el[1];
+          const bool reads_elision = elision_head != uintlen_t(-2);
+          if (r.src != op && r.src != fuzz_none_v && !is_temp(r.src) &&
+              !(reads_elision && elision_head == op))
             fail("destroy-src", seed);
+          if (reads_elision && r.src != op) {
+            bool save_seen = false;
+            for (const auto &s : copies)
+              if (s.succ_edge == r.succ_edge && s.dst == r.src &&
+                  s.seq < r.seq) {
+                save_seen = true;
+                break;
+              }
+            if (!save_seen)
+              fail("destroy-elision-save", seed);
+          }
           if (is_temp(r.src)) {
             if (r.dst != source_count + r.phi)
               fail("destroy-restore-face", seed);

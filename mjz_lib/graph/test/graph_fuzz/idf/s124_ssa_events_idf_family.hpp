@@ -1319,6 +1319,9 @@ static void s124_ssa_events_idf_family(fuzz_state_t &st) {
       std::vector<std::array<uintlen_t, 9>> copies{};
       std::vector<std::vector<uintlen_t>> temp_cycles{};
       std::vector<uintlen_t> temp_edges{};
+      // the elided cycles ( the -1 tell ) : { the edge , the head , the
+      // elision slot } -- no mint , the saves/restores ride the slot .
+      std::vector<std::array<uintlen_t, 3>> elisions{};
       std::vector<std::array<uintlen_t, 3>> removed{};
       const uintlen_t first_temp = f.source_count * 2 + f.phis_f.edge_count();
       const auto [copy_ret, temp_ret] = destroy_ssa<pi_version_v>(
@@ -1343,10 +1346,31 @@ static void s124_ssa_events_idf_family(fuzz_state_t &st) {
           },
           /* temp_callback */
           [&](bi_edge_id_t<pi_version_v> edge, auto &&cycle_locations,
-              uintlen_t) noexcept -> uintlen_t {
-            temp_cycles.emplace_back();
+              uintlen_t sequence) noexcept -> uintlen_t {
+            std::vector<uintlen_t> members{};
             for (uintlen_t v : cycle_locations)
-              temp_cycles.back().push_back(v);
+              members.push_back(v);
+            if (sequence == uintlen_t(-1)) {
+              // THE ELISION TELL : no mint -- the head 's value escapes
+              // to an out-of-cycle dst ( the elision slot ) .
+              uintlen_t slot = uintlen_t(-1);
+              for (uintlen_t phi : f.phis_f.index_range()[size_t(edge.to)]) {
+                const uintlen_t op = f.phi_operand_of(phi, edge.pred_index);
+                if (op != members[size_t(0)])
+                  continue;
+                const uintlen_t dst = f.source_count + phi;
+                bool dst_member = false;
+                for (uintlen_t m : members)
+                  dst_member = dst_member || m == dst;
+                if (!dst_member) {
+                  slot = dst;
+                  break;
+                }
+              }
+              elisions.push_back({edge.succ_index, members[size_t(0)], slot});
+              return uintlen_t(0);
+            }
+            temp_cycles.push_back(std::move(members));
             const uintlen_t temp_id = first_temp + uintlen_t(temp_edges.size());
             temp_edges.push_back(edge.succ_index);
             return temp_id;
@@ -1409,8 +1433,27 @@ static void s124_ssa_events_idf_family(fuzz_state_t &st) {
           if (r[0] != f.source_count + r[6] && !is_temp(r[0]))
             fail("s124-destroy-copy-dst", seed);
           const uintlen_t operand = f.phi_operand_of(r[6], r[3]);
-          if (r[1] != operand && r[1] != uintlen_t(-1) && !is_temp(r[1]))
+          // the elision face : the restore may read THE ELISION SLOT
+          // ( an out-of-cycle phi slot doubling as the save ) -- the
+          // row 's phi must still read the elided cycle 's head and
+          // the save row must precede it .
+          uintlen_t elision_head = uintlen_t(-2);
+          for (const auto &el : elisions)
+            if (el[0] == r[2] && el[2] == r[1])
+              elision_head = el[1];
+          if (r[1] != operand && r[1] != uintlen_t(-1) && !is_temp(r[1]) &&
+              !(elision_head != uintlen_t(-2) && elision_head == operand))
             fail("s124-destroy-copy-src", seed);
+          if (elision_head != uintlen_t(-2) && r[1] != operand) {
+            bool save_seen = false;
+            for (const auto &s : copies)
+              if (s[2] == r[2] && s[0] == r[1] && s[8] < r[8]) {
+                save_seen = true;
+                break;
+              }
+            if (!save_seen)
+              fail("s124-destroy-copy-elision-save", seed);
+          }
           if (is_temp(r[0]) && is_temp(r[1]))
             fail("s124-destroy-copy-both-temps", seed);
           if (is_temp(r[1]) && r[0] != f.source_count + r[6])
@@ -1421,7 +1464,8 @@ static void s124_ssa_events_idf_family(fuzz_state_t &st) {
         g_checks++;
       }
       { // the temps : minted sequentially , each on a real succ edge ,
-        // each rode a real cycle ( >= 2 locations )
+        // each rode a real cycle ( >= 2 locations ) -- the ELIDED cycles
+        // mint nothing ( the -1 tell ) : the slot IS the temp
         if (uintlen_t(temp_edges.size()) != temp_ret)
           fail("s124-destroy-temp-count", seed);
         for (uintlen_t i = 0; i < temp_edges.size(); ++i) {
@@ -1429,6 +1473,18 @@ static void s124_ssa_events_idf_family(fuzz_state_t &st) {
             fail("s124-destroy-temp-edge", seed);
           if (temp_cycles[size_t(i)].size() < 2)
             fail("s124-destroy-temp-cycle", seed);
+        }
+        for (const auto &el : elisions) {
+          if (el[0] >= f.succs_f.edge_count())
+            fail("s124-destroy-elision-edge", seed);
+          if (el[2] == uintlen_t(-1))
+            fail("s124-destroy-elision-slot", seed);
+          bool slot_is_phi = false;
+          for (uintlen_t block : f.phis_f.node_index_range())
+            for (uintlen_t phi : f.phis_f.index_range()[size_t(block)])
+              slot_is_phi = slot_is_phi || el[2] == f.source_count + phi;
+          if (!slot_is_phi)
+            fail("s124-destroy-elision-slot-kind", seed);
         }
         g_checks++;
       }

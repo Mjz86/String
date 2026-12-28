@@ -331,7 +331,8 @@ static bool run_resolver_tests() {
         [](auto &&) noexcept { return uintlen_t(100); },
         [&](edge_id_t<pi_version_v> arc, uintlen_t) noexcept {
           moves.push_back(pair_t<uintlen_t, uintlen_t>{arc.to, arc.from});
-        });
+        },
+        [](auto &&) noexcept {});
     MJZ_TEST_SSA_DESTRUCT_CHECK(n == 3);
     MJZ_TEST_SSA_DESTRUCT_CHECK(
         (moves ==
@@ -347,7 +348,8 @@ static bool run_resolver_tests() {
         [&](auto &&) noexcept { return 100 + temps++; },
         [&](edge_id_t<pi_version_v> arc, uintlen_t) noexcept {
           moves.push_back(pair_t<uintlen_t, uintlen_t>{arc.to, arc.from});
-        });
+        },
+        [](auto &&) noexcept {});
     MJZ_TEST_SSA_DESTRUCT_CHECK(temps == 1);
     MJZ_TEST_SSA_DESTRUCT_CHECK((
         moves ==
@@ -458,7 +460,8 @@ static bool run_resolver_tests() {
         [](auto &&) noexcept { return uintlen_t(100); },
         [&](edge_id_t<pi_version_v> arc, uintlen_t) noexcept {
           moves.push_back(pair_t<uintlen_t, uintlen_t>{arc.to, arc.from});
-        });
+        },
+        [](auto &&) noexcept {});
     MJZ_TEST_SSA_DESTRUCT_CHECK((
         moves ==
         std::vector<pair_t<uintlen_t, uintlen_t>>{{4, 5}, {3, uintlen_t(-1)}}));
@@ -472,8 +475,109 @@ static bool run_resolver_tests() {
         [](auto &&) noexcept { return uintlen_t(100); },
         [&](edge_id_t<pi_version_v> arc, uintlen_t) noexcept {
           moves.push_back(pair_t<uintlen_t, uintlen_t>{arc.to, arc.from});
-        });
+        },
+        [](auto &&) noexcept {});
     MJZ_TEST_SSA_DESTRUCT_CHECK(n == 0 && moves.empty());
+  }
+  // THE TEMP-ELISION FACE ( the rework round ) : a cycle member whose
+  // value escapes to an OUT-OF-CYCLE destination needs no minted temp
+  // -- the escaping pair doubles as the save ( emitted verbatim , the
+  // dst-uniqueness keeps it unclobbered ) , the restores read the
+  // escapee 's slot . the pinned board : the { 4 , 6 } cycle , 4 's
+  // value escapes to 2 -- one elision , zero mints , 5 moves ( the
+  // classic would pay 6 : a save into a minted temp ) .
+  {
+    const std::vector<uintlen_t> dst{6, 2, 4, 3, 7, 1};
+    const std::vector<uintlen_t> src{4, 4, 6, 7, 7, 7};
+    std::vector<pair_t<uintlen_t, uintlen_t>> moves{};
+    uintlen_t mints = 0, elisions = 0;
+    const uintlen_t n = resolve_parallel_copies<pi_version_v>(
+        uintlen_t(dst.size()),
+        [&](uintlen_t i) noexcept { return dst[size_t(i)]; },
+        [&](uintlen_t i) noexcept { return src[size_t(i)]; },
+        [&](auto &&) noexcept { return 9000 + mints++; },
+        [&](edge_id_t<pi_version_v> arc, uintlen_t) noexcept {
+          moves.push_back(pair_t<uintlen_t, uintlen_t>{arc.to, arc.from});
+        },
+        [&](auto &&) noexcept { elisions++; });
+    MJZ_TEST_SSA_DESTRUCT_CHECK(n == 5 && mints == 0 && elisions == 1);
+    MJZ_TEST_SSA_DESTRUCT_CHECK(
+        (moves == std::vector<pair_t<uintlen_t, uintlen_t>>{
+                      {2, 4}, {4, 6}, {6, 2}, {1, 7}, {3, 7}}));
+  }
+  // the elision differential : the random injective-dst boards ( the
+  // contract the debug assert states -- each dst written at most once )
+  // vs the naive parallel model ( sample every source , then write
+  // every dest ) , the move-count law ( moves == the non-self pairs +
+  // the minted temps : every elided cycle saves its save-move ) , and
+  // the no-way-out twin stays classic ( a swap with no escapee mints ) .
+  {
+    uint64_t s = 0xC0FFEE12345;
+    uintlen_t elided_boards = 0, minted_boards = 0;
+    const auto next = [&]() noexcept {
+      s ^= s << 13;
+      s ^= s >> 7;
+      s ^= s << 17;
+      return s;
+    };
+    for (uintlen_t board = 0; board < 2000; ++board) {
+      const uintlen_t locs = 2 + uintlen_t(next() % 7);
+      const uintlen_t pairs = 1 + uintlen_t(next() % uint64_t(locs));
+      std::vector<uintlen_t> perm((size_t(locs)));
+      for (uintlen_t i = 0; i < locs; ++i)
+        perm[size_t(i)] = i;
+      for (uintlen_t i = 0; i + 1 < locs; ++i)
+        std::swap(perm[size_t(i)],
+                  perm[size_t(i + uintlen_t(next() % uint64_t(locs - i)))]);
+      std::vector<uintlen_t> d((size_t(pairs))), c((size_t(pairs)));
+      for (uintlen_t i = 0; i < pairs; ++i) {
+        d[size_t(i)] = perm[size_t(i)];
+        c[size_t(i)] = uintlen_t(next() % uint64_t(locs));
+      }
+      std::vector<uint64_t> val((size_t(locs + 8)));
+      for (uintlen_t i = 0; i < locs; ++i)
+        val[size_t(i)] = uint64_t(i) + 1;
+      std::vector<uint64_t> want(val.begin(),
+                                 val.begin() + std::ptrdiff_t(locs));
+      for (uintlen_t i = 0; i < pairs; ++i)
+        want[size_t(d[size_t(i)])] = uint64_t(c[size_t(i)]) + 1;
+      std::vector<pair_t<uintlen_t, uintlen_t>> moves{};
+      uintlen_t mints = 0, elisions = 0, nonself = 0;
+      resolve_parallel_copies<pi_version_v>(
+          pairs, [&](uintlen_t i) noexcept { return d[size_t(i)]; },
+          [&](uintlen_t i) noexcept { return c[size_t(i)]; },
+          [&](auto &&) noexcept { return locs + mints++; },
+          [&](edge_id_t<pi_version_v> arc, uintlen_t) noexcept {
+            moves.push_back(pair_t<uintlen_t, uintlen_t>{arc.to, arc.from});
+          },
+          [&](auto &&) noexcept { elisions++; });
+      for (uintlen_t i = 0; i < pairs; ++i)
+        nonself += uintlen_t(d[size_t(i)] != c[size_t(i)]);
+      MJZ_TEST_SSA_DESTRUCT_CHECK(uintlen_t(moves.size()) == nonself + mints);
+      for (const auto &m : moves)
+        val[size_t(m.first)] = val[size_t(m.second)];
+      MJZ_TEST_SSA_DESTRUCT_CHECK(
+          std::equal(want.begin(), want.end(), val.begin()));
+      elided_boards += elisions != 0;
+      minted_boards += mints != 0;
+    }
+    MJZ_TEST_SSA_DESTRUCT_CHECK(elided_boards != 0 && minted_boards != 0);
+  }
+  // the no-way-out swap stays classic : { a <- b , b <- a } -- both
+  // dsts inside the cycle , the mint fires , the temp save + restore .
+  {
+    std::vector<pair_t<uintlen_t, uintlen_t>> moves{};
+    uintlen_t temps = 0;
+    resolve_parallel_copies<pi_version_v>(
+        2, [](uintlen_t i) noexcept { return 1 - i; },
+        [](uintlen_t i) noexcept { return i; },
+        [&](auto &&) noexcept { return 100 + temps++; },
+        [&](edge_id_t<pi_version_v> arc, uintlen_t) noexcept {
+          moves.push_back(pair_t<uintlen_t, uintlen_t>{arc.to, arc.from});
+        },
+        [](auto &&) noexcept {});
+    MJZ_TEST_SSA_DESTRUCT_CHECK(temps == 1);
+    MJZ_TEST_SSA_DESTRUCT_CHECK(moves.size() == 3);
   }
   // the split plan : the fan-out + the phi gate ( the callback face --
   // every edge reports once : the split edges through

@@ -7879,7 +7879,7 @@
   {
    "name": "resolve_parallel_copies(pair_count, get_dst, get_src, alloc_temp, emit_move)",
    "aka": "resolve_parallel_copies",
-   "signature": "`resolve_parallel_copies(pair_count, get_dst, get_src, alloc_temp, emit_move)`",
+   "signature": "`resolve_parallel_copies(pair_count, get_dst, get_src, alloc_temp, emit_move, view_temp_less)`",
    "file": "ssa_destruct.hpp",
    "lines": [
     51
@@ -7888,12 +7888,12 @@
    "origin": "main",
    "style": "canon",
    "task": "Resolves a set of simultaneous (dst, src) assignments into a sequential move sequence with one temp per swap cycle — the parallel-copy problem; for phi lowering and register shuffling.",
-   "summary": "Classic parallel-copy resolution on the named-edge graph: graph_from_sparse_id_edges_t mints {i, get_src(i), get_dst(i)} arcs (the keep filter from != to drops self-copies; variable names densified, rows keyed by source), then SCCs partition the assignment digraph. Singleton components emit their moves directly; each cycle of length >= 2 gets one temp from alloc_temp (over the cycle's source vars): the head is saved to temp, the rest assigned in reverse cycle order, then temp lands in the head's destinations. The move is an arc — edge_id_t{pair index or none_v, from = source var, to = dest var} — the save and restore riding the none_v pseudo-arcs; returns the total emitted count.",
-   "contract": "Input: pair_count; get_dst / get_src(pair index) -> uintlen_t; alloc_temp(cycle_locations) -> a fresh temp id — the argument is the kernel's own lazy gather view, so type the callback auto&& (a placeholder-typed callback passes the clause then fails instantiation); emit_move(arc, sequence) noexcept. SSA discipline: at most one assignment per var — debug builds check it via the inverse graph's batchy_range(2, none_v) distance == 0, admitting a=a; a=b slips and compiling out without MJZ_IN_DEBUG_MODE. Output: the emitted-move count; the sequence orders moves so no source is overwritten before its last use.",
+   "summary": "Parallel-copy resolution on the named-edge graph: graph_from_sparse_id_edges_t mints {i, get_src(i), get_dst(i)} arcs (the keep filter from != to drops self-copies; rows keyed by source), the SCCs come from calculate_strongly_connected_components_with_order_get_scc_count over a hand-sliced no-sentinel forest (node_count = the scc count, the begins member-relative). Singleton components emit their moves directly; each cycle of length >= 2 first hunts a WAY OUT — a member whose pair writes a dst OUTSIDE the cycle. Found: THE TEMP ELISION — the escaping pair is emitted verbatim as the save (the out-of-cycle dst doubles as the temp, the dst-uniqueness keeps it unclobbered), view_temp_less reports the elided cycle, the head is the rotated first member (make_rotate_index_view), and the restores read the elision slot skipping the save pair — the cycle costs exactly its own pair count. Not found: the classic mint — alloc_temp over the cycle vars, the head saved, the rest assigned, temp restored. Returns the total emitted count.",
+   "contract": "Input: pair_count; get_dst / get_src(pair index) -> uintlen_t; alloc_temp(cycle_locations) -> a fresh temp id (the argument is the kernel lazy gather view — type the callback auto&&); emit_move(arc, sequence) noexcept; view_temp_less(cycle_locations) noexcept — the elision report (the rotated cycle vars, the head first), no return. SSA discipline: at most one assignment per var (the debug inverse-graph check) — THIS is what makes the elision sound (each >=2 scc is exactly a simple cycle, one in-edge per member). Output: the emitted-move count; the sequence preserves every source until its last read; the move-count law: moves == the non-self pairs + the minted temps (an elided cycle saves its save-move — the theoretical floor without coalescing).",
    "complexity": "O(P log P) — the named-edge graph build sorts its triples; the SCC pass and the emit are O(P); O(P) extra space.",
-   "method": "SCC classification plus the one-temp cycle break; the per-source rows (assignments_source_id) emit multi-destination sources in one sweep; reverse cycle order for the swap members.",
-   "weaknesses": "Pays graph build + sort + SCC on every call, even the common acyclic or chain case (a deforestation / union-find walk would be O(P)); the duplicate-assignment check is debug-only and admits a=a; a=b slips; heavy machinery for tiny rows — destroy_ssa calls it per phi-bearing edge.",
-   "strengths": "Swap-cycle correctness with one temp per cycle; a pure callback kernel — the client mints temps and emits; deterministic order."
+   "method": "SCC classification (the with-order variant, a hand-sliced no-sentinel forest over the [begins][members] buffer, the member->row map for the way-out test) + the way-out hunt per cycle (the first member, in the reversed scc row order, whose pair writes outside the cycle) + the head rotation (make_rotate_index_view starts the cycle at the way-out member — the rotation preserves the chain relative order, the dst-uniqueness makes the scc a simple cycle) + the elided save/restore pair (the verbatim escape pair as the save, the restores reading the slot, the escape pair skipped) or the classic one-temp break.",
+   "weaknesses": "Pays graph build + SCC on every call, even the common acyclic case (a deforestation / union-find walk would be O(P)); the duplicate-assignment check is debug-only and admits a=a slips; the way-out hunt is O(cycle * out-edges) worst case per cycle; the client must understand the -1 sequence tell (view_temp_less) to avoid phantom mints; the temp ids live OUTSIDE the pair space — a client sizing side arrays by the locations must reserve the mint range.",
+   "strengths": "The move count hits the theoretical floor (one move per non-self pair + one save per way-out-free cycle — the coalescing-free minimum, the graph-coloring route excluded); the elision needs no fresh location when an escapee exists; a pure callback kernel (the client mints or views); deterministic order; the scc structural fact (the dst-uniqueness forces simple cycles) keeps the rotation sound."
   },
   {
    "name": "destroy_ssa(succs, preds, succ_edge_to_pred_bijective_map, phis, phi_operand_source_of, phi_source_of, critical_edge_callback, copy_callback, temp_callback, remove_phi_callback)",
@@ -7907,7 +7907,7 @@
    "origin": "main",
    "style": "canon",
    "task": "Phi elimination: lowers every phi into per-edge parallel copies (temps on cycles), reports critical edges, then removes the phis — the SSA-to-imperative step of lowering.",
-   "summary": "For each successor edge whose target holds phis — the paired arcs ride one bi_edge_id_t (succ_edge.with_pred(bij[succ_edge.index]) at zero cost) — the edge is reported as critical when the source's succ row has > 1 entries, at least 2 distinct valid targets and the target has > 1 preds; the edge's phi-operand copies then resolve through resolve_parallel_copies (dst = phi_source_of(phi), src = phi_operand_source_of(phi, edge) — the operand lookup takes the bi id; temps via temp_callback), with copy_callback receiving (dest, source, edge, phi index, phi slot, sequence). Finally remove_phi_callback fires for every phi of every block; returns {copy_count, temp_count}. Placement- and arity-agnostic: phis at any block and one-arg phis lower correctly.",
+   "summary": "The edge walk rides destroy_ssa_generic (every succ edge classified: critical / phi-less); the adapter skips the phi-less edges, fires critical_edge_callback on the critical ones, and resolves each phi-bearing edge parallel set through resolve_parallel_copies (dst = the phi own slot, src = the operand location for the taken pred edge — the identity model). The temp faces: alloc_temp mints (the sequence numbers run 0..) and THE -1 ELISION TELL — a cycle whose value escapes to an out-of-cycle dst rides NO temp: temp_callback still reports the cycle with sequence == none_v so the client can view it (a client that mints on every call double-counts — the -1 tells it not to). Returns {the copy count, the MINTED temp count}.",
    "contract": "Input: succs and preds CSRs; the succ-edge-to-pred-edge bijection; phis_of_block — the phi forest (edge to = the phi's var); phi_operand_source_of(phi, edge) and phi_source_of(phi) -> source ids; the four callbacks noexcept. Output: the counts; copies for a phi-bearing target are emitted from every incoming edge; the critical report fires only for genuinely splitting edges — the >= 2-distinct conjunct keeps duplicate targets from reading as multi-dest.",
    "complexity": "O(sum over phi-bearing edges of P_to · log P_to) + O(N + E) — the resolver's sort per phi row; extra space O(max phi row) inside the resolver.",
    "method": "Per-edge parallel-copy resolution over the target's phi row; the critical gate is the conjunction of fan-out source, multi-pred target and >= 2 distinct valid targets. The classical gate assumes IDF-placed phis — a phi-bearing block there is always multi-pred — while unpack or single-pred homes keep it silent (the copies have the safe to-head home), so adapters placing unsplit-edge moves at the FROM end must pre-split via calculate_edge_splits or place at the to's head.",
@@ -16440,6 +16440,36 @@
    "lines": [
     94
    ]
+  },
+  {
+   "name": "make_rotate_index_view<version_v>(middle, count)",
+   "aka": "make_rotate_index_view<version_v>",
+   "file": "base.hpp",
+   "signature": "`make_rotate_index_view<version_v>(middle, count)`",
+   "origin": "fix",
+   "style": "canon",
+   "task": "Produce the index rotation [middle..count) ++ [0..middle) as a lazy iota+transform view; for the resolver head rotation and any start-at-k index walk.",
+   "summary": "The rotation of [0, count) starting at middle: iota(middle, count + middle) with each i wrapped (i < count ? i : i - count) — a forward-only, NOT sized, NOT random-access view (the resolver indexes it through the begin-iterator-plus-difference idiom).",
+   "contract": "Input: middle <= count for the identity-adjacent wrap (middle == 0 and middle == count both answer the identity [0..count); any middle is defined — the wrap maps every output into [0, count) whenever middle <= count). Output: exactly count values, the rotation; forward-only.",
+   "complexity": "O(1) construction, O(1) per step; O(1) space (the view holds middle + count).",
+   "method": "The iota over [middle, middle + count) plus the one-comparison wrap transform — no materialization, no sentinel.",
+   "weaknesses": "NOT sized (a sized consumer must walk it — resolve_parallel_copies wraps it in transform anyway); the middle > count case answers the wrapped remainder (i - count may still be >= count) — the contract is middle <= count.",
+   "strengths": "constexpr, zero-copy, exactly the head-picking rotation the temp elision needs; the degenerate middles answer the identity."
+  },
+  {
+   "name": "destroy_ssa_generic<version_v>(succs_of_block, preds_of_block, succ_edge_to_pred_bijective_map, phis_of_block, edge_callback, remove_phi_callback)",
+   "aka": "destroy_ssa_generic<version_v>",
+   "file": "ssa_destruct.hpp",
+   "signature": "`destroy_ssa_generic<version_v>(succs, preds, succ_edge_to_pred_bijective_map, phis, edge_callback, remove_phi_callback)`",
+   "origin": "fix",
+   "style": "canon",
+   "task": "The edge-walk half of phi destruction factored out: classify every succ edge (critical / phi-less) and report the phi tables along; for clients that only need the edge shape (splitting, critical-edge analysis) or that resolve the copies themselves.",
+   "summary": "Every succ edge reports once through edge_callback(edge, is_critical, is_phi_less, phis_of_block): is_phi_less = the target carries no phis; is_critical = a phi-bearing target of a multi-succ source with multi-preds and 2+ distinct valid targets (has_many_valid_indices). Then the removed-phi census: every phi once with its block + var. destroy_ssa itself delegates here — its adapter skips the phi-less edges, fires critical_edge_callback, and resolves the parallel copies per phi-bearing edge.",
+   "contract": "Input: the succ/pred/phi forests + the succ-to-pred bijection (the same tables destroy_ssa takes); edge_callback(const bi_edge, bool, bool, const phis forest) noexcept; remove_phi_callback(phi, block, var) noexcept. Output: void — the callbacks ARE the result; every edge exactly once, the succ row order, blocks ascending for the census.",
+   "complexity": "O(E + the phi count) — the row walk plus the census; no allocation.",
+   "method": "A single edge_range walk with the inline classification (the multi-succ / multi-pred / many-valid gates evaluated per edge, the phi-less short-circuit first), then the census double walk.",
+   "weaknesses": "The callback re-receives phis_of_block per edge (a by-value span-carrying forest — cheap but odd); the classification duplicates the definitional gate the s124/s131 mirrors restate (the contract rides the callbacks, not a returned table).",
+   "strengths": "The one true edge shape (destroy_ssa rides it — no drift between the two faces); the phi-less edges identify the no-copy edges for free; no allocation, fully callback-driven."
   }
  ]
 }

@@ -206,6 +206,7 @@ static void s25_scc_order_contract(fuzz_state_t &st) {
             std::vector<uint64_t> orig(nc), mem(nc);
             std::vector<uint8_t> fresh(nc, 1);
             std::vector<uint64_t> temp_mem{};
+            std::vector<uintlen_t> elision_slots{};
             for (uintlen_t v = 0; v < nc; ++v) {
               orig[v] = rng();
               mem[v] = orig[v];
@@ -221,7 +222,12 @@ static void s25_scc_order_contract(fuzz_state_t &st) {
                 [&](edge_id_t<pi_version_v> arc, uintlen_t) noexcept {
                   const uintlen_t dst = arc.to;
                   const uintlen_t src = arc.from;
-                  if (src < nc && !fresh[src])
+                  // the elision slot is INTENTIONALLY written-then-read
+                  // ( the escape pair as the save , the restores read )
+                  bool is_elision_slot = false;
+                  for (uintlen_t el : elision_slots)
+                    is_elision_slot = is_elision_slot || el == src;
+                  if (src < nc && !fresh[src] && !is_elision_slot)
                     fail("par-copy-read-stale", seed);
                   g_checks++;
                   const uint64_t value =
@@ -231,6 +237,24 @@ static void s25_scc_order_contract(fuzz_state_t &st) {
                     fresh[dst] = 0;
                   } else {
                     temp_mem[dst - nc] = value;
+                  }
+                },
+                [&](auto &&cycle_locations) noexcept {
+                  // the -1 tell : derive the elision slot ( the escape
+                  // pair 's dst -- reads the head , writes outside ) .
+                  // NOTE the prog pair orientation here : ( src , dst )
+                  // -- the escape READS the head ( pr.first ) and
+                  // writes outside ( pr.second ) .
+                  std::vector<uintlen_t> members{};
+                  for (uintlen_t v : cycle_locations)
+                    members.push_back(v);
+                  for (const auto &pr : prog) {
+                    bool reads_head = pr.first == members[size_t(0)];
+                    bool dst_member = false;
+                    for (uintlen_t m : members)
+                      dst_member = dst_member || pr.second == m;
+                    if (reads_head && !dst_member)
+                      elision_slots.push_back(pr.second);
                   }
                 });
             for (uintlen_t dst = 0; dst < nc; ++dst) {

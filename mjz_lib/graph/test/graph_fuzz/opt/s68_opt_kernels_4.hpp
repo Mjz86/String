@@ -488,6 +488,7 @@ static void s68e_destruct_faces(const fuzz_state_t &st) {
     std::vector<std::array<uintlen_t, 3>> emitted{};
     uintlen_t temps = 0;
     std::vector<uintlen_t> temp_cycle_first{};
+    std::vector<uintlen_t> elision_slots{};
     const auto n_out = ::mjz::graph_ns::resolve_parallel_copies<pi_version_v>(
         uintlen_t(pcs.size()), // the SURVIVING pairs ( saturation may
                                // stop the generator early : pcs is the
@@ -516,6 +517,23 @@ static void s68e_destruct_faces(const fuzz_state_t &st) {
             return;
           }
           emitted.push_back({dst, src, 0});
+        },
+        [&](auto &&cycle_locations) noexcept {
+          // the -1 tell : derive the elision slot ( the escape pair 's
+          // dst -- reads the head , writes outside the cycle )
+          std::vector<uintlen_t> members{};
+          for (uintlen_t v : cycle_locations)
+            members.push_back(v);
+          for (const auto &pc : pcs) {
+            if (pc.second == mjz::graph_ns::opt_ns::none_v ||
+                pc.second != members[size_t(0)])
+              continue;
+            bool dst_member = false;
+            for (uintlen_t m : members)
+              dst_member = dst_member || pc.first == m;
+            if (!dst_member)
+              elision_slots.push_back(pc.first);
+          }
         });
     // the reference : the machine replay . every slot starts
     // holding its own id ( slot i == i -- the identity mapping the
@@ -532,12 +550,23 @@ static void s68e_destruct_faces(const fuzz_state_t &st) {
       for (uintlen_t i = 0; i < 2048; ++i)
         if (i < 1024)
           slot[i] = i; // slot i holds i ( the identity start )
+      const auto is_elision_slot = [&](uintlen_t loc) noexcept {
+        for (uintlen_t el : elision_slots)
+          if (el == loc)
+            return true;
+        return false;
+      };
       for (const auto &e : emitted) {
         const uintlen_t dst = e[0], src = e[1];
         if (src == undef_loc)
           continue; // the undef pair : the client's own zero
-        if (src >= 1000)
-          slot[dst] = slot[src]; // a temp read : the saved value
+        if (e[2]) {
+          slot[dst] = 0; // the zero row : the literal ( not a read )
+          continue;
+        }
+        if (src >= 1000 || is_elision_slot(src))
+          slot[dst] = slot[src]; // a saved-value read : the temp or the
+                                 // elision slot ( the escape pair 's dst )
         else
           slot[dst] = src; // a plain move : the literal source id
       }
