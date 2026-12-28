@@ -5341,3 +5341,25 @@ neg_neg + affine_collapse == 2 ) , usage_algcomp.hpp 's seat .
   + -stdlib=libstdc++ pinned explicitly ( -DMJZ_STDLIB=libc++ for the
   deliberate libc++ lane ) . IF THE ERRORS PERSIST : the first ten
   error lines name the true cause ( the ask rides -- paste them ) .
+
+## THE WSL CATCH ( his pasted build log )
+
+- THE DIAGNOSIS ( his log , precise ) : NOT LLVM 23 -- his clang rides
+  the SYSTEM libstdc++ 12 ( the backtrace paths :
+  /usr/lib/gcc/x86_64-linux-gnu/12/.../include/c++/12/ ) . the one real
+  error : the ssa_test constexpr pin ( static_assert (
+  ssa_reflow_stage_impl ( ) ) ) -> calculate_reflow_plan -> ret.resize
+  ( 6 ) -> the libstdc++-12 vector::resize cannot constexpr-evaluate (
+  the P1004 / P2605 constexpr-vector support is libstdc++ >= 13 ) --
+  the 60-line constant-expression backtrace reads like a compiler bug
+  but is the stdlib 's age . the 9 ctest Not-Run failures = the make
+  abort cascade ( ssa_test failed -> the not-yet-started targets never
+  built ) , not 9 more errors . THE 8 BUILT SUITES ALL PASSED .
+- THE CURES : ( 1 ) install a newer g++ on the wsl ( sudo apt install
+  g++-14 or the toolchain PPA ) -- clang picks the NEWEST installed
+  gcc 's libstdc++ automatically ; ( 2 ) the CMake now carries THE
+  CONSTEXPR-VECTOR PROBE -- the configure fails with the plain words
+  ( the stdlib is too old ... install g++-14 ) instead of the cryptic
+  backtrace ; ( 3 ) the /mnt/c note : the repo on the windows
+  filesystem paid 35 s for div_magic ( ~instant on ext4 ) -- keep the
+  repo in the wsl 's own filesystem .

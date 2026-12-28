@@ -66,6 +66,34 @@ endif()
 
 find_package(Threads REQUIRED)
 
+# ---- THE CONSTEXPR-VECTOR PROBE ( the author 's WSL catch : clang-23
+# + the system libstdc++ 12 ) : the repo 's constexpr pins ride
+# std::vector 's constexpr support ( P1004 / P2605 -- libstdc++ >= 13 )
+# . an older libstdc++ dies inside vector::resize with a 60-line
+# constant-expression backtrace that reads like a compiler bug . THIS
+# probe fails the CONFIGURE with the plain words instead .
+file(WRITE ${CMAKE_CURRENT_BINARY_DIR}/cxv_probe.cpp
+     "#include <vector>\n"
+     "constexpr bool cxv_probe_() {\n"
+     "  std::vector<unsigned long> v{};\n"
+     "  v.resize(6);\n"
+     "  return v.size() == 6;\n"
+     "}\n"
+     "static_assert(cxv_probe_());\n"
+     "int main() { return 0; }\n")
+try_compile(MJZ_CONSTEXPR_VECTOR ${CMAKE_CURRENT_BINARY_DIR}/cxv_probe
+            SOURCES ${CMAKE_CURRENT_BINARY_DIR}/cxv_probe.cpp)
+if(NOT MJZ_CONSTEXPR_VECTOR)
+  message(FATAL_ERROR
+    " the stdlib is too old for the repo 's constexpr-vector lanes : the "
+    "system libstdc++ cannot constexpr-evaluate std::vector::resize "
+    "( libstdc++ < 13 -- the classic WSL gcc-12 face ) . LLVM 23 is NOT "
+    "the problem -- clang rides whatever libstdc++ it finds . THE CURE : "
+    "install a newer g++ ( sudo apt install g++-14 or the toolchain PPA ) "
+    "-- clang picks the NEWEST installed gcc 's libstdc++ automatically "
+    "-- or pass -DMJZ_STDLIB=libc++ for the bundled lane ." )
+endif()
+
 enable_testing()
 
 # ---- the pch layer : import_std_ + the whole lib , precompiled once .
