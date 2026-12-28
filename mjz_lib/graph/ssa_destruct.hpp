@@ -169,20 +169,16 @@ MJZ_CX_FN uintlen_t resolve_parallel_copies(uintlen_t pair_count,
     uintlen_t temp = uintlen_t(-1);
     if (temp_edge == uintlen_t(-1)) {
       temp= alloc_temp(cycle | var_of_id);
+    const uintlen_t head_var = assignment_graph.get_var_of(beg_src_id);
+      emit_move(edge_id_t<version_v>{uintlen_t(-1), head_var, temp},
+                total_emit_count++);
     } else {
       view_temp_less(cycle | var_of_id);
-    }
-
-    const uintlen_t head_var = assignment_graph.get_var_of(beg_src_id);
-    if (temp_edge != uintlen_t(-1)) {
       const auto &[op_index, src_var, dest_var] =
           assignment_graph.sorted_src_dest_pairs[temp_edge];
       emit_move(edge_id_t<version_v>{op_index, src_var, dest_var},
                 total_emit_count++);
                 temp=dest_var;
-    } else {
-      emit_move(edge_id_t<version_v>{uintlen_t(-1), head_var, temp},
-                total_emit_count++);
     }
     for (uintlen_t src_id : std::ranges::subrange(it, end))
       assign_all_src_id(src_id);
