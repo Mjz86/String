@@ -7,7 +7,7 @@ had written a full draft of `/home/z/my-project/String/mjz_lib/test_users/usage_
 (derivation header, 7 scenario sections, check harness) but had never gotten it to
 compile — the draft still contained raw C++ errors (`alignas` after `inline`,
 `arena.raw.raw_buffer_` through a **private** union member, a `const` block passed
-to an rvalue-ref API, a discarded `[[nodiscard]]` result, and one derivation that
+to an rvalue-ref API, a discarded ` MJZ_NODISCRAD ` result, and one derivation that
 was plain wrong). This continuation session did the honest part: I re-read the
 whole `allocs` family myself (so every friction below is mine, not inherited
 hearsay), re-derived every pinned answer against the source, fixed the draft,

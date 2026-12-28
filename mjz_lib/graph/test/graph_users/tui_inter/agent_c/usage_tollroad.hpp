@@ -75,7 +75,7 @@ inline uintlen_t tr_w_e(uintlen_t r, uintlen_t c, uintlen_t tax) noexcept {
 }
 
 inline uintlen_t tr_w_s(uintlen_t r, uintlen_t c,
-                        [[maybe_unused]] uintlen_t tax) noexcept {
+                        MJZ_MAYBE_UNUSED  uintlen_t tax) noexcept {
   return 1 + (2u * r + c) % 5u;
 }
 inline void tr_load(tr_state_t &st) noexcept {

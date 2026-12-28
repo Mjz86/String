@@ -48,13 +48,13 @@ using namespace mjz::graph_ns;
 static void s32a_partial_remap_inverse(fuzz_state_t &st, const uintlen_t n,
                                        const std::vector<uintlen_t> &map,
                                        const uintlen_t dropped) {
-  [[maybe_unused]] auto &rng = st.rng;
-  [[maybe_unused]] const uint64_t seed = st.seed;
-  [[maybe_unused]] auto &c = st.c;
-  [[maybe_unused]] auto &f = st.c.func;
-  [[maybe_unused]] const uintlen_t first_entry = st.first_entry;
-  [[maybe_unused]] auto &ref = st.ref;
-  [[maybe_unused]] auto &rr = st.rr;
+  MJZ_MAYBE_UNUSED  auto &rng = st.rng;
+  MJZ_MAYBE_UNUSED  const uint64_t seed = st.seed;
+  MJZ_MAYBE_UNUSED  auto &c = st.c;
+  MJZ_MAYBE_UNUSED  auto &f = st.c.func;
+  MJZ_MAYBE_UNUSED  const uintlen_t first_entry = st.first_entry;
+  MJZ_MAYBE_UNUSED  auto &ref = st.ref;
+  MJZ_MAYBE_UNUSED  auto &rr = st.rr;
   {
     // the inverse of the partial map : the - 1 entries are skipped (
     // the dropped id keeps its unmapped hole ) .

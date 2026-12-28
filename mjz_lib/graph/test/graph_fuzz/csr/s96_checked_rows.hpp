@@ -42,8 +42,8 @@ using namespace pi_ns;
 using namespace mjz::graph_ns;
 
 static void s96_checked_rows(fuzz_state_t &st) {
-  [[maybe_unused]] auto &rng = st.rng;
-  [[maybe_unused]] const uint64_t seed = st.seed;
+  MJZ_MAYBE_UNUSED  auto &rng = st.rng;
+  MJZ_MAYBE_UNUSED  const uint64_t seed = st.seed;
   std::printf("  [s96]\n");
   {
     // the differential : every in-range node 's checked row equals the

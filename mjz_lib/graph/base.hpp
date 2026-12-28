@@ -90,17 +90,24 @@ concept range_of_usable_index_ranges_c = requires(T &&obj) {
   { obj[uintlen_t()] } -> usable_index_range_c<version_v>;
 };
 
-template <version_t version_v = version_t{}, usable_index_range_c<version_v> R>
-MJZ_CX_FN std::vector<uintlen_t> range_bijective_inv(R &&index_range) noexcept {
-  uintlen_t sz = std::ranges::size(index_range);
+template <version_t version_v = version_t{}, index_range_of_c<version_v> R>
+MJZ_CX_FN std::vector<uintlen_t> range_bijective_inv(R &&index_range,
+                                                     uintlen_t sz) noexcept {
   std::vector<uintlen_t> inverse_index_range(sz, uintlen_t(-1));
-  for (uintlen_t i : std::views::iota(uintlen_t(0), sz)) {
-    uintlen_t invi = index_range[i];
-    if (uintlen_t(-1) == invi)
-      continue;
-    inverse_index_range[invi] = i;
+  uintlen_t i{};
+  for (uintlen_t invi : index_range) {
+    if (invi < sz) {
+      inverse_index_range[invi] = i;
+    }
+    i++;
   }
   return inverse_index_range;
+}
+
+template <version_t version_v = version_t{}, index_range_of_c<version_v> R>
+MJZ_CX_FN std::vector<uintlen_t> range_bijective_inv(R &&index_range) noexcept {
+  return range_bijective_inv<version_v>(
+      index_range, uintlen_t(std::ranges::distance(index_range)));
 }
 
 template <version_t version_v = version_t{}, index_range_of_c<version_v> R>

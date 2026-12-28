@@ -170,15 +170,15 @@ inline void check(const bool ok, const std::string_view label) noexcept {
   if (!ok)
     ++check_fails();
 }
-[[nodiscard]] inline std::string_view to_std_sv(const sv_t &s) noexcept {
+ MJZ_NODISCRAD  inline std::string_view to_std_sv(const sv_t &s) noexcept {
   return std::string_view(s.data(), s.size());
 }
-[[nodiscard]] inline std::string_view
+ MJZ_NODISCRAD  inline std::string_view
 to_std_sv(const mjz::bstr_ns::basic_str_t<version_t{}> &s) noexcept {
   return std::string_view(s.data(), s.size());
 }
 template <uintlen_t n_v>
-[[nodiscard]] inline bool
+ MJZ_NODISCRAD  inline bool
 idx_eq(const vec_t &got, const std::array<uintlen_t, n_v> &want) noexcept {
   if (got.size() != n_v)
     return false;
@@ -187,7 +187,7 @@ idx_eq(const vec_t &got, const std::array<uintlen_t, n_v> &want) noexcept {
       return false;
   return true;
 }
-[[nodiscard]] inline bool
+ MJZ_NODISCRAD  inline bool
 names_eq(const std::vector<sv_t> &got,
          const std::array<std::string_view, k_alive_count> &want) noexcept {
   if (got.size() != k_alive_count)
@@ -197,7 +197,7 @@ names_eq(const std::vector<sv_t> &got,
       return false;
   return true;
 }
-[[nodiscard]] inline bool
+ MJZ_NODISCRAD  inline bool
 rows_eq(const std::vector<vec_t> &got,
         std::initializer_list<std::initializer_list<uintlen_t>> want) noexcept {
   if (got.size() != want.size())
@@ -214,7 +214,7 @@ rows_eq(const std::vector<vec_t> &got,
   }
   return true;
 }
-[[nodiscard]] inline std::string_view line_at(const std::string_view s,
+ MJZ_NODISCRAD  inline std::string_view line_at(const std::string_view s,
                                               const uintlen_t k) noexcept {
   uintlen_t b = 0;
   for (uintlen_t line = 0;; ++line) {
@@ -229,7 +229,7 @@ rows_eq(const std::vector<vec_t> &got,
     b = e + 1;
   }
 }
-[[nodiscard]] inline uintlen_t count_sub(const std::string_view s,
+ MJZ_NODISCRAD  inline uintlen_t count_sub(const std::string_view s,
                                          const std::string_view sub) noexcept {
   uintlen_t n = 0, p = 0;
   while (p + sub.size() <= s.size()) {

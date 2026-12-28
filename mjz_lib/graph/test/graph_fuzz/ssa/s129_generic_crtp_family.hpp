@@ -65,12 +65,12 @@ struct s129_direct_t
 };
 
 static void s129_generic_crtp_family(fuzz_state_t &st) {
-  [[maybe_unused]] auto &rng = st.rng;
-  [[maybe_unused]] const uint64_t seed = st.seed;
-  [[maybe_unused]] auto &c = st.c;
-  [[maybe_unused]] auto &f = st.c.func;
-  [[maybe_unused]] const uintlen_t n = st.n;
-  [[maybe_unused]] auto &ref = st.ref;
+  MJZ_MAYBE_UNUSED  auto &rng = st.rng;
+  MJZ_MAYBE_UNUSED  const uint64_t seed = st.seed;
+  MJZ_MAYBE_UNUSED  auto &c = st.c;
+  MJZ_MAYBE_UNUSED  auto &f = st.c.func;
+  MJZ_MAYBE_UNUSED  const uintlen_t n = st.n;
+  MJZ_MAYBE_UNUSED  auto &ref = st.ref;
   std::printf("  [s129]\n");
 
   for (uintlen_t round = 0; round < 8; ++round) {
@@ -258,7 +258,6 @@ static void s129_generic_crtp_family(fuzz_state_t &st) {
       const draft_t copies = draft_t::make_copy_targets(args, seeds);
       for (uintlen_t d = 0; d < nn; ++d) {
         uintlen_t x = d;
-        const uintlen_t guard = nn + 2;
         while (x < nn && copies.analysis_of_def[size_t(x)].is_alias() &&
                copies.analysis_of_def[size_t(x)].target() != x)
           x = copies.analysis_of_def[size_t(x)].target();

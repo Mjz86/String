@@ -72,12 +72,12 @@ using namespace pi_ns;
 using namespace mjz::graph_ns;
 
 static void s122_dsu_scc_order_bits(fuzz_state_t &st) {
-  [[maybe_unused]] auto &rng = st.rng;
-  [[maybe_unused]] const uint64_t seed = st.seed;
-  [[maybe_unused]] auto &c = st.c;
-  [[maybe_unused]] auto &f = st.c.func;
-  [[maybe_unused]] const uintlen_t n = st.n;
-  [[maybe_unused]] auto &ref = st.ref;
+  MJZ_MAYBE_UNUSED  auto &rng = st.rng;
+  MJZ_MAYBE_UNUSED  const uint64_t seed = st.seed;
+  MJZ_MAYBE_UNUSED  auto &c = st.c;
+  MJZ_MAYBE_UNUSED  auto &f = st.c.func;
+  MJZ_MAYBE_UNUSED  const uintlen_t n = st.n;
+  MJZ_MAYBE_UNUSED  auto &ref = st.ref;
   std::printf("  [s122]\n");
 
   // ( s122a ) the dsu faces -- every listed member directly
@@ -762,7 +762,7 @@ static void s122_dsu_scc_order_bits(fuzz_state_t &st) {
   // closure , the nesting vs the laminar containment oracle
   {
     auto loops_face_ = [&](const std::vector<std::vector<uintlen_t>> &succs,
-                           const std::vector<uintlen_t> &entries,
+                      MJZ_MAYBE_UNUSED      const std::vector<uintlen_t> &entries,
                            const ref_dominators_t &dom_ref) noexcept {
       const uintlen_t nn = uintlen_t(succs.size());
       // my own intervals : the dom-tree children + the pre/post walk

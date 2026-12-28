@@ -65,8 +65,8 @@ struct s90_dead_rows_t {
 };
 
 static void s90_csr_canon_round(fuzz_state_t &st) {
-  [[maybe_unused]] auto &rng = st.rng;
-  [[maybe_unused]] const uint64_t seed = st.seed;
+  MJZ_MAYBE_UNUSED  auto &rng = st.rng;
+  MJZ_MAYBE_UNUSED  const uint64_t seed = st.seed;
   std::printf("  [s90]\n");
   // ---- the dirty multigraph : valid targets + junk targets + none_v
   // padding + dups + unsorted rows + empty rows ( the builder copies

@@ -51,8 +51,8 @@ using namespace pi_ns;
 using namespace mjz::graph_ns;
 
 static void s87_idfex_callers_round(fuzz_state_t &st) {
-  [[maybe_unused]] auto &rng = st.rng;
-  [[maybe_unused]] const uint64_t seed = st.seed;
+  MJZ_MAYBE_UNUSED  auto &rng = st.rng;
+  MJZ_MAYBE_UNUSED  const uint64_t seed = st.seed;
   std::printf("  [s87]\n");
   // ---- the emission-count face : the kernel 's returned count equals
   // the callback rides , the member set stays the plain kernel 's answer

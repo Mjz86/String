@@ -42,17 +42,47 @@ SOFTWARE.
 
 #include "../ssa_pipeline.hpp"
 
+// the windows lane : CaptureStackBackTrace ( winbase.h ) under the
+// lean include -- NOMINMAX keeps minwindef.h 's function-like min/max
+// out , WIN32_LEAN_AND_MEAN keeps rpc.h 's rpcndr.h ( and its
+// #define small char ) out . every family header includes THIS file
+// first , so the whole fuzz aggregate parses macro-clean .
 #if defined(__has_include)
 #if __has_include(<execinfo.h>)
 #include <execinfo.h>
 #elif defined(_WIN32)
+#ifndef WIN32_LEAN_AND_MEAN
+#define WIN32_LEAN_AND_MEAN
+#endif
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
 #include <windows.h>
 #endif
 #else
 #if defined(_WIN32)
+#ifndef WIN32_LEAN_AND_MEAN
+#define WIN32_LEAN_AND_MEAN
+#endif
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
 #include <windows.h>
 #endif
 #endif
+
+// the pollution sweep : windef.h still defines the ( empty ) far and
+// near tokens regardless of NOMINMAX , and a user TU may have pulled
+// a full windows.h in before this point . the undefs are no-ops on
+// clean platforms , and on the polluted ones they hand the identifiers
+// ( std::min , std::max , the local ` small ` of s25/s37 , the ` far `
+// of s123/usage_hubfinder ) back to the compiler . the families below
+// parse macro-clean either way .
+#undef min
+#undef max
+#undef far
+#undef near
+#undef small
 
 namespace mjz::graph_ns::test_ns {
 namespace graph_fuzz_detail_ns {

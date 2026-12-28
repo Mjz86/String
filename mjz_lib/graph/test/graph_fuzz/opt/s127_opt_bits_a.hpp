@@ -107,12 +107,12 @@ using namespace mjz::graph_ns;
 using namespace mjz::graph_ns::opt_ns;
 
 static void s127_opt_bits_a(fuzz_state_t &st) {
-  [[maybe_unused]] auto &rng = st.rng;
-  [[maybe_unused]] const uint64_t seed = st.seed;
-  [[maybe_unused]] auto &c = st.c;
-  [[maybe_unused]] auto &f = st.c.func;
-  [[maybe_unused]] const uintlen_t n = st.n;
-  [[maybe_unused]] auto &ref = st.ref;
+  MJZ_MAYBE_UNUSED  auto &rng = st.rng;
+  MJZ_MAYBE_UNUSED  const uint64_t seed = st.seed;
+  MJZ_MAYBE_UNUSED  auto &c = st.c;
+  MJZ_MAYBE_UNUSED  auto &f = st.c.func;
+  MJZ_MAYBE_UNUSED  const uintlen_t n = st.n;
+  MJZ_MAYBE_UNUSED  auto &ref = st.ref;
   std::printf("  [s127]\n");
 
   // ( s127a ) run_known_bits_analysis -- the use-list engine vs my own
@@ -1891,7 +1891,7 @@ static void s127_opt_bits_a(fuzz_state_t &st) {
       std::vector<uintlen_t> args{};
     };
     std::vector<ent_t> table{};
-    std::vector<cse_hit_t> ref(n_sites);
+    std::vector<cse_hit_t> ref_hits(n_sites);
     for (uintlen_t d = 0; d < nb; ++d) // the dom depths ascending
       for (uintlen_t b = 0; b < nb; ++b) {
         if (depth[b] != d)
@@ -1912,7 +1912,7 @@ static void s127_opt_bits_a(fuzz_state_t &st) {
               pick = &e; // the first match : the shallowest block
           }
           if (pick) {
-            ref[s] = {true, pick->val, pick->site};
+            ref_hits[s] = {true, pick->val, pick->site};
           } else {
             ent_t e{};
             e.key_a = queries[s].key_a;
@@ -1927,7 +1927,7 @@ static void s127_opt_bits_a(fuzz_state_t &st) {
         }
       }
     for (uintlen_t s = 0; s < n_sites; ++s)
-      if (hits[s] != ref[s])
+      if (hits[s] != ref_hits[s])
         fail("cse-memo-hits", seed);
     g_checks++;
     // the dominance contract : every hit 's entry block dominates the
@@ -2113,22 +2113,22 @@ static void s127_opt_bits_a(fuzz_state_t &st) {
       fail("ai-converged", seed); // THE REAL LIB BUG -- see the banner
     if (R.converged)
       for (uintlen_t b = 0; b < nb; ++b) {
-        std::vector<iv_t> st(nv, iv_t{0, 0, true});
+        std::vector<iv_t> st_hull(nv, iv_t{0, 0, true});
         for (const uintlen_t p : preds[b]) {
           std::vector<iv_t> edge(nv);
           for (uintlen_t v = 0; v < nv; ++v)
             edge[v] = R.exit_[size_t(p) * nv + v];
           for (uintlen_t v = 0; v < nv; ++v)
-            st[v] = iv_join(st[v], edge[v]);
+            st_hull[v] = iv_join(st_hull[v], edge[v]);
         }
         if (b == entry)
-          cb.entry_top(st); // the entry rule replaces the hull
+          cb.entry_top(st_hull); // the entry rule replaces the hull
         for (uintlen_t v = 0; v < nv; ++v)
-          if (!iv_equal(st[v], R.entry[size_t(b) * nv + v]))
+          if (!iv_equal(st_hull[v], R.entry[size_t(b) * nv + v]))
             fail("ai-fixpoint-entry", seed);
-        cb.transfer(b, st);
+        cb.transfer(b, st_hull);
         for (uintlen_t v = 0; v < nv; ++v)
-          if (!iv_equal(st[v], R.exit_[size_t(b) * nv + v]))
+          if (!iv_equal(st_hull[v], R.exit_[size_t(b) * nv + v]))
             fail("ai-fixpoint-exit", seed);
       }
     g_checks++;

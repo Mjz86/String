@@ -88,11 +88,11 @@ using namespace pi_ns;
 using namespace mjz::graph_ns;
 
 static void s114_udeps_query_state(fuzz_state_t &st) {
-  [[maybe_unused]] auto &rng = st.rng;
-  [[maybe_unused]] const uint64_t seed = st.seed;
-  [[maybe_unused]] auto &c = st.c;
-  [[maybe_unused]] auto &f = st.c.func;
-  [[maybe_unused]] const uintlen_t n = st.n;
+  MJZ_MAYBE_UNUSED  auto &rng = st.rng;
+  MJZ_MAYBE_UNUSED  const uint64_t seed = st.seed;
+  MJZ_MAYBE_UNUSED  auto &c = st.c;
+  MJZ_MAYBE_UNUSED  auto &f = st.c.func;
+  MJZ_MAYBE_UNUSED  const uintlen_t n = st.n;
   std::printf("  [s114]\n");
 
   using unode_t = uni_dependency_node_base_t<pi_version_v>;
@@ -413,11 +413,8 @@ static void s114_udeps_query_state(fuzz_state_t &st) {
       }
       void edge_list_push_back(uintlen_t r, uintlen_t val,
                                uintlen_t extra_later) noexcept {
-        bool force_realloc =
-            get_capacity(r) - count(r) < extra_later && 2 < extra_later;
         extra_later =
             std::exchange(expected, std::max(expected, count(r) + extra_later));
-        force_realloc &= !!extra_later;
         edge_list_push_back(r, val);
         expected = extra_later;
       }

@@ -177,7 +177,7 @@ gate + this report: **~75 min**.
 - **The clean-rows contract is not stated at the signature** (it is
   ALGO.md's own verdict line): junk deps flow raw into `make_inv` and
   the state arrays — UB by contract. I fed exact rows only, but the
-  signature does not warn; a `[[nodiscard]]`-style doc comment or an
+  signature does not warn; a ` MJZ_NODISCRAD `-style doc comment or an
   `is_graph()`-style guard idea at least documented in the banner
   would help.
 - **Minor printf dance**: `uintlen_t` is `uint64_t`, so `%llu` +

@@ -54,8 +54,8 @@ using namespace pi_ns;
 using namespace mjz::graph_ns;
 
 static void s59_degenerate_family(fuzz_state_t &st) {
-  [[maybe_unused]] auto &rng = st.rng;
-  [[maybe_unused]] const uint64_t seed = st.seed;
+  MJZ_MAYBE_UNUSED  auto &rng = st.rng;
+  MJZ_MAYBE_UNUSED  const uint64_t seed = st.seed;
   std::printf("  [s59]\n");
   {
     // the shared shapes : empty , the lone node , the junk / self rows

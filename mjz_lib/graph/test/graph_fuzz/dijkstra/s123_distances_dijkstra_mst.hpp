@@ -60,14 +60,14 @@ using namespace pi_ns;
 using namespace mjz::graph_ns;
 
 static void s123_distances_dijkstra_mst(fuzz_state_t &st) {
-  [[maybe_unused]] auto &rng = st.rng;
-  [[maybe_unused]] const uint64_t seed = st.seed;
-  [[maybe_unused]] auto &c = st.c;
-  [[maybe_unused]] auto &f = st.c.func;
-  [[maybe_unused]] const uintlen_t n = st.n;
-  [[maybe_unused]] const uintlen_t first_entry = st.first_entry;
-  [[maybe_unused]] auto &ref = st.ref;
-  [[maybe_unused]] auto &rr = st.rr;
+  MJZ_MAYBE_UNUSED  auto &rng = st.rng;
+  MJZ_MAYBE_UNUSED  const uint64_t seed = st.seed;
+  MJZ_MAYBE_UNUSED  auto &c = st.c;
+  MJZ_MAYBE_UNUSED  auto &f = st.c.func;
+  MJZ_MAYBE_UNUSED  const uintlen_t n = st.n;
+  MJZ_MAYBE_UNUSED  const uintlen_t first_entry = st.first_entry;
+  MJZ_MAYBE_UNUSED  auto &ref = st.ref;
+  MJZ_MAYBE_UNUSED  auto &rr = st.rr;
   using namespace mjz::graph_ns::opt_ns;
   std::printf("  [s123]\n");
 
@@ -121,11 +121,11 @@ static void s123_distances_dijkstra_mst(fuzz_state_t &st) {
       fail("distance-inf-uint64", seed);
     if (distance_inf<pi_version_v, uint32_t>() != ~uint32_t(0))
       fail("distance-inf-uint32", seed);
-    if (distance_inf<pi_version_v, float>() !=
-        std::numeric_limits<float>::infinity())
+    if (std::bit_cast<uint32_t>(distance_inf<pi_version_v, float>()) !=
+        std::bit_cast<uint32_t>(std::numeric_limits<float>::infinity()))
       fail("distance-inf-float", seed);
-    if (distance_inf<pi_version_v, double>() !=
-        std::numeric_limits<double>::infinity())
+    if (std::bit_cast<uint64_t>(distance_inf<pi_version_v, double>()) !=
+        std::bit_cast<uint64_t>(std::numeric_limits<double>::infinity()))
       fail("distance-inf-double", seed);
     g_checks += 4;
   }

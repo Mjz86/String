@@ -945,7 +945,7 @@ THE FIXPOINT-ORACLE VALIDITY ( the coverage-refresh round ) : a per-def
   two pools must intersect by construction .
 
 THE OUTPUT-DISPLAY BRACKET-EATER ( the eight-user round ) : the tool
-  reads of ` [[maybe_unused]] ` rendered `[aybe_unused]]` -- one bracket
+  reads of ` MJZ_MAYBE_UNUSED  ` rendered `[aybe_unused]]` -- one bracket
   swallowed by the display layer , not the file -- and a WORKING fuzz
   header almost went into the record as " broken syntax " ( the file
   compiles clean , od -c shows both brackets ). the rule : a claimed

@@ -91,11 +91,11 @@ using namespace mjz::graph_ns;
 using namespace mjz::graph_ns::opt_ns;
 
 static void s121_cut_matching_family(fuzz_state_t &st) {
-  [[maybe_unused]] auto &rng = st.rng;
-  [[maybe_unused]] const uint64_t seed = st.seed;
-  [[maybe_unused]] auto &c = st.c;
-  [[maybe_unused]] auto &f = st.c.func;
-  [[maybe_unused]] const uintlen_t n = st.n;
+  MJZ_MAYBE_UNUSED  auto &rng = st.rng;
+  MJZ_MAYBE_UNUSED  const uint64_t seed = st.seed;
+  MJZ_MAYBE_UNUSED  auto &c = st.c;
+  MJZ_MAYBE_UNUSED  auto &f = st.c.func;
+  MJZ_MAYBE_UNUSED  const uintlen_t n = st.n;
   std::printf("  [s121]\n");
 
   // ---- the shared exact oracles ( the plain-C++ brute mirrors ) ----
@@ -1567,13 +1567,13 @@ static void s121_cut_matching_family(fuzz_state_t &st) {
     }
     // the lone node + its self loop
     {
-      const std::vector<std::vector<uintlen_t>> lrows{{0}};
+      const std::vector<std::vector<uintlen_t>> lrows_one{{0}};
       const std::vector<std::vector<uintlen_t>> lpor{{uintlen_t(-1)}};
       const std::vector<pair_t<uintlen_t, uintlen_t>> lpairs{};
-      bicon_round(lrows, lpor, lpairs);
-      blossom_round(lrows);
-      ucut_round(lrows, {uint32_t(1 + g_div.mod(rng(), 9, seed))});
-      const auto lg = make_basic_forest<pi_version_v>(lrows);
+      bicon_round(lrows_one, lpor, lpairs);
+      blossom_round(lrows_one);
+      ucut_round(lrows_one, {uint32_t(1 + g_div.mod(rng(), 9, seed))});
+      const auto lg = make_basic_forest<pi_version_v>(lrows_one);
       const int64_t w = int64_t(g_div.mod(rng(), 19, seed)) - 9;
       const auto cl = calculate_maximum_weight_closure_events<pi_version_v>(
           lg, [&](uintlen_t) noexcept { return w; });

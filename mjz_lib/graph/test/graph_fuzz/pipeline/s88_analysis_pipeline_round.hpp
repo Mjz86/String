@@ -50,8 +50,8 @@ using namespace pi_ns;
 using namespace mjz::graph_ns;
 
 static void s88_analysis_pipeline_round(fuzz_state_t &st) {
-  [[maybe_unused]] auto &rng = st.rng;
-  [[maybe_unused]] const uint64_t seed = st.seed;
+  MJZ_MAYBE_UNUSED  auto &rng = st.rng;
+  MJZ_MAYBE_UNUSED  const uint64_t seed = st.seed;
   std::printf("  [s88]\n");
   // the CSR pair equality ( the forest carries no operator== -- the
   // member rows compare as vectors ) .

@@ -77,11 +77,11 @@ using namespace pi_ns;
 using namespace mjz::graph_ns;
 
 static void s118_reach_family(fuzz_state_t &st) {
-  [[maybe_unused]] auto &rng = st.rng;
-  [[maybe_unused]] const uint64_t seed = st.seed;
-  [[maybe_unused]] auto &c = st.c;
-  [[maybe_unused]] auto &f = st.c.func;
-  [[maybe_unused]] const uintlen_t n = st.n;
+  MJZ_MAYBE_UNUSED  auto &rng = st.rng;
+  MJZ_MAYBE_UNUSED  const uint64_t seed = st.seed;
+  MJZ_MAYBE_UNUSED  auto &c = st.c;
+  MJZ_MAYBE_UNUSED  auto &f = st.c.func;
+  MJZ_MAYBE_UNUSED  const uintlen_t n = st.n;
   std::printf("  [s118]\n");
 
   using checker_t = reachability_checker_t<pi_version_v>;
@@ -697,7 +697,7 @@ static void s118_reach_family(fuzz_state_t &st) {
         rows[0].push_back(0);
       const auto reach = brute_closure(rows);
       std::vector<intlen_t> mwv{};
-      [[maybe_unused]] const intlen_t mw = my_waves(rows, reach, mwv);
+      MJZ_MAYBE_UNUSED  const intlen_t mw = my_waves(rows, reach, mwv);
       reachability_checker_t<pi_version_v> rc(rows);
       if (rc.wave_seq[0] != mwv[0])
         fail("reach-single-wave", seed);
@@ -721,7 +721,7 @@ static void s118_reach_family(fuzz_state_t &st) {
         rows[i] = {(i + 1) % m};
       const auto reach = brute_closure(rows);
       std::vector<intlen_t> mwv{};
-      [[maybe_unused]] const intlen_t mw = my_waves(rows, reach, mwv);
+      MJZ_MAYBE_UNUSED  const intlen_t mw = my_waves(rows, reach, mwv);
       reachability_checker_t<pi_version_v> rc(rows);
       for (uintlen_t i = 0; i < m; ++i)
         if (rc.wave_seq[i] != mwv[i])
@@ -763,7 +763,7 @@ static void s118_reach_family(fuzz_state_t &st) {
       const auto reach = brute_closure(rows);
       const auto comp = undirected_comps(rows);
       std::vector<intlen_t> mwv{};
-      [[maybe_unused]] const intlen_t mw = my_waves(rows, reach, mwv);
+      MJZ_MAYBE_UNUSED  const intlen_t mw = my_waves(rows, reach, mwv);
       reachability_checker_t<pi_version_v> rc(rows);
       for (uintlen_t i = 0; i < m; ++i)
         if (rc.wave_seq[i] != mwv[i])

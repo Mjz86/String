@@ -51,9 +51,9 @@ using namespace mjz::graph_ns;
 // enqueue guard like the s46e round .
 static void s76a_callbacked_idf(fuzz_state_t &st) {
   std::printf("  [s76a]\n");
-  [[maybe_unused]] auto &rng = st.rng;
-  [[maybe_unused]] const uint64_t seed = st.seed;
-  [[maybe_unused]] auto &f = st.c.func;
+  MJZ_MAYBE_UNUSED  auto &rng = st.rng;
+  MJZ_MAYBE_UNUSED  const uint64_t seed = st.seed;
+  MJZ_MAYBE_UNUSED  auto &f = st.c.func;
   const uintlen_t n = st.n;
   const auto &df = f.df_;
   std::vector<uintlen_t> defs{};
@@ -131,8 +131,8 @@ static void s76a_callbacked_idf(fuzz_state_t &st) {
 // nodes_index and the row count stable .
 static void s76b_phi_block_streams(fuzz_state_t &st) {
   std::printf("  [s76b]\n");
-  [[maybe_unused]] const uint64_t seed = st.seed;
-  [[maybe_unused]] auto &f = st.c.func;
+  MJZ_MAYBE_UNUSED  const uint64_t seed = st.seed;
+  MJZ_MAYBE_UNUSED  auto &f = st.c.func;
   const auto &df = f.df_;
   const auto &wb = f.write_blocks_f;
   // the old plural engine : per-row sorted spans
@@ -200,8 +200,8 @@ static void s76b_phi_block_streams(fuzz_state_t &st) {
 // wrapper ) must answer the same arrays .
 static void s76c_interval_callbacks(fuzz_state_t &st) {
   std::printf("  [s76c]\n");
-  [[maybe_unused]] const uint64_t seed = st.seed;
-  [[maybe_unused]] auto &f = st.c.func;
+  MJZ_MAYBE_UNUSED  const uint64_t seed = st.seed;
+  MJZ_MAYBE_UNUSED  auto &f = st.c.func;
   const uintlen_t n = st.n;
   const auto &forest = f.dom_forest_;
   const auto &idoms = f.idoms_;
@@ -337,8 +337,8 @@ static void s76c_interval_callbacks(fuzz_state_t &st) {
 // copies are what the clients keep .
 static void s76d_unary_plus_copies(fuzz_state_t &st) {
   std::printf("  [s76d]\n");
-  [[maybe_unused]] const uint64_t seed = st.seed;
-  [[maybe_unused]] auto &f = st.c.func;
+  MJZ_MAYBE_UNUSED  const uint64_t seed = st.seed;
+  MJZ_MAYBE_UNUSED  auto &f = st.c.func;
   auto eids = f.succs_f.edge_range();
   const uintlen_t n = st.n;
   for (uintlen_t u = 0; u < n; ++u)

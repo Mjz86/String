@@ -121,7 +121,7 @@ seat )
   behavior .
 - the round 's agent-side cleanup ( done by the judge the round-1
   way , AFTER scoring ) : tollroad 's unused `tax` ( agent C 's
-  warning-clean miss , now [[maybe_unused]] ) ; phiq 's shadowed
+  warning-clean miss , now MJZ_MAYBE_UNUSED  ) ; phiq 's shadowed
   `defs` -> `def_seeds` + pipeloom 's unused `&st` capture + tilewall
   's sign-conversion + keylattice 's unused `&rows` capture +
   crewboard 's unused `&v` + ferrydeck 's shadowed `e` ( each caught

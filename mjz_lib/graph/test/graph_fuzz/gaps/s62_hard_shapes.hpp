@@ -54,8 +54,8 @@ using namespace pi_ns;
 using namespace mjz::graph_ns;
 
 static void s62_hard_shapes(fuzz_state_t &st) {
-  [[maybe_unused]] auto &rng = st.rng;
-  [[maybe_unused]] const uint64_t seed = st.seed;
+  MJZ_MAYBE_UNUSED  auto &rng = st.rng;
+  MJZ_MAYBE_UNUSED  const uint64_t seed = st.seed;
   std::printf("  [s62]\n");
   {
     // ---- rmas : the irreducible diamond . the {1,2} cycle entered

@@ -70,7 +70,7 @@ were read. No tests, no web, no library modifications.
 10. **Doc gap**: `mjz_lib/graph/QUICKSTART.md` does not exist (only a copy under the off-limits
     `mjz_lib/graph/test/`), so the advertised quickstart is unavailable to a cleanroom user.
 11. Minor: dependency face name typo `make_forest_given_parents_inludes` (csr.hpp:1065) — fixed to `_includes` this round.
-12. Minor: deprecated face emits `[[deprecated]]` warnings unless `-w`; first-timers will likely
+12. Minor: deprecated face emits warnings unless `-w`; first-timers will likely
     abandon the face before learning it works.
 
 ## Final compile/run result

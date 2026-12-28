@@ -1545,7 +1545,7 @@ static void scc_analysis_tests() {
     const std::vector<std::vector<uintlen_t>> r6{};
     auto f6 = make_basic_forest<pv>(r6);
     uintlen_t count{};
-    for (edge_id_t<pv> e [[maybe_unused]] : f6.joined_edge_range())
+    for (edge_id_t<pv> e MJZ_MAYBE_UNUSED  : f6.joined_edge_range())
       ++count;
     MJZ_TEST_KERNELS_CHECK(count == 0);
   }

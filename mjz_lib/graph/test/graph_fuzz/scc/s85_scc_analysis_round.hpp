@@ -43,8 +43,8 @@ using namespace pi_ns;
 using namespace mjz::graph_ns;
 
 static void s85_scc_analysis_round(fuzz_state_t &st) {
-  [[maybe_unused]] auto &rng = st.rng;
-  [[maybe_unused]] const uint64_t seed = st.seed;
+  MJZ_MAYBE_UNUSED  auto &rng = st.rng;
+  MJZ_MAYBE_UNUSED  const uint64_t seed = st.seed;
   fuzz_graph_t g = make_fuzz_graph(rng, seed, 2, 12, 3);
   const uintlen_t n = g.n;
   std::printf("  [s85]\n");

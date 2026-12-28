@@ -73,8 +73,8 @@ using namespace pi_ns;
 using namespace mjz::graph_ns;
 
 static void s61_main_gaps(fuzz_state_t &st) {
-  [[maybe_unused]] auto &rng = st.rng;
-  [[maybe_unused]] const uint64_t seed = st.seed;
+  MJZ_MAYBE_UNUSED  auto &rng = st.rng;
+  MJZ_MAYBE_UNUSED  const uint64_t seed = st.seed;
   std::printf("  [s61]\n");
   {
     // ---- sequence : the null-edge events and the targeted early

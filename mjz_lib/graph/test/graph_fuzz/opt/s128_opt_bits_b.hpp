@@ -109,11 +109,11 @@ using namespace mjz::graph_ns::opt_ns; // the iv_t / iv_join faces ( self -
                                        // relied on )
 
 static void s128_opt_bits_b(fuzz_state_t &st) {
-  [[maybe_unused]] auto &rng = st.rng;
-  [[maybe_unused]] const uint64_t seed = st.seed;
-  [[maybe_unused]] auto &c = st.c;
-  [[maybe_unused]] auto &f = st.c.func;
-  [[maybe_unused]] const uintlen_t n = st.n;
+  MJZ_MAYBE_UNUSED  auto &rng = st.rng;
+  MJZ_MAYBE_UNUSED  const uint64_t seed = st.seed;
+  MJZ_MAYBE_UNUSED  auto &c = st.c;
+  MJZ_MAYBE_UNUSED  auto &f = st.c.func;
+  MJZ_MAYBE_UNUSED  const uintlen_t n = st.n;
   std::printf("  [s128]\n");
 
   // the shared drawers : junk-carrying raw rows + the clean twin
@@ -605,8 +605,9 @@ static void s128_opt_bits_b(fuzz_state_t &st) {
         const uintlen_t u = use[size_t(node)][size_t(r)];
         if (!u)
           continue;
-        std::vector<uintlen_t> ft(unit_free.begin() + unit_row[size_t(r)],
-                                  unit_free.begin() + unit_row[size_t(r) + 1]);
+        std::vector<uintlen_t> ft(
+            unit_free.begin() + intlen_t(unit_row[size_t(r)]),
+            unit_free.begin() + intlen_t(unit_row[size_t(r) + 1]));
         std::sort(ft.begin(), ft.end());
         start = std::max(start, ft[size_t(u - 1)]); // the k-th smallest
       }
@@ -709,7 +710,7 @@ static void s128_opt_bits_b(fuzz_state_t &st) {
       std::function<void(uintlen_t, uintlen_t, uintlen_t)> dfs =
           [&](uintlen_t u, uintlen_t lsum, uintlen_t dsum) {
             for (uintlen_t k = 0; k < rows[size_t(u)].size(); ++k) {
-              const uintlen_t v = rows[size_t(u)][size_t(k)];
+              const uintlen_t v = rows[size_t(u)][intlen_t(k)];
               if (v >= sn)
                 continue;
               const uintlen_t nl =
@@ -1832,10 +1833,8 @@ static void s128_opt_bits_b(fuzz_state_t &st) {
       changed = false;
       for (uintlen_t b = 0; b < nb; ++b) {
         std::vector<iv_t> s(nv, iv_t{0, 0, true});
-        bool any_pred = false;
         for (const uintlen_t p : preds[size_t(b)])
           if (p < nb && touched[size_t(p)]) {
-            any_pred = true;
             std::vector<iv_t> edge(nv);
             for (uintlen_t v = 0; v < nv; ++v)
               edge[size_t(v)] = mexit[size_t(p) * nv + v];

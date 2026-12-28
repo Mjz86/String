@@ -3760,8 +3760,8 @@ THE EVIDENCE ( every number measured this session , nothing assumed )
   detached run , the log polled ) .
 - cmd.py ( 2,606 lines ) : re-read seat by seat this session -- the
   SOLID shape holds , the docstrings cite their asks , the --mark
-  cure verified LIVE ( the box 's own display ate ` [[maybe_unused]]
-  ` to ` [aybe_unused]] ` -- the tool 's mark pass restored the truth
+  cure verified LIVE ( the box 's own display ate ` [[maybe_unused ]]
+  ` to ` [aybe_unused ]] ` -- the tool 's mark pass restored the truth
   , the FILE itself od -c 'd intact ) ; ONE REAL GAP SEEN FIRSTHAND
   : a slow-network fetch has NO timeout -- one poll invocation rode
   a 120s+ stall behind the upstream lane ( the git fetch should ride

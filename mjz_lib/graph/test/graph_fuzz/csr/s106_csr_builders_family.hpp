@@ -83,11 +83,11 @@ using namespace pi_ns;
 using namespace mjz::graph_ns;
 
 static void s106_csr_builders_family(fuzz_state_t &st) {
-  [[maybe_unused]] auto &rng = st.rng;
-  [[maybe_unused]] const uint64_t seed = st.seed;
-  [[maybe_unused]] auto &c = st.c;
-  [[maybe_unused]] auto &f = st.c.func;
-  [[maybe_unused]] const uintlen_t n = st.n;
+  MJZ_MAYBE_UNUSED  auto &rng = st.rng;
+  MJZ_MAYBE_UNUSED  const uint64_t seed = st.seed;
+  MJZ_MAYBE_UNUSED  auto &c = st.c;
+  MJZ_MAYBE_UNUSED  auto &f = st.c.func;
+  MJZ_MAYBE_UNUSED  const uintlen_t n = st.n;
   std::printf("  [s106]\n");
 
   // the junk rows : the raw cfg rows ( the dups + the self loops of the
@@ -148,7 +148,7 @@ static void s106_csr_builders_family(fuzz_state_t &st) {
       fail("pass-shape", seed);
     const auto passed_empty = make_basic_forest_pass<pi_version_v>(
         std::vector<std::vector<uintlen_t>>{});
-    if (passed_empty.node_count() || passed_empty.edge_count() ||
+    if (passed_empty.node_count() != 0 || passed_empty.edge_count() != 0 ||
         !passed_empty.invariant())
       fail("pass-empty-board", seed);
     g_checks++;
@@ -186,7 +186,8 @@ static void s106_csr_builders_family(fuzz_state_t &st) {
       fail("filtered-forward-keeps-oor", seed);
     const auto ff_empty = filtered_make_basic_forest<pi_version_v>(
         std::vector<std::vector<uintlen_t>>{});
-    if (ff_empty.node_count() || ff_empty.edge_count() || !ff_empty.invariant())
+    if (ff_empty.node_count() != 0 || ff_empty.edge_count() != 0 ||
+        !ff_empty.invariant())
       fail("filtered-forward-empty", seed);
     g_checks++;
   }

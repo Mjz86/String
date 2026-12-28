@@ -104,14 +104,14 @@ using namespace mjz::graph_ns;
 using namespace mjz::graph_ns::opt_ns;
 
 static void s126_sccp_ssaopt_optimize(fuzz_state_t &st) {
-  [[maybe_unused]] auto &rng = st.rng;
-  [[maybe_unused]] const uint64_t seed = st.seed;
-  [[maybe_unused]] auto &c = st.c;
-  [[maybe_unused]] auto &f = st.c.func;
-  [[maybe_unused]] const uintlen_t n = st.n;
-  [[maybe_unused]] const uintlen_t first_entry = st.first_entry;
-  [[maybe_unused]] auto &ref = st.ref;
-  [[maybe_unused]] auto &rr = st.rr;
+  MJZ_MAYBE_UNUSED  auto &rng = st.rng;
+  MJZ_MAYBE_UNUSED  const uint64_t seed = st.seed;
+  MJZ_MAYBE_UNUSED  auto &c = st.c;
+  MJZ_MAYBE_UNUSED  auto &f = st.c.func;
+  MJZ_MAYBE_UNUSED  const uintlen_t n = st.n;
+  MJZ_MAYBE_UNUSED  const uintlen_t first_entry = st.first_entry;
+  MJZ_MAYBE_UNUSED  auto &ref = st.ref;
+  MJZ_MAYBE_UNUSED  auto &rr = st.rr;
   std::printf("  [s126]\n");
 
   // ---- the engine program pack + the builder ( locals only ) ----

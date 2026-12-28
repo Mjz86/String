@@ -96,7 +96,7 @@ inline uintlen_t tb_height(uintlen_t r, uintlen_t c) noexcept {
   return 1 + (r * 5 + c * 3) % 7;
 }
 
-inline bool tb_is_sea(uintlen_t r, [[maybe_unused]] uintlen_t c) noexcept {
+inline bool tb_is_sea(uintlen_t r, MJZ_MAYBE_UNUSED  uintlen_t c) noexcept {
   return r == 0 || r == tb_h - 1;
 }
 
@@ -585,7 +585,7 @@ struct tb_model_t {
   uintlen_t struck{};
   char strikes[7]{};
 
-  static bool msea(uintlen_t r, [[maybe_unused]] uintlen_t c) noexcept {
+  static bool msea(uintlen_t r, MJZ_MAYBE_UNUSED  uintlen_t c) noexcept {
     return r == 0 || r == tb_h - 1;
   }
   static bool mpass(uintlen_t r, uintlen_t c, const uint8_t *gc) noexcept {

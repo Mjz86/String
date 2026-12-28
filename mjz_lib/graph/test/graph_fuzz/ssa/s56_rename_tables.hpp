@@ -189,8 +189,8 @@ static s56_tables_t s56_rename_tables_of(uintlen_t var_count,
 }
 
 static void s56_rename_tables(fuzz_state_t &st) {
-  [[maybe_unused]] auto &rng = st.rng;
-  [[maybe_unused]] const uint64_t seed = st.seed;
+  MJZ_MAYBE_UNUSED  auto &rng = st.rng;
+  MJZ_MAYBE_UNUSED  const uint64_t seed = st.seed;
   std::printf("  [s56]\n");
   {
     // ---- the shape : a random CFG + a random dominator-forest

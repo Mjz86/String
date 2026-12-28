@@ -260,7 +260,7 @@ template <version_t version_v = version_t{}> struct sccp_engine_t {
                        edge_base.begin()) -
                       1);
         const uintlen_t slot = e - edge_base[b];
-        const uintlen_t t = uintlen_t(succ_rows[b][slot]);
+        const uintlen_t t = uintlen_t(succ_rows[b][intlen_t(slot)]);
         if (t == none_v || t >= nb)
           continue;
         bexec[t] = 1;
