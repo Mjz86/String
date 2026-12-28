@@ -5363,3 +5363,30 @@ neg_neg + affine_collapse == 2 ) , usage_algcomp.hpp 's seat .
   backtrace ; ( 3 ) the /mnt/c note : the repo on the windows
   filesystem paid 35 s for div_magic ( ~instant on ext4 ) -- keep the
   repo in the wsl 's own filesystem .
+
+## THE SELF-CONTAINED ANSWER ( his question : " cant the LLVM tarball be self contained ?? " )
+
+- THE APT QUESTION ( why no g++-14 ) : Debian 12 bookworm -- its repos
+  carry only gcc-12 ; the newer gccs live in backports ( gcc-13 -- and
+  even 13 may not complete the constexpr-vector pin ) or ubuntu 's
+  toolchain PPA ( not debian ) . the libstdc++-14 route is thin on
+  bookworm .
+- THE ANSWER : YES -- the official LLVM tarballs BUNDLE libc++ ( the
+  headers + the statics + the runtimes ) : build with the tarball 's
+  clang + -stdlib=libc++ and NOTHING from the system is needed . THE
+  VERIFICATION ( this box , clang-23 + the bundled libc++ ) : the
+  exact suite that failed on his wsl ( ssa_test , the constexpr
+  reflow pin ) builds + PASSES ; the whole cmake battery builds +
+  ctest 17/17 + the fuzz 95,540/0 -- identical numbers to the
+  libstdc++ build .
+- THE TWO CATCHES the route needed ( both now in the CMake ) : ( 1 )
+  THE LINK FACE : add_compile_options does NOT ride the link step --
+  the objects carry libc++ symbols while the linker binds libstdc++ =
+  the undefined std::__1::... rain -- the -stdlib pin rides
+  add_link_options too ; ( 2 ) THE ASSERTIONS LANE : the debug lane
+  passes _LIBCPP_ASSERTIONS under libc++ ( _GLIBCXX_ASSERTIONS under
+  libstdc++ ) .
+- THE DOOR : cmake -S mjz_lib/graph/test -B mjz_lib/graph/test/build
+  -DCMAKE_CXX_COMPILER=/home/mjz/LLVM-23.1.4-Linux-X64/bin/clang++
+  -DMJZ_STDLIB=libc++ && cmake --build ... -j1 && ctest ... ( the
+  fuzz monolith rides -j1 -- the -j2 pairing oom 'd it even here ) .

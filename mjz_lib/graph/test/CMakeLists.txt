@@ -57,11 +57,24 @@ else()
     add_compile_options(-fmax-errors=30)
   else()
     add_compile_options(-ferror-limit=30 -stdlib=${MJZ_STDLIB})
+    # THE LINK FACE TOO ( the libc++ round 's own trap ) : the compile
+    # flag does NOT ride the link step -- the objects carry libc++
+    # symbols while the linker binds libstdc++ = the undefined
+    # std::__1::... rain . the pin rides both faces .
+    add_link_options(-stdlib=${MJZ_STDLIB})
   endif()
 endif()
 
 if(MJZ_DEBUG_LANES)
-  add_compile_definitions(MJZ_IN_DEBUG_MODE=1 _GLIBCXX_ASSERTIONS=1)
+  add_compile_definitions(MJZ_IN_DEBUG_MODE=1)
+  # the bounds lane rides the stdlib 's own face ( the same macro on
+  # both sides of -stdlib : the glibcxx lane under libstdc++ , the
+  # hardening lane under libc++ -- the self-contained tarball route ) .
+  if(MJZ_STDLIB STREQUAL "libc++")
+    add_compile_definitions(_LIBCPP_ASSERTIONS=1)
+  else()
+    add_compile_definitions(_GLIBCXX_ASSERTIONS=1)
+  endif()
 endif()
 
 find_package(Threads REQUIRED)

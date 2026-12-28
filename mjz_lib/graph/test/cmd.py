@@ -2031,7 +2031,7 @@ class SetupLanes:
 
     def _clang19(self):
         """the LLVM lane : THE AUTHOR 'S OWN TOOLCHAIN FIRST ( the chat ask
-        -- e.g. /home/mjz/LLVM-23.1.8-Linux-X64/bin : the --toolchain flag
+        -- e.g. /home/mjz/LLVM-23.1.4-Linux-X64/bin : the --toolchain flag
         / the MJZ_TOOLCHAIN env / the saved toolchain.txt ) , the deb
         spell the fallback ; BOTH clang++ + llvm-objdump must answer ( the
         strict gates + the binary-inspection suite )"""
@@ -4835,7 +4835,7 @@ def build_parser():
                         "App seats the flags drive")
     p.add_argument("--toolchain", metavar="DIR", default=None,
                    help="the chat ask : the EXISTING toolchain dir ( e.g. "
-                        "/home/mjz/LLVM-23.1.8-Linux-X64/bin ) -- the LLVM "
+                        "/home/mjz/LLVM-23.1.4-Linux-X64/bin ) -- the LLVM "
                         "lane rides its clang++ + llvm-objdump instead of "
                         "the deb spell , + the pip lane SKIPS its "
                         "clang-format package when the toolchain ships "
@@ -5080,7 +5080,7 @@ THE RIDERS ( they ride ALONG any seat ) :
                              cmd.log entry ( logging off for the one
                              command )
   --toolchain=DIR            the chat ask : the EXISTING toolchain dir ( e.g.
-                             /home/mjz/LLVM-23.1.8-Linux-X64/bin ) -- the
+                             /home/mjz/LLVM-23.1.4-Linux-X64/bin ) -- the
                              LLVM lane rides its clang++ + llvm-objdump ,
                              the deb spell SKIPS , + the pip lane SKIPS
                              its clang-format package when the toolchain
@@ -5126,7 +5126,7 @@ EXAMPLES :
   python3 mjz_lib/graph/test/cmd.py --intract "python3 -i"
   python3 mjz_lib/graph/test/cmd.py --setup --no-important
   python3 mjz_lib/graph/test/cmd.py --setup --no-installdeps   # probe only
-  python3 mjz_lib/graph/test/cmd.py --setup --toolchain=/home/mjz/LLVM-23.1.8-Linux-X64/bin
+  python3 mjz_lib/graph/test/cmd.py --setup --toolchain=/home/mjz/LLVM-23.1.4-Linux-X64/bin
   python3 mjz_lib/graph/test/cmd.py --run "./heavy_gate" --installdeps
   python3 mjz_lib/graph/test/cmd.py --run "echo [h bracket" --mark=##
   python3 mjz_lib/graph/test/cmd.py --commit "the ask paid : ..."

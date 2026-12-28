@@ -490,7 +490,7 @@ round , 2026-12-25 -- the author 's htop find " when i inspected htop
 it told it was installing clang format , but i think clang-format was
 already in llvm dir " ) : the 22nd round 's toolchain seat covered
 ONE lane -- the LLVM lane rode the author 's /home/mjz/
-LLVM-23.1.8-Linux-X64/bin while the pip lane STILL installed its pip
+LLVM-23.1.4-Linux-X64/bin while the pip lane STILL installed its pip
 clang-format in PAR ( the same binary the toolchain ships , 23.1.8 )
 . THE FIX : the toolchain_binary ( tc , name ) probe ( the --version
 RUNS the binary -- a dead mount answers honestly ) + the pip lane
