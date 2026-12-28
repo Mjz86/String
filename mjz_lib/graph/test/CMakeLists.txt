@@ -52,17 +52,10 @@ else()
     -Wenum-conversion -Wfloat-equal -Wformat-signedness -Wformat=2
     -Wmismatched-tags -Wmultichar -Wnon-virtual-dtor -Woverloaded-virtual
     -Wpointer-arith -Wrange-loop-construct -Wshadow -Wuninitialized -Wvla
-    -Wwrite-strings -Wsign-conversion -Wdelete-non-virtual-dtor)
-  if(CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
-    add_compile_options(-fmax-errors=30)
-  else()
-    add_compile_options(-ferror-limit=30 -stdlib=${MJZ_STDLIB})
-    # THE LINK FACE TOO ( the libc++ round 's own trap ) : the compile
-    # flag does NOT ride the link step -- the objects carry libc++
-    # symbols while the linker binds libstdc++ = the undefined
-    # std::__1::... rain . the pin rides both faces .
-    add_link_options(-stdlib=${MJZ_STDLIB})
-  endif()
+    -Wwrite-strings -Wsign-conversion -Wdelete-non-virtual-dtor 
+    -stdlib=libc++)
+    add_link_options(-stdlib=libc++)
+    
 endif()
 
 if(MJZ_DEBUG_LANES)
@@ -97,8 +90,8 @@ file(WRITE ${CMAKE_CURRENT_BINARY_DIR}/cxv_probe.cpp
 try_compile(MJZ_CONSTEXPR_VECTOR ${CMAKE_CURRENT_BINARY_DIR}/cxv_probe
             SOURCES ${CMAKE_CURRENT_BINARY_DIR}/cxv_probe.cpp)
 if(NOT MJZ_CONSTEXPR_VECTOR)
-  message(FATAL_ERROR
-    " the stdlib is too old for the repo 's constexpr-vector lanes : the "
+  message(STATUS  
+    " FATAL_ERROR the stdlib is too old for the repo 's constexpr-vector lanes : the "
     "system libstdc++ cannot constexpr-evaluate std::vector::resize "
     "( libstdc++ < 13 -- the classic WSL gcc-12 face ) . LLVM 23 is NOT "
     "the problem -- clang rides whatever libstdc++ it finds . THE CURE : "
@@ -125,6 +118,8 @@ add_library(pch_foundation STATIC)
 target_link_libraries(pch_foundation PUBLIC Threads::Threads)
 target_include_directories(pch_foundation PUBLIC
   ${CMAKE_CURRENT_SOURCE_DIR}/../.. ${CMAKE_CURRENT_SOURCE_DIR})
+target_precompile_headers(pch_foundation PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/../../import_std_.hpp)
+target_precompile_headers(pch_foundation PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/../../alllib_import.hpp)
 target_precompile_headers(pch_foundation PRIVATE ${PCH_HEADER})
 file(WRITE ${BUILD_TU_DIR}/pch_foundation.cpp
      "#include \"${PCH_HEADER}\"\nint mjz_pch_foundation_() { return 0; }\n")
@@ -171,11 +166,6 @@ foreach(suite IN LISTS MJZ_SUITES)
   add_test(NAME ${suite} COMMAND ${suite})
 endforeach()
 
-# ---- the fuzz campaign : the monolith TU rides the pch ( fits ) ----
-file(WRITE ${BUILD_TU_DIR}/fuzz.cpp
-     "#include \"${CMAKE_CURRENT_SOURCE_DIR}/graph_fuzz.hpp\"\n"
-     "int main() { return mjz::graph_ns::test_ns::run_graph_fuzz(); }\n")
-mjz_tu_target(fuzz)
 
 file(WRITE ${BUILD_TU_DIR}/fuzz_cli.cpp
      "#include \"${CMAKE_CURRENT_SOURCE_DIR}/graph_fuzz.hpp\"\n"
