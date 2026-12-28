@@ -72,12 +72,12 @@ using namespace pi_ns;
 using namespace mjz::graph_ns;
 
 static void s122_dsu_scc_order_bits(fuzz_state_t &st) {
-  MJZ_MAYBE_UNUSED  auto &rng = st.rng;
-  MJZ_MAYBE_UNUSED  const uint64_t seed = st.seed;
-  MJZ_MAYBE_UNUSED  auto &c = st.c;
-  MJZ_MAYBE_UNUSED  auto &f = st.c.func;
-  MJZ_MAYBE_UNUSED  const uintlen_t n = st.n;
-  MJZ_MAYBE_UNUSED  auto &ref = st.ref;
+  MJZ_MAYBE_UNUSED auto &rng = st.rng;
+  MJZ_MAYBE_UNUSED const uint64_t seed = st.seed;
+  MJZ_MAYBE_UNUSED auto &c = st.c;
+  MJZ_MAYBE_UNUSED auto &f = st.c.func;
+  MJZ_MAYBE_UNUSED const uintlen_t n = st.n;
+  MJZ_MAYBE_UNUSED auto &ref = st.ref;
   std::printf("  [s122]\n");
 
   // ( s122a ) the dsu faces -- every listed member directly
@@ -761,191 +761,194 @@ static void s122_dsu_scc_order_bits(fuzz_state_t &st) {
   // the reference dominator tree , the kernel rows vs the brute back-edge
   // closure , the nesting vs the laminar containment oracle
   {
-    auto loops_face_ = [&](const std::vector<std::vector<uintlen_t>> &succs,
-                      MJZ_MAYBE_UNUSED      const std::vector<uintlen_t> &entries,
-                           const ref_dominators_t &dom_ref) noexcept {
-      const uintlen_t nn = uintlen_t(succs.size());
-      // my own intervals : the dom-tree children + the pre/post walk
-      std::vector<uintlen_t> clean(nn, uintlen_t(-1));
-      for (uintlen_t b = 0; b < nn; ++b)
-        if (dom_ref.idom[b] != uintlen_t(-1))
-          clean[b] = (dom_ref.idom[b] == dom_ref.root) ? b : dom_ref.idom[b];
-      std::vector<std::vector<uintlen_t>> kids(nn);
-      for (uintlen_t b = 0; b < nn; ++b)
-        if (clean[b] != uintlen_t(-1) && clean[b] != b)
-          kids[clean[b]].push_back(b);
-      std::vector<uintlen_t> ib(nn, 0), ie(nn, 0);
-      {
-        uintlen_t timer{};
-        std::vector<std::pair<uintlen_t, uint32_t>> stk{};
-        for (uintlen_t r = 0; r < nn; ++r) {
-          if (ib[r] != 0)
-            continue;
-          if (dom_ref.idom[r] != dom_ref.root)
-            continue; // only the tree roots enter the walk
-          ib[r] = ++timer;
-          stk.push_back({r, 0});
-          while (!stk.empty()) {
-            const uintlen_t node = stk.back().first;
-            const uintlen_t ci = stk.back().second;
-            if (ci < kids[node].size()) {
-              stk.back().second = ci + 1;
-              const uintlen_t child = kids[node][ci];
-              ib[child] = ++timer;
-              stk.push_back({child, 0});
-            } else {
-              ie[node] = ++timer;
-              stk.pop_back();
-            }
-          }
-        }
-      }
-      // my own pred rows
-      std::vector<std::vector<uintlen_t>> preds(nn);
-      for (uintlen_t u = 0; u < nn; ++u)
-        for (uintlen_t v : succs[u])
-          preds[v].push_back(u);
-      // the dominance face with the unreachable-header guard
-      auto dom_of = [&](uintlen_t v, uintlen_t u) noexcept {
-        if (dom_ref.idom[v] == uintlen_t(-1))
-          return false;
-        return dom_ref.dominates(v, u);
-      };
-      // the brute natural loops : the back-edge sources + the pred closure
-      // that never crosses the header
-      std::vector<std::vector<uintlen_t>> want_rows{};
-      std::vector<uintlen_t> headers{};
-      for (uintlen_t v = 0; v < nn; ++v) {
-        std::vector<uintlen_t> back{};
-        for (uintlen_t u : preds[v])
-          if (dom_of(v, u))
-            back.push_back(u);
-        if (back.empty())
-          continue;
-        std::vector<uint8_t> in_loop(nn, 0);
-        in_loop[v] = 1;
-        // the header NEVER walks its own preds -- a self back edge ( u ==
-        // v ) is the whole loop { v } on its own ; seeding the stack with
-        // the header would cross it and swallow the whole upstream basin
-        // ( everything that merely REACHES the header )
-        std::vector<uintlen_t> stk{};
-        for (uintlen_t u : back) {
-          in_loop[u] = 1;
-          if (u != v)
-            stk.push_back(u);
-        }
-        while (!stk.empty()) {
-          const uintlen_t u = stk.back();
-          stk.pop_back();
-          for (uintlen_t p : preds[u])
-            if (!in_loop[p] && dom_ref.idom[p] != uintlen_t(-1)) {
-              in_loop[p] = 1; // the closure rides the reachable subgraph
-              stk.push_back(p);
-            }
-        }
-        std::vector<uintlen_t> members{};
-        for (uintlen_t w = 0; w < nn; ++w)
-          if (in_loop[w])
-            members.push_back(w);
-        want_rows.push_back(std::move(members));
-        headers.push_back(v);
-      }
-      const uintlen_t lcnt = uintlen_t(want_rows.size());
-      // the kernel over my intervals + my preds
-      const auto preds_f = make_basic_forest<pi_version_v>(preds);
-      const auto got =
-          calculate_natural_loops_with_header_given_dominance_intervals<
-              pi_version_v>(ib, ie, preds_f, false);
-      if (got.nodes_index.size() != lcnt)
-        fail("s122-loops-row-count", seed);
-      for (uintlen_t k = 0; k < lcnt; ++k) {
-        const auto &&row = got.range()[k];
-        if (uintlen_t(std::ranges::size(row)) != want_rows[k].size())
-          fail("s122-loops-row-size", seed);
-        else if (uintlen_t(*row.begin()) != headers[k])
-          fail("s122-loops-header-first", seed);
-        std::vector<uintlen_t> gotm(row.begin(), row.end());
-        std::ranges::sort(gotm);
-        if (gotm != want_rows[k])
-          fail("s122-loops-members", seed);
-      }
-      g_checks++;
-      // the empty-row face : every non-header node grows a row
-      const auto got1 =
-          calculate_natural_loops_with_header_given_dominance_intervals<
-              pi_version_v>(ib, ie, preds_f, true);
-      if (got1.nodes_index.size() != nn)
-        fail("s122-loops-empty-row-count", seed);
-      for (uintlen_t k = 0; k < lcnt; ++k)
-        if (!std::ranges::equal(got1.range()[headers[k]], got.range()[k]))
-          fail("s122-loops-empty-row-content", seed);
-      g_checks++;
-      // the nesting : my laminar containment oracle
-      {
-        // the laminarity of the brute family ( disjoint or nested )
-        for (uintlen_t j = 0; j < lcnt; ++j)
-          for (uintlen_t k = j + 1; k < lcnt; ++k) {
-            uintlen_t common = 0;
-            for (uintlen_t x : want_rows[j])
-              if (std::binary_search(want_rows[k].begin(), want_rows[k].end(),
-                                     x))
-                ++common;
-            if (common != 0 && common != want_rows[j].size() &&
-                common != want_rows[k].size())
-              fail("s122-loops-laminar", seed);
-          }
-        std::vector<uintlen_t> want_inner(nn, uintlen_t(-1)),
-            want_outer(lcnt, 0), want_nest(lcnt, 0);
-        for (uintlen_t b = 0; b < nn; ++b) {
-          uintlen_t best = uintlen_t(-1);
-          for (uintlen_t k = 0; k < lcnt; ++k)
-            if (std::binary_search(want_rows[k].begin(), want_rows[k].end(), b))
-              if (best == uintlen_t(-1) ||
-                  want_rows[k].size() < want_rows[best].size())
-                best = k;
-          want_inner[b] = best;
-        }
-        for (uintlen_t k = 0; k < lcnt; ++k) {
-          uintlen_t best = k;
-          uintlen_t best_sz = want_rows[k].size();
-          uintlen_t cnt{};
-          for (uintlen_t j = 0; j < lcnt; ++j) {
-            if (j == k)
-              continue;
-            bool cont = want_rows[j].size() > want_rows[k].size();
-            if (cont)
-              for (uintlen_t x : want_rows[k])
-                if (!std::binary_search(want_rows[j].begin(),
-                                        want_rows[j].end(), x)) {
-                  cont = false;
-                  break;
+    auto loops_face_ =
+        [&](const std::vector<std::vector<uintlen_t>> &succs,
+            MJZ_MAYBE_UNUSED const std::vector<uintlen_t> &entries,
+            const ref_dominators_t &dom_ref) noexcept {
+          const uintlen_t nn = uintlen_t(succs.size());
+          // my own intervals : the dom-tree children + the pre/post walk
+          std::vector<uintlen_t> clean(nn, uintlen_t(-1));
+          for (uintlen_t b = 0; b < nn; ++b)
+            if (dom_ref.idom[b] != uintlen_t(-1))
+              clean[b] =
+                  (dom_ref.idom[b] == dom_ref.root) ? b : dom_ref.idom[b];
+          std::vector<std::vector<uintlen_t>> kids(nn);
+          for (uintlen_t b = 0; b < nn; ++b)
+            if (clean[b] != uintlen_t(-1) && clean[b] != b)
+              kids[clean[b]].push_back(b);
+          std::vector<uintlen_t> ib(nn, 0), ie(nn, 0);
+          {
+            uintlen_t timer{};
+            std::vector<std::pair<uintlen_t, uint32_t>> stk{};
+            for (uintlen_t r = 0; r < nn; ++r) {
+              if (ib[r] != 0)
+                continue;
+              if (dom_ref.idom[r] != dom_ref.root)
+                continue; // only the tree roots enter the walk
+              ib[r] = ++timer;
+              stk.push_back({r, 0});
+              while (!stk.empty()) {
+                const uintlen_t node = stk.back().first;
+                const uintlen_t ci = stk.back().second;
+                if (ci < kids[node].size()) {
+                  stk.back().second = ci + 1;
+                  const uintlen_t child = kids[node][ci];
+                  ib[child] = ++timer;
+                  stk.push_back({child, 0});
+                } else {
+                  ie[node] = ++timer;
+                  stk.pop_back();
                 }
-            if (cont) {
-              ++cnt;
-              if (want_rows[j].size() > best_sz) {
-                best_sz = want_rows[j].size();
-                best = j;
               }
             }
           }
-          want_outer[k] = cnt ? best : k;
-          want_nest[k] = cnt;
-        }
-        std::vector<uintlen_t> inner(nn, 0), outer(lcnt, 0), nest(lcnt, 0);
-        calculate_nesting_of_natural_loop_headers<pi_version_v>(got, inner,
-                                                                outer, nest);
-        for (uintlen_t b = 0; b < nn; ++b)
-          if (inner[b] != want_inner[b])
-            fail("s122-nest-inner", seed);
-        for (uintlen_t k = 0; k < lcnt; ++k) {
-          if (outer[k] != want_outer[k])
-            fail("s122-nest-outer", seed);
-          if (nest[k] != want_nest[k])
-            fail("s122-nest-depth", seed);
-        }
-        g_checks++;
-      }
-    };
+          // my own pred rows
+          std::vector<std::vector<uintlen_t>> preds(nn);
+          for (uintlen_t u = 0; u < nn; ++u)
+            for (uintlen_t v : succs[u])
+              preds[v].push_back(u);
+          // the dominance face with the unreachable-header guard
+          auto dom_of = [&](uintlen_t v, uintlen_t u) noexcept {
+            if (dom_ref.idom[v] == uintlen_t(-1))
+              return false;
+            return dom_ref.dominates(v, u);
+          };
+          // the brute natural loops : the back-edge sources + the pred closure
+          // that never crosses the header
+          std::vector<std::vector<uintlen_t>> want_rows{};
+          std::vector<uintlen_t> headers{};
+          for (uintlen_t v = 0; v < nn; ++v) {
+            std::vector<uintlen_t> back{};
+            for (uintlen_t u : preds[v])
+              if (dom_of(v, u))
+                back.push_back(u);
+            if (back.empty())
+              continue;
+            std::vector<uint8_t> in_loop(nn, 0);
+            in_loop[v] = 1;
+            // the header NEVER walks its own preds -- a self back edge ( u ==
+            // v ) is the whole loop { v } on its own ; seeding the stack with
+            // the header would cross it and swallow the whole upstream basin
+            // ( everything that merely REACHES the header )
+            std::vector<uintlen_t> stk{};
+            for (uintlen_t u : back) {
+              in_loop[u] = 1;
+              if (u != v)
+                stk.push_back(u);
+            }
+            while (!stk.empty()) {
+              const uintlen_t u = stk.back();
+              stk.pop_back();
+              for (uintlen_t p : preds[u])
+                if (!in_loop[p] && dom_ref.idom[p] != uintlen_t(-1)) {
+                  in_loop[p] = 1; // the closure rides the reachable subgraph
+                  stk.push_back(p);
+                }
+            }
+            std::vector<uintlen_t> members{};
+            for (uintlen_t w = 0; w < nn; ++w)
+              if (in_loop[w])
+                members.push_back(w);
+            want_rows.push_back(std::move(members));
+            headers.push_back(v);
+          }
+          const uintlen_t lcnt = uintlen_t(want_rows.size());
+          // the kernel over my intervals + my preds
+          const auto preds_f = make_basic_forest<pi_version_v>(preds);
+          const auto got =
+              calculate_natural_loops_with_header_given_dominance_intervals<
+                  pi_version_v>(ib, ie, preds_f, false);
+          if (got.nodes_index.size() != lcnt)
+            fail("s122-loops-row-count", seed);
+          for (uintlen_t k = 0; k < lcnt; ++k) {
+            const auto &&row = got.range()[k];
+            if (uintlen_t(std::ranges::size(row)) != want_rows[k].size())
+              fail("s122-loops-row-size", seed);
+            else if (uintlen_t(*row.begin()) != headers[k])
+              fail("s122-loops-header-first", seed);
+            std::vector<uintlen_t> gotm(row.begin(), row.end());
+            std::ranges::sort(gotm);
+            if (gotm != want_rows[k])
+              fail("s122-loops-members", seed);
+          }
+          g_checks++;
+          // the empty-row face : every non-header node grows a row
+          const auto got1 =
+              calculate_natural_loops_with_header_given_dominance_intervals<
+                  pi_version_v>(ib, ie, preds_f, true);
+          if (got1.nodes_index.size() != nn)
+            fail("s122-loops-empty-row-count", seed);
+          for (uintlen_t k = 0; k < lcnt; ++k)
+            if (!std::ranges::equal(got1.range()[headers[k]], got.range()[k]))
+              fail("s122-loops-empty-row-content", seed);
+          g_checks++;
+          // the nesting : my laminar containment oracle
+          {
+            // the laminarity of the brute family ( disjoint or nested )
+            for (uintlen_t j = 0; j < lcnt; ++j)
+              for (uintlen_t k = j + 1; k < lcnt; ++k) {
+                uintlen_t common = 0;
+                for (uintlen_t x : want_rows[j])
+                  if (std::binary_search(want_rows[k].begin(),
+                                         want_rows[k].end(), x))
+                    ++common;
+                if (common != 0 && common != want_rows[j].size() &&
+                    common != want_rows[k].size())
+                  fail("s122-loops-laminar", seed);
+              }
+            std::vector<uintlen_t> want_inner(nn, uintlen_t(-1)),
+                want_outer(lcnt, 0), want_nest(lcnt, 0);
+            for (uintlen_t b = 0; b < nn; ++b) {
+              uintlen_t best = uintlen_t(-1);
+              for (uintlen_t k = 0; k < lcnt; ++k)
+                if (std::binary_search(want_rows[k].begin(), want_rows[k].end(),
+                                       b))
+                  if (best == uintlen_t(-1) ||
+                      want_rows[k].size() < want_rows[best].size())
+                    best = k;
+              want_inner[b] = best;
+            }
+            for (uintlen_t k = 0; k < lcnt; ++k) {
+              uintlen_t best = k;
+              uintlen_t best_sz = want_rows[k].size();
+              uintlen_t cnt{};
+              for (uintlen_t j = 0; j < lcnt; ++j) {
+                if (j == k)
+                  continue;
+                bool cont = want_rows[j].size() > want_rows[k].size();
+                if (cont)
+                  for (uintlen_t x : want_rows[k])
+                    if (!std::binary_search(want_rows[j].begin(),
+                                            want_rows[j].end(), x)) {
+                      cont = false;
+                      break;
+                    }
+                if (cont) {
+                  ++cnt;
+                  if (want_rows[j].size() > best_sz) {
+                    best_sz = want_rows[j].size();
+                    best = j;
+                  }
+                }
+              }
+              want_outer[k] = cnt ? best : k;
+              want_nest[k] = cnt;
+            }
+            std::vector<uintlen_t> inner(nn, 0), outer(lcnt, 0), nest(lcnt, 0);
+            calculate_nesting_of_natural_loop_headers<pi_version_v>(
+                got, inner, outer, nest);
+            for (uintlen_t b = 0; b < nn; ++b)
+              if (inner[b] != want_inner[b])
+                fail("s122-nest-inner", seed);
+            for (uintlen_t k = 0; k < lcnt; ++k) {
+              if (outer[k] != want_outer[k])
+                fail("s122-nest-outer", seed);
+              if (nest[k] != want_nest[k])
+                fail("s122-nest-depth", seed);
+            }
+            g_checks++;
+          }
+        };
     // the live cfg rides the s1 reference ( the harness 's own oracle )
     loops_face_(c.raw_succs, c.entries, ref);
     // the degenerate boards : the lone self loop , the loop-free chain

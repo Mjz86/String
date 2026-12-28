@@ -62,8 +62,8 @@ using namespace pi_ns;
 using namespace mjz::graph_ns;
 
 static void s102_builder_pair_round(fuzz_state_t &st) {
-  MJZ_MAYBE_UNUSED  auto &rng = st.rng;
-  MJZ_MAYBE_UNUSED  const uint64_t seed = st.seed;
+  MJZ_MAYBE_UNUSED auto &rng = st.rng;
+  MJZ_MAYBE_UNUSED const uint64_t seed = st.seed;
   {
     {
       // ---------- the direct split ----------

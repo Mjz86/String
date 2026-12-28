@@ -364,7 +364,7 @@ inline int run_recycle() noexcept {
           " is_failed false)",
           alldone);
     uintlen_t fails = 0;
-    for ( MJZ_MAYBE_UNUSED  rid_t id : g.view_all_fail_ids())
+    for (MJZ_MAYBE_UNUSED rid_t id : g.view_all_fail_ids())
       ++fails;
     check("after full run: view_all_fail_ids() is empty", fails == 0);
   }
@@ -550,7 +550,7 @@ inline int run_recycle() noexcept {
       ok2 = ids_eq(rec.waves[i], ow[i].data(), uintlen_t(ow[i].size()));
     check("oracle resume (live registry, queue api) == engine waves", ok2);
     uintlen_t fails = 0;
-    for ( MJZ_MAYBE_UNUSED  rid_t id : g2.view_all_fail_ids())
+    for (MJZ_MAYBE_UNUSED rid_t id : g2.view_all_fail_ids())
       ++fails;
     check("final state: node_count==0, limit==12, fail view empty (every slot"
           " archived exactly once per life)",

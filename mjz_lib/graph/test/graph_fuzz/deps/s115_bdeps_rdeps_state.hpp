@@ -96,11 +96,11 @@ using namespace pi_ns;
 using namespace mjz::graph_ns;
 
 static void s115_bdeps_rdeps_state(fuzz_state_t &st) {
-  MJZ_MAYBE_UNUSED  auto &rng = st.rng;
-  MJZ_MAYBE_UNUSED  const uint64_t seed = st.seed;
-  MJZ_MAYBE_UNUSED  auto &c = st.c;
-  MJZ_MAYBE_UNUSED  auto &f = st.c.func;
-  MJZ_MAYBE_UNUSED  const uintlen_t n = st.n;
+  MJZ_MAYBE_UNUSED auto &rng = st.rng;
+  MJZ_MAYBE_UNUSED const uint64_t seed = st.seed;
+  MJZ_MAYBE_UNUSED auto &c = st.c;
+  MJZ_MAYBE_UNUSED auto &f = st.c.func;
+  MJZ_MAYBE_UNUSED const uintlen_t n = st.n;
   std::printf("  [s115]\n");
   using rid_t = base_node_id_t<pi_version_v>;
   using edge_ids_t = base_edges_ids_t<pi_version_v>;
@@ -743,7 +743,7 @@ static void s115_bdeps_rdeps_state(fuzz_state_t &st) {
       fail("rdeps-full-drain", seed);
     {
       uintlen_t fails = 0;
-      for ( MJZ_MAYBE_UNUSED  rid_t id : gr.view_all_fail_ids())
+      for (MJZ_MAYBE_UNUSED rid_t id : gr.view_all_fail_ids())
         fails++;
       if (fails)
         fail("rdeps-drain-fail-view", seed);
@@ -874,7 +874,7 @@ static void s115_bdeps_rdeps_state(fuzz_state_t &st) {
       if (g2.node_count() != 0)
         fail("strand-drain", seed);
       uintlen_t fails2 = 0;
-      for ( MJZ_MAYBE_UNUSED  rid_t id : g2.view_all_fail_ids())
+      for (MJZ_MAYBE_UNUSED rid_t id : g2.view_all_fail_ids())
         fails2++;
       if (fails2)
         fail("strand-drain-fail-view", seed);
@@ -973,11 +973,11 @@ static void s115_bdeps_rdeps_state(fuzz_state_t &st) {
           g0.events_running() || g0.get_connections_view().size() != 0)
         fail("empty-board-faces", seed);
       uintlen_t e_fails = 0;
-      for ( MJZ_MAYBE_UNUSED  rid_t id : g0.view_all_fail_ids())
+      for (MJZ_MAYBE_UNUSED rid_t id : g0.view_all_fail_ids())
         e_fails++;
       if (e_fails)
         fail("empty-board-fail-view", seed);
-      MJZ_MAYBE_UNUSED  const rid_t z = g0.make_nodes_impl(0);
+      MJZ_MAYBE_UNUSED const rid_t z = g0.make_nodes_impl(0);
       if (g0.node_size_limit() != 0)
         fail("empty-board-grow-zero", seed);
       uintlen_t called = 0;

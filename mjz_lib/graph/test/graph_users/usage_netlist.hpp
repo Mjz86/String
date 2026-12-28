@@ -365,7 +365,7 @@ inline void check(const bool ok, const std::string_view label) noexcept {
     ++check_fails();
 }
 template <uintlen_t n_v>
- MJZ_NODISCRAD  inline bool
+MJZ_NODISCRAD inline bool
 vals_eq(const std::span<const uintlen_t> got,
         const std::array<uintlen_t, n_v> &want) noexcept {
   if (got.size() != n_v)
@@ -375,17 +375,17 @@ vals_eq(const std::span<const uintlen_t> got,
       return false;
   return true;
 }
- MJZ_NODISCRAD  inline std::string_view
+MJZ_NODISCRAD inline std::string_view
 to_sv(const bstr_ns::basic_str_t<version_t{}> &s) noexcept {
   return std::string_view(s.data(), s.size());
 }
 /* the format faces return basic_str_t BY VALUE -- taking a string_view of the
  * temporary dangles; copy the bytes out instead */
- MJZ_NODISCRAD  inline std::string
+MJZ_NODISCRAD inline std::string
 to_std_string(const bstr_ns::basic_str_t<version_t{}> &s) noexcept {
   return std::string(s.data(), s.size());
 }
- MJZ_NODISCRAD  inline uintlen_t count_sub(const std::string_view s,
+MJZ_NODISCRAD inline uintlen_t count_sub(const std::string_view s,
                                          const std::string_view sub) noexcept {
   uintlen_t n = 0, p = 0;
   while (p + sub.size() <= s.size()) {

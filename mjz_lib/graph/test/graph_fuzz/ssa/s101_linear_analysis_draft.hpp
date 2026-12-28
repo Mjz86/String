@@ -416,8 +416,8 @@ static void s101_family_expect(la_def_t::op_flag_e op_, bool &add_, bool &mult_,
 // the equivalent_class agreement ( the assert 's two spellings
 // mirrored at runtime -- the release build no-ops the assert ) .
 static void s101_vocabulary_rounds(fuzz_state_t &st) {
-  MJZ_MAYBE_UNUSED  auto &rng = st.rng;
-  MJZ_MAYBE_UNUSED  const uint64_t seed = st.seed;
+  MJZ_MAYBE_UNUSED auto &rng = st.rng;
+  MJZ_MAYBE_UNUSED const uint64_t seed = st.seed;
   using def_t = la_def_t;
   using op_t = def_t::op_flag_e;
   // ( 1 ) the join algebra , EXHAUSTIVE
@@ -590,7 +590,7 @@ static void s101_vocabulary_rounds(fuzz_state_t &st) {
 }
 
 static void s101_pinned_seats(fuzz_state_t &st) {
-  MJZ_MAYBE_UNUSED  const uint64_t seed = st.seed;
+  MJZ_MAYBE_UNUSED const uint64_t seed = st.seed;
   {
     // the impure chain + the argument + the const + the non-visited fold
     const std::vector<std::vector<uintlen_t>> rows{{}, {0}, {1, 3}, {}, {}};
@@ -853,8 +853,8 @@ static void s101_pinned_seats(fuzz_state_t &st) {
 }
 
 static void s101_random_rounds(fuzz_state_t &st) {
-  MJZ_MAYBE_UNUSED  auto &rng = st.rng;
-  MJZ_MAYBE_UNUSED  const uint64_t seed = st.seed;
+  MJZ_MAYBE_UNUSED auto &rng = st.rng;
+  MJZ_MAYBE_UNUSED const uint64_t seed = st.seed;
   for (uintlen_t round = 0; round < 12; ++round) {
     const uintlen_t n = 1 + uintlen_t(rng() % 16);
     const bool acyclic = (rng() % 100) < 80;
@@ -1127,8 +1127,8 @@ static void s101_random_rounds(fuzz_state_t &st) {
 // value_alias fold seed + full_lattice ( the down-closure byte ) +
 // get_full_lattice ( the per-op byte ) + the unpredictable early-return .
 static void s101_e16175c_rounds(fuzz_state_t &st) {
-  MJZ_MAYBE_UNUSED  auto &rng = st.rng;
-  MJZ_MAYBE_UNUSED  const uint64_t seed = st.seed;
+  MJZ_MAYBE_UNUSED auto &rng = st.rng;
+  MJZ_MAYBE_UNUSED const uint64_t seed = st.seed;
   using def_t = la_def_t;
   using op_t = def_t::op_flag_e;
 

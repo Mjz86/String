@@ -52,14 +52,14 @@ using namespace mjz::graph_ns;
 
 static void s46a_post_dominators_from_exit(fuzz_state_t &st,
                                            const fuzz_graph_t &g) {
-  MJZ_MAYBE_UNUSED  auto &rng = st.rng;
-  MJZ_MAYBE_UNUSED  const uint64_t seed = st.seed;
-  MJZ_MAYBE_UNUSED  auto &c = st.c;
-  MJZ_MAYBE_UNUSED  auto &f = st.c.func;
-  MJZ_MAYBE_UNUSED  const uintlen_t n = st.n;
-  MJZ_MAYBE_UNUSED  const uintlen_t first_entry = st.first_entry;
-  MJZ_MAYBE_UNUSED  auto &ref = st.ref;
-  MJZ_MAYBE_UNUSED  auto &rr = st.rr;
+  MJZ_MAYBE_UNUSED auto &rng = st.rng;
+  MJZ_MAYBE_UNUSED const uint64_t seed = st.seed;
+  MJZ_MAYBE_UNUSED auto &c = st.c;
+  MJZ_MAYBE_UNUSED auto &f = st.c.func;
+  MJZ_MAYBE_UNUSED const uintlen_t n = st.n;
+  MJZ_MAYBE_UNUSED const uintlen_t first_entry = st.first_entry;
+  MJZ_MAYBE_UNUSED auto &ref = st.ref;
+  MJZ_MAYBE_UNUSED auto &rr = st.rr;
   {
     {
       // the post dominators from a single exit : the dominators of the

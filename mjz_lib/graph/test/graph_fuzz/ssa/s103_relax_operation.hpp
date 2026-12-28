@@ -92,8 +92,8 @@ static uintlen_t s103_draw_kind_(std::mt19937_64 &rng) {
 }
 
 static void s103_relax_operation(fuzz_state_t &st) {
-  MJZ_MAYBE_UNUSED  auto &rng = st.rng;
-  MJZ_MAYBE_UNUSED  const uint64_t seed = st.seed;
+  MJZ_MAYBE_UNUSED auto &rng = st.rng;
+  MJZ_MAYBE_UNUSED const uint64_t seed = st.seed;
   uint64_t seat_fires{};
   std::printf("  [s103]\n");
   for (uintlen_t round = 0; round < 12; ++round) {

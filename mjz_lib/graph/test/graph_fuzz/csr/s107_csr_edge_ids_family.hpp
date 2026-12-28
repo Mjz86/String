@@ -66,11 +66,11 @@ using namespace pi_ns;
 using namespace mjz::graph_ns;
 
 static void s107_csr_edge_ids_family(fuzz_state_t &st) {
-  MJZ_MAYBE_UNUSED  auto &rng = st.rng;
-  MJZ_MAYBE_UNUSED  const uint64_t seed = st.seed;
-  MJZ_MAYBE_UNUSED  auto &c = st.c;
-  MJZ_MAYBE_UNUSED  auto &f = st.c.func;
-  MJZ_MAYBE_UNUSED  const uintlen_t n = st.n;
+  MJZ_MAYBE_UNUSED auto &rng = st.rng;
+  MJZ_MAYBE_UNUSED const uint64_t seed = st.seed;
+  MJZ_MAYBE_UNUSED auto &c = st.c;
+  MJZ_MAYBE_UNUSED auto &f = st.c.func;
+  MJZ_MAYBE_UNUSED const uintlen_t n = st.n;
   std::printf("  [s107]\n");
 
   // the junk menu : in-range , 0 , n-1 , the out-of-range n+1..n+4 , -1

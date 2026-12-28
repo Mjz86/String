@@ -74,11 +74,11 @@ using namespace pi_ns;
 using namespace mjz::graph_ns;
 
 static void s113_deps_query_state(fuzz_state_t &st) {
-  MJZ_MAYBE_UNUSED  auto &rng = st.rng;
-  MJZ_MAYBE_UNUSED  const uint64_t seed = st.seed;
-  MJZ_MAYBE_UNUSED  auto &c = st.c;
-  MJZ_MAYBE_UNUSED  auto &f = st.c.func;
-  MJZ_MAYBE_UNUSED  const uintlen_t n = st.n;
+  MJZ_MAYBE_UNUSED auto &rng = st.rng;
+  MJZ_MAYBE_UNUSED const uint64_t seed = st.seed;
+  MJZ_MAYBE_UNUSED auto &c = st.c;
+  MJZ_MAYBE_UNUSED auto &f = st.c.func;
+  MJZ_MAYBE_UNUSED const uintlen_t n = st.n;
   std::printf("  [s113]\n");
 
   // the family aliases ( fuzz_dst_e -- the campaign 's own client enum ,

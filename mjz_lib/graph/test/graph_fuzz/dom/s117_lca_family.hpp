@@ -391,11 +391,11 @@ s117_battery_(std::mt19937_64 &rng, const uint64_t seed,
 
 static void s117_lca_family(fuzz_state_t &st) {
   using namespace mjz::graph_ns::opt_ns;
-  MJZ_MAYBE_UNUSED  auto &rng = st.rng;
-  MJZ_MAYBE_UNUSED  const uint64_t seed = st.seed;
-  MJZ_MAYBE_UNUSED  auto &c = st.c;
-  MJZ_MAYBE_UNUSED  auto &f = st.c.func;
-  MJZ_MAYBE_UNUSED  const uintlen_t n = st.n;
+  MJZ_MAYBE_UNUSED auto &rng = st.rng;
+  MJZ_MAYBE_UNUSED const uint64_t seed = st.seed;
+  MJZ_MAYBE_UNUSED auto &c = st.c;
+  MJZ_MAYBE_UNUSED auto &f = st.c.func;
+  MJZ_MAYBE_UNUSED const uintlen_t n = st.n;
   std::printf("  [s117]\n");
 
   // ( s117a ) the random forest : the junk-menu parents -- self roots ,

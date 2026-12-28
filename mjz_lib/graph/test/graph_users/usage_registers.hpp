@@ -610,7 +610,7 @@ inline int run_registers() noexcept {
     const uintlen_t want_len[4] = {0, 0, 1, 1};
     for (uintlen_t u = 0; u < 4; ++u) {
       uintlen_t j = 0;
-      for (uintlen_t v MJZ_MAYBE_UNUSED  : dforest.get_row_of(u)) {
+      for (uintlen_t v MJZ_MAYBE_UNUSED : dforest.get_row_of(u)) {
         ++j;
       }
       ok = ok && j == want_len[u];

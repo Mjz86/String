@@ -54,7 +54,7 @@ static uint64_t s97_next(uint64_t &s) noexcept {
 }
 
 template <uintlen_t capacity_v> static void s97_deque_round(fuzz_state_t &st) {
-  MJZ_MAYBE_UNUSED  auto &rng = st.rng;
+  MJZ_MAYBE_UNUSED auto &rng = st.rng;
   basic_atomic_spsc_ring_t<version_t{}, capacity_v> r{};
   std::deque<uint8_t> model{};
   uint8_t buf[capacity_v + 9]{};
@@ -111,7 +111,7 @@ template <uintlen_t capacity_v> static void s97_deque_round(fuzz_state_t &st) {
 }
 
 static void s97_threaded_round(fuzz_state_t &st) {
-  MJZ_MAYBE_UNUSED  auto &rng = st.rng;
+  MJZ_MAYBE_UNUSED auto &rng = st.rng;
   basic_atomic_spsc_ring_t<> r{};
   constexpr uintlen_t total = 1u << 16;
   const uint64_t byte_seed = rng();
@@ -158,8 +158,8 @@ static void s97_threaded_round(fuzz_state_t &st) {
 }
 
 static void s97_spsc_ring(fuzz_state_t &st) {
-  MJZ_MAYBE_UNUSED  auto &rng = st.rng;
-  MJZ_MAYBE_UNUSED  const uint64_t seed = st.seed;
+  MJZ_MAYBE_UNUSED auto &rng = st.rng;
+  MJZ_MAYBE_UNUSED const uint64_t seed = st.seed;
   std::printf("  [s97]\n");
   {
     // the random-capacity seat table + the deque-model rounds

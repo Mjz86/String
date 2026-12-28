@@ -129,7 +129,7 @@ constexpr facts_t compute_facts() noexcept {
     if (f.mask >> m & 1)
       seeds.push_back(m);
   std::vector<uintlen_t> level(pkg_count, 0), bfs_order(pkg_count, 0);
-  MJZ_MAYBE_UNUSED  auto [max_lvl, visited] =
+  MJZ_MAYBE_UNUSED auto [max_lvl, visited] =
       calculate_breadth_first_levels_no_parent(
           level, bfs_order, inv, seeds, dummy_lambda_t{}, dummy_lambda_t{},
           dummy_lambda_t{});

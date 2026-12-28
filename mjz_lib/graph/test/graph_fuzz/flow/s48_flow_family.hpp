@@ -43,8 +43,8 @@ using namespace pi_ns;
 using namespace mjz::graph_ns;
 
 static void s48_flow_family(fuzz_state_t &st) {
-  MJZ_MAYBE_UNUSED  auto &rng = st.rng;
-  MJZ_MAYBE_UNUSED  const uint64_t seed = st.seed;
+  MJZ_MAYBE_UNUSED auto &rng = st.rng;
+  MJZ_MAYBE_UNUSED const uint64_t seed = st.seed;
   std::printf("  [s48]\n");
   {
     // a tiny digraph : n <= 7 so the brute cut enumerates 2^(n-2)

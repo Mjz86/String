@@ -41,13 +41,13 @@ using namespace pi_ns;
 using namespace mjz::graph_ns;
 
 static void s32c_index_vector_ranges(fuzz_state_t &st, const uintlen_t n) {
-  MJZ_MAYBE_UNUSED  auto &rng = st.rng;
-  MJZ_MAYBE_UNUSED  const uint64_t seed = st.seed;
-  MJZ_MAYBE_UNUSED  auto &c = st.c;
-  MJZ_MAYBE_UNUSED  auto &f = st.c.func;
-  MJZ_MAYBE_UNUSED  const uintlen_t first_entry = st.first_entry;
-  MJZ_MAYBE_UNUSED  auto &ref = st.ref;
-  MJZ_MAYBE_UNUSED  auto &rr = st.rr;
+  MJZ_MAYBE_UNUSED auto &rng = st.rng;
+  MJZ_MAYBE_UNUSED const uint64_t seed = st.seed;
+  MJZ_MAYBE_UNUSED auto &c = st.c;
+  MJZ_MAYBE_UNUSED auto &f = st.c.func;
+  MJZ_MAYBE_UNUSED const uintlen_t first_entry = st.first_entry;
+  MJZ_MAYBE_UNUSED auto &ref = st.ref;
+  MJZ_MAYBE_UNUSED auto &rr = st.rr;
   {
     // the index vector over a non - vector range ( the iota view walks
     // the reserve + push branch of the view vector helper ) .

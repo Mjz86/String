@@ -42,8 +42,8 @@ using namespace pi_ns;
 using namespace mjz::graph_ns;
 
 static void s54_distances_family(fuzz_state_t &st) {
-  MJZ_MAYBE_UNUSED  auto &rng = st.rng;
-  MJZ_MAYBE_UNUSED  const uint64_t seed = st.seed;
+  MJZ_MAYBE_UNUSED auto &rng = st.rng;
+  MJZ_MAYBE_UNUSED const uint64_t seed = st.seed;
   std::printf("  [s54]\n");
   {
     const uintlen_t n = uintlen_t(2 + g_div.mod(rng(), 6, seed));

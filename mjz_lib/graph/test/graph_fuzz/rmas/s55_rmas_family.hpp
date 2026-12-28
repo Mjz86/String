@@ -43,8 +43,8 @@ using namespace pi_ns;
 using namespace mjz::graph_ns;
 
 static void s55_rmas_family(fuzz_state_t &st) {
-  MJZ_MAYBE_UNUSED  auto &rng = st.rng;
-  MJZ_MAYBE_UNUSED  const uint64_t seed = st.seed;
+  MJZ_MAYBE_UNUSED auto &rng = st.rng;
+  MJZ_MAYBE_UNUSED const uint64_t seed = st.seed;
   std::printf("  [s55]\n");
   {
     // a tiny general digraph ( cycles likely ) : n <= 6 for the

@@ -1200,6 +1200,7 @@ MJZ_CX_FN basic_forest_t<version_v, std::vector<uintlen_t>>
   uintlen_t node_index{};
   for (uintlen_t parent : parents) {
     if (includes_edge_fn(+parent, +node_index)) {
+      asserts(parent < total_node_count && "includes_edge_fn what are u doing");
       nd[parent]++;
     }
     node_index++;
@@ -1214,6 +1215,7 @@ MJZ_CX_FN basic_forest_t<version_v, std::vector<uintlen_t>>
   node_index = 0;
   for (uintlen_t parent : parents) {
     if (includes_edge_fn(+parent, +node_index)) {
+      asserts(parent < total_node_count && "includes_edge_fn what are u doing");
       ret.edges[nd[parent]++] = node_index;
     }
     node_index++;

@@ -86,7 +86,8 @@ MJZ_CX_FN void
       on_enter(+b);
     const auto ch = dom_rows[b];
     if (fr.child_idx < uintlen_t(std::ranges::size(ch))) {
-      const uintlen_t next = uintlen_t(*(std::ranges::begin(ch)+intlen_t(fr.child_idx++)));
+      const uintlen_t next =
+          uintlen_t(*(std::ranges::begin(ch) + intlen_t(fr.child_idx++)));
       if (next < nb) // junk child: skipped, never entered
         frames.push_back({next, 0, capture_marks()});
       continue;

@@ -43,8 +43,8 @@ using namespace mjz::graph_ns;
 using namespace mjz::graph_ns::opt_ns;
 
 static void s52_biconnect_family(fuzz_state_t &st) {
-  MJZ_MAYBE_UNUSED  auto &rng = st.rng;
-  MJZ_MAYBE_UNUSED  const uint64_t seed = st.seed;
+  MJZ_MAYBE_UNUSED auto &rng = st.rng;
+  MJZ_MAYBE_UNUSED const uint64_t seed = st.seed;
   std::printf("  [s52]\n");
   {
     // a tiny SYMMETRIC graph : every undirected edge as both arcs

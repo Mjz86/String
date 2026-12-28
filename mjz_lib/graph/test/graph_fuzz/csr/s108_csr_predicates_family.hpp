@@ -60,11 +60,11 @@ using namespace pi_ns;
 using namespace mjz::graph_ns;
 
 static void s108_csr_predicates_family(fuzz_state_t &st) {
-  MJZ_MAYBE_UNUSED  auto &rng = st.rng;
-  MJZ_MAYBE_UNUSED  const uint64_t seed = st.seed;
-  MJZ_MAYBE_UNUSED  auto &c = st.c;
-  MJZ_MAYBE_UNUSED  auto &f = st.c.func;
-  MJZ_MAYBE_UNUSED  const uintlen_t n = st.n;
+  MJZ_MAYBE_UNUSED auto &rng = st.rng;
+  MJZ_MAYBE_UNUSED const uint64_t seed = st.seed;
+  MJZ_MAYBE_UNUSED auto &c = st.c;
+  MJZ_MAYBE_UNUSED auto &f = st.c.func;
+  MJZ_MAYBE_UNUSED const uintlen_t n = st.n;
   std::printf("  [s108]\n");
 
   // the empty board ( every arm 's degenerate face rides it )
@@ -439,12 +439,12 @@ static void s108_csr_predicates_family(fuzz_state_t &st) {
       // ( 0 , 1 ) keeps the empty rows alone
       {
         uintlen_t all_{}, empt_{};
-        for ( MJZ_MAYBE_UNUSED  const auto &row_ :
+        for (MJZ_MAYBE_UNUSED const auto &row_ :
              cf3.range() |
                  traversal_result_t<pi_version_v>::batchy_range_filter(
                      0, uintlen_t(-1)))
           ++all_;
-        for ( MJZ_MAYBE_UNUSED  const auto &row_ :
+        for (MJZ_MAYBE_UNUSED const auto &row_ :
              cf3.range() |
                  traversal_result_t<pi_version_v>::batchy_range_filter(0, 1))
           ++empt_;

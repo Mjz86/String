@@ -54,8 +54,8 @@ using namespace mjz::graph_ns;
 // the sole rename face since the old opt/ren.hpp pair retired ( the
 // author 's 2d806e3 removal ) .
 static void s94a_copy_rename(fuzz_state_t &st) {
-  MJZ_MAYBE_UNUSED  auto &rng = st.rng;
-  MJZ_MAYBE_UNUSED  const uint64_t seed = st.seed;
+  MJZ_MAYBE_UNUSED auto &rng = st.rng;
+  MJZ_MAYBE_UNUSED const uint64_t seed = st.seed;
   std::printf("  [s94a]\n");
   const uintlen_t n_vars = uintlen_t(g_div.mod(rng(), 9, seed));
   const uintlen_t n_pairs = uintlen_t(g_div.mod(rng(), 14, seed));
@@ -96,8 +96,8 @@ static void s94a_copy_rename(fuzz_state_t &st) {
 // agree on every site . the degenerate shapes ( the empty forest , the
 // lone node , the all-junk roots ) ride the same lambda .
 static void s94b_live_defs(fuzz_state_t &st) {
-  MJZ_MAYBE_UNUSED  auto &rng = st.rng;
-  MJZ_MAYBE_UNUSED  const uint64_t seed = st.seed;
+  MJZ_MAYBE_UNUSED auto &rng = st.rng;
+  MJZ_MAYBE_UNUSED const uint64_t seed = st.seed;
   std::printf("  [s94b]\n");
   auto closure_face_ = [&](const std::vector<std::vector<uintlen_t>> &rows_,
                            const std::vector<uintlen_t> &roots_,

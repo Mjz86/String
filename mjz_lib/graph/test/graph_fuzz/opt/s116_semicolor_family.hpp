@@ -48,7 +48,6 @@ SOFTWARE.*/
 #ifndef MJZ_SRC_GRAPH_TEST_graph_fuzz_opt_s116_semicolor_family_FILE_
 #define MJZ_SRC_GRAPH_TEST_graph_fuzz_opt_s116_semicolor_family_FILE_
 
-
 #include "../../../opt/semicolor.hpp"
 #include "../fuzz_common.hpp"
 #include "../fuzz_graph_gen.hpp"
@@ -70,11 +69,11 @@ using namespace mjz::graph_ns;
 using namespace mjz::graph_ns::opt_ns;
 
 static void s116_semicolor_family(fuzz_state_t &st) {
-  MJZ_MAYBE_UNUSED  auto &rng = st.rng;
-  MJZ_MAYBE_UNUSED  const uint64_t seed = st.seed;
-  MJZ_MAYBE_UNUSED  auto &c = st.c;
-  MJZ_MAYBE_UNUSED  auto &f = st.c.func;
-  MJZ_MAYBE_UNUSED  const uintlen_t n = st.n;
+  MJZ_MAYBE_UNUSED auto &rng = st.rng;
+  MJZ_MAYBE_UNUSED const uint64_t seed = st.seed;
+  MJZ_MAYBE_UNUSED auto &c = st.c;
+  MJZ_MAYBE_UNUSED auto &f = st.c.func;
+  MJZ_MAYBE_UNUSED const uintlen_t n = st.n;
   std::printf("  [s116]\n");
 
   // the shared events callback -- ONE named local , every events face

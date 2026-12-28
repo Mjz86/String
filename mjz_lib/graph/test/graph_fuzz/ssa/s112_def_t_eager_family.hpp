@@ -65,12 +65,12 @@ using la_def_t = draft_t::def_t;
 using op_t = la_def_t::op_flag_e;
 
 static void s112_def_t_eager_family(fuzz_state_t &st) {
-  MJZ_MAYBE_UNUSED  auto &rng = st.rng;
-  MJZ_MAYBE_UNUSED  const uint64_t seed = st.seed;
-  MJZ_MAYBE_UNUSED  auto &c = st.c;
-  MJZ_MAYBE_UNUSED  auto &f = st.c.func;
-  MJZ_MAYBE_UNUSED  const uintlen_t n = st.n;
-  MJZ_MAYBE_UNUSED  auto &ref = st.ref;
+  MJZ_MAYBE_UNUSED auto &rng = st.rng;
+  MJZ_MAYBE_UNUSED const uint64_t seed = st.seed;
+  MJZ_MAYBE_UNUSED auto &c = st.c;
+  MJZ_MAYBE_UNUSED auto &f = st.c.func;
+  MJZ_MAYBE_UNUSED const uintlen_t n = st.n;
+  MJZ_MAYBE_UNUSED auto &ref = st.ref;
   std::printf("  [s112]\n");
 
   // the ruled join lattice -- the table written out from the header 's own

@@ -48,8 +48,8 @@ using namespace pi_ns;
 using namespace mjz::graph_ns;
 
 static void s86_idfex_round(fuzz_state_t &st) {
-  MJZ_MAYBE_UNUSED  auto &rng = st.rng;
-  MJZ_MAYBE_UNUSED  const uint64_t seed = st.seed;
+  MJZ_MAYBE_UNUSED auto &rng = st.rng;
+  MJZ_MAYBE_UNUSED const uint64_t seed = st.seed;
   std::printf("  [s86]\n");
   // ---- the experiment face : the df forest + the def row in , the
   // answer set + the buffer discipline out ----

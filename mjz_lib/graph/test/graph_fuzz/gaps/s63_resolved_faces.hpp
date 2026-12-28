@@ -55,8 +55,8 @@ using namespace pi_ns;
 using namespace mjz::graph_ns;
 
 static void s63_resolved_faces(fuzz_state_t &st) {
-  MJZ_MAYBE_UNUSED  auto &rng = st.rng;
-  MJZ_MAYBE_UNUSED  const uint64_t seed = st.seed;
+  MJZ_MAYBE_UNUSED auto &rng = st.rng;
+  MJZ_MAYBE_UNUSED const uint64_t seed = st.seed;
   std::printf("  [s63]\n");
   {
     // ---- euler : the two disjoint paths , both ENDS at the low
