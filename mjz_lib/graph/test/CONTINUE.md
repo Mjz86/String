@@ -1,4 +1,4 @@
-# CONTINUE -- next-session state ( fix branch , THE FORTY-FIFTH SESSION PAID : THE 4-FAILURE INSPECTION ( the author 's 6080d24 report decoded + reproduced bit-for-bit : the campaign seed 2078217661088 -- iteration 6 the ai-converged pair ( the s127 banner 's documented widening bug ) , iteration 36 the s124 open tail , the ring halt WINDOWS-ONLY ( the full suite 13,977 / 0 fails on this box ) ) + THE UPSTREAM PAIR MERGED ( ec0a333 the clang-format + the csr includes_edge asserts ; 2eb2c9f THE ALIGNFIX -- the A*-path std::align free-of-the-ALIGNED-pointer UB , the original calloc base kept ) + THE s130 SEAT ( the 6080d24 library faces : the range_bijective_inv two-arg overload + the reworked wrapper , the backwards-walk mirror , the pinned boards + the filter / take_while pipelines + the constexpr pins , 0 fails over ~8.6M checks ) + THE ALGO FLEET ( the stale 1-arg entry re-cut + the 2-arg entry new + the MCS history-tells scrubbed , the lint 0 over 801 ) -- the seats : graph_fuzz/base/s130_bijective_inv_family.hpp + graph_fuzz.hpp + s58 's banner + algo.json + TESTS.md )
+# CONTINUE -- next-session state ( fix branch , THE FORTY-SIXTH SESSION PAID : THE WIN11-FAILS ROUND ( the author 's 816664d ask " fix thoese fuzz fails i fiund in win11 " -- ALL FOUR PAID : ( 1 ) THE RING HALT -- the win timer trap ( the sub-ms sleep_for rounds up to the 15.6-ms tick , the sleep-poll loops crawl at zero load ) -- the backoff ladder in ring_test.hpp + s97 , the echo-lockstep one-draw-per-pushed-byte rule , the author 's early-return hack REMOVED , the suite 13,977/0 ; ( 2 ) THE AI-CONVERGED PAIR -- the sticky hull in opt/ai.hpp solve_forward 's widen step ( W keeps the stored side when the fresh one falls inside -- oscillation impossible , convergence structural ) ; ( 3 ) THE S124 VALUES MISMATCH -- the gdb pass paid : THE MIRROR 'S BUG ( the cap-cut tail : make_path 's final out edge writes the phi slots of the unrecorded continuation , eval_ssa assigns only at recorded entries -- the lib 's copy stream is FAITHFUL ) , the tail guard in eval_destructed + the s124 walk ; ( 4 ) the changed-faces rider : s106 's junk-parent board + the algo.json re-cuts -- the gates : the author 's 40-iter window 681,648/0 ( pre-fix 23 s124 fails ) + the A/B seed-171717 55->0 + seed-2 65 ( BOTH kinds ) ->0 + the split battery 15/0 ( the aggregate TU OOMs this 7-GB box ) -- the seats : opt/ai.hpp + ring_test.hpp + s97 + ssa_pipeline.hpp + s124 + s106 + algo.json + TESTS.md + lessons.md + asks.md )
 
 > **IMPORTANT.md IS A MUST READ -- EXAMINED FULLY , not a glance or a
 > 100-line view** ( the author 's 79deb7b ruling ) : every session starts
@@ -8,24 +8,21 @@
 
 read this first , then ` git log --oneline -12 ` to see where we are .
 
-## the 45th round 's tail ( the next session )
+## the 46th round 's tail ( the next session )
 
-- THE INSPECTION ( the 6080d24 " 4 failures " ask ) : ( 1 ) THE
-  REPRODUCTION -- the author 's per-iteration seeds decode to ONE campaign
-  ( seed 2078217661088 , st.seed = seed * 1000003 + i ) : iteration 6
-  fires [ai-converged] + [ai-converged-narrow] ( the s127 banner 's
-  DOCUMENTED lib bug -- opt/ai.hpp solve_forward 's non-sticky widening ,
-  kept failing on purpose , the sticky-hull fix shape spelled in the
-  banner -- the author 's call ) , iterations 11..41 fire
-  [s124-destroy-semantics-values] ( the 44th 's open tail -- the gdb pass
-  still owed : a real find or the mirror 's bug ) ; the 40-iter window on
-  the 6080d24 tree reproduces the exact report ( 2 + 48 fails ) . ( 2 )
-  THE RING HALT -- Windows-only : the author 's early-return hack stands
-  , the full suite runs CLEAN here ( the hack lifted locally : 13,977
-  checks / 0 fails ) -- the stall shape is the threaded seats ' sleep-poll
-  loops ( the 2M live-thread fifo + the two-ring interactive ) , the
-  ruling rides the author . ( 3 ) the upstream pair ec0a333 + 2eb2c9f
-  landed mid-session + merged ( the alignfix is a REAL UB fix ) .
+- ALL FOUR WIN11 FAILS PAID : the ring halt ( the win timer trap -- the
+  backoff ladder + the hack lifted , cross-platform now ) , the
+  ai-converged pair ( the sticky hull , the s127 banner 's shape --
+  the fix rides opt/ai.hpp , the banner 's kept-failing comment is
+  STALE , the two checks PASS now ) , the s124 values mismatch ( the
+  gdb pass : the mirror 's cap-cut tail , the guard in both walkers ,
+  the lib 's copy stream FAITHFUL ) , the changed-faces rider ( s106 's
+  junk board + the algo re-cuts ) .
+- THE OPEN TAIL ( the 47th 's ) : ( 1 ) THE MCS ruling ( the s126
+  banner -- the author 's call , unchanged ) ; ( 2 ) the author 's
+  win-box re-run ( the backoff ladder is the cure , his box owns the
+  verdict ) ; ( 3 ) the clang-19 strict lane ( the /tmp wipe took it
+  again -- the LLVM lane rides --setup when the box allows ) .
 - THE s130 SEAT stands green : 0 inv2 fails over the 40-iter author
   window + the 4x100-iter windows ( seeds 2 / 3 / 11 / 171717 ) + the
   battery 18/0 + the strict clang-19 aggregate 0 warnings ; the ASAN
@@ -36,11 +33,6 @@ read this first , then ` git log --oneline -12 ` to see where we are .
   seat 's own , 2 iters re-deal every later board ; the s124 fail SET
   changes shape under every append ( 50 -> 23 on this tree ) -- the
   known-kind analysis must ride the KINDS not the counts .
-- THE OPEN TAIL ( unchanged , the 46th 's ) : ( 1 ) THE s124 gdb pass (
-  the values mismatch -- the destruct-semantics interpreter vs the SSA
-  evaluation ) ; ( 2 ) THE MCS ruling ( the s126 banner ) ; ( 3 ) the
-  ai.hpp sticky-widening fix ( the s127 banner 's shape , the author 's
-  call ) ; ( 4 ) the ring halt on the author 's win box .
 
 ## the 44th round 's tail ( paid )
 

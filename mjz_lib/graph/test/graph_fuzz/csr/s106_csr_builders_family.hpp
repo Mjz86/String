@@ -714,6 +714,55 @@ static void s106_csr_builders_family(fuzz_state_t &st) {
     if (empty_forest.node_count() || empty_forest.edge_count() ||
         !empty_forest.invariant())
       fail("parents-incl-empty", seed);
+    // the junk-parent board ( the ec0a333 assert face ) : the lca.hpp
+    // caller shape -- the callback VETOES the junk rows ( the past-n
+    // ids , the none , the huge bit ) , the builder excludes them and
+    // the shape stays well-formed . an ACCEPTING callback on a junk
+    // parent is the documented contract break : the csr.hpp asserts
+    // fire under the debug lane .
+    {
+      const uintlen_t jn = uintlen_t(2 + g_div.mod(rng(), 10, seed));
+      std::vector<uintlen_t> junk_parents(jn);
+      for (uintlen_t i = 0; i < jn; ++i) {
+        const uintlen_t draw = uintlen_t(g_div.mod(rng(), 5, seed));
+        if (draw == 0)
+          junk_parents[size_t(i)] =
+              jn + uintlen_t(g_div.mod(rng(), 4, seed)); // past n
+        else if (draw == 1)
+          junk_parents[size_t(i)] = uintlen_t(-1); // none
+        else if (draw == 2)
+          junk_parents[size_t(i)] = uintlen_t(1)
+                                    << (sizeof(uintlen_t) * 8 - 1); // huge bit
+        else
+          junk_parents[size_t(i)] =
+              uintlen_t(g_div.mod(rng(), jn, seed)); // in range
+      }
+      auto junk_veto = [&](uintlen_t p, uintlen_t cld) noexcept -> bool {
+        return p < jn && (((p * 31u + cld * 17u) ^ uintlen_t(seed)) % 3u) != 0u;
+      };
+      const auto jforest = make_forest_given_parents_includes<pi_version_v>(
+          junk_parents, junk_veto);
+      std::vector<std::vector<uintlen_t>> jwant(jn);
+      uintlen_t jwant_edges{};
+      for (uintlen_t i = 0; i < jn; ++i)
+        if (junk_veto(junk_parents[size_t(i)], i)) {
+          jwant[size_t(junk_parents[size_t(i)])].push_back(i);
+          jwant_edges++;
+        }
+      if (jforest.node_count() != jn || !jforest.invariant() ||
+          jforest.edge_count() != jwant_edges)
+        fail("parents-incl-junk-shape", seed);
+      for (uintlen_t p = 0; p < jn; ++p) {
+        const auto jrow = jforest.range()[p];
+        if (jrow.size() != jwant[size_t(p)].size())
+          fail("parents-incl-junk-row-size", seed);
+        uintlen_t k = 0;
+        for (uintlen_t x : jrow)
+          if (x != jwant[size_t(p)][size_t(k++)])
+            fail("parents-incl-junk-row", seed);
+      }
+      g_checks++;
+    }
     g_checks++;
   }
 

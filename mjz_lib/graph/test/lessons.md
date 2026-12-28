@@ -24,6 +24,35 @@ reproducible one-window answer beats a blind rerun ; and the report 's
 counts r the TREE 's ( the stream shifts under every seat append -- the
 KINDS stay , the counts do not ) .
 
+THE WIN SLEEP TRAP ( the 46th session , the ring-halt fix ) : a
+sub-millisecond ` std::this_thread::sleep_for ` rounds UP to the coarse
+timer tick on win11 ( ~15.6 ms unless timeBeginPeriod ran ) -- a 20-us
+poll nap costs a FULL TICK , the sleep-poll loops crawl at a few
+hundred units a second with ZERO cpu load ( the author 's " my win PC
+just waits here idel no load " -- the ring halt , everything naps ,
+nothing spins ) . THE CURE : the backoff ladder -- the first misses
+YIELD ( the scheduler , never the timer ; the peer runs NOW ) , only
+the starved tail rides a coarse 1 ms sleep . THE SECOND TRAP THE
+REWRITE EXPOSED : removing the pacing sleep let try_push FAIL -- and a
+redraw after a failed push EATS a sequence value the drain-side oracle
+never sees ( the echo lockstep broke at exactly the first clamp :
+33,723 of 262,144 ) -- one draw per PUSHED byte , retry the SAME value
+until it lands .
+
+THE CAP-CUT TAIL ARTIFACT ( the 46th session , the s124 gdb pass ) :
+make_path records the FINAL out edge ( the step cap cuts the walk --
+the target block is never pushed ) , so a destructed walk that applies
+EVERY out edge 's copies writes the phi slots of the UNRECORDED
+continuation while eval_ssa assigns phis only at RECORDED entries --
+the final phi-slot values diverge ( destructed = the last edge 's
+operand values , ssa = the last recorded entry 's ) . the battery never
+saw it ( it compares only the source locations -- the last edge 's
+copies write phi slots + temps only ) ; the s124 seat 's widened span
+exposed it . THE LIB IS CORRECT -- the SSA eval at the unrecorded
+entry would produce exactly the destructed values . THE RULE : a
+destructed walker applies the copy program only for edges whose target
+is a RECORDED block ( ` i + 1 == blocks.size ( ) ` skips the tail ) .
+
 THE CROSS-ITERATION STREAM SHIFT ( the 45th session , the appended-seat
 mechanics measured ) : the campaign 's mt19937_64 is ONE SHARED OBJECT
 -- fuzz_iteration draws it straight through , no per-iteration re-seed

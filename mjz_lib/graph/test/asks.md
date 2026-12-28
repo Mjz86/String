@@ -5031,3 +5031,79 @@ neg_neg + affine_collapse == 2 ) , usage_algcomp.hpp 's seat .
   stream never drew , per the appended-seat rule the stream shift is
   expected -- but the FAILS need their own gdb pass : a real
   miscompile-shaped find or the seat 's own mirror bug ) .
+
+## THE 46TH SESSION ( 2026-12-28 -- the win11-fails round , the changed-faces round )
+
+- THE ASK ( the author 's 816664d arrival , read verbatim ) : " fix thoese
+  fuzz fails i fiund in win11 " -- the 6080d24 four : the ai-converged
+  pair , the s124 values mismatch , THE RING HALT ( his " the worst one "
+  ) . the session task rider : fuzz + test the non-test functions changed
+  since 6080d24 .
+- THE RING HALT ( THE WORST ONE ) -- FIXED + THE HACK LIFTED : the root
+  cause is the WIN TIMER TRAP -- a sub-millisecond std::this_thread::
+  sleep_for rounds UP to the ~15.6-ms coarse tick on win11 , so the
+  threaded seats ' sleep-poll loops crawl at a few hundred units a
+  second with ZERO cpu load ( his " my win PC just waits here idel no
+  load " -- the 2M live-thread fifo + the two-ring interactive seat ,
+  the author 's early-return hack disabled the whole ring suite ) . THE
+  CURE : the backoff ladder ( ring_test.hpp + the s97 seat ) -- the
+  first 64 misses YIELD ( the scheduler , never the timer -- the peer
+  runs NOW ) , only the starved tail rides a coarse 1-ms sleep . THE
+  SECOND TRAP the rewrite exposed : removing the pacing sleep let
+  try_push fail , and a redraw after a failed push EATS a sequence value
+  the echo oracle never sees ( the lockstep broke at exactly the first
+  clamp : 33,723 of 262,144 ) -- the user thread now draws ONE value per
+  PUSHED byte and retries the SAME byte until it lands . THE HACK
+  REMOVED ; the full ring suite 13,977 / 0 fails on this box .
+- THE AI-CONVERGED PAIR -- FIXED ( the s127 banner 's own fix shape ,
+  the author 's ruling now landed ) : solve_forward 's widen step
+  replaced the widened state with the freshly recomputed hull whenever
+  it fell back INSIDE the widened bounds -- the classic widening
+  monotonicity broken , the >= 2-block cycles oscillated between the
+  widened +-INF bounds and the finite values ( the gauss-seidel sweep
+  reads the previous round 's exits for the still-unprocessed blocks )
+  , the driver burned plain_cap + widen_cap and answered converged =
+  false . THE STICKY HULL : W ( old , st ) = [ st.lo < old.lo ?
+  INT64_MIN : old.lo , st.hi > old.hi ? INT64_MAX : old.hi ] -- a
+  growing side jumps to the infimum , an inside-or-shrinking side KEEPS
+  the stored side ( a bottom operand stays untouched ) . each side
+  moves at most once , oscillation is impossible , convergence is
+  structural . the s127 seat 's identity + containment arms ( already
+  gated on converged ) now RUN on every draw .
+- THE S124 VALUES MISMATCH -- THE GDB PASS PAID , THE MIRROR 'S BUG (
+  the 44th 's open tail CLOSED ) : the dumped failing board is a tiny
+  2-block CFG ( the self-loop phi rows + the from-B1 parallel edges ) --
+  the hand trace names the divergence at the FINAL OUT EDGE : make_path
+  records the last out edge whose target block the step cap never
+  pushes , the destructed walk applied its copies ( writing the phi
+  slots of the UNRECORDED continuation ) while eval_ssa assigns phis
+  only at RECORDED entries -- the final phi-slot values diverge
+  ( destructed = the last edge 's operands , ssa = the last recorded
+  entry 's ) . THE LIB IS CORRECT ( the SSA eval at the unrecorded
+  entry would produce exactly the destructed values ) ; the battery
+  never saw it ( it compares only the source locations -- the tail
+  edge 's copies write phi slots + temps only ) . THE FIX : the
+  cap-cut tail guard in BOTH walkers ( the harness eval_destructed +
+  the s124 seat 's inline walk ) -- the final out edge 's copies stay
+  unapplied .
+- THE CHANGED-FACES RIDER ( the non-test functions changed since
+  6080d24 ) : the upstream trio ec0a333 ( the csr includes_edge asserts
+  -- the junk-parent CONTRACT now LOUD under the debug lane ) +
+  2eb2c9f ( the A*-arena std::align UB fix -- the original calloc base
+  kept + freed , the s26 / s123 seats ride the fixed code ) + 1de4f54
+  ( the fold.hpp make_index_vector_range version-arg fix -- the s95
+  seat rides it ) ; the NEW fuzz face : s106 's junk-parent board (
+  the lca.hpp caller shape -- the callback VETOES the past-n / none /
+  huge-bit parents , the forest excludes the junk rows ) ; the
+  algo.json riders : solve_forward 's sticky-hull re-cut + the
+  includes-builder 's assert contract ( the lint 0 over 801 ) .
+- THE GATES : the author 's 40-iter window seed 2078217661088 on the
+  FINAL tree ( the s106 arm appended ) 679,260 checks / 0 fails + the
+  100-iter seed-171717 window 1,729,704 / 0 ( the pre-fix same-tree
+  window : 23 s124 fails ) ; THE DECISIVE A/B at seed 171717 x 100 iters : the
+  pre-fix tree 1,717,293 checks / 55 fails ( all the s124 kind ) , the
+  fixed tree 0 fails ; at seed 2 x 100 iters : the pre-fix 65 fails (
+  1 ai-converged + 1 ai-converged-narrow + 63 s124 -- BOTH kinds ) ,
+  the fixed 0 fails ; the ring suite 13,977 / 0 fails with the hack
+  lifted ; THE SPLIT BATTERY 15/0 ( the aggregate TU OOMs this 7-GB
+  box , the per-suite drivers the cure ) .

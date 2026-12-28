@@ -42,38 +42,35 @@ SOFTWARE.*/
 // degenerate boards ride every arm : the zero board , the single
 // element , the empty row , the junk ids .
 //
-// *** THE REAL LIB BUG THE CAMPAIGN REPORTS ( kept failing on purpose
-// -- the seat-fixing round 's own rule : a real lib bug is DOCUMENTED
-// , not papered over ) : opt/ai.hpp solve_forward 's WIDENING IS NOT
-// STICKY . the widen step ( ai.hpp ~122-136 ) replaces entry[b] with
-// the freshly recomputed st whenever st differs from the stored value
-// , having bumped only the sides that moved BEYOND the stored bounds
-// to INT64_MIN / INT64_MAX -- a later round whose recomputed hull
-// falls back INSIDE the widened bounds then REPLACES the widened
-// state with the finite one ( the interval SHRINKS below the widened
-// bound ) , so the classic widening monotonicity ( the widened
-// sequence never descends ) is violated . on any cycle of length >= 2
+// *** THE WIDENING BUG THE CAMPAIGN REPORTED -- FIXED THE 46TH (
+// the author 's 816664d " fix thoese fuzz fails i fiund in win11 " ,
+// the fix shape this banner itself spelled ) : opt/ai.hpp solve_forward 's
+// widen step was NOT STICKY -- it replaced entry[b] with the freshly
+// recomputed st whenever st differed from the stored value , having
+// bumped only the sides that moved BEYOND the stored bounds to
+// INT64_MIN / INT64_MAX -- a later round whose recomputed hull fell
+// back INSIDE the widened bounds then REPLACED the widened state with
+// the finite one ( the interval SHRANK below the widened bound ) , the
+// classic widening monotonicity violated . on any cycle of length >= 2
 // ( the gauss-seidel sweep reads the previous round 's exits for the
-// still-unprocessed blocks ) the cycle blocks OSCILLATE between the
+// still-unprocessed blocks ) the cycle blocks OSCILLATED between the
 // widened +-INF bounds and the finite values round after round , the
-// diff flag never clears , the driver burns plain_cap + widen_cap
-// rounds and answers converged = false -- on perfectly ordinary
-// boards ( the mini repro : nb 6 , the 2->5->4->2 cycle with net
-// (+2,-4) deltas , caps 16/16 -- scripts/s127_ai_mini.cpp , rounds
-// 17..32 all keep changing ) . self loops alone converge ( their own
-// exit feeds the very next hull ) , so the seat 's always-added
-// preds[1].push_back(1) never showed it ; the random pred rows build
-// the longer cycles that do . the two checks below stay FAILING --
-// "ai-converged" ( the driver gave up : the widened state never
-// stabilizes ) and "ai-converged-narrow" ( the same give-up on the
-// narrow face ) -- until the author widens the widen step to the
-// sticky hull : W(old, st) = [st.lo < old.lo ? INT64_MIN : old.lo ,
-// st.hi > old.hi ? INT64_MAX : old.hi ] ( keep the old side when the
-// fresh one is inside ) . the fixpoint-identity + containment checks
-// now ride the converged gate ( the contract 's own split : the
+// diff flag never cleared , the driver burned plain_cap + widen_cap
+// rounds and answered converged = false -- on perfectly ordinary
+// boards . self loops alone converged ( their own exit feeds the very
+// next hull ) , so the seat 's always-added preds[1].push_back(1)
+// never showed it ; the random pred rows built the longer cycles that
+// did . THE FIX ( ai.hpp , the sticky hull ) : W(old, st) =
+// [st.lo < old.lo ? INT64_MIN : old.lo , st.hi > old.hi ? INT64_MAX :
+// old.hi ] -- a growing side jumps to the infimum , an inside-or-
+// shrinking side KEEPS the stored side ( each side moves at most once
+// , oscillation impossible , convergence structural ) . the two
+// checks below -- "ai-converged" + "ai-converged-narrow" -- now PASS
+// on every draw ( the pre-fix seed-2 window fired them 1+1 over 100
+// iters , the fixed window 0 ) . the fixpoint-identity + containment
+// checks ride the converged gate ( the contract 's own split : the
 // give-up tables are " sound TOP " fallback state , not a fixpoint )
-// -- that gate is a MIRROR correction , not coverage loss : every
-// converged draw still checks all identities ( widened solutions
+// -- every converged draw checks all identities ( widened solutions
 // included -- at true convergence the recomputed hull reproduces the
 // stored widened bounds ) .
 #ifndef MJZ_SRC_GRAPH_TEST_graph_fuzz_opt_s127_opt_bits_a_FILE_
@@ -2100,17 +2097,17 @@ static void s127_opt_bits_a(fuzz_state_t &st) {
     // when the driver CONVERGED . the contract 's own split : converged
     // == false is the give-up state and " the caller must treat them as
     // sound TOP " -- the give-up tables are mid-oscillation snapshots ,
-    // NOT a fixpoint and NOT a promised containment ( THE REAL BUG
-    // below : the widening is not sticky , so ordinary multi-block
-    // cycles exhaust plain_cap + widen_cap and land on that give-up
-    // path -- see the banner ) . on a converged run the identities DO
-    // hold even when widening fired : the last round 's recomputed
-    // hull equals the stored widened state , widened bounds propagate
-    // around the cycle and reproduce themselves .
+    // NOT a fixpoint and NOT a promised containment ( pre-fix the
+    // non-sticky widening drove ordinary multi-block cycles onto that
+    // give-up path -- the sticky hull fixed it , see the banner ) . on
+    // a converged run the identities DO hold even when widening fired :
+    // the last round 's recomputed hull equals the stored widened
+    // state , widened bounds propagate around the cycle and reproduce
+    // themselves .
     const ai_result_t<pi_version_v> R = solve_forward<pi_version_v>(
         nb, nv, preds, widen_at, entry, 16, 16, 0, cb);
     if (!R.converged)
-      fail("ai-converged", seed); // THE REAL LIB BUG -- see the banner
+      fail("ai-converged", seed); // the sticky hull ( the banner ) rides
     if (R.converged)
       for (uintlen_t b = 0; b < nb; ++b) {
         std::vector<iv_t> st_hull(nv, iv_t{0, 0, true});
@@ -2138,8 +2135,7 @@ static void s127_opt_bits_a(fuzz_state_t &st) {
     const ai_result_t<pi_version_v> R2 = solve_forward<pi_version_v>(
         nb, nv, preds, widen_at, entry, 16, 16, 2, cb);
     if (!R2.converged)
-      fail("ai-converged-narrow", seed); // THE REAL LIB BUG -- see the
-                                         // banner ( same driver )
+      fail("ai-converged-narrow", seed); // the sticky hull ( the banner )
     if (R2.converged)
       for (uintlen_t walk = 0; walk < 4; ++walk) {
         std::vector<int64_t> x(nv, 0);

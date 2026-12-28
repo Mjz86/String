@@ -54,10 +54,24 @@ inline uint64_t ring_next(uint64_t &s) noexcept {
   return s;
 }
 
+// THE WIN TRAP ( the ring halt : " my win PC just waits here idel no
+// load " ) : a sub-millisecond sleep_for rounds UP to the coarse
+// timer tick ( ~15.6 ms on win11 unless timeBeginPeriod ran ) , so a
+// 20-us poll nap costs a full tick , the sleep-poll loops crawl at a
+// few hundred units a second with zero cpu load . the ladder : the
+// first misses YIELD ( the peer thread runs NOW -- the scheduler ,
+// never the timer ) , only the starved tail rides a coarse 1 ms
+// sleep . progress everywhere , every os .
+inline void ring_backoff(uintlen_t &misses) noexcept {
+  if (misses < 64) {
+    ++misses;
+    std::this_thread::yield();
+  } else {
+    std::this_thread::sleep_for(std::chrono::milliseconds(1));
+  }
+}
+
 inline int run_ring_test_impl() {
-  if (!!" What the hell is this test doing ,  my win PC just waits here idel "
-        "no load")
-    return 0;
   uintlen_t checks{};
   uintlen_t fails{};
   const auto seat = [&](bool ok) noexcept {
@@ -195,6 +209,7 @@ inline int run_ring_test_impl() {
       uint64_t sizes = 0x9911AA55CC33;
       uint8_t chunk[97]{};
       uintlen_t sent{};
+      uintlen_t misses{};
       while (sent < total) {
         uintlen_t n = 1 + uintlen_t(ring_next(sizes) % sizeof chunk);
         if (total - sent < n)
@@ -203,9 +218,12 @@ inline int run_ring_test_impl() {
           chunk[i] = uint8_t(ring_next(bytes));
         uintlen_t off{};
         while (off < n) {
-          off += r.push(chunk + off, n - off);
-          if (off < n)
-            std::this_thread::sleep_for(std::chrono::microseconds(100));
+          const uintlen_t done = r.push(chunk + off, n - off);
+          off += done;
+          if (done)
+            misses = 0;
+          else
+            ring_backoff(misses);
         }
         sent += n;
       }
@@ -214,6 +232,7 @@ inline int run_ring_test_impl() {
     uint64_t sizes = 0x77EE33BB11AA;
     uintlen_t received{};
     uintlen_t mismatches{};
+    uintlen_t misses{};
     uint8_t chunk[131]{};
     while (received < total) {
       const uintlen_t want = 1 + uintlen_t(ring_next(sizes) % sizeof chunk);
@@ -221,8 +240,10 @@ inline int run_ring_test_impl() {
       for (uintlen_t i = 0; i < got; ++i)
         mismatches += chunk[i] != uint8_t(ring_next(bytes));
       received += got;
-      if (!got)
-        std::this_thread::sleep_for(std::chrono::microseconds(50));
+      if (got)
+        misses = 0;
+      else
+        ring_backoff(misses);
     }
     producer.join();
     seat(received == total);
@@ -238,35 +259,42 @@ inline int run_ring_test_impl() {
     std::thread user{[&]() noexcept { // the user : keys into the in ring
       uint64_t s = 0x1234ABCDEF;
       uint8_t c{};
+      uintlen_t misses{};
       for (uintlen_t i = 0; i < total;) {
-        c = uint8_t(ring_next(s));
-        i += in.push(&c, 1);
-        std::this_thread::sleep_for(std::chrono::microseconds(20));
+        c = uint8_t(ring_next(s)); // one draw per PUSHED byte : the
+        while (!in.try_push(c))    // sink 's lockstep sequence stays
+          ring_backoff(misses);    // exact ( a redraw after a failed
+        i++;                       // push would eat a value )
+        misses = 0;
       }
     }};
     std::thread sink{[&]() noexcept { // the sink : drains the out ring
       uint64_t s = 0x1234ABCDEF;
       uint8_t c{};
       uintlen_t seen{};
+      uintlen_t misses{};
       while (seen < total) {
         if (!out.try_pop(c)) {
-          std::this_thread::sleep_for(std::chrono::microseconds(20));
+          ring_backoff(misses);
           continue;
         }
+        misses = 0;
         seen++;
         echoed += c == uint8_t(uint8_t(ring_next(s)) - uint8_t(32));
       }
     }};
     uint8_t c{}; // the app : uppercases each key , routes to the out ring
     uintlen_t handled{};
+    uintlen_t misses{};
     while (handled < total) {
       if (in.try_pop(c)) {
         c = uint8_t(c - 32);
         while (!out.try_push(c))
-          std::this_thread::sleep_for(std::chrono::microseconds(20));
+          ring_backoff(misses);
         handled++;
+        misses = 0;
       } else {
-        std::this_thread::sleep_for(std::chrono::microseconds(20));
+        ring_backoff(misses);
       }
     }
     user.join();

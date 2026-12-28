@@ -1,3 +1,57 @@
+# SESSION_SUMMARY -- THE FORTY-SIXTH SESSION ( 2026-12-28 , fix branch )
+
+the ask ( the author 's 816664d arrival , " fix thoese fuzz fails i
+fiund in win11 " + the task rider : fuzz + test the non-test functions
+changed since 6080d24 ) :
+
+( 1 ) THE RING HALT ( the worst one ) -- FIXED + THE AUTHOR 'S HACK
+LIFTED : the WIN TIMER TRAP -- a sub-millisecond sleep_for rounds UP
+to the ~15.6-ms coarse tick on win11 , the threaded seats ' sleep-poll
+loops crawl at zero cpu load ( the " my win PC just waits here idel no
+load " complaint string in his early-return hack ) . THE BACKOFF
+LADDER ( ring_test.hpp + the s97 seat ) : the first 64 misses YIELD (
+the scheduler , never the timer ) , only the starved tail rides a
+coarse 1-ms sleep . THE ECHO-LOCKSTEP TRAP the rewrite exposed : a
+redraw after a failed try_push eats a sequence value the drain-side
+oracle never sees ( 33,723 of 262,144 at the first clamp ) -- one draw
+per PUSHED byte , retry the same value until it lands . the full ring
+suite 13,977 / 0 fails with the hack removed .
+
+( 2 ) THE AI-CONVERGED PAIR -- FIXED ( the s127 banner 's own shape ,
+now the author 's ruling ) : the sticky hull in solve_forward 's widen
+step -- W ( old , st ) keeps the stored side when the fresh one falls
+back inside ( each side moves at most once , oscillation on >= 2-block
+cycles impossible , convergence structural ) . the s127 identity +
+containment arms now run on every draw .
+
+( 3 ) THE S124 GDB PASS ( the 44th 's open tail ) -- PAID , THE
+MIRROR 'S BUG : the dumped board ( a 2-block CFG with self-loop phis )
+hand-traced to the FINAL OUT EDGE -- make_path records it , the step
+cap never pushes its target , the destructed walk applied its copies
+( the phi slots of the unrecorded continuation ) while eval_ssa
+assigns phis only at recorded entries . THE LIB IS CORRECT ( the SSA
+eval at the unrecorded entry produces exactly the destructed values )
+; the battery never saw it ( sources-only comparison ) . the cap-cut
+tail guard lands in BOTH walkers ( eval_destructed + the s124 inline
+walk ) .
+
+( 4 ) THE CHANGED-FACES RIDER : s106 's junk-parent board ( the
+ec0a333 assert face -- the veto callback + the junk rows excluded ,
+the lca.hpp caller shape ) , the dijkstra A*-arena align fix ridden by
+s26/s123 , the fold version-arg fix ridden by s95 , the algo.json
+riders ( solve_forward 's sticky hull + the includes-builder 's assert
+contract , the lint 0 over 801 ) .
+
+( 5 ) THE GATES : the author 's 40-iter window on the FINAL tree
+679,260 / 0 fails ( the pre-fix same-tree window : 23 s124 fails ) +
+the 100-iter seed-171717 window 1,729,704 / 0 ; the decisive
+A/B -- seed 171717 x 100 iters : 55 fails pre-fix / 0 fixed ( the
+s124 kind ) , seed 2 x 100 iters : 65 fails pre-fix ( 1 + 1
+ai-converged pair + 63 s124 -- BOTH kinds ) / 0 fixed ; the ring suite
+13,977 / 0 ; THE SPLIT BATTERY 15/0 ( the whole-library aggregate TU
+OOMs this 7-GB box under g++ -- the known small-box trap , the
+per-suite driver TUs the standing cure ) .
+
 # SESSION_SUMMARY -- THE FORTY-FIFTH SESSION ( 2026-12-28 , fix branch )
 
 the task ask ( " inspect the latest upstream messages around the

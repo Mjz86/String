@@ -53,6 +53,20 @@ static uint64_t s97_next(uint64_t &s) noexcept {
   return s;
 }
 
+// THE WIN TRAP ( the ring halt : a sub-millisecond sleep_for rounds
+// up to the ~15.6 ms timer tick on win11 -- the sleep-poll loops
+// crawl with zero load , the whole campaign halts at this seat ) .
+// the ladder : the first misses YIELD , only the starved tail rides
+// a coarse 1 ms sleep . progress on every os .
+static void s97_backoff(uintlen_t &misses) noexcept {
+  if (misses < 64) {
+    ++misses;
+    std::this_thread::yield();
+  } else {
+    std::this_thread::sleep_for(std::chrono::milliseconds(1));
+  }
+}
+
 template <uintlen_t capacity_v> static void s97_deque_round(fuzz_state_t &st) {
   MJZ_MAYBE_UNUSED auto &rng = st.rng;
   basic_atomic_spsc_ring_t<version_t{}, capacity_v> r{};
@@ -122,6 +136,7 @@ static void s97_threaded_round(fuzz_state_t &st) {
     uint64_t sizes = p_size_seed | 1;
     uint8_t chunk[93]{};
     uintlen_t sent{};
+    uintlen_t misses{};
     while (sent < total) {
       uintlen_t n = 1 + uintlen_t(s97_next(sizes) % sizeof chunk);
       if (total - sent < n)
@@ -130,9 +145,12 @@ static void s97_threaded_round(fuzz_state_t &st) {
         chunk[i] = uint8_t(s97_next(bytes));
       uintlen_t off{};
       while (off < n) {
-        off += r.push(chunk + off, n - off);
-        if (off < n)
-          std::this_thread::sleep_for(std::chrono::microseconds(50));
+        const uintlen_t done = r.push(chunk + off, n - off);
+        off += done;
+        if (done)
+          misses = 0;
+        else
+          s97_backoff(misses);
       }
       sent += n;
     }
@@ -141,6 +159,7 @@ static void s97_threaded_round(fuzz_state_t &st) {
   uint64_t sizes = c_size_seed | 1;
   uintlen_t received{};
   uintlen_t mismatches{};
+  uintlen_t misses{};
   uint8_t chunk[131]{};
   while (received < total) {
     const uintlen_t want = 1 + uintlen_t(s97_next(sizes) % sizeof chunk);
@@ -148,8 +167,10 @@ static void s97_threaded_round(fuzz_state_t &st) {
     for (uintlen_t i = 0; i < got; ++i)
       mismatches += chunk[i] != uint8_t(s97_next(bytes));
     received += got;
-    if (!got)
-      std::this_thread::sleep_for(std::chrono::microseconds(50));
+    if (got)
+      misses = 0;
+    else
+      s97_backoff(misses);
   }
   producer.join();
   if (received != total || mismatches || !r.is_empty())

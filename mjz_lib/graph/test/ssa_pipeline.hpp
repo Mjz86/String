@@ -417,9 +417,13 @@ struct pi_func_t {
         }
         values[ev.source] = pi_eval_event(ev, read);
       }
-      // leaving over the taken out edge : the sequential copy program
+      // leaving over the taken out edge : the sequential copy program .
+      // the FINAL out edge is the cap-cut continuation -- its target
+      // block is never entered on the recorded path , eval_ssa assigns
+      // no phis there , so its copies stay unapplied ( the phi slots
+      // keep the last RECORDED entry 's values on both walks ) .
       const uintlen_t out_edge = path.out_edges[i];
-      if (out_edge == uintlen_t(-1))
+      if (out_edge == uintlen_t(-1) || i + 1 == path.blocks.size())
         continue;
       for (const auto &[dst, src] : edge_copies[out_edge])
         values[dst] = (src == uintlen_t(-1)) ? 0 : values[src];

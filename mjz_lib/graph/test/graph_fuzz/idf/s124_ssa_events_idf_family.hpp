@@ -1479,7 +1479,10 @@ static void s124_ssa_events_idf_family(fuzz_state_t &st) {
               values[size_t(ev.source)] = pi_eval_event(ev, read);
             }
             const uintlen_t out = path.out_edges[size_t(i)];
-            if (out == uintlen_t(-1))
+            // the FINAL out edge is the cap-cut continuation -- its
+            // target is never entered on the recorded path ( eval_ssa
+            // assigns no phis there ) , so its copies stay unapplied .
+            if (out == uintlen_t(-1) || i + 1 == path.blocks.size())
               continue;
             for (const auto &[dst, src] : edge_copies[size_t(out)])
               values[size_t(dst)] =

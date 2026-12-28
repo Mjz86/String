@@ -122,12 +122,16 @@ MJZ_CX_FN ai_result_t<version_v>
           if (widening && b < widen_at.size() && widen_at[b]) {
             for (uintlen_t v = 0; v < nv; ++v) {
               iv_t &old = entry[(size_t)b * nv + v];
-              if (st[v].bot)
+              if (st[v].bot || old.bot)
                 continue;
               if (st[v].lo < old.lo)
                 st[v].lo = INT64_MIN; // grow the growing sides
+              else
+                st[v].lo = old.lo; // sticky : the hull never shrinks
               if (st[v].hi > old.hi)
                 st[v].hi = INT64_MAX;
+              else
+                st[v].hi = old.hi; // sticky : the hull never shrinks
               if (st[v].lo > st[v].hi)
                 st[v] = old; // paranoia
             }
