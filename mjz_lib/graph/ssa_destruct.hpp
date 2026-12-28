@@ -140,7 +140,7 @@ MJZ_CX_FN uintlen_t resolve_parallel_copies(uintlen_t pair_count,
     for (uintlen_t may_have_way_out : unrotated_cycle) {
       basic_index_range_t<version_v> edge_canidate_indexies =
           assignment_graph.graph.get_node_basic_index_range(may_have_way_out);
-      for (uintlen_t way_out_canidate : edge_canidate_indexies) {
+      for (uintlen_t way_out_canidate : edge_canidate_indexies.iota()) {
         uintlen_t dest_var_ =
             assignment_graph.graph.get_edge_to(way_out_canidate);
         if (cur_cycle_index == cycle_index[dest_var_])
@@ -157,7 +157,9 @@ MJZ_CX_FN uintlen_t resolve_parallel_copies(uintlen_t pair_count,
       temp_source_index = 0;
     auto cycle =
         make_rotate_index_view<version_v>(temp_source_index, cycle_count) |
-        std::views::transform(unrotated_cycle);
+        std::views::transform([&](uintlen_t i)noexcept->uintlen_t{
+          return  *(std::ranges::begin(unrotated_cycle)+intlen_t(i));
+        });
 
     auto it = std::ranges::begin(cycle);
     auto beg = it++;
