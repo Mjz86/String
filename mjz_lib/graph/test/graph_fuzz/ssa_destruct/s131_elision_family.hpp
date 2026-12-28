@@ -169,11 +169,10 @@ static void s131_elision_family(fuzz_state_t &st) {
         st.c.func.succs_f, st.c.func.preds_f, st.c.func.succ_to_pred,
         st.c.func.phis_f,
         [&](bi_edge_id_t<pi_version_v> edge, bool is_critical, bool is_phi_less,
-            const auto &phis) noexcept {
+            [[maybe_unused]] const auto &phis) noexcept {
           classified.push_back({edge.succ_index, edge.pred_index,
                                 uintlen_t(is_critical),
                                 uintlen_t(is_phi_less)});
-          MJZ_MAYBE_UNUSED(phis);
         },
         [](uintlen_t, uintlen_t, uintlen_t) noexcept {});
     // the definitional mirror : every succ edge reports once , the

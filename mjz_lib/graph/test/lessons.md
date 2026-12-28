@@ -2149,3 +2149,11 @@ rule : BOTH walkers skip __pycache__ ( zip_repo + the 7z seat , the
 217f980 cure ) , sweep the dir when found , and a py_compile probe on
 cmd.py re-creates it BY DESIGN -- run the probe , then sweep the
 cache .
+
+THE STATEMENT-ATTRIBUTE TRAP ( the 49th session , the clang-23 catch )
+: MJZ_MAYBE_UNUSED on a bare STATEMENT ( silencing an unused PARAMETER
+mid-body ) is a GNU extension -- g++ accepts , clang rejects ( the
+attribute belongs on DECLARATIONS ) . THE SPELL :
+[[ maybe_unused ]] on the parameter itself . THE RULE : the
+cross-compiler face ( the author 's wsl + win build ) gates every
+commit -- one compiler 's acceptance is not the language .

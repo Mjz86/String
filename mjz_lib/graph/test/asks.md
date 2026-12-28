@@ -5320,3 +5320,24 @@ neg_neg + affine_collapse == 2 ) , usage_algcomp.hpp 's seat .
   legacy fallback ) -- the commit archives + the auto-backup loop now
   land IN THE BOX ( verified : the 77fd942 backup shows beside the
   delivery ) .
+
+## THE CLANG-23 CATCH ( the author 's 23.1.8 tarball build )
+
+- THE AUTHOR 'S QUESTION : " i used clang version 23.1.8 ... and i get
+  unending errors , i think llvm ( its the latest ) is wrong lol " --
+  THE ANSWER : NO , LLVM 23 IS NOT WRONG . THE REPRODUCTION ( the
+  23.1.9 deb on this box ) : the whole cmake battery builds 100 % +
+  ctest 17/17 + the fuzz 95,540/0 under clang-23 with the repo 's own
+  flag face + the system libstdc++ . ONE real clang-only error found
+  + fixed ( the s131 seat 's MJZ_MAYBE_UNUSED on a STATEMENT -- g++
+  accepted it , clang rejects ; the [[maybe_unused]] moved onto the
+  parameter ) .
+- THE PRIME SUSPECT for his unending errors ( unverifiable here -- the
+  box has no bundled libc++ ) : the official LLVM tarballs BUNDLE
+  libc++ -- the CMake 's clang branch carried -fexperimental-library (
+  the repo 's own historical flag ) which can flip the stdlib to the
+  bundled libc++ while the repo expects libstdc++ ( the import_std_
+  chain , the _GLIBCXX_ASSERTIONS lane ) . THE FIX : the flag dropped
+  + -stdlib=libstdc++ pinned explicitly ( -DMJZ_STDLIB=libc++ for the
+  deliberate libc++ lane ) . IF THE ERRORS PERSIST : the first ten
+  error lines name the true cause ( the ask rides -- paste them ) .

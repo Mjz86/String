@@ -36,7 +36,13 @@ option(MJZ_DEBUG_LANES "MJZ_IN_DEBUG_MODE + _GLIBCXX_ASSERTIONS" ON)
 # 1cd0714 ask : build + fuzz on wsl AND win ) : the GNU / Clang arm
 # rides the IMPORTANT list ( the g++ spelling , clang accepts it ) ,
 # the MSVC arm its own minimal set ( the -W / -march faces do not
-# exist there ) .
+# exist there ) . THE CLANG STDLIB PIN ( the 23.1.8 catch ) : the
+# official LLVM tarballs BUNDLE libc++ -- -fexperimental-library can
+# flip the stdlib there while the repo expects the system libstdc++ (
+# the import_std_ chain , the _GLIBCXX_ASSERTIONS lane ) -- the flag
+# is dropped + -stdlib=libstdc++ pinned explicitly ( -DMJZ_STDLIB=
+# libc++ for the deliberate libc++ lane ) .
+set(MJZ_STDLIB "libstdc++" CACHE STRING "the stdlib face ( libstdc++ | libc++ )")
 if(CMAKE_CXX_COMPILER_ID STREQUAL "MSVC")
   add_compile_options(/W4 /permissive- /EHsc)
 else()
@@ -50,7 +56,7 @@ else()
   if(CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
     add_compile_options(-fmax-errors=30)
   else()
-    add_compile_options(-fexperimental-library -ferror-limit=30)
+    add_compile_options(-ferror-limit=30 -stdlib=${MJZ_STDLIB})
   endif()
 endif()
 
