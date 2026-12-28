@@ -134,7 +134,6 @@ MJZ_CX_FN uintlen_t resolve_parallel_copies(uintlen_t pair_count,
         assign_all_src_id(src_id);
       continue;
     }
-    uintlen_t temp = uintlen_t(-1);
     uintlen_t temp_edge = uintlen_t(-1);
     uintlen_t temp_source_index{};
     for (uintlen_t may_have_way_out : unrotated_cycle) {
@@ -145,15 +144,14 @@ MJZ_CX_FN uintlen_t resolve_parallel_copies(uintlen_t pair_count,
             assignment_graph.graph.get_edge_to(way_out_canidate);
         if (cur_cycle_index == cycle_index[dest_var_])
           continue;
-        temp = dest_var_;
         temp_edge = way_out_canidate;
         break;
       }
-      if (temp != uintlen_t(-1))
+      if (temp_edge != uintlen_t(-1))
         break;
       temp_source_index++;
     }
-    if (temp == uintlen_t(-1))
+    if (temp_edge == uintlen_t(-1))
       temp_source_index = 0;
     auto cycle =
         make_rotate_index_view<version_v>(temp_source_index, cycle_count) |
@@ -168,8 +166,9 @@ MJZ_CX_FN uintlen_t resolve_parallel_copies(uintlen_t pair_count,
     auto var_of_id = std::views::transform([&](uintlen_t src_id) noexcept {
       return +assignment_graph.get_var_of(src_id);
     });
-    if (temp == uintlen_t(-1)) {
-      temp = alloc_temp(cycle | var_of_id);
+    uintlen_t temp = uintlen_t(-1);
+    if (temp_edge == uintlen_t(-1)) {
+      temp= alloc_temp(cycle | var_of_id);
     } else {
       view_temp_less(cycle | var_of_id);
     }
@@ -180,6 +179,7 @@ MJZ_CX_FN uintlen_t resolve_parallel_copies(uintlen_t pair_count,
           assignment_graph.sorted_src_dest_pairs[temp_edge];
       emit_move(edge_id_t<version_v>{op_index, src_var, dest_var},
                 total_emit_count++);
+                temp=dest_var;
     } else {
       emit_move(edge_id_t<version_v>{uintlen_t(-1), head_var, temp},
                 total_emit_count++);
