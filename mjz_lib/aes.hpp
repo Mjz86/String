@@ -21,8 +21,8 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 */
 
-#ifndef MJZ_SRC_OPT_aes_FILE_
-#define MJZ_SRC_OPT_aes_FILE_
+#ifndef MJZ_LIB_SRC_aes_FILE_
+#define MJZ_LIB_SRC_aes_FILE_
 #include "versions.hpp"
 MJZ_EXPORT
 //
@@ -288,4 +288,4 @@ public:
   }
 };
 }; // namespace mjz
-#endif // MJZ_SRC_OPT_aes_FILE_
+#endif // MJZ_LIB_SRC_aes_FILE_

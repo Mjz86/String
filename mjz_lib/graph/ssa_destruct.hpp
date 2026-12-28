@@ -46,12 +46,11 @@ MJZ_CX_FN bool
   }
   return false;
 }
-
 template <version_t version_v = version_t{}>
 MJZ_CX_FN uintlen_t resolve_parallel_copies(uintlen_t pair_count,
                                             auto &&get_dst, auto &&get_src,
-                                            auto &&alloc_temp,
-                                            auto &&emit_move) noexcept
+                                            auto &&alloc_temp, auto &&emit_move,
+                                            auto &&view_temp_less) noexcept
   requires requires(
       edge_id_t<version_v> arc, uintlen_t pair_index, uintlen_t sequence_index,
       MJZ_IGNORE_CODE(generic_index_range_placeholder_t<version_v>)
@@ -61,6 +60,9 @@ MJZ_CX_FN uintlen_t resolve_parallel_copies(uintlen_t pair_count,
     {
       alloc_temp(std::move(cycle_locations))
     } noexcept -> std::same_as<uintlen_t>;
+    {
+      view_temp_less(std::move(cycle_locations))
+    } noexcept -> std::same_as<void>;
     { emit_move(+arc, +sequence_index) } noexcept;
   }
 {
@@ -75,9 +77,18 @@ MJZ_CX_FN uintlen_t resolve_parallel_copies(uintlen_t pair_count,
       /*edge_maping*/ dummy_lambda_t{},
       /*node_mapping*/ dummy_lambda_t{});
   uintlen_t total_emit_count{};
-  traversal_result_t<version_v> data_flow_sccs =
-      calculate_strongly_connected_components<version_v>(
-          assignment_graph.graph);
+
+  uintlen_t graph_sz = assignment_graph.graph.node_count();
+  std::vector<uintlen_t> data_flow_sccs_buffer{};
+  uintlen_t scc_count =
+      calculate_strongly_connected_components_with_order_get_scc_count(
+          data_flow_sccs_buffer, assignment_graph.graph,
+          assignment_graph.graph.node_index_range());
+  basic_forest_t<version_v, std::span<const uintlen_t>> data_flow_sccs{};
+  data_flow_sccs.nodes_index =
+      std::span(data_flow_sccs_buffer).subspan(0, scc_count);
+  data_flow_sccs.edges =
+      std::span(data_flow_sccs_buffer).subspan(scc_count, graph_sz);
   auto assignments_source_id =
       assignment_graph.graph.basic_index_range() |
       std::views::transform(
@@ -102,30 +113,73 @@ MJZ_CX_FN uintlen_t resolve_parallel_copies(uintlen_t pair_count,
                 total_emit_count++);
     }
   };
+
   for (auto &&rcycle : data_flow_sccs.range()) {
-    auto &&cycle = rcycle | std::views::reverse;
-    uintlen_t cycle_count = std::ranges::size(cycle);
+    auto &&unrotated_cycle = rcycle | std::views::reverse;
+    uintlen_t cycle_count = std::ranges::size(rcycle);
     if (cycle_count < 2) {
-      for (uintlen_t src_id : cycle)
+      for (uintlen_t src_id : rcycle)
         assign_all_src_id(src_id);
       continue;
     }
+    uintlen_t temp_edge = uintlen_t(-1);
+    uintlen_t temp_source_index{};
+    for (auto may_have_way_out : unrotated_cycle) {
+      basic_index_range_t<version_v> edge_canidate_indexies =
+          assignment_graph.graph.get_node_basic_index_range(may_have_way_out);
+      const uintlen_t internal_dst_pos = cycle_count - temp_source_index;
+      const uintlen_t internal_dst =
+          *(std::ranges::begin(rcycle) +
+            intlen_t(internal_dst_pos == cycle_count ? uintlen_t()
+                                                     : internal_dst_pos));
+
+      for (uintlen_t way_out_canidate : edge_canidate_indexies.iota()) {
+        if (internal_dst ==
+            assignment_graph.graph.get_edge_to(way_out_canidate))
+          continue;
+        temp_edge = way_out_canidate;
+        break;
+      }
+      if (temp_edge != uintlen_t(-1))
+        break;
+      temp_source_index++;
+    }
+    if (temp_edge == uintlen_t(-1))
+      temp_source_index = 0;
+    auto cycle =
+        make_rotate_index_view<version_v>(temp_source_index, cycle_count) |
+        std::views::transform([&](uintlen_t i) noexcept -> uintlen_t {
+          return *(std::ranges::begin(unrotated_cycle) + intlen_t(i));
+        });
+
     auto it = std::ranges::begin(cycle);
     auto beg = it++;
     auto end = std::ranges::end(cycle);
     const auto beg_src_id = *beg;
-    const uintlen_t temp = alloc_temp(
-        cycle | std::views::transform([&](uintlen_t src_id) noexcept {
-          return +assignment_graph.get_var_of(src_id);
-        }));
-
-    const uintlen_t head_var = assignment_graph.get_var_of(beg_src_id);
-    emit_move(edge_id_t<version_v>{uintlen_t(-1), head_var, temp},
-              total_emit_count++);
+    auto var_of_id = std::views::transform([&](uintlen_t src_id) noexcept {
+      return +assignment_graph.get_var_of(src_id);
+    });
+    uintlen_t temp = uintlen_t(-1);
+    if (temp_edge == uintlen_t(-1)) {
+      temp = alloc_temp(cycle | var_of_id);
+      const uintlen_t head_var = assignment_graph.get_var_of(beg_src_id);
+      emit_move(edge_id_t<version_v>{uintlen_t(-1), head_var, temp},
+                total_emit_count++);
+    } else {
+      view_temp_less(cycle | var_of_id);
+      const auto &[op_index, src_var, dest_var] =
+          assignment_graph.sorted_src_dest_pairs[temp_edge];
+      emit_move(edge_id_t<version_v>{op_index, src_var, dest_var},
+                total_emit_count++);
+      temp = dest_var;
+    }
     for (uintlen_t src_id : std::ranges::subrange(it, end))
       assign_all_src_id(src_id);
+
     for (const auto &[op_index, src_var, dest_var] :
          assignments_source_id[beg_src_id]) {
+      if (temp_edge != uintlen_t(-1) && temp == dest_var)
+        continue;
       emit_move(edge_id_t<version_v>{op_index, temp, dest_var},
                 total_emit_count++);
     }
@@ -137,11 +191,53 @@ template <version_t version_v = version_t{},
           class Rpr = std::span<const uintlen_t>,
           class Rph = std::span<const uintlen_t>,
           usable_index_range_c<version_v> spbij_t>
+MJZ_CX_FN void
+    destroy_ssa_generic(const basic_forest_t<version_v, Rsu> &succs_of_block,
+                        const basic_forest_t<version_v, Rpr> &preds_of_block,
+                        const spbij_t &succ_edge_to_pred_bijective_map,
+                        const basic_forest_t<version_v, Rph> &phis_of_block,
+                        auto &&edge_callback,
+                        auto &&remove_phi_callback) noexcept
+  requires requires(bi_edge_id_t<version_v> edge, bool is_critical,
+                    bool is_phi_less, uintlen_t phi_index,
+                    uintlen_t block_index, uintlen_t var_index) {
+    {
+      edge_callback(+edge, bool(is_critical), bool(is_phi_less), phis_of_block)
+    } noexcept;
+    { remove_phi_callback(+phi_index, +block_index, +var_index) } noexcept;
+  }
+{
+  auto pred_rows = preds_of_block.index_range();
+  auto phi_rows = phis_of_block.index_range();
+  for (auto succ_eid : succs_of_block.edge_range()) {
+    bool multi_succ = 1 < uintlen_t(std::ranges::size(succ_eid));
+    for (edge_id_t<version_v> succ_edge : succ_eid) {
+      bool is_phi_less = bool(std::ranges::empty(phi_rows[succ_edge.to]));
+      bool is_critical =
+          !is_phi_less && multi_succ &&
+          1 < uintlen_t(std::ranges::size(pred_rows[succ_edge.to])) &&
+          has_many_valid_indices<version_v>(
+              succs_of_block.get_row_of(succ_edge.from));
+      edge_callback(+succ_edge.with_pred(
+                        succ_edge_to_pred_bijective_map[succ_edge.index]),
+                    bool(is_critical), bool(is_phi_less), phis_of_block);
+    }
+  }
+  for (uintlen_t block : phis_of_block.node_index_range())
+    for (uintlen_t phi : phi_rows[block])
+      remove_phi_callback(+phi, +block, +phis_of_block.get_edge_to(phi));
+}
+
+template <version_t version_v = version_t{},
+          class Rsu = std::span<const uintlen_t>,
+          class Rpr = std::span<const uintlen_t>,
+          class Rph = std::span<const uintlen_t>,
+          usable_index_range_c<version_v> spbij_t>
 MJZ_CX_FN pair_t<uintlen_t, uintlen_t>
-    destroy_ssa(const basic_forest_t<version_v, Rsu> &succs_of_block,
-                const basic_forest_t<version_v, Rpr> &preds_of_block,
-                const spbij_t &succ_edge_to_pred_bijective_map,
-                const basic_forest_t<version_v, Rph> &phis_of_block,
+    destroy_ssa(const basic_forest_t<version_v, Rsu> &succs_of_block_arg,
+                const basic_forest_t<version_v, Rpr> &preds_of_block_arg,
+                const spbij_t &succ_edge_to_pred_bijective_map_arg,
+                const basic_forest_t<version_v, Rph> &phis_of_block_arg,
                 auto &&phi_operand_source_of, auto &&phi_source_of,
                 auto &&critical_edge_callback, auto &&copy_callback,
                 auto &&temp_callback, auto &&remove_phi_callback) noexcept
@@ -166,50 +262,46 @@ MJZ_CX_FN pair_t<uintlen_t, uintlen_t>
     { remove_phi_callback(+phi_index, +block_index, +var_index) } noexcept;
   }
 {
-  auto pred_rows = preds_of_block.index_range();
-  auto phi_rows = phis_of_block.index_range();
   uintlen_t copy_count{};
   uintlen_t temp_count{};
-  for (auto succ_eid : succs_of_block.edge_range())
-    for (edge_id_t<version_v> succ_edge : succ_eid) {
-      const uintlen_t from = succ_edge.from;
-      const uintlen_t to = succ_edge.to;
-      const bi_edge_id_t<version_v> edge =
-          succ_edge.with_pred(succ_edge_to_pred_bijective_map[succ_edge.index]);
-      if (std::ranges::empty(phi_rows[to]))
-        continue;
-      if (uintlen_t(std::ranges::size(succ_eid)) > 1 &&
-          uintlen_t(std::ranges::size(pred_rows[to])) > 1 &&
-          has_many_valid_indices<version_v>(succs_of_block.range()[from])) {
-        critical_edge_callback(edge);
-      }
-      auto &&phi_row = phi_rows[to];
-      resolve_parallel_copies<version_v>(
-          uintlen_t(std::ranges::size(phi_row)), /*get_dst*/
-          [&](uintlen_t i) noexcept { return phi_source_of(phi_row[i]); },
-          /*get_src*/
-          [&](uintlen_t i) noexcept {
-            return phi_operand_source_of(phi_row[i], edge);
-          },
-          /*alloc_temp*/
-          [&](auto &&cycle_range) noexcept {
-            return temp_callback(edge, cycle_range, temp_count++);
-          },
-          /*emit_move*/
-          [&](edge_id_t<version_v> arc, uintlen_t /*sequence*/) noexcept {
-            uintlen_t phi_i = arc.index == uintlen_t(-1)
-                                  ? uintlen_t(-1)
-                                  : uintlen_t(phi_row[arc.index]);
-            uintlen_t phi_slot = phi_i == uintlen_t(-1)
-                                     ? uintlen_t(-1)
-                                     : phis_of_block.get_edge_to(phi_i);
-            copy_callback(+arc.to, +arc.from, edge, +phi_i, +phi_slot,
-                          copy_count++);
-          });
-    }
-  for (uintlen_t block : phis_of_block.node_index_range())
-    for (uintlen_t phi : phi_rows[block])
-      remove_phi_callback(+phi, +block, +phis_of_block.get_edge_to(phi));
+  destroy_ssa_generic<version_v>(
+      succs_of_block_arg, preds_of_block_arg,
+      succ_edge_to_pred_bijective_map_arg, phis_of_block_arg,
+      [&](bi_edge_id_t<version_v> edge, bool is_critical, bool is_phi_less,
+          const basic_forest_t<version_v, Rph> &phis_of_block) noexcept {
+        if (is_phi_less)
+          return;
+        if (is_critical)
+          critical_edge_callback(+edge);
+        auto phi_rows = phis_of_block.index_range();
+        auto &&phi_row = phi_rows[edge.to];
+        resolve_parallel_copies<version_v>(
+            uintlen_t(std::ranges::size(phi_row)), /*get_dst*/
+            [&](uintlen_t i) noexcept { return phi_source_of(phi_row[i]); },
+            /*get_src*/
+            [&](uintlen_t i) noexcept {
+              return phi_operand_source_of(phi_row[i], edge);
+            },
+            /*alloc_temp*/
+            [&](auto &&cycle_range) noexcept {
+              return temp_callback(edge, cycle_range, temp_count++);
+            },
+            /*emit_move*/
+            [&](edge_id_t<version_v> arc, uintlen_t /*sequence*/) noexcept {
+              uintlen_t phi_i = arc.index == uintlen_t(-1)
+                                    ? uintlen_t(-1)
+                                    : uintlen_t(phi_row[arc.index]);
+              uintlen_t phi_slot = phi_i == uintlen_t(-1)
+                                       ? uintlen_t(-1)
+                                       : phis_of_block.get_edge_to(phi_i);
+              copy_callback(+arc.to, +arc.from, edge, +phi_i, +phi_slot,
+                            copy_count++);
+            },
+            [&](auto &&cycle_range) noexcept {
+              temp_callback(edge, cycle_range, uintlen_t(-1));
+            });
+      },
+      remove_phi_callback);
   return {copy_count, temp_count};
 }
 

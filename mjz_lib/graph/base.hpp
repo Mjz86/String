@@ -104,6 +104,15 @@ MJZ_CX_FN std::vector<uintlen_t> range_bijective_inv(R &&index_range,
   return inverse_index_range;
 }
 
+template <version_t version_v = version_t{}>
+MJZ_CX_FN auto make_rotate_index_view(uintlen_t middle,
+                                      uintlen_t count) noexcept {
+  return std::views::iota(middle, count + middle) |
+         std::views::transform([count](uintlen_t i) noexcept {
+           return i < count ? i : i - count;
+         });
+}
+
 template <version_t version_v = version_t{}, index_range_of_c<version_v> R>
 MJZ_CX_FN std::vector<uintlen_t> range_bijective_inv(R &&index_range) noexcept {
   return range_bijective_inv<version_v>(

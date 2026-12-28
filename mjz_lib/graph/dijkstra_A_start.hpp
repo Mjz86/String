@@ -96,6 +96,7 @@ MJZ_CX_FN std::vector<uintlen_t>
   uintlen_t node_sz = graph.node_count();
   uintlen_t distance_count = graph.edge_count() + node_sz;
   std::byte *calloc_ptr{};
+  void *calloc_original_ptr{};
   dist_t *ptr{};
 
   using pair_path_t = pair_t<uintlen_t, uintlen_t>;
@@ -117,6 +118,7 @@ MJZ_CX_FN std::vector<uintlen_t>
     size_t sz = dist_sz + path_sz;
     size_t asz = sz + alignm;
     void *calloc_ptr_ = std::calloc(asz, 1);
+    calloc_original_ptr = calloc_ptr_;
     std::align(alignm, sz, calloc_ptr_, asz);
     calloc_ptr = reinterpret_cast<std::byte *>(calloc_ptr_);
     auto dist_p = calloc_ptr;
@@ -140,7 +142,7 @@ MJZ_CX_FN std::vector<uintlen_t>
       std::allocator<pair_path_t>().deallocate(path_ptr, node_sz);
     }
     else {
-      std::free(calloc_ptr);
+      std::free(calloc_original_ptr);
     }
   };
 
