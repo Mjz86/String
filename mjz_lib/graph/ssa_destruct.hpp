@@ -127,14 +127,14 @@ MJZ_CX_FN uintlen_t resolve_parallel_copies(uintlen_t pair_count,
     }
     uintlen_t temp_edge = uintlen_t(-1);
     uintlen_t temp_source_index{};
-    uintlen_t cycle_dest_index{};
-    for (auto may_have_way_out : unrotated_cycle) {
+    for ( auto may_have_way_out : unrotated_cycle) {
       basic_index_range_t<version_v> edge_canidate_indexies =
           assignment_graph.graph.get_node_basic_index_range(may_have_way_out);
+      const uintlen_t internal_dst_pos = cycle_count - temp_source_index;
       const uintlen_t internal_dst =
-          *(std::ranges::begin(unrotated_cycle) +
-            intlen_t(++cycle_dest_index == cycle_count ? uintlen_t()
-                                                     : cycle_dest_index));
+          *(std::ranges::begin(rcycle) +
+            intlen_t(internal_dst_pos == cycle_count ? uintlen_t()
+                                                     : internal_dst_pos));
 
       for (uintlen_t way_out_canidate : edge_canidate_indexies.iota()) {
         if (internal_dst ==
