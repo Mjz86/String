@@ -32,8 +32,8 @@ template <version_t version_v = version_t{},
 MJZ_CX_FN void calculate_dominators_from_entry_and_ranges(
     std::vector<uintlen_t> &ret, uintlen_t entry_node, R1 &&edge_of_node_,
     R2 &&pred_of_node_) noexcept {
-  auto &adj = edge_of_node_;
-  const auto &pred = pred_of_node_;
+  auto &&adj_bg = std::ranges::begin(edge_of_node_);
+  const auto &pred_bg = std::ranges::begin(pred_of_node_);
   uintlen_t total_node_count = std::ranges::size(edge_of_node_);
   uintlen_t ret_append_intact_sz = ret.size();
   if (!total_node_count) {
@@ -87,8 +87,10 @@ MJZ_CX_FN void calculate_dominators_from_entry_and_ranges(
         i = 0;
         timer++;
       }
-      if (i < std::ranges::size(adj[current_node])) {
-        uintlen_t connection_node = adj[current_node][intlen_t(i)];
+      if (auto &&current_node_adj = *(adj_bg + intlen_t(current_node));
+          i < std::ranges::size(current_node_adj)) {
+        uintlen_t connection_node =
+            uintlen_t(*(std::ranges::begin(current_node_adj) + intlen_t(i)));
         if (total_node_count <= connection_node ||
             uintlen_t(-1) !=
                 semi_dominator_discovery_ordinal[connection_node]) {
@@ -149,17 +151,19 @@ MJZ_CX_FN void calculate_dominators_from_entry_and_ranges(
   for (uintlen_t k = timer - 1; 0 < k; k--) {
 
     uintlen_t current_ordered_node = inverse_depth_first_ordinal[k];
-
-    for (uintlen_t connection_node : pred[current_ordered_node]) {
-      if (total_node_count <= connection_node)
-        continue;
-      if (uintlen_t(-1) == semi_dominator_discovery_ordinal[connection_node])
-        continue;
-      uintlen_t current_node = disjoint_set_union_path_find(connection_node);
-      if (semi_dominator_discovery_ordinal[current_node] <
-          semi_dominator_discovery_ordinal[current_ordered_node])
-        semi_dominator_discovery_ordinal[current_ordered_node] =
-            semi_dominator_discovery_ordinal[current_node];
+    {
+      auto &&pred_adj = *(pred_bg + intlen_t(current_ordered_node));
+      for (uintlen_t connection_node : pred_adj) {
+        if (total_node_count <= connection_node)
+          continue;
+        if (uintlen_t(-1) == semi_dominator_discovery_ordinal[connection_node])
+          continue;
+        uintlen_t current_node = disjoint_set_union_path_find(connection_node);
+        if (semi_dominator_discovery_ordinal[current_node] <
+            semi_dominator_discovery_ordinal[current_ordered_node])
+          semi_dominator_discovery_ordinal[current_ordered_node] =
+              semi_dominator_discovery_ordinal[current_node];
+      }
     }
     linked_list_next[current_ordered_node] = std::exchange(
         linked_list_head
@@ -259,8 +263,10 @@ MJZ_CX_FN void calculate_dominators_from_vroot_pred_impl(
         return std::views::iota(uintlen_t(), node_edge_count) |
                std::views::transform([&is_entry_node, &edge_of_node_, root_node,
                                       node](uintlen_t edge) noexcept {
-                 if (root_node != node)
-                   return edge_of_node_[node][edge];
+                 if (root_node != node) {
+                   auto &&row = edge_of_node_[node];
+                   return *(std::ranges::begin(row) + intlen_t(edge));
+                 }
                  if (bool(is_entry_node(+edge)))
                    return edge;
                  return uintlen_t(-1);
@@ -277,8 +283,10 @@ MJZ_CX_FN void calculate_dominators_from_vroot_pred_impl(
                std::views::transform(
                    [&is_entry_node, &pred_of_node_, root_node, node,
                     node_edge_count](uintlen_t edge) noexcept {
-                     if (edge + 1 != node_edge_count)
-                       return pred_of_node_[node][edge];
+                     if (edge + 1 != node_edge_count) {
+                       auto &&row = pred_of_node_[node];
+                       return *(std::ranges::begin(row) + intlen_t(edge));
+                     }
                      if (bool(is_entry_node(+node)))
                        return root_node;
                      return uintlen_t(-1);
