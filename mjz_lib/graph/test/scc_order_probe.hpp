@@ -356,6 +356,8 @@ static void probe_parallel_copies(std::mt19937_64 &rng) {
     for (uintlen_t v = 0; v < V; ++v)
       mem[v] = orig[v];
     std::vector<uint64_t> temp_mem{};
+    // the elision slots ( the -1 tell ) : written-then-read by design .
+    std::vector<uintlen_t> elision_slots{};
     uintlen_t move_count = 0;
     resolve_parallel_copies<pi_version_v>(
         uintlen_t(prog.size()),
@@ -369,8 +371,13 @@ static void probe_parallel_copies(std::mt19937_64 &rng) {
           const uintlen_t dst = arc.to;
           const uintlen_t src = arc.from;
           // the discipline : a var read must still be fresh , a temp read
-          // must be a saved value ( anything above V )
-          if (src < V)
+          // must be a saved value ( anything above V ) -- the ELISION
+          // SLOT is intentionally written-then-read ( the escape pair
+          // as the save , the restores read it back ) .
+          bool is_elision_slot = false;
+          for (uintlen_t el : elision_slots)
+            is_elision_slot = is_elision_slot || el == src;
+          if (src < V && !is_elision_slot)
             MJZ_TEST_SCC_ORDER_CHECK(fresh[src]);
           g_checks++;
           const uint64_t value = src < V ? mem[src] : temp_mem[src - V];
@@ -381,6 +388,22 @@ static void probe_parallel_copies(std::mt19937_64 &rng) {
             temp_mem[dst - V] = value;
           }
           move_count++;
+        },
+        [&](auto &&cycle_locations) noexcept {
+          // the -1 tell : derive the elision slot ( the escape pair 's
+          // dst -- reads the head , writes outside the cycle ) . the
+          // prog pair orientation : ( src , dst ) .
+          std::vector<uintlen_t> members{};
+          for (uintlen_t v : cycle_locations)
+            members.push_back(v);
+          for (const auto &pr : prog) {
+            bool reads_head = pr.first == members[size_t(0)];
+            bool dst_member = false;
+            for (uintlen_t m : members)
+              dst_member = dst_member || pr.second == m;
+            if (reads_head && !dst_member)
+              elision_slots.push_back(pr.second);
+          }
         });
     // the final state matches the parallel semantics
     for (uintlen_t dst = 0; dst < V; ++dst) {

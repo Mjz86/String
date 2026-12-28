@@ -199,6 +199,7 @@ inline uintlen_t count_copy_cycles(const std::vector<move_t> &pairs) noexcept {
 struct resolver_run_t {
   std::vector<move_t> moves{};
   std::vector<std::vector<uintlen_t>> temp_cycles{};
+  std::vector<std::vector<uintlen_t>> elided_cycles{};
   uintlen_t ret{};
 };
 template <class D, class S>
@@ -215,6 +216,13 @@ resolver_run_t run_resolver(uintlen_t pair_count, const D &get_dst,
       },
       [&r](edge_id_t<ver> arc, uintlen_t) noexcept {
         r.moves.push_back(move_t{arc.to, arc.from}); // ( dst , src )
+      },
+      [&r](auto &&cycle_vars) noexcept {
+        // the -1 tell : the ELIDED cycle -- no temp , the escape pair
+        // doubles as the save .
+        r.elided_cycles.emplace_back();
+        for (uintlen_t v : cycle_vars)
+          r.elided_cycles.back().push_back(v);
       });
   return r;
 }
@@ -319,10 +327,14 @@ inline void part_a_battery(checker_t &ck) noexcept {
         [&cs](uintlen_t i) noexcept { return cs.pairs[i].src; }, cs.temp_base);
     const uintlen_t cycles = count_copy_cycles(kept);
     const std::string b = std::string("B0 battery '") + cs.name + "' : ";
-    ck.eq((b + "moves == kept pairs + cycles").c_str(),
-          uint64_t(kept.size() + cycles), uint64_t(r.moves.size()));
-    ck.eq((b + "temps == cycles").c_str(), uint64_t(cycles),
-          uint64_t(r.temp_cycles.size()));
+    // the elision-aware law : the way-out-free cycles mint ( a save
+    // move each ) , the escape-bearing cycles elide ( no temp , the
+    // escape pair doubles as the save ) -- moves == kept + the mints .
+    ck.eq((b + "moves == kept pairs + minted temps").c_str(),
+          uint64_t(kept.size() + r.temp_cycles.size()),
+          uint64_t(r.moves.size()));
+    ck.eq((b + "temps + elisions == cycles").c_str(), uint64_t(cycles),
+          uint64_t(r.temp_cycles.size() + r.elided_cycles.size()));
     vals_t engine = make_vals(100);
     const vals_t want = oracle_of(cs.pairs, engine);
     apply_sequential(r.moves, engine);

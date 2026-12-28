@@ -5224,3 +5224,99 @@ neg_neg + affine_collapse == 2 ) , usage_algcomp.hpp 's seat .
   and pays one move + one temp per escape-bearing cycle -- the
   60 / 12 / 0 are the SAME improvement measured on three corpora , not
   three different qualities .
+
+- THE :( CATCH ( c1b4906 ) : the author 's aggregate compile broke on
+  NINE resolve_parallel_copies call sites the 47th 's gates never
+  compiled ( csr_transform_test x4 , scc_order_probe x1 ,
+  usage_lowering x1 , the ux usage_ssa x4 -- the campaign TU + the
+  destruct suite were both green , the split battery was NOT rerun on
+  the signature break -- the round 's own miss , the lesson recorded )
+  . THE FIXES : the four csr sites + the four ux sites ride the 6th
+  no-op ( all their boards are way-out-free -- the pure swaps + the
+  3-cycles stay classic ) ; scc_order_probe gains the elision-slot
+  liveness exemption ( the s25 pattern ) ; usage_lowering 's resolver
+  harness records the elided cycles ( the -1 tell ) + the battery 's
+  two way-out boards ( " the cycle var feeds an extra reader " , " the
+  swap nested in a chain " ) ride the elision-aware law ( moves ==
+  kept + mints , temps + elisions == cycles ) . THE MERGE : his
+  c1b4906 reworked the positional check to walk unrotated_cycle with a
+  per-member counter -- the direction is REVERSED there ( the internal
+  dst is the PREVIOUS member in the reversed row order , not the next
+  ) -- the probe caught the false elision at 1-in-300k ( a 3+-cycle
+  misfire ) -- resolved to the verified rcycle-order form + the probe
+  re-run clean .
+
+## THE 48TH SESSION ( 2026-12-28 -- the :( repair round , the build-system round )
+
+- THE :( ANSWER ( the author 's catch , honest record ) : the 47th 's
+  gates never compiled the nine direct resolver callers OUTSIDE the
+  campaign TU + the destruct suite -- csr_transform_test ( x4 , the
+  battery ) , scc_order_probe ( x1 , the battery ) , usage_lowering (
+  x1 , the graph_users suite ) , the ux usage_ssa ( x4 ) . the fix +
+  the full split battery + the users + the ux suites NOW gated : 15 /
+  15 suites + the users suite ( 70 usages , exit 0 ) + usage_ssa 44 /
+  44 . THE RULE ( lessons ) : a signature break owes the FULL split
+  battery + the users + the ux BEFORE the commit -- the aggregate
+  OOMs this box , the split sweep IS the aggregate .
+- THE PANICFALL FIND ( the users-gate bonus ) : the graph_users suite
+  aborted under the bounds lane -- NOT the resolver round 's doing :
+  the panicfall fuzz draw pushes SELF-LOOP edges without their x2
+  exposure entries ( the cascade walks edge_count , the x table runs
+  short ) -- a latent pre-existing harness bug exposed only under
+  _GLIBCXX_ASSERTIONS ( the baseline-without-assertions false-pass
+  named ; the baseline WITH the assertions aborts too -- proven , not
+  my regression ) . the fix : the self-loop arc carries its own
+  exposure ( one line , the draw ) .
+- THE MERGE-RULING ( his c1b4906 ) : his own rework of the positional
+  way-out check walked unrotated_cycle with a per-member counter -- the
+  REVERSED row order has the internal dst at the PREVIOUS member , not
+  the next -- the probe caught the false elision ( a 3+-cycle misfire ,
+  1-in-300k boards ) -- resolved to the verified rcycle-order form
+  ( his 1f6f1af direction intent kept : the positional no-table check ,
+  the comparison spell not the modulo , per his afad487 ask ) .
+- THE BUILD SYSTEM ( the 38631f1 + 6a34f93 asks : cmake + the pch
+  layers + " the goal is to break the OOM down strategically " ) :
+  mjz_lib/graph/test/CMakeLists.txt -- THE PCH LAYER ( pch_graph.hpp =
+  import_std_.hpp + alllib_import.hpp , generated into the build dir ,
+  precompiled ONCE via target_precompile_headers ) + THE TARGETS (
+  battery -- the aggregate suites TU riding the pch ; fuzz -- the
+  plain campaign ; fuzz_cli -- the argv campaign for --iters / --seed )
+  , the flags = the repo 's own list ( the g++ spelling , the
+  -fmax-errors fix ) , the debug + bounds lanes ON by default (
+  -DMJZ_DEBUG_LANES=OFF to drop them ) , every artifact in
+  graph/test/build/ ( the .gitignore line ) . the build door : cmake -S
+  mjz_lib/graph/test -B mjz_lib/graph/test/build && cmake --build
+  mjz_lib/graph/test/build .
+
+## THE DELIVERY CURE ( the 1cd0714 follow-up , the author 's " it was not delivered ! " )
+
+- THE WHY : the backup zipper walked the DISK -- the .gitignore never
+  applied -- the 2-GB build dir ( the pch + the binaries ) rode the
+  vehicle : the 64-MB delivery never landed . THE CURE : the walk IS
+  GIT 'S OWN VIEW now ( ls-files --cached --others --exclude-standard )
+  + cmd.log explicitly ( the local record the backups always carried )
+  + the .git vehicle -- the fresh backup 15 MB , 1,094 files , NO build
+  dir , cmake inside ( verified ) . THE DELIVERY RODE AS A ZIP ( the
+  ask -- the win box 's 7z handling the suspect ) , testzip-clean .
+- THE MERGE RIDES ( his 3ac42be ) : his own re-cut of the positional
+  check -- my rcycle math with HIS cleaner counter reuse (
+  temp_source_index IS the member counter , my member_j retired ) --
+  the probe 300k / 0 + the pinned board exact on his form .
+
+## THE DOWNLOAD-BOX DISCOVERY ( the 1cd0714-2 catch )
+
+- THE AUTHOR 'S QUESTION : " idk why but the auto backup zip doesnt
+  show in the dowaload box anymore ... is draft-70aff0e5-... a
+  directory ?? does cmd.py outdated by LLM backend ? " -- THE ANSWER :
+  YES , the backend moved its delivery face . draft-70aff0e5-... IS a
+  directory : THE CHAT SESSION 'S OWN WORKSPACE on the backend side (
+  upload/ = what the author sends , download/ = the only box the
+  author can pull from ) . the wrapper 's DOWNLOAD was
+  REPO.parent/download -- box-local on this box ( the repo lives at
+  /tmp this session ) , nothing arrived . THE CURE : the download-box
+  discovery ( the env override , then the workspace face over the repo
+  's ancestors -- the intended flow : the repo cloned INTO the
+  workspace , then the single /home/z/projects/*/ workspace , then the
+  legacy fallback ) -- the commit archives + the auto-backup loop now
+  land IN THE BOX ( verified : the 77fd942 backup shows beside the
+  delivery ) .

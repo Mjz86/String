@@ -569,7 +569,8 @@ inline int ux_ssa() {
         },
         [&](edge_id_t<VX> arc, uintlen_t) noexcept {
           moves.push_back({arc.from, arc.to});
-        });
+        },
+        [](auto &&) noexcept {});
     auto v = sim_moves(moves);
     check(37,
           emits == 2 && temps == 0 && moves.size() == 2 && v[5] == 20 &&
@@ -591,13 +592,14 @@ inline int ux_ssa() {
         },
         [&](edge_id_t<VX> arc, uintlen_t) noexcept {
           moves.push_back({arc.from, arc.to});
-        });
+        },
+        [](auto &&) noexcept {});
     auto v = sim_moves(moves);
     uintlen_t emits0 = g::resolve_parallel_copies<VX>(
         0, [](uintlen_t) noexcept -> uintlen_t { return 0; },
         [](uintlen_t) noexcept -> uintlen_t { return 0; },
         [](auto &&) noexcept -> uintlen_t { return 100; },
-        [](edge_id_t<VX>, uintlen_t) noexcept {});
+        [](edge_id_t<VX>, uintlen_t) noexcept {}, [](auto &&) noexcept {});
     check(38, emits == 3 && temps == 1 && v[5] == 6 && v[6] == 5 && emits0 == 0,
           "resolve_parallel_copies: swap broken via 1 temp, 3 emits; "
           "0 pairs -> 0");
@@ -617,7 +619,8 @@ inline int ux_ssa() {
         },
         [&](edge_id_t<VX> arc, uintlen_t) noexcept {
           moves.push_back({arc.from, arc.to});
-        });
+        },
+        [](auto &&) noexcept {});
     auto v = sim_moves(moves);
     check(39, emits == 4 && temps == 1 && v[5] == 6 && v[6] == 7 && v[7] == 5,
           "resolve_parallel_copies: 3-cycle rotation via 1 temp, 4 emits");

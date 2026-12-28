@@ -392,8 +392,12 @@ inline int run_panicfall() {
     for (uintlen_t v = 0; v < n; v++) {
       for (uintlen_t w = 0; w < n; w++) {
         if (v == w) {
-          if (cyclic_on && rng.pick(9) == 0)
+          if (cyclic_on && rng.pick(9) == 0) {
             rows[v].push_back(v);
+            // the self-loop arc carries its own exposure -- the x table
+            // must cover EVERY edge ( the cascade walks edge_count )
+            x2.push_back(uint32_t(1 + rng.pick(9)));
+          }
           continue;
         }
         if (v < w ? rng.pick(3) == 0 : cyclic_on && rng.pick(5) == 0) {

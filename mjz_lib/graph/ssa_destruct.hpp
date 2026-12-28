@@ -46,9 +46,6 @@ MJZ_CX_FN bool
   }
   return false;
 }
-// todo : add templess (temp claaps into already exsisting value) cycle
-// optimization calculate_strongly_connected_components_with_order_iota instead
-// of calculate_strongly_connected_components
 template <version_t version_v = version_t{}>
 MJZ_CX_FN uintlen_t resolve_parallel_copies(uintlen_t pair_count,
                                             auto &&get_dst, auto &&get_src,
@@ -127,7 +124,7 @@ MJZ_CX_FN uintlen_t resolve_parallel_copies(uintlen_t pair_count,
     }
     uintlen_t temp_edge = uintlen_t(-1);
     uintlen_t temp_source_index{};
-    for ( auto may_have_way_out : unrotated_cycle) {
+    for (auto may_have_way_out : unrotated_cycle) {
       basic_index_range_t<version_v> edge_canidate_indexies =
           assignment_graph.graph.get_node_basic_index_range(may_have_way_out);
       const uintlen_t internal_dst_pos = cycle_count - temp_source_index;

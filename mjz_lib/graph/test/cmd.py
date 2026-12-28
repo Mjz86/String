@@ -252,6 +252,38 @@ DEFAULT_MARK = "【】"                            # the 【】 pair
 DEFAULT_VENV_BIN = "/home/z/.venv/bin"
 DOWNLOAD = REPO.parent / "download"
 
+
+def _resolve_download():
+    """THE DOWNLOAD-BOX DISCOVERY ( the author 's 1cd0714-2 catch : " the
+    auto backup zip doesnt show in the dowaload box anymore " ) : the
+    LLM backend moved its delivery face -- the chat session 's own
+    workspace ( a dir holding BOTH upload/ + download/ ) is the ONLY
+    place the author can pull from , the old REPO.parent/download
+    lands on the box-local disk where nothing arrives . the seats :
+    ( 1 ) the MJZ_DOWNLOAD_DIR env override , ( 2 ) the workspace
+    discovery over the repo 's OWN ancestors ( the intended flow :
+    the repo cloned INTO the workspace ) , ( 3 ) the single
+    /home/z/projects/*/ workspace ( this box 's face , unambiguous ) ,
+    ( 4 ) the legacy REPO.parent / download ."""
+    env = os.environ.get("MJZ_DOWNLOAD_DIR")
+    if env:
+        return Path(env)
+    for probe in (REPO, Path(__file__).resolve()):
+        for parent in probe.resolve().parents:
+            if (parent / "upload").is_dir() and (parent / "download").is_dir():
+                return parent / "download"
+    try:
+        ws = [p for p in Path("/home/z/projects").glob("*/download")
+              if (p.parent / "upload").is_dir()]
+        if len(ws) == 1:
+            return ws[0]
+    except OSError:
+        pass
+    return REPO.parent / "download"
+
+
+DOWNLOAD = _resolve_download()
+
 # the 61fc779 / effb735 asks -- the subagent coordination seats
 SUBAGENT_STOP = 75                              # the arrival-stop exit code
 SUBAGENT_LOG = "git.log"                       # the separate log ( the ask 's own name )
@@ -2350,13 +2382,30 @@ class CommitProtocol:
         py_compile probe or an import -- never from the plain run ) ;
         THE 168e16e REVIEW : the vehicle lands ATOMIC ( the tmp +
         os.replace spell ) -- a crash mid-walk never leaves a HALF zip
-        masquerading as the recovery vehicle"""
+        masquerading as the recovery vehicle ;
+        THE 1cd0714-ROUND CURE : the walk IS GIT 'S OWN VIEW (
+        ls-files cached + others --exclude-standard ) -- the disk walk
+        saw EVERYTHING git ignores ( the 2-GB build dir 's pch rode
+        the vehicle , the 64-MB delivery never landed ) ; cmd.log rides
+        EXPLICITLY ( the local record the backups always carried
+        despite the ignore )"""
         # the pid-suffixed tmp ( the 4ea67a6 round 's guard ) : the
         # auto-backup loop child + the dom 's own commit may zip the SAME
         # sha in PAR -- one shared tmp name would interleave
         tmp = out_path.with_name("%s.%d.tmp" % (out_path.name, os.getpid()))
         with zipfile.ZipFile(tmp, "w", zipfile.ZIP_DEFLATED) as zf:
-            for root, dirs, files in os.walk(self.repo):
+            listed = git(self.repo, "ls-files", "--cached", "--others",
+                         "--exclude-standard").stdout.splitlines()
+            for rel in sorted(listed):
+                full = self.repo / rel
+                if full.is_file():
+                    zf.write(full, str(Path(REPO_NAME) / rel))
+            # the local record the ignore hides ( the standing shape )
+            log = self.repo / "mjz_lib" / "graph" / "test" / "cmd.log"
+            if log.is_file():
+                zf.write(log, str(Path(REPO_NAME) / "mjz_lib/graph/test/cmd.log"))
+            # the .git vehicle ( every branch )
+            for root, dirs, files in os.walk(self.repo / ".git"):
                 dirs.sort()
                 dirs[:] = [d for d in dirs if d != "__pycache__"]
                 for name in sorted(files):

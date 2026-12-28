@@ -1,3 +1,44 @@
+# SESSION_SUMMARY -- THE FORTY-EIGHTH SESSION ( 2026-12-28 , fix branch )
+
+the ask ( the author 's ":(" catch + the build-system asks 38631f1 /
+6a34f93 : " add cmake ... precompiled headers ... the goal is to break
+the OOM down strategically " ) :
+
+( 1 ) THE :( REPAIR : the nine direct resolver callers outside the
+47th 's gates ( csr_transform_test x4 , scc_order_probe x1 ,
+usage_lowering x1 , the ux usage_ssa x4 ) -- the no-op 6th on the
+classic boards , the elision-slot liveness exemption in
+scc_order_probe , the elided-cycle recording + the elision-aware
+battery law in usage_lowering . THE GATES : the full split battery
+15/15 , the users suite ( exit 0 , all usages verified ) , usage_ssa
+44/44 , the campaign window 699,141/0 .
+
+( 2 ) THE PANICFALL FIND : the graph_users bounds-lane abort -- the
+fuzz draw pushes self-loop edges without their x2 exposure entries (
+the cascade walks edge_count , the x table runs short ) -- latent ,
+pre-existing , proven NOT the resolver round 's doing ( the baseline
+with the assertions aborts too ; the earlier baseline pass was the
+missing-flags artifact ) . the fix : the self-loop arc carries its
+own exposure ( one line ) .
+
+( 3 ) THE MERGE-RULING : his c1b4906 positional-check rework walked
+unrotated_cycle -- the reversed row order has the internal dst at the
+PREVIOUS member -- the probe caught the false elision at 1-in-300k ;
+resolved to the verified rcycle-order form ( his positional intent +
+the comparison spell kept ) .
+
+( 4 ) THE BUILD SYSTEM ( the strategic OOM breakdown ) :
+graph/test/CMakeLists.txt -- the pch layer ( import_std_ + the whole
+lib precompiled ONCE , the foundation target + REUSE_FROM : the
+per-target pch copies blew the 9.9-GB disk first try -- the one-pch
+rule is load-bearing ) + the 17 suite TUs each riding the pch +
+ctest as the battery runner ( the one-TU battery OOM 'd even WITH the
+pch -- the suites ' instantiation is the hog , the split is the cure
+) + the fuzz / fuzz_cli targets riding the pch . the build door :
+cmake -S mjz_lib/graph/test -B mjz_lib/graph/test/build && cmake
+--build ... ; the battery door : ctest --test-dir ... ; the debug +
+bounds lanes default-on ( -DMJZ_DEBUG_LANES=OFF to drop ) .
+
 # SESSION_SUMMARY -- THE FORTY-SEVENTH SESSION ( 2026-12-28 , fix branch )
 
 the ask ( the author 's 1e283af rework + the 0fbfc2d / b689f81 question

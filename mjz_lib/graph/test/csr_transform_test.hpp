@@ -209,7 +209,8 @@ static bool parallel_copy_tests() {
         [](auto &&) noexcept { return uintlen_t(99); },
         [&](edge_id_t<pi_version_v> arc, uintlen_t) noexcept {
           moves.emplace_back(arc.to, arc.from);
-        });
+        },
+        [](auto &&) noexcept {});
     MJZ_TEST_CSR_TRANSFORM_CHECK(n == 2);
     uint64_t mem[4] = {0, 0, 1, 2};
     for (auto &&[d, s] : moves)
@@ -230,7 +231,8 @@ static bool parallel_copy_tests() {
         },
         [&](edge_id_t<pi_version_v> arc, uintlen_t) noexcept {
           moves.emplace_back(arc.to, arc.from);
-        });
+        },
+        [](auto &&) noexcept {});
     MJZ_TEST_CSR_TRANSFORM_CHECK(temps == 1);
     MJZ_TEST_CSR_TRANSFORM_CHECK(moves.size() == 3);
     uint64_t mem[64] = {};
@@ -254,7 +256,8 @@ static bool parallel_copy_tests() {
         },
         [&](edge_id_t<pi_version_v> arc, uintlen_t) noexcept {
           moves.emplace_back(arc.to, arc.from);
-        });
+        },
+        [](auto &&) noexcept {});
     MJZ_TEST_CSR_TRANSFORM_CHECK(temps == 1);
     MJZ_TEST_CSR_TRANSFORM_CHECK(moves.size() == 4);
     uint64_t mem[80] = {};
@@ -273,7 +276,8 @@ static bool parallel_copy_tests() {
         [&](uintlen_t i) noexcept { return pairs[i].first; },
         [&](uintlen_t i) noexcept { return pairs[i].second; },
         [](auto &&) noexcept { return uintlen_t(9); },
-        [&](edge_id_t<pi_version_v>, uintlen_t) noexcept { count++; });
+        [&](edge_id_t<pi_version_v>, uintlen_t) noexcept { count++; },
+        [](auto &&) noexcept {});
     MJZ_TEST_CSR_TRANSFORM_CHECK(count == 1);
   }
   return true;

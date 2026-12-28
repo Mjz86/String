@@ -11,6 +11,19 @@ title names the trap , the round tag names the session that hit it ,
 the body is the trap and the rule ( what to do next time ) . entries
 are never removed -- a trap 's value is its story , not its summary .
 
+THE SPLIT-BATTERY-ON-SIGNATURE-BREAK RULE ( the 47th session , the
+author 's :( catch ) : a LIBRARY SIGNATURE BREAK ( the 6th callback )
+was gated only by the campaign TU + the destruct suite -- both green
+-- while NINE direct callers lived outside them : csr_transform_test
+( 4 sites , the battery ) , scc_order_probe ( 1 , the battery ) ,
+usage_lowering ( 1 , the graph_users suite ) , usage_ssa ( 4 , the ux
+usages ) . the author 's own aggregate compile caught it ( " did u not
+actually test :( " ) . THE RULE : any change to a function SIGNATURE
+owes the FULL split battery + the users suite + the ux suite BEFORE
+the commit -- a grep of every direct caller ( the name , the whole
+tree ) is the 30-second preflight the aggregate used to do for free ;
+the aggregate TU OOMs this box , the split sweep IS the aggregate .
+
 THE WAY-OUT POSITION FACT ( the 47th session , the temp-elision round )
 : the dst-uniqueness ( the lib 's own debug assert -- each location
 written by at most one pair ) forces every >= 2 scc of the assignment
