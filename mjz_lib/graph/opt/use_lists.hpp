@@ -49,12 +49,7 @@ namespace mjz::graph_ns::opt_ns {
    wraps forever ( the payload write is an overwrite , the stale entry
    of a recycled slot is replaced ) .                       */
 template <version_t version_v = version_t{}>
-struct dedup_worklist_t
-    : basic_dedup_worklist_t<version_v, std::vector<uintlen_t>> {
-  MJZ_CX_FN explicit dedup_worklist_t(const uintlen_t index_count) noexcept
-      : basic_dedup_worklist_t<version_v, std::vector<uintlen_t>>{
-            .data = std::vector<uintlen_t>(index_count, 0)} {}
-};
+using dedup_worklist_t=dedup_queue_worklist_t<version_v>;
 
 /* ===== the ssa event bundle use lists ====================================
    THE MODEL : the ssa bundle of the sparse engines ( the phi rows , the
