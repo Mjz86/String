@@ -69,9 +69,8 @@ MJZ_CX_FN uintlen_t remap_source_ids(uintlen_t source_count, auto &&keep_source,
 // the caller can point at her own debug entries ( variable , location ,
 // expression , ... ) .
 template <version_t version_v = version_t{}>
-MJZ_CX_FN uintlen_t remap_debug_source_refs(const auto &source_refs,
-                                            const auto &new_of_old,
-                                            auto &&on_mapped,
+MJZ_CX_FN uintlen_t remap_debug_source_refs(auto &&source_refs,
+                                            auto &&new_of_old, auto &&on_mapped,
                                             auto &&on_deleted) noexcept
   requires requires(uintlen_t row_index, uintlen_t old_source_index,
                     uintlen_t new_source_index) {
@@ -135,9 +134,8 @@ MJZ_CX_FN uintlen_t for_each_source_live_range(
     // arc ( the rename family 's id discipline ) , and the pred-side walk
     // needs the inverse ( the succ id of each pred arc ) to mint it .
     const spbij_t &succ_edge_to_pred_bijective_map,
-    const basic_forest_t<version_v, Rph> &phis_of_block,
-    const auto &events_of_block, uintlen_t source_count,
-    const auto &reflow_plan, auto &&read_source_of_event,
+    const basic_forest_t<version_v, Rph> &phis_of_block, auto &&events_of_block,
+    uintlen_t source_count, auto &&reflow_plan, auto &&read_source_of_event,
     auto &&write_source_of_event, auto &&phi_operand_source_of,
     auto &&on_source_live_range) noexcept
   requires requires(uintlen_t block_index, uintlen_t event_index,

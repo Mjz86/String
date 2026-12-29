@@ -93,7 +93,7 @@ inline constexpr uintlen_t dse_same_v = 1;
 
 template <version_t version_v = version_t{}>
 MJZ_CX_FN std::vector<dse_dead_t>
-    calculate_dead_stores(const auto &events_of_block) noexcept {
+    calculate_dead_stores(auto &&events_of_block) noexcept {
   std::vector<dse_dead_t> dead{};
   struct ent_t {
     uintlen_t group{}, key{}, site{}, val{};
@@ -101,7 +101,7 @@ MJZ_CX_FN std::vector<dse_dead_t>
   };
   std::vector<ent_t> table{};
   uintlen_t ord{};
-  for (const auto &row : events_of_block) {
+  for (auto &&row : events_of_block) {
     table.clear(); // a block boundary is a window break
     for (const auto &e : row) {
       const uintlen_t o = ord++;

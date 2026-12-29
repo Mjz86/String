@@ -265,7 +265,7 @@ MJZ_CX_FN bipartite_matching_result_t<version_v>
 // port paid is gone ) .
 template <version_t version_v = version_t{}>
 MJZ_CX_FN std::vector<char> calculate_bipartite_minimum_vertex_cover(
-    const auto &left_rows, uintlen_t right_count,
+    auto &&left_rows, uintlen_t right_count,
     const bipartite_matching_result_t<version_v> &matching) noexcept {
   const uintlen_t nl = uintlen_t(std::ranges::size(left_rows));
   std::vector<char> zl(nl, 0), zr(right_count, 0);
@@ -555,7 +555,7 @@ MJZ_CX_FN min_path_cover_result_t<version_v> calculate_minimum_path_cover_dag(
 // ---- the plain faces -------------------------------------------------------
 template <version_t version_v = version_t{}>
 MJZ_CX_FN bipartite_matching_result_t<version_v>
-    calculate_maximum_bipartite_matching(const auto &left_rows,
+    calculate_maximum_bipartite_matching(auto &&left_rows,
                                          uintlen_t right_count) noexcept {
   auto it_rows = std::ranges::begin(left_rows);
   return calculate_maximum_bipartite_matching_events<version_v>(
@@ -573,7 +573,7 @@ MJZ_CX_FN bipartite_matching_result_t<version_v>
 
 template <version_t version_v = version_t{}>
 MJZ_CX_FN bipartite_matching_result_t<version_v>
-    calculate_maximum_bipartite_matching_kuhn(const auto &left_rows,
+    calculate_maximum_bipartite_matching_kuhn(auto &&left_rows,
                                               uintlen_t right_count) noexcept {
   auto it_rows = std::ranges::begin(left_rows);
   return calculate_maximum_bipartite_matching_kuhn_events<version_v>(

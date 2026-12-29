@@ -71,10 +71,10 @@ MJZ_CX_FN std::vector<iv_t> edge_state_at(const ai_result_t<version_v> &R,
 // plain_cap / widen_cap / narrow_rounds: the client's patience.
 template <version_t version_v = version_t{}, class CB>
 MJZ_CX_FN ai_result_t<version_v>
-    solve_forward(uintlen_t nb, uintlen_t nv, const auto &preds,
-                  const auto &widen_at, uintlen_t entry_block,
-                  uintlen_t plain_cap, uintlen_t widen_cap,
-                  uintlen_t narrow_rounds, const CB &cb) noexcept {
+    solve_forward(uintlen_t nb, uintlen_t nv, auto &&preds, auto &&widen_at,
+                  uintlen_t entry_block, uintlen_t plain_cap,
+                  uintlen_t widen_cap, uintlen_t narrow_rounds,
+                  const CB &cb) noexcept {
   ai_result_t<version_v> R{};
   if (!nb || !nv)
     return R;

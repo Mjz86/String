@@ -42,6 +42,7 @@ SOFTWARE.
 #include "../../../csr.hpp"
 #include "../../../opt/base.hpp"
 #include "../../../opt/fix.hpp"
+#include "../../../ssa_phi_info.hpp"
 
 namespace uxom {
 using mjz::uintlen_t;
@@ -572,44 +573,47 @@ inline int ux_opt_memory() {
         "use_lists: degenerate event lists (no events, no phis, zero sources)");
   }
 
-  /* ============ use_lists.hpp : make_phi_user_lists ============ */
+  /* ============ ssa_phi_info.hpp : make_phi_user_of_source ============ */
   {
     basic_forest_t<V, std::vector<uintlen_t>> preds =
         make_basic_forest<V>(rows_t{{}, {0}, {0, 1}});
     basic_forest_t<V, std::vector<uintlen_t>> phis =
         make_basic_forest<V>(rows_t{{}, {0, 1}, {2}});
     uintlen_t saw_from = 0;
-    auto operand = [&](uintlen_t phi, edge_id_t<V> arc) noexcept -> uintlen_t {
+    auto operand = [&](edge_id_t<V> phi,
+                       edge_id_t<V> arc) noexcept -> uintlen_t {
       if (arc.from == 2)
         saw_from = 1;
-      if (phi == 0)
+      if (phi.index == 0)
         return 5;
-      if (phi == 1)
+      if (phi.index == 1)
         return 3;
-      if (phi == 2 && arc.to == 0)
+      if (phi.index == 2 && arc.to == 0)
         return 5;
-      if (phi == 2 && arc.to == 1)
+      if (phi.index == 2 && arc.to == 1)
         return 2;
       return on::none_v;
     };
-    auto phi_users = on::make_phi_user_lists<V>(preds, phis, 6, operand);
+    auto phi_users =
+        mjz::graph_ns::make_phi_user_of_source<V>(preds, phis, 6, operand);
     chk(phi_users.nodes_index == (std::vector<uintlen_t>{0, 0, 0, 1, 2, 2}) &&
             phi_users.edges == (std::vector<uintlen_t>{2, 1, 0, 2}) &&
             saw_from == 1,
-        "use_lists: the canonical phi user forest (nodes/edges) and "
-        "pred-arc from==block identity");
+        "ssa_phi_info: the phi user forest (nodes/edges) and pred-arc "
+        "from==block identity");
   }
   {
     basic_forest_t<V, std::vector<uintlen_t>> preds =
         make_basic_forest<V>(rows_t{{}});
     basic_forest_t<V, std::vector<uintlen_t>> phis =
         make_basic_forest<V>(rows_t{{}});
-    auto operand = [&](uintlen_t, edge_id_t<V>) noexcept -> uintlen_t {
+    auto operand = [&](edge_id_t<V>, edge_id_t<V>) noexcept -> uintlen_t {
       return on::none_v;
     };
-    auto phi_users = on::make_phi_user_lists<V>(preds, phis, 0, operand);
+    auto phi_users =
+        mjz::graph_ns::make_phi_user_of_source<V>(preds, phis, 0, operand);
     chk(phi_users.nodes_index.empty() && phi_users.edges.empty(),
-        "use_lists: degenerate phi user lists (lone block, no phis, zero "
+        "ssa_phi_info: degenerate phi user lists (lone block, no phis, zero "
         "sources)");
   }
 

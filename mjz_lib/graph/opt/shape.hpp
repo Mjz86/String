@@ -56,8 +56,8 @@ struct header_preds_t {
   uintlen_t pre{none_v}, latch{none_v};
   uintlen_t n_in{}, n_out{};
 };
-MJZ_CX_FN header_preds_t calculate_header_preds(const auto &pred_row,
-                                                const auto &in_loop) noexcept {
+MJZ_CX_FN header_preds_t calculate_header_preds(auto &&pred_row,
+                                                auto &&in_loop) noexcept {
   header_preds_t r{};
   for (const auto &pp : pred_row) {
     const uintlen_t p = uintlen_t(pp);
@@ -76,8 +76,8 @@ struct loop_shape_t {
   bool ok{};
 };
 // arm0/arm1: the header branch's two VALID targets (slot order).
-MJZ_CX_FN loop_shape_t calculate_loop_shape(const auto &pred_row,
-                                            const auto &in_loop, uintlen_t arm0,
+MJZ_CX_FN loop_shape_t calculate_loop_shape(auto &&pred_row, auto &&in_loop,
+                                            uintlen_t arm0,
                                             uintlen_t arm1) noexcept {
   loop_shape_t sh{};
   const header_preds_t hp = calculate_header_preds(pred_row, in_loop);
@@ -111,9 +111,9 @@ MJZ_CX_FN loop_shape_t calculate_loop_shape(const auto &pred_row,
 // either way .
 template <version_t version_v = version_t{}, class R>
 MJZ_CX_FN bool for_each_exit_edge(
-    const graph_ns::basic_forest_t<version_v, R> &succs_of_node,
-    const auto &in_loop, uintlen_t skip_edge, uintlen_t forbid0,
-    uintlen_t forbid1, auto &&on_exit_edge) noexcept
+    const graph_ns::basic_forest_t<version_v, R> &succs_of_node, auto &&in_loop,
+    uintlen_t skip_edge, uintlen_t forbid0, uintlen_t forbid1,
+    auto &&on_exit_edge) noexcept
   requires requires(graph_ns::edge_id_t<version_v> edge_id) {
     { on_exit_edge(+edge_id) } noexcept;
   }

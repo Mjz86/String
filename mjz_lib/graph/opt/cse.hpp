@@ -72,8 +72,8 @@ struct cse_hit_t {
 
 template <version_t version_v = version_t{}>
 MJZ_CX_FN std::vector<cse_hit_t> calculate_dominator_scoped_memo_hits(
-    const auto &dominator_tree, const auto &sites_of_block,
-    const auto &key_args_of_site, const auto &queries_of_site) noexcept {
+    auto &&dominator_tree, auto &&sites_of_block, auto &&key_args_of_site,
+    auto &&queries_of_site) noexcept {
   struct ent_t {
     uintlen_t key_a{}, key_b{}, val{}, site{};
     std::vector<uintlen_t> args{}; // the entry's key argument row
@@ -88,7 +88,7 @@ MJZ_CX_FN std::vector<cse_hit_t> calculate_dominator_scoped_memo_hits(
   const uintlen_t n_sites = uintlen_t(std::ranges::size(queries_of_site));
   std::vector<cse_hit_t> hits(n_sites);
   auto same_key = [&](const ent_t &e, uintlen_t key_a, uintlen_t key_b,
-                      const auto &args) noexcept {
+                      auto &&args) noexcept {
     if (e.key_a != key_a || e.key_b != key_b)
       return false;
     if (e.args.size() != args.size())
@@ -173,7 +173,7 @@ MJZ_CX_FN std::vector<cse_hit_t> calculate_dominator_scoped_memo_hits(
 // spelling of it ( the two contradictory quiet round definitions
 // the tree carried are one now ) .
 template <version_t version_v = version_t{}>
-MJZ_CX_FN uintlen_t calculate_fixpoint_rounds(const auto &step_fn,
+MJZ_CX_FN uintlen_t calculate_fixpoint_rounds(auto &&step_fn,
                                               uintlen_t max_rounds) noexcept {
   return run_fixpoint<version_v>(step_fn, max_rounds).rounds;
 }

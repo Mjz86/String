@@ -192,7 +192,7 @@ MJZ_CX_FN pair_t<uintlen_t, uintlen_t> calculate_lazy_code_motion(
   // when every neighbor carries it ) or OR ( the bit appears when any
   // neighbor carries it ) , one word at a time .
   auto meet_neighbors = [&](uint64_t *into, row_e from_row,
-                            const auto &neighbors) noexcept {
+                            auto &&neighbors) noexcept {
     for (uintlen_t word = 0; word < word_count; word++) {
       uint64_t meet = uint64_t(-1);
       for (uintlen_t neighbor : neighbors)

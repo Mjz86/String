@@ -1,3 +1,104 @@
+# SESSION_SUMMARY -- THE FIFTY-SECOND SESSION ( 2026-12-29 , fix branch )
+
+the asks ( the author 's db354de prompt-commit : " look at the commit ,
+fuzz test and doc the new componewnts , and do the todo stuff ive told "
++ the d82a570 protocol rulings + the 0bb6c10 live asks ( the reach.hpp
+opinion + the auto&& rule + the no-vector-of-vectors rule + the
+join-view question ) + the a4547eb follow-up ( " const auto &
+range_of_anything/callback to auto&& " ) ) :
+
+( 1 ) THE NEW COMPONENTS ( ssa_events.hpp + ssa_phi_info.hpp ) , fuzzed
++ documented : THE NEW SEAT s133 ( ssa/s133_ssa_events_phi_info.hpp ,
+~330 lines ) -- ( a ) the calculate_pred_blocks_of_var family ( or /
+and / xor / read / read-write variants ) vs the brute bucket walk ( the
+inverse edges r the BLOCK ids , a var touched twice in one block lists
+the block twice ) ; ( b ) for_each_event_of_block -- the four counters
++ EVERY callback arg vs the mirror walk ( THE KEPT-BLOCK LAW : a kept
+block earns its new index BEFORE the next block 's callbacks see it ) ;
+( c ) the make_new_source_of_event_pass rebuild vs the brute ( the -1 /
+junk sources r not kept , count_new_events counts the kept VALID-SOURCE
+events ) ; ( d ) make_phi_user_of_source vs the brute threefold walk
+under THE POSITION CONVENTION ( a phi IS its flat CSR edge id -- its
+row position in phis_of_block , NOT the row content -- and a pred
+operand slot IS the pred 's flat edge position pred_arc.index ) ; ( e )
+the degenerates ( the no-event board , the all-junk rebuild , the
+no-phi board ) . appended at the stream 's end , the monolith campaign
+stays byte-identical .
+
+( 2 ) THE FRESH-CODE FIXES ( the author 's db354de , four compile bugs
++ one logic bug , all found by the g++ -fsyntax-only probes + fixed in
+his style ) : the uncaptured phi_operand_source_of in the inner lambda
+( ssa_phi_info.hpp ) , the undeclared args in [ & ] ( auto &&... ) (
+ssa_events.hpp ) , the mistyped std::forward ( the decltype ( event )
+form ) , the csr.hpp pair ( get_node_index_range 's infinite recursion
++ index_range 's wrong pipe ) , + the walker 's count_new_block ( the
+missing event_new_block += keep_blk -- every keep_event call saw
+new_block = 0 ) .
+
+( 3 ) THE use_lists REWORK ( the 51st TODO paid ) : the re-run inverse
+rides make_basic_inv_forest over SINGLETON KEY STREAMS ( one stream per
+ordinal , the key = re_run_source_of_event ( block , event_index )
+queried ONCE per event , the ordinal-block table = the events forest 's
+own make_source_of_edges ) ; block_of_phi GONE ( the caller 's own
+phis_of_block.make_source_of_edges ( ) ) ; make_phi_user_lists GONE (
+superseded by make_phi_user_of_source ) ; BOTH ENGINES ( opt/bits.hpp +
+opt/ssa_opt.hpp , the latter through the BI-arc adapter ) repointed ;
+the s42 + s128 seats + the ux usage_opt_memory boards re-pinned .
+
+( 4 ) THE PROTOCOL RULINGS ( d82a570 ) : no external piping of cmd
+output ( inside the command string only , the upstream report always
+fully seen ) ; EMPTY-NOT-REMOVE ( the eight tui_live_comp main.cpp
+doors r zero-byte tracked files -- a deletion is invisible to the
+author 's copy-merge workflow , an empty file overwrites his stale copy
+blank ) ; no shell outside cmd.py ( the native file tools exempt ) .
+
+( 5 ) THE auto&& CAMPAIGN ( 0bb6c10 + a4547eb ) : the 19 const auto &
+params in csr.hpp first , then THE LIB-WIDE SWEEP -- 154 params across
+35 headers , every const auto & in PARAM position now auto && ( the
+range tables , the callbacks , the getters ) . THE REASON : a const
+binding of a view asks the whole view chain for const-iterability (
+libstdc++ 's join_view over nested transform views refuses -- the
+s133 debugging find ) ; auto&& keeps the binding mutable , strictly
+more permissive , everything that compiled before still compiles .
+the for-loop element bindings + the local row bindings stay ( the
+author 's own ssa_events.hpp keeps [ & ] ( const auto &event ) element
+lambdas ) . the vector-of-vectors rule paid : the materialized key_rows
+workaround in make_phi_user_of_source REVERTED to the lazy nested-view
+form .
+
+( 6 ) THE reach.hpp OPINION + THE JOIN-VIEW ANSWER ( asks.md ' 52nd
+section ) : the opinion -- WHAT research level means ( the indexed-
+reachability design space is an active research area , the piece is a
+NOVEL cocktail -- SCC condensation + wave numbers + dominator intervals
++ DFS interval supersets + 128-bit HLL sketches with SWAR byte-max
+tightening + representative witnesses with path compression + the
+EXACT bijective pair cache ( the XOR-fold is its own inverse , the odd
+phi_128 multiply is injective -- zero collisions ) + the online
+traversal fallback that pays for itself ) ; THE RATING 8/10 for the
+lib 's CFG domain ( sound by construction , the online amortization is
+the clever part ) , the big constant factor REAL + inherent ( ~6
+precompute passes , ~40+ bytes a node , the adversarial-DAG degradation
+) , two watch-items ( the per-root scratch re-assign , the construction
+-time representative staleness ) . THE JOIN-VIEW ANSWER -- his instinct
+right : the two passes were never the problem ( the views r re-iterable
+, begin ( ) again starts fresh ) , the CONST BINDING was ( const
+begin ( r ) needs the WHOLE chain const-iterable , a per-view opt-in
+that a deep nest multiplies the chances of losing ) ; removing const is
+the FIX , not the break .
+
+( 7 ) THE GATES : the whole-lib syntax probe RC=0 ( the monolith TU )
+; the full fleet build 23/23 targets , 0 errors , with every sweep
+aboard ; ctest 19/23 ( the four reds = THE DOCUMENTED PRE-SESSION ROT
+, unchanged : the pipeline not-run , the test_users all_users/slotcar
+SEGFAULT , the opt_comp agent_b abort , the tui_ssa_comp wordmine /
+hoprace SEGFAULT ) ; the fuzz monolith 9.80 s green + all four seat
+chunks green ( the s133 row included ) ; the s133 probe 40 iters / 400
+checks / 0 fails + the dbg133b 3000-seed sweep clean ; algo-check 0
+issues over 812 entries ( the six new entries : make_phi_user_of_source
+, for_each_event_of_block , the make_new_source_of_event family x4 ;
+the gone make_phi_user_lists deleted ; the use_lists entry re-anchored
+to the inv-kernel form ) .
+
 # SESSION_SUMMARY -- THE FORTY-NINTH SESSION ( 2026-12-29 , fix branch )
 
 the ask ( the author 's 1b49d0d prompt-commit : " make a TU per fuzz

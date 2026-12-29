@@ -96,10 +96,9 @@ struct vn_op_t {
 
 template <version_t version_v = version_t{}>
 MJZ_CX_FN vn_result_t<version_v>
-    value_number(uintlen_t n_vars, const auto &dominator_tree,
-                 const auto &sites_of_block, const auto &site_info,
-                 const auto &args_of_site, const auto &preds_of_site,
-                 const auto &const_mask, const auto &const_val) noexcept {
+    value_number(uintlen_t n_vars, auto &&dominator_tree, auto &&sites_of_block,
+                 auto &&site_info, auto &&args_of_site, auto &&preds_of_site,
+                 auto &&const_mask, auto &&const_val) noexcept {
   vn_result_t<version_v> ret{};
   ret.ren.assign(n_vars, none_v);
   const uintlen_t nb = uintlen_t(std::ranges::size(dominator_tree.range()));
@@ -308,8 +307,8 @@ MJZ_CX_FN vn_result_t<version_v>
 // constants sort after every var id, by value), else the var id.
 // One canonical shape per equivalence class is what makes CSE
 // hit -- the key is the algorithm, the ops it orders are policy.
-MJZ_CX_FN uint64_t mixed_sort_key(uintlen_t n_vars, const auto &const_mask,
-                                  const auto &const_val, uintlen_t v) noexcept {
+MJZ_CX_FN uint64_t mixed_sort_key(uintlen_t n_vars, auto &&const_mask,
+                                  auto &&const_val, uintlen_t v) noexcept {
   if (v == none_v)
     return 0;
   if (v < n_vars && const_mask[v])

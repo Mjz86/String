@@ -89,12 +89,11 @@ template <version_t version_v = version_t{},
           class Rsi = std::span<const uintlen_t>,
           class Rar = std::span<const uintlen_t>>
 MJZ_CX_FN hoist_plan_t calculate_hoist_plan(
-    const auto &loop_row, uintlen_t header, uintlen_t preheader,
-    const auto &in_loop, const auto &def_block_of_var, const auto &const_mask,
-    const auto &dom_begin, const auto &dom_end,
-    const basic_forest_t<version_v, Rsi> &sites_of_block,
+    auto &&loop_row, uintlen_t header, uintlen_t preheader, auto &&in_loop,
+    auto &&def_block_of_var, auto &&const_mask, auto &&dom_begin,
+    auto &&dom_end, const basic_forest_t<version_v, Rsi> &sites_of_block,
     const basic_forest_t<version_v, Rar> &args_of_site,
-    const auto &eligible) noexcept {
+    auto &&eligible) noexcept {
   hoist_plan_t P{};
   const uintlen_t n_vars = uintlen_t(def_block_of_var.size());
   const uintlen_t n_blocks = uintlen_t(in_loop.size());
@@ -208,12 +207,12 @@ template <version_t version_v = version_t{}, class Build_fn, class Apply_fn,
           class Rsi = std::span<const uintlen_t>,
           class Rar = std::span<const uintlen_t>>
 MJZ_CX_FN hoist_result_t run_hoist_rounds(
-    const auto &loop_row, uintlen_t header, uintlen_t preheader,
-    const auto &in_loop, const Build_fn &build_fn, const Apply_fn &apply_fn,
-    uintlen_t max_rounds, const auto &dom_begin, const auto &dom_end,
+    auto &&loop_row, uintlen_t header, uintlen_t preheader, auto &&in_loop,
+    const Build_fn &build_fn, const Apply_fn &apply_fn, uintlen_t max_rounds,
+    auto &&dom_begin, auto &&dom_end,
     const basic_forest_t<version_v, Rsi> &sites_of_block,
     const basic_forest_t<version_v, Rar> &args_of_site,
-    const auto &eligible) noexcept {
+    auto &&eligible) noexcept {
   hoist_result_t R{};
   for (uintlen_t r = 0; r < max_rounds; ++r) {
     auto [def_block_of_var, const_mask] = build_fn();

@@ -48,7 +48,7 @@ namespace mjz::graph_ns::opt_ns {
 // its lowest id as the class head -- exactly the rep-of-first-equal
 // contract the pairwise walk gave , at O ( n log n ) .
 template <version_t version_v = version_t{}>
-MJZ_CX_FN bool refine_by_keys(std::span<const uint64_t> keys, const auto &cand,
+MJZ_CX_FN bool refine_by_keys(std::span<const uint64_t> keys, auto &&cand,
                               std::vector<uintlen_t> &rep) noexcept {
   const uintlen_t n = uintlen_t(rep.size());
   std::vector<uintlen_t> by_key{}; // the candidates , id-ascending

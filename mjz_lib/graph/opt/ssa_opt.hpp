@@ -25,6 +25,7 @@ SOFTWARE.
 #define MJZ_SRC_OPT_ssa_opt_FILE_
 #include "../search.hpp"
 #include "../ssa.hpp"
+#include "../ssa_phi_info.hpp"
 #include "use_lists.hpp"
 
 MJZ_EXPORT
@@ -119,9 +120,8 @@ MJZ_CX_FN void run_constant_propagation(
     const basic_forest_t<version_v, Rsu> &succs_of_block,
     const basic_forest_t<version_v, Rpr> &preds_of_block,
     const spbij_t &succ_edge_to_pred_bijective_map,
-    const basic_forest_t<version_v, Rph> &phis_of_block,
-    const auto &events_of_block, uintlen_t source_count,
-    const auto &entry_blocks, auto &&source_of_event,
+    const basic_forest_t<version_v, Rph> &phis_of_block, auto &&events_of_block,
+    uintlen_t source_count, auto &&entry_blocks, auto &&source_of_event,
     auto &&read_source_of_event, auto &&phi_operand_source_of,
     auto &&interpret_event, auto &&interpret_branch, auto &&on_source_value,
     auto &&on_block_state, auto &&on_edge_state) noexcept
@@ -199,13 +199,16 @@ MJZ_CX_FN void run_constant_propagation(
   // available there at O ( 1 ) , the b6ea8ec ruling ) ; the BI arc for
   // the family seat is derived here , O ( 1 ) -- the kernel owns the
   // bijection + the inverse .
-  const auto phi_users = make_phi_user_lists<version_v>(
+  // THE GRAPH-LEVEL FACE ( ssa_phi_info.hpp ) : the phi arrives as its
+  // edge_id_t -- the adapter mints this engine 's BI arc ( the pred side
+  // + the derived succ side ) exactly as before .
+  const auto phi_users = make_phi_user_of_source<version_v>(
       preds_of_block, phis_of_block, total_source_count,
-      [&](uintlen_t phi, edge_id_t<version_v> pred_arc) noexcept {
+      [&](edge_id_t<version_v> phi, edge_id_t<version_v> pred_arc) noexcept {
         return phi_operand_source_of(
-            +phi, bi_edge_id_t<version_v>{pred_edge_to_succ[pred_arc.index],
-                                          pred_arc.index, pred_arc.to,
-                                          pred_arc.from});
+            +phi.index, bi_edge_id_t<version_v>{
+                            pred_edge_to_succ[pred_arc.index], pred_arc.index,
+                            pred_arc.to, pred_arc.from});
       });
   // THE CANONICAL FOREST READS ( precomputed once -- the source-of
   // walks are O ( N+E ) , never per query ) : block_of_ordinal IS the
@@ -357,11 +360,11 @@ template <version_t version_v = version_t{},
 MJZ_CX_FN uintlen_t eliminate_dead_code(
     const basic_forest_t<version_v, Rsu> &succs_of_block,
     const basic_forest_t<version_v, Rpr> &preds_of_block,
-    const basic_forest_t<version_v, Rph> &phis_of_block,
-    const auto &events_of_block, uintlen_t source_count,
-    auto &&is_observable_event, auto &&read_source_of_event,
-    auto &&write_source_of_event, auto &&phi_operand_source_of,
-    auto &&on_dead_event, auto &&on_dead_phi, auto &&on_live_event) noexcept
+    const basic_forest_t<version_v, Rph> &phis_of_block, auto &&events_of_block,
+    uintlen_t source_count, auto &&is_observable_event,
+    auto &&read_source_of_event, auto &&write_source_of_event,
+    auto &&phi_operand_source_of, auto &&on_dead_event, auto &&on_dead_phi,
+    auto &&on_live_event) noexcept
   requires requires(uintlen_t block_index, uintlen_t event_index,
                     uintlen_t phi_index, uintlen_t pred_edge,
                     uintlen_t var_index) {

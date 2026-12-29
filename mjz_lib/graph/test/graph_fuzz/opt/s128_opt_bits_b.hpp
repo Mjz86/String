@@ -2564,11 +2564,14 @@ static void s128_opt_bits_b(fuzz_state_t &st) {
                      : (kind < 9 ? uintlen_t(-1) : total_source + 1);
       }
     }
-    const auto ret = opt_ns::make_phi_user_lists<pi_version_v>(
+    // THE GRAPH-LEVEL FACE ( ssa_phi_info.hpp ) : the phi arrives as its
+    // edge_id_t -- .index IS the phi id .
+    const auto ret = make_phi_user_of_source<pi_version_v>(
         preds_forest, make_basic_forest<pi_version_v>(phi_rows), total_source,
-        [&](uintlen_t phi, edge_id_t<pi_version_v> arc) noexcept -> uintlen_t {
-          return phi < phi_count && arc.index < pred_edges
-                     ? op_of[size_t(phi)][size_t(arc.index)]
+        [&](edge_id_t<pi_version_v> phi,
+            edge_id_t<pi_version_v> arc) noexcept -> uintlen_t {
+          return phi.index < phi_count && arc.index < pred_edges
+                     ? op_of[size_t(phi.index)][size_t(arc.index)]
                      : uintlen_t(-1);
         });
     // the brute mirror : the same threefold walk , bucketed by operand

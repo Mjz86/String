@@ -72,10 +72,9 @@ struct split_plan_t {
 };
 
 template <version_t version_v = version_t{}>
-MJZ_CX_FN split_plan_t calculate_split_plan(const auto &succs_rows,
-                                            const auto &in_mask,
+MJZ_CX_FN split_plan_t calculate_split_plan(auto &&succs_rows, auto &&in_mask,
                                             uintlen_t seed_x,
-                                            const auto &def_block_of_id,
+                                            auto &&def_block_of_id,
                                             uintlen_t n_ids) noexcept {
   const uintlen_t nb = uintlen_t(succs_rows.size());
   split_plan_t P{};
@@ -122,8 +121,7 @@ enum class split_edge_kind_e : uint8_t {
   outside_v,  // outside -> outside: untouched
 };
 
-MJZ_CX_FN split_edge_kind_e classify_split_edge(const auto &in_mask,
-                                                uintlen_t from,
+MJZ_CX_FN split_edge_kind_e classify_split_edge(auto &&in_mask, uintlen_t from,
                                                 uintlen_t to) noexcept {
   const uintlen_t nb = uintlen_t(in_mask.size());
   const bool fi = from < nb && in_mask[from];
@@ -156,11 +154,11 @@ MJZ_CX_FN split_edge_kind_e classify_split_edge(const auto &in_mask,
 // site_block_of: which block each site lives in; read sites outside
 // the region drive the classification.
 template <version_t version_v = version_t{}>
-MJZ_CX_FN bool
-    check_split_uses(std::vector<char> &merge_mask,
-                     std::vector<uintlen_t> &bail_ids, const auto &uses_of_site,
-                     const auto &site_block_of, const auto &in_mask,
-                     const split_plan_t &P, const auto &hphi_face_fn) noexcept {
+MJZ_CX_FN bool check_split_uses(std::vector<char> &merge_mask,
+                                std::vector<uintlen_t> &bail_ids,
+                                auto &&uses_of_site, auto &&site_block_of,
+                                auto &&in_mask, const split_plan_t &P,
+                                auto &&hphi_face_fn) noexcept {
   const uintlen_t nb = uintlen_t(in_mask.size());
   const uintlen_t nv = P.region_def.size();
   merge_mask.assign(nv, 0);

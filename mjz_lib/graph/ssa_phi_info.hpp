@@ -43,7 +43,8 @@ MJZ_CX_FN traversal_result_t<version_v> make_phi_user_of_source(
       phis_of_block.joined_edge_range() |
       std::views::transform([&](edge_id_t<version_v> phi) noexcept {
         return preds_of_block.get_edge_of(phi.from) |
-               std::views::transform([phi](edge_id_t<version_v> pred) noexcept {
+               std::views::transform([&phi_operand_source_of,
+                                      phi](edge_id_t<version_v> pred) noexcept {
                  return uintlen_t(phi_operand_source_of(+phi, +pred));
                });
       });

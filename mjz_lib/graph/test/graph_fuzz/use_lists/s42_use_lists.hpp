@@ -30,6 +30,7 @@ SOFTWARE.
 #ifndef MJZ_SRC_GRAPH_TEST_graph_fuzz_use_lists_s42_use_lists_FILE_
 #define MJZ_SRC_GRAPH_TEST_graph_fuzz_use_lists_s42_use_lists_FILE_
 
+#include "../../../ssa_phi_info.hpp"
 #include "../fuzz_common.hpp"
 #include "../fuzz_state.hpp"
 
@@ -186,10 +187,13 @@ static void s42_use_lists(fuzz_state_t &st) {
                            (uint64_t(pe) * 668265263ull) ^ (seed * 131ull);
         return uintlen_t(h % uint64_t(src_total + 4) - 1ull);
       };
-      const auto phi_users = make_phi_user_lists<pi_version_v>(
+      // THE GRAPH-LEVEL FACE ( ssa_phi_info.hpp ) : the phi arrives as
+      // its edge_id_t -- .index IS the global phi id .
+      const auto phi_users = make_phi_user_of_source<pi_version_v>(
           preds_f, phis_f, src_total,
-          [&](uintlen_t phi, edge_id_t<pi_version_v> pred_arc) noexcept {
-            return operand_of(phi, pred_arc.index);
+          [&](edge_id_t<pi_version_v> phi,
+              edge_id_t<pi_version_v> pred_arc) noexcept {
+            return operand_of(phi.index, pred_arc.index);
           });
       // the callback receives the GLOBAL phi / pred edge ids ( the CSR
       // positions ) , not the row contents

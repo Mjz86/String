@@ -68,8 +68,8 @@ namespace mjz::graph_ns::opt_ns {
 
 template <version_t version_v = version_t{}>
 MJZ_CX_FN std::vector<char>
-    calculate_copy_closure(const auto &copy_src, const auto &copy_dst,
-                           const auto &seeds, uintlen_t n_vars) noexcept {
+    calculate_copy_closure(auto &&copy_src, auto &&copy_dst, auto &&seeds,
+                           uintlen_t n_vars) noexcept {
   std::vector<char> ali(n_vars, 0);
   const uintlen_t n_copies = uintlen_t(copy_src.size());
   const graph_ns::graph_from_sparse_id_edges_t<version_v> copy_graph(
@@ -107,9 +107,9 @@ MJZ_CX_FN std::vector<char>
   return ali;
 }
 
-MJZ_CX_FN bool scan_position_escapes(const auto &args_of_site,
-                                     const auto &arg_safe_of_site,
-                                     const auto &alias) noexcept {
+MJZ_CX_FN bool scan_position_escapes(auto &&args_of_site,
+                                     auto &&arg_safe_of_site,
+                                     auto &&alias) noexcept {
   const uintlen_t n_sites = uintlen_t(std::ranges::size(args_of_site));
   const uintlen_t n_vars = uintlen_t(std::ranges::size(alias));
   for (uintlen_t s = 0; s < n_sites; ++s) {

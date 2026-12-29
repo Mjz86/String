@@ -155,6 +155,7 @@ set(MJZ_RUN_MAINS
   test/graph_fuzz/ssa/s103_relax_operation.hpp
   test/graph_fuzz/ssa/s112_def_t_eager_family.hpp
   test/graph_fuzz/ssa/s129_generic_crtp_family.hpp
+  test/graph_fuzz/ssa/s133_ssa_events_phi_info.hpp
   test/graph_fuzz/ssa/s56_rename_tables.hpp
   test/graph_fuzz/ssa/s94_copy_rename_live_defs.hpp
   test/graph_fuzz/ssa/s99_linear_analysis.hpp

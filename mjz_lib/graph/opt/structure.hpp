@@ -202,7 +202,7 @@ struct branch_face_t {
 // branch ( an arity > 2 row arms on its first two distinct targets --
 // the defined raw-rows policy , mirroring the Cbr face the emitter
 // sees ) .
-MJZ_CX_FN branch_face_t make_branch_face(const auto &row,
+MJZ_CX_FN branch_face_t make_branch_face(auto &&row,
                                          uintlen_t node_count) noexcept {
   branch_face_t f{};
   for (const auto &slot : row) {
@@ -251,7 +251,7 @@ template <version_t version_v = version_t{},
           class R = std::span<const uintlen_t>>
 MJZ_CX_FN loop_form_t calculate_loop_form(
     const graph_ns::basic_forest_t<version_v, R> &succs_of_node,
-    const auto &natural_loop_row, const auto &layout_pos) noexcept {
+    auto &&natural_loop_row, auto &&layout_pos) noexcept {
   loop_form_t f{};
   const uintlen_t nb = succs_of_node.node_count();
   auto rows = succs_of_node.range();
@@ -391,7 +391,7 @@ template <version_t version_v = version_t{},
           class R = std::span<const uintlen_t>>
 MJZ_CX_FN if_form_t calculate_if_form(
     const graph_ns::basic_forest_t<version_v, R> &succs_of_node,
-    uintlen_t guard, uintlen_t join, const auto &barrier, auto &&uninit_arm0,
+    uintlen_t guard, uintlen_t join, auto &&barrier, auto &&uninit_arm0,
     auto &&uninit_arm1) noexcept {
   if_form_t f{};
   f.join = join;
@@ -1077,7 +1077,7 @@ template <version_t version_v = version_t{},
           class R = std::span<const uintlen_t>>
 MJZ_CX_FN structure_plan_t<version_v> calculate_structure_plan(
     const graph_ns::basic_forest_t<version_v, R> &succs_of_node,
-    uintlen_t entry_node, const auto &layout_order) noexcept {
+    uintlen_t entry_node, auto &&layout_order) noexcept {
   structure_plan_t<version_v> plan{};
   const uintlen_t nb = succs_of_node.node_count();
   if (!nb)

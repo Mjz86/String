@@ -26,6 +26,7 @@ SOFTWARE.
 #define MJZ_SRC_OPT_bits_FILE_
 #include "../../uintN.hpp"
 #include "../csr.hpp"
+#include "../ssa_phi_info.hpp"
 #include "use_lists.hpp"
 
 MJZ_EXPORT
@@ -67,11 +68,10 @@ template <version_t version_v = version_t{}, uintlen_t n_bits_v = 64,
           class Rph = std::span<const uintlen_t>>
 MJZ_CX_FN void run_known_bits_analysis(
     const basic_forest_t<version_v, Rpr> &preds_of_block,
-    const basic_forest_t<version_v, Rph> &phis_of_block,
-    const auto &events_of_block, uintlen_t source_count,
-    auto &&read_source_of_event, auto &&write_source_of_event,
-    auto &&phi_operand_source_of, auto &&interpret_event,
-    auto &&on_source_bits) noexcept
+    const basic_forest_t<version_v, Rph> &phis_of_block, auto &&events_of_block,
+    uintlen_t source_count, auto &&read_source_of_event,
+    auto &&write_source_of_event, auto &&phi_operand_source_of,
+    auto &&interpret_event, auto &&on_source_bits) noexcept
   requires requires(uintlen_t block_index, uintlen_t event_index,
                     uintlen_t source_index, uintlen_t phi_index,
                     edge_id_t<version_v> pred_arc,
@@ -116,9 +116,14 @@ MJZ_CX_FN void run_known_bits_analysis(
   const auto lists = make_event_use_lists<version_v>(
       phis_of_block, events_of_block, total_source_count,
       std::forward<decltype(read_source_of_event)>(read_source_of_event));
-  const auto phi_users = make_phi_user_lists<version_v>(
+  // THE GRAPH-LEVEL FACE ( ssa_phi_info.hpp , the joined-edge-range build )
+  // : the phi arrives as its edge_id_t ( .index = the phi id , .from = its
+  // block ) -- the adapter keeps this engine 's own callback contract .
+  const auto phi_users = make_phi_user_of_source<version_v>(
       preds_of_block, phis_of_block, total_source_count,
-      std::forward<decltype(phi_operand_source_of)>(phi_operand_source_of));
+      [&](edge_id_t<version_v> phi, edge_id_t<version_v> pred_arc) noexcept {
+        return uintlen_t(phi_operand_source_of(+phi.index, pred_arc));
+      });
   // THE CANONICAL FOREST READS ( precomputed once -- the source-of
   // walks are O ( N+E ) , never per query ) : block_of_ordinal IS the
   // events forest 's make_source_of_edges , block_of_phi IS the
@@ -204,11 +209,10 @@ template <version_t version_v = version_t{}, uintlen_t n_bits_v = 64,
           class Rph = std::span<const uintlen_t>>
 MJZ_CX_FN void run_demanded_bits_analysis(
     const basic_forest_t<version_v, Rpr> &preds_of_block,
-    const basic_forest_t<version_v, Rph> &phis_of_block,
-    const auto &events_of_block, uintlen_t source_count,
-    auto &&read_source_of_event, auto &&write_source_of_event,
-    auto &&phi_operand_source_of, auto &&interpret_demand,
-    auto &&on_source_demanded) noexcept
+    const basic_forest_t<version_v, Rph> &phis_of_block, auto &&events_of_block,
+    uintlen_t source_count, auto &&read_source_of_event,
+    auto &&write_source_of_event, auto &&phi_operand_source_of,
+    auto &&interpret_demand, auto &&on_source_demanded) noexcept
   requires requires(uintlen_t block_index, uintlen_t event_index,
                     uintlen_t source_index, uintlen_t phi_index,
                     edge_id_t<version_v> pred_arc,

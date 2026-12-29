@@ -53,9 +53,9 @@ namespace mjz::graph_ns::opt_ns {
 // lib's own BFS (search.hpp -- the level array IS the mask), the
 // junk discipline stays client-side in the row packing below.
 template <version_t version_v = version_t{}>
-MJZ_CX_FN std::vector<char> calculate_skip_region(const auto &succs_rows,
-                                                  const auto &seeds,
-                                                  const auto &skip) noexcept {
+MJZ_CX_FN std::vector<char> calculate_skip_region(auto &&succs_rows,
+                                                  auto &&seeds,
+                                                  auto &&skip) noexcept {
   const uintlen_t nb = uintlen_t(succs_rows.size());
   std::vector<char> mask(nb, 0);
   if (!nb)
@@ -72,7 +72,7 @@ MJZ_CX_FN std::vector<char> calculate_skip_region(const auto &succs_rows,
     const auto skip_of = [&](uintlen_t b) noexcept {
       return b < skip.size() && !!skip[b];
     };
-    const auto target_ok = [&](const auto &s) noexcept {
+    const auto target_ok = [&](auto &&s) noexcept {
       const uintlen_t t = uintlen_t(s);
       return t < nb && !skip_of(t);
     };
@@ -125,7 +125,7 @@ MJZ_CX_FN std::vector<char> calculate_skip_region(const auto &succs_rows,
 template <version_t version_v = version_t{}>
 MJZ_CX_FN std::vector<char>
     calculate_loop_member_flags(uintlen_t n_blocks, uintlen_t header,
-                                const auto &loop_row) noexcept {
+                                auto &&loop_row) noexcept {
   std::vector<char> in_loop(n_blocks, 0);
   if (header < n_blocks)
     in_loop[header] = 1;
@@ -152,7 +152,7 @@ MJZ_CX_FN std::vector<char>
 // of which record carries a node id is client knowledge.
 template <version_t version_v = version_t{}>
 MJZ_CX_FN std::pair<std::vector<uintlen_t>, uintlen_t>
-    calculate_dead_node_remap(const auto &survivor_mask) noexcept {
+    calculate_dead_node_remap(auto &&survivor_mask) noexcept {
   const uintlen_t n = uintlen_t(survivor_mask.size());
   std::vector<uintlen_t> remap(n, none_v);
   uintlen_t next = 0;

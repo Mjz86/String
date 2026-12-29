@@ -72,8 +72,8 @@ struct mem_hit_t {
 };
 template <version_t version_v = version_t{}, class MayKill>
 MJZ_CX_FN std::vector<mem_hit_t>
-    run_dom_scoped_table(const auto &dominator_tree, const auto &drop_at,
-                         const auto &events_of_block,
+    run_dom_scoped_table(auto &&dominator_tree, auto &&drop_at,
+                         auto &&events_of_block,
                          const MayKill &may_kill) noexcept
   requires requires(uintlen_t group, uintlen_t key_tag, uintlen_t key_a,
                     uintlen_t key_b, mem_event_t ev) {

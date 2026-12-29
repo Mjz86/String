@@ -65,7 +65,7 @@ template <version_t version_v = version_t{},
 MJZ_CX_FN splice_plan_t
     calculate_splice_plan(const basic_forest_t<version_v, Rs> &succs_of_node,
                           const basic_forest_t<version_v, Rp> &preds_of_node,
-                          uintlen_t entry, const auto &has_phi) noexcept {
+                          uintlen_t entry, auto &&has_phi) noexcept {
   splice_plan_t ret{};
   auto succs_rows = succs_of_node.range();
   const uintlen_t nb = uintlen_t(std::ranges::size(succs_rows));
@@ -125,9 +125,8 @@ MJZ_CX_FN splice_plan_t
 // hi) escapes: the value would not exist on a path that skips
 // the region. jthread's elbow-leak scan, stated for any IR --
 // the FIRST scan of the walk is order-free (a boolean OR).
-MJZ_CX_FN bool region_uses_escape(const auto &def_site_of_var,
-                                  const auto &args_of_site, uintlen_t lo,
-                                  uintlen_t hi) noexcept {
+MJZ_CX_FN bool region_uses_escape(auto &&def_site_of_var, auto &&args_of_site,
+                                  uintlen_t lo, uintlen_t hi) noexcept {
   const uintlen_t n_sites = uintlen_t(std::ranges::size(args_of_site));
   const uintlen_t n_vars = uintlen_t(std::ranges::size(def_site_of_var));
   for (uintlen_t s = 0; s < n_sites; ++s) {

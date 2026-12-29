@@ -43,9 +43,9 @@ namespace mjz::graph_ns::opt_ns {
 // the three tables -- which is why dce's byte-identity survives the
 // hand-rolled walk becoming this call.
 template <version_t version_v = version_t{}>
-MJZ_CX_FN std::vector<char> calculate_live_sites(const auto &def_of_var,
-                                                 const auto &args_of_site,
-                                                 const auto &roots) noexcept {
+MJZ_CX_FN std::vector<char> calculate_live_sites(auto &&def_of_var,
+                                                 auto &&args_of_site,
+                                                 auto &&roots) noexcept {
   const uintlen_t n_vars = uintlen_t(std::ranges::size(def_of_var));
   const uintlen_t n_sites = uintlen_t(std::ranges::size(args_of_site));
   std::vector<char> live(n_sites, 0);

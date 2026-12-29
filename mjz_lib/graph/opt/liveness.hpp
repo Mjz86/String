@@ -66,8 +66,8 @@ struct block_liveness_t {
 
 template <version_t version_v = version_t{}>
 MJZ_CX_FN block_liveness_t calculate_block_liveness(
-    const auto &succs_rows, const auto &block_sites, const auto &args_of_site,
-    const auto &def_of_site, const auto &skip_site, uintlen_t n_vars,
+    auto &&succs_rows, auto &&block_sites, auto &&args_of_site,
+    auto &&def_of_site, auto &&skip_site, uintlen_t n_vars,
     uintlen_t max_rounds) noexcept
   requires requires {
     { succs_rows.size() } -> std::convertible_to<uintlen_t>;
@@ -129,10 +129,11 @@ MJZ_CX_FN block_liveness_t calculate_block_liveness(
 // time ( the old per-insert linear dedup paid O ( E x avg-degree ) ,
 // cubic on dense graphs ) , O ( V + E ) memory , ONE exact allocation .
 template <version_t version_v = version_t{}>
-MJZ_CX_FN traversal_result_t<version_v> calculate_interference_rows(
-    const auto &block_sites, const auto &args_of_site, const auto &def_of_site,
-    const auto &skip_site, const block_liveness_t &liv, uintlen_t n_vars,
-    uintlen_t entry, const auto &entry_defs) noexcept
+MJZ_CX_FN traversal_result_t<version_v>
+    calculate_interference_rows(auto &&block_sites, auto &&args_of_site,
+                                auto &&def_of_site, auto &&skip_site,
+                                const block_liveness_t &liv, uintlen_t n_vars,
+                                uintlen_t entry, auto &&entry_defs) noexcept
   requires requires {
     { entry_defs.size() } -> std::convertible_to<uintlen_t>;
   }

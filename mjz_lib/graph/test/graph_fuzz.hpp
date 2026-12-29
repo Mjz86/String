@@ -483,6 +483,7 @@ SOFTWARE.
 #include "graph_fuzz/ssa/s103_relax_operation.hpp"
 #include "graph_fuzz/ssa/s112_def_t_eager_family.hpp"
 #include "graph_fuzz/ssa/s129_generic_crtp_family.hpp"
+#include "graph_fuzz/ssa/s133_ssa_events_phi_info.hpp"
 #include "graph_fuzz/ssa/s56_rename_tables.hpp"
 #include "graph_fuzz/ssa/s94_copy_rename_live_defs.hpp"
 #include "graph_fuzz/ssa/s99_linear_analysis.hpp"
@@ -942,6 +943,16 @@ static void fuzz_iteration(std::mt19937_64 &rng, uint64_t seed) {
   // alternating both spellings on the same FIFO mirror . appended ,
   // the stream stays put .
   s132_forest_edge_sources(st);
+  // the 52nd round : the author 's db354de ask ( " look at the commit ,
+  // fuzz test and doc the new componewnts " ) -- the ssa_events family
+  // ( calculate_pred_blocks_of_var + the read_and / or / xor variants ,
+  // for_each_event_of_block 's four counters + every callback arg ,
+  // make_new_source_of_event_counts / _out / _pass -- the filtered
+  // rebuild over the kept blocks ) + make_phi_user_of_source (
+  // ssa_phi_info.hpp , the phi user forest per source , the dup
+  // operands , the junk guards ) , against the brute oracles . appended
+  // , the stream stays put .
+  s133_ssa_events_phi_info(st);
 }
 
 } // namespace fuzz_ns

@@ -48,8 +48,7 @@ namespace mjz::graph_ns::opt_ns {
 // calls again (the pass's rescan discipline -- a hoist can make more
 // operands invariant).
 MJZ_CX_FN std::pair<uintlen_t, uintlen_t>
-find_unique_outside_pred(const auto &preds_of_header,
-                         const auto &in_loop) noexcept {
+find_unique_outside_pred(auto &&preds_of_header, auto &&in_loop) noexcept {
   uintlen_t pre = none_v, outside = 0;
   const uintlen_t loop_mask_sz = uintlen_t(std::ranges::size(in_loop));
   for (const auto &pp : preds_of_header) {
@@ -70,12 +69,11 @@ template <version_t version_v = version_t{},
           class Rsi = std::span<const uintlen_t>,
           class Rar = std::span<const uintlen_t>>
 MJZ_CX_FN std::pair<uintlen_t, uintlen_t> calculate_first_invariant_site(
-    const auto &loop_row, uintlen_t header, uintlen_t preheader,
-    const auto &in_loop, const auto &def_block_of_var, const auto &const_mask,
-    const auto &dom_begin, const auto &dom_end,
-    const basic_forest_t<version_v, Rsi> &sites_of_block,
+    auto &&loop_row, uintlen_t header, uintlen_t preheader, auto &&in_loop,
+    auto &&def_block_of_var, auto &&const_mask, auto &&dom_begin,
+    auto &&dom_end, const basic_forest_t<version_v, Rsi> &sites_of_block,
     const basic_forest_t<version_v, Rar> &args_of_site,
-    const auto &eligible) noexcept {
+    auto &&eligible) noexcept {
   auto site_rows = sites_of_block.range();
   auto arg_rows = args_of_site.range();
   const uintlen_t n_vars = uintlen_t(def_block_of_var.size());

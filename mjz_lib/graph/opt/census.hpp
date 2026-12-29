@@ -73,11 +73,10 @@ struct census_t {
 };
 
 template <version_t version_v = version_t{}>
-MJZ_CX_FN census_t calculate_census_tables(const auto &block_sites,
-                                           const auto &def_of_site,
-                                           const auto &const_of_site,
-                                           const auto &value_of_site,
-                                           uintlen_t n_vars) noexcept {
+MJZ_CX_FN
+    census_t calculate_census_tables(auto &&block_sites, auto &&def_of_site,
+                                     auto &&const_of_site, auto &&value_of_site,
+                                     uintlen_t n_vars) noexcept {
   census_t C{};
   C.def_site.assign(n_vars, none_v);
   C.def_block.assign(n_vars, none_v);
@@ -107,7 +106,7 @@ MJZ_CX_FN census_t calculate_census_tables(const auto &block_sites,
 template <version_t version_v = version_t{}>
 MJZ_CX_FN std::vector<char>
     calculate_defs_in_region_mask(const census_t &C,
-                                  const auto &in_region) noexcept {
+                                  auto &&in_region) noexcept {
   const uintlen_t nv = uintlen_t(C.def_block.size());
   std::vector<char> out(nv, 0);
   for (uintlen_t v = 0; v < nv; ++v) {
@@ -128,8 +127,7 @@ MJZ_CX_FN std::vector<char>
 // -- ids ascend within a depth , the licm walk 's own behavior .
 template <version_t version_v = version_t{}>
 MJZ_CX_FN std::vector<uintlen_t>
-    calculate_innermost_first_headers(const auto &inner,
-                                      const auto &nest) noexcept {
+    calculate_innermost_first_headers(auto &&inner, auto &&nest) noexcept {
   const uintlen_t n = uintlen_t(inner.size());
   std::vector<uintlen_t> headers{};
   for (uintlen_t h = 0; h < n; ++h)

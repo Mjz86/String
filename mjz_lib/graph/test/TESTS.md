@@ -1,3 +1,31 @@
+## THE 52ND ROUND -- THE NEW COMPONENTS ( the db354de ask )
+
+the ssa_events family + make_phi_user_of_source , each with its own
+differential ( the seat : graph_fuzz/ssa/s133_ssa_events_phi_info.hpp ,
+appended , the stream stays put -- the monolith 40-iter window 699,019 /
+0 ) :
+
+- calculate_pred_blocks_of_var + the read / read_and / read_or /
+  read_xor variants : the per-var BLOCKS whose events match the rw
+  predicate , against the brute bucket walk ( the inverse edges r the
+  block ids , a var touched by two matching events in one block lists
+  the block twice ) ;
+- for_each_event_of_block : the walker 's four counters + every arg the
+  callbacks see , against the mirror walk ( the kept-block new-index
+  discipline ) ;
+- make_new_source_of_event_counts / _out / _pass : the filtered rebuild
+  -- the forest over the KEPT blocks whose rows r the valid sources of
+  the kept events ( a -1 source event is not kept ) + the counters ,
+  against the brute ;
+- make_phi_user_of_source ( ssa_phi_info.hpp ) : the phi user forest
+  per source , against the brute -- THE POSITION CONVENTION : a phi IS
+  its flat CSR edge id ( the canon 's identity law ) , the content
+  reachable through the callback 's edge_id_t .to ;
+- the degenerate shapes : the no-event board + the all-junk rebuild .
+
+the per-file door : ctest -R test_graph_fuzz_ssa_s133 ( 40 iters / 400
+checks / 0 fails + 100 iters / 0 at seed 2 ) .
+
 ## THE 51ST ROUND -- THE USE_LISTS CANONICALIZATION + THE COARSE-BATCH BUILD
 
 the use_lists kernel is now THE CANONICAL CSR ( basic_forest_t from

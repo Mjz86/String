@@ -53,7 +53,7 @@ struct soft_edge_t {
 // rescanned).
 template <version_t version_v = version_t{}>
 MJZ_CX_FN void
-    calculate_live_params(const auto &eligible, const auto &softs,
+    calculate_live_params(auto &&eligible, auto &&softs,
                           std::vector<std::vector<char>> &alive) noexcept {
   const uintlen_t n = uintlen_t(eligible.size());
   // the caller rows, count then fill (the CSR discipline): the last
@@ -148,9 +148,8 @@ struct ipa_census_t {
 };
 
 template <version_t version_v = version_t{}>
-MJZ_CX_FN
-    ipa_census_t calculate_call_site_census(const auto &site_rows,
-                                            uintlen_t n_callees) noexcept {
+MJZ_CX_FN ipa_census_t
+    calculate_call_site_census(auto &&site_rows, uintlen_t n_callees) noexcept {
   ipa_census_t C{};
   C.sites.reserve(site_rows.size());
   for (const auto &r : site_rows)

@@ -72,9 +72,8 @@ template <version_t version_v = version_t{}> struct route_plan_t {
 };
 template <version_t version_v = version_t{}>
 MJZ_CX_FN route_plan_t<version_v>
-    calculate_supplier_routes(const auto &preds, const auto &dead_blocks,
-                              const auto &dom0, const auto &dom1,
-                              uintlen_t max_join_arity) noexcept {
+    calculate_supplier_routes(auto &&preds, auto &&dead_blocks, auto &&dom0,
+                              auto &&dom1, uintlen_t max_join_arity) noexcept {
   route_plan_t<version_v> R{};
   const uintlen_t nb = uintlen_t(preds.size());
   R.route.assign(nb, route_pending_v);
@@ -101,7 +100,7 @@ MJZ_CX_FN route_plan_t<version_v>
   const auto succ = graph_ns::make_basic_inv_forest<version_v>(
       std::views::iota(uintlen_t(0), nb) |
           std::views::transform([&](uintlen_t b) noexcept {
-            return preds[b] | std::views::filter([&](const auto &pp) noexcept {
+            return preds[b] | std::views::filter([&](auto &&pp) noexcept {
                      return uintlen_t(pp) < nb;
                    });
           }),
@@ -183,10 +182,11 @@ MJZ_CX_FN route_plan_t<version_v>
 // avg-row-length per hit for ) , then the count-prefix-fill packs
 // once -- ONE exact allocation , no per-site little vectors .
 template <version_t version_v = version_t{}>
-MJZ_CX_FN void calculate_route_needs(
-    uintlen_t n_sources, uintlen_t n_vals, const route_plan_t<version_v> &plan,
-    const auto &reads, std::vector<std::vector<char>> &need,
-    traversal_result_t<version_v> &bvals) noexcept {
+MJZ_CX_FN void
+    calculate_route_needs(uintlen_t n_sources, uintlen_t n_vals,
+                          const route_plan_t<version_v> &plan, auto &&reads,
+                          std::vector<std::vector<char>> &need,
+                          traversal_result_t<version_v> &bvals) noexcept {
   const auto &site_block = plan.site_block;
   const auto proute_rows = plan.site_proutes.range();
   const uintlen_t n_sites = uintlen_t(site_block.size());

@@ -76,10 +76,11 @@ struct apply_plan_t {
 };
 
 template <version_t version_v = version_t{}>
-MJZ_CX_FN apply_plan_t calculate_apply_plan(
-    const auto &in_mask, const auto &clone_of_arg, uintlen_t clone_base,
-    const auto &succs_rows, const auto &row_begin, const auto &row_end,
-    uintlen_t extra_len) noexcept {
+MJZ_CX_FN apply_plan_t calculate_apply_plan(auto &&in_mask, auto &&clone_of_arg,
+                                            uintlen_t clone_base,
+                                            auto &&succs_rows, auto &&row_begin,
+                                            auto &&row_end,
+                                            uintlen_t extra_len) noexcept {
   const uintlen_t nb = uintlen_t(succs_rows.size());
   apply_plan_t P{};
   P.clone_of.assign(nb, none_v);
@@ -144,7 +145,7 @@ MJZ_CX_FN apply_plan_t calculate_apply_plan(
 // (added - removed). The client's own row (the edit site) is its
 // own business (it knows its new span).
 MJZ_CX_FN std::vector<std::pair<uintlen_t, uintlen_t>>
-calculate_row_shifts(const auto &rows, uintlen_t at, uintlen_t removed,
+calculate_row_shifts(auto &&rows, uintlen_t at, uintlen_t removed,
                      uintlen_t added) noexcept {
   std::vector<std::pair<uintlen_t, uintlen_t>> out{};
   out.reserve(rows.size());
@@ -169,7 +170,7 @@ calculate_row_shifts(const auto &rows, uintlen_t at, uintlen_t removed,
 // version first -- calculate_apply_plan's own). The body is the
 // unversioned twin's own: a pure forward, the same table stated once.
 template <version_t version_v>
-MJZ_CX_FN auto calculate_row_shifts(const auto &rows, uintlen_t at,
+MJZ_CX_FN auto calculate_row_shifts(auto &&rows, uintlen_t at,
                                     uintlen_t removed,
                                     uintlen_t added) noexcept {
   return calculate_row_shifts(rows, at, removed, added);

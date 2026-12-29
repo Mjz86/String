@@ -66,7 +66,7 @@ namespace mjz::graph_ns::opt_ns {
 // WHAT a chain means for text (fallthroughs, label placement) is
 // client policy.
 MJZ_CX_FN std::vector<uintlen_t>
-calculate_reverse_postorder(const auto &succs_rows, const auto &reach,
+calculate_reverse_postorder(auto &&succs_rows, auto &&reach,
                             uintlen_t entry) noexcept {
   const uintlen_t nb = uintlen_t(succs_rows.size());
   std::vector<uintlen_t> rpo{};
@@ -104,10 +104,9 @@ struct trace_layout_t {
       next{}; // per block: the block emitted after it / none_v
 };
 
-MJZ_CX_FN trace_layout_t calculate_trace_layout(const auto &succs_rows,
-                                                const auto &reach,
-                                                const auto &score_of_block,
-                                                const auto &rpo) noexcept {
+MJZ_CX_FN trace_layout_t calculate_trace_layout(auto &&succs_rows, auto &&reach,
+                                                auto &&score_of_block,
+                                                auto &&rpo) noexcept {
   const uintlen_t nb = uintlen_t(succs_rows.size());
   trace_layout_t t{};
   t.next.assign(nb, none_v);

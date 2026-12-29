@@ -76,7 +76,7 @@ struct edge_state_t {
 // sweep must NOT run first (it would wipe the state before the walk
 // reads it back). The same object reads as "already copied".
 template <version_t version_v = version_t{}, class Refine_fn>
-MJZ_CX_FN void calculate_edge_state(edge_state_t &out, const auto &exit_st,
+MJZ_CX_FN void calculate_edge_state(edge_state_t &out, auto &&exit_st,
                                     uintlen_t nv,
                                     const Refine_fn &refine_fn) noexcept {
   if (static_cast<const void *>(&out) == static_cast<const void *>(&exit_st)) {
@@ -113,8 +113,8 @@ MJZ_CX_FN void calculate_edge_state(edge_state_t &out, const auto &exit_st,
 // instead of re-coding the scan.
 template <version_t version_v = version_t{}, class Eligible_fn>
 MJZ_CX_FN std::vector<char>
-    calculate_edge_readable(uintlen_t nv, const auto &def_site,
-                            uintlen_t window_lo, uintlen_t window_hi,
+    calculate_edge_readable(uintlen_t nv, auto &&def_site, uintlen_t window_lo,
+                            uintlen_t window_hi,
                             const Eligible_fn &extra_fn) noexcept {
   std::vector<char> mask(nv, 0);
   for (uintlen_t v = 0; v < nv; ++v) {
