@@ -37,6 +37,9 @@ SOFTWARE.
 #include "../../search.hpp"
 #include "../../toposort.hpp"
 
+#ifndef MJZ_GUARD_test_graph_users_usage_filterworks_FILE_
+#define MJZ_GUARD_test_graph_users_usage_filterworks_FILE_
+
 using namespace mjz;
 using namespace mjz::graph_ns;
 
@@ -1039,3 +1042,19 @@ inline int run_filterworks() noexcept {
 }
 
 } // namespace filterworks_demo
+
+// ------------------------------------------------------------------
+// THE NORMALIZED MAIN ( the author 's 1b49d0d ask ) : int
+// run_{RELATIVE_TO_GRAPH_FILENAME}(argc,argv) with _ being / -- the
+// cmake wrapper ( the generated tus/<slug>.cpp ) calls this face over
+// this program 's own run entry ( the historical spelling stays ) .
+// ------------------------------------------------------------------
+namespace mjz::graph_ns::test_ns {
+inline int run_test_graph_users_usage_filterworks(int argc, char **argv) {
+  (void)argc;
+  (void)argv;
+  return filterworks_demo::run_filterworks();
+}
+} // namespace mjz::graph_ns::test_ns
+
+#endif // MJZ_GUARD_test_graph_users_usage_filterworks_FILE_

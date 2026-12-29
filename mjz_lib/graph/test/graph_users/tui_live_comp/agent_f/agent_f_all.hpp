@@ -84,4 +84,85 @@ inline int run_agent_f_all() noexcept {
 }
 
 } // namespace mjz::graph_ns::test_ns
+
+// ------------------------------------------------------------------
+// THE NORMALIZED MAIN ( the author 's 1b49d0d ask ) : int
+// run_{RELATIVE_TO_GRAPH_FILENAME}(argc,argv) with _ being / -- the
+// cmake wrapper ( the generated tus/<slug>.cpp ) calls this face over
+// this program 's own run entry ( the historical spelling stays ) .
+// ------------------------------------------------------------------
+namespace mjz::graph_ns::test_ns {
+// THE PLAYABLE FRONT DOOR ( the retired main.cpp 's whole
+// post-include section , verbatim -- the author 's dd96ef2
+// ask : no cpp files in the header-only repo ) : the helper
+// section below + the dispatch inside the entry . no args =
+// the agent 's suites ; --game=<name> --live /
+// --interact=<keys> / --script=<keys> the app faces .
+
+inline int run_test_graph_users_tui_live_comp_agent_f_agent_f_all(int argc,
+                                                                  char **argv) {
+  std::string game{};
+  std::string keys{};
+  bool live = false;
+  bool interact = false;
+  bool script = false;
+  for (int i = 1; i < argc; ++i) {
+    const std::string arg = argv[i];
+    if (arg.rfind("--game=", 0) == 0) {
+      game = arg.substr(7);
+    } else if (arg == "--live") {
+      live = true;
+    } else if (arg.rfind("--interact=", 0) == 0) {
+      interact = true;
+      keys = arg.substr(11);
+    } else if (arg.rfind("--intract=", 0) == 0) {
+      interact = true;
+      keys = arg.substr(10);
+    } else if (arg.rfind("--script=", 0) == 0) {
+      script = true;
+      keys = arg.substr(9);
+    } else {
+      std::printf("unknown arg: %s\n", arg.c_str());
+      return 1;
+    }
+  }
+  if (argc == 1)
+    return run_agent_f_all();
+  if (game.empty()) {
+    std::printf("usage: <none> | --game=<name> --live | "
+                "--game=<name> --interact=<keys> | --game=<name> "
+                "--script=<keys>\n");
+    return 1;
+  }
+  bool ok = false;
+  tui_app_t app = make_agent_f_app(game, ok);
+  if (!ok) {
+    std::printf("unknown --game=%s\nthe four games:\n", game.c_str());
+    for (const char *name : agent_f_game_names)
+      std::printf("  %s\n", name);
+    return 1;
+  }
+  if (live)
+    return tui_host_t{}.run_interactive(app, 20);
+  if (interact) {
+    std::string capture{};
+    tui_host_t{}.run_piped(app, keys, 30, capture);
+    std::fwrite(capture.data(), 1, capture.size(), stdout);
+    std::fflush(stdout);
+    return 0;
+  }
+  if (script) {
+    std::string frames{};
+    tui_host_t::run_scripted(app, keys, 30, frames);
+    std::fwrite(frames.data(), 1, frames.size(), stdout);
+    std::fflush(stdout);
+    return 0;
+  }
+  std::printf("usage: --game=%s [--live | --interact=<keys> | "
+              "--script=<keys>]\n",
+              game.c_str());
+  return 1;
+}
+} // namespace mjz::graph_ns::test_ns
+
 #endif // MJZ_TUI_LIVE_agent_f_all_FILE_

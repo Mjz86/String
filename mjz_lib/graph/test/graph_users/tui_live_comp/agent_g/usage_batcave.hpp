@@ -506,4 +506,20 @@ inline tui_app_t make_batcave_app() {
 
 } // namespace mjz::graph_ns::test_ns
 
+// ------------------------------------------------------------------
+// THE NORMALIZED MAIN ( the author 's 1b49d0d ask ) : int
+// run_{RELATIVE_TO_GRAPH_FILENAME}(argc,argv) with _ being / -- the
+// cmake wrapper ( the generated tus/<slug>.cpp ) calls this face over
+// this program 's own run entry ( the historical spelling stays ) .
+// ------------------------------------------------------------------
+namespace mjz::graph_ns::test_ns {
+inline int
+run_test_graph_users_tui_live_comp_agent_g_usage_batcave(int argc,
+                                                         char **argv) {
+  (void)argc;
+  (void)argv;
+  return run_batcave();
+}
+} // namespace mjz::graph_ns::test_ns
+
 #endif // MJZ_TUI_LIVE_agent_g_batcave_FILE_

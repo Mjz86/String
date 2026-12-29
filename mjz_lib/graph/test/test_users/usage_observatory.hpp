@@ -198,7 +198,6 @@ SOFTWARE.
 #pragma GCC diagnostic pop
 #include "../../../maths.hpp" // big_float_t + mjz_sin / mjz_cos / mjz_sqrt
 #include "../../../mjz_uintconv.hpp" // int_to_dec : integers -> decimal ascii
-#include "../../../uintdyn.hpp"      // the span-backed dynamic-width integers
 
 namespace observatory_demo {
 using namespace mjz;
@@ -1096,5 +1095,19 @@ static_assert(0.9387912 < mjz_cos(0.5) && mjz_cos(0.5) < 0.9387913,
 } // namespace observatory_demo
 
 using observatory_demo::run_observatory;
+
+// ------------------------------------------------------------------
+// THE NORMALIZED MAIN ( the author 's 1b49d0d ask ) : int
+// run_{RELATIVE_TO_GRAPH_FILENAME}(argc,argv) with _ being / -- the
+// cmake wrapper ( the generated tus/<slug>.cpp ) calls this face over
+// this program 's own run entry ( the historical spelling stays ) .
+// ------------------------------------------------------------------
+namespace mjz::graph_ns::test_ns {
+inline int run_test_test_users_usage_observatory(int argc, char **argv) {
+  (void)argc;
+  (void)argv;
+  return run_observatory();
+}
+} // namespace mjz::graph_ns::test_ns
 
 #endif // MJZ_USERS_USAGE_OBSERVATORY_FILE_

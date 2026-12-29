@@ -935,4 +935,18 @@ inline void tui_marquee_frame(mjz::uintlen_t frame, std::string &out) {
   marquee_usage::tui_marquee_frame_impl(frame, out);
 }
 
+// ------------------------------------------------------------------
+// THE NORMALIZED MAIN ( the author 's 1b49d0d ask ) : int
+// run_{RELATIVE_TO_GRAPH_FILENAME}(argc,argv) with _ being / -- the
+// cmake wrapper ( the generated tus/<slug>.cpp ) calls this face over
+// this program 's own run entry ( the historical spelling stays ) .
+// ------------------------------------------------------------------
+namespace mjz::graph_ns::test_ns {
+inline int run_test_graph_users_usage_marquee(int argc, char **argv) {
+  (void)argc;
+  (void)argv;
+  return run_marquee();
+}
+} // namespace mjz::graph_ns::test_ns
+
 #endif // MJZ_GRAPH_USERS_USAGE_MARQUEE_FILE_

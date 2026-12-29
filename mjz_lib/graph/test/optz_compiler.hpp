@@ -1171,10 +1171,10 @@ struct optz_t {
           o.rhs = expr_of(d, true);
           blk.ops.push_back(std::move(o));
           if (phi_carrier[d]) {
-            op_t c{op_assign, op.var, {}};
-            c.rhs.kind = ex_var;
-            c.rhs.name = dtemp;
-            blk.ops.push_back(std::move(c));
+            op_t copt{op_assign, op.var, {}};
+            copt.rhs.kind = ex_var;
+            copt.rhs.name = dtemp;
+            blk.ops.push_back(std::move(copt));
           }
         } else if (op_print == op.kind) {
           while (p_i < dg->sites.size() && dg->sites[p_i].block != b)
@@ -2094,4 +2094,17 @@ inline int run_optz_main(int argc, char **argv) noexcept {
 }
 
 } // namespace mjz::graph_ns::test_ns::minijz_ns
+
+// ------------------------------------------------------------------
+// THE NORMALIZED MAIN ( the author 's 1b49d0d ask ) : int
+// run_{RELATIVE_TO_GRAPH_FILENAME}(argc,argv) with _ being / -- the
+// cmake wrapper ( the generated tus/<slug>.cpp ) calls this face .
+// the historical run_* spellings stay ( the callers keep compiling ) .
+// ------------------------------------------------------------------
+namespace mjz::graph_ns::test_ns {
+inline int run_test_optz_compiler(int argc, char **argv) {
+  return minijz_ns::run_optz_main(argc, argv);
+}
+} // namespace mjz::graph_ns::test_ns
+
 #endif // MJZ_SRC_GRAPH_TEST_optz_compiler_FILE_

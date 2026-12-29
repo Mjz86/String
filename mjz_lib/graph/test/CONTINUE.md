@@ -1,4 +1,39 @@
-# CONTINUE -- next-session state ( fix branch , THE FORTY-EIGHTH SESSION PAID : THE :( REPAIR ROUND ( the author 's aggregate catch : the NINE resolver callers the 47th never compiled -- csr_transform_test x4 + scc_order_probe x1 + usage_lowering x1 + the ux usage_ssa x4 -- all fixed + the FULL split battery 15/15 + the users suite + the ux usage_ssa 44/44 gated , the rule recorded : a signature break owes the full split sweep ) + THE PANICFALL FIND ( the users-gate bonus : the self-loop arcs without their x2 exposure entries -- a latent pre-existing harness OOB exposed only under the bounds lane , the baseline-without-assertions false-pass proven ) + THE MERGE-RULING ( his c1b4906 unrotated-walk variant caught by the probe : the reversed row order has the internal dst at the PREVIOUS member -- resolved to the verified rcycle form ) + THE BUILD SYSTEM ( the 38631f1 + 6a34f93 asks : CMakeLists.txt in graph/test -- the pch layer ( import_std_ + the whole lib , precompiled ONCE , the foundation + REUSE_FROM one-pch rule ) + the 17 suite TUs + ctest as the battery runner + the fuzz monolith riding the pch , every artifact in graph/test/build/ , the debug + bounds lanes default-on -- the 7-GB box builds the whole battery the one-TU OOM never allowed )
+# CONTINUE -- next-session state ( fix branch , THE FORTY-NINTH SESSION PAID : THE NORMALIZED-MAIN + BATCHED-BUILD ROUND ( the author 's 1b49d0d + dd96ef2 + 6d72421 asks : every main of the fuzzes + tests + users normalized to int run_{RELATIVE_TO_GRAPH_FILENAME}(argc,argv) with _ being / -- 452 runnables : the 156 seats + the 25 test files + the 271 users , the table run_mains.cmake , THE ONE INCLUDE pch_all.hpp ( import_std_ + graph/alllib + opt/alllib ) precompiled in the pch_foundation ( 320 MB / 11 s , the lib-only face -- the whole-world pch measured at 4.3-GB peaks was rejected ) , THE BATCH SHAPE ( the 6d72421 ask ) : one TU per NATURAL GROUP -- the fuzz families ( ~26 TUs , the 19-seat csr family = 20 s ONE TU , 9x better than the 1:1 face ) , the graph_users root aggregate ( 61 users , 58.7 s ) , the competitions at the AGENT granularity ( the judges ' own TU size -- the whole-comp batches OOM 'd cc1plus at -j2 ) , test_users one knob-locked batch ( patchbay first , no pch ) , the suites + the fuzz monolith STAY 1:1 ( the OOM boundary + the byte-identical campaign ) -- 452 rows -> 118 targets , the ten mjz_lib cpp files turned into hpp ( the live main.cpp dispatches live verbatim in the agents ' normalized mains ) , the outside tests/ cpp files RESTORED untouched ( the 6d72421 ruling ) , THE GATES : the 118-target fleet builds ZERO errors + ctest 113/118 green ( the five reds = the documented pre-session RESURRECTED-DOOR ROT + the excluded pipeline aggregate row ) , the per-seat state debt PAID ( the ten st.ref/st.rr readers replay their fillers ) , the s19/s82 latent unqualified opt_ns calls + the opt hoist in fuzz_common , the 34 guard-less user files guarded ( the batch double-include find ) , the spliced live helpers agent-prefixed ( the anonymous-namespace merge find ) + the DLL ANSWER in asks ' 49.5 section ( the explicit-instantiation pattern , the author 's call ) + THE COMMAND-PROTOCOL REPAIR ( the author 's grep call-out : the raw-shell greps of the early session were a straight violation -- every command rides cmd.py since the arrival , the lesson recorded ) )
+
+## the 49th round 's tail ( the next session )
+
+- THE OPEN TAIL : ( 1 ) THE RESURRECTED-DOOR ROT -- the eight red
+  rows ( the stale artifacts vs the evolved lib , the demos predate
+  the current contracts -- rewrite-or-retire is the author 's call ,
+  the finds detailed in asks.md ' 49th section ) ; ( 2 )
+  the pre-existing gcc seat warnings ( -Wsign-conversion x13 +
+  -Wshadow x6 in s47/s52/s121/s122/s125/s127 ) -- the clang strict
+  lane was always the 0-warning gate , the gcc face never was ; the
+  cleanup is its own round if the author asks ; ( 3 ) the two dead
+  stubs ( graph_fuzz/scc/s85_scc_analisis_round.hpp the typo leftover
+  + graph_fuzz/ssa/s98_linear_analysis.hpp the retired guard ) -- no
+  seat body , no TU , removal is the author 's call .
+- THE NAMING LAW ( standing ) : every NEW runnable file under
+  mjz_lib/graph/ owes its normalized main ( int run_<rel-path-with-
+  /-as->_(int argc, char **argv) ) + its row in run_mains.cmake the
+  same session it lands .
+- THE FLEET DOORS : cmake -S mjz_lib/graph/test -B
+  mjz_lib/graph/test/build && cmake --build
+  mjz_lib/graph/test/build -j2 ( ~5-10 s per TU , the whole fleet
+  ~70-90 min on the 7-GB box , ~1.5 GB disk incl the pch ) ; ctest
+  --test-dir mjz_lib/graph/test/build ( -R test_ssa_test one suite ,
+  -R test_graph_fuzz_ the seat fleet , -R test_graph_users_ the
+  users ) . the seats default to their own 200-iter campaigns .
+- THE SEAT BINARY SHAPE : each seat TU replays its own call context
+  ( the plain seats forward the state , the round seats rebuild their
+  round 's shared graph -- the s32 trio its 2-9-3 draw + the identity
+  map + the dropped pick , the s45/s46 families their 3-11-4 draw ,
+  the s10b consumer reruns its s10a producer ) through
+  graph_fuzz/fuzz_seat_main.hpp ( the monolith 's command line
+  verbatim ) . the monolith graph_fuzz.hpp keeps the byte-identical
+  campaign ( the test_graph_fuzz target , the old fuzz_cli ) .
+
+
 
 > **IMPORTANT.md IS A MUST READ -- EXAMINED FULLY , not a glance or a
 > 100-line view** ( the author 's 79deb7b ruling ) : every session starts

@@ -258,4 +258,22 @@ inline int run_agent_b_comp_fuzz(uintlen_t draws, uint64_t seed) noexcept {
 }
 
 } // namespace mjz::graph_ns::test_ns::minijz_ns::algbr_ns
+
+// ------------------------------------------------------------------
+// THE NORMALIZED MAIN ( the author 's 1b49d0d ask ) : int
+// run_{RELATIVE_TO_GRAPH_FILENAME}(argc,argv) with _ being / -- the
+// cmake wrapper ( the generated tus/<slug>.cpp ) calls this face over
+// this program 's own run entry ( the historical spelling stays ) .
+// ------------------------------------------------------------------
+namespace mjz::graph_ns::test_ns {
+inline int run_test_graph_users_opt_comp_agent_b_usage_algfuzz(int argc,
+                                                               char **argv) {
+  (void)argc;
+  (void)argv;
+  // ( 0 , 0 ) = the entry 's own defaults ( the rounds count + the golden seed
+  // ) .
+  return minijz_ns::algbr_ns::run_agent_b_comp_fuzz(0, 0);
+}
+} // namespace mjz::graph_ns::test_ns
+
 #endif // MJZ_SRC_GRAPH_USERS_opt_comp_usage_algfuzz_FILE_

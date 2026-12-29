@@ -107,6 +107,20 @@ SOFTWARE.
 #ifndef MJZ_USERS_USAGE_PATCHBAY_FILE_
 #define MJZ_USERS_USAGE_PATCHBAY_FILE_
 
+// THE STANDALONE KNOBS ( the 49th round , the per-file TU ask ) : in
+// the all_users aggregate these two ride all_users ' own preamble ,
+// BEFORE any mjz include ( the knob order rule ) -- the standalone
+// door ( the generated wrapper TU ) owed the same pair or the
+// aggregate faces compile differently and the demo dies on
+// aggregate_ns_ . ifndef-guarded : the aggregate ' s own defines win
+// there ( same values ) , the standalone gets the working face .
+#ifndef MJZ_WITH_iostream
+#define MJZ_WITH_iostream true
+#endif
+#ifndef MJZ_DO_DEBUG_COUT
+#define MJZ_DO_DEBUG_COUT 1
+#endif
+
 // the knob must be defined BEFORE the first mjz include (all_macors.hpp
 // defaults it to false). see the header comment for what it toggles.
 #define MJZ_aggregate_tuple_workaround true
@@ -831,5 +845,19 @@ inline int run_patchbay() noexcept {
 } // namespace patchbay_demo
 
 using patchbay_demo::run_patchbay;
+
+// ------------------------------------------------------------------
+// THE NORMALIZED MAIN ( the author 's 1b49d0d ask ) : int
+// run_{RELATIVE_TO_GRAPH_FILENAME}(argc,argv) with _ being / -- the
+// cmake wrapper ( the generated tus/<slug>.cpp ) calls this face over
+// this program 's own run entry ( the historical spelling stays ) .
+// ------------------------------------------------------------------
+namespace mjz::graph_ns::test_ns {
+inline int run_test_test_users_usage_patchbay(int argc, char **argv) {
+  (void)argc;
+  (void)argv;
+  return run_patchbay();
+}
+} // namespace mjz::graph_ns::test_ns
 
 #endif // MJZ_USERS_USAGE_PATCHBAY_FILE_

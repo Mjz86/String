@@ -88,4 +88,87 @@ inline agent_d_apps_t make_agent_d_apps() noexcept {
 }
 
 } // namespace mjz::graph_ns::test_ns
+
+// ------------------------------------------------------------------
+// THE NORMALIZED MAIN ( the author 's 1b49d0d ask ) : int
+// run_{RELATIVE_TO_GRAPH_FILENAME}(argc,argv) with _ being / -- the
+// cmake wrapper ( the generated tus/<slug>.cpp ) calls this face over
+// this program 's own run entry ( the historical spelling stays ) .
+// ------------------------------------------------------------------
+namespace mjz::graph_ns::test_ns {
+// THE PLAYABLE FRONT DOOR ( the retired main.cpp 's whole
+// post-include section , verbatim -- the author 's dd96ef2
+// ask : no cpp files in the header-only repo ) : the helper
+// section below + the dispatch inside the entry . no args =
+// the agent 's suites ; --game=<name> --live /
+// --interact=<keys> / --script=<keys> the app faces .
+
+inline int run_test_graph_users_tui_live_comp_agent_d_agent_d_all(int argc,
+                                                                  char **argv) {
+  std::string game{}, interact{}, script{};
+  bool live = false;
+  for (int i = 1; i < argc; ++i) {
+    const std::string a = argv[i];
+    if (a.rfind("--game=", 0) == 0)
+      game = a.substr(7);
+    else if (a == "--live")
+      live = true;
+    else if (a.rfind("--interact=", 0) == 0)
+      interact = a.substr(11);
+    else if (a.rfind("--intract=", 0) == 0)
+      interact = a.substr(10);
+    else if (a.rfind("--script=", 0) == 0)
+      script = a.substr(9);
+    else {
+      std::fprintf(stderr, "agent_d main: unknown argument '%s'\n", a.c_str());
+      return 2;
+    }
+  }
+  if (game.empty() && !live && interact.empty() && script.empty())
+    return mjz::graph_ns::test_ns::run_agent_d_all();
+
+  const auto apps = mjz::graph_ns::test_ns::make_agent_d_apps();
+  int idx = -1;
+  for (mjz::uintlen_t i = 0; i < 4; ++i)
+    if (game == apps.names[i])
+      idx = int(i);
+  if (idx < 0) {
+    std::printf("agent_d main: unknown --game '%s' -- the four games:\n",
+                game.c_str());
+    for (mjz::uintlen_t i = 0; i < 4; ++i)
+      std::printf("  %s\n", apps.names[i]);
+    return 1;
+  }
+  mjz::graph_ns::test_ns::tui_app_t app = apps.apps[mjz::uintlen_t(idx)];
+  if (live) {
+    mjz::graph_ns::test_ns::tui_host_t host{};
+    return host.run_interactive(app, 20);
+  }
+  if (!interact.empty()) {
+    mjz::graph_ns::test_ns::tui_host_t host{};
+    std::string cap{};
+    host.run_piped(app, interact, 30, cap);
+    std::fwrite(cap.data(), 1, cap.size(), stdout);
+    return 0;
+  }
+  if (!script.empty()) {
+    std::string frames{};
+    mjz::graph_ns::test_ns::tui_host_t::run_scripted(app, script, 30, frames);
+    std::fwrite(frames.data(), 1, frames.size(), stdout);
+    return 0;
+  }
+  // --game=<name> alone : that desk 's own suite
+  switch (idx) {
+  case 0:
+    return mjz::graph_ns::test_ns::run_trianglenet();
+  case 1:
+    return mjz::graph_ns::test_ns::run_atlasfolio();
+  case 2:
+    return mjz::graph_ns::test_ns::run_stormward();
+  default:
+    return mjz::graph_ns::test_ns::run_graticule();
+  }
+}
+} // namespace mjz::graph_ns::test_ns
+
 #endif // MJZ_SRC_TUI_LIVE_AGENT_D_ALL_FILE_

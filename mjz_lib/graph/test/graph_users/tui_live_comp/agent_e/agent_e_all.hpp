@@ -99,4 +99,108 @@ inline constexpr const char *agent_e_game_names[4] = {
     "loomtrain", "mistbeds", "pollenguild", "sapmerge"};
 
 } // namespace mjz::graph_ns::test_ns
+
+// ------------------------------------------------------------------
+// THE NORMALIZED MAIN ( the author 's 1b49d0d ask ) : int
+// run_{RELATIVE_TO_GRAPH_FILENAME}(argc,argv) with _ being / -- the
+// cmake wrapper ( the generated tus/<slug>.cpp ) calls this face over
+// this program 's own run entry ( the historical spelling stays ) .
+// ------------------------------------------------------------------
+namespace mjz::graph_ns::test_ns {
+// THE PLAYABLE FRONT DOOR ( the retired main.cpp 's whole
+// post-include section , verbatim -- the author 's dd96ef2
+// ask : no cpp files in the header-only repo ) : the helper
+// section below + the dispatch inside the entry . no args =
+// the agent 's suites ; --game=<name> --live /
+// --interact=<keys> / --script=<keys> the app faces .
+
+namespace {
+
+using namespace mjz::graph_ns::test_ns;
+
+bool agent_e_starts_with_(const char *arg, const char *prefix,
+                          const char *&rest) {
+  const size_t n = std::strlen(prefix);
+  if (std::strncmp(arg, prefix, n) != 0)
+    return false;
+  rest = arg + n;
+  return true;
+}
+
+mjz::graph_ns::test_ns::tui_app_t agent_e_make_game_app_(const char *name) {
+  if (std::strcmp(name, "loomtrain") == 0)
+    return make_loomtrain_app();
+  if (std::strcmp(name, "mistbeds") == 0)
+    return make_mistbeds_app();
+  if (std::strcmp(name, "pollenguild") == 0)
+    return make_pollenguild_app();
+  if (std::strcmp(name, "sapmerge") == 0)
+    return make_sapmerge_app();
+  return tui_app_t{};
+}
+
+} // namespace
+
+inline int run_test_graph_users_tui_live_comp_agent_e_agent_e_all(int argc,
+                                                                  char **argv) {
+  const char *game = nullptr;
+  const char *interact = nullptr;
+  const char *script = nullptr;
+  bool live = false;
+  bool bad_flag = false;
+  for (int i = 1; i < argc; ++i) {
+    const char *rest = nullptr;
+    if (agent_e_starts_with_(argv[i], "--game=", rest)) {
+      game = rest;
+    } else if (agent_e_starts_with_(argv[i], "--interact=", rest) ||
+               agent_e_starts_with_(argv[i], "--intract=", rest)) {
+      interact = rest;
+    } else if (agent_e_starts_with_(argv[i], "--script=", rest)) {
+      script = rest;
+    } else if (std::strcmp(argv[i], "--live") == 0) {
+      live = true;
+    } else {
+      bad_flag = true;
+    }
+  }
+  if (game) {
+    mjz::graph_ns::test_ns::tui_app_t app = agent_e_make_game_app_(game);
+    if (!app.step) {
+      std::printf("agent_e games: loomtrain mistbeds pollenguild sapmerge\n");
+      return 1;
+    }
+    if (live) {
+      mjz::graph_ns::test_ns::tui_host_t host{};
+      return host.run_interactive(app, 20);
+    }
+    if (interact) {
+      std::string capture;
+      mjz::graph_ns::test_ns::tui_host_t host{};
+      host.run_piped(app, std::string(interact), 30, capture);
+      std::fwrite(capture.data(), 1, capture.size(), stdout);
+      std::fflush(stdout);
+      return 0;
+    }
+    if (script) {
+      std::string frames;
+      mjz::graph_ns::test_ns::tui_host_t::run_scripted(app, std::string(script),
+                                                       30, frames);
+      std::fwrite(frames.data(), 1, frames.size(), stdout);
+      std::fflush(stdout);
+      return 0;
+    }
+    std::printf("agent_e: --game=%s needs --live / --interact=<keys> / "
+                "--script=<keys>\n",
+                game);
+    return 1;
+  }
+  if (bad_flag) {
+    std::printf("agent_e: unknown flag ( games : loomtrain mistbeds "
+                "pollenguild sapmerge )\n");
+    return 1;
+  }
+  return run_agent_e_all();
+}
+} // namespace mjz::graph_ns::test_ns
+
 #endif // MJZ_TUI_LIVE_agent_e_all_FILE_

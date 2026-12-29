@@ -103,4 +103,16 @@ inline int run_graph_test_pipeline(int argc, char **argv) {
 
 } // namespace mjz::graph_ns::test_ns
 
+// ------------------------------------------------------------------
+// THE NORMALIZED MAIN ( the author 's 1b49d0d ask ) : int
+// run_{RELATIVE_TO_GRAPH_FILENAME}(argc,argv) with _ being / -- the
+// cmake wrapper ( the generated tus/<slug>.cpp ) calls this face .
+// the historical run_* spellings stay ( the callers keep compiling ) .
+// ------------------------------------------------------------------
+namespace mjz::graph_ns::test_ns {
+inline int run_test_pipeline(int argc, char **argv) {
+  return run_graph_test_pipeline(argc, argv);
+}
+} // namespace mjz::graph_ns::test_ns
+
 #endif // MJZ_SRC_GRAPH_TEST_pipeline_FILE_

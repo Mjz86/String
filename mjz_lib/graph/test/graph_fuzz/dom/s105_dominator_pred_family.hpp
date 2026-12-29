@@ -51,6 +51,8 @@ SOFTWARE.*/
 #include "../fuzz_oracles.hpp"
 #include "../fuzz_state.hpp"
 
+#include "../dom/s01_dominators_from_entries.hpp"
+#include "../fuzz_seat_main.hpp"
 namespace mjz::graph_ns::test_ns {
 namespace graph_fuzz_detail_ns {
 namespace fuzz_ns {
@@ -224,6 +226,25 @@ static void s105_dominator_pred_family(fuzz_state_t &st) {
 
 } // namespace fuzz_ns
 } // namespace graph_fuzz_detail_ns
+} // namespace mjz::graph_ns::test_ns
+
+// ------------------------------------------------------------------
+// THE NORMALIZED MAIN ( the author 's 1b49d0d ask ) : a TU per fuzz
+// file , every main = int run_{RELATIVE_TO_GRAPH_FILENAME}(argc,argv)
+// with _ being / . the cmake wrapper ( the generated tus/<slug>.cpp )
+// calls this face ; the driver rides fuzz_seat_main.hpp . the
+// monolith graph_fuzz.hpp keeps the byte-identical campaign .
+// ------------------------------------------------------------------
+namespace mjz::graph_ns::test_ns {
+inline int run_test_graph_fuzz_dom_s105_dominator_pred_family(int argc,
+                                                              char **argv) {
+  namespace fn = graph_fuzz_detail_ns::fuzz_ns;
+  return graph_fuzz_detail_ns::run_fuzz_seat_main(
+      argc, argv, "s105_dominator_pred_family", [](fn::fuzz_state_t &st) {
+        fn::s01_dominators_from_entries(st); // the s1 round 's filler : st.ref
+        fn::s105_dominator_pred_family(st);
+      });
+}
 } // namespace mjz::graph_ns::test_ns
 
 #endif

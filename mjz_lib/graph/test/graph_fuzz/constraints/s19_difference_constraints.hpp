@@ -34,6 +34,7 @@ SOFTWARE.
 #include "../fuzz_graph_gen.hpp"
 #include "../fuzz_state.hpp"
 
+#include "../fuzz_seat_main.hpp"
 namespace mjz::graph_ns::test_ns {
 namespace graph_fuzz_detail_ns {
 namespace fuzz_ns {
@@ -60,7 +61,8 @@ static void s19_difference_constraints(fuzz_state_t &st) {
       for (uintlen_t e = 0; e < g.succs_f.edge_count(); ++e)
         w[e] = int64_t(g_div.mod(rng(), 17, seed)) - 8;
       auto [bounds, witness] =
-          calculate_difference_constraint_bounds<pi_version_v, int64_t>(
+          mjz::graph_ns::opt_ns::calculate_difference_constraint_bounds<
+              pi_version_v, int64_t>(
               g.succs_f, [&](uintlen_t e) noexcept { return w[e]; });
       // the dense reference : n full rounds , a change in the last round
       // means a negative cycle exists .
@@ -142,15 +144,17 @@ static void s19_difference_constraints(fuzz_state_t &st) {
       // body dark -- gcov counts every closure separately ) .
       {
         std::vector<uintlen_t> w2{};
-        const auto b2 =
+        const auto b2 = mjz::graph_ns::opt_ns::
             calculate_difference_constraint_bounds_checked<pi_version_v,
                                                            int64_t>(
                 g.succs_f, [&](uintlen_t e) noexcept { return w[e]; }, &w2);
         if (b2 != bounds || w2 != witness)
           fail("constraints-checked-face", seed);
         auto zero_w = [](uintlen_t) noexcept { return int64_t(0); };
-        const auto b3 = calculate_difference_constraint_bounds_checked<
-            pi_version_v, int64_t>(traversal_result_t<pi_version_v>{}, zero_w);
+        const auto b3 = mjz::graph_ns::opt_ns::
+            calculate_difference_constraint_bounds_checked<pi_version_v,
+                                                           int64_t>(
+                traversal_result_t<pi_version_v>{}, zero_w);
         if (!b3.empty())
           fail("constraints-zero-vars", seed);
         {
@@ -159,8 +163,10 @@ static void s19_difference_constraints(fuzz_state_t &st) {
           std::vector<std::vector<uintlen_t>> rows2{{1}, {}};
           auto two = make_basic_forest<pi_version_v>(rows2);
           std::vector<uintlen_t> w3{};
-          const auto b4 = calculate_difference_constraint_bounds_checked<
-              pi_version_v, int64_t>(two, zero_w, &w3);
+          const auto b4 = mjz::graph_ns::opt_ns::
+              calculate_difference_constraint_bounds_checked<pi_version_v,
+                                                             int64_t>(
+                  two, zero_w, &w3);
           if (b4.size() != 2 || b4[0] || b4[1] || !w3.empty())
             fail("constraints-zero-weight-live", seed);
           g_checks++;
@@ -174,6 +180,24 @@ static void s19_difference_constraints(fuzz_state_t &st) {
 
 } // namespace fuzz_ns
 } // namespace graph_fuzz_detail_ns
+} // namespace mjz::graph_ns::test_ns
+
+// ------------------------------------------------------------------
+// THE NORMALIZED MAIN ( the author 's 1b49d0d ask ) : a TU per fuzz
+// file , every main = int run_{RELATIVE_TO_GRAPH_FILENAME}(argc,argv)
+// with _ being / . the cmake wrapper ( the generated tus/<slug>.cpp )
+// calls this face ; the driver rides fuzz_seat_main.hpp . the
+// monolith graph_fuzz.hpp keeps the byte-identical campaign .
+// ------------------------------------------------------------------
+namespace mjz::graph_ns::test_ns {
+inline int
+run_test_graph_fuzz_constraints_s19_difference_constraints(int argc,
+                                                           char **argv) {
+  namespace fn = graph_fuzz_detail_ns::fuzz_ns;
+  return graph_fuzz_detail_ns::run_fuzz_seat_main(
+      argc, argv, "s19_difference_constraints",
+      [](fn::fuzz_state_t &st) { fn::s19_difference_constraints(st); });
+}
 } // namespace mjz::graph_ns::test_ns
 
 #endif

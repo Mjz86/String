@@ -60,6 +60,7 @@ SOFTWARE.*/
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Wfloat-equal"
 
+#include "../fuzz_seat_main.hpp"
 namespace mjz::graph_ns::test_ns {
 namespace graph_fuzz_detail_ns {
 namespace fuzz_ns {
@@ -1191,5 +1192,22 @@ static void s116_semicolor_family(fuzz_state_t &st) {
 } // namespace mjz::graph_ns::test_ns
 
 #pragma GCC diagnostic pop
+
+// ------------------------------------------------------------------
+// THE NORMALIZED MAIN ( the author 's 1b49d0d ask ) : a TU per fuzz
+// file , every main = int run_{RELATIVE_TO_GRAPH_FILENAME}(argc,argv)
+// with _ being / . the cmake wrapper ( the generated tus/<slug>.cpp )
+// calls this face ; the driver rides fuzz_seat_main.hpp . the
+// monolith graph_fuzz.hpp keeps the byte-identical campaign .
+// ------------------------------------------------------------------
+namespace mjz::graph_ns::test_ns {
+inline int run_test_graph_fuzz_opt_s116_semicolor_family(int argc,
+                                                         char **argv) {
+  namespace fn = graph_fuzz_detail_ns::fuzz_ns;
+  return graph_fuzz_detail_ns::run_fuzz_seat_main(
+      argc, argv, "s116_semicolor_family",
+      [](fn::fuzz_state_t &st) { fn::s116_semicolor_family(st); });
+}
+} // namespace mjz::graph_ns::test_ns
 
 #endif

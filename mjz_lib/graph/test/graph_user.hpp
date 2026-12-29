@@ -344,4 +344,22 @@ inline int graph_user_main_with_args(mjz::cmdline_ns::main_args_t) noexcept {
 MJZ_MAIN(mjz::graph_ns::test_ns::graph_user_main_with_args)
 #endif
 
+// ------------------------------------------------------------------
+// THE NORMALIZED MAIN ( the author 's 1b49d0d ask ) : int
+// run_{RELATIVE_TO_GRAPH_FILENAME}(argc,argv) with _ being / -- the
+// cmake wrapper ( the generated tus/<slug>.cpp ) calls this face .
+// the historical run_* spellings stay ( the callers keep compiling ) .
+// ------------------------------------------------------------------
+namespace mjz::graph_ns::test_ns {
+inline int run_test_graph_user(int argc, char **argv) {
+  // the battery face keeps the quiet default ( the pre-cmake TU 's
+  // run_graph_user(true) ) ; --verbose opens the log .
+  bool quiet = true;
+  for (int i = 1; i < argc; ++i)
+    if (std::string_view(argv[i]) == "--verbose")
+      quiet = false;
+  return run_graph_user(quiet);
+}
+} // namespace mjz::graph_ns::test_ns
+
 #endif // MJZ_SRC_GRAPH_TEST_graph_user_FILE_

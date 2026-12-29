@@ -1843,4 +1843,21 @@ inline int run_minijz_main(int argc, char **argv) noexcept {
 
 } // namespace minijz_ns
 } // namespace mjz::graph_ns::test_ns
+
+// ------------------------------------------------------------------
+// THE NORMALIZED MAIN ( the author 's 1b49d0d ask ) : int
+// run_{RELATIVE_TO_GRAPH_FILENAME}(argc,argv) with _ being / -- the
+// cmake wrapper ( the generated tus/<slug>.cpp ) calls this face .
+// the historical run_* spellings stay ( the callers keep compiling ) .
+// ------------------------------------------------------------------
+namespace mjz::graph_ns::test_ns {
+inline int run_test_minijz_compiler(int argc, char **argv) {
+  // no args = the self-test battery ( the ctest face ) ; a file arg =
+  // the interpreter door ( run_minijz_main -- its stdin REPL ) .
+  if (argc < 2)
+    return minijz_ns::run_minijz_compiler_test();
+  return minijz_ns::run_minijz_main(argc, argv);
+}
+} // namespace mjz::graph_ns::test_ns
+
 #endif // MJZ_SRC_GRAPH_TEST_minijz_compiler_FILE_

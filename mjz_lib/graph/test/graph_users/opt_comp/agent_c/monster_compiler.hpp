@@ -114,6 +114,11 @@ struct monster_fuzz_report_t {
   uintlen_t rounds{}, sweeps{};
 };
 
+// the definition rides the sibling header ( monster_fuzz.hpp -- a
+// MUTUAL pair : it needs this header 's monster_t , this header needs
+// its run_agent_c_fuzz body . the per-file TU ask ( the 49th round )
+// compiles the PAIR in one TU -- the generated wrapper includes both ,
+// exactly as the old door did ) .
 inline int run_agent_c_fuzz(uintlen_t draws, uint64_t seed,
                             monster_fuzz_report_t *rep = nullptr) noexcept;
 
@@ -1195,4 +1200,20 @@ inline int run_agent_c_comp_test() noexcept {
 }
 
 } // namespace mjz::graph_ns::test_ns::minijz_ns
+
+// ------------------------------------------------------------------
+// THE NORMALIZED MAIN ( the author 's 1b49d0d ask ) : int
+// run_{RELATIVE_TO_GRAPH_FILENAME}(argc,argv) with _ being / -- the
+// cmake wrapper ( the generated tus/<slug>.cpp ) calls this face over
+// this program 's own run entry ( the historical spelling stays ) .
+// ------------------------------------------------------------------
+namespace mjz::graph_ns::test_ns {
+inline int run_test_graph_users_opt_comp_agent_c_monster_compiler(int argc,
+                                                                  char **argv) {
+  (void)argc;
+  (void)argv;
+  return minijz_ns::run_agent_c_comp_test();
+}
+} // namespace mjz::graph_ns::test_ns
+
 #endif // MJZ_SRC_GRAPH_TEST_graph_users_opt_comp_agent_c_monster_compiler_FILE_

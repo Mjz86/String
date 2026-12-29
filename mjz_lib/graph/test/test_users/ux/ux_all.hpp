@@ -75,3 +75,17 @@ inline int run_ux_suite() {
   return total;
 }
 } // namespace mjz::users_ns
+
+// ------------------------------------------------------------------
+// THE NORMALIZED MAIN ( the author 's 1b49d0d ask ) : int
+// run_{RELATIVE_TO_GRAPH_FILENAME}(argc,argv) with _ being / -- the
+// cmake wrapper ( the generated tus/<slug>.cpp ) calls this face over
+// this program 's own run entry ( the historical spelling stays ) .
+// ------------------------------------------------------------------
+namespace mjz::graph_ns::test_ns {
+inline int run_test_test_users_ux_ux_all(int argc, char **argv) {
+  (void)argc;
+  (void)argv;
+  return mjz::users_ns::run_ux_suite();
+}
+} // namespace mjz::graph_ns::test_ns

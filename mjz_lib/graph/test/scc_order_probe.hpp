@@ -593,4 +593,16 @@ inline int run_scc_order_probe(uint64_t iters_ = 0, uint64_t seed_ = 0,
 
 #undef MJZ_TEST_SCC_ORDER_CHECK
 
+// ------------------------------------------------------------------
+// THE NORMALIZED MAIN ( the author 's 1b49d0d ask ) : int
+// run_{RELATIVE_TO_GRAPH_FILENAME}(argc,argv) with _ being / -- the
+// cmake wrapper ( the generated tus/<slug>.cpp ) calls this face .
+// the historical run_* spellings stay ( the callers keep compiling ) .
+// ------------------------------------------------------------------
+namespace mjz::graph_ns::test_ns {
+inline int run_test_scc_order_probe(int argc, char **argv) {
+  return run_scc_order_probe(argc, argv);
+}
+} // namespace mjz::graph_ns::test_ns
+
 #endif // MJZ_SRC_GRAPH_TEST_scc_order_probe_FILE_

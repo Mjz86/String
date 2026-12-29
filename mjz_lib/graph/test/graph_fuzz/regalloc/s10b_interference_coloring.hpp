@@ -36,6 +36,8 @@ SOFTWARE.
 // regalloc.hpp is gone ) -- the round now walks the current
 // build_interference_undirected_graph face from color.hpp .
 
+#include "../fuzz_seat_main.hpp"
+#include "s10a_live_range_scan.hpp"
 namespace mjz::graph_ns::test_ns {
 namespace graph_fuzz_detail_ns {
 namespace fuzz_ns {
@@ -76,6 +78,26 @@ static void s10b_interference_coloring(
 
 } // namespace fuzz_ns
 } // namespace graph_fuzz_detail_ns
+} // namespace mjz::graph_ns::test_ns
+
+// ------------------------------------------------------------------
+// THE NORMALIZED MAIN ( the author 's 1b49d0d ask ) : a TU per fuzz
+// file , every main = int run_{RELATIVE_TO_GRAPH_FILENAME}(argc,argv)
+// with _ being / . the cmake wrapper ( the generated tus/<slug>.cpp )
+// calls this face ; the driver rides fuzz_seat_main.hpp . the
+// monolith graph_fuzz.hpp keeps the byte-identical campaign .
+// ------------------------------------------------------------------
+namespace mjz::graph_ns::test_ns {
+inline int
+run_test_graph_fuzz_regalloc_s10b_interference_coloring(int argc, char **argv) {
+  namespace fn = graph_fuzz_detail_ns::fuzz_ns;
+  return graph_fuzz_detail_ns::run_fuzz_seat_main(
+      argc, argv, "s10b_interference_coloring", [](fn::fuzz_state_t &st) {
+        auto ranges = fn::s10a_live_range_scan(
+            st); // the producer rerun : the consumer 's context
+        fn::s10b_interference_coloring(st, ranges);
+      });
+}
 } // namespace mjz::graph_ns::test_ns
 
 #endif

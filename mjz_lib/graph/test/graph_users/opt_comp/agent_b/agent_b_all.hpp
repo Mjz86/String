@@ -41,4 +41,20 @@ inline int run_agent_b_comp_all() noexcept {
 }
 
 } // namespace mjz::graph_ns::test_ns::minijz_ns::algbr_ns
+
+// ------------------------------------------------------------------
+// THE NORMALIZED MAIN ( the author 's 1b49d0d ask ) : int
+// run_{RELATIVE_TO_GRAPH_FILENAME}(argc,argv) with _ being / -- the
+// cmake wrapper ( the generated tus/<slug>.cpp ) calls this face over
+// this program 's own run entry ( the historical spelling stays ) .
+// ------------------------------------------------------------------
+namespace mjz::graph_ns::test_ns {
+inline int run_test_graph_users_opt_comp_agent_b_agent_b_all(int argc,
+                                                             char **argv) {
+  (void)argc;
+  (void)argv;
+  return minijz_ns::algbr_ns::run_agent_b_comp_all();
+}
+} // namespace mjz::graph_ns::test_ns
+
 #endif // MJZ_SRC_GRAPH_USERS_opt_comp_agent_b_all_FILE_

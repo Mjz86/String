@@ -27,6 +27,9 @@ SOFTWARE.
 // every pollen edge climbs to a lower clump number .
 #include "../../../../scc.hpp"
 
+#ifndef MJZ_GUARD_test_graph_users_tui_wonder_comp_agent_e_usage_bloomwheel_FILE_
+#define MJZ_GUARD_test_graph_users_tui_wonder_comp_agent_e_usage_bloomwheel_FILE_
+
 namespace mjz::graph_ns::test_ns {
 
 using bw_forest_t = traversal_result_t<version_t{}>;
@@ -348,3 +351,21 @@ inline void tui_bloomwheel_frame(uintlen_t frame, std::string &out) {
 }
 
 } // namespace mjz::graph_ns::test_ns
+
+// ------------------------------------------------------------------
+// THE NORMALIZED MAIN ( the author 's 1b49d0d ask ) : int
+// run_{RELATIVE_TO_GRAPH_FILENAME}(argc,argv) with _ being / -- the
+// cmake wrapper ( the generated tus/<slug>.cpp ) calls this face over
+// this program 's own run entry ( the historical spelling stays ) .
+// ------------------------------------------------------------------
+namespace mjz::graph_ns::test_ns {
+inline int
+run_test_graph_users_tui_wonder_comp_agent_e_usage_bloomwheel(int argc,
+                                                              char **argv) {
+  (void)argc;
+  (void)argv;
+  return run_bloomwheel();
+}
+} // namespace mjz::graph_ns::test_ns
+
+#endif // MJZ_GUARD_test_graph_users_tui_wonder_comp_agent_e_usage_bloomwheel_FILE_

@@ -1,3 +1,96 @@
+# SESSION_SUMMARY -- THE FORTY-NINTH SESSION ( 2026-12-29 , fix branch )
+
+the ask ( the author 's 1b49d0d prompt-commit : " make a TU per fuzz
+file , and NORMALIZE all 'main' functions of the fuzzes and tests and
+users to be int run_{RELATIVE_TO_GRAPH_FILENAME}(argc,argv) with _
+being / , so cmake can run them with a mnimal wrapper , put all the 3
+includes that the graph lib has to one , and include it in the PCHs "
++ the live dd96ef2 arrival : the batches-without-cpp-files ask + the
+heavy-ness question + the grep call-out ) :
+
+( 1 ) THE NORMALIZED MAINS : 452 runnable files under mjz_lib/graph/
+each carry int run_<rel-path-with-/-as->_(int argc, char **argv) --
+the 156 fuzz seats ( each driving exactly its own seats through the
+new graph_fuzz/fuzz_seat_main.hpp , the monolith 's command line +
+per-iteration board verbatim , the round seats rebuilding their round
+'s shared graph , the s10b consumer rerunning its s10a producer ) ,
+the 25 test files ( thin faces over the historical run_* spellings ,
+which stay ) , the 271 users ( the demos ' own entries + the
+tui_live playable dispatches moved verbatim out of the retired
+main.cpp files ) .
+
+( 2 ) THE BUILD : run_mains.cmake ( the table ) + the rewritten
+CMakeLists -- one GENERATED wrapper TU per row ( build/tus/<slug>.cpp
+: the include + a 3-line main ) , every TU REUSE_FROM the
+pch_foundation . THE ONE INCLUDE : pch_all.hpp = import_std_ +
+graph/alllib.hpp + graph/opt/alllib.hpp , precompiled once ( 320 MB ,
+11 s ) . the whole-world pch ( with graph/test/alllib.hpp inside ) was
+MEASURED and rejected : every rider paid the world 's AST -- 4.3-GB
+peaks on the heavy suites , ~5 min per target pair at -j2 ; the
+lib-only pch is the proven -j2 face ( ~5-10 s per TU ) .
+
+( 3 ) THE CPP-FREE REPO ( the dd96ef2 preference ) : the ten cpp
+files removed -- the eight tui_live_comp/agent_*/main.cpp ( their
+--game=/--live/--interact/--script dispatches live in the agents '
+normalized mains now ) + tests/main.cpp + tests/uvec.cpp ( the old
+layout 's leftovers ) . the wrappers are generated into the build dir
+, never the repo .
+
+( 4 ) THE -O2 FACE : the no-build-type default ( -O0 ) emitted every
+inline function as its own COMDAT section -- 65 MB per OBJECT , ~50 GB
+the fleet ; at -O2 ( the strict gates ' own face , no NDEBUG -- the
+debug lanes stay armed ) the objects are 150 KB , the binaries 100-
+200 KB , the whole build dir ~1.5 GB incl the pch .
+
+( 5 ) THE FINDS : ( a ) the latent unqualified opt_ns calls ( s19 's
+calculate_difference_constraint_bounds x2 + s82 's
+eliminate_dead_blocks ) that the monolith 's transitive usings hid --
+the per-TU split surfaced them , one-line qualifications ; ( b ) the
+shared-harness statics warning -Wunused-function in every other seat
+' s TU -- MJZ_MAYBE_UNUSED ( before static , the decl-specifier
+placement rule ) on the six shared helpers ; ( c ) the eleven user
+files without the global using-hoist -- the generated entries call
+their demos qualified .
+
+( 6 ) THE COMMAND-PROTOCOL REPAIR ( the author 's grep call-out ) :
+the session 's early exploration rode raw shell greps outside the
+wrapper -- a straight violation ; every command since the arrival
+rides cmd.py ( --run / --bg ) , the lesson rides lessons.md .
+
+the 49.5 leg ( the 6d72421 ask , same-session ) : THE BATCH SHAPE --
+the 1:1 fleet paid the pch load + the link PER FILE ( 9.4 s x 452 ) ;
+the batches pay it once per NATURAL GROUP ( the fuzz families , the
+users root aggregate , the comps at the AGENT granularity -- the
+whole-comp batches OOM 'd cc1plus at -j2 , the judges ' own TU size
+was the fit , the test_users one knob-locked batch ) ; the suites +
+the monolith stay 1:1 ( the OOM boundary ) . 452 rows -> 118 targets
+, measured : the 19-seat csr family = 20 s ONE TU ( ~1.05 s/seat ,
+9x better ) , the users root = 58.7 s . the batch finds : the
+anonymous-namespace merge ( the spliced live helpers collided across
+agents -- agent_X_-prefixed now ) + the 34 GUARD-LESS user files (
+their all.hpp + the batch double-included them -- guarded now , the
+repo 's own header contract ) + the pipeline aggregate EXCLUDE_FROM_ALL
+( its own -j1 door , the OOM face ) + the outside tests/ cpp files
+RESTORED ( the 6d72421 ruling : turn the mjz_lib ones into hpp -- done
+via the splices -- dont touch the dum tests outside ) . THE FINAL
+GATES : the 118-target fleet builds ZERO errors + ctest 113/118 green
+( the five reds = the documented pre-session rot + the excluded
+pipeline row ) . the DLL ANSWER ( his question ) rides asks ' 49.5
+section .
+
+the gates : the full 452-target fleet builds ( the lib-only pch :
+320 MB / 11 s to build , ~5-10 s per TU , ~1.5 GB the whole build
+dir ) + ctest 443/452 green ( 98% ) . the eight reds = THE
+RESURRECTED-DOOR ROT ( pre-session artifacts the dead doors hid :
+slotcar ' s null-pool construct_at + all_users inheriting it ,
+wordmine/hoprace vs the 33rd csr rework , the opt_comp agent_b trio
+vs the 43rd/44th reworks , ux_all ' s mid-suite terminate -- the
+author ' call , the finds in asks.md ' 49th section ) ; the tui_inter
+flake = the KNOWN run_piped settle-starvation race ( now RUN_SERIAL
+) . the per-seat state debt PAID ( the ten st.ref/st.rr readers
+replay their fillers , 13/13 after ) . see asks.md ' 49th section +
+CONTINUE.md ' s new head .
+
 # SESSION_SUMMARY -- THE FORTY-EIGHTH SESSION ( 2026-12-28 , fix branch )
 
 the ask ( the author 's ":(" catch + the build-system asks 38631f1 /

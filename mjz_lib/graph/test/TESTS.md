@@ -1,3 +1,23 @@
+## THE 49TH ROUND -- THE NORMALIZED-MAIN DOORS ( the 1b49d0d ask )
+
+every runnable file under mjz_lib/graph/ now carries its own binary
+door ( the naming law : int run_<rel-path-with-/-as->_(argc,argv) ) .
+the kernel-coverage map below is UNCHANGED ( the seats call the same
+kernels ; the round only added the per-file doors ) . the new doors :
+
+- the seat binaries : ctest -R test_graph_fuzz_ ( 156 targets , each
+  its own 200-iter campaign , --iters/--seed/--seconds/--quiet the
+  monolith 's own command line through fuzz_seat_main.hpp ) .
+- the suites : ctest -R test_ ( the old 17-suite battery + the
+  drivers -- minijz , optz , the pipeline , tui_frames , the
+  playground , the perf seat -- each its own TU now ) .
+- the users : ctest -R test_graph_users_ + test_test_users_ ( 271
+  targets , the demos + the comp games + the live playable doors
+  ( --game=<name> --live / --interact=<keys> / --script=<keys> , the
+  dispatches that lived in the retired main.cpp files ) ) .
+- the monolith campaign : the test_graph_fuzz target ( the old
+  fuzz_cli ) -- the byte-identical stream .
+
 # TESTS -- the test-location index ( the organization ask : each function is clearly known where its tests are )
 
 the map is MECHANICAL : every fuzz round file + battery suite

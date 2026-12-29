@@ -600,4 +600,19 @@ inline void tui_coldsnap_frame(uintlen_t frame, std::string &out) noexcept {
 } // namespace coldsnap_demo
 using coldsnap_demo::run_coldsnap;
 using coldsnap_demo::tui_coldsnap_frame;
+
+// ------------------------------------------------------------------
+// THE NORMALIZED MAIN ( the author 's 1b49d0d ask ) : int
+// run_{RELATIVE_TO_GRAPH_FILENAME}(argc,argv) with _ being / -- the
+// cmake wrapper ( the generated tus/<slug>.cpp ) calls this face over
+// this program 's own run entry ( the historical spelling stays ) .
+// ------------------------------------------------------------------
+namespace mjz::graph_ns::test_ns {
+inline int run_test_graph_users_usage_coldsnap(int argc, char **argv) {
+  (void)argc;
+  (void)argv;
+  return run_coldsnap();
+}
+} // namespace mjz::graph_ns::test_ns
+
 #endif // MJZ_GRAPH_USERS_USAGE_COLDSNAP_FILE_

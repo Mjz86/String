@@ -90,6 +90,14 @@ namespace fuzz_ns {
 
 using namespace pi_ns;
 using namespace mjz::graph_ns;
+// THE OPT HOIST ( the 49th round ) : the monolith compiled the
+// ported-family seats ( s10a / s14 / s16 / s20 / s21 / s48-s51 /
+// s61-s63 / ... ) through s52 's own namespace-scope
+// ` using namespace mjz::graph_ns::opt_ns ; ` leaking to every later
+// include -- the per-seat TUs ( the 1b49d0d ask ) each include only
+// the harness , so the hoist rides HERE now : every seat sees the
+// opt kernels exactly as the monolith did .
+using namespace mjz::graph_ns::opt_ns;
 
 static uint64_t g_checks = 0;
 static uint64_t g_fails = 0;
@@ -217,7 +225,11 @@ static div_magic_fuzzer_t g_div{};
 
 // the wide integer checks ( the lib 's own unsigned integers ) :
 // quotient-only magic vs the lib 's own long division operator .
-static void fuzz_wide_division(std::mt19937_64 &rng, uint64_t seed) {
+// MJZ_MAYBE_UNUSED : the per-seat TUs ( the 1b49d0d ask ) include the
+// whole harness but use only their own draws -- the shared statics
+// would warn -Wunused-function in every other seat 's TU .
+MJZ_MAYBE_UNUSED static void fuzz_wide_division(std::mt19937_64 &rng,
+                                                uint64_t seed) {
   if (g_div.mod(rng(), 2, seed) == 0) {
     using U = uintN_t<version_t{}, 128>;
     U x{};

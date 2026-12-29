@@ -1081,4 +1081,22 @@ inline bool run_lavachase_facts() noexcept {
 }
 
 } // namespace mjz::graph_ns::test_ns
+
+// ------------------------------------------------------------------
+// THE NORMALIZED MAIN ( the author 's 1b49d0d ask ) : int
+// run_{RELATIVE_TO_GRAPH_FILENAME}(argc,argv) with _ being / -- the
+// cmake wrapper ( the generated tus/<slug>.cpp ) calls this face over
+// this program 's own run entry ( the historical spelling stays ) .
+// ------------------------------------------------------------------
+namespace mjz::graph_ns::test_ns {
+inline int run_test_graph_users_tui_inter_agent_a_usage_lavachase(int argc,
+                                                                  char **argv) {
+  (void)argc;
+  (void)argv;
+  // ( 0 , 0 ) = the entry 's own defaults ( the rounds count + the golden seed
+  // ) .
+  return run_lavachase_selffuzz(0, 0);
+}
+} // namespace mjz::graph_ns::test_ns
+
 #endif // MJZ_SRC_GRAPH_TEST_graph_users_tui_inter_agent_a_lavachase_FILE_

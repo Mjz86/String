@@ -34,6 +34,7 @@ SOFTWARE.
 #include "../fuzz_graph_gen.hpp"
 #include "../fuzz_state.hpp"
 
+#include "../fuzz_seat_main.hpp"
 namespace mjz::graph_ns::test_ns {
 namespace graph_fuzz_detail_ns {
 namespace fuzz_ns {
@@ -74,6 +75,28 @@ static void s32e_transform_remap(fuzz_state_t &st, const fuzz_graph_t &g,
 
 } // namespace fuzz_ns
 } // namespace graph_fuzz_detail_ns
+} // namespace mjz::graph_ns::test_ns
+
+// ------------------------------------------------------------------
+// THE NORMALIZED MAIN ( the author 's 1b49d0d ask ) : a TU per fuzz
+// file , every main = int run_{RELATIVE_TO_GRAPH_FILENAME}(argc,argv)
+// with _ being / . the cmake wrapper ( the generated tus/<slug>.cpp )
+// calls this face ; the driver rides fuzz_seat_main.hpp . the
+// monolith graph_fuzz.hpp keeps the byte-identical campaign .
+// ------------------------------------------------------------------
+namespace mjz::graph_ns::test_ns {
+inline int run_test_graph_fuzz_csr_s32e_transform_remap(int argc, char **argv) {
+  namespace fn = graph_fuzz_detail_ns::fuzz_ns;
+  return graph_fuzz_detail_ns::run_fuzz_seat_main(
+      argc, argv, "s32e_transform_remap", [](fn::fuzz_state_t &st) {
+        auto &rng = st.rng;
+        const uint64_t seed = st.seed;
+        fn::fuzz_graph_t g = fn::make_fuzz_graph(rng, seed, 2, 9, 3);
+        const uintlen_t n = g.n;
+        const uintlen_t dropped = fn::g_div.mod(rng(), n, seed);
+        fn::s32e_transform_remap(st, g, n, dropped);
+      });
+}
 } // namespace mjz::graph_ns::test_ns
 
 #endif

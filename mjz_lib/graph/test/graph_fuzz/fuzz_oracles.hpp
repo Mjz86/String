@@ -201,12 +201,14 @@ struct ref_rename_t {
 // the slow reference lazy code motion : per expression scalars , the same
 // equations written out one expression at a time ( a different shape than the
 // packed word rows of the kernel ) .
-static void ref_lcm(const fuzz_graph_t &g,
-                    const std::vector<std::vector<uint8_t>> &antloc,
-                    const std::vector<std::vector<uint8_t>> &transp,
-                    uintlen_t expr_count,
-                    std::set<std::pair<uintlen_t, uintlen_t>> &ins,
-                    std::set<std::pair<uintlen_t, uintlen_t>> &del) {
+// MJZ_MAYBE_UNUSED : the per-seat TUs ( the 1b49d0d ask ) each include
+// the whole harness but use only their own oracles -- the shared
+// statics would warn -Wunused-function in every other seat 's TU .
+MJZ_MAYBE_UNUSED static void
+ref_lcm(const fuzz_graph_t &g, const std::vector<std::vector<uint8_t>> &antloc,
+        const std::vector<std::vector<uint8_t>> &transp, uintlen_t expr_count,
+        std::set<std::pair<uintlen_t, uintlen_t>> &ins,
+        std::set<std::pair<uintlen_t, uintlen_t>> &del) {
   const uintlen_t n = g.n;
   std::vector<uint8_t> is_entry(n, 0);
   for (uintlen_t e : g.entries)
@@ -342,7 +344,10 @@ struct counted_event_t {
 
 // the brute transitive closure over a CSR forest 's rows ( the
 // shared oracle of the scc / loop / reach rounds ) .
-static std::vector<std::vector<uint8_t>>
+// MJZ_MAYBE_UNUSED : the per-seat TUs ( the 1b49d0d ask ) each include
+// the whole harness but use only their own oracles -- the shared
+// statics would warn -Wunused-function in every other seat 's TU .
+MJZ_MAYBE_UNUSED static std::vector<std::vector<uint8_t>>
 brute_reach_closure(const traversal_result_t<pi_version_v> &forest) {
   const uintlen_t n = uintlen_t(forest.node_count());
   std::vector<std::vector<uint8_t>> reach(n, std::vector<uint8_t>(n, 0));

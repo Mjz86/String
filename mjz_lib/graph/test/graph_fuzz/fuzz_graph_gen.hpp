@@ -150,9 +150,9 @@ struct fuzz_graph_t {
   uintlen_t n{};
 };
 
-static fuzz_graph_t make_fuzz_graph(std::mt19937_64 &rng, uint64_t seed,
-                                    uintlen_t n_min, uintlen_t n_max,
-                                    uintlen_t max_out) {
+MJZ_MAYBE_UNUSED static fuzz_graph_t
+make_fuzz_graph(std::mt19937_64 &rng, uint64_t seed, uintlen_t n_min,
+                uintlen_t n_max, uintlen_t max_out) {
   fuzz_graph_t g{};
   g.n = uintlen_t(n_min + g_div.mod(rng(), n_max - n_min + 1, seed));
   g.succs.assign(g.n, {});
@@ -184,7 +184,10 @@ struct graph_knobs_t {
 // never , 8 = the s27 ( a ) face : one draw per row , a copy of the
 // row 's first edge at 1/8 ) . the draw order is the four inline
 // builders of the s27 round verbatim .
-static std::vector<std::vector<uintlen_t>>
+// MJZ_MAYBE_UNUSED : the per-seat TUs ( the 1b49d0d ask ) each include
+// the whole harness but use only their own draws -- the shared statics
+// would warn -Wunused-function in every other seat 's TU .
+MJZ_MAYBE_UNUSED static std::vector<std::vector<uintlen_t>>
 make_acyclic_graph(std::mt19937_64 &rng, uint64_t seed, uintlen_t n,
                    uintlen_t out_cap, uintlen_t dup_one_in = 0) {
   std::vector<std::vector<uintlen_t>> succs(n);
@@ -223,8 +226,9 @@ struct controlled_knobs_t {
   double self_loop_rate = 0.0;
 };
 
-static fuzz_graph_t make_controlled_graph(std::mt19937_64 &rng, uint64_t seed,
-                                          const controlled_knobs_t &kn) {
+MJZ_MAYBE_UNUSED static fuzz_graph_t
+make_controlled_graph(std::mt19937_64 &rng, uint64_t seed,
+                      const controlled_knobs_t &kn) {
   fuzz_graph_t g{};
   g.n =
       kn.node_count ? kn.node_count : uintlen_t(2 + g_div.mod(rng(), 11, seed));

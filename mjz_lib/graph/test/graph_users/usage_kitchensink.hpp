@@ -564,4 +564,18 @@ inline int run_kitchensink() {
 // the same lift the sibling usage files need at their suite boundary .
 using kitchensink_usage::run_kitchensink;
 
+// ------------------------------------------------------------------
+// THE NORMALIZED MAIN ( the author 's 1b49d0d ask ) : int
+// run_{RELATIVE_TO_GRAPH_FILENAME}(argc,argv) with _ being / -- the
+// cmake wrapper ( the generated tus/<slug>.cpp ) calls this face over
+// this program 's own run entry ( the historical spelling stays ) .
+// ------------------------------------------------------------------
+namespace mjz::graph_ns::test_ns {
+inline int run_test_graph_users_usage_kitchensink(int argc, char **argv) {
+  (void)argc;
+  (void)argv;
+  return run_kitchensink();
+}
+} // namespace mjz::graph_ns::test_ns
+
 #endif // MJZ_GRAPH_USERS_USAGE_KITCHENSINK_FILE_

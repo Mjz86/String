@@ -1190,4 +1190,20 @@ inline void tui_phiforge_frame(uintlen_t frame, std::string &out) {
 using phiforge_ns::run_phiforge;
 using phiforge_ns::tui_phiforge_frame;
 } // namespace mjz::graph_ns::test_ns
+
+// ------------------------------------------------------------------
+// THE NORMALIZED MAIN ( the author 's 1b49d0d ask ) : int
+// run_{RELATIVE_TO_GRAPH_FILENAME}(argc,argv) with _ being / -- the
+// cmake wrapper ( the generated tus/<slug>.cpp ) calls this face over
+// this program 's own run entry ( the historical spelling stays ) .
+// ------------------------------------------------------------------
+namespace mjz::graph_ns::test_ns {
+inline int run_test_graph_users_tui_comp_agent_b_usage_phiforge(int argc,
+                                                                char **argv) {
+  (void)argc;
+  (void)argv;
+  return run_phiforge();
+}
+} // namespace mjz::graph_ns::test_ns
+
 #endif // MJZ_SRC_TUI_COMP_agent_b_phiforge_FILE_

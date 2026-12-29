@@ -190,6 +190,9 @@ SOFTWARE.
 #include "../../csr.hpp"      // make_basic_forest / make_inv ( guarded twice )
 #include "../../toposort.hpp" // the family under test ( pulls csr.hpp itself )
 
+#ifndef MJZ_GUARD_test_graph_users_usage_filmset_FILE_
+#define MJZ_GUARD_test_graph_users_usage_filmset_FILE_
+
 using namespace mjz;           // the scalars
 using namespace mjz::graph_ns; // the graph family
 
@@ -1163,3 +1166,19 @@ inline int run_filmset() noexcept {
 }
 
 } // namespace filmset_demo
+
+// ------------------------------------------------------------------
+// THE NORMALIZED MAIN ( the author 's 1b49d0d ask ) : int
+// run_{RELATIVE_TO_GRAPH_FILENAME}(argc,argv) with _ being / -- the
+// cmake wrapper ( the generated tus/<slug>.cpp ) calls this face over
+// this program 's own run entry ( the historical spelling stays ) .
+// ------------------------------------------------------------------
+namespace mjz::graph_ns::test_ns {
+inline int run_test_graph_users_usage_filmset(int argc, char **argv) {
+  (void)argc;
+  (void)argv;
+  return filmset_demo::run_filmset();
+}
+} // namespace mjz::graph_ns::test_ns
+
+#endif // MJZ_GUARD_test_graph_users_usage_filmset_FILE_
