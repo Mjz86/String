@@ -75,6 +75,7 @@ struct dedup_worklist_t
    one flat arena per row family — the bump allocator discipline of the
    scc / dominator kernels .                                    */
 template <version_t version_v = version_t{}> struct event_use_lists_t {
+  // the same  make basic forset treatment
   std::vector<uintlen_t> event_begin{};
   // TODO: use events_of_block.make_source_of_edges
   std::vector<uintlen_t> block_of_ordinal{};
