@@ -87,7 +87,7 @@ MJZ_CX_FN void
           }
     }
   }
-  opt_ns::dedup_worklist_t<version_v> work{n};
+  dedup_worklist_t<version_v> work{n};
   for (uintlen_t g = 0; g < n; ++g)
     if (eligible[g])
       work.push(g);

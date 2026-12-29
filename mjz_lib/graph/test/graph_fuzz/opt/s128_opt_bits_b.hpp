@@ -2378,7 +2378,7 @@ static void s128_opt_bits_b(fuzz_state_t &st) {
   // discipline vs a vector-queue mirror ( the re-push face included ) .
   {
     const uintlen_t count = uintlen_t(1 + g_div.mod(rng(), 8, seed));
-    opt_ns::dedup_worklist_t<pi_version_v> wl(count);
+    dedup_worklist_t<pi_version_v> wl(count);
     std::vector<uintlen_t> mirror{};
     uintlen_t head{};
     std::vector<uint8_t> pend(count, 0);
@@ -2421,7 +2421,7 @@ static void s128_opt_bits_b(fuzz_state_t &st) {
       fail("s128v-max-size", seed);
     // degenerate : the zero id space
     {
-      opt_ns::dedup_worklist_t<pi_version_v> w0(0);
+      dedup_worklist_t<pi_version_v> w0(0);
       if (!w0.is_empty() || w0.max_size() != 0)
         fail("s128v-zero-board", seed);
     }

@@ -116,7 +116,7 @@ MJZ_CX_FN route_plan_t<version_v>
       if (uintlen_t(pp) < nb && R.route[uintlen_t(pp)] == route_pending_v)
         ++pending_count[b];
   }
-  opt_ns::dedup_worklist_t<version_v> work{nb};
+  dedup_worklist_t<version_v> work{nb};
   for (uintlen_t b = 0; b < nb; ++b)
     if (R.route[b] == route_pending_v && !pending_count[b])
       work.push(b);
