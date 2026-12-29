@@ -1,3 +1,36 @@
+## THE tui_idea_comp ROUND -- COMPLETE ( the eight-lane state , the own-ideas round )
+
+the full round : 8 lanes x 4 self-invented consoles = 32 games , every
+lane green in the one-TU judge + the fleet target ( 40 rows wired ) :
+383 facts / 0 failed , 30,680 self-fuzz checks / 0 fails , 32/32
+playable ( the frame contract + determinism + the key-spread probe ,
+992 bound-key hits , 426 distinct streams ) , exit 0 . the judgment (
+the live-comp rubric + the honest novelty verdict + the lib-UX digest )
+rides tui_idea_comp/JUDGMENT.md ; the eight post-mortems ride the lanes
+( agent_*_lib_ux.md ) ; the battery wrapper carries the games into
+run_all_graph_tests ( the d30e071 ask ) .
+## the part-one record ( the six-agent state , superseded by the above )
+
+the author 's live ask : the agents pick their OWN ideas , 4 projects
+each , 8 agents , TUI interactive programs on the graph lib , the
+live-comp judgment . SIX LANES SHIPPED ( a-f , 24 consoles ) : every
+console re-runs a real lib kernel over live data every step ( the
+greedy coloring pair-order faces , the toposort waves + components +
+events trio , the BFS levels pair , the A* courier , the dominators
+pair , the sequenced-components cistern ) , each lane 's aggregate
+carries the playable --game/--live/--interact/--script door , the
+per-file facts suites pin 10-16 hand-derived kernel answers + the
+frame audits + the determinism + the fresh-app quit facts , the
+self-fuzz arms ( 600-2100 checks each ) run independent models
+against the kernels . THE ORCHESTRATOR GATES : the one-TU ODR probes
+( two name collisions healed -- gatehold b/c + cascade a/d ) , the
+compile classes ( the tui_app_t& rvalue binds , the vexing parses ,
+the pair_t return , the C-array decay ) , the kernel-pin fix loop
+( the BFS level seeding , the wave counts , the quit-step counts ,
+a real uint64 shift-overflow bug in firebreak 's walls ) -- the
+fleet target test_graph_users_tui_idea_comp_all ( 30 rows wired )
+: 24/24 consoles green , 0 fact fails , 0 fuzz fails , exit 0 .
+
 ## THE 53RD ROUND -- THE a0ca7fe REWORK ( the use_lists retirement + the identity faces )
 
 the author 's rework landed + re-pinned ( the s133 seat EXTENDED + the

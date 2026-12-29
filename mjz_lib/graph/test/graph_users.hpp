@@ -151,6 +151,18 @@ SOFTWARE.*/
 // judge 's verdict in graph_users/tui_comp/JUDGMENT.md )
 #include "graph_users/tui_comp/tui_comp_frames.hpp"
 
+// the tui_idea_comp round ( the author 's live ask : the agents pick
+// their OWN ideas , 4 TUI consoles each -- the battery rows below
+// ride libtest through the alllib chain , the d30e071 ask )
+#include "graph_users/tui_idea_comp/agent_a/agent_a_all.hpp"
+#include "graph_users/tui_idea_comp/agent_b/agent_b_all.hpp"
+#include "graph_users/tui_idea_comp/agent_c/agent_c_all.hpp"
+#include "graph_users/tui_idea_comp/agent_d/agent_d_all.hpp"
+#include "graph_users/tui_idea_comp/agent_e/agent_e_all.hpp"
+#include "graph_users/tui_idea_comp/agent_f/agent_f_all.hpp"
+#include "graph_users/tui_idea_comp/agent_g/agent_g_all.hpp"
+#include "graph_users/tui_idea_comp/agent_h/agent_h_all.hpp"
+
 namespace mjz::graph_ns::test_ns {
 
 // returns the number of FAILED usages ( 0 = everything verified ) .
@@ -228,6 +240,14 @@ inline int run_graph_users_suite() noexcept {
       {"tui_comp_f", [] { return run_agent_f(); }},
       {"tui_comp_g", [] { return run_agent_g(); }},
       {"tui_comp_h", [] { return run_agent_h(); }},
+      {"tui_idea_a", [] { return run_agent_a_all(); }},
+      {"tui_idea_b", [] { return run_agent_b_all(); }},
+      {"tui_idea_c", [] { return run_agent_c_all(); }},
+      {"tui_idea_d", [] { return run_agent_d_all(); }},
+      {"tui_idea_e", [] { return run_agent_e_all(); }},
+      {"tui_idea_f", [] { return run_agent_f_all(); }},
+      {"tui_idea_g", [] { return run_agent_g_all(); }},
+      {"tui_idea_h", [] { return run_agent_h_all(); }},
       {"shaderjit", [] { return run_shaderjit(); }},
       {"marquee", [] { return run_marquee(); }},
       {"copydesk", [] { return run_copydesk(); }},

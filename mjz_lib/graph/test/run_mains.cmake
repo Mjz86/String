@@ -284,6 +284,46 @@ set(MJZ_RUN_MAINS
   test/graph_users/tui_lattice_comp/agent_d/usage_constgarden.hpp
   test/graph_users/tui_lattice_comp/agent_d/usage_duskhaven.hpp
   test/graph_users/tui_lattice_comp/agent_d/usage_tideforge.hpp
+  test/graph_users/tui_idea_comp/agent_a/usage_cascade.hpp
+  test/graph_users/tui_idea_comp/agent_a/usage_dyeshed.hpp
+  test/graph_users/tui_idea_comp/agent_a/usage_firebreak.hpp
+  test/graph_users/tui_idea_comp/agent_a/usage_wardkeep.hpp
+  test/graph_users/tui_idea_comp/agent_a/agent_a_all.hpp
+  test/graph_users/tui_idea_comp/agent_b/usage_dyeveil.hpp
+  test/graph_users/tui_idea_comp/agent_b/usage_gatehold.hpp
+  test/graph_users/tui_idea_comp/agent_b/usage_kilnorder.hpp
+  test/graph_users/tui_idea_comp/agent_b/usage_sparkfall.hpp
+  test/graph_users/tui_idea_comp/agent_b/agent_b_all.hpp
+  test/graph_users/tui_idea_comp/agent_c/usage_gatehall.hpp
+  test/graph_users/tui_idea_comp/agent_c/usage_glasshouse.hpp
+  test/graph_users/tui_idea_comp/agent_c/usage_mothlamp.hpp
+  test/graph_users/tui_idea_comp/agent_c/usage_spillway.hpp
+  test/graph_users/tui_idea_comp/agent_c/agent_c_all.hpp
+  test/graph_users/tui_idea_comp/agent_d/usage_beacon.hpp
+  test/graph_users/tui_idea_comp/agent_d/usage_cistern.hpp
+  test/graph_users/tui_idea_comp/agent_d/usage_gatekeep.hpp
+  test/graph_users/tui_idea_comp/agent_d/usage_pigment.hpp
+  test/graph_users/tui_idea_comp/agent_d/agent_d_all.hpp
+  test/graph_users/tui_idea_comp/agent_e/usage_choir.hpp
+  test/graph_users/tui_idea_comp/agent_e/usage_citadel.hpp
+  test/graph_users/tui_idea_comp/agent_e/usage_galley.hpp
+  test/graph_users/tui_idea_comp/agent_e/usage_pigeon.hpp
+  test/graph_users/tui_idea_comp/agent_e/agent_e_all.hpp
+  test/graph_users/tui_idea_comp/agent_f/usage_banquet.hpp
+  test/graph_users/tui_idea_comp/agent_f/usage_portcullis.hpp
+  test/graph_users/tui_idea_comp/agent_f/usage_stewline.hpp
+  test/graph_users/tui_idea_comp/agent_f/usage_theseus.hpp
+  test/graph_users/tui_idea_comp/agent_f/agent_f_all.hpp
+  test/graph_users/tui_idea_comp/agent_g/usage_airwave.hpp
+  test/graph_users/tui_idea_comp/agent_g/usage_dragnet.hpp
+  test/graph_users/tui_idea_comp/agent_g/usage_snowmelt.hpp
+  test/graph_users/tui_idea_comp/agent_g/usage_wellfield.hpp
+  test/graph_users/tui_idea_comp/agent_g/agent_g_all.hpp
+  test/graph_users/tui_idea_comp/agent_h/usage_hearsay.hpp
+  test/graph_users/tui_idea_comp/agent_h/usage_peckorder.hpp
+  test/graph_users/tui_idea_comp/agent_h/usage_redtape.hpp
+  test/graph_users/tui_idea_comp/agent_h/usage_turnstile.hpp
+  test/graph_users/tui_idea_comp/agent_h/agent_h_all.hpp
   test/graph_users/tui_live_comp/agent_a/agent_a_all.hpp
   test/graph_users/tui_live_comp/agent_a/usage_fuseewind.hpp
   test/graph_users/tui_live_comp/agent_a/usage_planetlattice.hpp

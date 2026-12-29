@@ -1,0 +1,5 @@
+# agent_d -- THE KINGDOM WORKS : four idea consoles , one real kernel each
+- cistern : the rain-fed weir works -- ten vats , weirs +1 / flumes +3 / drains -2 , rain feeds open vats at wave 1 , loops lock . kernel : calculate_acyclic_graph_sequenced_components ( toposort_acyclic.hpp ) . keys : h/l cursor 1 3 2 pipes g lore r q
+- pigment : the guild palette -- twelve provinces , draw/erase borders between brush and pin , the greedy painter recolors the realm . kernel : color_graph_greedy ( color.hpp ) . keys : h/j/k/l brush p pin b border t target g lore r q
+- gatekeep : the vault survey -- twelve rooms dug east/south/west , the vault 's gates are its dominator line . kernel : calculate_dominators_from_entry ( dom_dominators.hpp ) . keys : h/j/k/l cursor x/z/b dig g target r q
+- beacon : the fog relay -- twenty-four towers behind two fog walls , the flame 's BFS levels must light the ward in budget . kernel : calculate_breadth_first_levels_and_parent ( search_breadth_first.hpp ) . keys : h/j/k/l cursor x/z pass f fire m budget r q

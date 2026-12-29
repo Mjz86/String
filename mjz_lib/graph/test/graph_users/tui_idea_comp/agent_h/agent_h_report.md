@@ -1,0 +1,8 @@
+# AGENT H -- THE NIGHT CIVIC ATLAS ( 4 TUI consoles , 4 different kernels )
+
+1. **hearsay** -- the court rumor flood : ranked gossips claim a 9x16 hall , rank 1's flood drains fully first . kernel : `calculate_breadth_first_levels_and_parent` ( search.hpp , multi-source BFS , seat = level 1 ). keys : hjkl / t pillar / g gossip / r / q .
+2. **peckorder** -- the aviary coop painter : birds + symmetric feuds colored first-fit along a live peck order . kernel : `color_graph_greedy_by_order` ( color.hpp ). keys : hjkl / t feud / p promote / d demote / r / q .
+3. **redtape** -- the records-office stamp desk : forms ride out in kahn cohorts ; cycles stick themselves and everything behind them . kernel : `calculate_acyclic_graph_sequenced_components` ( toposort.hpp ). keys : hjkl / t feed / x reverse / s pane / r / q .
+4. **turnstile** -- the night metro choke map : one-way tracks + a movable depot crown the GATE stations ( idom subtree >= 3 ) . kernel : `calculate_dominators_from_entry` + `make_dominator_forest_given_dominators` ( dom.hpp ). keys : hjkl / wasd track / e depot / r / q .
+
+Each `usage_*.hpp` ( <= 420 lines ) carries the MIT banner , a `<name>_detail` namespace with its own short prefix ( rm_ po_ rt_ ts_ ) , a 24x80 clear-screen-lead frame , `make_<name>_app()` , `run_<name>()` = hand-pinned facts ( 12-14 each , incl. the 12-frame audit , byte-identical determinism , the fresh-instance 'q' fact ) | a 700-check self-fuzz against an independent model ( own queue-BFS / first-fit / kahn / deletion-dominators ) . `agent_h_all.hpp` aggregates the four + the `--game/--live/--interact/--script` door .

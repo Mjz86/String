@@ -1,0 +1,26 @@
+agent_f ( THE FEAST AND THE LABYRINTH ) -- the lib post-mortem
+( reconstructed from the four usage_*.hpp games + a fresh read of the same headers )
+
+1. THE EXPERIENCE
+- smooth : header-only constexpr/noexcept kernels dropped into a single TU with zero ceremony ; make_basic_forest eats any range-of-ranges so game state reaches a kernel in one call ; determinism let the self-fuzz diff whole frame streams byte-for-byte -- the lib 's best property . ( small tax : every call site still spells `<version_t{}>` though it defaults . )
+- friction : each game grows an adaptation layer rebuilding std::vector<std::vector<uintlen_t>> rows every step ( sw_rows , bq_rows , th_kernel , pc_idoms_of ) -- csr.hpp offers no cheap way in from a bool matrix or edge predicate ( the one predicate entry , build_interference_undirected_graph , is O(n^2) , undirected-only , buried in color.hpp ) .
+- callback shapes disagree : toposort hides its seven callbacks behind wrappers that feed dummies ; BFS forces three caller lambdas plus three pre-zeroed out-buffers ( theseus passes no-op ecb / tcb / tcb and re-allocates lv each call ) ; color takes none .
+- calculate_dominators_from_entry wants succ AND pred CSR -- portcullis hand-rolls the pred rows instead of ever finding make_inv , and the overload zoo ( from_entry , _and_ranges , from_entries , _pred , post_* , plus a deprecated sibling ) made a wrapper inevitable .
+- returns bite : calculate_acyclic_graph_sequenced_components packs two outputs into one 2n vector ( seq[u] = wave , seq[n+u] = order ) every caller decodes by hand , in intlen_t no less ( a uintlen twin exists under a longer name ) ; and the orchestrator had to move bq_kernel from std::pair to mjz::tuple_ns::pair_t -- two pair types in one namespace is real friction .
+- my own read : csr.hpp is clever but dense -- basic_forest_t is really " the CSR digraph " ( ` edges ` holds destinations ; a forest only sometimes ) and traversal_result_t merely aliases it ; concepts and views are pleasant ; color.hpp 's ( c << 1 ) | 1 tag-bit packing and dominators ' bump-allocated ret take real decoding .
+- net : the learning curve lives in csr.hpp , not the kernels -- once the substrate clicks , each kernel is a one-liner , and the games' every-beat re-runs were only sane because the kernels are this cheap and this stable .
+
+2. FIX-BORN vs MAIN-BORN
+- the games call all four kernels " fresh " ; the headers disagree . toposort_acyclic.hpp is the most modern / fix-born : version_t template , one requires-clause pinning all seven callback signatures , waves handed out as std::span views , std::ranges::fill/copy , thin wrappers layered on an event core .
+- search_breadth_first.hpp is the same school ( concepts on every buffer , requires-clause callbacks ) but its caller-allocated zero_init / uninit out-params are an older buffer-passing style -- a middle child .
+- color.hpp : modern signature ( concepts , forwarded order range , pair_t return ) around a vintage interior -- the greedy reuses graph_color as its own availability bitmap via tag bits ; color_timeline 's 33/63-bit packed keys are register-allocator-era tricks .
+- dom_dominators.hpp reads main-born / oldest : one monolithic hand-rolled iterative DFS with a manual call stack , 1979-paper naming ( semi_dominator_discovery_ordinal ) , a magic total_node_count * 8 scratch vector , a " please_dont_emit_realloc " assert , the largest overload zoo , and the only deprecated symbol of the four .
+- the tells : version_t templates are everywhere ; requires-clauses + callback events + span views mark the fresh line ; monolith functions , magic constants , deprecation markers and overload accretion mark the old .
+
+3. MEMORY ACCESS
+- cost shape per step : rows rebuilt as vector<vector> ( n heap rows , pointer-chasing that defeats locality during the build ) -> make_basic_forest 's clean two-pass copy ( exactly two allocs ) -> kernel scratch ( 1-2 allocs each , frugal ) ; portcullis adds hand-rolled pred rows + a second forest , and one frame reruns the dominator kernel ~8 times ( render , warden chain , reach , digest , outcome each recompute ) .
+- fine at game scale : 10-24 nodes , tens of allocations , microseconds per frame -- invisible next to the 24x80 string render , even across the 1200-round fuzz loops ; credit where due , toposort reuses one 2n+1 buffer as queue AND in-degree and dominators bumps all its scratch out of a single 8n vector .
+- what hurts at scale : no incremental path -- toggling ONE arc is a full O( n + m ) rebuild with fresh allocations ; no scratch reuse ( only BFS takes out-buffers , and theseus still re-zeroes them by re-allocating ) ; the make_inv round-trip adds a whole extra pass ; value-returns of fresh vectors discourage the memoization that would kill the redundant per-frame runs .
+- the CSR itself is the good part : once built , a node 's arcs are one contiguous cache-perfect span -- locality is excellent ; it is the road there ( rows -> forest -> maybe inv , every step ) that churns .
+
+4. THE ASK : a persistent editable CSR -- build once from any range-of-ranges , toggle one arc in place , re-run kernels over caller-reusable scratch -- so a live app never pays a full rebuild plus fresh allocations per keystroke .
