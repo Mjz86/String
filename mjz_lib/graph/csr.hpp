@@ -548,7 +548,6 @@ struct MJZ_maybe_trivially_relocatable basic_forest_t {
             uintlen_t(std::ranges::size(inv)) == node_count());
     return transform_impl_(std::move(inv), index_range);
   }
-
   template <usable_index_range_c<version_v> R>
   MJZ_CX_FN pair_t<basic_forest_t<version_v, std::vector<uintlen_t>>,
                    std::vector<uintlen_t>>
@@ -635,6 +634,21 @@ struct MJZ_maybe_trivially_relocatable basic_forest_t {
           ret.edges.push_back(e.to);
     }
     return ret;
+  }
+
+  MJZ_CX_FN std::vector<uintlen_t> make_from_of_edges() const noexcept {
+    uintlen_t from_end = edge_count();
+    std::vector<uintlen_t> ret = std::vector<uintlen_t>(from_end,uintlen_t(-1));
+    for (uintlen_t from : node_index_range() | std::views::reverse) {
+      uintlen_t from_begin = begin_of_node(from);
+      for (uintlen_t from_edge : std::views::iota(from_begin, from_end))
+        ret[from_edge] = from;
+      from_end=from_begin;
+    }
+    return ret;
+  }
+  MJZ_CX_FN std::vector<uintlen_t> make_source_of_edges() const noexcept {
+    return make_from_of_edges();
   }
 
   MJZ_CX_FN uintlen_t canonicalize() noexcept
