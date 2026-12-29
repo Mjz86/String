@@ -377,6 +377,7 @@ struct basic_dedup_worklist_t {
     return index;
   }
 
+  MJZ_CX_FN uintlen_t pop() noexcept { return pop_next(); }
   MJZ_CX_FN uintlen_t &at_(uintlen_t i) noexcept {
     return *(std::ranges::begin(data) + intlen_t(i));
   }

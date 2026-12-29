@@ -48,30 +48,12 @@ namespace mjz::graph_ns::opt_ns {
    form paid two , the same three statements per push / pop , the ring
    wraps forever ( the payload write is an overwrite , the stale entry
    of a recycled slot is replaced ) .                       */
-template <version_t version_v = version_t{}> struct dedup_worklist_t {
-  using kernel_t = basic_dedup_worklist_t<version_v, std::vector<uintlen_t>>;
-
-  kernel_t kernel{};
-
-  // index_count : the fixed id space ( and the ring capacity : the ids
-  // are < index_count , the pending count never exceeds it , the queue
-  // never overflows ) . the one allocation is index_count zero words .
+template <version_t version_v = version_t{}>
+struct dedup_worklist_t
+    : basic_dedup_worklist_t<version_v, std::vector<uintlen_t>> {
   MJZ_CX_FN explicit dedup_worklist_t(const uintlen_t index_count) noexcept
-      : kernel{.data = std::vector<uintlen_t>(index_count, 0)} {}
-
-  // returns whether the index was newly queued ( false : it was already
-  // pending ) . the caller 's own guards stay at the call site .
-  MJZ_CX_FN bool push(const uintlen_t index) noexcept {
-    return kernel.push(index);
-  }
-  MJZ_CX_FN bool has_next() const noexcept { return kernel.has_next(); }
-  MJZ_CX_FN bool is_empty() const noexcept { return kernel.is_empty(); }
-  MJZ_CX_FN uintlen_t size() const noexcept { return kernel.size(); }
-  MJZ_CX_FN uintlen_t max_size() const noexcept { return kernel.max_size(); }
-
-  // pops the oldest pending index ( the flag clears BEFORE the engine
-  // runs , so a re push inside the drain re queues the index ) .
-  MJZ_CX_FN uintlen_t pop_next() noexcept { return kernel.pop_next(); }
+      : basic_dedup_worklist_t<version_v, std::vector<uintlen_t>>{
+            .data = std::vector<uintlen_t>(index_count, 0)} {}
 };
 
 /* ===== the ssa event bundle use lists ====================================
@@ -94,8 +76,11 @@ template <version_t version_v = version_t{}> struct dedup_worklist_t {
    scc / dominator kernels .                                    */
 template <version_t version_v = version_t{}> struct event_use_lists_t {
   std::vector<uintlen_t> event_begin{};
+  // TODO: use events_of_block.make_source_of_edges
   std::vector<uintlen_t> block_of_ordinal{};
+  // TODO: use phis_of_block.make_source_of_edges
   std::vector<uintlen_t> block_of_phi{};
+  // TODO: make basic forset of source of event transform
   std::vector<uintlen_t> re_run_row{};
   std::vector<uintlen_t> re_run_of{};
 };
@@ -172,6 +157,8 @@ MJZ_CX_FN event_use_lists_t<version_v>
   }
   return lists;
 };
+
+// TODO: make basic forset of operand of phi transform
 
 /* ===== the phi user rows =================================================
    the flat CSR of phi ids per source : value [ s ] growing re meets every
