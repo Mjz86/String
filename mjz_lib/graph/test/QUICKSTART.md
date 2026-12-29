@@ -8,11 +8,17 @@ debug + bounds lanes ON ) in ONE TU , ONE command :
   clang++ -std=c++2a -O2 -g -fconstexpr-steps=55555555 -march=native     -Wall -Wextra [ ...the warning list... ] -ferror-limit=30     -stdlib=libc++ -lstdc++ libtest/test.cpp -o libtest/test.exe
 
 ( the g++ spell : -fconstexpr-ops-limit , -fmax-errors , no -stdlib
-faces . the memory note : the one-TU face instantiates the whole lib
--- the swap-backed boxes carry it ( the author 's -O2 = a 162-MB
-binary ) , the small no-swap boxes want -O0 or the SPLIT doors -- the
-cmake fleet : cmake -S mjz_lib/graph/test -B mjz_lib/graph/test/build
-&& cmake --build ... -j2 && ctest --test-dir ... ) .
+faces . the memory notes : the one-TU face instantiates the whole lib
+-- the author 's -O2 -g = a 162-MB binary , ~30min , 9.6GB peak ; -g1
+( line tables only ) keeps the backtraces at a fraction of both . the
+SPLIT door is the small-box lane : cmake -S mjz_lib/graph/test -B
+mjz_lib/graph/test/build && cmake --build ... -j2 && ctest --test-dir
+... -- 23 targets ( the fuzz seats in 4 chunks , the users root ,
+each competition fleet , the suites in 4s , the knob-locked
+test_users ) over THE STABLE PCH ( import_std_ + all_macors , the lib
+NOT precompiled ) , the heavy TUs serialized behind each other ( the
+chain -- -j2 never pairs two heavies ) ; measured on the 7-GB no-swap
+box : the full clean build ~10min , the seat TUs under ~2GB each . )
 the exit contract : 0 = the battery + the fuzz both clean .
 
 # QUICKSTART -- the graph lib in 40 lines ( the eight-user round 's #1 ask )

@@ -116,9 +116,15 @@ MJZ_CX_FN void run_known_bits_analysis(
   const auto lists = make_event_use_lists<version_v>(
       phis_of_block, events_of_block, total_source_count,
       std::forward<decltype(read_source_of_event)>(read_source_of_event));
-  const auto [phi_user_row, phi_user] = make_phi_user_lists<version_v>(
+  const auto phi_users = make_phi_user_lists<version_v>(
       preds_of_block, phis_of_block, total_source_count,
       std::forward<decltype(phi_operand_source_of)>(phi_operand_source_of));
+  // THE CANONICAL FOREST READS ( precomputed once -- the source-of
+  // walks are O ( N+E ) , never per query ) : block_of_ordinal IS the
+  // events forest 's make_source_of_edges , block_of_phi IS the
+  // caller 's own phis forest 's ( the struct no longer carries it ) .
+  const auto block_of_ordinal_ = lists.events_of_block.make_source_of_edges();
+  const auto block_of_phi_ = phis_of_block.make_source_of_edges();
 
   dedup_worklist_t<version_v> work{total_source_count};
 
@@ -136,7 +142,7 @@ MJZ_CX_FN void run_known_bits_analysis(
       work.push(written);
   };
   auto run_phi = [&](uintlen_t phi) noexcept {
-    const uintlen_t block = lists.block_of_phi[phi];
+    const uintlen_t block = block_of_phi_[phi];
     bits_t meet{~uintN_t<version_v, n_bits_v>(),
                 ~uintN_t<version_v, n_bits_v>()};
     // the pred arcs ( the NORMAL edge argument -- this kernel walks
@@ -168,14 +174,12 @@ MJZ_CX_FN void run_known_bits_analysis(
   }
   while (work.has_next()) {
     const uintlen_t source = work.pop_next();
-    for (uintlen_t i = lists.re_run_row[source];
-         i < lists.re_run_row[source + 1]; i++) {
-      const uintlen_t ordinal = lists.re_run_of[i];
-      const uintlen_t block = lists.block_of_ordinal[ordinal];
-      run_event(block, ordinal - lists.event_begin[block]);
+    for (uintlen_t ordinal : lists.re_runs_of_source.get_toes_of(source)) {
+      const uintlen_t block = block_of_ordinal_[ordinal];
+      run_event(block, ordinal - lists.events_of_block.begin_of_node(block));
     }
-    for (uintlen_t i = phi_user_row[source]; i < phi_user_row[source + 1]; i++)
-      run_phi(phi_user[i]);
+    for (uintlen_t phi : phi_users.get_toes_of(source))
+      run_phi(phi);
   }
   for (uintlen_t source = 0; source < value.size(); source++)
     on_source_bits(+source, value[source]);
@@ -252,6 +256,10 @@ MJZ_CX_FN void run_demanded_bits_analysis(
                    ? written
                    : uintlen_t(-1);
       });
+  // THE CANONICAL FOREST READS ( precomputed once -- the source-of
+  // walks are O ( N+E ) , never per query ) .
+  const auto block_of_ordinal_ = lists.events_of_block.make_source_of_edges();
+  const auto block_of_phi_ = phis_of_block.make_source_of_edges();
 
   dedup_worklist_t<version_v> work{total_source_count};
 
@@ -276,7 +284,7 @@ MJZ_CX_FN void run_demanded_bits_analysis(
       work.push(read);
   };
   auto run_phi = [&](uintlen_t phi) noexcept {
-    const uintlen_t block = lists.block_of_phi[phi];
+    const uintlen_t block = block_of_phi_[phi];
     const uintlen_t phi_source = source_count + phi;
     // the pred arcs ( the NORMAL edge argument , the b6ea8ec ruling ) .
     for (edge_id_t<version_v> pred_arc : preds_of_block.edge_range()[block]) {
@@ -305,11 +313,9 @@ MJZ_CX_FN void run_demanded_bits_analysis(
     if (source >= source_count) {
       run_phi(source - source_count);
     } else {
-      for (uintlen_t i = lists.re_run_row[source];
-           i < lists.re_run_row[source + 1]; i++) {
-        const uintlen_t ordinal = lists.re_run_of[i];
-        const uintlen_t block = lists.block_of_ordinal[ordinal];
-        run_event(block, ordinal - lists.event_begin[block]);
+      for (uintlen_t ordinal : lists.re_runs_of_source.get_toes_of(source)) {
+        const uintlen_t block = block_of_ordinal_[ordinal];
+        run_event(block, ordinal - lists.events_of_block.begin_of_node(block));
       }
     }
   }

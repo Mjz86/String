@@ -5637,3 +5637,79 @@ neg_neg + affine_collapse == 2 ) , usage_algcomp.hpp 's seat .
   = the fit ( see lessons ) . THE MORAL : the one-TU door is the
   swap-backed-box 's lane ( his ) ; the no-swap box wants the split
   doors ( the cmake fleet / the per-suite targets , all green ) .
+
+## THE FIFTY-FIRST ROUND ( the 048a16a + 0e3ee71 asks + the chat : the use_lists canonicalization + the coarse-batch build + the stable pch + the style ruling )
+
+- THE 048a16a ASK ( " make_phi_user_lists and make_event_use_lists must
+  be done , use_lists must be canonicolized , and all its callers " ) :
+  PAID . event_use_lists_t is now TWO FORESTS ( the canonical CSR form
+  , basic_forest_t from csr.hpp -- the parallel-vector CSR of index
+  structures GONE ) :
+  - events_of_block : the forest over blocks whose rows are the event
+    ordinals ( the identity payload -- an event 's flat CSR position IS
+    its ordinal ) . the old event_begin IS its nodes_index ( the
+    no-sentinel form : a row 's end is the next row 's begin , the last
+    row ends at edge_count ) , the old block_of_ordinal IS its
+    make_source_of_edges ( ) -- the author 's own TODO , paid ;
+  - the old block_of_phi is GONE : it IS the caller 's own
+    phis_of_block . make_source_of_edges ( ) ( the second TODO , paid )
+    -- the struct no longer duplicates the caller 's data ;
+  - re_runs_of_source : the forest over the re-run sources whose rows
+    are the event ordinals ( the old re_run_row IS its nodes_index ,
+    the old re_run_of IS its edges ) ;
+  - make_phi_user_lists returns the FOREST of phi ids per source ( the
+    old row / users pair IS its nodes_index / edges -- the third TODO ,
+    paid ) .
+  ALL THE CALLERS updated : the s42 seat ( the brute mirrors re-cut to
+  the forest form + the phis forest 's own source-of ) , the s128 seat
+  ( s128w + s128x re-pinned : the events forest nodes/identity-edges/
+  source-of , the caller 's phis source-of , the re-run forest , the
+  phi-users forest , the degenerate boards ) , the ux usage_opt_memory
+  demo ( the four literal boards re-pinned to the forest form ) .
+- THE STYLE RULING ( his live note : " do not move out of opt , by
+  canonicolize i mean make them align with the style " ) : the opt
+  files STAY in opt -- the alignment is the CANON STYLE ( the algo.json
+  canon : MJZ_CX_FN , noexcept , requires-clauses that document the
+  callback contracts , the CSR discipline , snake_case , the doc
+  banners ) . THE INVENTORY : the algo.json style verdicts name 158
+  non-canon opt entries , the classes : hand-rolled worklists / BFS (
+  flow 's dinic + residual , distances ' eccentricities ) , missing
+  requires-clauses ( ~20 ) , junk-contract gaps ( cut 's assert ,
+  distances , deps ) , no version_v faces ( 4 ) , comment-less faces (
+  optimize.hpp 's orderings ) , hand-rolled UF ( matching 's blossom )
+  -- the classes + the entries ride TODO ; the campaign is its own
+  round ( each class owes its conversions + the fuzz gates ) .
+- THE CSR-OF-INDEX SWEEP ( " remove all CSR of index structures
+  outside csr.hpp and canonicolize them to use csr.hpp " ) : the
+  use_lists pair PAID above . the sweep 's remaining inventory ( each
+  its own round -- client-facing input contracts pinned by seats ) :
+  sccp_engine_t 's phi_entry trio ( begin + pred + arg , the n_phis+1
+  offsets ) , rmas 's loop_begin rows , structure.hpp + reach.hpp 's
+  interval_begin / interval_end pairs ( the dominance / DFS interval
+  tables -- a forest-of-permutation form ) ; the point-maps (
+  absorbed_of , clone_of , slot_of , succ_of , loop_form_of ... ) r
+  NOT CSR ( one entry per node ) and stay .
+- THE COARSE-BATCH BUILD ( the 0e3ee71 ruling : " cnake was unusable
+  becuse the targets were hunderss and if the monolith took 8Gb and
+  ran in 20min , they would take 1GB ( maybe more or less ) but run in
+  an hour " ) : PAID -- 452 rows -> 118 targets -> TWENTY targets :
+  the 156 fuzz seats ONE batch ( the monolith shape ) , the suites in
+  chunks of 4 ( the all-17 aggregate is the historical OOM ) , the
+  users root ONE batch , each competition fleet ONE batch , test_users
+  ONE knob-locked batch ( no pch ) , the special doors 1:1 ( the fuzz
+  monolith , the excluded pipeline , minijz + optz ) . THE HEAVY CHAIN
+  : the big batch TUs serialize behind each other ( add_dependencies )
+  -- at most ONE heavy compile at a time , -j2 never pairs two heavies
+  ( the 49th 's whole-comp OOM lesson ) .
+- THE STABLE PCH ( his ruling : " import std lib .hpp is the most
+  stable header as it only includes std , second is the marcos headers
+  , so have that b a seperated pch " ) : PAID -- pch_std =
+  import_std_.hpp + all_macors.hpp , precompiled ONCE , every batch
+  rides it . THE LIB IS NOT PRECOMPILED ANYMORE ( the whole-lib pch
+  was the memory hog that made his box unusable + the invalidation
+  cascade : every lib touch = the pch rebuild + every target ; now a
+  lib touch rebuilds only the batch TUs , each parsing the lib on top
+  of the stable layer -- the batch shape amortizes the parse over the
+  whole group ) . the knob-predefining rows ( patchbay / all_users )
+  ride WITHOUT the pch ( the precompiled all_macors would fire their
+  #ifndef guards at the defaults ) .

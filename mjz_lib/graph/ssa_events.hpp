@@ -26,6 +26,10 @@ SOFTWARE.
 MJZ_EXPORT
 //
 namespace mjz::graph_ns {
+template <class events_of_block_t>
+using event_type_t_impl = std::ranges::range_value_t<
+    std::ranges::range_value_t<const events_of_block_t &>>;
+
 template <version_t version_v = version_t{}>
 MJZ_CX_FN traversal_result_t<version_v> calculate_pred_blocks_of_var(
     uintlen_t var_count, const auto &events_of_block, auto &&rw_pred) noexcept
@@ -99,6 +103,164 @@ MJZ_CX_FN traversal_result_t<version_v> calculate_read_xor_write_blocks_of_var(
       [](bool read, bool write) noexcept { return read != write; });
 }
 
+template <version_t version_v = version_t{}>
+struct for_each_event_of_block_result_t {
+  uintlen_t count_old_block{};
+  uintlen_t count_new_block{};
+  uintlen_t count_old_events{};
+  uintlen_t count_new_events{};
+};
+template <version_t version_v = version_t{}, class events_of_block_t>
+MJZ_CX_AL_FN for_each_event_of_block_result_t<version_v>
+    for_each_event_of_block(const events_of_block_t &events_of_block,
+                            auto &&keep_block_call,
+                            auto &&keep_event_call) noexcept
+  requires requires(event_type_t_impl<events_of_block_t> &&event,
+                    uintlen_t event_in_block_index, uintlen_t event_old_block,
+                    uintlen_t event_new_block, uintlen_t event_old_offset,
+                    uintlen_t event_new_offset) {
+    { bool(keep_block_call(+event_old_block, +event_new_block)) } noexcept;
+    {
+      bool(keep_event_call(
+          std::forward<event_type_t_impl<events_of_block_t>>(event),
+          +event_in_block_index, +event_old_block, +event_new_block,
+          +event_old_offset, +event_new_offset))
+    } noexcept;
+  }
+{
+  for_each_event_of_block_result_t<version_v> ret{};
+  auto &[event_old_block, event_new_block, event_old_offset, event_new_offset] =
+      ret;
+  for (auto &&events : events_of_block) {
+    const bool keep_blk =
+        bool(keep_block_call(+event_old_block, +event_new_block));
+    uintlen_t event_in_block_index{};
+    for (auto &&event : events) {
+      if (keep_blk &&
+          bool(keep_event_call(
+              std::forward<event_type_t_impl<events_of_block_t>>(event),
+              +event_in_block_index, +event_old_block, +event_new_block,
+              +event_old_offset, +event_new_offset))) {
+        event_new_offset++;
+      }
+      event_old_offset++;
+      event_in_block_index++;
+    }
+    event_old_block++;
+  }
+  return ret;
+}
+
+template <version_t version_v = version_t{}, class events_of_block_t>
+MJZ_CX_FN for_each_event_of_block_result_t<version_v>
+    make_new_source_of_event_counts(const events_of_block_t &events_of_block,
+                                    auto &&keep_block_callback,
+                                    auto &get_source_of_event) noexcept
+  requires requires(event_type_t_impl<events_of_block_t> &&event,
+                    uintlen_t event_in_block_index, uintlen_t event_old_block,
+                    uintlen_t event_new_block, uintlen_t event_old_offset,
+                    uintlen_t event_new_offset) {
+    { bool(keep_block_callback(+event_old_block, +event_new_block)) } noexcept;
+    {
+      uintlen_t(get_source_of_event(event, +event_in_block_index,
+                                    +event_old_block, +event_new_block,
+                                    +event_old_offset, +event_new_offset))
+    } noexcept;
+  }
+{
+  return for_each_event_of_block<version_v>(
+      events_of_block, keep_block_callback,
+      [&get_source_of_event](auto &&...args) noexcept {
+        return uintlen_t(-1) != get_source_of_event(args...);
+      });
+}
+
+template <version_t version_v = version_t{}, class events_of_block_t>
+MJZ_CX_FN for_each_event_of_block_result_t<version_v>
+    make_new_source_of_event_out(traversal_result_t<version_v> &ret,
+                                  const events_of_block_t &events_of_block,
+                                  auto &&keep_block_callback,
+                                  auto &get_source_of_event) noexcept
+  requires requires(event_type_t_impl<events_of_block_t> &&event,
+                    uintlen_t event_in_block_index, uintlen_t event_old_block,
+                    uintlen_t event_new_block, uintlen_t event_old_offset,
+                    uintlen_t event_new_offset) {
+    { bool(keep_block_callback(+event_old_block, +event_new_block)) } noexcept;
+    {
+      uintlen_t(get_source_of_event(event, +event_in_block_index,
+                                    +event_old_block, +event_new_block,
+                                    +event_old_offset, +event_new_offset))
+    } noexcept;
+  }
+{
+  return for_each_event_of_block<version_v>(
+      events_of_block,
+      [&](auto &&...) noexcept {
+        if (!bool(keep_block_callback(args...)))
+          return false;
+        ret.nodes_index.push_back(ret.edges.size());
+        return true;
+      },
+      [&](auto &&...args) noexcept {
+        uintlen_t src = get_source_of_event(args...);
+        if (uintlen_t(-1) == src)
+          return false;
+        ret.edges.push_back(src);
+        return true;
+      });
+}
+
+template <version_t version_v = version_t{}, class events_of_block_t>
+MJZ_CX_FN pair_t<traversal_result_t<version_v>,
+                 for_each_event_of_block_result_t<version_v>>
+    make_new_source_of_event_pass(const events_of_block_t &events_of_block,
+                                  auto &&keep_block_callback,
+                                  auto &get_source_of_event) noexcept
+  requires requires(event_type_t_impl<events_of_block_t> &&event,
+                    uintlen_t event_in_block_index, uintlen_t event_old_block,
+                    uintlen_t event_new_block, uintlen_t event_old_offset,
+                    uintlen_t event_new_offset) {
+    { bool(keep_block_callback(+event_old_block, +event_new_block)) } noexcept;
+    {
+      uintlen_t(get_source_of_event(event, +event_in_block_index,
+                                    +event_old_block, +event_new_block,
+                                    +event_old_offset, +event_new_offset))
+    } noexcept;
+  }
+{
+  traversal_result_t<version_v> ret{};
+  auto cnt = make_new_source_of_event_out<version_v>(
+      ret, events_of_block, keep_block_callback, get_source_of_event);
+  return {std::move(ret), std::move(cnt)};
+}
+
+template <version_t version_v = version_t{}, class events_of_block_t>
+MJZ_CX_FN pair_t<traversal_result_t<version_v>,
+                 for_each_event_of_block_result_t<version_v>>
+    make_new_source_of_event(const events_of_block_t &events_of_block,
+                             auto &&keep_block_callback,
+                             auto &get_source_of_event) noexcept
+  requires requires(event_type_t_impl<events_of_block_t> &&event,
+                    uintlen_t event_in_block_index, uintlen_t event_old_block,
+                    uintlen_t event_new_block, uintlen_t event_old_offset,
+                    uintlen_t event_new_offset) {
+    { bool(keep_block_callback(+event_old_block, +event_new_block)) } noexcept;
+    {
+      uintlen_t(get_source_of_event(event, +event_in_block_index,
+                                    +event_old_block, +event_new_block,
+                                    +event_old_offset, +event_new_offset))
+    } noexcept;
+  }
+{
+  auto cnt = make_new_source_of_event_counts<version_v>(
+      events_of_block, keep_block_callback, get_source_of_event);
+  traversal_result_t<version_v> ret{};
+  ret.nodes_index.reserve(cnt.count_new_block);
+  ret.edges.reserve(cnt.count_new_events);
+  make_new_source_of_event_out<version_v>(
+      ret, events_of_block, keep_block_callback, get_source_of_event);
+  return {std::move(ret), std::move(cnt)};
+}
 }; // namespace mjz::graph_ns
 
 #endif // MJZ_SRC_GRAPH_ssa_events_FILE_

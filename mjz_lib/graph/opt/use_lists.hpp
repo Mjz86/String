@@ -49,37 +49,41 @@ namespace mjz::graph_ns::opt_ns {
    wraps forever ( the payload write is an overwrite , the stale entry
    of a recycled slot is replaced ) .                       */
 template <version_t version_v = version_t{}>
-using dedup_worklist_t=dedup_queue_worklist_t<version_v>;
+using dedup_worklist_t = dedup_queue_worklist_t<version_v>;
 
 /* ===== the ssa event bundle use lists ====================================
    THE MODEL : the ssa bundle of the sparse engines ( the phi rows , the
    event rows ) plus the caller 's source lookups . the kernel builds the
    shared tables of the use list discipline ONCE , so every sparse fixpoint
    ( known bits , demanded bits , constant propagation , any later one )
-   reuses them instead of rebuilding its own copy :
-     - the event ordinals : event_begin [ block ] .. [ block + 1 ] and
-       block_of_ordinal [ ordinal ] ( the ( block , event ) pair and the
-       ordinal are one translation apart , engines pick whichever they
-       walk ) ,
-     - block_of_phi [ phi ] ( the block that owns the phi ) ,
-     - the re run rows : the flat CSR of event ordinals per source , keyed
-       by the caller 's re run source ( the reader source for the forward
-       engines , the writer source for the backward one — the caller 's
+   reuses them instead of rebuilding its own copy .
+   THE CANONICAL CSR FORM ( the author 's ask : every CSR of index
+   structure outside csr.hpp rides basic_forest_t ) :
+     - events_of_block : the forest over blocks whose rows are the event
+       ordinals ( the identity payload -- an event 's flat CSR position
+       IS its ordinal ) . the old event_begin IS its nodes_index ( the
+       no-sentinel form : a row 's end is the next row 's begin , the
+       last row ends at edge_count ( ) ) , the old block_of_ordinal IS
+       its make_source_of_edges ( ) ;
+     - the old block_of_phi is GONE : it IS the caller 's own
+       phis_of_block . make_source_of_edges ( ) ( the author 's TODO ,
+       paid ) ;
+     - re_runs_of_source : the forest over the re run sources whose rows
+       are the event ordinals ( the reader source for the forward
+       engines , the writer source for the backward one -- the caller 's
        key owns every guard , uintlen_t ( -1 ) or past the end never re
-       runs ) . a source ' s state moving re runs exactly its row .
-   one flat arena per row family — the bump allocator discipline of the
+       runs ) . the old re_run_row IS its nodes_index , the old re_run_of
+       IS its edges . a source ' s state moving re runs exactly its row .
+   one flat arena per row family -- the bump allocator discipline of the
    scc / dominator kernels .                                    */
 template <version_t version_v = version_t{}> struct event_use_lists_t {
-  // the same  make basic forset treatment
-  std::vector<uintlen_t> event_begin{};
-  // TODO: use events_of_block.make_source_of_edges
-  std::vector<uintlen_t> block_of_ordinal{};
-  // TODO: use phis_of_block.make_source_of_edges
-  std::vector<uintlen_t> block_of_phi{};
-  // TODO: make basic forset of source of event transform
-  std::vector<uintlen_t> re_run_row{};
-  std::vector<uintlen_t> re_run_of{};
+  // the events forest : rows = the per-block event ordinals ( identity )
+  traversal_result_t<version_v> events_of_block{};
+  // the re-run forest : rows = the event ordinals per re-run source
+  traversal_result_t<version_v> re_runs_of_source{};
 };
+
+// TODO :  make it use make_new_source_of_event style of things ,and dont handwrite CSR inv
 
 /* the key : re_run_source_of_event ( block , event ) -> the source whose
    growth re runs the event ( uintlen_t ( -1 ) : never ) . the count walk
@@ -100,31 +104,24 @@ MJZ_CX_FN event_use_lists_t<version_v>
 {
   event_use_lists_t<version_v> lists{};
   const uintlen_t node_count = phis_of_block.node_count();
-  const uintlen_t phi_count = phis_of_block.edge_count();
-  const auto phi_rows = phis_of_block.index_range();
+  auto &events = lists.events_of_block;
 
+  // the events forest : the count prefix ( the no-sentinel nodes_index ,
+  // the +1 scratch hosts the prefix then shrinks ) + the identity
+  // ordinals .
+  events.nodes_index.assign(node_count, 0);
   uintlen_t total{};
-  lists.event_begin.assign(node_count + 1, 0);
   for (uintlen_t block = 0; block < node_count; block++) {
-    lists.event_begin[block] = total;
+    events.nodes_index[block] = total;
     total += uintlen_t(std::ranges::size(events_of_block[block]));
   }
-  lists.event_begin[node_count] = total;
-  lists.block_of_ordinal.assign(total, 0);
-  lists.block_of_phi.assign(phi_count, uintlen_t(-1));
-  {
-    uintlen_t ordinal{};
-    for (uintlen_t block = 0; block < node_count; block++) {
-      for (uintlen_t phi : phi_rows[block])
-        lists.block_of_phi[phi] = block;
-      const uintlen_t event_count =
-          uintlen_t(std::ranges::size(events_of_block[block]));
-      for (uintlen_t event_index = 0; event_index < event_count; event_index++)
-        lists.block_of_ordinal[ordinal++] = block;
-    }
-  }
+  events.edges.resize(total);
+  for (uintlen_t ordinal = 0; ordinal < total; ordinal++)
+    events.edges[ordinal] = ordinal;
 
-  lists.re_run_row.assign(total_source_count + 1, 0);
+  // the re-run forest : the same two-pass count / fill over the key .
+  auto &re_runs = lists.re_runs_of_source;
+  std::vector<uintlen_t> row(total_source_count + 1, 0);
   for (uintlen_t block = 0; block < node_count; block++)
     for (uintlen_t event_index = 0;
          event_index < uintlen_t(std::ranges::size(events_of_block[block]));
@@ -132,14 +129,14 @@ MJZ_CX_FN event_use_lists_t<version_v>
       const uintlen_t source =
           uintlen_t(re_run_source_of_event(+block, +event_index));
       if (source != uintlen_t(-1) && source < total_source_count)
-        lists.re_run_row[source + 1]++;
+        row[source + 1]++;
     }
   for (uintlen_t source = 0; source < total_source_count; source++)
-    lists.re_run_row[source + 1] += lists.re_run_row[source];
-  lists.re_run_of.assign(lists.re_run_row[total_source_count], 0);
+    row[source + 1] += row[source];
+  re_runs.nodes_index.assign(row.begin(), row.end() - 1);
+  re_runs.edges.resize(row[total_source_count]);
   {
-    std::vector<uintlen_t> fill(lists.re_run_row.begin(),
-                                lists.re_run_row.end() - 1);
+    std::vector<uintlen_t> fill(row.begin(), row.end() - 1);
     for (uintlen_t block = 0; block < node_count; block++)
       for (uintlen_t event_index = 0;
            event_index < uintlen_t(std::ranges::size(events_of_block[block]));
@@ -147,67 +144,12 @@ MJZ_CX_FN event_use_lists_t<version_v>
         const uintlen_t source =
             uintlen_t(re_run_source_of_event(+block, +event_index));
         if (source != uintlen_t(-1) && source < total_source_count)
-          lists.re_run_of[fill[source]++] =
-              lists.event_begin[block] + event_index;
+          re_runs.edges[fill[source]++] =
+              events.nodes_index[block] + event_index;
       }
   }
   return lists;
 };
 
-// TODO: make basic forset of operand of phi transform
-
-/* ===== the phi user rows =================================================
-   the flat CSR of phi ids per source : value [ s ] growing re meets every
-   phi that carries s as an operand ( a duplicated operand lists the phi
-   twice — the extra re meet is a harmless no op ) . the operand rows walk
-   the pred arcs of the phi 's block : the seat rides the NORMAL edge
-   argument ( the pred-side edge_id_t — index , from = the row 's block ,
-   to = the pred block ) , minted O ( 1 ) by the row walk itself . the BI
-   arc ( the b6ea8ec ruling ) is for the kernels that HOLD the bijection
-   ( both sides ok to give ) ; this one walks the pred rows only , so the
-   pred-side arc is the whole identity available at O ( 1 ) . */
-template <version_t version_v = version_t{},
-          class Rpr = std::span<const uintlen_t>,
-          class Rph = std::span<const uintlen_t>>
-MJZ_CX_FN pair_t<std::vector<uintlen_t>, std::vector<uintlen_t>>
-    make_phi_user_lists(const basic_forest_t<version_v, Rpr> &preds_of_block,
-                        const basic_forest_t<version_v, Rph> &phis_of_block,
-                        uintlen_t total_source_count,
-                        auto &&phi_operand_source_of) noexcept
-  requires requires(uintlen_t phi_index, edge_id_t<version_v> pred_arc) {
-    {
-      phi_operand_source_of(+phi_index, pred_arc)
-    } noexcept -> std::same_as<uintlen_t>;
-  }
-{
-  const uintlen_t node_count = preds_of_block.node_count();
-  const auto phi_rows = phis_of_block.index_range();
-  const auto pred_arcs = preds_of_block.edge_range();
-
-  std::vector<uintlen_t> row(total_source_count + 1, 0);
-  for (uintlen_t block = 0; block < node_count; block++)
-    for (uintlen_t phi : phi_rows[block])
-      for (edge_id_t<version_v> pred_arc : pred_arcs[block]) {
-        const uintlen_t operand =
-            uintlen_t(phi_operand_source_of(+phi, pred_arc));
-        if (operand != uintlen_t(-1) && operand < total_source_count)
-          row[operand + 1]++;
-      }
-  for (uintlen_t source = 0; source < total_source_count; source++)
-    row[source + 1] += row[source];
-  std::vector<uintlen_t> users(row[total_source_count], 0);
-  {
-    std::vector<uintlen_t> fill(row.begin(), row.end() - 1);
-    for (uintlen_t block = 0; block < node_count; block++)
-      for (uintlen_t phi : phi_rows[block])
-        for (edge_id_t<version_v> pred_arc : pred_arcs[block]) {
-          const uintlen_t operand =
-              uintlen_t(phi_operand_source_of(+phi, pred_arc));
-          if (operand != uintlen_t(-1) && operand < total_source_count)
-            users[fill[operand]++] = phi;
-        }
-  }
-  return pair_t{std::move(row), std::move(users)};
-};
 }; // namespace mjz::graph_ns::opt_ns
 #endif // MJZ_SRC_OPT_use_lists_FILE_

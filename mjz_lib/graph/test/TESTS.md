@@ -1,3 +1,43 @@
+## THE 51ST ROUND -- THE USE_LISTS CANONICALIZATION + THE COARSE-BATCH BUILD
+
+the use_lists kernel is now THE CANONICAL CSR ( basic_forest_t from
+csr.hpp -- the parallel-vector CSR of index structures retired ) :
+
+- event_use_lists_t = TWO FORESTS : events_of_block ( the old
+  event_begin IS its nodes_index -- the no-sentinel form , the old
+  block_of_ordinal IS its make_source_of_edges , the edges ARE the
+  identity ordinals ) + re_runs_of_source ( the old re_run_row /
+  re_run_of IS its nodes_index / edges ) . the old block_of_phi is
+  GONE -- it IS the caller 's own phis_of_block . make_source_of_edges
+  ( the struct never duplicates the caller 's data ) .
+- make_phi_user_lists returns the FOREST of phi ids per source ( the
+  old row / users pair IS its nodes_index / edges ) .
+- THE ENGINES translated ( the real callers -- the first sweep 's
+  tail -25 cap hid them , the full build caught it ) : opt/bits.hpp
+  BOTH engines ( known-bits + demanded-bits : the precomputed
+  source-of arrays + the forest row walks + the phi-users forest ) ,
+  opt/ssa_opt.hpp BOTH engines ( the const-prop engine + the live-mark
+  sweep -- whose OWN hand-rolled event_begin + block_of_phi tables
+  died too : the local events forest + the O ( 1 ) source-of block
+  lookup replaced the upper_bound walk ) .
+- the seats re-pinned : s42 + s128 ( s128w / s128x ) + the ux
+  usage_opt_memory boards -- the brute mirrors re-cut to the forest
+  form .
+
+the build : 452 rows -> 23 targets ( the seats in 3 chunks of ~52 ,
+the users root , each competition fleet , the suites in 4s , the
+knob-locked test_users batch , the special doors 1:1 ) + THE STABLE
+PCH ( pch_std = import_std_ + all_macors -- the two most stable
+headers ; the lib deliberately NOT precompiled : the whole-lib pch
+was the memory hog + the invalidation cascade ) + THE HEAVY CHAIN (
+the big TUs serialize behind each other -- -j2 never pairs two
+heavies ) . measured on the 7GB no-swap box : the full clean build
+565s at -j2 ; the 156-seat single-TU variant peaked 6.8GB -- the seat
+split brought each seat TU under ~2GB ( the half-memory objective ) .
+the battery : 16/20 green ( the four reds = the documented pre-session
+rot : the excluded pipeline row , slotcar / all_users , the opt_comp
+agent_b trio , wordmine / hoprace ) .
+
 ## THE 50TH ROUND -- THE 4d258cc ASK ( fuzz + document the changes since 8454352 )
 
 the author 's three changed faces , each with its own differential

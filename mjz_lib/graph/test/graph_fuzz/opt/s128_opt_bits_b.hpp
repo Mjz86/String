@@ -2457,8 +2457,9 @@ static void s128_opt_bits_b(fuzz_state_t &st) {
                               ? uintlen_t(g_div.mod(rng(), total_source, seed))
                               : (kind < 8 ? uintlen_t(-1) : total_source + 1);
     }
+    const auto phis_forest = make_basic_forest<pi_version_v>(phi_rows);
     const auto lists = opt_ns::make_event_use_lists<pi_version_v>(
-        make_basic_forest<pi_version_v>(phi_rows), events, total_source,
+        phis_forest, events, total_source,
         [&](uintlen_t b, uintlen_t e) noexcept -> uintlen_t {
           uintlen_t o = 0;
           for (uintlen_t bb = 0; bb < b; ++bb)
@@ -2499,10 +2500,25 @@ static void s128_opt_bits_b(fuzz_state_t &st) {
     for (uintlen_t s = 0; s < total_source; ++s)
       for (const uintlen_t o : rrows[size_t(s)])
         rof.push_back(o);
-    if (lists.event_begin != ebegin || lists.block_of_ordinal != bord ||
-        lists.block_of_phi != bphi || lists.re_run_row != rrow ||
-        lists.re_run_of != rof)
-      fail("s128w-event-lists", seed);
+    // the canonical forest form : the events forest ( nodes_index no
+    // sentinel + the identity ordinals + make_source_of_edges IS
+    // block_of_ordinal ) , block_of_phi IS the caller 's own phis
+    // forest 's make_source_of_edges , the re-run forest ( nodes_index
+    // + edges ) .
+    {
+      std::vector<uintlen_t> want_e_nodes(ebegin.begin(), ebegin.end() - 1);
+      std::vector<uintlen_t> want_ordinals(total);
+      for (uintlen_t o = 0; o < total; ++o)
+        want_ordinals[size_t(o)] = o;
+      std::vector<uintlen_t> want_r_nodes(rrow.begin(), rrow.end() - 1);
+      if (lists.events_of_block.nodes_index != want_e_nodes ||
+          lists.events_of_block.edges != want_ordinals ||
+          lists.events_of_block.make_source_of_edges() != bord ||
+          phis_forest.make_source_of_edges() != bphi ||
+          lists.re_runs_of_source.nodes_index != want_r_nodes ||
+          lists.re_runs_of_source.edges != rof)
+        fail("s128w-event-lists", seed);
+    }
     // degenerate : no events at all
     {
       const auto l0 = opt_ns::make_event_use_lists<pi_version_v>(
@@ -2512,8 +2528,10 @@ static void s128_opt_bits_b(fuzz_state_t &st) {
           [](uintlen_t, uintlen_t) noexcept -> uintlen_t {
             return uintlen_t(-1);
           });
-      if (l0.event_begin != std::vector<uintlen_t>(nb + 1, 0) ||
-          !l0.block_of_ordinal.empty() || !l0.re_run_of.empty())
+      if (l0.events_of_block.nodes_index != std::vector<uintlen_t>(nb, 0) ||
+          l0.events_of_block.edge_count() != 0 ||
+          !l0.events_of_block.make_source_of_edges().empty() ||
+          l0.re_runs_of_source.edge_count() != 0)
         fail("s128w-no-events", seed);
     }
     g_checks += 2;
@@ -2569,8 +2587,13 @@ static void s128_opt_bits_b(fuzz_state_t &st) {
       for (const uintlen_t phi : bucket[size_t(s)])
         users.push_back(phi);
     }
-    if (ret.first != row || ret.second != users)
-      fail("s128x-phi-users", seed);
+    // the canonical forest form : nodes_index IS the row ( no sentinel )
+    // , edges IS the users array .
+    {
+      std::vector<uintlen_t> want_nodes(row.begin(), row.end() - 1);
+      if (ret.nodes_index != want_nodes || ret.edges != users)
+        fail("s128x-phi-users", seed);
+    }
     g_checks++;
   }
 

@@ -199,7 +199,7 @@ MJZ_CX_FN void run_constant_propagation(
   // available there at O ( 1 ) , the b6ea8ec ruling ) ; the BI arc for
   // the family seat is derived here , O ( 1 ) -- the kernel owns the
   // bijection + the inverse .
-  const auto [phi_user_row, phi_user] = make_phi_user_lists<version_v>(
+  const auto phi_users = make_phi_user_lists<version_v>(
       preds_of_block, phis_of_block, total_source_count,
       [&](uintlen_t phi, edge_id_t<version_v> pred_arc) noexcept {
         return phi_operand_source_of(
@@ -207,7 +207,13 @@ MJZ_CX_FN void run_constant_propagation(
                                           pred_arc.index, pred_arc.to,
                                           pred_arc.from});
       });
-  const uintlen_t total_event_count = lists.event_begin[node_count];
+  // THE CANONICAL FOREST READS ( precomputed once -- the source-of
+  // walks are O ( N+E ) , never per query ) : block_of_ordinal IS the
+  // events forest 's make_source_of_edges , block_of_phi IS the
+  // caller 's own phis forest 's ( the struct no longer carries it ) .
+  const auto block_of_ordinal_ = lists.events_of_block.make_source_of_edges();
+  const auto block_of_phi_ = phis_of_block.make_source_of_edges();
+  const uintlen_t total_event_count = lists.events_of_block.edge_count();
   std::vector<uintlen_t> source_of_ordinal(total_event_count, 0);
   {
     uintlen_t ordinal{};
@@ -222,10 +228,9 @@ MJZ_CX_FN void run_constant_propagation(
   std::vector<uintlen_t> block_of_source(total_source_count, uintlen_t(-1));
   for (uintlen_t ordinal = 0; ordinal < total_event_count; ordinal++)
     if (source_of_ordinal[ordinal] != uintlen_t(-1))
-      block_of_source[source_of_ordinal[ordinal]] =
-          lists.block_of_ordinal[ordinal];
+      block_of_source[source_of_ordinal[ordinal]] = block_of_ordinal_[ordinal];
   for (uintlen_t phi = 0; phi < phi_count; phi++)
-    block_of_source[source_count + phi] = lists.block_of_phi[phi];
+    block_of_source[source_count + phi] = block_of_phi_[phi];
 
   // the three queues : blocks to run ( events + branch ) , sources whose
   // value moved , phis to re meet — the dedup worklist kernel owns each
@@ -239,10 +244,11 @@ MJZ_CX_FN void run_constant_propagation(
   };
 
   auto run_event = [&](uintlen_t ordinal) noexcept {
-    const uintlen_t block = lists.block_of_ordinal[ordinal];
+    const uintlen_t block = block_of_ordinal_[ordinal];
     if (!block_exec[block])
       return;
-    const uintlen_t event_index = ordinal - lists.event_begin[block];
+    const uintlen_t event_index =
+        ordinal - lists.events_of_block.begin_of_node(block);
     const uintlen_t read_source = read_source_of_event(+block, +event_index);
     const const_prop_value_t read_value = (read_source == uintlen_t(-1))
                                               ? const_prop_value_t{}
@@ -256,7 +262,7 @@ MJZ_CX_FN void run_constant_propagation(
     }
   };
   auto run_phi = [&](uintlen_t phi) noexcept {
-    const uintlen_t block = lists.block_of_phi[phi];
+    const uintlen_t block = block_of_phi_[phi];
     const_prop_value_t new_value{};
     bool any_edge = false;
     for (uintlen_t pred_edge : preds_of_block.index_range()[block]) {
@@ -306,8 +312,7 @@ MJZ_CX_FN void run_constant_propagation(
     }
   };
   auto run_block = [&](uintlen_t block) noexcept {
-    for (uintlen_t ordinal = lists.event_begin[block];
-         ordinal < lists.event_begin[block + 1]; ordinal++)
+    for (uintlen_t ordinal : lists.events_of_block.get_toes_of(block))
       run_event(ordinal);
     run_branch(block);
   };
@@ -322,12 +327,10 @@ MJZ_CX_FN void run_constant_propagation(
       run_block(block_work.pop_next());
     } else if (value_work.has_next()) {
       const uintlen_t source = value_work.pop_next();
-      for (uintlen_t i = lists.re_run_row[source];
-           i < lists.re_run_row[source + 1]; i++)
-        run_event(lists.re_run_of[i]);
-      for (uintlen_t i = phi_user_row[source]; i < phi_user_row[source + 1];
-           i++)
-        phi_work.push(phi_user[i]);
+      for (uintlen_t ordinal : lists.re_runs_of_source.get_toes_of(source))
+        run_event(ordinal);
+      for (uintlen_t phi : phi_users.get_toes_of(source))
+        phi_work.push(phi);
       if (block_of_source[source] != uintlen_t(-1))
         run_branch(block_of_source[source]);
     } else {
@@ -383,14 +386,21 @@ MJZ_CX_FN uintlen_t eliminate_dead_code(
   const uintlen_t phi_count = phis_of_block.edge_count();
   const uintlen_t total_source_count = source_count + phi_count;
   auto phi_rows = phis_of_block.index_range();
-  // event table : global ordinals , per block rows
-  std::vector<uintlen_t> event_begin(node_count + 1, 0);
+  // THE EVENTS FOREST ( the canonical CSR -- the old hand-rolled
+  // event_begin +1 table ) : nodes_index = the begins ( no sentinel ) ,
+  // edges = the identity ordinals ; the block lookup rides its
+  // make_source_of_edges ( O ( 1 ) -- the old upper_bound walk dies ) .
+  traversal_result_t<version_v> events_of{};
+  events_of.nodes_index.assign(node_count, 0);
   uintlen_t total_event_count = 0;
   for (uintlen_t block = 0; block < node_count; ++block) {
-    event_begin[block] = total_event_count;
+    events_of.nodes_index[block] = total_event_count;
     total_event_count += uintlen_t(std::ranges::size(events_of_block[block]));
   }
-  event_begin[node_count] = total_event_count;
+  events_of.edges.resize(total_event_count);
+  for (uintlen_t ordinal = 0; ordinal < total_event_count; ++ordinal)
+    events_of.edges[ordinal] = ordinal;
+  const auto ordinal_block_ = events_of.make_source_of_edges();
   // reader id space : [0 , total_event_count) events ,
   // [total_event_count , +phi_count) phis .
   // definer of each source , one packed word : none_v ( -1 ) ,
@@ -404,7 +414,8 @@ MJZ_CX_FN uintlen_t eliminate_dead_code(
       const uintlen_t written = write_source_of_event(+block, +event_index);
       if (written == uintlen_t(-1))
         continue;
-      definer[written] = ((event_begin[block] + event_index) << 1) | 1;
+      definer[written] =
+          ((events_of.begin_of_node(block) + event_index) << 1) | 1;
     }
   }
   for (uintlen_t phi = 0; phi < phi_count; ++phi) {
@@ -417,11 +428,9 @@ MJZ_CX_FN uintlen_t eliminate_dead_code(
   std::vector<uintlen_t> live_source(total_source_count, 0);
   std::vector<uintlen_t> live_event(total_event_count, 0);
   std::vector<uintlen_t> live_phi(phi_count, 0);
-  // the block of each phi ( for operand marking )
-  std::vector<uintlen_t> block_of_phi(phi_count, uintlen_t(-1));
-  for (uintlen_t block = 0; block < node_count; ++block)
-    for (uintlen_t phi : phi_rows[block])
-      block_of_phi[phi] = block;
+  // the block of each phi : the phis forest 's source-of ( the old
+  // hand-rolled table dies with the CSR canonicalization )
+  const auto phi_block_ = phis_of_block.make_source_of_edges();
   dedup_worklist_t<version_v> work_list{total_source_count};
   auto mark_source = [&](uintlen_t source) noexcept {
     asserts(asserts.assume_rn, source < total_source_count);
@@ -434,12 +443,9 @@ MJZ_CX_FN uintlen_t eliminate_dead_code(
     if (live_event[event_ordinal])
       return;
     live_event[event_ordinal] = 1;
-    // find the block/event back
-    uintlen_t block =
-        uintlen_t(std::ranges::upper_bound(event_begin, event_ordinal) -
-                  event_begin.begin()) -
-        1;
-    uintlen_t event_index = event_ordinal - event_begin[block];
+    // find the block/event back -- the source-of array ( O ( 1 ) )
+    const uintlen_t block = ordinal_block_[event_ordinal];
+    uintlen_t event_index = event_ordinal - events_of.begin_of_node(block);
     const uintlen_t read_source = read_source_of_event(+block, +event_index);
     if (read_source != uintlen_t(-1))
       mark_source(read_source);
@@ -448,7 +454,7 @@ MJZ_CX_FN uintlen_t eliminate_dead_code(
     live_phi[phi] = 1;
     // all operand sources of the phi become live ( its block's pred edges ,
     // by GLOBAL pred edge id )
-    const uintlen_t block = block_of_phi[phi];
+    const uintlen_t block = phi_block_[phi];
     asserts(asserts.assume_rn, block != uintlen_t(-1));
     for (uintlen_t pred_edge : preds_of_block.index_range()[block]) {
       const uintlen_t operand = phi_operand_source_of(+phi, +pred_edge);
@@ -464,7 +470,7 @@ MJZ_CX_FN uintlen_t eliminate_dead_code(
     for (uintlen_t event_index = 0; event_index < event_count; ++event_index) {
       if (!is_observable_event(+block, +event_index))
         continue;
-      const uintlen_t ordinal = event_begin[block] + event_index;
+      const uintlen_t ordinal = events_of.begin_of_node(block) + event_index;
       live_event[ordinal] = 1;
       const uintlen_t read_source = read_source_of_event(+block, +event_index);
       if (read_source != uintlen_t(-1))
@@ -489,7 +495,7 @@ MJZ_CX_FN uintlen_t eliminate_dead_code(
     const uintlen_t event_count =
         uintlen_t(std::ranges::size(events_of_block[block]));
     for (uintlen_t event_index = 0; event_index < event_count; ++event_index) {
-      const uintlen_t ordinal = event_begin[block] + event_index;
+      const uintlen_t ordinal = events_of.begin_of_node(block) + event_index;
       if (live_event[ordinal]) {
         on_live_event(+block, +event_index);
       } else {

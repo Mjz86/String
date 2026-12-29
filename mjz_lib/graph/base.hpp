@@ -448,7 +448,8 @@ using generic_index_range_placeholder_t =
 template <version_t version_v = version_t{}>
 struct dedup_queue_worklist_t
     : basic_dedup_worklist_t<version_v, std::vector<uintlen_t>> {
-  MJZ_CX_FN explicit dedup_queue_worklist_t(const uintlen_t index_count) noexcept
+  MJZ_CX_FN explicit dedup_queue_worklist_t(
+      const uintlen_t index_count) noexcept
       : basic_dedup_worklist_t<version_v, std::vector<uintlen_t>>{
             .data = std::vector<uintlen_t>(index_count, 0)} {}
 };

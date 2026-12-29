@@ -544,12 +544,17 @@ inline int ux_opt_memory() {
       return on::none_v;
     };
     auto lists = on::make_event_use_lists<V>(phis, events, 3, rr);
-    chk(lists.event_begin == (std::vector<uintlen_t>{0, 2, 3, 3}) &&
-            lists.block_of_ordinal == (std::vector<uintlen_t>{0, 0, 1}) &&
-            lists.block_of_phi == (std::vector<uintlen_t>{0, 1, 1}) &&
-            lists.re_run_row == (std::vector<uintlen_t>{0, 1, 2, 2}) &&
-            lists.re_run_of == (std::vector<uintlen_t>{0, 2}),
-        "use_lists: event tables + re-run CSR (begin/ordinal/phi/row/of)");
+    chk(lists.events_of_block.nodes_index ==
+                (std::vector<uintlen_t>{0, 2, 3}) &&
+            lists.events_of_block.edges == (std::vector<uintlen_t>{0, 1, 2}) &&
+            lists.events_of_block.make_source_of_edges() ==
+                (std::vector<uintlen_t>{0, 0, 1}) &&
+            phis.make_source_of_edges() == (std::vector<uintlen_t>{0, 1, 1}) &&
+            lists.re_runs_of_source.nodes_index ==
+                (std::vector<uintlen_t>{0, 1, 2}) &&
+            lists.re_runs_of_source.edges == (std::vector<uintlen_t>{0, 2}),
+        "use_lists: the canonical event forests (events nodes/edges/"
+        "source-of + the caller phis source-of + the re-run forest)");
   }
   {
     basic_forest_t<V, std::vector<uintlen_t>> phis =
@@ -559,10 +564,11 @@ inline int ux_opt_memory() {
       return on::none_v;
     };
     auto lists = on::make_event_use_lists<V>(phis, events, 0, rr);
-    chk(lists.event_begin == (std::vector<uintlen_t>{0, 0, 0}) &&
-            lists.block_of_ordinal.empty() && lists.block_of_phi.empty() &&
-            lists.re_run_row == (std::vector<uintlen_t>{0}) &&
-            lists.re_run_of.empty(),
+    chk(lists.events_of_block.nodes_index == (std::vector<uintlen_t>{0, 0}) &&
+            lists.events_of_block.edges.empty() &&
+            lists.events_of_block.make_source_of_edges().empty() &&
+            lists.re_runs_of_source.nodes_index.empty() &&
+            lists.re_runs_of_source.edges.empty(),
         "use_lists: degenerate event lists (no events, no phis, zero sources)");
   }
 
@@ -586,11 +592,12 @@ inline int ux_opt_memory() {
         return 2;
       return on::none_v;
     };
-    auto [row, users] = on::make_phi_user_lists<V>(preds, phis, 6, operand);
-    chk(row == (std::vector<uintlen_t>{0, 0, 0, 1, 2, 2, 4}) &&
-            users == (std::vector<uintlen_t>{2, 1, 0, 2}) && saw_from == 1,
-        "use_lists: phi user CSR (row+users) and pred-arc from==block "
-        "identity");
+    auto phi_users = on::make_phi_user_lists<V>(preds, phis, 6, operand);
+    chk(phi_users.nodes_index == (std::vector<uintlen_t>{0, 0, 0, 1, 2, 2}) &&
+            phi_users.edges == (std::vector<uintlen_t>{2, 1, 0, 2}) &&
+            saw_from == 1,
+        "use_lists: the canonical phi user forest (nodes/edges) and "
+        "pred-arc from==block identity");
   }
   {
     basic_forest_t<V, std::vector<uintlen_t>> preds =
@@ -600,8 +607,8 @@ inline int ux_opt_memory() {
     auto operand = [&](uintlen_t, edge_id_t<V>) noexcept -> uintlen_t {
       return on::none_v;
     };
-    auto [row, users] = on::make_phi_user_lists<V>(preds, phis, 0, operand);
-    chk(row == (std::vector<uintlen_t>{0}) && users.empty(),
+    auto phi_users = on::make_phi_user_lists<V>(preds, phis, 0, operand);
+    chk(phi_users.nodes_index.empty() && phi_users.edges.empty(),
         "use_lists: degenerate phi user lists (lone block, no phis, zero "
         "sources)");
   }

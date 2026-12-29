@@ -324,9 +324,21 @@ struct MJZ_maybe_trivially_relocatable basic_forest_t {
       return basic_index_range_t<version_v>{.i = edges_sz, .n = 0};
     return get_node_basic_index_range(node_i);
   }
+
+  MJZ_CX_FN auto get_node_index_range(uintlen_t node_i) const noexcept {
+    return get_node_index_range(node_i).iota();
+  }
+  MJZ_CX_FN auto get_node_index_range_checked(uintlen_t node_i) const noexcept {
+    return get_node_basic_index_range_checked(node_i).iota();
+  }
   MJZ_CX_FN auto basic_index_range_transform() const noexcept {
     return std::views::transform([this](uintlen_t node_i) noexcept {
       return get_node_basic_index_range(node_i);
+    });
+  }
+  MJZ_CX_FN auto index_range_transform() const noexcept {
+    return std::views::transform([this](uintlen_t node_i) noexcept {
+      return get_node_index_range(node_i);
     });
   }
 
@@ -354,7 +366,7 @@ struct MJZ_maybe_trivially_relocatable basic_forest_t {
   }
 
   MJZ_CX_FN auto get_edge_of(uintlen_t from) const noexcept {
-    return get_node_basic_index_range(from).iota() |
+    return get_node_index_range(from) |
            std::views::transform([this, from](uintlen_t index) noexcept {
              return edge_id_t<version_v>{index, from, get_edge_to(index)};
            });
@@ -370,13 +382,10 @@ struct MJZ_maybe_trivially_relocatable basic_forest_t {
   }
 
   MJZ_CX_FN auto index_range() const noexcept {
-    return basic_index_range() |
-           std::views::transform(
-               [](basic_index_range_t<version_v> bir_) noexcept {
-                 return bir_.iota();
-               });
+    return basic_index_range() | index_range_transform();
   }
-  MJZ_CX_FN auto edge_range() const noexcept {
+  MJZ_CX_FN
+  auto edge_range() const noexcept {
     return node_index_range() | edge_of_transform();
   }
 
@@ -638,12 +647,13 @@ struct MJZ_maybe_trivially_relocatable basic_forest_t {
 
   MJZ_CX_FN std::vector<uintlen_t> make_from_of_edges() const noexcept {
     uintlen_t from_end = edge_count();
-    std::vector<uintlen_t> ret = std::vector<uintlen_t>(from_end,uintlen_t(-1));
+    std::vector<uintlen_t> ret =
+        std::vector<uintlen_t>(from_end, uintlen_t(-1));
     for (uintlen_t from : node_index_range() | std::views::reverse) {
       uintlen_t from_begin = begin_of_node(from);
       for (uintlen_t from_edge : std::views::iota(from_begin, from_end))
         ret[from_edge] = from;
-      from_end=from_begin;
+      from_end = from_begin;
     }
     return ret;
   }
@@ -724,6 +734,24 @@ MJZ_CX_AL_FN void append_basic_forest(traversal_result_t<version_v> &ret,
   }
 }
 
+template <version_t version_v = version_t{}>
+MJZ_CX_AL_FN pair_t<uintlen_t, uintlen_t>
+    fill_basic_forest_iter(auto &&node_it, auto &&edge_it,
+                           auto &&range_of_range, uintlen_t node_i = 0,
+                           uintlen_t edge_i = 0) noexcept {
+  for (auto &&range : range_of_range) {
+    static_cast<uintlen_t &>(*node_it) = +edge_i;
+    (void)++node_it;
+    ++node_i;
+    for (const uintlen_t elem : range) {
+      static_cast<uintlen_t &>(*edge_it) = +elem;
+      (void)++edge_it;
+      ++edge_i;
+    }
+  }
+  return {node_i, edge_i};
+}
+
 template <version_t version_v = version_t{},
           mutable_index_range_c<version_v> Rt = std::span<const uintlen_t>>
 MJZ_CX_AL_FN pair_t<uintlen_t, uintlen_t>
@@ -733,17 +761,8 @@ MJZ_CX_AL_FN pair_t<uintlen_t, uintlen_t>
   auto node_it =
       std::ranges::begin(pre_uninit_ret.nodes_index) + intlen_t(node_i);
   auto edge_it = std::ranges::begin(pre_uninit_ret.edges) + intlen_t(edge_i);
-  for (auto &&range : range_of_range) {
-    *node_it = +edge_i;
-    (void)++node_it;
-    ++node_i;
-    for (const uintlen_t elem : range) {
-      *edge_it = +elem;
-      (void)++edge_it;
-      ++edge_i;
-    }
-  }
-  return {node_i, edge_i};
+  return fill_basic_forest_iter<version_v>(node_it, edge_it, range_of_range,
+                                           node_i, edge_i);
 }
 
 template <version_t version_v = version_t{}>

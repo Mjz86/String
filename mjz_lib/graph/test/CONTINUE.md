@@ -1,4 +1,29 @@
-# CONTINUE -- next-session state ( fix branch , THE FIFTIETH SESSION PAID : THE 4d258cc FUZZ+DOC ROUND ( his three changed faces fuzzed + documented -- the s132 seat ( appended , the stream stays put ) : make_from_of_edges vs the forward oracle + the -1 init + the alias identity + the dedup_worklist_t inheritance rework through its inherited face with the pops alternating both spellings + the degenerate shapes , the seat 30 iters / 5,688 / 0 , the monolith 40-iter window 703,325 / 0 , the algo.json three new entries + the seven reworked dedup entries , the check 0 issues over 806 ) + THE LIBTEST DRIVER ( his ask : the one-command door libtest/test.cpp , HIS file verbatim + the coverage ledger -- the audit : run_all_graph_tests IS the full battery ( 18 suites incl the users ) + his main adds the fuzz ; VERIFIED on this box : battery=0 fuzz=0 exit 0 at -O0 ( the one-TU instantiation wall : -O2/-O1/-O0+g ALL OOM the 7-GB no-swap box -- the swap-backed boxes carry -O2 -g to the 162-MB binary , the author sweet spot ; the no-swap lane = the split doors ) ) )
+# CONTINUE -- next-session state ( fix branch , THE FIFTY-FIRST SESSION PAID : THE USE_LISTS CANONICALIZATION ( the 048a16a ask : event_use_lists_t = TWO FORESTS ( events_of_block -- the old event_begin IS its nodes_index no-sentinel , the old block_of_ordinal IS its make_source_of_edges , the identity ordinals as edges + re_runs_of_source -- the old row/of IS its nodes_index/edges ) , block_of_phi GONE ( = the caller s own phis_of_block . make_source_of_edges ) , make_phi_user_lists returns the FOREST of phi ids per source ; ALL the callers : the s42 + s128 seats + the ux boards re-pinned + THE ENGINES ( opt/bits.hpp both + opt/ssa_opt.hpp both -- whose own hand-rolled event_begin + block_of_phi tables died too , the upper_bound block lookup now the O(1) source-of ) -- the truncated-sweep lesson rides lessons.md ) + THE COARSE-BATCH BUILD ( the 0e3ee71 + 98efa7b rulings : 452 rows -> 23 targets over THE STABLE PCH ( import_std_ + all_macors , the lib NOT precompiled -- the whole-lib pch was the memory hog + the cascade ) + THE HEAVY CHAIN ( the big TUs serialized , -j2 never pairs two heavies ) : measured 628s / 5.5GB peak on the 7-GB box ( the monolith now chained too , the seat TUs ~2GB each -- the half-memory objective ) , the battery 16/20 + the seat chunks 4/4 ( the reds = the documented pre-session rot ) ) + THE STYLE RULING ( do not move out of opt -- the canon STYLE alignment ; the 158-entry non-canon inventory + its classes ride TODO , the campaign is its own round ) )
+
+
+## the 51st round 's tail ( the next session )
+
+- THE STYLE CAMPAIGN ( the ruling : opt stays in opt , align with the
+  canon style ) : the algo.json verdicts name 158 non-canon opt
+  entries -- the classes : hand-rolled worklists / BFS ( flow 's dinic
+  + residual , distances ' eccentricities ) , missing requires-clauses
+  ( ~20 ) , junk-contract gaps ( cut , distances , deps ) , no
+  version_v faces ( 4 ) , comment-less faces ( optimize.hpp 's
+  orderings ) , hand-rolled UF ( matching 's blossom ) . each class
+  owes its conversions + the fuzz gates .
+- THE CSR SWEEP 'S REMAINING INVENTORY : sccp_engine_t 's phi_entry
+  trio ( the n_phis+1 offsets + pred + arg rows ) , rmas 's loop_begin
+  , structure.hpp + reach.hpp 's interval_begin / interval_end pairs (
+  the dominance / DFS interval tables -- a forest-of-permutation form )
+  . the point-maps ( absorbed_of , clone_of , slot_of , succ_of ... )
+  r NOT CSR and stay .
+- THE BUILD NUMBERS for the author 's box : the one-TU door = -O2 -g1
+  ( his 9.6GB peak carried full -g ; the line tables keep the
+  backtraces at a fraction ) ; the split door = the 23-target fleet ,
+  the heavy chain owns the memory .
+- the 49th 's resurrected-door rot stands ( slotcar + all_users ,
+  wordmine / hoprace , the opt_comp agent_b trio , ux_all ) -- the
+  author 's call .
 
 
 ## the 50th round 's tail ( the next session )

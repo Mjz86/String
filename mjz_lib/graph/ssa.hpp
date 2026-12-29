@@ -31,6 +31,7 @@ SOFTWARE.
 #include "ssa_events.hpp"
 #include "ssa_linear_analysis.hpp"
 #include "ssa_live.hpp"
+#include "ssa_phi_info.hpp"
 #include "ssa_phi_placement.hpp"
 #include "ssa_rename.hpp"
 MJZ_EXPORT

@@ -97,33 +97,52 @@ static void s42_use_lists(fuzz_state_t &st) {
         }
         want_begin[un] = acc;
       }
-      if (lists.event_begin != want_begin)
-        fail("use-list-event-begin", seed);
       const uintlen_t total = want_begin[un];
-      for (uintlen_t o = 0; o < total; ++o) {
-        uintlen_t want_block = 0;
-        while (want_block + 1 < un && want_begin[want_block + 1] <= o)
-          want_block++;
-        if (lists.block_of_ordinal[o] != want_block)
-          fail("use-list-ordinal", seed);
-      }
-      // block_of_phi is keyed by the phi 's CSR edge id ( the row POSITION ,
-      // the row content is ignored by the kernel )
-      std::vector<uintlen_t> phi_begin(un + 1, 0);
+      // the canonical forest form : the events forest 's nodes_index IS
+      // the begins ( no sentinel ) , its edges the identity ordinals .
       {
-        uintlen_t acc{};
-        for (uintlen_t b = 0; b < un; ++b) {
-          phi_begin[b] = acc;
-          acc += uintlen_t(phi_rows[b].size());
-        }
-        phi_begin[un] = acc;
+        std::vector<uintlen_t> want_nodes(want_begin.begin(),
+                                          want_begin.end() - 1);
+        std::vector<uintlen_t> want_ordinals(total);
+        for (uintlen_t o = 0; o < total; ++o)
+          want_ordinals[size_t(o)] = o;
+        if (lists.events_of_block.nodes_index != want_nodes ||
+            lists.events_of_block.edges != want_ordinals)
+          fail("use-list-event-forest", seed);
       }
-      for (uintlen_t k = 0; k < phi_total; ++k) {
-        uintlen_t want_block = 0;
-        while (want_block + 1 < un && phi_begin[want_block + 1] <= k)
-          want_block++;
-        if (lists.block_of_phi[k] != want_block)
-          fail("use-list-phi-block", seed);
+      // block_of_ordinal IS the events forest 's make_source_of_edges
+      {
+        const auto got_ordinal_block =
+            lists.events_of_block.make_source_of_edges();
+        for (uintlen_t o = 0; o < total; ++o) {
+          uintlen_t want_block = 0;
+          while (want_block + 1 < un && want_begin[want_block + 1] <= o)
+            want_block++;
+          if (got_ordinal_block[size_t(o)] != want_block)
+            fail("use-list-ordinal", seed);
+        }
+      }
+      // block_of_phi IS the caller 's own phis forest 's
+      // make_source_of_edges ( the canonicalized face -- the struct no
+      // longer carries it ) , keyed by the phi 's CSR edge id
+      {
+        const auto got_phi_block = phis_f.make_source_of_edges();
+        std::vector<uintlen_t> phi_begin(un + 1, 0);
+        {
+          uintlen_t acc{};
+          for (uintlen_t b = 0; b < un; ++b) {
+            phi_begin[b] = acc;
+            acc += uintlen_t(phi_rows[b].size());
+          }
+          phi_begin[un] = acc;
+        }
+        for (uintlen_t k = 0; k < phi_total; ++k) {
+          uintlen_t want_block = 0;
+          while (want_block + 1 < un && phi_begin[want_block + 1] <= k)
+            want_block++;
+          if (got_phi_block[size_t(k)] != want_block)
+            fail("use-list-phi-block", seed);
+        }
       }
       {
         std::vector<uintlen_t> want_row(src_total + 1, 0);
@@ -135,8 +154,6 @@ static void s42_use_lists(fuzz_state_t &st) {
           }
         for (uintlen_t s = 0; s < src_total; ++s)
           want_row[s + 1] += want_row[s];
-        if (lists.re_run_row != want_row)
-          fail("use-list-rerun-row", seed);
         std::vector<uintlen_t> want_of(want_row[src_total], 0);
         std::vector<uintlen_t> fill(want_row.begin(), want_row.end() - 1);
         for (uintlen_t o = 0; o < total; ++o) {
@@ -147,8 +164,13 @@ static void s42_use_lists(fuzz_state_t &st) {
           if (s != uintlen_t(-1) && s < src_total)
             want_of[size_t(fill[s]++)] = o;
         }
-        if (lists.re_run_of != want_of)
-          fail("use-list-rerun-of", seed);
+        // the re-run forest : nodes_index IS the row ( no sentinel ) ,
+        // edges IS the of-array .
+        std::vector<uintlen_t> want_rr_nodes(want_row.begin(),
+                                             want_row.end() - 1);
+        if (lists.re_runs_of_source.nodes_index != want_rr_nodes ||
+            lists.re_runs_of_source.edges != want_of)
+          fail("use-list-rerun-forest", seed);
       }
       g_checks++;
       // the phi user lists
@@ -164,7 +186,7 @@ static void s42_use_lists(fuzz_state_t &st) {
                            (uint64_t(pe) * 668265263ull) ^ (seed * 131ull);
         return uintlen_t(h % uint64_t(src_total + 4) - 1ull);
       };
-      const auto [prow, pusers] = make_phi_user_lists<pi_version_v>(
+      const auto phi_users = make_phi_user_lists<pi_version_v>(
           preds_f, phis_f, src_total,
           [&](uintlen_t phi, edge_id_t<pi_version_v> pred_arc) noexcept {
             return operand_of(phi, pred_arc.index);
@@ -181,8 +203,6 @@ static void s42_use_lists(fuzz_state_t &st) {
           }
       for (uintlen_t s = 0; s < src_total; ++s)
         want_prow[s + 1] += want_prow[s];
-      if (prow != want_prow)
-        fail("phi-users-row", seed);
       std::vector<uintlen_t> want_pusers(want_prow[src_total], 0);
       {
         std::vector<uintlen_t> fill(want_prow.begin(), want_prow.end() - 1);
@@ -194,8 +214,15 @@ static void s42_use_lists(fuzz_state_t &st) {
                 want_pusers[size_t(fill[op]++)] = phi;
             }
       }
-      if (pusers != want_pusers)
-        fail("phi-users-of", seed);
+      // the canonical forest form : nodes_index IS the row ( no
+      // sentinel ) , edges IS the users array .
+      {
+        std::vector<uintlen_t> want_pu_nodes(want_prow.begin(),
+                                             want_prow.end() - 1);
+        if (phi_users.nodes_index != want_pu_nodes ||
+            phi_users.edges != want_pusers)
+          fail("phi-users-forest", seed);
+      }
       g_checks++;
     }
     {
