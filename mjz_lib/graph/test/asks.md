@@ -5581,3 +5581,59 @@ neg_neg + affine_collapse == 2 ) , usage_algcomp.hpp 's seat .
   rides .
 
 - THE FINAL GATES ( the batch shape ) : 118 targets build ZERO errors + ctest 113/118 green ( the five reds = the documented pre-session rot + the excluded pipeline aggregate ) .
+
+## THE FIFTIETH ROUND ( the 4d258cc ask + the libtest driver ask + the O2 notes )
+
+- THE 4d258cc ASK ( " fuzz test and cocument the changes since
+  84543521837b365169a4b17402f931a70c2802c8 " ) : PAID . the changes
+  = base.hpp 's basic_dedup_worklist_t::pop alias + csr.hpp 's
+  make_from_of_edges / make_source_of_edges pair + use_lists.hpp 's
+  dedup_worklist_t wrapper->inheritance rework ( + his optz shadow
+  rename ) . THE FUZZ : the new s132 seat ( appended , the stream
+  stays put ) -- the from-array against the FORWARD oracle + the -1
+  init discipline + the alias identity + the reworked class through
+  its inherited face with the pops alternating both spellings on the
+  same FIFO mirror + the degenerate shapes ; the seat 30 iters / 5,688
+  checks / 0 fails , the monolith 40-iter window 703,325 / 0 . THE
+  DOCS : three new algo.json entries + the seven dedup_worklist_t
+  entries re-cut for the inheritance form ( the check 0 issues over
+  806 ) + TESTS ' 50th section . THE SWEEP : no in-tree caller ever
+  rode the dead .kernel member ( the lib 's own ssa_opt +
+  ssa_linear_analysis sites + the s42/s111/s128 seats all drive the
+  public face -- the rework compiles everywhere , the monolith window
+  proves it ) .
+- THE LIBTEST DRIVER ( his words : " ill just go with this on my
+  machine ... make sure this has all the tests " ) : libtest/test.cpp
+  -- HIS FILE verbatim ( the _CRT_SECURE_NO_WARNINGS + the
+  alllib_import + the MJZ_DISABLE_ALL_WANINGS wrap + his main ) + the
+  coverage ledger in the header comment . THE AUDIT ANSWER : YES it
+  has all the tests -- run_all_graph_tests() IS the full battery ( 18
+  suites : the 16 kernel suites + the deps + scc probes + graph_user
+  + the 61-program graph_users suite ) and his main adds the fuzz (
+  the 156-seat monolith campaign , the full command line ) . WHAT
+  STAYS OUT ON PURPOSE ( the repo 's own aggregate contract ) :
+  aes_test ( the -lcrypto door , the TU stays OpenSSL-free ) ,
+  minijz/optz ( the compiler batteries , their own doors -- +2 heavy
+  template worlds ) , test_users ( the OTHER namespace , its own
+  aggregate + the 49th 's rot ledger ) , the benchmarks/showcases (
+  playground , perf , tui ) . the exit contract : 0 = battery + fuzz
+  both clean .
+- THE COMMAND SHAPE ( his line , recorded for the boxes ) : clang++
+  -std=c++2a -O2 -g -fprebuilt-module-path=build
+  -fconstexpr-steps=55555555 -march=native [ the warning list ]
+  -ferror-limit=30 -stdlib=libc++ -lstdc++ libtest/test.cpp -o
+  libtest/test.exe . THE G++ TRANSLATION ( this box ) :
+  -fconstexpr-steps is clang-only ( g++ rides
+  -fconstexpr-ops-limit ) , -ferror-limit is -fmax-errors , the
+  -stdlib faces drop ( either stdlib builds the repo ) .
+- THE MEMORY LADDER ( his " 162MB binary ... O2 was the sweet spot " +
+  this box 's measurements ) : HIS box -- the one-TU driver at -O2 -g
+  = a 162-MB binary , -O3 impossible ( the swap makes it infinitely
+  slower ) , -O2 the sweet spot . THIS box ( 7 GB , NO swap ) -- the
+  same one-TU driver : -O2 KILLED cc1plus , -O1 KILLED , -O0 -g
+  KILLED ( the earlier 85-s whole-world probe fit ONLY because its
+  main was empty -- no template instantiation ; the driver 's main
+  CALLS everything , the instantiation set is the memory ) , -O0 no-g
+  = the fit ( see lessons ) . THE MORAL : the one-TU door is the
+  swap-backed-box 's lane ( his ) ; the no-swap box wants the split
+  doors ( the cmake fleet / the per-suite targets , all green ) .

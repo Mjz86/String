@@ -358,6 +358,7 @@ SOFTWARE.
 #include "graph_fuzz/csr/s107_csr_edge_ids_family.hpp"
 #include "graph_fuzz/csr/s108_csr_predicates_family.hpp"
 #include "graph_fuzz/csr/s11_compress_nodes.hpp"
+#include "graph_fuzz/csr/s132_forest_edge_sources.hpp"
 #include "graph_fuzz/csr/s31_named_edges.hpp"
 #include "graph_fuzz/csr/s32b_inv_transform_edge_only.hpp"
 #include "graph_fuzz/csr/s32e_transform_remap.hpp"
@@ -932,6 +933,15 @@ static void fuzz_iteration(std::mt19937_64 &rng, uint64_t seed) {
   // ( the pinned boards + the filter / take_while pipelines + the
   // constexpr pins ) . appended , the stream stays put .
   s130_bijective_inv_family(st);
+  // the 50th round : the author 's 4d258cc ask ( " fuzz test and
+  // cocument the changes since 84543521837b365169a4b17402f931a70c2802c8
+  // " ) -- basic_forest_t 's make_from_of_edges / make_source_of_edges
+  // ( the reverse-walk from-array ) against the forward oracle + the
+  // dedup_worklist_t inheritance rework ( the wrapper 's kernel member
+  // GONE , the public face inherited ) + the pop () alias , the pops
+  // alternating both spellings on the same FIFO mirror . appended ,
+  // the stream stays put .
+  s132_forest_edge_sources(st);
 }
 
 } // namespace fuzz_ns

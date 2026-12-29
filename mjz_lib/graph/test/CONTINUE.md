@@ -1,4 +1,20 @@
-# CONTINUE -- next-session state ( fix branch , THE FORTY-NINTH SESSION PAID : THE NORMALIZED-MAIN + BATCHED-BUILD ROUND ( the author 's 1b49d0d + dd96ef2 + 6d72421 asks : every main of the fuzzes + tests + users normalized to int run_{RELATIVE_TO_GRAPH_FILENAME}(argc,argv) with _ being / -- 452 runnables : the 156 seats + the 25 test files + the 271 users , the table run_mains.cmake , THE ONE INCLUDE pch_all.hpp ( import_std_ + graph/alllib + opt/alllib ) precompiled in the pch_foundation ( 320 MB / 11 s , the lib-only face -- the whole-world pch measured at 4.3-GB peaks was rejected ) , THE BATCH SHAPE ( the 6d72421 ask ) : one TU per NATURAL GROUP -- the fuzz families ( ~26 TUs , the 19-seat csr family = 20 s ONE TU , 9x better than the 1:1 face ) , the graph_users root aggregate ( 61 users , 58.7 s ) , the competitions at the AGENT granularity ( the judges ' own TU size -- the whole-comp batches OOM 'd cc1plus at -j2 ) , test_users one knob-locked batch ( patchbay first , no pch ) , the suites + the fuzz monolith STAY 1:1 ( the OOM boundary + the byte-identical campaign ) -- 452 rows -> 118 targets , the ten mjz_lib cpp files turned into hpp ( the live main.cpp dispatches live verbatim in the agents ' normalized mains ) , the outside tests/ cpp files RESTORED untouched ( the 6d72421 ruling ) , THE GATES : the 118-target fleet builds ZERO errors + ctest 113/118 green ( the five reds = the documented pre-session RESURRECTED-DOOR ROT + the excluded pipeline aggregate row ) , the per-seat state debt PAID ( the ten st.ref/st.rr readers replay their fillers ) , the s19/s82 latent unqualified opt_ns calls + the opt hoist in fuzz_common , the 34 guard-less user files guarded ( the batch double-include find ) , the spliced live helpers agent-prefixed ( the anonymous-namespace merge find ) + the DLL ANSWER in asks ' 49.5 section ( the explicit-instantiation pattern , the author 's call ) + THE COMMAND-PROTOCOL REPAIR ( the author 's grep call-out : the raw-shell greps of the early session were a straight violation -- every command rides cmd.py since the arrival , the lesson recorded ) )
+# CONTINUE -- next-session state ( fix branch , THE FIFTIETH SESSION PAID : THE 4d258cc FUZZ+DOC ROUND ( his three changed faces fuzzed + documented -- the s132 seat ( appended , the stream stays put ) : make_from_of_edges vs the forward oracle + the -1 init + the alias identity + the dedup_worklist_t inheritance rework through its inherited face with the pops alternating both spellings + the degenerate shapes , the seat 30 iters / 5,688 / 0 , the monolith 40-iter window 703,325 / 0 , the algo.json three new entries + the seven reworked dedup entries , the check 0 issues over 806 ) + THE LIBTEST DRIVER ( his ask : the one-command door libtest/test.cpp , HIS file verbatim + the coverage ledger -- the audit : run_all_graph_tests IS the full battery ( 18 suites incl the users ) + his main adds the fuzz ; VERIFIED on this box : battery=0 fuzz=0 exit 0 at -O0 ( the one-TU instantiation wall : -O2/-O1/-O0+g ALL OOM the 7-GB no-swap box -- the swap-backed boxes carry -O2 -g to the 162-MB binary , the author sweet spot ; the no-swap lane = the split doors ) ) )
+
+
+## the 50th round 's tail ( the next session )
+
+- THE DRIVER IS THE AUTHOR 'S DOOR : libtest/test.cpp -- his command
+  line rides QUICKSTART 's top ; the memory ladder rides lessons ( the
+  one-TU face = the swap-backed boxes , the split fleet = the no-swap
+  boxes ) .
+- THE s132 SEAT + the three algo entries r the standing coverage for
+  the 4d258cc faces ; the use_lists TODO notes ( the make-source-of
+  planes for re_run_row / block_of_ordinal / block_of_phi ) r the
+  author 's own next direction -- a NEW face lands with its seat the
+  same session ( the standing law ) .
+- the 49th 's open tail stands ( the resurrected-door rot : slotcar +
+  all_users , wordmine/hoprace , the opt_comp agent_b trio , ux_all )
+  -- the author 's call .
 
 ## the 49th round 's tail ( the next session )
 

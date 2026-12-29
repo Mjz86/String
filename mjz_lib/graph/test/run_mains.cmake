@@ -34,6 +34,7 @@ set(MJZ_RUN_MAINS
   test/graph_fuzz/csr/s107_csr_edge_ids_family.hpp
   test/graph_fuzz/csr/s108_csr_predicates_family.hpp
   test/graph_fuzz/csr/s11_compress_nodes.hpp
+  test/graph_fuzz/csr/s132_forest_edge_sources.hpp
   test/graph_fuzz/csr/s31_named_edges.hpp
   test/graph_fuzz/csr/s32b_inv_transform_edge_only.hpp
   test/graph_fuzz/csr/s32e_transform_remap.hpp

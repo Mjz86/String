@@ -1,3 +1,28 @@
+## THE 50TH ROUND -- THE 4d258cc ASK ( fuzz + document the changes since 8454352 )
+
+the author 's three changed faces , each with its own differential
+( the seat : graph_fuzz/csr/s132_forest_edge_sources.hpp , appended ,
+the stream stays put -- the monolith 40-iter window 703,325 / 0 ) :
+
+- basic_forest_t::make_from_of_edges -- the reverse-walk from-array
+  vs the FORWARD oracle ( each node 's row range stamped in node
+  order ) + the -1 init discipline ( a well-formed forest owns every
+  edge exactly once , no -1 survivor ) ;
+- basic_forest_t::make_source_of_edges -- the alias identity , bit
+  for bit , on every board ;
+- the dedup_worklist_t INHERITANCE rework ( the wrapper 's .kernel
+  member GONE , the public face inherited from
+  basic_dedup_worklist_t ) + the new pop () alias : the class driven
+  through its inherited face on the FIFO mirror , the pops alternating
+  pop () / pop_next () -- both spellings one law ;
+- the degenerate shapes on the same lambdas : the empty forest , the
+  lone node , the no-edge board , the trailing-empty-rows board .
+the per-file door : ctest -R test_graph_fuzz_csr_s132 ( 30 iters /
+5,688 checks / 0 fails at seed 171717 ) . the algo.json side : three
+new entries ( make_from_of_edges , make_source_of_edges , pop ) + the
+seven dedup_worklist_t entries re-cut for the inheritance form , the
+check 0 issues over 806 entries .
+
 ## THE 49TH ROUND -- THE NORMALIZED-MAIN DOORS ( the 1b49d0d ask )
 
 every runnable file under mjz_lib/graph/ now carries its own binary

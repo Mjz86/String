@@ -3335,13 +3335,13 @@
    "origin": "fix",
    "style": "canon",
    "task": "Sizes and zero-initializes the shared dedup FIFO over a fixed id space — the constructor every sparse fixpoint engine's worklist rides.",
-   "summary": "Aggregate-initializes the kernel with .data = std::vector<uintlen_t>(index_count, 0) — the single zeroed allocation serves as both the pending-flag array (low bit of word k) and the ring store (payload id<<1 in recycled slots).",
+   "summary": "THE INHERITANCE FORM : the class derives basic_dedup_worklist_t<version_v, std::vector<uintlen_t>> directly ( no wrapper member ) -- the ctor delegates to the base with .data = std::vector<uintlen_t>(index_count, 0), the same single zeroed allocation ( the pending-flag array low-bit + the ring store payload<<1 in recycled slots ).",
    "contract": "Input: index_count = the id space AND the ring capacity — every pushed id must be < index_count, so the pending count never overflows the ring. Output: empty queue, all flags clear, max_size() == index_count, exactly one allocation.",
    "complexity": "O(index_count) time and space in all cases — one zeroing vector allocation.",
-   "method": "One aggregate init; the kernel (basic_dedup_worklist_t, base.hpp) interprets word k's low bit as id k's pending flag and the shifted payload as the ring entry occupying slot k — one store where the two-vector form paid two.",
-   "weaknesses": "Ids >= index_count are unchecked UB in release builds; the full id space is allocated up front — sparse universes pay the dense price.",
+   "method": "Direct base delegation: basic_dedup_worklist_t{.data = vector(index_count,0)} -- every public face ( push/pop/pop_next/has_next/is_empty/size/max_size + the at_/ring_ accessors ) arrives BY INHERITANCE now, no forwarding bodies.",
+   "weaknesses": "Ids >= index_count are unchecked UB in release; the full id space is allocated up front; THE API BREAK : the retired wrapper form s .kernel member access no longer compiles ( no in-tree caller rode it -- the sweep verified ).",
    "strengths": "One allocation where the flags-plus-ring layout pays two; explicit ctor blocks implicit size conversions; the zero-init contract is banner-documented.",
-   "verified": "s42 s128"
+   "verified": "s42 s128 s132"
   },
   {
    "name": "dedup_worklist_t::push(index)",
@@ -3354,11 +3354,11 @@
    "group": 1,
    "origin": "fix",
    "style": "canon — documented forwarder",
-   "task": "Enqueues an id unless already pending — the dedup gate of every worklist-driven engine.",
-   "summary": "Forwards to kernel.push; the return says whether the id was newly queued (false = already pending); the caller's own guards stay at the call site per the inline comment.",
+   "task": "Queue an id if not already pending ( the dedup FIFO the sparse fixpoint engines ride ) -- the inherited spelling on dedup_worklist_t.",
+   "summary": "The inherited basic_dedup_worklist_t face ( no dedup_worklist_t body -- the wrapper form is retired ) . The semantics are the base s own ( see basic_dedup_worklist_t::push(index) ).",
    "contract": "Input: index < index_count (out of range is the caller's UB). Output: true = newly queued, false = was already pending; a pending id is never duplicated; no error state exists.",
    "complexity": "O(1) always — one flag-bit test plus one ring slot write.",
-   "method": "Forwarder; the kernel checks the flag bit, enqueues into the next ring slot (payload id<<1, flag bit preserved), then sets the flag.",
+   "method": "Inherited from basic_dedup_worklist_t -- no dedup_worklist_t body anymore.",
    "weaknesses": "No bound check in the wrapper — range discipline is the caller's.",
    "strengths": "The return makes duplicate suppression observable; the contract is documented inline at the point of use.",
    "verified": "s42"
@@ -3375,10 +3375,10 @@
    "origin": "fix",
    "style": "canon",
    "task": "Pending-work probe — the loop condition of every drain loop.",
-   "summary": "Forwards to kernel.has_next() — true iff the ring holds pending ids (size() != 0).",
+   "summary": "The inherited basic_dedup_worklist_t face ( no dedup_worklist_t body -- the wrapper form is retired ) . The semantics are the base s own ( see basic_dedup_worklist_t::$m ).",
    "contract": "Pure read. Output: true = at least one pending id; no state change.",
    "complexity": "O(1) always.",
-   "method": "Forwarder to !!ring-occupancy.",
+   "method": "Inherited from basic_dedup_worklist_t -- no dedup_worklist_t body anymore.",
    "weaknesses": "none material.",
    "strengths": "One-word loop guard, pairs with pop_next.",
    "verified": "s42"
@@ -3395,10 +3395,10 @@
    "origin": "fix",
    "style": "canon",
    "task": "Drained test — the termination check of a full drain.",
-   "summary": "Forwards to kernel.is_empty() — !size(), the negation of has_next().",
+   "summary": "The inherited basic_dedup_worklist_t face ( no dedup_worklist_t body -- the wrapper form is retired ) . The semantics are the base s own ( see basic_dedup_worklist_t::$m ).",
    "contract": "Pure read. Output: true iff no id is pending.",
    "complexity": "O(1) always.",
-   "method": "Forwarder to !ring-occupancy.",
+   "method": "Inherited from basic_dedup_worklist_t -- no dedup_worklist_t body anymore.",
    "weaknesses": "none material.",
    "strengths": "The exact complement of has_next — one mental pair.",
    "verified": "s42"
@@ -3415,10 +3415,10 @@
    "origin": "fix",
    "style": "canon",
    "task": "Pending-count query — progress accounting for a drain.",
-   "summary": "Forwards to kernel.size() — the ring occupancy, which equals the pending-flag count by invariant.",
+   "summary": "The inherited basic_dedup_worklist_t face ( no dedup_worklist_t body -- the wrapper form is retired ) . The semantics are the base s own ( see basic_dedup_worklist_t::$m ).",
    "contract": "Pure read. Output: the number of ids currently pending (never exceeds max_size()).",
    "complexity": "O(1) always.",
-   "method": "Forwarder to the ring's head/tail difference.",
+   "method": "Inherited from basic_dedup_worklist_t -- no dedup_worklist_t body anymore.",
    "weaknesses": "none material.",
    "strengths": "Occupancy == flag-population invariant comes free from the single-store layout.",
    "verified": "s42"
@@ -3435,10 +3435,10 @@
    "origin": "fix",
    "style": "canon",
    "task": "Capacity query — the construction-time id space, for callers checking bounds or sizing.",
-   "summary": "Forwards to kernel.max_size() — std::ranges::size(data), the index_count handed to the ctor.",
+   "summary": "The inherited basic_dedup_worklist_t face ( no dedup_worklist_t body -- the wrapper form is retired ) . The semantics are the base s own ( see basic_dedup_worklist_t::$m ).",
    "contract": "Pure read. Output: the fixed id space; every valid id is < max_size().",
    "complexity": "O(1) always.",
-   "method": "Forwarder to the store's range size.",
+   "method": "Inherited from basic_dedup_worklist_t -- no dedup_worklist_t body anymore.",
    "weaknesses": "none material.",
    "strengths": "The one call that restates the whole bound contract.",
    "verified": "s42"
@@ -3455,10 +3455,10 @@
    "origin": "fix",
    "style": "canon",
    "task": "Drains the oldest pending id — the workhorse pop of the FIFO discipline.",
-   "summary": "Forwards to kernel.pop_next; the flag clears BEFORE the pop returns, so re-pushing the popped id inside the drain re-queues it for a later round — exactly the fixpoint engines' discipline (inline comment).",
+   "summary": "The inherited basic_dedup_worklist_t face ( no dedup_worklist_t body -- the wrapper form is retired ) . The semantics are the base s own ( see basic_dedup_worklist_t::$m ).",
    "contract": "Input: requires has_next() (the kernel's asserts guard debug builds; an empty pop is UB in release). Output: the oldest pending id with its flag cleared and its ring slot recyclable — a later payload write to the slot is an overwrite of the stale entry.",
    "complexity": "O(1) always — one ring dequeue, one bit clear.",
-   "method": "Kernel dequeues the head slot, returns payload >> 1, clears the id's flag bit; the ring wraps forever with recycled slots overwritten on reuse.",
+   "method": "Inherited from basic_dedup_worklist_t -- no dedup_worklist_t body anymore.",
    "weaknesses": "Empty-pop is unchecked UB in release; FIFO across re-pushes — a re-pushed id goes to the back, not the front.",
    "strengths": "Clear-before-return gives the re-queue semantics the sparse engines need, documented at the point of use.",
    "verified": "s42"
@@ -16470,6 +16470,60 @@
    "method": "A single edge_range walk with the inline classification (the multi-succ / multi-pred / many-valid gates evaluated per edge, the phi-less short-circuit first), then the census double walk.",
    "weaknesses": "The callback re-receives phis_of_block per edge (a by-value span-carrying forest — cheap but odd); the classification duplicates the definitional gate the s124/s131 mirrors restate (the contract rides the callbacks, not a returned table).",
    "strengths": "The one true edge shape (destroy_ssa rides it — no drift between the two faces); the phi-less edges identify the no-copy edges for free; no allocation, fully callback-driven."
+  },
+  {
+   "name": "basic_forest_t::make_from_of_edges()",
+   "aka": "basic_forest_t::make_from_of_edges",
+   "signature": "`basic_forest_t::make_from_of_edges() const noexcept`",
+   "file": "csr.hpp",
+   "lines": [
+    639
+   ],
+   "origin": "fix",
+   "style": "canon",
+   "task": "Build the from-array of a CSR forest: for every flat edge index, the node whose row owns it ( the flat companion of get_edge_from , one array for the whole forest ).",
+   "summary": "Returns a vector<uintlen_t> of edge_count() entries: entry e = the source node of edge e. Walks the nodes in REVERSE ( from_end starts at edge_count() and shrinks to each node s begin_of_node ), stamping every edge in [begin,from_end) with the node. Unwritten entries would keep the -1 init ( a well-formed forest owns every edge exactly once ).",
+   "contract": "Requires a well-formed forest ( nodes_index non-decreasing , sizes agree -- the invariant() face ). Output: edge_count() words , every edge e owned by exactly one node gets that node , no -1 survivor on well-formed input; the alias face make_source_of_edges() returns the identical array.",
+   "complexity": "O(N+E) best=average=worst -- one pass over the nodes + one write per edge ( the vector alloc is the only variable cost ).",
+   "method": "Reverse-row stamping: iterate nodes last-to-first keeping a shrinking from_end cursor; each node s row is [begin_of_node(n), from_end) before the cursor moves -- no per-edge from-scan, no sentinels.",
+   "weaknesses": "The -1 init is the only junk signal and only on MALFORMED forests ( overlapping/unsized rows ) -- the face is a clean-rows contract kernel; allocates the whole array ( no caller storage variant yet ).",
+   "strengths": "The flat from-map for one-shot walks over all edges ( the TODO in use_lists.hpp : re_run_row / block_of_ordinal planes want exactly this ); the reverse walk is branch-light and cache-friendly ( descending contiguous writes )."
+  },
+  {
+   "name": "basic_forest_t::make_source_of_edges()",
+   "aka": "basic_forest_t::make_source_of_edges",
+   "signature": "`basic_forest_t::make_source_of_edges() const noexcept`",
+   "file": "csr.hpp",
+   "lines": [
+    650
+   ],
+   "origin": "fix",
+   "style": "canon",
+   "task": "The named alias of make_from_of_edges : the source-node array of every flat edge index , under the source spelling the ssa event planes use .",
+   "summary": "Returns make_from_of_edges() verbatim -- the same edge_count()-word array, entry e = the node owning edge e. Pure forwarding alias, no separate body.",
+   "contract": "Identical to make_from_of_edges ( the well-formed-forest clean-rows contract ); the two faces answer bit-identical arrays ( the s132 seat pins the alias identity on every board ).",
+   "complexity": "O(N+E) -- the forwarded body ( plus one call ).",
+   "method": "Direct forwarding to make_from_of_edges().",
+   "weaknesses": "An alias , not a separate implementation -- a future semantic split would need its own body; the name pair ( from / source ) is a discoverability cost.",
+   "strengths": "The source-of spelling reads naturally at the ssa event call sites ( the use_lists TODO notes : events_of_block.make_source_of_edges ); zero cost."
+  },
+  {
+   "name": "basic_dedup_worklist_t::pop()",
+   "aka": "basic_dedup_worklist_t::pop",
+   "signature": "`basic_dedup_worklist_t::pop() noexcept`",
+   "file": "base.hpp",
+   "lines": [
+    380
+   ],
+   "origin": "fix",
+   "style": "canon",
+   "task": "The short alias of pop_next : the one-word FIFO dequeue spelling the generic queue call sites want .",
+   "summary": "Returns pop_next() verbatim -- the oldest pending id, its flag cleared before the return ( a mid-drain re-push re-queues ). Pure forwarding alias.",
+   "contract": "Identical to pop_next(): requires non-empty ( the empty pop is assert-guarded debug / the -1 OOB release read ), the consistent flag/payload pairing.",
+   "complexity": "O(1) -- the forwarded body.",
+   "method": "Direct forwarding to pop_next().",
+   "weaknesses": "An alias only -- the empty-pop hazard is pop_next s own ( assert in debug , at_(-1) in release ); the short name can shadow-read as a stack pop ( it is FIFO ).",
+   "strengths": "The queue spelling at the worklist call sites ( the s132 seat drives the alias + the long form through the SAME FIFO mirror -- both spellings one law )."
   }
  ]
 }

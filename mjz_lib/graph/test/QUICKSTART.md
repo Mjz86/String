@@ -1,3 +1,20 @@
+## THE ONE-COMMAND TEST DOOR ( the author 's own driver , the 50th session )
+
+libtest/test.cpp -- the whole battery ( 18 suites , the kernel tests
++ the probes + the users ) + the full fuzz campaign ( the 156-seat
+monolith , --iters/--seconds/--seed/--quiet the command line , the
+debug + bounds lanes ON ) in ONE TU , ONE command :
+
+  clang++ -std=c++2a -O2 -g -fconstexpr-steps=55555555 -march=native     -Wall -Wextra [ ...the warning list... ] -ferror-limit=30     -stdlib=libc++ -lstdc++ libtest/test.cpp -o libtest/test.exe
+
+( the g++ spell : -fconstexpr-ops-limit , -fmax-errors , no -stdlib
+faces . the memory note : the one-TU face instantiates the whole lib
+-- the swap-backed boxes carry it ( the author 's -O2 = a 162-MB
+binary ) , the small no-swap boxes want -O0 or the SPLIT doors -- the
+cmake fleet : cmake -S mjz_lib/graph/test -B mjz_lib/graph/test/build
+&& cmake --build ... -j2 && ctest --test-dir ... ) .
+the exit contract : 0 = the battery + the fuzz both clean .
+
 # QUICKSTART -- the graph lib in 40 lines ( the eight-user round 's #1 ask )
 
 the lib is header-only C++20 : ` g++ -std=c++2a -I <repo>/mjz_lib your.cpp ` .
