@@ -25,8 +25,9 @@ SOFTWARE.
 #define MJZ_SRC_OPT_ssa_opt_FILE_
 #include "../search.hpp"
 #include "../ssa.hpp"
+#include "../ssa_events.hpp"
 #include "../ssa_phi_info.hpp"
-#include "use_lists.hpp"
+#include "base.hpp"
 
 MJZ_EXPORT
 //
@@ -181,24 +182,21 @@ MJZ_CX_FN void run_constant_propagation(
     return value[source];
   };
 
-  // the use list engine ( the old round robin sweeps revisited every
-  // executable block per round — quadratic on value chains ) : a source 's
-  // value moving re runs exactly its reader events , the phis that carry
-  // it as an operand , and the branch of its defining block ( the
-  // documented model : the branch condition is one of its own block 's
-  // sources ) . the lattice and the equations are unchanged , so the
+  // the events-of-identity engine ( the old round robin sweeps revisited
+  // every executable block per round — quadratic on value chains ) : a
+  // source 's value moving re runs exactly its reader events , the phis
+  // that carry it as an operand , and the branch of its defining block (
+  // the documented model : the branch condition is one of its own block
+  // 's sources ) . the lattice and the equations are unchanged , so the
   // least fixpoint — and the answer — is identical . the shared tables
-  // come from the use list kernel ( use_lists.hpp ) , the re run rows
-  // keyed by the read source ; the event ' s own slot table ( the const
-  // prop branch query path ) stays local .
-  const auto lists = make_event_use_lists<version_v>(
-      phis_of_block, events_of_block, total_source_count,
+  // come from ssa_events.hpp : the block-to-i-to-block mapping + the
+  // events-of-identity rows keyed by the read source ; the event ' s own
+  // slot table ( the const prop branch query path ) stays local .
+  const auto events_of_block_mapping =
+      make_block_to_events_to_block_mapping<version_v>(events_of_block);
+  const auto re_runs_of_read = make_events_of_identity<version_v>(
+      events_of_block_mapping, total_source_count,
       std::forward<decltype(read_source_of_event)>(read_source_of_event));
-  // the helper 's own seat is the NORMAL edge argument ( use_lists.hpp
-  // walks the pred rows only -- the pred-side arc is the whole identity
-  // available there at O ( 1 ) , the b6ea8ec ruling ) ; the BI arc for
-  // the family seat is derived here , O ( 1 ) -- the kernel owns the
-  // bijection + the inverse .
   // THE GRAPH-LEVEL FACE ( ssa_phi_info.hpp ) : the phi arrives as its
   // edge_id_t -- the adapter mints this engine 's BI arc ( the pred side
   // + the derived succ side ) exactly as before .
@@ -214,9 +212,9 @@ MJZ_CX_FN void run_constant_propagation(
   // walks are O ( N+E ) , never per query ) : block_of_ordinal IS the
   // events forest 's make_source_of_edges , block_of_phi IS the
   // caller 's own phis forest 's ( the struct no longer carries it ) .
-  const auto block_of_ordinal_ = lists.events_of_block.make_source_of_edges();
+  const auto block_of_ordinal_ = events_of_block_mapping.make_source_of_edges();
   const auto block_of_phi_ = phis_of_block.make_source_of_edges();
-  const uintlen_t total_event_count = lists.events_of_block.edge_count();
+  const uintlen_t total_event_count = events_of_block_mapping.edge_count();
   std::vector<uintlen_t> source_of_ordinal(total_event_count, 0);
   {
     uintlen_t ordinal{};
@@ -237,7 +235,7 @@ MJZ_CX_FN void run_constant_propagation(
 
   // the three queues : blocks to run ( events + branch ) , sources whose
   // value moved , phis to re meet — the dedup worklist kernel owns each
-  // ( use_lists.hpp ) , the engine guards stay at the call sites .
+  // ( ssa_events.hpp ) , the engine guards stay at the call sites .
   dedup_worklist_t<version_v> block_work{node_count};
   dedup_worklist_t<version_v> value_work{total_source_count};
   dedup_worklist_t<version_v> phi_work{phi_count};
@@ -251,7 +249,7 @@ MJZ_CX_FN void run_constant_propagation(
     if (!block_exec[block])
       return;
     const uintlen_t event_index =
-        ordinal - lists.events_of_block.begin_of_node(block);
+        ordinal - events_of_block_mapping.begin_of_node(block);
     const uintlen_t read_source = read_source_of_event(+block, +event_index);
     const const_prop_value_t read_value = (read_source == uintlen_t(-1))
                                               ? const_prop_value_t{}
@@ -315,7 +313,11 @@ MJZ_CX_FN void run_constant_propagation(
     }
   };
   auto run_block = [&](uintlen_t block) noexcept {
-    for (uintlen_t ordinal : lists.events_of_block.get_toes_of(block))
+    // the mapping 's row CONTENTS r the block ids ( not the ordinals the
+    // old identity forest carried ) -- the ordinals of a block 's events
+    // r the row 's POSITIONS , the get_node_index_range walk .
+    for (uintlen_t ordinal :
+         events_of_block_mapping.get_node_index_range(block))
       run_event(ordinal);
     run_branch(block);
   };
@@ -330,7 +332,7 @@ MJZ_CX_FN void run_constant_propagation(
       run_block(block_work.pop_next());
     } else if (value_work.has_next()) {
       const uintlen_t source = value_work.pop_next();
-      for (uintlen_t ordinal : lists.re_runs_of_source.get_toes_of(source))
+      for (uintlen_t ordinal : re_runs_of_read.get_toes_of(source))
         run_event(ordinal);
       for (uintlen_t phi : phi_users.get_toes_of(source))
         phi_work.push(phi);

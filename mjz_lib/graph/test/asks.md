@@ -5887,3 +5887,85 @@ the const one was the one refusing . the general lesson for the lib
 for a nest -- bind ranges with auto&& and let the elements carry
 their own constness .
 
+## THE FIFTY-THIRD ROUND ( the 66ac501 landing + the a0ca7fe ask : the use_lists retirement , the identity faces , the fallout )
+
+- THE ARRIVAL : 66ac501 = my 52nd delivery landed by the author 's
+  copy-merge + HIS OWN REWORK on top -- use_lists.hpp DELETED ( -144 )
+  , ssa_events.hpp +50 ( the two new faces ) , ssa_phi_info.hpp -11 (
+  my verbose comment block retired -- the minimal-comments rule , his
+  own blade ) , csr.hpp +4 ( edge_index_range ) , a uvec formatting
+  nit . a0ca7fe = the rationale : " i replaced many of them with non
+  useless things , like why store i-to-i mapping , at least
+  block-to-i-to-block is not trivial and was necceary in an step ,
+  and make_events_of_identity is better than user list even tho they
+  r isomoprphic , becuz identity to expression map is essential in
+  code deduplication " .
+- THE NEW FACES ( ssa_events.hpp ) : make_block_to_events_to_block_
+  mapping ( events_of_block ) -- the rows over blocks whose edges r
+  the BLOCK IDS ( the i-to-i identity ordinals were the useless
+  thing : the same memory now answers get_edge_to ( ordinal ) = the
+  owning block at O ( 1 ) , the in-block index the remainder ) ;
+  make_events_of_identity ( mapping , total_identity_count ,
+  identity_of_event ) -- the per-identity ordinal rows , the inverse
+  under a caller-chosen identity key ( the expression-id table the
+  code-dedup passes want ) . the two together REPLACE the retired
+  event_use_lists_t pair .
+- THE FALLOUT FIXED ( the author 's tree did NOT compile -- the
+  author-drafts trap , the build gate paid ) : ( 1 ) THE dedup
+  ALIAS -- use_lists.hpp : 52 carried THE using dedup_worklist_t =
+  dedup_queue_worklist_t the whole opt family rides ; the deletion
+  killed the name everywhere ( 28 errors through alllib , every
+  sparse engine + six opt headers ) . THE FIX : the alias moved to
+  base.hpp ( the kernel 's own home , namespace opt_ns opened there )
+  -- the s128v seat comment + the worklist algo entries already said
+  base.hpp . ( 2 ) THE ENGINES re-pointed : bits.hpp both engines +
+  ssa_opt.hpp now build the mapping + the identity inverse directly (
+  the read-key engine 1 , the write-key engine 2 , the read-key
+  const-prop engine ) , block_of_ordinal_ = the mapping 's own
+  make_source_of_edges , the drains ride re_runs_of_read / _write .
+  ( 3 ) THE STANDALONE-INCLUDE DEBT : bits.hpp / ssa_opt.hpp got
+  base.hpp explicitly ( the dedup name reached them only through
+  include ORDER before -- the standalone probe caught it ) ;
+  constraints / layoutb / lcm too ( they rode the dead include for
+  the worklist ) . ( 4 ) the six dead includes dropped ( route /
+  mark / constraints / ipa / layoutb / lcm + the alllib has_include
+  guard ) . ( 5 ) THE SEATS : s128w RE-CUT to the new pair ( the
+  brute mirrors + the O ( 1 ) query path + the degenerate ) , s133
+  EXTENDED with the s133e round ( the block-id edges + the
+  get_edge_to round trip + the duplicated-identity + the junk skips
+  ) , the s42 seat RETIRED ( emptied per the empty-not-remove rule ,
+  the graph_fuzz call + the run_mains row dropped ) . ( 6 ) the ux
+  demos re-pinned ( usage_opt_memory 's two blocks + the doc banner ,
+  usage_version_v_plain 's include + the worklist demo comment ,
+  usage_liftcab 's comment ) .
+- THE GATES : the standalone engine include probe RC=0 ( the
+  fe3b265 discipline ) , the s132 seat probe 0 errors through
+  alllib , the monolith -fsyntax-only 0 errors , the seat probes
+  s133 40/440/0 + s128 30/4324/0 , the fleet build + the ctest
+  battery ( the four documented pre-session rot reds the expected
+  shape ) , algo-check 0 issues over 814 entries ( the stale
+  make_event_use_lists deleted , the three new entries :
+  make_block_to_events_to_block_mapping + make_events_of_identity +
+  basic_forest_t::edge_index_range ) .
+- THE ROW-CONTENT-vs-POSITION FIND ( the first fleet gate caught it
+  -- the s126 + s68b seats red , the monolith 55 fails on the
+  citable seed , one assertion crash ) : run_constant_propagation
+  's run_block walked the mapping 's row CONTENTS as ordinals (
+  the old identity forest 's get_toes_of ( block ) WAS the ordinal
+  row -- the new mapping 's row contents r the BLOCK IDS ) , so
+  the engine ran the wrong events k times + derived a bogus
+  in-block index ( the OOB crash ) . THE FIX : the ordinals of a
+  block 's events r the row 's POSITIONS -- the
+  get_node_index_range ( block ) walk . the audit : the ONLY
+  content-walk of the mapping in the engines ( every other use is
+  positional -- make_source_of_edges + begin_of_node +
+  edge_count ) , the bits engines never walked the contents . the
+  monolith re-run : 0 fails on the failing seed + the four-seed
+  sweep clean .
+- THE NOTE ON THE SEMANTIC SHIFT the engines ride : the OLD
+  re_runs_of_source keyed the reader rows by the READ source ( the
+  use-list concept ) ; the NEW re_runs_of_read IS the same table
+  under the identity name -- the isomorphism the author named . the
+  engines ' equations r unchanged , the drains identical , the gates
+  green .
+

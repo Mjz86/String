@@ -26,7 +26,7 @@ SOFTWARE.
 #define MJZ_SRC_OPT_constraints_FILE_
 #include "../csr.hpp"
 #include "../scc.hpp"
-#include "use_lists.hpp"
+#include "base.hpp"
 
 MJZ_EXPORT
 //

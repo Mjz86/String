@@ -1,3 +1,32 @@
+## THE 53RD ROUND -- THE a0ca7fe REWORK ( the use_lists retirement + the identity faces )
+
+the author 's rework landed + re-pinned ( the s133 seat EXTENDED + the
+s128w seat RE-CUT + the s42 seat RETIRED , the stream shifts by the
+rework 's own shape -- the retired kernel 's checks r gone , the new
+faces ' checks r in ) :
+
+- make_block_to_events_to_block_mapping : the rows over blocks whose
+  edges r the BLOCK IDS ( not the identity ordinals -- the useless
+  i-to-i mapping , his words ) -- pinned in s133e ( the new-components
+  seat ) vs the brute mirror : the no-sentinel begins , the block-id
+  edges , make_source_of_edges == the same table , + THE O ( 1 ) QUERY
+  PATH ( get_edge_to ( ordinal ) IS the owning block , the in-block
+  index the remainder -- the round trip over every event ) ;
+- make_events_of_identity : the per-identity ordinal rows ( the
+  identity-to-expression table , the code-dedup essential ) -- pinned
+  in s133e vs the brute bucket walk ( a duplicated identity lists BOTH
+  ordinals , the -1 junk skips , the identity key queried once per
+  event in stream order ) + in s128w vs the brute mirrors ( the
+  engines ' own board shape , the junk faces -1 + past-the-end ) ;
+- the s128w RE-CUT : the old make_event_use_lists block replaced by
+  the new pair ( the mapping + the identity inverse ) , the same
+  degenerate ( the no-event board ) ;
+- the s42 seat RETIRED ( the use_lists kernel is gone -- the file
+  emptied per the empty-not-remove rule , its graph_fuzz call + its
+  run_mains row dropped ) ;
+- the seat probes : s133 40 iters / 440 checks / 0 fails , s128 30
+  iters / 4324 checks / 0 fails .
+
 ## THE 52ND ROUND -- THE NEW COMPONENTS ( the db354de ask )
 
 the ssa_events family + make_phi_user_of_source , each with its own

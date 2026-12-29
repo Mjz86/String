@@ -125,11 +125,6 @@ SOFTWARE.
 //     unreducible iff v is a DFS ancestor of u AND v does not dominate
 //     u ) , the interval vs chain cross checks , and the DSU union ==
 //     the transitive closure of the unreducible edges ;
-//   - the use lists round ( s42 ) : make_event_use_lists and
-//     make_phi_user_lists vs the brute CSR — the event ordinals , the
-//     block_of_phi map keyed by the phi 's CSR edge id , the re-run rows
-//     with the -1 / out-of-range guards , the phi user rows with the
-//     duplicated operands ;
 //   - the debug remap round ( s43 ) : remap_source_ids and
 //     remap_debug_source_refs vs the brute bookkeeping ;
 //   - the coloring round ( s44 ) : color_graph_greedy_by_order vs the
@@ -498,7 +493,6 @@ SOFTWARE.
 #include "graph_fuzz/ssa_opt/s36f_merge_self_loop_veto.hpp"
 #include "graph_fuzz/uint/s13_wide_division.hpp"
 #include "graph_fuzz/uint/s24_fixed_dynamic_width.hpp"
-#include "graph_fuzz/use_lists/s42_use_lists.hpp"
 #include "ssa_pipeline.hpp"
 
 namespace mjz::graph_ns::test_ns {
@@ -587,7 +581,6 @@ static void fuzz_iteration(std::mt19937_64 &rng, uint64_t seed) {
   s39_breadth_first(st);
   s40_depth_first_intervals(st);
   s41_unreducibles(st);
-  s42_use_lists(st);
   s43_debug_remap(st);
   s44_coloring_round(st);
   s93_timeline_packed(st);

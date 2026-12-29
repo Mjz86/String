@@ -41,7 +41,13 @@ SOFTWARE.
 //   ( d ) make_phi_user_of_source ( ssa_phi_info.hpp ) : the phi user forest
 //       per source ( the phi ids , a duplicated operand lists the phi twice
 //       , the junk operands skip by the inv kernel 's own guard ) vs the
-//       brute threefold walk .
+//       brute threefold walk ;
+//   ( e ) the a0ca7fe rework : make_block_to_events_to_block_mapping ( the
+//       rows over blocks whose edges r the BLOCK IDS -- get_edge_to (
+//       ordinal ) answers the owning block at O ( 1 ) , the i-to-i identity
+//       edges r the useless thing they replaced ) + make_events_of_identity
+//       ( the per-identity ordinal rows , the identity-to-expression table
+//       the code-dedup passes want ) vs the brute mirrors .
 // the degenerate shapes ride the same lambdas : the no-block board , the
 // no-event board , the all-junk-source board , the no-phi board .
 // appended , the stream stays put .
@@ -310,6 +316,69 @@ static void s133_ssa_events_phi_info(fuzz_state_t &st) {
       }
       if (got.nodes_index != want_nodes || got.edges != want_edges)
         fail("s133-phi-users", seed);
+      g_checks++;
+    }
+    // ( s133e ) the block-to-i-to-block mapping + the events-of-identity
+    // inverse ( the author 's a0ca7fe rework : the identity ordinals r
+    // the USELESS i-to-i mapping -- the block ids as edges answer
+    // get_edge_to ( ordinal ) = the owning block at O ( 1 ) -- and the
+    // per-identity rows r the events_of_identity face , the code-dedup
+    // identity-to-expression table ) vs the brute mirrors .
+    {
+      // the identity key : the event 's own var ( a duplicated identity
+      // = two events of the same var -- the inverse lists BOTH ) , the
+      // noop events ride the -1 junk face .
+      auto identity_of = [&](const s133_ev_t &ev) noexcept -> uintlen_t {
+        if (ev.reads || ev.writes)
+          return ev.var;
+        return uintlen_t(-1);
+      };
+      const auto mapping =
+          make_block_to_events_to_block_mapping<pi_version_v>(events);
+      const auto ident_lists = make_events_of_identity<pi_version_v>(
+          mapping, var_total,
+          [&](uintlen_t b, uintlen_t e) noexcept -> uintlen_t {
+            return identity_of(events[b][e]);
+          });
+      // the brute : the mapping 's rows ( the no-sentinel begins , the
+      // edges r the BLOCK IDS ) + the per-identity ordinal rows .
+      std::vector<uintlen_t> want_nodes(nb, 0);
+      std::vector<uintlen_t> want_edges{};
+      for (uintlen_t b = 0; b < nb; ++b) {
+        want_nodes[size_t(b)] = uintlen_t(want_edges.size());
+        for (uintlen_t e = 0; e < events[b].size(); ++e)
+          want_edges.push_back(b);
+      }
+      std::vector<std::vector<uintlen_t>> bucket(var_total);
+      {
+        uintlen_t ordinal{};
+        for (uintlen_t b = 0; b < nb; ++b)
+          for (uintlen_t e = 0; e < events[b].size(); ++e, ++ordinal) {
+            const uintlen_t id = identity_of(events[b][e]);
+            if (id != uintlen_t(-1) && id < var_total)
+              bucket[size_t(id)].push_back(ordinal);
+          }
+      }
+      std::vector<uintlen_t> want_i_nodes(var_total, 0);
+      std::vector<uintlen_t> want_i_edges{};
+      for (uintlen_t v = 0; v < var_total; ++v) {
+        want_i_nodes[size_t(v)] = uintlen_t(want_i_edges.size());
+        for (const uintlen_t o : bucket[size_t(v)])
+          want_i_edges.push_back(o);
+      }
+      // the mapping 's own O ( 1 ) query path : get_edge_to ( ordinal )
+      // IS the owning block , the in-block index the remainder .
+      bool edge_to_ok = true;
+      uintlen_t ordinal{};
+      for (uintlen_t b = 0; b < nb; ++b)
+        for (uintlen_t e = 0; e < events[b].size(); ++e, ++ordinal)
+          edge_to_ok = edge_to_ok && mapping.get_edge_to(ordinal) == b &&
+                       ordinal - mapping.begin_of_node(b) == e;
+      if (mapping.nodes_index != want_nodes || mapping.edges != want_edges ||
+          mapping.make_source_of_edges() != want_edges || !edge_to_ok ||
+          ident_lists.nodes_index != want_i_nodes ||
+          ident_lists.edges != want_i_edges)
+        fail("s133-identity-lists", seed);
       g_checks++;
     }
     // the degenerate shapes : the no-event board ( every face on empty

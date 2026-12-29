@@ -54,7 +54,7 @@ the author 's own weak half , typos included ( the `dgree` / `speculitive` /
 
 the 100 %-canon file rolls : ROOT 8 ( base , dsu , dot , idf , ssa ,
 ssa_destruct , cd , dijkstra -- csr 98.6 % at 70 entries ) ; OPT 16
-( use_lists , constraints , layoutb , lcm , pressure , bits ,
+( constraints , layoutb , lcm , pressure , bits ,
 ssa_debug , ssa_opt , divcert , fix , interval , inv , ipa , region ,
 route , semicolor ) -- the opt family 's canon roll is TWICE as long
 by file count .
@@ -71,7 +71,7 @@ by file count .
 | `std::ranges/views` | 29.7 | 15.6 | the views voice is a substrate habit |
 | `basic_forest_t` / csr seats | 19.9 | 11.0 | see the reuse matrix -- opt rides csr but less densely |
 | `none_v` sentinel | 0.0 | 10.9 | the sentinel is an OPT-family import ( opt/base.hpp:43 ) -- the root spells sentinels per-struct ( `base_node_id_t::sentinel_v` etc. ) |
-| `dedup_worklist_t` | 0.0 | 1.0 | the canon worklist LIVES in opt/use_lists.hpp -- root cannot ride it |
+| `dedup_worklist_t` | 0.0 | 1.0 | STALE ( pre- a0ca7fe ) : the worklist kernel moved to the ROOT base.hpp -- the opt namespace alias rides it , the signal flips |
 | `.reserve(` | 5.1 | 1.4 | opt allocates 3.6x less precisely |
 | `.push_back(` | 4.1 | 9.8 | per-entry allocations 2.4x denser ( the ALGO weaknesses agree : alias 's per-phi vectors , schedule 's three tables ) |
 | comment lines | 19.8 | 203.7 | opt documents 10x denser -- the root 's zero-comment MCS ( optimize.hpp ) and the unbannered loop.hpp are the author 's own doc debt |
@@ -79,9 +79,10 @@ by file count .
 the reuse matrix ( grep-verified ) : 26 of 51 substantive opt files
 include a ROOT kernel directly -- csr 20 , search 5 , scc 3 , dsu 2 ,
 dom 2 , sequence 2 , ssa 2 , dijkstra 1 , idf 1 , loop 1 , color 1 --
-and the opt family reuses ITSELF too ( use_lists ridden by 9 ,
-flow by 3 , fix by 3 , region/lcm/inv/interval/constraints by 2 each
-) . opt/base.hpp carries `../csr.hpp` for the whole family , so the
+and the opt family reuses ITSELF too ( flow by 3 ,
+fix by 3 , region/lcm/inv/interval/constraints by 2 each -- the
+use_lists rider count went 9 -> 0 at the a0ca7fe retirement , its
+faces absorbed by the root ssa_events.hpp ) . opt/base.hpp carries `../csr.hpp` for the whole family , so the
 CSR discipline is available everywhere .
 
 ## the opt family 's quality wins ( against the canon )
@@ -92,11 +93,13 @@ CSR discipline is available everywhere .
   junk rule ; schedule 's banner is a proof sketch ( the Karp-domination
   + splice-elimination argument ) and semicolor 's derives the whole SDP
   pipeline ( every double self-computed , the determinism contract ) .
-- the canon worklist family actually SHIPPED here : dedup_worklist_t
-  + event_use_lists_t + basic_once_worklist_t ( opt/use_lists.hpp ,
-  100 % canon , 9 entries ) -- the root 's hand-rolled `work +
-  in_work` dances have a canonical answer that only the opt side
-  rides .
+- the canon worklist family : dedup_worklist_t ( the opt_ns alias )
+  rides the ROOT base.hpp kernel since the a0ca7fe retirement ( the
+  opt-side use_lists.hpp home is GONE , its event faces absorbed by
+  the root ssa_events.hpp as make_events_of_identity -- the
+  identity-to-expression table ) ; basic_once_worklist_t stays
+  root-side . the root 's hand-rolled `work +
+  in_work` dances have a canonical answer BOTH sides ride now .
 - the sentinel + guard discipline : none_v + junk-row skips per the
   two-tier junk rule , honored in 100 %-canon files ( constraints ,
   region , route ... ) .

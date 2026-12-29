@@ -22,7 +22,7 @@ SOFTWARE.
 */
 /* UX usage driver for the opt "memory" family (Task 2-c).
  * A first-time user wrote this from the headers alone:
- *   mjz_lib/graph/opt/{alias,mem,escape,cse,dse,use_lists}.hpp
+ *   mjz_lib/graph/opt/{alias,mem,escape,cse,dse}.hpp + ssa_events.hpp
  * plus the faces their include chains pull in and openly expose
  * (opt/base.hpp, opt/fix.hpp, graph/csr.hpp).
  * Every check is hand-computed; PASS/FAIL printed per check. */
@@ -34,7 +34,7 @@ SOFTWARE.
 #include "../../../opt/dse.hpp"
 #include "../../../opt/escape.hpp"
 #include "../../../opt/mem.hpp"
-#include "../../../opt/use_lists.hpp"
+#include "../../../ssa_events.hpp"
 /* directly-used chain-pulled faces:
  *   opt/base.hpp  (for_each_dom_scoped_block, none_v)
  *   opt/fix.hpp   (run_fixpoint, run_fixpoint_rebuild, fix_result_t)
@@ -50,6 +50,8 @@ using mjz::version_t;
 using mjz::graph_ns::basic_forest_t;
 using mjz::graph_ns::edge_id_t;
 using mjz::graph_ns::make_basic_forest;
+using mjz::graph_ns::make_block_to_events_to_block_mapping;
+using mjz::graph_ns::make_events_of_identity;
 namespace on = mjz::graph_ns::opt_ns;
 
 inline constexpr version_t V{};
@@ -515,7 +517,7 @@ inline int ux_opt_memory() {
         "dse: (group,key) identity exact; empty rows / lone loads are quiet");
   }
 
-  /* ================= use_lists.hpp : dedup_worklist_t ================= */
+  /* ================= base.hpp : dedup_worklist_t ================= */
   {
     on::dedup_worklist_t<V> wl(4);
     bool ok =
@@ -526,16 +528,14 @@ inline int ux_opt_memory() {
     ok = ok && first == 0 && wl.size() == 2 && wl.push(0) && wl.size() == 3;
     const uintlen_t a = wl.pop_next(), b = wl.pop_next(), c = wl.pop_next();
     ok = ok && a == 1 && b == 2 && c == 0 && wl.is_empty() && !wl.has_next();
-    chk(ok,
-        "use_lists: worklist dedup + FIFO + re-push-after-pop + size/max_size");
+    chk(ok, "base: worklist dedup + FIFO + re-push-after-pop + size/max_size");
   }
 
-  /* ============ use_lists.hpp : make_event_use_lists ============ */
+  /* ==== ssa_events.hpp : make_block_to_events_to_block_mapping +
+     make_events_of_identity ( the a0ca7fe rework ) ==== */
   {
-    basic_forest_t<V, std::vector<uintlen_t>> phis =
-        make_basic_forest<V>(rows_t{{0}, {1, 2}, {}});
     std::vector<std::vector<uintlen_t>> events{{0, 1}, {2}, {}};
-    auto rr = [&](uintlen_t blk, uintlen_t e) noexcept -> uintlen_t {
+    auto id = [&](uintlen_t blk, uintlen_t e) noexcept -> uintlen_t {
       if (blk == 0 && e == 0)
         return 0;
       if (blk == 0 && e == 1)
@@ -544,33 +544,28 @@ inline int ux_opt_memory() {
         return 1;
       return on::none_v;
     };
-    auto lists = on::make_event_use_lists<V>(phis, events, 3, rr);
-    chk(lists.events_of_block.nodes_index ==
-                (std::vector<uintlen_t>{0, 2, 3}) &&
-            lists.events_of_block.edges == (std::vector<uintlen_t>{0, 1, 2}) &&
-            lists.events_of_block.make_source_of_edges() ==
+    auto mapping = make_block_to_events_to_block_mapping<V>(events);
+    auto ident_lists = make_events_of_identity<V>(mapping, 3, id);
+    chk(mapping.nodes_index == (std::vector<uintlen_t>{0, 2, 3}) &&
+            mapping.edges == (std::vector<uintlen_t>{0, 0, 1}) &&
+            mapping.make_source_of_edges() ==
                 (std::vector<uintlen_t>{0, 0, 1}) &&
-            phis.make_source_of_edges() == (std::vector<uintlen_t>{0, 1, 1}) &&
-            lists.re_runs_of_source.nodes_index ==
-                (std::vector<uintlen_t>{0, 1, 2}) &&
-            lists.re_runs_of_source.edges == (std::vector<uintlen_t>{0, 2}),
-        "use_lists: the canonical event forests (events nodes/edges/"
-        "source-of + the caller phis source-of + the re-run forest)");
+            mapping.get_edge_to(0) == 0 && mapping.get_edge_to(2) == 1 &&
+            ident_lists.nodes_index == (std::vector<uintlen_t>{0, 1, 2}) &&
+            ident_lists.edges == (std::vector<uintlen_t>{0, 2}),
+        "ssa_events: the block-to-i-to-block mapping (nodes/edges=block "
+        "ids/source-of + get_edge_to) + the events-of-identity forest");
   }
   {
-    basic_forest_t<V, std::vector<uintlen_t>> phis =
-        make_basic_forest<V>(rows_t{{}, {}});
     std::vector<std::vector<uintlen_t>> events{{}, {}};
-    auto rr = [&](uintlen_t, uintlen_t) noexcept -> uintlen_t {
-      return on::none_v;
-    };
-    auto lists = on::make_event_use_lists<V>(phis, events, 0, rr);
-    chk(lists.events_of_block.nodes_index == (std::vector<uintlen_t>{0, 0}) &&
-            lists.events_of_block.edges.empty() &&
-            lists.events_of_block.make_source_of_edges().empty() &&
-            lists.re_runs_of_source.nodes_index.empty() &&
-            lists.re_runs_of_source.edges.empty(),
-        "use_lists: degenerate event lists (no events, no phis, zero sources)");
+    auto mapping = make_block_to_events_to_block_mapping<V>(events);
+    auto ident_lists = make_events_of_identity<V>(
+        mapping, 0,
+        [](uintlen_t, uintlen_t) noexcept -> uintlen_t { return on::none_v; });
+    chk(mapping.nodes_index == (std::vector<uintlen_t>{0, 0}) &&
+            mapping.edges.empty() && mapping.make_source_of_edges().empty() &&
+            ident_lists.nodes_index.empty() && ident_lists.edges.empty(),
+        "ssa_events: degenerate identity lists (no events, zero identities)");
   }
 
   /* ============ ssa_phi_info.hpp : make_phi_user_of_source ============ */

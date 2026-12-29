@@ -1,3 +1,68 @@
+# SESSION_SUMMARY -- THE FIFTY-THIRD SESSION ( 2026-12-30 , fix branch )
+
+the asks ( the author 's 66ac501 landing : my 52nd delivery + HIS OWN
+REWORK -- use_lists.hpp deleted , the two identity faces in
+ssa_events.hpp ; the a0ca7fe prompt : the rationale -- " i replaced
+many of them with non useless things , like why store i-to-i mapping ,
+at least block-to-i-to-block is not trivial and was necceary in an
+step , and make_events_of_identity is better than user list even tho
+they r isomoprphic , becuz identity to expression map is essential in
+code deduplication " + the 66ac501 message 's standing ask : look at
+the commit , fuzz test + doc the new components , do the todo stuff ) :
+
+( 1 ) THE NEW COMPONENTS , fuzzed + documented :
+make_block_to_events_to_block_mapping ( the rows over blocks whose
+edges r the BLOCK IDS -- the i-to-i identity ordinals retired as the
+useless mapping , the same memory now answering get_edge_to ( ordinal
+) = the owning block at O ( 1 ) ) + make_events_of_identity ( the
+per-identity ordinal rows under a caller-chosen key , the
+identity-to-expression table the code-dedup passes want ) . THE s133
+SEAT EXTENDED ( the s133e round : the block-id edges + the O ( 1 )
+query round trip + the duplicated identity + the junk skips vs the
+brute bucket walk ) + THE s128w SEAT RE-CUT ( the engines ' own board
+shape vs the brute mirrors + the degenerate ) + THE s42 SEAT RETIRED
+( emptied per the empty-not-remove rule , the wiring dropped ) .
+
+( 2 ) THE FALLOUT FIXED ( the author 's tree did NOT compile -- the
+author-drafts trap , the build gate paid same-session ) : THE dedup
+ALIAS ( use_lists.hpp : 52 carried THE using dedup_worklist_t =
+dedup_queue_worklist_t the whole opt family rides -- the deletion
+killed the name at 28 errors through alllib ; the alias moved to
+base.hpp , the kernel 's own home , namespace opt_ns opened there ) ;
+THE ENGINES re-pointed ( bits.hpp both + ssa_opt.hpp build the
+mapping + the identity inverse directly , the drains ride
+re_runs_of_read / re_runs_of_write , block_of_ordinal_ the mapping 's
+own source-of ) ; THE STANDALONE-INCLUDE DEBT ( base.hpp explicit in
+bits / ssa_opt / constraints / layoutb / lcm -- the dedup name had
+reached them only through include order , the standalone probe
+caught it ) ; the six dead includes + the alllib has_include guard
+dropped ; the ux demos re-pinned ( usage_opt_memory , usage_version_v
+_plain , usage_liftcab ) .
+
+( 3 ) THE ROW-CONTENT-vs-POSITION FIND ( the first fleet gate caught
+it -- the s126 + s68b seats red , 55 monolith fails on the citable
+seed + an assertion crash ) : run_constant_propagation 's run_block
+walked the mapping 's row CONTENTS as ordinals ( the old identity
+forest 's get_toes_of ( block ) WAS the ordinal row -- the new
+mapping 's row contents r the BLOCK IDS ) -- the engine ran the
+wrong events + crashed on the bogus in-block index . THE FIX : the
+ordinals of a block 's events r the row 's POSITIONS -- the
+get_node_index_range ( block ) walk ; the audit proved it the ONLY
+content-walk in the engines , the bits engines never walked the
+contents . the monolith re-run : 0 fails on the failing seed + the
+four-seed sweep clean .
+
+( 4 ) THE GATES : the standalone engine include probe RC=0 , the
+s132 seat probe 0 errors through alllib , the monolith
+-fsyntax-only 0 errors , the seat probes s133 40 iters / 440 checks /
+0 fails + s128 30 / 4324 / 0 , the full fleet build green , the
+ctest battery the documented-rot shape ( the four pre-session reds
+unchanged ) , algo-check 0 issues over 814 entries ( the stale
+make_event_use_lists deleted , the three new entries landed :
+make_block_to_events_to_block_mapping + make_events_of_identity +
+basic_forest_t::edge_index_range ) .
+
+
 # SESSION_SUMMARY -- THE FIFTY-SECOND SESSION ( 2026-12-29 , fix branch )
 
 the asks ( the author 's db354de prompt-commit : " look at the commit ,

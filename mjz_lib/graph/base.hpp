@@ -454,6 +454,9 @@ struct dedup_queue_worklist_t
             .data = std::vector<uintlen_t>(index_count, 0)} {}
 };
 
+template <version_t version_v = version_t{}>
+using dedup_worklist_t = dedup_queue_worklist_t<version_v>;
+
 }; // namespace mjz::graph_ns
 
 #endif // MJZ_SRC_GRAPH_base_FILE_

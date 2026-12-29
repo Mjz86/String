@@ -3464,26 +3464,6 @@
    "verified": "s42"
   },
   {
-   "name": "make_event_use_lists<version_v>(phis_of_block, events_of_block, total_source_count, re_run_source_of_event)",
-   "aka": "make_event_use_lists<version_v>",
-   "signature": "`make_event_use_lists<version_v>(phis_of_block, events_of_block, total_source_count, re_run_source_of_event)`",
-   "file": "opt/use_lists.hpp",
-   "lines": [
-    95
-   ],
-   "group": 1,
-   "origin": "fix",
-   "style": "canon",
-   "task": "Builds the shared SSA-bundle tables once — event ordinals, phi-to-block map, and the re-run CSR per source — so every sparse fixpoint engine reuses them instead of rebuilding its own copy.",
-   "summary": "THE CANONICAL FOREST FORM : builds event_use_lists_t as TWO basic_forest_t members . events_of_block : the forest over blocks whose nodes_index IS the old event_begin ( the no-sentinel form -- a row s end is the next row s begin , the last row ends at edge_count ) and whose edges ARE the identity ordinals ( an event 's flat CSR position IS its ordinal -- the caller 's ordinal-to-block lookup rides its own make_source_of_edges ( ) ) . re_runs_of_source : the inverse forest over the re-run sources whose rows ARE the event ordinals -- built by the canon 's make_basic_inv_forest over singleton key streams ( the key queried once per event ) , the old re_run_row / re_run_pair GONE . the old block_of_phi is GONE ( the caller 's own phis_of_block.make_source_of_edges ( ) answers it ) ; the phi-user face moved to ssa_phi_info.hpp ( make_phi_user_of_source ) .",
-   "contract": "Input: phis_of_block a forest whose rows carry phi ids per block ( only the row structure is read -- the phi ids ARE the CSR positions ) ; events_of_block indexable per block with a size ( ) ; total_source_count the source id space ; re_run_source_of_event ( block , event ) -> uintlen_t noexcept ( requires-clause ) . Junk keys tolerated : -1 or >= total_source_count never re-run , guarded in both passes . Output: event_use_lists_t by value -- the two forests ( events_of_block over node_count blocks with total edges , re_runs_of_source over total_source_count sources ) .",
-   "complexity": "O(node_count + total_events + total_source_count) time and extra space in every case — four linear block walks plus one source prefix walk; no adaptive branches.",
-   "method": "( pattern ) the identity-ordinal forest + the inverse-CSR kernel over singleton key streams ( steps ) the events forest first : the no-sentinel row begins + the IDENTITY ordinal edges ( an event 's flat CSR position IS its ordinal ) , so make_source_of_edges ( ) answers the ordinal-to-block table with no second copy ; the re-run inverse then rides make_basic_inv_forest over one SINGLETON key stream per ordinal ( the key = re_run_source_of_event ( block , event_index ) , queried ONCE per event ) -- the inverse edges become the ordinals themselves ( reason ) the canon 's own inversion kernel replaces the hand-written counting-sort cursor fill ; the junk keys ( -1 / past the end ) skip by the kernel 's own guard",
-   "weaknesses": "The key is queried twice per event ( count + fill ) -- accepted ; the identity-ordinals edge array is an O ( total ) store ( the price of the canonical forest -- it buys the O ( 1 ) source-of and the row views ) ; block_of_phi must now be derived by the caller ( phis_of_block . make_source_of_edges ( ) , O ( N+E ) once -- never per query ) .",
-   "strengths": "The canonical CSR ( basic_forest_t from csr.hpp -- the parallel-vector CSR of index structures retired ) ; every row rides the forest s own views ( get_toes_of / begin_of_node / make_source_of_edges ) ; junk-source guard in both passes ; the requires-clause types the whole key callback ; one flat arena per row family .",
-   "verified": "s42 s128"
-  },
-  {
    "name": "state_to_str_impl_(e)",
    "aka": "state_to_str_impl_",
    "signature": "`state_to_str_impl_(e)`",
@@ -16636,6 +16616,63 @@
    "weaknesses": "( what ) the board is walked TWICE -- the callbacks fire twice ( pitfalls ) side-effecting getters r wrong here ( the pure-source discipline) ; the getter must be a named lvalue",
    "strengths": "( what ) the exact-allocation form ( effective use ) the big-board rebuilds ; the counters double as the reserve sizes -- no third pass",
    "name": "make_new_source_of_event<version_v>(events_of_block, keep_block_callback, get_source_of_event)"
+  },
+  {
+   "name": "make_block_to_events_to_block_mapping<version_v>(events_of_block)",
+   "aka": "make_block_to_events_to_block_mapping<version_v>",
+   "signature": "`make_block_to_events_to_block_mapping<version_v>(events_of_block)`",
+   "file": "ssa_events.hpp",
+   "lines": [
+    272
+   ],
+   "group": 4,
+   "origin": "main",
+   "style": "canon",
+   "task": "(WHAT) the block-to-i-to-block forest : rows over blocks , each row one edge per event carrying the BLOCK id ( WHY ) the identity-ordinal edges were the useless i-to-i mapping -- the block ids answer get_edge_to ( ordinal ) = the owning block at O ( 1 ) , the in-block index the remainder ( FOR WHOM ) the sparse event engines + every per-block event walk",
+   "summary": "the events forest WITHOUT the i-to-i waste : nodes_index = the no-sentinel row begins ( a row 's end is the next row 's begin ) , edges = the BLOCK id copied once per event of the row . the pair ( begin_of_node ( block ) , get_edge_to ( ordinal ) ) answers both directions of the block-to-event bijection : the ordinal of ( block , e ) IS begin_of_node ( block ) + e , and the block of an ordinal IS get_edge_to ( ordinal ) -- the make_source_of_edges ( ) array is the same table materialized .",
+   "contract": "( input ) events_of_block = any range of ranges ( the basic_forest_sizes face : the sizes counted once , the rows walked once ) ( output ) a traversal_result_t : node_count rows ( one per block ) , edge_count edges ( one per event , the payload = the owning block id ) , the rows in block order",
+   "complexity": "( ( best ) O ( B + E ) one size pass + one fill pass ( when ) always ( ( av ) the same -- two vector assigns + one walk , no per-event callbacks ( ( worst ) the same",
+   "method": "( pattern ) the CSR forest over the rows , the block id as the edge payload ( steps ) basic_forest_sizes sizes both vectors once , then per row : stamp the begin , write the row 's block id once per event ( reason ) the payload is the ANSWER ( which block owns this event ) instead of the identity the old forest stored -- the same memory , the useful direction )",
+   "weaknesses": "( what ) the edges r block ids , NOT unique ids -- an ordinal is only addressable through its position ( pitfalls ) callers wanting a stable event identity must carry the ( block , index ) pair or the ordinal itself ; the rows r the INPUT order ( no filtering here -- the make_new_source_of_event family owns the filtered rebuilds )",
+   "strengths": "( what ) both directions of the block-to-event bijection in one forest ( effective use ) get_edge_to ( ordinal ) for the O ( 1 ) ordinal-to-block , begin_of_node ( block ) + row walk for the block-to-ordinals , make_events_of_identity consumes it directly as the identity-stream spine"
+  },
+  {
+   "name": "make_events_of_identity<version_v>(block_to_events_to_block_mapping, total_identity_count, identity_of_event)",
+   "aka": "make_events_of_identity<version_v>",
+   "signature": "`make_events_of_identity<version_v>(block_to_events_to_block_mapping, total_identity_count, identity_of_event)`",
+   "file": "ssa_events.hpp",
+   "lines": [
+    293
+   ],
+   "group": 4,
+   "origin": "main",
+   "style": "canon",
+   "task": "(WHAT) the events-of-identity forest : per identity , the ordinals of the events that carry it ( WHY ) the identity-to-expression map is the code-deduplication essential -- which events evaluate to the same expression ( FOR WHOM ) the dedup engines + the sparse re-run engines ( a value of identity i moving re runs exactly its event rows )",
+   "summary": "the inverse of the block-to-events-to-block mapping under a caller-chosen identity key : rows over identities ( total_identity_count , the no-sentinel begins ) , edges = the event ORDINALS ( the flat positions in the mapping ) . isomorphic to the retired per-source user lists but keyed by IDENTITY -- the expression id , the dedup key , whatever the caller 's identity_of_event answers . a duplicated identity ( two events , one id ) lists BOTH ordinals ; the junk keys ( -1 / past the end ) skip by the inv kernel 's own guard .",
+   "contract": "( input ) the block-to-events-to-block mapping ( make_block_to_events_to_block_mapping 's result , a basic_forest_t-shaped CSR ) ; identity_of_event ( +block , +event_index ) -> uintlen_t answers the identity of the ( block , in-block index ) event , invoked ONCE per event ( output ) a traversal_result_t : total_identity_count rows , the edges r the ordinals in row order , an identity hit by k events carries k edges",
+   "complexity": "( ( best ) O ( E + I ) the inv kernel 's count pass + fill pass over the same lazy singletons ( when ) always ( ( av ) the same -- one singleton stream per ordinal , the key queried once ( ( worst ) the same -- the nested views r re-iterated , never re-built",
+   "method": "( pattern ) the inverse-CSR kernel over singleton key streams ( make_basic_inv_forest ) ( steps ) edge_index_range walks the ordinals , get_edge_to ( ordinal ) answers the block , the in-block index the remainder , the singleton stream carries identity_of_event ( block , event_index ) ( reason ) the inverse rows collect the ordinals per identity -- the input row indices become the inverse edges exactly , zero hand-written CSR )",
+   "weaknesses": "( what ) the identity key is queried once per event in STREAM order ( count pass then fill pass -- a side-effecting key is wrong twice over ) ( pitfalls ) the junk keys skip SILENTLY ( a mis-keyed event vanishes from every row ) ; the mapping must be the SAME board the key answers ( a stale mapping answers a wrong table )",
+   "strengths": "( what ) the dedup-ready identity table at zero intermediate allocations ( the lazy singletons stream straight into the two-pass kernel -- the no-vector-of-vectors rule ) ( effective use ) key by expression id for code dedup , by read source for the sparse re-run engines -- the same face serves both , the caller owns the identity"
+  },
+  {
+   "name": "basic_forest_t::edge_index_range()",
+   "aka": "basic_forest_t::edge_index_range",
+   "signature": "`basic_forest_t<version_v, R>::edge_index_range() const noexcept`",
+   "file": "csr.hpp",
+   "lines": [
+    180
+   ],
+   "group": 4,
+   "origin": "main",
+   "style": "canon",
+   "task": "(WHAT) the iota over the forest 's flat edge indices 0..edge_count ( WHY ) the ordinal-addressed kernels ( the identity streams , the per-edge walks ) want the index space itself as a range ( FOR WHOM ) make_events_of_identity + every flat-edge iteration",
+   "summary": "the edge-space twin of index_range ( ) : std::views::iota ( 0 , edge_count ( ) ) -- every flat edge position of the forest , one value per edge regardless of the payload .",
+   "contract": "( input ) the forest ( any basic_forest_t ) ( output ) an iota view over uintlen_t , exactly edge_count ( ) values , the flat CSR positions in order",
+   "complexity": "( ( best ) O ( 1 ) to mint , O ( E ) to walk ( when ) always ( ( av ) the same ( ( worst ) the same",
+   "method": "( pattern ) the iota view ( steps ) views::iota over the edge_count bound ( reason ) the index space is the range -- no allocation , no iteration state beyond the counter )",
+   "weaknesses": "( what ) positions , not payloads -- the payload ride is get_edge_to ( i ) per position ( pitfalls ) none beyond the iota 's own ( the end is captured at call time -- a mutated forest keeps a stale bound )",
+   "strengths": "( what ) the zero-cost ordinal space ( effective use ) pipe it into a transform that recovers ( block , in-block index ) per position -- the make_events_of_identity spine"
   }
  ]
 }

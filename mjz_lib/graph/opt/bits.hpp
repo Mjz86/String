@@ -26,8 +26,9 @@ SOFTWARE.
 #define MJZ_SRC_OPT_bits_FILE_
 #include "../../uintN.hpp"
 #include "../csr.hpp"
+#include "../ssa_events.hpp"
 #include "../ssa_phi_info.hpp"
-#include "use_lists.hpp"
+#include "base.hpp"
 
 MJZ_EXPORT
 //
@@ -106,15 +107,17 @@ MJZ_CX_FN void run_known_bits_analysis(
     return changed;
   };
 
-  // the use list engine ( the old full sweeps revisited every event and
-  // every phi per round — quadratic on chains ) : value [ s ] growing re
-  // runs exactly the events that READ s and the phis that carry s as an
-  // operand . the equations are the caller ' s monotone contract , so the
-  // least fixpoint — the answer — is identical . the shared tables come
-  // from the use list kernel ( use_lists.hpp ) , the reader rows keyed by
-  // the read source .
-  const auto lists = make_event_use_lists<version_v>(
-      phis_of_block, events_of_block, total_source_count,
+  // the events-of-identity engine ( the old full sweeps revisited every
+  // event and every phi per round — quadratic on chains ) : value [ s ]
+  // growing re runs exactly the events that READ s and the phis that
+  // carry s as an operand . the equations are the caller ' s monotone
+  // contract , so the least fixpoint — the answer — is identical . the
+  // shared tables come from ssa_events.hpp : the block-to-i-to-block
+  // mapping + the events-of-identity rows keyed by the read source .
+  const auto events_of_block_mapping =
+      make_block_to_events_to_block_mapping<version_v>(events_of_block);
+  const auto re_runs_of_read = make_events_of_identity<version_v>(
+      events_of_block_mapping, total_source_count,
       std::forward<decltype(read_source_of_event)>(read_source_of_event));
   // THE GRAPH-LEVEL FACE ( ssa_phi_info.hpp , the joined-edge-range build )
   // : the phi arrives as its edge_id_t ( .index = the phi id , .from = its
@@ -126,9 +129,9 @@ MJZ_CX_FN void run_known_bits_analysis(
       });
   // THE CANONICAL FOREST READS ( precomputed once -- the source-of
   // walks are O ( N+E ) , never per query ) : block_of_ordinal IS the
-  // events forest 's make_source_of_edges , block_of_phi IS the
-  // caller 's own phis forest 's ( the struct no longer carries it ) .
-  const auto block_of_ordinal_ = lists.events_of_block.make_source_of_edges();
+  // mapping 's make_source_of_edges , block_of_phi IS the caller 's own
+  // phis forest 's .
+  const auto block_of_ordinal_ = events_of_block_mapping.make_source_of_edges();
   const auto block_of_phi_ = phis_of_block.make_source_of_edges();
 
   dedup_worklist_t<version_v> work{total_source_count};
@@ -179,9 +182,9 @@ MJZ_CX_FN void run_known_bits_analysis(
   }
   while (work.has_next()) {
     const uintlen_t source = work.pop_next();
-    for (uintlen_t ordinal : lists.re_runs_of_source.get_toes_of(source)) {
+    for (uintlen_t ordinal : re_runs_of_read.get_toes_of(source)) {
       const uintlen_t block = block_of_ordinal_[ordinal];
-      run_event(block, ordinal - lists.events_of_block.begin_of_node(block));
+      run_event(block, ordinal - events_of_block_mapping.begin_of_node(block));
     }
     for (uintlen_t phi : phi_users.get_toes_of(source))
       run_phi(phi);
@@ -240,17 +243,19 @@ MJZ_CX_FN void run_demanded_bits_analysis(
   const auto phi_rows = phis_of_block.index_range();
   const mask_t empty{};
 
-  // the use list engine ( the old full sweeps revisited every event and
-  // every phi per round ) : demanded [ s ] growing re runs exactly the
-  // events that WRITE s ; a phi source ' s growth scatters into its
-  // operand sources . the masks only grow ( the monotone contract ) , so
-  // the least fixpoint — the answer — is identical . the shared tables
-  // come from the use list kernel ( use_lists.hpp ) , the re run rows
-  // keyed by the write source of the events whose read is a valid source
-  // ( an invalid read discards the event ' s demand , so it never re
-  // runs ) .
-  const auto lists = make_event_use_lists<version_v>(
-      phis_of_block, events_of_block, total_source_count,
+  // the events-of-identity engine ( the old full sweeps revisited every
+  // event and every phi per round ) : demanded [ s ] growing re runs
+  // exactly the events that WRITE s ; a phi source ' s growth scatters
+  // into its operand sources . the masks only grow ( the monotone
+  // contract ) , so the least fixpoint — the answer — is identical .
+  // the shared tables come from ssa_events.hpp , the events-of-identity
+  // rows keyed by the write source of the events whose read is a valid
+  // source ( an invalid read discards the event ' s demand , so it
+  // never re runs ) .
+  const auto events_of_block_mapping =
+      make_block_to_events_to_block_mapping<version_v>(events_of_block);
+  const auto re_runs_of_write = make_events_of_identity<version_v>(
+      events_of_block_mapping, total_source_count,
       [&](uintlen_t block, uintlen_t event) noexcept {
         const uintlen_t read = uintlen_t(read_source_of_event(+block, +event));
         const uintlen_t written =
@@ -262,7 +267,7 @@ MJZ_CX_FN void run_demanded_bits_analysis(
       });
   // THE CANONICAL FOREST READS ( precomputed once -- the source-of
   // walks are O ( N+E ) , never per query ) .
-  const auto block_of_ordinal_ = lists.events_of_block.make_source_of_edges();
+  const auto block_of_ordinal_ = events_of_block_mapping.make_source_of_edges();
   const auto block_of_phi_ = phis_of_block.make_source_of_edges();
 
   dedup_worklist_t<version_v> work{total_source_count};
@@ -317,9 +322,10 @@ MJZ_CX_FN void run_demanded_bits_analysis(
     if (source >= source_count) {
       run_phi(source - source_count);
     } else {
-      for (uintlen_t ordinal : lists.re_runs_of_source.get_toes_of(source)) {
+      for (uintlen_t ordinal : re_runs_of_write.get_toes_of(source)) {
         const uintlen_t block = block_of_ordinal_[ordinal];
-        run_event(block, ordinal - lists.events_of_block.begin_of_node(block));
+        run_event(block,
+                  ordinal - events_of_block_mapping.begin_of_node(block));
       }
     }
   }

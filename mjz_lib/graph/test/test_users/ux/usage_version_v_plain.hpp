@@ -52,7 +52,6 @@ SOFTWARE.
 #include "../../../opt/liveness.hpp"
 #include "../../../opt/route.hpp"
 #include "../../../opt/semicolor.hpp"
-#include "../../../opt/use_lists.hpp"
 #include "../../../opt/vn.hpp"
 
 namespace mjz_ux_version_v_ns {
@@ -210,8 +209,8 @@ inline int ux_version_v_plain() {
              "default members");
   }
 
-  /* opt/use_lists : dedup_worklist_t ( opt_memory.md : "version_v has
-     no default here, unlike alias/mem/cse/dse" ) */
+  /* base.hpp : dedup_worklist_t ( the opt family 's own worklist ,
+     version_v-plain defaults ) */
   {
     on::dedup_worklist_t w{8};
     const bool first = w.push(3);
@@ -219,7 +218,7 @@ inline int ux_version_v_plain() {
     ux_check(st,
              first && !again && w.size() == 1 && !w.is_empty() &&
                  w.pop_next() == 3 && w.is_empty(),
-             "opt/use_lists dedup_worklist_t w{8} PLAIN : "
+             "base dedup_worklist_t w{8} PLAIN : "
              "push dedups, pop drains");
   }
 

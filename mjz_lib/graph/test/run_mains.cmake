@@ -170,7 +170,6 @@ set(MJZ_RUN_MAINS
   test/graph_fuzz/ssa_opt/s36f_merge_self_loop_veto.hpp
   test/graph_fuzz/uint/s13_wide_division.hpp
   test/graph_fuzz/uint/s24_fixed_dynamic_width.hpp
-  test/graph_fuzz/use_lists/s42_use_lists.hpp
   test/graph_kernels_test.hpp
   test/graph_user.hpp
   test/graph_users.hpp

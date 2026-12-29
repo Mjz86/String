@@ -136,7 +136,7 @@ SOFTWARE.
 //
 // Include paths from THIS seat are true relative paths (no -I flags needed):
 #include "../../opt/route.hpp" // the supplier-routing family (pulls opt/base.hpp
-// + use_lists.hpp; opt_ns is one namespace deeper)
+// + ssa_events.hpp; opt_ns is one namespace deeper)
 
 using namespace mjz;                   // the scalars (uintlen_t ...)
 using namespace mjz::graph_ns;         // the graph family

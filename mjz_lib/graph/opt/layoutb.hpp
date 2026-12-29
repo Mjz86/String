@@ -25,7 +25,7 @@ SOFTWARE.
 #ifndef MJZ_SRC_GRAPH_layout_FILE_
 #define MJZ_SRC_GRAPH_layout_FILE_
 #include "../csr.hpp"
-#include "use_lists.hpp"
+#include "base.hpp"
 
 MJZ_EXPORT
 //

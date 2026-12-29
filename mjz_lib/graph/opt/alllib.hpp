@@ -112,9 +112,6 @@ SOFTWARE.
 #if __has_include("semicolor.hpp")
 #include "semicolor.hpp"
 #endif
-#if __has_include("use_lists.hpp")
-#include "use_lists.hpp"
-#endif
 #if __has_include("ssa_opt.hpp")
 #include "ssa_opt.hpp"
 #endif

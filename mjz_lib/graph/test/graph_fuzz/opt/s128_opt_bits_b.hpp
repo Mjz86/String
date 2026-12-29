@@ -24,7 +24,7 @@ SOFTWARE.*/
 // kernels of the opt/ small-header batch , the second bits seat ) : 32
 // functions off the 19 opt/ headers ( pressure / route / schedule / split
 // / ssa_debug / escape / inv / lcssa / linform / mem / shrinkwrap / ai /
-// apply / cfg / dse / vn / region / use_lists / structure ) , each driven
+// apply / cfg / dse / vn / region / structure ) , each driven
 // directly against an independent oracle -- the pressure profile vs the
 // per-point brute cover scan , the split sweep replayed into its own
 // covering profile , the supplier-route worklist vs a chaotic round robin
@@ -91,8 +91,8 @@ SOFTWARE.*/
 #include "../../../opt/split.hpp"
 #include "../../../opt/ssa_debug.hpp"
 #include "../../../opt/structure.hpp"
-#include "../../../opt/use_lists.hpp"
 #include "../../../opt/vn.hpp"
+#include "../../../ssa_events.hpp"
 #include "../fuzz_common.hpp"
 #include "../fuzz_graph_gen.hpp"
 #include "../fuzz_oracles.hpp"
@@ -2374,7 +2374,7 @@ static void s128_opt_bits_b(fuzz_state_t &st) {
     g_checks += 3;
   }
 
-  // ( s128v ) use_lists.hpp : the dedup worklist ctor + its FIFO
+  // ( s128v ) base.hpp : the dedup worklist ctor + its FIFO
   // discipline vs a vector-queue mirror ( the re-push face included ) .
   {
     const uintlen_t count = uintlen_t(1 + g_div.mod(rng(), 8, seed));
@@ -2428,8 +2428,9 @@ static void s128_opt_bits_b(fuzz_state_t &st) {
     g_checks += 2;
   }
 
-  // ( s128w ) use_lists.hpp : make_event_use_lists -- the flat builders vs
-  // the brute ordinal / block / re-run mirrors .
+  // ( s128w ) ssa_events.hpp : make_block_to_events_to_block_mapping +
+  // make_events_of_identity -- the flat builders vs the brute ordinal /
+  // block / identity mirrors .
   {
     const uintlen_t nb = uintlen_t(1 + g_div.mod(rng(), 6, seed));
     std::vector<std::vector<uintlen_t>> events(nb);
@@ -2438,18 +2439,11 @@ static void s128_opt_bits_b(fuzz_state_t &st) {
       for (uintlen_t e = 0; e < cnt; ++e)
         events[size_t(b)].push_back(0);
     }
-    std::vector<std::vector<uintlen_t>> phi_rows(nb);
-    uintlen_t phi_count{};
-    for (uintlen_t b = 0; b < nb; ++b) {
-      const uintlen_t cnt = uintlen_t(g_div.mod(rng(), 3, seed));
-      for (uintlen_t k = 0; k < cnt; ++k)
-        phi_rows[size_t(b)].push_back(phi_count++);
-    }
     uintlen_t total{};
     for (uintlen_t b = 0; b < nb; ++b)
       total += uintlen_t(events[size_t(b)].size());
     const uintlen_t total_source = uintlen_t(1 + g_div.mod(rng(), 6, seed));
-    // the re-run key : a flat ordinal table ( -1 / junk rides too )
+    // the identity key : a flat ordinal table ( -1 / junk rides too )
     std::vector<uintlen_t> rr_key(total, 0);
     for (uintlen_t o = 0; o < total; ++o) {
       const uintlen_t kind = uintlen_t(g_div.mod(rng(), 10, seed));
@@ -2457,9 +2451,10 @@ static void s128_opt_bits_b(fuzz_state_t &st) {
                               ? uintlen_t(g_div.mod(rng(), total_source, seed))
                               : (kind < 8 ? uintlen_t(-1) : total_source + 1);
     }
-    const auto phis_forest = make_basic_forest<pi_version_v>(phi_rows);
-    const auto lists = opt_ns::make_event_use_lists<pi_version_v>(
-        phis_forest, events, total_source,
+    const auto mapping =
+        graph_ns::make_block_to_events_to_block_mapping<pi_version_v>(events);
+    const auto re_runs = graph_ns::make_events_of_identity<pi_version_v>(
+        mapping, total_source,
         [&](uintlen_t b, uintlen_t e) noexcept -> uintlen_t {
           uintlen_t o = 0;
           for (uintlen_t bb = 0; bb < b; ++bb)
@@ -2477,15 +2472,11 @@ static void s128_opt_bits_b(fuzz_state_t &st) {
       ebegin[size_t(nb)] = at;
     }
     std::vector<uintlen_t> bord(total, 0);
-    std::vector<uintlen_t> bphi(phi_count, uintlen_t(-1));
     {
       uintlen_t o = 0;
-      for (uintlen_t b = 0; b < nb; ++b) {
-        for (const uintlen_t phi : phi_rows[size_t(b)])
-          bphi[size_t(phi)] = b;
+      for (uintlen_t b = 0; b < nb; ++b)
         for (uintlen_t e = 0; e < events[size_t(b)].size(); ++e)
           bord[size_t(o++)] = b;
-      }
     }
     std::vector<std::vector<uintlen_t>> rrows(total_source);
     for (uintlen_t o = 0; o < total; ++o)
@@ -2500,44 +2491,41 @@ static void s128_opt_bits_b(fuzz_state_t &st) {
     for (uintlen_t s = 0; s < total_source; ++s)
       for (const uintlen_t o : rrows[size_t(s)])
         rof.push_back(o);
-    // the canonical forest form : the events forest ( nodes_index no
-    // sentinel + the identity ordinals + make_source_of_edges IS
-    // block_of_ordinal ) , block_of_phi IS the caller 's own phis
-    // forest 's make_source_of_edges , the re-run forest ( nodes_index
-    // + edges ) .
+    // the block-to-i-to-block form : the mapping 's rows r the blocks (
+    // nodes_index no sentinel ) + the EDGES R THE BLOCK IDS ( not the
+    // useless i-to-i identity -- the author 's a0ca7fe ruling ) , so
+    // get_edge_to ( ordinal ) IS the ordinal 's block at O ( 1 ) +
+    // make_source_of_edges the same as the array , the identity inverse
+    // ( nodes_index + edges = the ordinals per identity ) .
     {
       std::vector<uintlen_t> want_e_nodes(ebegin.begin(), ebegin.end() - 1);
-      std::vector<uintlen_t> want_ordinals(total);
-      for (uintlen_t o = 0; o < total; ++o)
-        want_ordinals[size_t(o)] = o;
       std::vector<uintlen_t> want_r_nodes(rrow.begin(), rrow.end() - 1);
-      if (lists.events_of_block.nodes_index != want_e_nodes ||
-          lists.events_of_block.edges != want_ordinals ||
-          lists.events_of_block.make_source_of_edges() != bord ||
-          phis_forest.make_source_of_edges() != bphi ||
-          lists.re_runs_of_source.nodes_index != want_r_nodes ||
-          lists.re_runs_of_source.edges != rof)
+      bool edge_to_ok = true;
+      for (uintlen_t o = 0; o < total; ++o)
+        edge_to_ok = edge_to_ok && mapping.get_edge_to(o) == bord[size_t(o)];
+      if (mapping.nodes_index != want_e_nodes || mapping.edges != bord ||
+          mapping.make_source_of_edges() != bord || !edge_to_ok ||
+          re_runs.nodes_index != want_r_nodes || re_runs.edges != rof)
         fail("s128w-event-lists", seed);
     }
     // degenerate : no events at all
     {
-      const auto l0 = opt_ns::make_event_use_lists<pi_version_v>(
-          make_basic_forest<pi_version_v>(
-              std::vector<std::vector<uintlen_t>>(nb)),
-          std::vector<std::vector<uintlen_t>>(nb), total_source,
-          [](uintlen_t, uintlen_t) noexcept -> uintlen_t {
+      const auto m0 =
+          graph_ns::make_block_to_events_to_block_mapping<pi_version_v>(
+              std::vector<std::vector<uintlen_t>>(nb));
+      const auto r0 = graph_ns::make_events_of_identity<pi_version_v>(
+          m0, total_source, [](uintlen_t, uintlen_t) noexcept -> uintlen_t {
             return uintlen_t(-1);
           });
-      if (l0.events_of_block.nodes_index != std::vector<uintlen_t>(nb, 0) ||
-          l0.events_of_block.edge_count() != 0 ||
-          !l0.events_of_block.make_source_of_edges().empty() ||
-          l0.re_runs_of_source.edge_count() != 0)
+      if (m0.nodes_index != std::vector<uintlen_t>(nb, 0) ||
+          m0.edge_count() != 0 || !m0.make_source_of_edges().empty() ||
+          r0.edge_count() != 0)
         fail("s128w-no-events", seed);
     }
     g_checks += 2;
   }
 
-  // ( s128x ) use_lists.hpp : make_phi_user_lists -- the flat phi-user
+  // ( s128x ) ssa_phi_info.hpp : make_phi_user_of_source -- the phi-user
   // rows vs a brute bucket walk over the pred arcs .
   {
     const uintlen_t sn = uintlen_t(1 + g_div.mod(rng(), 6, seed));
