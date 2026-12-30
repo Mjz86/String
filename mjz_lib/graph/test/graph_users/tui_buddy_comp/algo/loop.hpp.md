@@ -1,0 +1,12 @@
+# loop.hpp -- 2 main-born entries
+### calculate_natural_loops_with_header_given_dominance_intervals  ( loop.hpp:40 )
+- task: Computes every natural loop (per header) from dominance intervals plus predecessors; the base for loop-oriented optimizations needing per-header member sets.
+- summary: Per candidate header v: back-edge sources = preds u with dominates(v, u); the row is [header | back-edge sources | walked members] -- the union of the back-edge loops. The worklist array doubles as visited-marks and payload stack; the row layout is stated only in an in-body raw-string pseudo-comment.
+- contract: Input: interval arrays sized n (0 = no interval, such nodes dominate nothing -- unreached headers are harmless); preds forest rows = predecessor ids (out-of-range ids index OOB). Output: traversal_result_t -- one non-empty row per header, ordered by node id; with emit_the_empty_loop_for_non_header_block = true every node gets a row so row index == node id, false emits only headers' rows.
+- weaknesses: The dual-use work_stack packing (u << 1, |=, >> 1, &= 1) is the family's least self-evident trick and unexplained; worst-case quadratic behavior undocumented; layout documented only via the pseudo-comment.
+
+### calculate_nesting_of_natural_loop_headers  ( loop.hpp:106 )
+- task: Derives the loop nesting hierarchy (innermost per block, outermost per loop, depth per loop) from the loop CSR; for analyses walking the loop tree.
+- summary: Buckets loops by size into intrusive linked lists carved from one temporary vector, then sweeps sizes ascending: the smallest loop containing a block becomes its innermost; every larger containing loop relinks outer_most[innermost] upward and bumps nest[innermost]. One sweep yields all three arrays.
+- contract: Input: natural_loops_ forest (rows = loops); storage sizes -- inner_most_loops = node_count, outer_most_loop_of_loop and uninit_nest_of_loop = loop_count; contents need not be pre-initialized (the kernel fills -1 / self / 0 itself). Output: inner_most_loops[block] = smallest containing loop (or -1); outer_most_loop_of_loop[loop] = largest loop sharing its blocks; uninit_nest_of_loop[loop] = count of strictly larger containing loops.
+- weaknesses: uninit_* names mislead -- contents are fully initialized internally (only the storage is caller-owned); the early-exit counter is subtle and unexplained; for overlapping (irreducible) loops the outer/nest values reflect block sharing, not true nesting.

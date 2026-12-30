@@ -1,4 +1,17 @@
-# CONTINUE -- next-session state ( fix branch , THE tui_idea_comp ROUND COMPLETE : 8 lanes x 4 own-idea TUI consoles , 32/32 green -- the one-TU judge + the 40-row fleet target , 383 facts / 30,680 fuzz checks / 0 fails , JUDGMENT.md ( the podium : GOLD agent_f , SILVER agent_d , BRONZE agent_c + the hearsay citation ) + the eight lib-UX post-mortems + the honest novelty verdict ( the four-family clustering -- the next round wants a kernel-family quota per lane ) ; the battery wrapper carries the games into run_all_graph_tests per the d30e071 ask ; THE STANDING TAILS : the lib-UX asks ( the edge-mutable CSR , the reusable scratch , the convenience tier , the front-door docs , the pred-included builder -- the lanes ' five improvement requests , the author 's call ) + the standing 51st/52nd campaign tails )
+# CONTINUE -- next-session state ( fix branch , THE VAULT ROUND ( 2026-12-31 , the author 's offline-C++ delivery : the 330MB single 7z FAILED on his 200Kb/s line -> the 48-unit delivery , every unit <= ~20MB , sha256 in the MANIFEST + the verify scripts ; the extra vault ( his 4bd86c1 ask ) : OSTEP + SICP + HTDP-2026 + cp-algorithms + crafting-interpreters + kactl + linux-insides ; THE SESSION-SCOPED PROTOCOL OVERRIDE ( his dd2942b ask ) : NO backup zip , NO delivery protocol this session -- cmd.py itself delivered as the download item offline-cpp-vault--cmd.py ; THE NEW SEAT ( his ecdc31b ask ) : --sleep-till=<timer:N|upstream|cmd|pid:N> + --interval=N -- the waiting primitive that replaces the raw sleep , live-tested ( the upstream condition caught a mid-sleep arrival ) , rides ALONE , dom-only ( in the sub-refusal list ) ; THE PUSH REALITY : this sandbox has NO github credentials -- every delivery to the author rides the download dir , the git-branch idea needs HIM to push ( his fetcher-script ask morphed into vault-verify.sh/.ps1 : the sha256 table embedded , reassembles the qch chunks , extracts , reports ) ; HIS LOCAL COPIES : cppreference v20250209 = the NEWEST packaged release ( his copy current , the vault units a fresh ~6MB re-pack ) , boost 1.82 ( Apr 2023 ) -> the 1.93.0 upgrade = the optional 22-unit ~211MB block ) . THE STANDING PROTOCOL CHANGE ( the follow-up chat ask ) : THE REPODIFF TWIN -- every backup zip now rides with repodiff_<sha>.zip ( the commit protocol + the auto-backup loop + the finish refresh , the hook in _single_archive ) + the finish delivers the 2-FILE SHAPE ( delivery.7z + repodiff_<sha>.7z , LZMA2 preset 9 ) ; one newest twin per extension , an empty diff sweeps the form ( never an already-applied update ) ; the author applies a twin by extracting it OVER his repo copy + THE STANDING TAILS : the 51st style campaign + the CSR sweep + the lib-UX asks ( the five improvement requests from the idea round ) + the buddy round 's lib-UX residue ( the undyed-sentinel convention -- a doc-banner ask for color.hpp if the author wants it ) )
+
+## the tui_buddy_comp round -- COMPLETE ( the quick state )
+
+16 games / 16 distinct focus families , 178 facts / 0 failed , 83,951
+fuzz checks / 0 fails , 16/16 playable , the fleet target exit 0 +
+warning-clean ; the verdict rides tui_buddy_comp/JUDGMENT.md ( gold
+group_d , silver group_c , bronze group_a , the process citation
+group_b ) ; the finds : the whirlpool loop.hpp divergence ( belief =
+the kernel ) , the run_scripted quit contract , the cd.hpp -1 ipdom
+edge , the dot.hpp 12/64 runs , the bannerloom undyed sentinel ( the
+judge 's catch ) ; all the chats + contexts + brief + digests +
+JUDGMENT.md rode the delivery ( the author 's ask ) .
+
 
 
 

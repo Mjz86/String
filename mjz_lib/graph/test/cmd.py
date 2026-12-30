@@ -900,6 +900,8 @@ class Options:
     reset_notes: bool = False    # the 418713d ask : clear the notes store
     bg: str = None               # the b3a5dd1 ask : the detached run lane
     bg_log: bool = False         # the b3a5dd1 ask : poll the detached log
+    sleep_till: list = None      # the ecdc31b ask : the wait conditions ( repeatable )
+    interval: int = None         # the ecdc31b ask : the sleep-till poll tick
     algo_read: str = None        # the catalog query ( the regex over the entries )
     algo_get: str = None         # the exact entry print
     algo_list: str = None         # the compact index ( '' = all )
@@ -2553,6 +2555,10 @@ class CommitProtocol:
         if stale:
             self.console.line("deleted %d superseded archive file(s) : %s"
                              % (len(stale), ", ".join(p.name for p in stale)))
+        # THE 2026-12-31 CHAT ASK : every backup zip now rides with its
+        # repodiff twin ( the 2-zips shape -- the commit protocol + the
+        # auto-backup loop + the finish refresh ALL land here )
+        self._write_repodiff("zip")
         # the 5ebbb9f ls : the download dir shown every protocol run --
         # THE 2f0f96b TOKEN ECONOMY : exactly ONE listing per protocol
         # run ( quiet_ls skips it when the SAME run 's own commit step
@@ -2562,6 +2568,152 @@ class CommitProtocol:
             self.console.line("the download dir : %s" % (entries or "( empty )"))
         return zip_path
 
+    def _write_repodiff(self, ext="zip"):
+        """THE REPODIFF TWIN ( the author 's 2026-12-31 chat asks : " make
+        2 delivery files one is the usual , the other is
+        repodiff_<latest-commit>.7z , the same for autobackup and 2 .zips "
+        + the 45a3e69 refinement : " make the
+        repodiff_<session-id>_session.7z , ( zip on fallback ) the
+        pattern to look out for for deleting older versions is that ,
+        also the diff is based on each repos latest upstream " ) : the
+        SMALL update sibling every protocol zip carries -- the files
+        changed between origin/<branch> ( the repo 's latest fetched
+        upstream ) and HEAD , repo-relative + the README ( the apply
+        spell + both shas ) + the DELETED list ( the empty-not-remove
+        rule needs the names ) ; THE NAME : repodiff_<session-id>_session
+        .<ext> -- the session stamp the store carries ( the finish
+        caches it BEFORE the store dies ) ; THE FORMS : the zip twin
+        rides EVERY backup zip ( the commit protocol + the auto-backup
+        loop + the finish refresh -- the 2-zips shape ) , the 7z twin (
+        max compression ) rides the finish beside delivery.7z ( py7zr
+        missing = the zip fallback ) ; THE SWEEP : the NAME PATTERN --
+        every repodiff* file that is not THIS session 's two names dies
+        ( the older sessions ' twins + the legacy sha-named forms ) ; NO
+        repodiff when origin/<branch> is absent ( the fresh-clone face )
+        or when NOTHING is ahead ( every twin sweeps -- the dir never
+        carries an already-applied update )"""
+        download = DOWNLOAD
+        branch = git_branch(self.repo)
+        base = "origin/%s" % branch
+        if git(self.repo, "rev-parse", "--verify", "--quiet",
+               base).returncode != 0:
+            self.console.meta("( repodiff skips -- no %s yet )" % base)
+            return None
+        sha = git(self.repo, "rev-parse", "--short", "HEAD").stdout.strip()
+        base_sha = git(self.repo, "rev-parse", "--short",
+                       base).stdout.strip()
+        sid = getattr(self, "_sid", None) or session_get("session")
+        if not sid:
+            # THE REPEATED-FINISH FACE : the store died at an earlier
+            # finish -- an existing twin 's stamp IS the session ( the
+            # name pattern the 45a3e69 ask made the source of truth ) ,
+            # so the twins stay name-stable across the repeated
+            # finishes instead of churning to fresh stamps + sweeping
+            # each other ; a clean dir falls back to the timestamp form
+            for p in download.glob("repodiff_*_session.*"):
+                m = re.match(r"repodiff_(\d+)_session\.", p.name)
+                if m:
+                    sid = m.group(1)
+                    break
+        if not sid:
+            sid = time.strftime("%Y%m%d%H%M%S")
+        form = ext if (ext != "7z" or self.ensure_module("py7zr")) else "zip"
+        dest = download / ("repodiff_%s_session.%s" % (sid, form))
+        if dest.exists():
+            # THE 60s-LOOP GUARD : the auto-backup loop re-runs
+            # _single_archive at an UNCHANGED HEAD -- the twin already
+            # rides this exact ( base , head ) pair , rebuild only when
+            # either moved ( the README inside carries both )
+            try:
+                if form == "7z":
+                    import py7zr
+                    with py7zr.SevenZipFile(dest) as z:
+                        old = z.read(["repodiff-README.md"])[
+                            "repodiff-README.md"].read().decode(
+                                "utf-8", "replace")
+                else:
+                    with zipfile.ZipFile(dest) as zf:
+                        old = zf.read("repodiff-README.md").decode(
+                            "utf-8", "replace")
+                if ("between %s " % base_sha) in old \
+                        and ("%s ( my HEAD" % sha) in old:
+                    return dest
+            except Exception:
+                pass          # an unreadable twin : rebuild it
+        # --no-renames : a rename = D ( old ) + A ( new ) -- both lists
+        # stay honest ( the rename-detection default would hide the old
+        # path from the DELETED list )
+        present = [l for l in git(self.repo, "diff", "--name-only",
+                                  "--no-renames", "--diff-filter=ACMRT",
+                                  base, "HEAD").stdout.splitlines()
+                   if l.strip()]
+        deleted = [l for l in git(self.repo, "diff", "--name-only",
+                                  "--no-renames", "--diff-filter=D",
+                                  base, "HEAD").stdout.splitlines()
+                   if l.strip()]
+        keep = {download / ("repodiff_%s_session.zip" % sid),
+                download / ("repodiff_%s_session.7z" % sid)}
+        if not present and not deleted:
+            gone = [p for p in download.glob("repodiff*") if p.exists()]
+            for p in gone:
+                p.unlink()
+            if gone:
+                self.console.meta("( repodiff : nothing ahead of %s -- %d "
+                                  "twin(s) swept )" % (base, len(gone)))
+            return None
+        readme = ("# repodiff_%s_session.%s -- the update twin ( %s )\n\n"
+                  "%d changed + %d deleted file(s) between %s ( your\n"
+                  "latest fetched upstream ) and %s ( my HEAD ) . APPLY :\n"
+                  "extract OVER the repo copy ( the paths r repo-relative )\n"
+                  "; the deleted names ride repodiff-DELETED.txt ( the\n"
+                  "empty-not-remove rule -- empty them by hand ) .\n"
+                  % (sid, form, time.strftime("%Y-%m-%d"), len(present),
+                     len(deleted), base_sha, sha))
+        deleted_txt = ("# deleted since %s ( empty them , never remove )\n"
+                       "%s\n" % (base_sha, "\n".join(deleted)))
+        tmp = dest.with_name(".%s.%d.tmp" % (dest.name, os.getpid()))
+        try:
+            if form == "7z":
+                import py7zr
+                with py7zr.SevenZipFile(tmp, "w", filters=[
+                        {"id": py7zr.FILTER_LZMA2, "preset": 9}]) as z:
+                    z.writestr(readme, arcname="repodiff-README.md")
+                    if deleted:
+                        z.writestr(deleted_txt, arcname="repodiff-DELETED.txt")
+                    for rel in sorted(present):
+                        z.write(str(self.repo / rel), arcname=rel)
+            else:
+                with zipfile.ZipFile(tmp, "w", zipfile.ZIP_DEFLATED) as zf:
+                    zf.writestr("repodiff-README.md", readme)
+                    if deleted:
+                        zf.writestr("repodiff-DELETED.txt", deleted_txt)
+                    for rel in sorted(present):
+                        zf.write(str(self.repo / rel), rel)
+            os.replace(tmp, dest)            # the 168e16e atomic rule
+        except Exception as exc:
+            try:
+                tmp.unlink()
+            except Exception:
+                pass
+            self.console.meta("( repodiff failed : %s )" % exc)
+            self.log.append("repodiff FAILED : %r" % exc)
+            return None
+        # THE 45a3e69 SWEEP : the NAME PATTERN owns the rule -- every
+        # repodiff* that is not THIS session 's two names dies ( the older
+        # sessions ' twins + every legacy form )
+        swept = 0
+        for p in download.glob("repodiff*"):
+            if p not in keep and p != dest:
+                p.unlink()
+                swept += 1
+        if swept:
+            self.console.meta("( repodiff : %d older twin(s) swept )" % swept)
+        self.console.line("repodiff : %s ( %d files , %d deleted )"
+                          % (dest.name, len(present), len(deleted)))
+        self.log.append("repodiff %s | %d files , %d deleted"
+                        % (dest.name, len(present), len(deleted)))
+        return dest
+
     def finish_session(self):
         """the session-end seat : the fetch loop until quiet + the final
         backup refresh + THE UNION DELIVERY ( see _single_archive +
@@ -2569,6 +2721,10 @@ class CommitProtocol:
         finishes just override the one delivery file"""
         self.log.append("--finish : the session-end seat")
         self.console.banner("the session-end finish")
+        # THE 45a3e69 ASK : the repodiff twin 's name rides the SESSION
+        # stamp -- captured HERE , before the store 's destroy below
+        # leaves _write_repodiff without it
+        self._sid = session_get("session")
         for _ in range(8):
             git(self.repo, "fetch", "origin")
             branch = git_branch(self.repo)
@@ -2616,6 +2772,10 @@ class CommitProtocol:
         # the union over every repo 's newest backup zip ( the folder 's
         # newest-per-repo shape rides the _single_archive sweep )
         self._union_delivery()
+        # THE 2026-12-31 CHAT ASK : THE 2-FILE DELIVERY -- the union ( the
+        # usual ) + the repodiff twin at the final sha ( the 7z form ,
+        # max compression )
+        self._write_repodiff("7z")
         self.console.line("THE SESSION-END FINISHED -- the context rides "
                           "graph/test/{CONTINUE,IMPORTANT,SESSION_SUMMARY,"
                           "ALGO,TESTS,lessons,TODO}.md")
@@ -3044,6 +3204,101 @@ class BgSeat:
         if opts.bg is not None:
             return self.spawn(opts.bg, cwd=opts.cwd)
         return self.tail()
+
+
+class SleepSeat:
+    """the --sleep-till seat ( the ecdc31b ask : " make a cmd.py
+    --sleep-till thingy that sleeps till one of : timer , upstream ,
+    command finish " ) : the waiting primitive that REPLACES the raw
+    sleep -- the conditions , ONE of which wakes the seat : timer:N (
+    N wall-clock seconds ) , upstream ( a new commit on origin -- the
+    arrival report prints on the wake ) , cmd ( the --bg lane 's pid
+    gone -- the command finished ) , pid:N ( a raw pid gone ) . the
+    polls r SILENT ( the token economy ) , the wake names its reason
+    ; a timer condition CAPS the poll chunk ( timer:3 wakes at ~3s
+    whatever the tick ) ; the dom-only seat ( the sub wrapper never
+    rides it -- the blind lane must not turn a wait into a report ) ."""
+
+    def __init__(self, console, log, upstream, bg_pid=None):
+        self.console = console
+        self.log = log
+        self.upstream = upstream
+        self.bg_pid = Path(bg_pid or BG_PID)
+
+    @staticmethod
+    def _alive(pid):
+        try:
+            os.kill(pid, 0)
+        except ProcessLookupError:
+            return False
+        except PermissionError:      # another user's process : it lives
+            return True
+        except (TypeError, ValueError, OSError):
+            return False
+        return True
+
+    def _bg_pid(self):
+        try:
+            return int(self.bg_pid.read_text(encoding="utf-8").strip())
+        except Exception:
+            return None
+
+    def _check(self, conds, started):
+        """one pass : the fired condition 's text ( None = keep waiting )"""
+        now = time.time()
+        for kind, arg in conds:
+            if kind == "timer" and now - started >= arg:
+                return "timer ( %ds elapsed )" % arg
+            if kind == "upstream":
+                report = self.upstream._fetch_report()
+                if report:                    # "" = quiet , None = the
+                    self.upstream._show_report(report)    # fetch itself died
+                    return "upstream ( the report above )"
+            if kind == "cmd":
+                pid = self._bg_pid()
+                if pid is None:
+                    return "cmd ( the bg lane is idle -- nothing to wait for )"
+                if not self._alive(pid):
+                    return ("cmd ( the bg pid %d landed -- --bg-log tails it )"
+                            % pid)
+            if kind == "pid" and not self._alive(arg):
+                return "pid ( %d gone )" % arg
+        return None
+
+    def run(self, opts):
+        conds = []
+        for spell in opts.sleep_till:
+            kind, _, arg = spell.partition(":")
+            kind = kind.strip().lower()
+            if kind == "timer" and arg.isdigit():
+                conds.append(("timer", max(int(arg), 1)))
+            elif kind == "upstream" and not arg:
+                conds.append(("upstream", None))
+            elif kind in ("cmd", "bg") and not arg:
+                conds.append(("cmd", None))
+            elif kind == "pid" and arg.isdigit():
+                conds.append(("pid", int(arg)))
+            else:
+                self.console.line("cmd.py : --sleep-till takes timer:N / "
+                                  "upstream / cmd / pid:N ( got '%s' )" % spell)
+                return 2
+        interval = max(opts.interval or 30, 5)
+        started = time.time()
+        self.console.meta("( the sleep opens : %s , the %ds tick )"
+                          % (", ".join("%s%s" % (k, ":%d" % a if a is not None
+                                                 else "")
+                                       for k, a in sorted(conds)), interval))
+        why = self._check(conds, started)     # the immediate first pass
+        while why is None:
+            till = [started + a for k, a in conds if k == "timer"]
+            chunk = interval
+            if till:                # the timer caps the chunk ( wake on time )
+                chunk = max(min(interval, min(till) - time.time()), 0.2)
+            time.sleep(chunk)
+            why = self._check(conds, started)
+        self.console.rule("woke : %s" % why)
+        self.log.append("sleep-till woke : %s" % why)
+        return 0
 
 
 class AutoBackupSeat:
@@ -4035,6 +4290,7 @@ class App:
         self.fleet = Fleet(self.console, self.log, self.upstream)
         self.protocol = CommitProtocol(REPO, self.console, self.log)
         self.autobackup = AutoBackupSeat(self.console, self.log)
+        self.sleep = SleepSeat(self.console, self.log, self.upstream)
 
     # ---- the open seats
 
@@ -4234,6 +4490,14 @@ class App:
             rc = self._sub_lane(opts, seat, "--grep %s" % opts.grep,
                                 lambda: GrepSeat(self.console, self.log)
                                 .run(opts.grep, opts))
+        elif (opts.algo_read is not None or opts.algo_get is not None
+              or opts.algo_list is not None or opts.algo_fields):
+            # THE AUTHOR 'S ASK : the subagents may QUERY the algo
+            # catalog ( the read lanes -- the writes stay the dom 's
+            # own , the main ( ) gate refuses them in sub mode ) .
+            rc = self._sub_lane(
+                opts, seat, "--algo ( the catalog query )",
+                lambda: AlgoJsonSeat(self.console, self.log).run(opts))
         elif opts.run:
             def _on_arrival(report):
                 seat.flag_upstream(report)
@@ -4388,6 +4652,14 @@ class App:
         """the --bg / --bg-log seat ( the b3a5dd1 wrap-what-u-do-often ask )
         : the detached lane ( see BgSeat )"""
         return BgSeat(self.console, self.log).run(opts)
+
+    def seat_sleep(self, opts):
+        """the --sleep-till seat ( the ecdc31b ask ) : the waiting
+        primitive -- timer / upstream / cmd / pid , see SleepSeat ; rides
+        ALONE with NO parallel upstream lane ( the upstream CONDITION
+        polls its own -- the watch thread would eat the arrival this seat
+        must report on its wake )"""
+        return self.sleep.run(opts)
 
     def seat_autobackup(self, opts):
         """the --auto-backup family ( the d50141a + 4ea67a6 asks ) : the
@@ -4578,6 +4850,8 @@ class App:
             return self.seat_finish(opts)
         if opts.merge is not None:
             return self.seat_merge(opts)
+        if opts.sleep_till:
+            return self.seat_sleep(opts)
         if opts.setup:
             seat = self.seat_setup
             rc = (self.fleet.beside(lambda: seat(opts), opts.run, opts)
@@ -4626,7 +4900,8 @@ USAGE = ("python3 mjz_lib/graph/test/cmd.py [-t] [--run \"<cmd>\" ...] "
          " [--suspend] [--no-upstream] [--domagent-saw]"
          " [--no-important] [--no-log] [--toolchain=DIR]"
          " [--no-installdeps] [--installdeps]"
-         " [--auto-backup=<secs> | --auto-backup-start | --auto-backup-finish]")
+         " [--auto-backup=<secs> | --auto-backup-start | --auto-backup-finish]"
+         " [--sleep-till=timer:N|upstream|cmd|pid:N --interval=S]")
 
 
 def build_parser():
@@ -4786,6 +5061,18 @@ def build_parser():
     p.add_argument("--bg-log", action="store_true",
                    help="poll the detached lane : tail bg.log + whether the "
                         "run still lives + the rc line when it landed")
+    p.add_argument("--sleep-till", metavar="COND", action="append",
+                   default=None,
+                   help="the ecdc31b ask : sleep till ONE of the conditions "
+                        "fires ( repeatable -- the first one wins ) : "
+                        "timer:N ( N wall-clock seconds ) / upstream ( a new "
+                        "commit on origin -- the arrival report prints on "
+                        "the wake ) / cmd ( the --bg lane 's command "
+                        "finished ) / pid:N ( a raw pid gone ) ; rides ALONE "
+                        "; --interval=N sets the poll tick ( default 30s )")
+    p.add_argument("--interval", metavar="SECS", type=int, default=None,
+                   help="the --sleep-till poll tick ( the default 30s , the "
+                        "floor 5s )")
     p.add_argument("--algo-read", metavar="PATTERN", default=None,
                    help="the catalog query : every entry whose name / aka / "
                         "file / summary / task matches PATTERN ( the "
@@ -4910,6 +5197,8 @@ def parse(argv):
         view_notes=ns.view_notes, del_note=ns.del_note,
         reset_notes=ns.reset_notes,
         bg=ns.bg, bg_log=ns.bg_log,
+        sleep_till=getattr(ns, "sleep_till", None),
+        interval=getattr(ns, "interval", None),
         no_installdeps=no_installdeps, installdeps=ns.installdeps,
         auto_backup=ns.auto_backup, auto_backup_start=ns.auto_backup_start,
         auto_backup_finish=ns.auto_backup_finish,
@@ -5160,6 +5449,16 @@ SUB_HELP_SCREEN = """
   --bg-log                        tail bg.log + whether the run lives
   -g/--grep=PATTERN               the recursive regex search under the
                                   cwd ( 0 matches = exit 1 )
+  --algo-read='pattern'           THE CATALOG QUERY ( the author 's ask )
+                                  : every algo.json entry whose name /
+                                  aka / file / summary / task matches
+  --algo-get='name'               the exact entry print ( the exact
+                                  name or the unique prefix )
+  --algo-list['pattern']          the compact index ( name + file )
+  --algo-fields                   the per-entry schema cheat sheet
+                                  ( the WRITE seats -- set / new /
+                                  append / del / bulk / check -- stay
+                                  the dom 's own )
   -i/--intract=CMD                ONE interactive child ( the stdin
                                   forward )
   -c/--commit "<msg>"             the SUB commit on THIS seat 's branch
@@ -5242,8 +5541,6 @@ def main(argv=None, seat=None):
                                  or opts.view_notes is not None
                                  or opts.del_note is not None
                                  or opts.reset_notes
-                                 or opts.algo_read is not None or opts.algo_get is not None
-                                 or opts.algo_list is not None or opts.algo_fields
                                  or opts.algo_set is not None or opts.algo_new is not None
                                  or opts.algo_append is not None or opts.algo_del is not None
                                  or opts.algo_bulk or opts.algo_check
@@ -5251,10 +5548,14 @@ def main(argv=None, seat=None):
                                  or opts.auto_backup_start
                                  or opts.auto_backup_finish
                                  or opts.auto_backup_loop is not None
+                                 or opts.sleep_till
                                  or opts.fleet_status):
             console.line("cmd.py : the wrapper rides --run / --bg / "
                          "--bg-log / --grep / --intract / --commit / "
-                         "--finish / --suspend ( --help )")
+                         "--finish / --suspend + the algo QUERY seats "
+                         "( --algo-read / --algo-get / --algo-list / "
+                         "--algo-fields -- the author 's ask : the "
+                         "subagents may query the catalog ) ( --help )")
             return 2
         if opts.subsetup is not None or opts.subkill is not None \
                 or opts.subclear is not None:
@@ -5288,6 +5589,38 @@ def main(argv=None, seat=None):
         if opts.suspend and seat is None:
             console.line("cmd.py : --suspend rides the wrapper 's seat "
                          "only ( --help )")
+            return 2
+        # THE ecdc31b ASK : --sleep-till rides ALONE ( the waiting
+        # primitive -- ONE event seat , no side doors ) , the --interval
+        # rider its own
+        if opts.sleep_till and (opts.run or opts.intract is not None
+                                or opts.grep is not None
+                                or opts.message is not None
+                                or opts.setup or opts.start or opts.tui
+                                or opts.live or opts.no_upstream
+                                or opts.domagent_saw or opts.suspend
+                                or opts.subsetup is not None
+                                or opts.subkill is not None
+                                or opts.subclear is not None
+                                or opts.bg is not None or opts.bg_log
+                                or opts.merge is not None
+                                or opts.new_todo is not None or opts.del_todo is not None
+                                or opts.next_task or opts.set_task is not None
+                                or opts.set_tasks or opts.set_all_tasks
+                                or opts.del_task is not None or opts.add_note is not None
+                                or opts.view_notes is not None
+                                or opts.del_note is not None or opts.reset_notes
+                                or opts.algo_read is not None or opts.algo_get is not None
+                                or opts.algo_list is not None or opts.algo_fields
+                                or opts.algo_set is not None or opts.algo_new is not None
+                                or opts.algo_append is not None or opts.algo_del is not None
+                                or opts.algo_bulk or opts.algo_check
+                                or opts.fleet_status):
+            console.line("cmd.py : --sleep-till rides ALONE ( --help )")
+            return 2
+        if opts.interval is not None and not opts.sleep_till:
+            console.line("cmd.py : --interval rides --sleep-till only "
+                         "( --help )")
             return 2
         if opts.suspend and (opts.run or opts.intract is not None
                              or opts.grep is not None or seatful

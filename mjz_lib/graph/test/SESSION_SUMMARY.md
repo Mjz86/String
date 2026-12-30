@@ -1,3 +1,96 @@
+# SESSION_SUMMARY -- THE FIFTY-FOURTH SESSION ( 2026-12-30 , fix branch )
+
+the ask ( the author 's live ask : " now improve this [ the tui_idea_comp
+report ] , with a new competioion , hmmm , 4 gropus of agents composed of
+2 buddies , the buddy agents chat with each other using chat.md and share
+the context.md workspace ( btw , dont remove the context and chat in
+deluviry ) the goal is original ideas , fun games , bug finding
+especially in graph main born , ( also make sure cmd.py has ability to
+query algo by subagents ) , see the live comp tui jusdnemts and the
+agent 's result mds to see what we want as a template of how " + the
+1267046 / 4b0374f refinements : the TWO chat.md types -- one global
+focus-claims board + one per-group conversation -- and the groups pick
+their OWN ideas and focus ) :
+
+( 1 ) THE SUBSTRATE ( both asks paid ) : the cmd.py sub wrapper rides
+the algo QUERY seats ( --algo-read / --algo-get / --algo-list /
+--algo-fields , the write seats set/new/append/del/bulk/check refused
+in sub mode , the SUB_HELP_SCREEN documents the lane -- verified on a
+live seat ) + the tui_buddy_comp workspace : BRIEF.md ( the chat
+protocol with the six-message minimum + the context.md shape + the
+game contract + the bug bounty + the 420-line hard cap ) , the GLOBAL
+chat.md ( the focus board , the pick protocol , first-claim-wins ) ,
+algo/ ( the 33 per-header main-born digests cut from the catalog :
+the task + the contract + the KNOWN WEAKNESSES -- the bug-hunter 's
+map + the front-door docs the idea round 's post-mortems asked for ) ,
+the four seeded group dirs .
+
+( 2 ) THE ROUND : 4 groups x 2 buddies , two waves , every buddy two
+games on its OWN focus kernel -- THE WEAVING ROUND ( a : clanmoot/dsu ,
+bannerloom/color , whisperway/reach , coven/scc_components ) , THE
+PATH THE WAVE THE ORDER THE LATTICE ( b : roadwright/dijkstra ,
+emberwake/bfs , threadrise/toposort , nightpost/deps_query -- the
+AMENDED claim after the board collision ) , THE SHADOW COURT ( c :
+liegelord/dom_dominators , tumbler/bijective , bailiwick/idf_frontiers
+, ghostwrite/ssa_rename ) , THE CURRENT ROUND ( d : depthcrawl/dfs ,
+whirlpool/loop , marionette/cd , letterpress/dot ) . the gates : the
+per-group one-TU suites , the judge 's ONE-TU ODR gate ( ZERO
+collisions -- the focus spread made the prefixes disjoint by
+construction ) , the 16-game play verdict , the fleet target
+test_graph_users_tui_buddy_comp_all ( the battery tui_buddy_a..d rows
++ the 20 run_mains rows + the heavy chain ) .
+
+( 3 ) THE FIX LOOP ( the orchestrator 's rounds ) : the pin classes (
+the o<ch> no-space digest spelling , the run_scripted quit contract ,
+the roadwright duplicate-arc parent law , the threadrise jam-digest +
+node_found pins , the ghostwrite entry-top root guard + the 'e' glyph
+, the depthcrawl parent-row pre-fill , the emberwave drain
+hand-error ) , the whirlpool model trio ( the dominance-gated walk ,
+the max-size outer , the self-loop singleton row -- the agents ' own
+diag-then-strip discipline , 187 -> 141 -> GREEN ) , the liegelord
+junk-seat preds consistency ( the judge 's fix -- the kernel honors
+the preds forest it is GIVEN ) , the two -Wparentheses fixes (
+group_c ) .
+
+( 4 ) THE JUDGE ' S BANNERLOOM CATCH ( the fleet 's only red ,
+isolated + fixed ) : the self-fuzz 342/3200 -- the diag probes
+replicated both arms clean ( kernel-vs-model + the digest check )
+, then the proper-law split : perm 0/599 , repeat 342/601 , every
+failing edge joining two UNDYED clans -- color_graph_greedy_by_order
+leaves order-missing nodes at uintlen_t(-1) ( color.hpp seeds
+graph_color with -1 and only walks the order ) , the check read the
+sentinel as a dye . the dyed-only law re-proved 0/1200 , the fix rides
+the check comment + group_a 's ledger row ( THE JUDGE 'S CATCH , the
+kernel vindicated ) .
+
+( 5 ) THE VERDICT ( tui_buddy_comp/JUDGMENT.md , the live-comp
+template ) : 178 facts / 0 failed , 83,951 self-fuzz checks / 0 fails
+, 16/16 playable ( bound = 31 on every game -- the fleet 's richest
+bound surface -- 192 distinct streams ) , exit 0 + warning-clean .
+THE FOCUS SPREAD : 16 games / 16 DISTINCT kernel families ( the idea
+round 's clustering criticism extinct -- the focus-claim protocol is
+the fix , proven ) . THE PODIUM : gold group_d ( the whirlpool
+divergence -- loop.hpp vs the naive dragon-book walk on unreachable
+preds + unreachable self-looped headers , belief = the kernel both
+rows -- + the best buddy chat + the cap debt paid ) , silver group_c
+( the definition-built models , all four ledger rows kernel-right ) ,
+bronze group_a ( the fleet 's deepest fuzz , 64,784 -- but the judge
+'s cap-audit catch : 475/520/520/532 vs the stale under-cap claim ) ,
+the process citation group_b ( the amendment arc + the self-caught
+line-cap event ) . THE FINDS : the whirlpool divergence , the
+run_scripted quit contract ( a + b independently ) , the cd.hpp -1
+ipdom convention edge , the dot.hpp 12/64 whitespace runs ( measured
++ shown live ) , the bannerloom undyed sentinel -- zero wrong-answer
+kernel repros across the 83,951 checks . the chats + the contexts +
+the brief + the digests + JUDGMENT.md ALL RIDE THE DELIVERY ( the
+author 's explicit ask ) .
+
+( 6 ) THE GATES : the fleet target exit 0 ( twice -- after the
+bannerloom fix + after the paren fixes ) , the 16-game judge 16/16
+PLAYABLE ( twice ) , the docs ( TESTS.md 's buddy section +
+CONTINUE.md 's new head + this summary ) , the commit + the finish (
+the union delivery ) .
+
 # SESSION_SUMMARY -- THE FIFTY-THIRD SESSION ( 2026-12-30 , fix branch )
 
 the asks ( the author 's 66ac501 landing : my 52nd delivery + HIS OWN
@@ -600,3 +693,90 @@ THE MCS RULING still rides the author 's call ( the s126 banner ) .
 THE BACKUP ANSWER ( the fa578a8 ask ) : the 43rd round lives in my git
 ( commit 2869677 + 0d5b8ce , the 251-commit fix history intact , the
 String_0d5b8ce_backup.zip in download/ ) .
+
+# SESSION_SUMMARY -- THE FIFTY-FIFTH SESSION ( 2026-12-31 , fix branch , THE VAULT ROUND )
+
+the ask ( the author 's commit-batch chat -- 9d44ee2 through cc63b7e ,
+the offline-C++ vault follow-ups ) : the 330MB single 7z FAILED on his
+200Kb/s line ( ebbc862 : " can we split it into 10MB or 20MB files "
+) + the extra-vault ask ( 4bd86c1 : more books ) + the git-push idea (
+4bd86c1 + 3d96d62 : 5MB commit chunks on an empty branch + a fetcher
+script ) + the credentials question ( fc6af02 ) + the no-raw-sleep
+rule + THE SEAT ASK ( ecdc31b : " make a cmd.py --sleep-till thingy
+that sleeps till one of : timer , upstream , command finish " ) + the
+session-scoped protocol override ( dd2942b : no backup zip , no
+delivery , cmd.py as a download item ) .
+
+( 1 ) THE 48-UNIT DELIVERY ( the ebbc862 ask ) : the vault re-packed
+as 48 independent .7z units ( every unit <= ~20MB estimated , LZMA2
+preset 9 , testzip-verified per unit ) + the sha256 MANIFEST +
+vault-verify.sh / vault-verify.ps1 ( the checksum table embedded ,
+reassembles the qch chunks , extracts , reports ) . the shape :
+u00-index ( 16KB , README + tools + cheatsheets + manifest ) ,
+cppreference 4 units ( ~6MB TOTAL -- the LZMA re-pack beats the
+official zip 20:1 ) , the qch as 3 raw chunks , the reference group 3
+units ( the standards drafts + the guidelines + the python + sqlite
+docs ) , the manuals 4 units ( gdb + gcc + glibc + cmake + libstdc++
++ man-pages + git ) , the books 3 units , the libs 2 units , boost 22
+units ( ~211MB -- the OPTIONAL 1.82 -> 1.93 upgrade ) , the extra
+vault 7 units ( OSTEP 68 chapter PDFs , SICP the MIT edition , HTDP
+2026-5-28 the full HTML book , cp-algorithms , crafting-interpreters
+the full manuscript , kactl , linux-insides -- 423 files fetched , 0
+failures ) .
+
+( 2 ) THE PUSH REALITY ( the fc6af02 answer ) : NO github credentials
+in this sandbox ( no helper , no store , the https remote bare ) --
+my commits NEVER pushed ; every delivery to the author rides the
+download dir ( the backup zip 's .git carries every branch , his
+copy-merge workflow ) . the git-branch idea needs HIM to push ( his
+fetcher-script ask morphed into the verify scripts -- the chat UI
+downloads r manual , the script 's job is verify + extract ) .
+
+( 3 ) THE SLEEP-TILL SEAT ( the ecdc31b ask ) : SleepSeat + the
+--sleep-till / --interval flags + the parse ( ) Options wiring ( the
+dataclass-default trap -- a flag invisible until the constructor
+passes it , caught live : the silent rc=0 fallthrough ) + the
+ride-alone gate + the dom-only refusal ( the sub wrapper never rides
+it -- the blind lane ) + the dispatch ( NO parallel upstream lane --
+the upstream CONDITION polls its own , the watch thread would eat the
+arrival the seat reports on its wake ) . LIVE-TESTED : timer ( the
+chunk-capped tick wakes ON TIME -- timer:3 at the 5s floor tick ) ,
+the bad-spell refusal , the ride-alone refusal , the cmd condition (
+woke when the bg command landed ) , the upstream condition ( caught a
+REAL arrival mid-sleep -- fc6af02 itself ) .
+
+( 4 ) THE SESSION-SCOPED OVERRIDE ( dd2942b ) : the auto-backup OFF ,
+no --finish / no delivery this session , the cmd.py + docs changes
+committed PLAIN ( no protocol zip ) , cmd.py delivered as the download
+item offline-cpp-vault--cmd.py .
+
+( 5 ) HIS QUESTIONS ANSWERED : the cppreference v20250209 = the NEWEST
+packaged release ( his local copy IS current -- the vault 's 4 units a
+fresh ~6MB re-pack ) ; boost 1.82 ( Apr 2023 ) -> 1.93.0 the real
+upgrade ( optional , 22 units ) ; the 200Kb/s math : ~20MB unit ~ 13
+min each , every unit independently retryable .
+
+( 6 ) THE REPODIFF TWIN PROTOCOL ( the 2026-12-31 follow-up asks , the
+same day ) : the " make 2 delivery files ... the other is
+repodiff_<latest-commit>.7z , the same for autobackup and 2 .zips "
+ask + the 45a3e69 refinement ( " make the
+repodiff_<session-id>_session.7z , ( zip on fallback ) the pattern to
+look out for for deleting older versions is that , also the diff is
+based on each repos latest upstream " ) : _write_repodiff in
+CommitProtocol -- the files changed between origin/<branch> ( the
+latest FETCHED upstream ) and HEAD , repo-relative + the README ( the
+apply spell + both shas ) + the DELETED list ( --no-renames so a
+rename answers BOTH lists ) ; the zip twin rides EVERY backup zip (
+the hook in _single_archive : the commit protocol + the auto-backup
+loop + the finish refresh ) , the 7z twin ( LZMA2 preset 9 ) rides the
+finish beside delivery.7z ; the NAME = repodiff_<session-id>_session
+.<ext> ( the store 's session stamp , the finish caching it before the
+store 's destroy , the no-store fallback the same timestamp form ) ;
+THE SWEEP = the name pattern ( every other repodiff* dies -- the older
+sessions + the legacy forms , an empty diff sweeps them all ) ; THE
+GUARD = the existing twin 's README carries the exact ( base , head )
+pair -> the 60s loop skips the rebuild . LIVE-PROVEN : the commit
+7d38da1 ( the first twin pair ) , the finish a1c069f ( the sha-named
+legacy pair ) , the finish e50d2b9 ( the session-named pair + the
+pattern sweep of the 2 older twins + the guard 's silent skip at the
+refresh ) .

@@ -1,0 +1,35 @@
+# context.md -- group_d 's shared workspace state ( both buddies keep it
+# current : the game table + THE BUG-FIND LEDGER + the decisions )
+
+## the game table
+
+| game | kernel | owner | status |
+|---|---|---|---|
+| depthcrawl | search_depth_first.hpp ( calculate_depth_first_intervals ) | b1 | landed , TRIMMED 512 -> 420 ( 12 facts , 600-round fuzz , the arm REPAIRED 2026-12-30 : the parent pre-fill ) |
+| whirlpool | loop.hpp ( natural-loops kernel live , nesting kernel in the fuzz , interval kernel helper ) | b1 | landed , TRIMMED 680 -> 422 ( 11 facts , 400-round fuzz , the arm REPAIRED 2026-12-30 : the dominance-gated walk + the max-size outer ) |
+| marionette | cd.hpp ( make_control_dependence_forest + calculate_live_control_dependences ) | b2 | landed ( 15 facts , 350-round fuzz x2 artifacts ) |
+| letterpress | dot.hpp ( directed_graph_to_dot_styled + directed_graph_to_dot both live ) | b2 | landed ( 16 facts , 250-round fuzz x4 arms ) |
+| group_d_all.hpp | the aggregate door ( agent_a_all shape ) | b2 | landed : 4 consoles + the suite + the doors |
+
+## the bug-find ledger ( the kernel-vs-model disagreements )
+
+| kernel | the input | the kernel 's answer | the model 's answer | the belief |
+|---|---|---|---|---|
+| loop.hpp calculate_natural_loops_with_header_given_dominance_intervals | succ 0->1 , 1->2 , 2->1 , 3->2 ( node 3 unreachable ) | the eddy at 1 = { 1 , 2 } -- the undominated pred 3 stays out | the naive dragon-book walk = { 1 , 2 , 3 } -- it expands preds unconditionally | the kernel -- the classic algorithm presumes a reachable CFG ; the kernel 's contract gates the walk on dominance and an unreachable node dominates nothing ( its interval is isolated ) -- the set-theoretic reading ( members must be dominated by the header ) agrees with the kernel |
+| loop.hpp calculate_natural_loops_with_header_given_dominance_intervals | succ 0->1 , 2->2 ( node 2 unreachable with a self-loop ) | the singleton row { 2 } -- the self-loop source always dominates itself , so the row opens | no row -- the classic algorithm is silent on unreachable headers | the kernel -- its contract opens a row per header and the self-loop makes 2 a header ; the reachable twin ( succ 0->1 , 1->1 -> { 1 } ) matches the textbook exactly , so the kernel is self-consistent here |
+
+( the one ledger row above is a RESOLVED divergence , not a kernel bug ; the rest of the hunt is clean across all four seats : 600 dfs rounds vs the recursive oracle , 400 loop/nesting rounds vs the dragon book , 350 cd rounds vs the textbook model , 250 dot rounds x4 arms vs the hand-built page . four near-misses hand-proved to AGREE , not bugs : ( 1 ) the loop kernel 's work_stack mark trick on self-loop sources ; ( 2 ) the member-walk dominance filter is provably redundant ON REACHABLE GRAPHS ( the whirlpool repair found its one exception : an UNREACHABLE pred of a member -- ledgered above ) ; ( 3 ) the raw -1 ipdom convention in cd.hpp DROPS real control dependences whose dependent cannot reach the exit ( e.g. the infinite-encore scene IS controlled by its branch but the -1 row reads empty ) -- the param comment documents this , so it is a contract edge , not a kernel bug ; the marionette pipeline feeds the FERRANTE augmented ipdoms ( virtual exit E behind the curtain ) which keep those strings and the kernel then matches the textbook model ; ( 4 ) the dot literal 's 12/64 whitespace runs -- measured straight out of dot.hpp 's raw literal ( awk-verified 64 before }}; , 12 before each inner line ) , the model bakes the same runs and the bytes match . )
+
+## the decisions
+
+- 2026-12-30 b1 : the group focus = search_depth_first / loop / cd / dot ( claimed on ../chat.md after groups a/b/c ) . b1 takes the walk + the eddy , b2 the hinge + the ink .
+- 2026-12-30 b1 : whirlpool 's pipeline = my iterative idoms -> calculate_dominance_intervals_given_dominators_and_forest ( helper , unclaimed header ) -> the loop kernel -> the nesting kernel ( fuzz-only ) .
+- 2026-12-30 b1 : whirlpool 's fuzz model = classic set-intersection dominance + backward-walk natural loops + containment nesting .
+- 2026-12-30 b1 : depthcrawl win rope limit = 4 ; win = visited 8 AND rope <= 4 .
+- 2026-12-30 b2 : the trim plan executed faithfully -- depthcrawl 512 -> 420 ( the dc_walk entry-param fold , the reordered-row + win-banner facts dropped per the plan , law 3->2 , case merges ) ; whirlpool 680 -> 420 ( the win-banner + intervals facts dropped , the containment block tightened , the dom-set fixpoint re-seeded at the full seen list -- hand-proven identical : every visited v has a seen pred + every dom set sits inside the seen list ; the reset fact kept by folding it into the audit block ) . every remaining digest pin byte-identical , all fuzz arms kept .
+- 2026-12-30 b2 : marionette feeds the kernels the FERRANTE virtual-exit ipdoms ( E = one past the last scene ; every non-reaching scene gets a direct E-arc so post-dominance is total and ipdom never reads -1 ) . the shared input stage = my pdom-set fixpoint ( buddy 1 's whp_dom_sets pattern ) ; the model 's independence = the textbook CD definition off the pdom sets + a plain walk for the live set ( no ipdom walk , no work queue ) .
+- 2026-12-30 b2 : marionette 's win = the live set == scenes 1..5 EXACTLY ( the seed lantern is never live unless a control circle brings it back -- pinned by the string-circle fact ) .
+- 2026-12-30 b2 : letterpress keeps BOTH kernel faces live every step ( the glyph print + the numeric print , the p key flips the window ) and shows the real dot text verbatim in an 80-col window ; the win = the page spells GREETING ( the 6-letter type case eginrt , the 29-key win script ) + every block touches a rule . the fuzz model bakes the 12/64 whitespace runs measured out of the raw literal .
+- 2026-12-30 b2 : group_d_all.hpp normalized to the agent_a_all door shape ( --game= / --live / --interact= / --intract= / --script= ) with all four consoles .
+- 2026-12-30 b1 : THE FUZZ-ARM REPAIR ( the judge 's gate caught both arms broken -- the bugs PREDATE the trim , the first gate ran facts only ) . depthcrawl : dc_walk pre-fills the parent row -1 ( the kernel writes roots + tree children only ; comparing the uninit row on unvisited nodes was the harness bug , 0 vs -1 ) . whirlpool : the model walk is dominance-gated ( unreachable preds stay out -- the LEDGERED divergence , belief = the kernel ) + outer [ i ] tracks the largest-SIZE container ( the kernel 's ascending-size sweep , not the largest index ) . every digest pin byte-identical , zero facts touched .
+- 2026-12-30 b1 : the whirlpool 141-fail round -- a THIRD model bug , in the source scan : a self-looped header with no other source yields the SINGLETON row { h } ( the self-loop source always dominates itself , reachable OR NOT -- the unreachable variant is the second ledger row ) . the fix = self_src opens the row alone . a [ diag ] print of the first mismatching draw rides the fuzz ( stage + succ + both eddy sets + the nesting arrays ) -- STRIP IT once the arm goes green .

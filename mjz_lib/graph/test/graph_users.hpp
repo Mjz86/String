@@ -151,6 +151,13 @@ SOFTWARE.*/
 // judge 's verdict in graph_users/tui_comp/JUDGMENT.md )
 #include "graph_users/tui_comp/tui_comp_frames.hpp"
 
+// the tui_buddy_comp round ( the buddy pairs -- the chat.md + the
+// context.md ride the delivery , the author 's ask )
+#include "graph_users/tui_buddy_comp/group_a/group_a_all.hpp"
+#include "graph_users/tui_buddy_comp/group_b/group_b_all.hpp"
+#include "graph_users/tui_buddy_comp/group_c/group_c_all.hpp"
+#include "graph_users/tui_buddy_comp/group_d/group_d_all.hpp"
+
 // the tui_idea_comp round ( the author 's live ask : the agents pick
 // their OWN ideas , 4 TUI consoles each -- the battery rows below
 // ride libtest through the alllib chain , the d30e071 ask )
@@ -240,6 +247,10 @@ inline int run_graph_users_suite() noexcept {
       {"tui_comp_f", [] { return run_agent_f(); }},
       {"tui_comp_g", [] { return run_agent_g(); }},
       {"tui_comp_h", [] { return run_agent_h(); }},
+      {"tui_buddy_a", [] { return run_group_a_all(); }},
+      {"tui_buddy_b", [] { return run_group_b_all(); }},
+      {"tui_buddy_c", [] { return run_group_c_all(); }},
+      {"tui_buddy_d", [] { return group_d_all_detail::run_group_d_all(); }},
       {"tui_idea_a", [] { return run_agent_a_all(); }},
       {"tui_idea_b", [] { return run_agent_b_all(); }},
       {"tui_idea_c", [] { return run_agent_c_all(); }},

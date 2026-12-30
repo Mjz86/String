@@ -324,6 +324,26 @@ set(MJZ_RUN_MAINS
   test/graph_users/tui_idea_comp/agent_h/usage_redtape.hpp
   test/graph_users/tui_idea_comp/agent_h/usage_turnstile.hpp
   test/graph_users/tui_idea_comp/agent_h/agent_h_all.hpp
+  test/graph_users/tui_buddy_comp/group_a/usage_bannerloom.hpp
+  test/graph_users/tui_buddy_comp/group_a/usage_clanmoot.hpp
+  test/graph_users/tui_buddy_comp/group_a/usage_coven.hpp
+  test/graph_users/tui_buddy_comp/group_a/usage_whisperway.hpp
+  test/graph_users/tui_buddy_comp/group_a/group_a_all.hpp
+  test/graph_users/tui_buddy_comp/group_b/usage_emberwake.hpp
+  test/graph_users/tui_buddy_comp/group_b/usage_nightpost.hpp
+  test/graph_users/tui_buddy_comp/group_b/usage_roadwright.hpp
+  test/graph_users/tui_buddy_comp/group_b/usage_threadrise.hpp
+  test/graph_users/tui_buddy_comp/group_b/group_b_all.hpp
+  test/graph_users/tui_buddy_comp/group_c/usage_bailiwick.hpp
+  test/graph_users/tui_buddy_comp/group_c/usage_ghostwrite.hpp
+  test/graph_users/tui_buddy_comp/group_c/usage_liegelord.hpp
+  test/graph_users/tui_buddy_comp/group_c/usage_tumbler.hpp
+  test/graph_users/tui_buddy_comp/group_c/group_c_all.hpp
+  test/graph_users/tui_buddy_comp/group_d/usage_depthcrawl.hpp
+  test/graph_users/tui_buddy_comp/group_d/usage_letterpress.hpp
+  test/graph_users/tui_buddy_comp/group_d/usage_marionette.hpp
+  test/graph_users/tui_buddy_comp/group_d/usage_whirlpool.hpp
+  test/graph_users/tui_buddy_comp/group_d/group_d_all.hpp
   test/graph_users/tui_live_comp/agent_a/agent_a_all.hpp
   test/graph_users/tui_live_comp/agent_a/usage_fuseewind.hpp
   test/graph_users/tui_live_comp/agent_a/usage_planetlattice.hpp

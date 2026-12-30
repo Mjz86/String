@@ -361,6 +361,7 @@ set(MJZ_HEAVY_CHAIN
   test_graph_users_tui_comp_all
   test_graph_users_tui_live_all
   test_graph_users_tui_idea_comp_all
+  test_graph_users_tui_buddy_comp_all
   test_graph_users_tui_inter_all
   test_graph_users_tui_ssa_all
   test_graph_users_opt_all

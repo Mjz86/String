@@ -1,3 +1,38 @@
+## THE tui_buddy_comp ROUND -- COMPLETE ( the buddy-pairs state , the focus-claims round )
+
+the full round : 4 groups x 2 buddies x 4 focus kernels = 16 games ,
+every group green in its one-TU suite + the judge 's ONE-TU ODR gate +
+the fleet target test_graph_users_tui_buddy_comp_all ( the battery
+tui_buddy_a..d rows + 20 run_mains rows + the heavy chain ) : 178
+facts / 0 failed , 83,951 self-fuzz checks / 0 fails ( after the
+judge 's bannerloom catch : the proper-law check read greedy 's
+uintlen_t(-1) UNDYED sentinel as a dye -- 342/3200 at the fleet build
+, the dyed-only law re-proved 0/1200 ) , 16/16 playable ( the frame
+contract + determinism + the key-spread probe : bound = 31 on EVERY
+game , 192 distinct streams ) , exit 0 , the round 's only two
+warnings ( group_c 's -Wparentheses pair ) fixed . THE CHAT.md DUALITY
+( the author 's 1267046 + 4b0374f asks ) : the GLOBAL chat.md as the
+focus-claims board ( the groups pick their OWN focuses ,
+first-claim-wins -- one real collision , group_b amended around it )
++ the per-group chats as the buddy conversations ( the six-message
+minimum , the cross-review seat ) + the shared context.md workspaces
+with THE BUG-FIND LEDGERS -- all of it ( the chats , the contexts ,
+BRIEF.md , the 33 algo/ digests ) RIDES THE DELIVERY ( the author 's
+explicit ask ) . THE FOCUS SPREAD : 16 games / 16 DISTINCT kernel
+families ( the idea round 's clustering criticism extinct ) . THE
+SUBSTRATE : cmd.py 's sub wrapper now rides the algo QUERY seats (
+--algo-read / --algo-get / --algo-list / --algo-fields , the writes
+refused in sub mode -- the author 's ask , verified on a live seat ) .
+THE FINDS : the whirlpool divergence ( loop.hpp vs the naive
+dragon-book walk on unreachable preds + unreachable self-looped
+headers , belief = the kernel both rows ) , the run_scripted quit
+contract ( a + b independently ) , the cd.hpp -1 ipdom convention
+edge , the dot.hpp 12/64 whitespace runs ( measured + shown live ) ,
+the bannerloom undyed sentinel ( the judge 's own catch ) -- zero
+wrong-answer kernel repros across the 83,951 checks . the full
+verdict ( the scoreboard , the podium , the buddy dimension ) rides
+tui_buddy_comp/JUDGMENT.md .
+
 ## THE tui_idea_comp ROUND -- COMPLETE ( the eight-lane state , the own-ideas round )
 
 the full round : 8 lanes x 4 self-invented consoles = 32 games , every

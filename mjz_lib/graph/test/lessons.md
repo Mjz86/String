@@ -2177,3 +2177,28 @@ attribute belongs on DECLARATIONS ) . THE SPELL :
 [[ maybe_unused ]] on the parameter itself . THE RULE : the
 cross-compiler face ( the author 's wsl + win build ) gates every
 commit -- one compiler 's acceptance is not the language .
+
+## the vault round lessons ( 2026-12-31 )
+
+- NEVER RAW-SLEEP THE SESSION AWAY ( the author 's ecdc31b ask ) : a
+  ` sleep N ` in a command string holds the tool window doing NOTHING
+  + the author watches dead air in cmd.log . THE CURE : the new
+  ` --sleep-till ` seat -- sleeps till ONE OF timer:N / upstream ( a
+  new commit , the report prints on the wake ) / cmd ( the --bg lane
+  landed ) / pid:N , ` --interval=N ` the tick ( floor 5s , a timer
+  condition still wakes ON TIME -- the timer caps the poll chunk ) .
+  Tested live : the upstream condition caught a mid-sleep arrival .
+- THE DELIVERY-SIZE LAW ( the ebbc862 ask ) : one giant archive is
+  UNDELIVERABLE on a 200Kb/s line ( the 330MB 7z failed ) -- the
+  delivery is MANY SMALL UNITS ( <= 20MB each ) , every unit
+  independently retryable + verifiable ( sha256 in the MANIFEST ) .
+- THE PUSH REALITY : this sandbox has NO github credentials ( no
+  helper , no store , the https remote is bare ) -- every delivery to
+  the author rides the DOWNLOAD DIR zips ( the backup zip 's .git
+  carries every branch , his copy-merge workflow ) ; a git-branch
+  delivery would need HIM to push it .
+- THE OPTIONS-FIELD TRAP : a new argparse flag is INVISIBLE until
+  parse ( ) passes it into Options ( ... ) -- the dataclass defaults
+  None it away + the dispatch falls through to the plain check ( the
+  silent rc=0 ) . every new flag needs BOTH the parser entry AND the
+  Options constructor line .
