@@ -48,7 +48,7 @@ template <version_t version_v = version_t{}> struct calculate_too_much_t {
   pair_t<std::vector<intlen_t>, intlen_t> sequenced_components{};
 
   MJZ_CX_AL_FN static calculate_too_much_t
-  make(const auto &range_of_range) noexcept {
+  make(auto &&range_of_range) noexcept {
     calculate_too_much_t ret{};
     ret.edge_of_node = make_basic_forest<version_v>(range_of_range);
     ret.pred_of_node = ret.edge_of_node.make_inv();

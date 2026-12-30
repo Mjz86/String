@@ -183,8 +183,7 @@ template <version_t version_v = version_t{}> struct reachability_checker_t {
   }
 
   template <class R = std::span<const uintlen_t>>
-  MJZ_CX_FN explicit reachability_checker_t(
-      const auto &range_of_range) noexcept {
+  MJZ_CX_FN explicit reachability_checker_t(auto &&range_of_range) noexcept {
 
     auto too_much = calculate_too_much_t<version_v>::make(range_of_range);
 

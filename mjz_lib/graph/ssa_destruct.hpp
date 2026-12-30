@@ -308,7 +308,7 @@ MJZ_CX_FN pair_t<uintlen_t, uintlen_t>
 template <version_t version_v = version_t{},
           class R = std::span<const uintlen_t>>
 MJZ_CX_FN uintlen_t calculate_edge_splits(
-    const basic_forest_t<version_v, R> &succs_of_node, const auto &has_phi,
+    const basic_forest_t<version_v, R> &succs_of_node, auto &&has_phi,
     auto &&edge_split_node_mapping, auto &&edge_node_mapping) noexcept
   requires requires(edge_id_t<version_v> edge_id, uintlen_t new_node_index) {
     {
@@ -337,7 +337,7 @@ MJZ_CX_FN uintlen_t calculate_edge_splits(
 template <version_t version_v = version_t{},
           class R = std::span<const uintlen_t>>
 MJZ_CX_FN traversal_result_t<version_v> calculate_edge_split_graph(
-    const basic_forest_t<version_v, R> &succs_of_node, const auto &has_phi,
+    const basic_forest_t<version_v, R> &succs_of_node, auto &&has_phi,
     auto &&edge_split_node_mapping, auto &&edge_node_mapping) noexcept
   requires requires(edge_id_t<version_v> edge_id, uintlen_t new_node_index,
                     uintlen_t new_edge_index) {

@@ -29,7 +29,7 @@ namespace mjz::graph_ns {
 template <version_t version_v = version_t{}>
 MJZ_CX_FN std::vector<uintlen_t>
     make_copy_rename(uintlen_t var_count,
-                     const auto &ordered_dest_src_pair_range) noexcept {
+                     auto &&ordered_dest_src_pair_range) noexcept {
   std::vector<uintlen_t> def_of_ssa = make_index_vector_range(var_count);
   auto dsu_root_of_ssa_def =
       [&](const uintlen_t dest_var) noexcept -> uintlen_t {

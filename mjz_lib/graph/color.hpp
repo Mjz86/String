@@ -161,8 +161,7 @@ MJZ_CX_FN pair_t<std::vector<uintlen_t>, uintlen_t> color_chordal_graph(
 
 template <version_t version_v = version_t{}>
 MJZ_CX_FN pair_t<uintlen_t, uintlen_t>
-    assign_locations_linear_scan(const auto &live_ranges,
-                                 uintlen_t register_count,
+    assign_locations_linear_scan(auto &&live_ranges, uintlen_t register_count,
                                  auto &&on_assignment) noexcept
   requires requires(uintlen_t reg_count, uintlen_t spill_count,
                     uintlen_t source_index, uintlen_t location_index) {
@@ -201,10 +200,8 @@ MJZ_CX_FN pair_t<uintlen_t, uintlen_t>
 }
 
 template <version_t version_v = version_t{}>
-MJZ_CX_FN pair_t<uintlen_t, uintlen_t>
-    assign_locations_linear_scan_compact(const auto &live_ranges,
-                                         uintlen_t register_count,
-                                         auto &&on_assignment) noexcept
+MJZ_CX_FN pair_t<uintlen_t, uintlen_t> assign_locations_linear_scan_compact(
+    auto &&live_ranges, uintlen_t register_count, auto &&on_assignment) noexcept
   requires requires(uintlen_t reg_count, uintlen_t spill_count,
                     uintlen_t source_index, uintlen_t location_index) {
     {

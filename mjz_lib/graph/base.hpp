@@ -377,6 +377,7 @@ struct basic_dedup_worklist_t {
     return index;
   }
 
+  MJZ_CX_FN uintlen_t pop() noexcept { return pop_next(); }
   MJZ_CX_FN uintlen_t &at_(uintlen_t i) noexcept {
     return *(std::ranges::begin(data) + intlen_t(i));
   }
@@ -443,6 +444,19 @@ template <version_t version_v = version_t{}>
 using generic_index_range_placeholder_t =
     std::ranges::transform_view<std::ranges::iota_view<uintlen_t, uintlen_t>,
                                 zero_transform_of_t<version_v>>;
+
+template <version_t version_v = version_t{}>
+struct dedup_queue_worklist_t
+    : basic_dedup_worklist_t<version_v, std::vector<uintlen_t>> {
+  MJZ_CX_FN explicit dedup_queue_worklist_t(
+      const uintlen_t index_count) noexcept
+      : basic_dedup_worklist_t<version_v, std::vector<uintlen_t>>{
+            .data = std::vector<uintlen_t>(index_count, 0)} {}
+};
+
+template <version_t version_v = version_t{}>
+using dedup_worklist_t = dedup_queue_worklist_t<version_v>;
+
 }; // namespace mjz::graph_ns
 
 #endif // MJZ_SRC_GRAPH_base_FILE_
