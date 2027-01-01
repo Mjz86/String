@@ -540,26 +540,45 @@ SOFTWARE.
 #include <__msvc_int128.hpp>
 #endif
 
+
+#if __has_include(<execution>)
+#include  <execution>
+#endif
+
+#if __cplusplus > 202002L
+#if __has_include(<expected>)
+#include <expected>
+#endif
+#endif
+
+
 #include <algorithm>
 #include <array>
 #include <atomic>
 #include <bit>
+#include <cassert>
 #include <chrono>
 #include <cmath>
 #include <compare>
 #include <concepts>
+#include <condition_variable>
+#include <coroutine>
 #include <csignal>
 #include <cstddef>
 #include <cstdint>
 #include <cstdio>
 #include <cstring>
 #include <deque>
+#include <filesystem>
+#include <fstream>
 #include <functional>
+#include <future>
 #include <initializer_list>
 #include <iostream>
 #include <limits>
 #include <map>
 #include <memory>
+#include <mutex>
 #include <numeric>
 #include <optional>
 #include <queue>
