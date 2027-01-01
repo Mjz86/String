@@ -88,7 +88,7 @@
 , line:7,index:81 space/nothing " " 
 , line:7,index:82 numeral 1 literal
 , line:7,index:83 space/nothing " " 
-, line:7,index:84 operator ++ prefix|postfix|overloadable|operator_|non_assignment|high_prefix|high_postfix
+, line:7,index:84 operator ++ prefix|postfix|overloadable|operator_|low_prefix|low_postfix|non_assignment|high_prefix|high_postfix
 , line:7,index:85 space/nothing " " 
 , line:7,index:86 operator ; operator_
 , line:7,index:87 space/nothing "" 

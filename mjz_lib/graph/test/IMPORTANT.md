@@ -7,6 +7,7 @@
 - Work in `https://github.com/Mjz86/String` on the `fix` branch.
 - Open **every session** with `python3 mjz_lib/graph/test/cmd.py --setup`, then read: `CONTINUE.md`. the others are optional to read: `asks.md`, `SESSION_SUMMARY.md`, `ALGO.md`, `TESTS.md`, `lessons.md`, `TODO.md` ( all under `mjz_lib/graph/test/` ) .
 - The upstream checks + the step loop are AUTOMATIC ( cmd.py fetches + reports at every seat ) : after each commit , inspect any arrival , integrate or correct , repeat until quiet .
+- THE TX/RX CONVERSATION ( the c041bf7 protocol ) : **TX = the chat UI** ( the replies reach the author live -- he reads them from his side ) , **RX = `--sleep-till=upstream`** ( his commits arrive as the wake-up ) . when the author asks for a LIVE answer : reply in the chat , keep the session OPEN ( no `--finish` ) , park on the sleep seat between work rounds -- `python3 mjz_lib/graph/test/cmd.py --sleep-till=upstream --interval=30` rides ALONE , wakes on his next push , then the loop continues ( answer -> work -> sleep-till ) until he releases the session .
 - At session end : write the summary , update `CONTINUE.md` , commit , archive ( `--finish` ) , one last check after archiving .
 
 ### The command wrapper is mandatory

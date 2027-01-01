@@ -1,0 +1,31 @@
+none:
+line:1,index:5 operator ; operator_:
+|line:1,index:0 keyword fn keyword|exprstmt:
+||line:1,index:1 identifier print identifier
+||none
+||none
+||none
+||none
+||line:1,index:2 operator paired with 4 ( binary_left_associative|prefix|overloadable|operator_|opening:
+|||line:1,index:3 operator ... operator_|literal
+||none
+||none
+||none
+line:3,index:17 operator ; operator_:
+|line:3,index:6 keyword fn keyword|exprstmt:
+||line:3,index:7 identifier main identifier
+||none
+||none
+||none
+||none
+||line:3,index:8 operator paired with 9 ( binary_left_associative|prefix|overloadable|operator_|opening
+||none
+||none
+||line:3,index:10 operator paired with 16 { prefix|overloadable|operator_|opening:
+|||line:3,index:15 operator ; operator_:
+||||line:3,index:12 operator paired with 14 ( binary_left_associative|overloadable|operator_|opening:
+|||||line:3,index:11 identifier print identifier
+|||||line:3,index:13 litteral "hello" literal
+
+
+

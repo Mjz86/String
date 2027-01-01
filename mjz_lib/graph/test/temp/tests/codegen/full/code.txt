@@ -1,0 +1,9 @@
+let a = 1;
+fn foo(x:i32, y) : i32 { x + y };
+fn bar() { foo(a, a) };
+{
+    let b = a;
+    b;
+};
+fn rec(n:i32) : i32 = if(n<=1) 1 else n*rec(n-1);
+fn main() { print(foo(1, 2), rec(3), "done"); };

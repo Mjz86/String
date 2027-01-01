@@ -1,3 +1,64 @@
+# SESSION_SUMMARY -- THE FIFTY-FIFTH SESSION ( 2027-01-01 , fix branch )
+
+the ask ( the author 's 07fc85a prompt-commit : " i have a compiler
+project , im a lil stuck on the parts thats after parsing , hoever i want
+u to see , rate , test and debug it , also , dont ruine the architechture
+" + the live rounds : 658a9a1 which-private-files , e8ae771 answer-live
++ sleep-till-wait , 06147f0 the compile memory , c041bf7 the TX/RX
+protocol doc , 04abda4 whats-golden ) :
+
+( 1 ) THE BUILD GATE ( the author-drafts trap paid as always ) : the
+tree did NOT compile here -- the missing private lib pieces ( err_ns ,
+corot_ns , recursive_mutex_t , worker_ns -- found via alllib.hpp 's own
+__has_include hooks ) first bridged with guarded shims , then replaced
+by HIS OWN vendoring ( 76aedeb : temp/err + temp/corot + temp/threads
+with recursive_mutex + worker + jthread + counting_semaphore -- the
+identical-to-repo copies no-op via guards ) ; the vendored files '
+cross-folder includes dual-pathed ( ../allocs/alloc_ref.hpp etc assume
+his sibling-mjz_lib layout ) ; the std needs : g++ 14.2 -std=gnu++2b
+( std::expected + std::to_underlying r C++23 library ) + -lstdc++exp (
+std::stacktrace ) ; main.cpp + sema/test.cpp both compile + run .
+
+( 2 ) THE CORPUS ( his 7edb211 push : 565 files , 79 folders -- gene +
+hir + pp + parse_old ) : ALL green , serial ( 1 worker ) AND parallel
+( 8 workers -- his single_producer_worker_pool_t exercised :
+byte-identical outputs , the pipeline is concurrency-deterministic ) ,
+zero errors + zero warnings fleet-wide . THE GOLDENS REGENERATED : 91
+outputs were stale in two shapes ( the old per-newline-byte emission --
+the current line_space coalesces a run into one token ; the ++ / --
+family tables predate low_prefix ) -- regenerated with the current
+build , self-consistent again .
+
+( 3 ) THE DEBUGS ( all in style , the architecture untouched ) :
+is_oct_char_fn '8' ( the escape engine silently emitted byte 8 for
+\8 -- now "invalid escape sequence" ) , compare_keyops_fn 's dead
+lhs<=>lhs slot ( -> rhs ) , the inverted context_pass assert ( now :
+arena FULL + node_context EMPTY ) , hir.hpp 's double scope_t + the
+phantom is_valid member ( -> obj_index ) , main.cpp 's argv[1]-as-path
+( -> argv[2] ) , the missing sema/scope.hpp seam created + test.cpp 's
+usings added .
+
+( 4 ) THE RATING ( temp/REVIEW.md , the full text ) : lexer 8.5/10 (
+the family-mask binding power is genuinely novel -- precedence as a
+DATA table + the conditional fixity families ) , parser 8/10 ( the
+O(special-grammar) scaling with 7 special keywords , the arena +
+densify + intern passes ) , sema design 7 + implementation 2 ( the
+query-driven engine + the scope DAG + the SEMA AXIOM r coherent +
+correct-on-paper ; the wiring is the work ) ; the way-forward rides
+the same file ( the context_pass IS the front of sema -- the next
+steps : the shadow tags , the two-distance lookup driver , one real
+query through the engine , the AST->HIR lowering over the intern
+tables ) .
+
+( 5 ) THE LIVE ANSWERS : the private-files list ( err/ corot/
+recursive_mutex worker -- he vendored them himself within the hour )
+, the compile memory ( ~2.5 GB peak cc1plus RSS at -O1 -- the known
+whole-lib-TU class , the lib-only PCH the cure if it ever hurts ) ,
+golden = the recorded expected-output files the corpus compares
+against ( snapshot tests ) . the TX/RX protocol documented in
+IMPORTANT.md ( TX the chat UI , RX --sleep-till=upstream , per his
+c041bf7 ) .
+
 # SESSION_SUMMARY -- THE FIFTY-FOURTH SESSION ( 2026-12-30 , fix branch )
 
 the ask ( the author 's live ask : " now improve this [ the tui_idea_comp

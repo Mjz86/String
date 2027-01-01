@@ -1,0 +1,17 @@
+[line:1,index:0 keyword fn keyword|exprstmt
+, line:1,index:1 identifier main identifier
+, line:1,index:2 operator paired with 3 ( binary_left_associative|prefix|overloadable|operator_|opening
+, line:1,index:3 operator paired with 2 ) operator_|closing
+, line:1,index:4 operator paired with 10 { prefix|overloadable|operator_|opening
+, line:1,index:5 identifier print identifier
+, line:1,index:6 operator paired with 8 ( binary_left_associative|prefix|overloadable|operator_|opening
+, line:1,index:7 litteral "hello world" literal
+, line:1,index:8 operator paired with 6 ) operator_|closing
+, line:1,index:9 operator ; operator_
+, line:1,index:10 operator paired with 4 } operator_|closing
+, line:1,index:11 operator ; operator_
+, line:2,index:12 eof reserved
+]
+
+
+

@@ -142,7 +142,7 @@
 , line:16,index:141 numeral 1 literal
 , line:16,index:142 operator ; operator_
 , line:17,index:143 identifier c identifier
-, line:17,index:144 operator -- prefix|postfix|overloadable|operator_|non_assignment|high_prefix|high_postfix
+, line:17,index:144 operator -- prefix|postfix|overloadable|operator_|low_prefix|low_postfix|non_assignment|high_prefix|high_postfix
 , line:17,index:145 operator ; operator_
 , line:18,index:146 keyword if keyword|exprstmt
 , line:18,index:147 operator paired with 155 ( binary_left_associative|prefix|overloadable|operator_|opening
@@ -177,7 +177,7 @@
 , line:22,index:176 numeral 25 literal
 , line:22,index:177 operator ; operator_
 , line:22,index:178 identifier i identifier
-, line:22,index:179 operator ++ prefix|postfix|overloadable|operator_|non_assignment|high_prefix|high_postfix
+, line:22,index:179 operator ++ prefix|postfix|overloadable|operator_|low_prefix|low_postfix|non_assignment|high_prefix|high_postfix
 , line:22,index:180 operator paired with 168 ) operator_|closing
 , line:22,index:181 operator paired with 216 { prefix|overloadable|operator_|opening
 , line:23,index:182 identifier acc identifier
@@ -428,7 +428,7 @@
 , line:58,index:427 numeral 10 literal
 , line:58,index:428 operator ; operator_
 , line:58,index:429 identifier j identifier
-, line:58,index:430 operator ++ prefix|postfix|overloadable|operator_|non_assignment|high_prefix|high_postfix
+, line:58,index:430 operator ++ prefix|postfix|overloadable|operator_|low_prefix|low_postfix|non_assignment|high_prefix|high_postfix
 , line:58,index:431 operator paired with 419 ) operator_|closing
 , line:58,index:432 operator paired with 470 { prefix|overloadable|operator_|opening
 , line:59,index:433 keyword while keyword|exprstmt
@@ -445,7 +445,7 @@
 , line:60,index:444 identifier j identifier
 , line:60,index:445 operator ; operator_
 , line:61,index:446 identifier f identifier
-, line:61,index:447 operator -- prefix|postfix|overloadable|operator_|non_assignment|high_prefix|high_postfix
+, line:61,index:447 operator -- prefix|postfix|overloadable|operator_|low_prefix|low_postfix|non_assignment|high_prefix|high_postfix
 , line:61,index:448 operator ; operator_
 , line:62,index:449 keyword if keyword|exprstmt
 , line:62,index:450 operator paired with 458 ( binary_left_associative|prefix|overloadable|operator_|opening

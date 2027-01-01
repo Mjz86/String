@@ -1,0 +1,77 @@
+[line:1,index:0 keyword let keyword|exprstmt
+, line:1,index:1 identifier a identifier
+, line:1,index:2 operator = binary_right_associative|overloadable|operator_|assignment
+, line:1,index:3 numeral 1 literal
+, line:1,index:4 operator ; operator_
+, line:2,index:5 keyword fn keyword|exprstmt
+, line:2,index:6 identifier foo identifier
+, line:2,index:7 operator paired with 13 ( binary_left_associative|prefix|overloadable|operator_|opening
+, line:2,index:8 identifier x identifier
+, line:2,index:9 operator : binary_left_associative|operator_|colon|non_assignment
+, line:2,index:10 identifier i32 identifier
+, line:2,index:11 operator , binary_right_associative|binary_left_associative|prefix|postfix|operator_|comma
+, line:2,index:12 identifier y identifier
+, line:2,index:13 operator paired with 7 ) operator_|closing
+, line:2,index:14 operator : binary_left_associative|operator_|colon|non_assignment
+, line:2,index:15 identifier i32 identifier
+, line:2,index:16 operator paired with 20 { prefix|overloadable|operator_|opening
+, line:2,index:17 identifier x identifier
+, line:2,index:18 operator + binary_left_associative|prefix|overloadable|operator_|additive|low_prefix|low_postfix|non_assignment
+, line:2,index:19 identifier y identifier
+, line:2,index:20 operator paired with 16 } operator_|closing
+, line:2,index:21 operator ; operator_
+, line:3,index:22 keyword fn keyword|exprstmt
+, line:3,index:23 identifier bar identifier
+, line:3,index:24 operator paired with 25 ( binary_left_associative|prefix|overloadable|operator_|opening
+, line:3,index:25 operator paired with 24 ) operator_|closing
+, line:3,index:26 operator paired with 33 { prefix|overloadable|operator_|opening
+, line:3,index:27 identifier foo identifier
+, line:3,index:28 operator paired with 32 ( binary_left_associative|prefix|overloadable|operator_|opening
+, line:3,index:29 identifier a identifier
+, line:3,index:30 operator , binary_right_associative|binary_left_associative|prefix|postfix|operator_|comma
+, line:3,index:31 identifier a identifier
+, line:3,index:32 operator paired with 28 ) operator_|closing
+, line:3,index:33 operator paired with 26 } operator_|closing
+, line:3,index:34 operator ; operator_
+, line:4,index:35 operator paired with 43 { prefix|overloadable|operator_|opening
+, line:5,index:36 keyword let keyword|exprstmt
+, line:5,index:37 identifier b identifier
+, line:5,index:38 operator = binary_right_associative|overloadable|operator_|assignment
+, line:5,index:39 identifier a identifier
+, line:5,index:40 operator ; operator_
+, line:6,index:41 identifier b identifier
+, line:6,index:42 operator ; operator_
+, line:7,index:43 operator paired with 35 } operator_|closing
+, line:7,index:44 operator ; operator_
+, line:8,index:45 keyword fn keyword|exprstmt
+, line:8,index:46 identifier rec identifier
+, line:8,index:47 operator paired with 51 ( binary_left_associative|prefix|overloadable|operator_|opening
+, line:8,index:48 identifier n identifier
+, line:8,index:49 operator : binary_left_associative|operator_|colon|non_assignment
+, line:8,index:50 identifier i32 identifier
+, line:8,index:51 operator paired with 47 ) operator_|closing
+, line:8,index:52 operator : binary_left_associative|operator_|colon|non_assignment
+, line:8,index:53 identifier i32 identifier
+, line:8,index:54 operator = binary_right_associative|overloadable|operator_|assignment
+, line:8,index:55 keyword if keyword|exprstmt
+, line:8,index:56 operator paired with 60 ( binary_left_associative|prefix|overloadable|operator_|opening
+, line:8,index:57 identifier n identifier
+, line:8,index:58 operator <= binary_left_associative|operator_|comparison|non_assignment
+, line:8,index:59 numeral 1 literal
+, line:8,index:60 operator paired with 56 ) operator_|closing
+, line:8,index:61 numeral 1 literal
+, line:8,index:62 keyword else keyword
+, line:8,index:63 identifier n identifier
+, line:8,index:64 operator * binary_left_associative|prefix|overloadable|operator_|multiplicative|non_assignment|high_prefix|high_postfix
+, line:8,index:65 identifier rec identifier
+, line:8,index:66 operator paired with 70 ( binary_left_associative|prefix|overloadable|operator_|opening
+, line:8,index:67 identifier n identifier
+, line:8,index:68 operator - binary_left_associative|prefix|overloadable|operator_|additive|low_prefix|low_postfix|non_assignment
+, line:8,index:69 numeral 1 literal
+, line:8,index:70 operator paired with 66 ) operator_|closing
+, line:8,index:71 operator ; operator_
+, line:9,index:72 eof reserved
+]
+
+
+

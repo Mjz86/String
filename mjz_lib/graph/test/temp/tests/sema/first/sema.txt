@@ -1,0 +1,58 @@
+[sema] 23 lookups : 23 found , 0 not found
+ scope 0 ( line 0 ) : 4 decls , 1 lookups
+  decl rec ( time 5 )
+  decl a ( time 1 )
+  decl bar ( time 4 )
+  decl foo ( time 3 )
+  parent scope 7
+  lookup a ( line 1 ) : found a @ scope 0 
+ scope 1 ( line 2 ) : 2 decls , 5 lookups
+  decl x ( time 2 )
+  decl y ( time 3 )
+  parent scope 0
+  lookup x ( line 2 ) : found x @ scope 1 
+  lookup i32 ( line 2 ) : found i32 @ scope 7 
+  lookup i32 ( line 2 ) : found i32 @ scope 7 
+  lookup foo ( line 2 ) : found foo @ scope 0 
+  lookup y ( line 2 ) : found y @ scope 1 
+ scope 2 ( line 2 ) : 0 decls , 2 lookups
+  parent scope 1
+  lookup x ( line 2 ) : found x @ scope 1 
+  lookup y ( line 2 ) : found y @ scope 1 
+ scope 3 ( line 3 ) : 0 decls , 1 lookups
+  parent scope 0
+  lookup bar ( line 3 ) : found bar @ scope 0 
+ scope 4 ( line 3 ) : 0 decls , 3 lookups
+  parent scope 3
+  lookup a ( line 3 ) : found a @ scope 0 
+  lookup a ( line 3 ) : found a @ scope 0 
+  lookup foo ( line 3 ) : found foo @ scope 0 
+ scope 5 ( line 4 ) : 1 decls , 3 lookups
+  decl b ( time 2 )
+  parent scope 0
+  lookup a ( line 5 ) : found a @ scope 0 
+  lookup b ( line 6 ) : found b @ scope 5 
+  lookup b ( line 5 ) : found b @ scope 5 
+ scope 6 ( line 8 ) : 1 decls , 8 lookups
+  decl n ( time 2 )
+  parent scope 0
+  lookup rec ( line 8 ) : found rec @ scope 0 
+  lookup rec ( line 8 ) : found rec @ scope 0 
+  lookup i32 ( line 8 ) : found i32 @ scope 7 
+  lookup i32 ( line 8 ) : found i32 @ scope 7 
+  lookup n ( line 8 ) : found n @ scope 6 
+  lookup n ( line 8 ) : found n @ scope 6 
+  lookup n ( line 8 ) : found n @ scope 6 
+  lookup n ( line 8 ) : found n @ scope 6 
+ scope 7 ( the builtin universe ) : 11 decls , 0 lookups
+  decl i8 ( time 1 )
+  decl f32 ( time 7 )
+  decl u64 ( time 6 )
+  decl i64 ( time 4 )
+  decl i16 ( time 2 )
+  decl f64 ( time 8 )
+  decl i32 ( time 3 )
+  decl u32 ( time 5 )
+  decl str ( time 9 )
+  decl print ( time 10 )
+  decl input ( time 11 )

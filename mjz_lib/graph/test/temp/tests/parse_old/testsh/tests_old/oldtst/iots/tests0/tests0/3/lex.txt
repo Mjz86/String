@@ -6,10 +6,10 @@
 , line:2,index:5 operator paired with 1 ) operator_|closing
 , line:2,index:6 operator |> binary_left_associative|overloadable|operator_|pipeline|non_assignment
 , line:2,index:7 identifier d identifier
-, line:2,index:8 operator ++ prefix|postfix|overloadable|operator_|non_assignment|high_prefix|high_postfix
+, line:2,index:8 operator ++ prefix|postfix|overloadable|operator_|low_prefix|low_postfix|non_assignment|high_prefix|high_postfix
 , line:2,index:9 operator - binary_left_associative|prefix|overloadable|operator_|additive|low_prefix|low_postfix|non_assignment
 , line:2,index:10 identifier e identifier
-, line:2,index:11 operator -- prefix|postfix|overloadable|operator_|non_assignment|high_prefix|high_postfix
+, line:2,index:11 operator -- prefix|postfix|overloadable|operator_|low_prefix|low_postfix|non_assignment|high_prefix|high_postfix
 , line:2,index:12 operator * binary_left_associative|prefix|overloadable|operator_|multiplicative|non_assignment|high_prefix|high_postfix
 , line:2,index:13 operator paired with 16 ( binary_left_associative|prefix|overloadable|operator_|opening
 , line:2,index:14 operator * binary_left_associative|prefix|overloadable|operator_|multiplicative|non_assignment|high_prefix|high_postfix
@@ -33,10 +33,10 @@
 , line:2,index:32 identifier n identifier
 , line:2,index:33 operator |> binary_left_associative|overloadable|operator_|pipeline|non_assignment
 , line:2,index:34 identifier o identifier
-, line:2,index:35 operator -- prefix|postfix|overloadable|operator_|non_assignment|high_prefix|high_postfix
+, line:2,index:35 operator -- prefix|postfix|overloadable|operator_|low_prefix|low_postfix|non_assignment|high_prefix|high_postfix
 , line:2,index:36 operator + binary_left_associative|prefix|overloadable|operator_|additive|low_prefix|low_postfix|non_assignment
 , line:2,index:37 identifier p identifier
-, line:2,index:38 operator ++ prefix|postfix|overloadable|operator_|non_assignment|high_prefix|high_postfix
+, line:2,index:38 operator ++ prefix|postfix|overloadable|operator_|low_prefix|low_postfix|non_assignment|high_prefix|high_postfix
 , line:2,index:39 operator * binary_left_associative|prefix|overloadable|operator_|multiplicative|non_assignment|high_prefix|high_postfix
 , line:2,index:40 operator paired with 43 ( binary_left_associative|prefix|overloadable|operator_|opening
 , line:2,index:41 operator * binary_left_associative|prefix|overloadable|operator_|multiplicative|non_assignment|high_prefix|high_postfix
@@ -60,10 +60,10 @@
 , line:2,index:59 identifier y identifier
 , line:2,index:60 operator |> binary_left_associative|overloadable|operator_|pipeline|non_assignment
 , line:2,index:61 identifier z identifier
-, line:2,index:62 operator ++ prefix|postfix|overloadable|operator_|non_assignment|high_prefix|high_postfix
+, line:2,index:62 operator ++ prefix|postfix|overloadable|operator_|low_prefix|low_postfix|non_assignment|high_prefix|high_postfix
 , line:2,index:63 operator - binary_left_associative|prefix|overloadable|operator_|additive|low_prefix|low_postfix|non_assignment
 , line:2,index:64 identifier aa identifier
-, line:2,index:65 operator -- prefix|postfix|overloadable|operator_|non_assignment|high_prefix|high_postfix
+, line:2,index:65 operator -- prefix|postfix|overloadable|operator_|low_prefix|low_postfix|non_assignment|high_prefix|high_postfix
 , line:2,index:66 operator * binary_left_associative|prefix|overloadable|operator_|multiplicative|non_assignment|high_prefix|high_postfix
 , line:2,index:67 operator paired with 70 ( binary_left_associative|prefix|overloadable|operator_|opening
 , line:2,index:68 operator * binary_left_associative|prefix|overloadable|operator_|multiplicative|non_assignment|high_prefix|high_postfix
@@ -94,7 +94,7 @@
 , line:2,index:93 operator paired with 89 ) operator_|closing
 , line:2,index:94 operator + binary_left_associative|prefix|overloadable|operator_|additive|low_prefix|low_postfix|non_assignment
 , line:2,index:95 identifier nn identifier
-, line:2,index:96 operator -- prefix|postfix|overloadable|operator_|non_assignment|high_prefix|high_postfix
+, line:2,index:96 operator -- prefix|postfix|overloadable|operator_|low_prefix|low_postfix|non_assignment|high_prefix|high_postfix
 , line:2,index:97 operator * binary_left_associative|prefix|overloadable|operator_|multiplicative|non_assignment|high_prefix|high_postfix
 , line:2,index:98 operator paired with 101 ( binary_left_associative|prefix|overloadable|operator_|opening
 , line:2,index:99 operator * binary_left_associative|prefix|overloadable|operator_|multiplicative|non_assignment|high_prefix|high_postfix
@@ -139,10 +139,10 @@
 , line:7,index:138 identifier l identifier
 , line:7,index:139 operator + binary_left_associative|prefix|overloadable|operator_|additive|low_prefix|low_postfix|non_assignment
 , line:7,index:140 identifier m identifier
-, line:7,index:141 operator ++ prefix|postfix|overloadable|operator_|non_assignment|high_prefix|high_postfix
+, line:7,index:141 operator ++ prefix|postfix|overloadable|operator_|low_prefix|low_postfix|non_assignment|high_prefix|high_postfix
 , line:7,index:142 operator paired with 112 ) operator_|closing
 , line:7,index:143 operator + binary_left_associative|prefix|overloadable|operator_|additive|low_prefix|low_postfix|non_assignment
-, line:7,index:144 operator -- prefix|postfix|overloadable|operator_|non_assignment|high_prefix|high_postfix
+, line:7,index:144 operator -- prefix|postfix|overloadable|operator_|low_prefix|low_postfix|non_assignment|high_prefix|high_postfix
 , line:7,index:145 operator paired with 148 ( binary_left_associative|prefix|overloadable|operator_|opening
 , line:7,index:146 identifier n identifier
 , line:7,index:147 operator ? postfix|overloadable|operator_|non_assignment|high_prefix|high_postfix
@@ -233,8 +233,8 @@
 , line:9,index:232 operator ~ prefix|overloadable|operator_|low_prefix|low_postfix|non_assignment
 , line:9,index:233 operator paired with 326 ( binary_left_associative|prefix|overloadable|operator_|opening
 , line:9,index:234 operator ! binary_right_associative|prefix|overloadable|operator_|logical|non_assignment|high_prefix|high_postfix|macro
-, line:9,index:235 operator ++ prefix|postfix|overloadable|operator_|non_assignment|high_prefix|high_postfix
-, line:9,index:236 operator -- prefix|postfix|overloadable|operator_|non_assignment|high_prefix|high_postfix
+, line:9,index:235 operator ++ prefix|postfix|overloadable|operator_|low_prefix|low_postfix|non_assignment|high_prefix|high_postfix
+, line:9,index:236 operator -- prefix|postfix|overloadable|operator_|low_prefix|low_postfix|non_assignment|high_prefix|high_postfix
 , line:9,index:237 identifier a identifier
 , line:9,index:238 operator & binary_left_associative|prefix|overloadable|operator_|bitwise|non_assignment|high_prefix|high_postfix
 , line:9,index:239 identifier b identifier
@@ -362,10 +362,10 @@
 , line:11,index:361 identifier nn identifier
 , line:11,index:362 operator ** binary_right_associative|overloadable|operator_|exponentiation|non_assignment
 , line:11,index:363 identifier oo identifier
-, line:11,index:364 operator ++ prefix|postfix|overloadable|operator_|non_assignment|high_prefix|high_postfix
+, line:11,index:364 operator ++ prefix|postfix|overloadable|operator_|low_prefix|low_postfix|non_assignment|high_prefix|high_postfix
 , line:11,index:365 operator + binary_left_associative|prefix|overloadable|operator_|additive|low_prefix|low_postfix|non_assignment
 , line:11,index:366 identifier pp identifier
-, line:11,index:367 operator -- prefix|postfix|overloadable|operator_|non_assignment|high_prefix|high_postfix
+, line:11,index:367 operator -- prefix|postfix|overloadable|operator_|low_prefix|low_postfix|non_assignment|high_prefix|high_postfix
 , line:11,index:368 operator - binary_left_associative|prefix|overloadable|operator_|additive|low_prefix|low_postfix|non_assignment
 , line:11,index:369 identifier qq identifier
 , line:11,index:370 operator ? postfix|overloadable|operator_|non_assignment|high_prefix|high_postfix
@@ -443,10 +443,10 @@
 , line:13,index:442 identifier l1 identifier
 , line:13,index:443 operator & binary_left_associative|prefix|overloadable|operator_|bitwise|non_assignment|high_prefix|high_postfix
 , line:13,index:444 identifier m1 identifier
-, line:13,index:445 operator ++ prefix|postfix|overloadable|operator_|non_assignment|high_prefix|high_postfix
+, line:13,index:445 operator ++ prefix|postfix|overloadable|operator_|low_prefix|low_postfix|non_assignment|high_prefix|high_postfix
 , line:13,index:446 operator paired with 416 ) operator_|closing
 , line:13,index:447 operator + binary_left_associative|prefix|overloadable|operator_|additive|low_prefix|low_postfix|non_assignment
-, line:13,index:448 operator -- prefix|postfix|overloadable|operator_|non_assignment|high_prefix|high_postfix
+, line:13,index:448 operator -- prefix|postfix|overloadable|operator_|low_prefix|low_postfix|non_assignment|high_prefix|high_postfix
 , line:13,index:449 operator paired with 452 ( binary_left_associative|prefix|overloadable|operator_|opening
 , line:13,index:450 identifier n1 identifier
 , line:13,index:451 operator ? postfix|overloadable|operator_|non_assignment|high_prefix|high_postfix

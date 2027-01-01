@@ -41,7 +41,7 @@
 , line:7,index:40 identifier e identifier
 , line:7,index:41 operator = binary_right_associative|overloadable|operator_|assignment
 , line:7,index:42 numeral 1 literal
-, line:7,index:43 operator ++ prefix|postfix|overloadable|operator_|non_assignment|high_prefix|high_postfix
+, line:7,index:43 operator ++ prefix|postfix|overloadable|operator_|low_prefix|low_postfix|non_assignment|high_prefix|high_postfix
 , line:7,index:44 operator ; operator_
 , line:9,index:45 keyword let keyword|exprstmt
 , line:9,index:46 identifier f identifier

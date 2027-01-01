@@ -1,0 +1,33 @@
+[line:1,index:0 keyword fn keyword|exprstmt
+, line:1,index:1 space/nothing " " 
+, line:1,index:2 identifier print identifier
+, line:1,index:3 operator ( binary_left_associative|prefix|overloadable|operator_|opening
+, line:1,index:4 operator ... operator_
+, line:1,index:5 operator ) operator_|closing
+, line:1,index:6 operator ; operator_
+, 3 lines from:1,index:7 space/nothing "
+
+" 
+, line:3,index:8 keyword fn keyword|exprstmt
+, line:3,index:9 space/nothing " " 
+, line:3,index:10 identifier main identifier
+, line:3,index:11 operator ( binary_left_associative|prefix|overloadable|operator_|opening
+, line:3,index:12 operator ) operator_|closing
+, line:3,index:13 space/nothing " " 
+, line:3,index:14 operator { prefix|overloadable|operator_|opening
+, line:3,index:15 space/nothing " " 
+, line:3,index:16 identifier print identifier
+, line:3,index:17 operator ( binary_left_associative|prefix|overloadable|operator_|opening
+, line:3,index:18 litteral "hello" literal
+, line:3,index:19 operator ) operator_|closing
+, line:3,index:20 operator ; operator_
+, line:3,index:21 space/nothing " " 
+, line:3,index:22 operator } operator_|closing
+, line:3,index:23 operator ; operator_
+, 2 lines from:3,index:24 space/nothing "
+" 
+, line:4,index:25 eof reserved
+]
+
+
+

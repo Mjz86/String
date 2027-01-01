@@ -1023,9 +1023,9 @@ world
 " 
 , line:170,index:854 operator ! binary_right_associative|prefix|overloadable|operator_|logical|non_assignment|high_prefix|high_postfix|macro
 , line:170,index:855 space/nothing " " 
-, line:170,index:856 operator ++ prefix|postfix|overloadable|operator_|non_assignment|high_prefix|high_postfix
+, line:170,index:856 operator ++ prefix|postfix|overloadable|operator_|low_prefix|low_postfix|non_assignment|high_prefix|high_postfix
 , line:170,index:857 space/nothing " " 
-, line:170,index:858 operator -- prefix|postfix|overloadable|operator_|non_assignment|high_prefix|high_postfix
+, line:170,index:858 operator -- prefix|postfix|overloadable|operator_|low_prefix|low_postfix|non_assignment|high_prefix|high_postfix
 , line:170,index:859 space/nothing " " 
 , line:170,index:860 operator ~ prefix|overloadable|operator_|low_prefix|low_postfix|non_assignment
 , line:170,index:861 space/nothing " " 
@@ -1051,15 +1051,15 @@ world
 , line:175,index:876 space/nothing "" 
 , 2 lines from:175,index:877 space/nothing "
 " 
-, line:176,index:878 operator ++ prefix|postfix|overloadable|operator_|non_assignment|high_prefix|high_postfix
-, line:176,index:879 operator ++ prefix|postfix|overloadable|operator_|non_assignment|high_prefix|high_postfix
+, line:176,index:878 operator ++ prefix|postfix|overloadable|operator_|low_prefix|low_postfix|non_assignment|high_prefix|high_postfix
+, line:176,index:879 operator ++ prefix|postfix|overloadable|operator_|low_prefix|low_postfix|non_assignment|high_prefix|high_postfix
 , line:176,index:880 identifier i identifier
 , line:176,index:881 operator ; operator_
 , line:176,index:882 space/nothing "" 
 , 2 lines from:176,index:883 space/nothing "
 " 
-, line:177,index:884 operator -- prefix|postfix|overloadable|operator_|non_assignment|high_prefix|high_postfix
-, line:177,index:885 operator -- prefix|postfix|overloadable|operator_|non_assignment|high_prefix|high_postfix
+, line:177,index:884 operator -- prefix|postfix|overloadable|operator_|low_prefix|low_postfix|non_assignment|high_prefix|high_postfix
+, line:177,index:885 operator -- prefix|postfix|overloadable|operator_|low_prefix|low_postfix|non_assignment|high_prefix|high_postfix
 , line:177,index:886 identifier i identifier
 , line:177,index:887 operator ; operator_
 , line:177,index:888 space/nothing "" 
@@ -1078,17 +1078,17 @@ world
 , 2 lines from:179,index:899 space/nothing "
 " 
 , line:180,index:900 identifier i identifier
-, line:180,index:901 operator ++ prefix|postfix|overloadable|operator_|non_assignment|high_prefix|high_postfix
-, line:180,index:902 operator ++ prefix|postfix|overloadable|operator_|non_assignment|high_prefix|high_postfix
-, line:180,index:903 operator ++ prefix|postfix|overloadable|operator_|non_assignment|high_prefix|high_postfix
+, line:180,index:901 operator ++ prefix|postfix|overloadable|operator_|low_prefix|low_postfix|non_assignment|high_prefix|high_postfix
+, line:180,index:902 operator ++ prefix|postfix|overloadable|operator_|low_prefix|low_postfix|non_assignment|high_prefix|high_postfix
+, line:180,index:903 operator ++ prefix|postfix|overloadable|operator_|low_prefix|low_postfix|non_assignment|high_prefix|high_postfix
 , line:180,index:904 operator ; operator_
 , line:180,index:905 space/nothing "" 
 , 2 lines from:180,index:906 space/nothing "
 " 
 , line:181,index:907 identifier i identifier
-, line:181,index:908 operator -- prefix|postfix|overloadable|operator_|non_assignment|high_prefix|high_postfix
-, line:181,index:909 operator -- prefix|postfix|overloadable|operator_|non_assignment|high_prefix|high_postfix
-, line:181,index:910 operator -- prefix|postfix|overloadable|operator_|non_assignment|high_prefix|high_postfix
+, line:181,index:908 operator -- prefix|postfix|overloadable|operator_|low_prefix|low_postfix|non_assignment|high_prefix|high_postfix
+, line:181,index:909 operator -- prefix|postfix|overloadable|operator_|low_prefix|low_postfix|non_assignment|high_prefix|high_postfix
+, line:181,index:910 operator -- prefix|postfix|overloadable|operator_|low_prefix|low_postfix|non_assignment|high_prefix|high_postfix
 , line:181,index:911 operator ; operator_
 , line:181,index:912 space/nothing "" 
 , 2 lines from:181,index:913 space/nothing "
@@ -1109,7 +1109,7 @@ world
 , 2 lines from:186,index:923 space/nothing "
 " 
 , line:187,index:924 identifier a identifier
-, line:187,index:925 operator ++ prefix|postfix|overloadable|operator_|non_assignment|high_prefix|high_postfix
+, line:187,index:925 operator ++ prefix|postfix|overloadable|operator_|low_prefix|low_postfix|non_assignment|high_prefix|high_postfix
 , line:187,index:926 operator + binary_left_associative|prefix|overloadable|operator_|additive|low_prefix|low_postfix|non_assignment
 , line:187,index:927 identifier b identifier
 , line:187,index:928 operator ; operator_
@@ -1117,7 +1117,7 @@ world
 , 2 lines from:187,index:930 space/nothing "
 " 
 , line:188,index:931 identifier a identifier
-, line:188,index:932 operator -- prefix|postfix|overloadable|operator_|non_assignment|high_prefix|high_postfix
+, line:188,index:932 operator -- prefix|postfix|overloadable|operator_|low_prefix|low_postfix|non_assignment|high_prefix|high_postfix
 , line:188,index:933 operator - binary_left_associative|prefix|overloadable|operator_|additive|low_prefix|low_postfix|non_assignment
 , line:188,index:934 identifier b identifier
 , line:188,index:935 operator ; operator_
@@ -1125,8 +1125,8 @@ world
 , 2 lines from:188,index:937 space/nothing "
 " 
 , line:189,index:938 identifier a identifier
-, line:189,index:939 operator ++ prefix|postfix|overloadable|operator_|non_assignment|high_prefix|high_postfix
-, line:189,index:940 operator ++ prefix|postfix|overloadable|operator_|non_assignment|high_prefix|high_postfix
+, line:189,index:939 operator ++ prefix|postfix|overloadable|operator_|low_prefix|low_postfix|non_assignment|high_prefix|high_postfix
+, line:189,index:940 operator ++ prefix|postfix|overloadable|operator_|low_prefix|low_postfix|non_assignment|high_prefix|high_postfix
 , line:189,index:941 operator + binary_left_associative|prefix|overloadable|operator_|additive|low_prefix|low_postfix|non_assignment
 , line:189,index:942 identifier b identifier
 , line:189,index:943 operator ; operator_

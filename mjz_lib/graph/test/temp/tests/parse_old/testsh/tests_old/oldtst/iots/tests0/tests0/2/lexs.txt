@@ -295,7 +295,7 @@
 " 
 , line:17,index:279 space/nothing "        " 
 , line:17,index:280 identifier c identifier
-, line:17,index:281 operator -- prefix|postfix|overloadable|operator_|non_assignment|high_prefix|high_postfix
+, line:17,index:281 operator -- prefix|postfix|overloadable|operator_|low_prefix|low_postfix|non_assignment|high_prefix|high_postfix
 , line:17,index:282 operator ; operator_
 , line:17,index:283 space/nothing "" 
 , 2 lines from:17,index:284 space/nothing "
@@ -369,7 +369,7 @@
 , line:22,index:347 operator ; operator_
 , line:22,index:348 space/nothing " " 
 , line:22,index:349 identifier i identifier
-, line:22,index:350 operator ++ prefix|postfix|overloadable|operator_|non_assignment|high_prefix|high_postfix
+, line:22,index:350 operator ++ prefix|postfix|overloadable|operator_|low_prefix|low_postfix|non_assignment|high_prefix|high_postfix
 , line:22,index:351 operator ) operator_|closing
 , line:22,index:352 space/nothing " " 
 , line:22,index:353 operator { prefix|overloadable|operator_|opening
@@ -915,7 +915,7 @@
 , line:58,index:857 operator ; operator_
 , line:58,index:858 space/nothing " " 
 , line:58,index:859 identifier j identifier
-, line:58,index:860 operator ++ prefix|postfix|overloadable|operator_|non_assignment|high_prefix|high_postfix
+, line:58,index:860 operator ++ prefix|postfix|overloadable|operator_|low_prefix|low_postfix|non_assignment|high_prefix|high_postfix
 , line:58,index:861 operator ) operator_|closing
 , line:58,index:862 space/nothing " " 
 , line:58,index:863 operator { prefix|overloadable|operator_|opening
@@ -953,7 +953,7 @@
 " 
 , line:61,index:893 space/nothing "            " 
 , line:61,index:894 identifier f identifier
-, line:61,index:895 operator -- prefix|postfix|overloadable|operator_|non_assignment|high_prefix|high_postfix
+, line:61,index:895 operator -- prefix|postfix|overloadable|operator_|low_prefix|low_postfix|non_assignment|high_prefix|high_postfix
 , line:61,index:896 operator ; operator_
 , line:61,index:897 space/nothing "" 
 , 2 lines from:61,index:898 space/nothing "

@@ -2202,3 +2202,20 @@ commit -- one compiler 's acceptance is not the language .
   None it away + the dispatch falls through to the plain check ( the
   silent rc=0 ) . every new flag needs BOTH the parser entry AND the
   Options constructor line .
+
+- THE 7-ZIP DANGEROUS-LINK GUARD + THE PIPE HANG ( the author 's 0c4311f
+  report ) : ( a ) 7-Zip REFUSES symlinks whose target escapes the
+  extraction dir ( " ERROR : Dangerous link path was ignored " ) and
+  returns rc!=0 -- an archive whose ONLY errors r these lines lost
+  nothing ( the link targets all extract ; the links r convenience
+  aliases , e.g. cp-algorithms ' src/contrib.md -> ../CONTRIBUTING.md )
+  -- a verifier must classify them WARNINGS , not fails . ( b ) the
+  " hung after printing error " : 7z 's per-file progress lines x
+  thousands of files through the PowerShell pipeline read as a hang ,
+  + any 7z stdin wait ( a confirm prompt under a pipe ) waits forever
+  -- the cure : -bso0 -bsp0 ( no output to pipe ) + < NUL / <
+  /dev/null ( the instant EOF ) + one progress line per unit ( a real
+  stall names its unit ) . ( c ) THE TEST 'S OWN TRAP : a script that
+  cd 's to its own dir tests NOTHING from another cwd -- copy the
+  script into the test dir first ( the v3 " 0 units " silent pass
+  was exactly this ) .

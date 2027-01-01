@@ -130,7 +130,7 @@ line:68,index:476 operator ; operator_:
 ||||||||line:16,index:139 identifier acc identifier
 ||||||||line:16,index:141 numeral 1 literal
 ||||||line:17,index:145 operator ; operator_:
-|||||||line:17,index:144 operator -- postfix|overloadable|operator_|non_assignment|high_prefix|high_postfix:
+|||||||line:17,index:144 operator -- postfix|overloadable|operator_|low_prefix|low_postfix|non_assignment|high_prefix|high_postfix:
 ||||||||line:17,index:143 identifier c identifier
 ||||||line:18,index:164 operator ; operator_:
 |||||||line:18,index:146 keyword if keyword|exprstmt:
@@ -161,7 +161,7 @@ line:68,index:476 operator ; operator_:
 |||||||line:22,index:175 operator < binary_left_associative|operator_|comparison|non_assignment:
 ||||||||line:22,index:174 identifier i identifier
 ||||||||line:22,index:176 numeral 25 literal
-||||||line:22,index:179 operator ++ postfix|overloadable|operator_|non_assignment|high_prefix|high_postfix:
+||||||line:22,index:179 operator ++ postfix|overloadable|operator_|low_prefix|low_postfix|non_assignment|high_prefix|high_postfix:
 |||||||line:22,index:178 identifier i identifier
 |||||line:22,index:181 operator paired with 216 { prefix|overloadable|operator_|opening:
 ||||||line:23,index:189 operator ; operator_:
@@ -376,7 +376,7 @@ line:68,index:476 operator ; operator_:
 |||||||line:58,index:426 operator < binary_left_associative|operator_|comparison|non_assignment:
 ||||||||line:58,index:425 identifier j identifier
 ||||||||line:58,index:427 numeral 10 literal
-||||||line:58,index:430 operator ++ postfix|overloadable|operator_|non_assignment|high_prefix|high_postfix:
+||||||line:58,index:430 operator ++ postfix|overloadable|operator_|low_prefix|low_postfix|non_assignment|high_prefix|high_postfix:
 |||||||line:58,index:429 identifier j identifier
 |||||line:58,index:432 operator paired with 470 { prefix|overloadable|operator_|opening:
 ||||||line:63,index:469 operator ; operator_:
@@ -393,7 +393,7 @@ line:68,index:476 operator ; operator_:
 ||||||||||||line:60,index:442 identifier acc identifier
 ||||||||||||line:60,index:444 identifier j identifier
 |||||||||line:61,index:448 operator ; operator_:
-||||||||||line:61,index:447 operator -- postfix|overloadable|operator_|non_assignment|high_prefix|high_postfix:
+||||||||||line:61,index:447 operator -- postfix|overloadable|operator_|low_prefix|low_postfix|non_assignment|high_prefix|high_postfix:
 |||||||||||line:61,index:446 identifier f identifier
 |||||||||line:62,index:467 operator ; operator_:
 ||||||||||line:62,index:449 keyword if keyword|exprstmt:
