@@ -1,8 +1,0 @@
-[(structural_gate, 1)]
-
-
-
-[]
-
-
-

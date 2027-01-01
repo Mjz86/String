@@ -1,4 +1,0 @@
- x := pipe 
- |> map -> fn(x) -x
- |>  filter -> fn(x) { x%3==0 } ; 
-  swap -> (x,y); 

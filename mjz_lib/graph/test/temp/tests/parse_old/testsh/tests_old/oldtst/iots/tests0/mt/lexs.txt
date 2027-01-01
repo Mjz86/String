@@ -1,545 +1,0 @@
-[line:1,index:0 space/nothing "" 
-, 2 lines from:1,index:1 space/nothing "
-" 
-, line:2,index:2 operator ( binary_left_associative|prefix|overloadable|operator_|opening
-, line:2,index:3 operator ) operator_|closing
-, line:2,index:4 operator .. binary_left_associative|prefix|postfix|overloadable|operator_|range|non_assignment
-, line:2,index:5 space/nothing "" 
-, 2 lines from:2,index:6 space/nothing "
-" 
-, line:3,index:7 operator { prefix|overloadable|operator_|opening
-, line:3,index:8 operator } operator_|closing
-, line:3,index:9 operator .. binary_left_associative|prefix|postfix|overloadable|operator_|range|non_assignment
-, line:3,index:10 space/nothing "" 
-, 2 lines from:3,index:11 space/nothing "
-" 
-, line:4,index:12 operator [ binary_left_associative|prefix|overloadable|operator_|opening
-, line:4,index:13 operator ] operator_|closing
-, line:4,index:14 operator .. binary_left_associative|prefix|postfix|overloadable|operator_|range|non_assignment
-, line:4,index:15 operator ; operator_
-, line:4,index:16 space/nothing "" 
-, 2 lines from:4,index:17 space/nothing "
-" 
-, line:5,index:18 identifier a identifier
-, line:5,index:19 operator ( binary_left_associative|prefix|overloadable|operator_|opening
-, line:5,index:20 operator ) operator_|closing
-, line:5,index:21 operator .. binary_left_associative|prefix|postfix|overloadable|operator_|range|non_assignment
-, line:5,index:22 space/nothing "" 
-, 2 lines from:5,index:23 space/nothing "
-" 
-, line:6,index:24 operator + binary_left_associative|prefix|overloadable|operator_|additive|low_prefix|low_postfix|non_assignment
-, line:6,index:25 space/nothing "" 
-, 2 lines from:6,index:26 space/nothing "
-" 
-, line:7,index:27 identifier a identifier
-, line:7,index:28 operator [ binary_left_associative|prefix|overloadable|operator_|opening
-, line:7,index:29 operator ] operator_|closing
-, line:7,index:30 operator .. binary_left_associative|prefix|postfix|overloadable|operator_|range|non_assignment
-, line:7,index:31 operator ; operator_
-, line:7,index:32 space/nothing "" 
-, 2 lines from:7,index:33 space/nothing "
-" 
-, line:8,index:34 space/nothing "" 
-, 2 lines from:8,index:35 space/nothing "
-" 
-, line:9,index:36 operator ( binary_left_associative|prefix|overloadable|operator_|opening
-, line:9,index:37 identifier b identifier
-, line:9,index:38 operator ) operator_|closing
-, line:9,index:39 operator .. binary_left_associative|prefix|postfix|overloadable|operator_|range|non_assignment
-, line:9,index:40 space/nothing "" 
-, 2 lines from:9,index:41 space/nothing "
-" 
-, line:10,index:42 space/nothing " " 
-, line:10,index:43 numeral 0 literal
-, line:10,index:44 operator .. binary_left_associative|prefix|postfix|overloadable|operator_|range|non_assignment
-, line:10,index:45 space/nothing "" 
-, 2 lines from:10,index:46 space/nothing "
-" 
-, line:11,index:47 operator [ binary_left_associative|prefix|overloadable|operator_|opening
-, line:11,index:48 identifier b identifier
-, line:11,index:49 operator ] operator_|closing
-, line:11,index:50 operator .. binary_left_associative|prefix|postfix|overloadable|operator_|range|non_assignment
-, line:11,index:51 operator ; operator_
-, line:11,index:52 space/nothing "" 
-, 2 lines from:11,index:53 space/nothing "
-" 
-, line:12,index:54 identifier a identifier
-, line:12,index:55 operator ( binary_left_associative|prefix|overloadable|operator_|opening
-, line:12,index:56 identifier b identifier
-, line:12,index:57 operator ) operator_|closing
-, line:12,index:58 operator .. binary_left_associative|prefix|postfix|overloadable|operator_|range|non_assignment
-, line:12,index:59 space/nothing "" 
-, 2 lines from:12,index:60 space/nothing "
-" 
-, line:13,index:61 space/nothing " " 
-, line:13,index:62 numeral 0 literal
-, line:13,index:63 operator .. binary_left_associative|prefix|postfix|overloadable|operator_|range|non_assignment
-, line:13,index:64 space/nothing "" 
-, 2 lines from:13,index:65 space/nothing "
-" 
-, line:14,index:66 identifier a identifier
-, line:14,index:67 operator [ binary_left_associative|prefix|overloadable|operator_|opening
-, line:14,index:68 identifier b identifier
-, line:14,index:69 operator ] operator_|closing
-, line:14,index:70 operator .. binary_left_associative|prefix|postfix|overloadable|operator_|range|non_assignment
-, line:14,index:71 operator ; operator_
-, line:14,index:72 space/nothing "" 
-, 2 lines from:14,index:73 space/nothing "
-" 
-, line:15,index:74 space/nothing "" 
-, 2 lines from:15,index:75 space/nothing "
-" 
-, line:16,index:76 operator ( binary_left_associative|prefix|overloadable|operator_|opening
-, line:16,index:77 identifier b identifier
-, line:16,index:78 operator .. binary_left_associative|prefix|postfix|overloadable|operator_|range|non_assignment
-, line:16,index:79 operator ) operator_|closing
-, line:16,index:80 operator .. binary_left_associative|prefix|postfix|overloadable|operator_|range|non_assignment
-, line:16,index:81 space/nothing "" 
-, 2 lines from:16,index:82 space/nothing "
-" 
-, line:17,index:83 space/nothing " " 
-, line:17,index:84 numeral 0 literal
-, line:17,index:85 operator .. binary_left_associative|prefix|postfix|overloadable|operator_|range|non_assignment
-, line:17,index:86 space/nothing "" 
-, 2 lines from:17,index:87 space/nothing "
-" 
-, line:18,index:88 operator [ binary_left_associative|prefix|overloadable|operator_|opening
-, line:18,index:89 identifier b identifier
-, line:18,index:90 operator .. binary_left_associative|prefix|postfix|overloadable|operator_|range|non_assignment
-, line:18,index:91 operator ] operator_|closing
-, line:18,index:92 operator .. binary_left_associative|prefix|postfix|overloadable|operator_|range|non_assignment
-, line:18,index:93 operator ; operator_
-, line:18,index:94 space/nothing "" 
-, 2 lines from:18,index:95 space/nothing "
-" 
-, line:19,index:96 space/nothing "" 
-, 2 lines from:19,index:97 space/nothing "
-" 
-, line:20,index:98 identifier a identifier
-, line:20,index:99 operator ( binary_left_associative|prefix|overloadable|operator_|opening
-, line:20,index:100 identifier b identifier
-, line:20,index:101 operator .. binary_left_associative|prefix|postfix|overloadable|operator_|range|non_assignment
-, line:20,index:102 operator ) operator_|closing
-, line:20,index:103 operator .. binary_left_associative|prefix|postfix|overloadable|operator_|range|non_assignment
-, line:20,index:104 space/nothing "" 
-, 2 lines from:20,index:105 space/nothing "
-" 
-, line:21,index:106 space/nothing " " 
-, line:21,index:107 numeral 0 literal
-, line:21,index:108 operator .. binary_left_associative|prefix|postfix|overloadable|operator_|range|non_assignment
-, line:21,index:109 space/nothing "" 
-, 2 lines from:21,index:110 space/nothing "
-" 
-, line:22,index:111 identifier a identifier
-, line:22,index:112 operator [ binary_left_associative|prefix|overloadable|operator_|opening
-, line:22,index:113 identifier b identifier
-, line:22,index:114 operator .. binary_left_associative|prefix|postfix|overloadable|operator_|range|non_assignment
-, line:22,index:115 operator ] operator_|closing
-, line:22,index:116 operator .. binary_left_associative|prefix|postfix|overloadable|operator_|range|non_assignment
-, line:22,index:117 operator ; operator_
-, line:22,index:118 space/nothing "" 
-, 2 lines from:22,index:119 space/nothing "
-" 
-, line:23,index:120 space/nothing "" 
-, 2 lines from:23,index:121 space/nothing "
-" 
-, line:24,index:122 space/nothing "" 
-, 2 lines from:24,index:123 space/nothing "
-" 
-, line:25,index:124 operator ( binary_left_associative|prefix|overloadable|operator_|opening
-, line:25,index:125 identifier b identifier
-, line:25,index:126 operator .. binary_left_associative|prefix|postfix|overloadable|operator_|range|non_assignment
-, line:25,index:127 identifier c identifier
-, line:25,index:128 operator ) operator_|closing
-, line:25,index:129 operator .. binary_left_associative|prefix|postfix|overloadable|operator_|range|non_assignment
-, line:25,index:130 space/nothing "" 
-, 2 lines from:25,index:131 space/nothing "
-" 
-, line:26,index:132 space/nothing " " 
-, line:26,index:133 numeral 0 literal
-, line:26,index:134 operator .. binary_left_associative|prefix|postfix|overloadable|operator_|range|non_assignment
-, line:26,index:135 space/nothing "" 
-, 2 lines from:26,index:136 space/nothing "
-" 
-, line:27,index:137 operator [ binary_left_associative|prefix|overloadable|operator_|opening
-, line:27,index:138 identifier b identifier
-, line:27,index:139 operator .. binary_left_associative|prefix|postfix|overloadable|operator_|range|non_assignment
-, line:27,index:140 identifier c identifier
-, line:27,index:141 operator ] operator_|closing
-, line:27,index:142 operator .. binary_left_associative|prefix|postfix|overloadable|operator_|range|non_assignment
-, line:27,index:143 operator ; operator_
-, line:27,index:144 space/nothing "" 
-, 2 lines from:27,index:145 space/nothing "
-" 
-, line:28,index:146 space/nothing "" 
-, 2 lines from:28,index:147 space/nothing "
-" 
-, line:29,index:148 identifier a identifier
-, line:29,index:149 operator ( binary_left_associative|prefix|overloadable|operator_|opening
-, line:29,index:150 identifier b identifier
-, line:29,index:151 operator .. binary_left_associative|prefix|postfix|overloadable|operator_|range|non_assignment
-, line:29,index:152 identifier c identifier
-, line:29,index:153 operator ) operator_|closing
-, line:29,index:154 operator .. binary_left_associative|prefix|postfix|overloadable|operator_|range|non_assignment
-, line:29,index:155 space/nothing "" 
-, 2 lines from:29,index:156 space/nothing "
-" 
-, line:30,index:157 space/nothing " " 
-, line:30,index:158 numeral 0 literal
-, line:30,index:159 operator .. binary_left_associative|prefix|postfix|overloadable|operator_|range|non_assignment
-, line:30,index:160 space/nothing "" 
-, 2 lines from:30,index:161 space/nothing "
-" 
-, line:31,index:162 identifier a identifier
-, line:31,index:163 operator [ binary_left_associative|prefix|overloadable|operator_|opening
-, line:31,index:164 identifier b identifier
-, line:31,index:165 operator .. binary_left_associative|prefix|postfix|overloadable|operator_|range|non_assignment
-, line:31,index:166 identifier c identifier
-, line:31,index:167 operator ] operator_|closing
-, line:31,index:168 operator .. binary_left_associative|prefix|postfix|overloadable|operator_|range|non_assignment
-, line:31,index:169 operator ; operator_
-, line:31,index:170 space/nothing "" 
-, 2 lines from:31,index:171 space/nothing "
-" 
-, line:32,index:172 space/nothing "" 
-, 2 lines from:32,index:173 space/nothing "
-" 
-, line:33,index:174 operator ( binary_left_associative|prefix|overloadable|operator_|opening
-, line:33,index:175 identifier b identifier
-, line:33,index:176 operator .. binary_left_associative|prefix|postfix|overloadable|operator_|range|non_assignment
-, line:33,index:177 identifier c identifier
-, line:33,index:178 operator .. binary_left_associative|prefix|postfix|overloadable|operator_|range|non_assignment
-, line:33,index:179 operator ) operator_|closing
-, line:33,index:180 operator .. binary_left_associative|prefix|postfix|overloadable|operator_|range|non_assignment
-, line:33,index:181 space/nothing "" 
-, 2 lines from:33,index:182 space/nothing "
-" 
-, line:34,index:183 space/nothing " " 
-, line:34,index:184 numeral 0 literal
-, line:34,index:185 operator .. binary_left_associative|prefix|postfix|overloadable|operator_|range|non_assignment
-, line:34,index:186 space/nothing "" 
-, 2 lines from:34,index:187 space/nothing "
-" 
-, line:35,index:188 operator [ binary_left_associative|prefix|overloadable|operator_|opening
-, line:35,index:189 identifier b identifier
-, line:35,index:190 operator .. binary_left_associative|prefix|postfix|overloadable|operator_|range|non_assignment
-, line:35,index:191 identifier c identifier
-, line:35,index:192 operator .. binary_left_associative|prefix|postfix|overloadable|operator_|range|non_assignment
-, line:35,index:193 operator ] operator_|closing
-, line:35,index:194 operator .. binary_left_associative|prefix|postfix|overloadable|operator_|range|non_assignment
-, line:35,index:195 operator ; operator_
-, line:35,index:196 space/nothing "" 
-, 2 lines from:35,index:197 space/nothing "
-" 
-, line:36,index:198 space/nothing "" 
-, 2 lines from:36,index:199 space/nothing "
-" 
-, line:37,index:200 identifier a identifier
-, line:37,index:201 operator ( binary_left_associative|prefix|overloadable|operator_|opening
-, line:37,index:202 identifier b identifier
-, line:37,index:203 operator .. binary_left_associative|prefix|postfix|overloadable|operator_|range|non_assignment
-, line:37,index:204 identifier c identifier
-, line:37,index:205 operator .. binary_left_associative|prefix|postfix|overloadable|operator_|range|non_assignment
-, line:37,index:206 operator ) operator_|closing
-, line:37,index:207 operator .. binary_left_associative|prefix|postfix|overloadable|operator_|range|non_assignment
-, line:37,index:208 space/nothing "" 
-, 2 lines from:37,index:209 space/nothing "
-" 
-, line:38,index:210 space/nothing " " 
-, line:38,index:211 numeral 0 literal
-, line:38,index:212 operator .. binary_left_associative|prefix|postfix|overloadable|operator_|range|non_assignment
-, line:38,index:213 space/nothing "" 
-, 2 lines from:38,index:214 space/nothing "
-" 
-, line:39,index:215 identifier a identifier
-, line:39,index:216 operator [ binary_left_associative|prefix|overloadable|operator_|opening
-, line:39,index:217 identifier b identifier
-, line:39,index:218 operator .. binary_left_associative|prefix|postfix|overloadable|operator_|range|non_assignment
-, line:39,index:219 identifier c identifier
-, line:39,index:220 operator .. binary_left_associative|prefix|postfix|overloadable|operator_|range|non_assignment
-, line:39,index:221 operator ] operator_|closing
-, line:39,index:222 operator .. binary_left_associative|prefix|postfix|overloadable|operator_|range|non_assignment
-, line:39,index:223 operator ; operator_
-, line:39,index:224 space/nothing "" 
-, 2 lines from:39,index:225 space/nothing "
-" 
-, line:40,index:226 space/nothing "" 
-, 2 lines from:40,index:227 space/nothing "
-" 
-, line:41,index:228 space/nothing "" 
-, 2 lines from:41,index:229 space/nothing "
-" 
-, line:42,index:230 space/nothing "" 
-, 2 lines from:42,index:231 space/nothing "
-" 
-, line:43,index:232 operator ( binary_left_associative|prefix|overloadable|operator_|opening
-, line:43,index:233 operator ) operator_|closing
-, line:43,index:234 operator .. binary_left_associative|prefix|postfix|overloadable|operator_|range|non_assignment
-, line:43,index:235 space/nothing "" 
-, 2 lines from:43,index:236 space/nothing "
-" 
-, line:44,index:237 operator { prefix|overloadable|operator_|opening
-, line:44,index:238 operator } operator_|closing
-, line:44,index:239 operator .. binary_left_associative|prefix|postfix|overloadable|operator_|range|non_assignment
-, line:44,index:240 space/nothing "" 
-, 2 lines from:44,index:241 space/nothing "
-" 
-, line:45,index:242 operator [ binary_left_associative|prefix|overloadable|operator_|opening
-, line:45,index:243 operator ] operator_|closing
-, line:45,index:244 operator .. binary_left_associative|prefix|postfix|overloadable|operator_|range|non_assignment
-, line:45,index:245 operator ; operator_
-, line:45,index:246 space/nothing "" 
-, 2 lines from:45,index:247 space/nothing "
-" 
-, line:46,index:248 litteral "" literal
-, line:46,index:249 operator ( binary_left_associative|prefix|overloadable|operator_|opening
-, line:46,index:250 operator ) operator_|closing
-, line:46,index:251 operator .. binary_left_associative|prefix|postfix|overloadable|operator_|range|non_assignment
-, line:46,index:252 space/nothing "" 
-, 2 lines from:46,index:253 space/nothing "
-" 
-, line:47,index:254 litteral "" literal
-, line:47,index:255 operator [ binary_left_associative|prefix|overloadable|operator_|opening
-, line:47,index:256 operator ] operator_|closing
-, line:47,index:257 operator .. binary_left_associative|prefix|postfix|overloadable|operator_|range|non_assignment
-, line:47,index:258 operator ; operator_
-, line:47,index:259 space/nothing "" 
-, 2 lines from:47,index:260 space/nothing "
-" 
-, line:48,index:261 space/nothing "" 
-, 2 lines from:48,index:262 space/nothing "
-" 
-, line:49,index:263 operator ( binary_left_associative|prefix|overloadable|operator_|opening
-, line:49,index:264 numeral 80 literal
-, line:49,index:265 operator ) operator_|closing
-, line:49,index:266 operator .. binary_left_associative|prefix|postfix|overloadable|operator_|range|non_assignment
-, line:49,index:267 space/nothing "" 
-, 2 lines from:49,index:268 space/nothing "
-" 
-, line:50,index:269 space/nothing " " 
-, line:50,index:270 numeral 0 literal
-, line:50,index:271 operator .. binary_left_associative|prefix|postfix|overloadable|operator_|range|non_assignment
-, line:50,index:272 space/nothing "" 
-, 2 lines from:50,index:273 space/nothing "
-" 
-, line:51,index:274 operator [ binary_left_associative|prefix|overloadable|operator_|opening
-, line:51,index:275 numeral 80 literal
-, line:51,index:276 operator ] operator_|closing
-, line:51,index:277 operator .. binary_left_associative|prefix|postfix|overloadable|operator_|range|non_assignment
-, line:51,index:278 operator ; operator_
-, line:51,index:279 space/nothing "" 
-, 2 lines from:51,index:280 space/nothing "
-" 
-, line:52,index:281 litteral "" literal
-, line:52,index:282 operator ( binary_left_associative|prefix|overloadable|operator_|opening
-, line:52,index:283 numeral 80 literal
-, line:52,index:284 operator ) operator_|closing
-, line:52,index:285 operator .. binary_left_associative|prefix|postfix|overloadable|operator_|range|non_assignment
-, line:52,index:286 space/nothing "" 
-, 2 lines from:52,index:287 space/nothing "
-" 
-, line:53,index:288 space/nothing " " 
-, line:53,index:289 numeral 0 literal
-, line:53,index:290 operator .. binary_left_associative|prefix|postfix|overloadable|operator_|range|non_assignment
-, line:53,index:291 space/nothing "" 
-, 2 lines from:53,index:292 space/nothing "
-" 
-, line:54,index:293 litteral "" literal
-, line:54,index:294 operator [ binary_left_associative|prefix|overloadable|operator_|opening
-, line:54,index:295 numeral 80 literal
-, line:54,index:296 operator ] operator_|closing
-, line:54,index:297 operator .. binary_left_associative|prefix|postfix|overloadable|operator_|range|non_assignment
-, line:54,index:298 operator ; operator_
-, line:54,index:299 space/nothing "" 
-, 2 lines from:54,index:300 space/nothing "
-" 
-, line:55,index:301 space/nothing "" 
-, 2 lines from:55,index:302 space/nothing "
-" 
-, line:56,index:303 operator ( binary_left_associative|prefix|overloadable|operator_|opening
-, line:56,index:304 numeral 80 literal
-, line:56,index:305 operator .. binary_left_associative|prefix|postfix|overloadable|operator_|range|non_assignment
-, line:56,index:306 operator ) operator_|closing
-, line:56,index:307 operator .. binary_left_associative|prefix|postfix|overloadable|operator_|range|non_assignment
-, line:56,index:308 space/nothing "" 
-, 2 lines from:56,index:309 space/nothing "
-" 
-, line:57,index:310 space/nothing " " 
-, line:57,index:311 numeral 0 literal
-, line:57,index:312 operator .. binary_left_associative|prefix|postfix|overloadable|operator_|range|non_assignment
-, line:57,index:313 space/nothing "" 
-, 2 lines from:57,index:314 space/nothing "
-" 
-, line:58,index:315 operator [ binary_left_associative|prefix|overloadable|operator_|opening
-, line:58,index:316 numeral 80 literal
-, line:58,index:317 operator .. binary_left_associative|prefix|postfix|overloadable|operator_|range|non_assignment
-, line:58,index:318 operator ] operator_|closing
-, line:58,index:319 operator .. binary_left_associative|prefix|postfix|overloadable|operator_|range|non_assignment
-, line:58,index:320 operator ; operator_
-, line:58,index:321 space/nothing "" 
-, 2 lines from:58,index:322 space/nothing "
-" 
-, line:59,index:323 space/nothing "" 
-, 2 lines from:59,index:324 space/nothing "
-" 
-, line:60,index:325 litteral "" literal
-, line:60,index:326 operator ( binary_left_associative|prefix|overloadable|operator_|opening
-, line:60,index:327 numeral 80 literal
-, line:60,index:328 operator .. binary_left_associative|prefix|postfix|overloadable|operator_|range|non_assignment
-, line:60,index:329 operator ) operator_|closing
-, line:60,index:330 operator .. binary_left_associative|prefix|postfix|overloadable|operator_|range|non_assignment
-, line:60,index:331 space/nothing "" 
-, 2 lines from:60,index:332 space/nothing "
-" 
-, line:61,index:333 space/nothing " " 
-, line:61,index:334 numeral 0 literal
-, line:61,index:335 operator .. binary_left_associative|prefix|postfix|overloadable|operator_|range|non_assignment
-, line:61,index:336 space/nothing "" 
-, 2 lines from:61,index:337 space/nothing "
-" 
-, line:62,index:338 litteral "" literal
-, line:62,index:339 operator [ binary_left_associative|prefix|overloadable|operator_|opening
-, line:62,index:340 numeral 80 literal
-, line:62,index:341 operator .. binary_left_associative|prefix|postfix|overloadable|operator_|range|non_assignment
-, line:62,index:342 operator ] operator_|closing
-, line:62,index:343 operator .. binary_left_associative|prefix|postfix|overloadable|operator_|range|non_assignment
-, line:62,index:344 operator ; operator_
-, line:62,index:345 space/nothing "" 
-, 2 lines from:62,index:346 space/nothing "
-" 
-, line:63,index:347 space/nothing "" 
-, 2 lines from:63,index:348 space/nothing "
-" 
-, line:64,index:349 space/nothing "" 
-, 2 lines from:64,index:350 space/nothing "
-" 
-, line:65,index:351 operator ( binary_left_associative|prefix|overloadable|operator_|opening
-, line:65,index:352 numeral 80 literal
-, line:65,index:353 operator .. binary_left_associative|prefix|postfix|overloadable|operator_|range|non_assignment
-, line:65,index:354 operator + binary_left_associative|prefix|overloadable|operator_|additive|low_prefix|low_postfix|non_assignment
-, line:65,index:355 litteral " " literal
-, line:65,index:356 operator ) operator_|closing
-, line:65,index:357 operator .. binary_left_associative|prefix|postfix|overloadable|operator_|range|non_assignment
-, line:65,index:358 space/nothing "" 
-, 2 lines from:65,index:359 space/nothing "
-" 
-, line:66,index:360 operator { prefix|overloadable|operator_|opening
-, line:66,index:361 numeral 80 literal
-, line:66,index:362 operator .. binary_left_associative|prefix|postfix|overloadable|operator_|range|non_assignment
-, line:66,index:363 operator + binary_left_associative|prefix|overloadable|operator_|additive|low_prefix|low_postfix|non_assignment
-, line:66,index:364 litteral " " literal
-, line:66,index:365 operator } operator_|closing
-, line:66,index:366 operator .. binary_left_associative|prefix|postfix|overloadable|operator_|range|non_assignment
-, line:66,index:367 space/nothing "" 
-, 2 lines from:66,index:368 space/nothing "
-" 
-, line:67,index:369 operator [ binary_left_associative|prefix|overloadable|operator_|opening
-, line:67,index:370 numeral 80 literal
-, line:67,index:371 operator .. binary_left_associative|prefix|postfix|overloadable|operator_|range|non_assignment
-, line:67,index:372 operator + binary_left_associative|prefix|overloadable|operator_|additive|low_prefix|low_postfix|non_assignment
-, line:67,index:373 litteral " " literal
-, line:67,index:374 operator ] operator_|closing
-, line:67,index:375 operator .. binary_left_associative|prefix|postfix|overloadable|operator_|range|non_assignment
-, line:67,index:376 operator ; operator_
-, line:67,index:377 space/nothing "" 
-, 2 lines from:67,index:378 space/nothing "
-" 
-, line:68,index:379 space/nothing "" 
-, 2 lines from:68,index:380 space/nothing "
-" 
-, line:69,index:381 litteral "" literal
-, line:69,index:382 operator ( binary_left_associative|prefix|overloadable|operator_|opening
-, line:69,index:383 numeral 80 literal
-, line:69,index:384 operator .. binary_left_associative|prefix|postfix|overloadable|operator_|range|non_assignment
-, line:69,index:385 operator + binary_left_associative|prefix|overloadable|operator_|additive|low_prefix|low_postfix|non_assignment
-, line:69,index:386 litteral " " literal
-, line:69,index:387 operator ) operator_|closing
-, line:69,index:388 operator .. binary_left_associative|prefix|postfix|overloadable|operator_|range|non_assignment
-, line:69,index:389 space/nothing " " 
-, 2 lines from:69,index:390 space/nothing "
-" 
-, line:70,index:391 litteral "" literal
-, line:70,index:392 operator [ binary_left_associative|prefix|overloadable|operator_|opening
-, line:70,index:393 numeral 80 literal
-, line:70,index:394 operator .. binary_left_associative|prefix|postfix|overloadable|operator_|range|non_assignment
-, line:70,index:395 operator + binary_left_associative|prefix|overloadable|operator_|additive|low_prefix|low_postfix|non_assignment
-, line:70,index:396 litteral " " literal
-, line:70,index:397 operator ] operator_|closing
-, line:70,index:398 operator .. binary_left_associative|prefix|postfix|overloadable|operator_|range|non_assignment
-, line:70,index:399 operator ; operator_
-, line:70,index:400 space/nothing "" 
-, 2 lines from:70,index:401 space/nothing "
-" 
-, line:71,index:402 space/nothing "" 
-, 2 lines from:71,index:403 space/nothing "
-" 
-, line:72,index:404 operator ( binary_left_associative|prefix|overloadable|operator_|opening
-, line:72,index:405 numeral 80 literal
-, line:72,index:406 operator .. binary_left_associative|prefix|postfix|overloadable|operator_|range|non_assignment
-, line:72,index:407 operator + binary_left_associative|prefix|overloadable|operator_|additive|low_prefix|low_postfix|non_assignment
-, line:72,index:408 litteral " " literal
-, line:72,index:409 operator .. binary_left_associative|prefix|postfix|overloadable|operator_|range|non_assignment
-, line:72,index:410 operator ) operator_|closing
-, line:72,index:411 operator .. binary_left_associative|prefix|postfix|overloadable|operator_|range|non_assignment
-, line:72,index:412 space/nothing "" 
-, 2 lines from:72,index:413 space/nothing "
-" 
-, line:73,index:414 operator { prefix|overloadable|operator_|opening
-, line:73,index:415 numeral 80 literal
-, line:73,index:416 operator .. binary_left_associative|prefix|postfix|overloadable|operator_|range|non_assignment
-, line:73,index:417 operator + binary_left_associative|prefix|overloadable|operator_|additive|low_prefix|low_postfix|non_assignment
-, line:73,index:418 litteral " " literal
-, line:73,index:419 operator .. binary_left_associative|prefix|postfix|overloadable|operator_|range|non_assignment
-, line:73,index:420 operator } operator_|closing
-, line:73,index:421 operator .. binary_left_associative|prefix|postfix|overloadable|operator_|range|non_assignment
-, line:73,index:422 space/nothing "" 
-, 2 lines from:73,index:423 space/nothing "
-" 
-, line:74,index:424 operator [ binary_left_associative|prefix|overloadable|operator_|opening
-, line:74,index:425 numeral 80 literal
-, line:74,index:426 operator .. binary_left_associative|prefix|postfix|overloadable|operator_|range|non_assignment
-, line:74,index:427 operator + binary_left_associative|prefix|overloadable|operator_|additive|low_prefix|low_postfix|non_assignment
-, line:74,index:428 litteral " " literal
-, line:74,index:429 operator .. binary_left_associative|prefix|postfix|overloadable|operator_|range|non_assignment
-, line:74,index:430 operator ] operator_|closing
-, line:74,index:431 operator .. binary_left_associative|prefix|postfix|overloadable|operator_|range|non_assignment
-, line:74,index:432 operator ; operator_
-, line:74,index:433 space/nothing "" 
-, 2 lines from:74,index:434 space/nothing "
-" 
-, line:75,index:435 space/nothing "" 
-, 2 lines from:75,index:436 space/nothing "
-" 
-, line:76,index:437 litteral "" literal
-, line:76,index:438 operator ( binary_left_associative|prefix|overloadable|operator_|opening
-, line:76,index:439 numeral 80 literal
-, line:76,index:440 operator .. binary_left_associative|prefix|postfix|overloadable|operator_|range|non_assignment
-, line:76,index:441 operator + binary_left_associative|prefix|overloadable|operator_|additive|low_prefix|low_postfix|non_assignment
-, line:76,index:442 litteral " " literal
-, line:76,index:443 operator .. binary_left_associative|prefix|postfix|overloadable|operator_|range|non_assignment
-, line:76,index:444 operator ) operator_|closing
-, line:76,index:445 operator .. binary_left_associative|prefix|postfix|overloadable|operator_|range|non_assignment
-, line:76,index:446 space/nothing " " 
-, 2 lines from:76,index:447 space/nothing "
-" 
-, line:77,index:448 operator ( binary_left_associative|prefix|overloadable|operator_|opening
-, line:77,index:449 litteral "" literal
-, line:77,index:450 operator [ binary_left_associative|prefix|overloadable|operator_|opening
-, line:77,index:451 numeral 80 literal
-, line:77,index:452 operator .. binary_left_associative|prefix|postfix|overloadable|operator_|range|non_assignment
-, line:77,index:453 operator + binary_left_associative|prefix|overloadable|operator_|additive|low_prefix|low_postfix|non_assignment
-, line:77,index:454 litteral " " literal
-, line:77,index:455 operator .. binary_left_associative|prefix|postfix|overloadable|operator_|range|non_assignment
-, line:77,index:456 operator ] operator_|closing
-, line:77,index:457 operator .. binary_left_associative|prefix|postfix|overloadable|operator_|range|non_assignment
-, line:77,index:458 operator ) operator_|closing
-, line:77,index:459 space/nothing "" 
-, 2 lines from:77,index:460 space/nothing "
-" 
-, line:78,index:461 operator .. binary_left_associative|prefix|postfix|overloadable|operator_|range|non_assignment
-, line:78,index:462 operator ; operator_
-, line:78,index:463 eof reserved
-]
-
-
-

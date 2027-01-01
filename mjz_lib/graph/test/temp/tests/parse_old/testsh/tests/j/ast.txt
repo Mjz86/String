@@ -1,9 +1,0 @@
-none:
-line:1,index:3 operator ; implicit_|operator_:
-|line:1,index:0 operator paired with 2 ( prefix|overloadable|operator_|opening:
-||line:1,index:1 operator ; operator_
-line:1,index:5 operator ; operator_:
-|line:1,index:4 identifier o identifier
-
-
-

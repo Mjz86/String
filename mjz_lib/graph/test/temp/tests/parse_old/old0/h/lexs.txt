@@ -1,70 +1,0 @@
-[line:1,index:0 operator ... operator_
-, line:1,index:1 identifier args1 identifier
-, line:1,index:2 operator ... operator_
-, line:1,index:3 identifier args2 identifier
-, line:1,index:4 operator ; operator_
-, line:1,index:5 space/nothing "" 
-, 2 lines from:1,index:6 space/nothing "
-" 
-, line:2,index:7 identifier args1 identifier
-, line:2,index:8 operator ... operator_
-, line:2,index:9 identifier args2 identifier
-, line:2,index:10 operator ... operator_
-, line:2,index:11 operator ; operator_
-, line:2,index:12 space/nothing "" 
-, 2 lines from:2,index:13 space/nothing "
-" 
-, line:3,index:14 space/nothing "//warns" 
-, 2 lines from:3,index:15 space/nothing "
-" 
-, line:4,index:16 operator ... operator_
-, line:4,index:17 identifier args0 identifier
-, line:4,index:18 operator ... operator_
-, line:4,index:19 identifier args1 identifier
-, line:4,index:20 operator ... operator_
-, line:4,index:21 identifier args2 identifier
-, line:4,index:22 operator ... operator_
-, line:4,index:23 identifier args3 identifier
-, line:4,index:24 operator ; operator_
-, line:4,index:25 space/nothing "" 
-, 2 lines from:4,index:26 space/nothing "
-" 
-, line:5,index:27 space/nothing "" 
-, 2 lines from:5,index:28 space/nothing "
-" 
-, line:6,index:29 space/nothing "" 
-, 2 lines from:6,index:30 space/nothing "
-" 
-, line:7,index:31 space/nothing "" 
-, 2 lines from:7,index:32 space/nothing "
-" 
-, line:8,index:33 keyword fn keyword|exprstmt
-, line:8,index:34 space/nothing "  " 
-, line:8,index:35 identifier accumulate identifier
-, line:8,index:36 operator ( binary_left_associative|prefix|overloadable|operator_|opening
-, line:8,index:37 operator ... operator_
-, line:8,index:38 identifier args0 identifier
-, line:8,index:39 operator ... operator_
-, line:8,index:40 identifier args1 identifier
-, line:8,index:41 operator ... operator_
-, line:8,index:42 identifier args2 identifier
-, line:8,index:43 operator ... operator_
-, line:8,index:44 identifier args3 identifier
-, line:8,index:45 operator ) operator_|closing
-, line:8,index:46 operator { prefix|overloadable|operator_|opening
-, line:8,index:47 space/nothing "" 
-, 2 lines from:8,index:48 space/nothing "
-" 
-, line:9,index:49 identifier args3 identifier
-, line:9,index:50 operator + binary_left_associative|prefix|overloadable|operator_|additive|low_prefix|low_postfix|non_assignment
-, line:9,index:51 operator ... operator_
-, line:9,index:52 space/nothing "" 
-, 2 lines from:9,index:53 space/nothing "
-" 
-, line:10,index:54 operator } operator_|closing
-, line:10,index:55 operator ; operator_
-, line:10,index:56 eof reserved
-]
-
-
-

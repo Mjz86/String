@@ -1,2 +1,0 @@
-// Colony Syntax AST Test
-res := x |> transform[| Int |](a) <|> [: meta_gen!() :] >.< y.9 .9 + ((pack.member),...);

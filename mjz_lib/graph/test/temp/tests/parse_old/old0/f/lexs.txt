@@ -1,62 +1,0 @@
-[line:1,index:0 numeral 1 literal
-, line:1,index:1 operator . binary_left_associative|prefix|postfix|operator_|high_prefix|high_postfix|access
-, line:1,index:2 numeral 0 literal
-, line:1,index:3 identifier e7 identifier
-, line:1,index:4 special-semi-identifier 7 literal
-, line:1,index:5 operator ; operator_
-, line:1,index:6 space/nothing "" 
-, 2 lines from:1,index:7 space/nothing "
-" 
-, line:2,index:8 numeral 1 literal
-, line:2,index:9 identifier e6 identifier
-, line:2,index:10 special-semi-identifier 6 literal
-, line:2,index:11 operator ; operator_
-, line:2,index:12 space/nothing "" 
-, 2 lines from:2,index:13 space/nothing "
-" 
-, line:3,index:14 numeral 10 literal
-, line:3,index:15 identifier e77 identifier
-, line:3,index:16 special-semi-identifier 77 literal
-, line:3,index:17 operator ; operator_
-, line:3,index:18 space/nothing "" 
-, 2 lines from:3,index:19 space/nothing "
-" 
-, line:4,index:20 numeral 9 literal
-, line:4,index:21 identifier e identifier
-, line:4,index:22 special-semi-identifier 3 literal
-, line:4,index:23 operator ; operator_
-, line:4,index:24 space/nothing "" 
-, 2 lines from:4,index:25 space/nothing "
-" 
-, line:5,index:26 numeral 9 literal
-, line:5,index:27 identifier e identifier
-, line:5,index:28 special-semi-identifier 3 literal
-, line:5,index:29 operator ; operator_
-, line:5,index:30 space/nothing "" 
-, 2 lines from:5,index:31 space/nothing "
-" 
-, line:6,index:32 numeral 1 literal
-, line:6,index:33 identifier e6 identifier
-, line:6,index:34 special-semi-identifier 6 literal
-, line:6,index:35 operator + binary_left_associative|prefix|overloadable|operator_|additive|low_prefix|low_postfix|non_assignment
-, line:6,index:36 space/nothing " " 
-, line:6,index:37 numeral 9 literal
-, line:6,index:38 operator ; operator_
-, line:6,index:39 space/nothing "" 
-, 2 lines from:6,index:40 space/nothing "
-" 
-, line:7,index:41 operator { prefix|overloadable|operator_|opening
-, line:7,index:42 operator [ binary_left_associative|prefix|overloadable|operator_|opening
-, line:7,index:43 operator ( binary_left_associative|prefix|overloadable|operator_|opening
-, line:7,index:44 operator [ binary_left_associative|prefix|overloadable|operator_|opening
-, line:7,index:45 identifier a identifier
-, line:7,index:46 operator ] operator_|closing
-, line:7,index:47 operator ) operator_|closing
-, line:7,index:48 operator ] operator_|closing
-, line:7,index:49 operator } operator_|closing
-, line:7,index:50 operator ; operator_
-, line:7,index:51 eof reserved
-]
-
-
-

@@ -1,48 +1,0 @@
-[line:1,index:0 space/nothing "/* a ..= b ..  ;
-  a .. b ..  ;
-  
-  a ..  ..  .. b ;
-  a .. (b ..)  ;
-  
-  
-  a .. + b ..  ;
-  
-  a .. c + b ..  ;
-
-
-  a .. c ++  ..  ;
-*/" 
-, 14 lines from:1,index:1 space/nothing "" 
-, 2 lines from:14,index:2 space/nothing "
-" 
-, line:15,index:3 space/nothing "" 
-, 2 lines from:15,index:4 space/nothing "
-" 
-, line:16,index:5 space/nothing "//a , b , ;" 
-, 2 lines from:16,index:6 space/nothing "
-" 
-, line:17,index:7 space/nothing "" 
-, 2 lines from:17,index:8 space/nothing "
-" 
-, line:18,index:9 space/nothing "//a ,  , ;" 
-, 2 lines from:18,index:10 space/nothing "
-" 
-, line:19,index:11 space/nothing "" 
-, 2 lines from:19,index:12 space/nothing "
-" 
-, line:20,index:13 operator ( binary_left_associative|prefix|overloadable|operator_|opening
-, line:20,index:14 identifier a identifier
-, line:20,index:15 space/nothing " " 
-, line:20,index:16 operator , binary_right_associative|binary_left_associative|prefix|postfix|operator_|comma
-, line:20,index:17 space/nothing " " 
-, line:20,index:18 identifier b identifier
-, line:20,index:19 space/nothing " " 
-, line:20,index:20 operator , binary_right_associative|binary_left_associative|prefix|postfix|operator_|comma
-, line:20,index:21 operator ) operator_|closing
-, line:20,index:22 space/nothing " " 
-, line:20,index:23 operator ; operator_
-, line:20,index:24 eof reserved
-]
-
-
-

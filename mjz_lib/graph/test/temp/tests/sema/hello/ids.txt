@@ -1,8 +1,0 @@
-[(main, 1), (print, 2)]
-
-
-
-[(hello world, 1)]
-
-
-

@@ -1,8 +1,0 @@
-[(prefix_chain, 1), (a, 2), (b, 3), (c, 4), (d, 5), (ptr, 6), (associativity, 7), (e, 8), (f, 9), (mixed, 10), (x, 11), (foo, 12), (bar, 13), (baz, 14), (qux, 15), (y, 16)]
-
-
-
-[]
-
-
-

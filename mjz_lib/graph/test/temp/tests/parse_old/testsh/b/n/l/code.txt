@@ -1,1 +1,0 @@
-fn hi() : expr[a|b] = c;

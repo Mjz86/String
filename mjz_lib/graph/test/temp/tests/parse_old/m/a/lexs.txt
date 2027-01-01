@@ -1,25 +1,0 @@
-[line:1,index:0 space/nothing " " 
-, line:1,index:1 numeral 10 literal
-, line:1,index:2 identifier d234567 identifier
-, line:1,index:3 identifier d234567 identifier
-, line:1,index:4 operator ; operator_
-, line:1,index:5 space/nothing "" 
-, 2 lines from:1,index:6 space/nothing "
-" 
-, line:2,index:7 space/nothing " " 
-, line:2,index:8 numeral 1 literal
-, line:2,index:9 identifier __pexp__ identifier
-, line:2,index:10 identifier __pexp__ identifier
-, line:2,index:11 operator ; operator_
-, line:2,index:12 space/nothing "" 
-, 2 lines from:2,index:13 space/nothing "
-" 
-, line:3,index:14 space/nothing " " 
-, line:3,index:15 "\" prefix|operator_|escaped
-, line:3,index:16 identifier __pexp__ identifier|literal|escaped
-, line:3,index:17 operator ; operator_
-, line:3,index:18 eof reserved
-]
-
-
-

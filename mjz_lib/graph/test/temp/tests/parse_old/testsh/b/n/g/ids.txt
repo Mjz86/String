@@ -1,8 +1,0 @@
-[(x, 1), (y, 2), (i, 3), (h, 4), (l, 5), (o, 6), (a, 7), (f, 8), (b, 9), (g, 10), (make, 11), (_regex, 12), (_tag, 13), (ms, 14), (ns, 15), (ip, 16), (args, 17), (call, 18), (rest, 19), (c, 20), (tuple, 21), (tuple2, 22), (tuple3, 23), (obj, 24), (field, 25), (ptr, 26), (A, 27), (B, 28), (C, 29), (d, 30), (e, 31), (result, 32), (alpha, 33), (beta, 34), (gamma, 35), (delta, 36), (epsilon, 37), (zeta, 38), (eta, 39), (theta, 40), (z, 41), (method, 42), (foo, 43), (bar, 44), (baz, 45), (qux, 46), (outer, 47), (local, 48), (inner, 49), (value, 50), (final_boss, 51), (regex, 52), (compile, 53), (match, 54), (pack, 55), (expansion, 56), (expr, 57), (floaty, 58), (weird, 59)]
-
-
-
-[(A, 1), (B, 2), (C, 3), (hello, 4)]
-
-
-

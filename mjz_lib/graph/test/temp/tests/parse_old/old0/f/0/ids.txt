@@ -1,8 +1,0 @@
-[(main, 1), (valid_short_circuit_1, 2), (valid_short_circuit_2, 3), (valid_dot_exponent, 4), (valid_hex_float, 5), (explicit_pos_sign, 6), (explicit_neg_sign, 7), (explicit_hex_neg, 8), (parser_isolation_test, 9), (custom_metric_time, 10), (ms, 11), (ns, 12), (custom_regex_match, 13), (_regex, 14), (c_style_concat, 15), (recursive_ip_dots, 16), (ip, 17), (trailing_time_exp, 18), (bad_space_error_1, 19), (bad_space_error_2, 20), (bad_space_error_3, 21), (hanging_sign_error, 22), (hanging_exp_error, 23), (double_exp_error, 24), (e8, 25), (1m, 26), (if, 27), (escape_sum, 28), (pack_leli, 29), (args, 30), (pack_reli, 31), (pack_meli, 32), (a, 33), (b, 34), (print, 35)]
-
-
-
-[(AB, 1), (A, 2), (B, 3), (Success, 4)]
-
-
-

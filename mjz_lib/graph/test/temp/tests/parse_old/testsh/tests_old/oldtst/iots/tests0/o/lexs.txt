@@ -1,66 +1,0 @@
-[line:1,index:0 space/nothing "//x :: y (z [aa .. bb ..= cc += dd -= ee *= ff /= gg %= hh &= ii |= jj ^= kk <<= ll >>= mm **= nn := oo <| pp |> qq => rr]);" 
-, 2 lines from:1,index:1 space/nothing "
-" 
-, line:2,index:2 space/nothing "" 
-, 2 lines from:2,index:3 space/nothing "
-" 
-, line:3,index:4 space/nothing "//z [aa .. bb ..= cc += dd -= ee *= ff /= gg %= hh &= ii |= jj ^= kk <<= ll >>= mm **= nn := oo <| pp |> qq => rr];" 
-, 2 lines from:3,index:5 space/nothing "
-" 
-, line:4,index:6 space/nothing "" 
-, 2 lines from:4,index:7 space/nothing "
-" 
-, line:5,index:8 space/nothing "//z [ dd -= ee *= ff /= gg %= hh &= ii |= jj ^= kk <<= ll >>= mm **= nn := oo <| pp |> qq => rr];" 
-, 2 lines from:5,index:9 space/nothing "
-" 
-, line:6,index:10 space/nothing "" 
-, 2 lines from:6,index:11 space/nothing "
-" 
-, line:7,index:12 space/nothing "" 
-, 2 lines from:7,index:13 space/nothing "
-" 
-, line:8,index:14 space/nothing "//z [  nn := oo <| pp |> qq => rr];" 
-, 2 lines from:8,index:15 space/nothing "
-" 
-, line:9,index:16 space/nothing "" 
-, 2 lines from:9,index:17 space/nothing "
-" 
-, line:10,index:18 space/nothing "" 
-, 2 lines from:10,index:19 space/nothing "
-" 
-, line:11,index:20 space/nothing "" 
-, 2 lines from:11,index:21 space/nothing "
-" 
-, line:12,index:22 space/nothing "//z [  oo <| pp |> qq => rr];" 
-, 2 lines from:12,index:23 space/nothing "
-" 
-, line:13,index:24 space/nothing "" 
-, 2 lines from:13,index:25 space/nothing "
-" 
-, line:14,index:26 space/nothing "" 
-, 2 lines from:14,index:27 space/nothing "
-" 
-, line:15,index:28 space/nothing "// z [  pp |> qq => rr];" 
-, 2 lines from:15,index:29 space/nothing "
-" 
-, line:16,index:30 space/nothing "" 
-, 2 lines from:16,index:31 space/nothing "
-" 
-, line:17,index:32 space/nothing "" 
-, 2 lines from:17,index:33 space/nothing "
-" 
-, line:18,index:34 identifier z identifier
-, line:18,index:35 space/nothing " " 
-, line:18,index:36 operator [ binary_left_associative|prefix|overloadable|operator_|opening
-, line:18,index:37 identifier qq identifier
-, line:18,index:38 space/nothing " " 
-, line:18,index:39 operator => binary_right_associative|operator_|non_assignment
-, line:18,index:40 space/nothing " " 
-, line:18,index:41 identifier rr identifier
-, line:18,index:42 operator ] operator_|closing
-, line:18,index:43 operator ; operator_
-, line:18,index:44 eof reserved
-]
-
-
-

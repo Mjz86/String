@@ -1,613 +1,0 @@
-[line:1,index:0 space/nothing "// ============================================================================" 
-, 2 lines from:1,index:1 space/nothing "
-" 
-, line:2,index:2 space/nothing "// COLONY FRONTEND COMPILER TEST MATRIX: FLOATS, LITERAL COMBINING, AND ERRORS" 
-, 2 lines from:2,index:3 space/nothing "
-" 
-, line:3,index:4 space/nothing "// ============================================================================" 
-, 2 lines from:3,index:5 space/nothing "
-" 
-, line:4,index:6 space/nothing "" 
-, 2 lines from:4,index:7 space/nothing "
-" 
-, line:5,index:8 keyword fn keyword|exprstmt
-, line:5,index:9 space/nothing " " 
-, line:5,index:10 identifier main identifier
-, line:5,index:11 operator ( binary_left_associative|prefix|overloadable|operator_|opening
-, line:5,index:12 operator ) operator_|closing
-, line:5,index:13 space/nothing " " 
-, line:5,index:14 operator { prefix|overloadable|operator_|opening
-, line:5,index:15 space/nothing "" 
-, 2 lines from:5,index:16 space/nothing "
-" 
-, line:6,index:17 space/nothing "    " 
-, line:6,index:18 space/nothing "// ------------------------------------------------------------------------" 
-, 2 lines from:6,index:19 space/nothing "
-" 
-, line:7,index:20 space/nothing "    " 
-, line:7,index:21 space/nothing "// SECTION 1: VALID NATIVE FLOATING LITERALS & EXPONENTS" 
-, 2 lines from:7,index:22 space/nothing "
-" 
-, line:8,index:23 space/nothing "    " 
-, line:8,index:24 space/nothing "// (These should successfully parse to clean AST trees)" 
-, 2 lines from:8,index:25 space/nothing "
-" 
-, line:9,index:26 space/nothing "    " 
-, line:9,index:27 space/nothing "// ------------------------------------------------------------------------" 
-, 2 lines from:9,index:28 space/nothing "
-" 
-, line:10,index:29 space/nothing "    " 
-, 2 lines from:10,index:30 space/nothing "
-" 
-, line:11,index:31 space/nothing "    " 
-, line:11,index:32 keyword let keyword|exprstmt
-, line:11,index:33 space/nothing " " 
-, line:11,index:34 identifier valid_short_circuit_1 identifier
-, line:11,index:35 space/nothing " " 
-, line:11,index:36 operator = binary_right_associative|overloadable|operator_|assignment
-, line:11,index:37 space/nothing " " 
-, line:11,index:38 numeral 1 literal
-, line:11,index:39 identifier e6 identifier
-, line:11,index:40 special-semi-identifier 6 literal
-, line:11,index:41 operator ; operator_
-, line:11,index:42 space/nothing "       " 
-, line:11,index:43 space/nothing "// Simple positive short-circuit" 
-, 2 lines from:11,index:44 space/nothing "
-" 
-, line:12,index:45 space/nothing "    " 
-, line:12,index:46 keyword let keyword|exprstmt
-, line:12,index:47 space/nothing " " 
-, line:12,index:48 identifier valid_short_circuit_2 identifier
-, line:12,index:49 space/nothing " " 
-, line:12,index:50 operator = binary_right_associative|overloadable|operator_|assignment
-, line:12,index:51 space/nothing " " 
-, line:12,index:52 numeral 10 literal
-, line:12,index:53 identifier e77 identifier
-, line:12,index:54 special-semi-identifier 77 literal
-, line:12,index:55 operator ; operator_
-, line:12,index:56 space/nothing "     " 
-, line:12,index:57 space/nothing "// Multi-digit suffix short-circuit" 
-, 2 lines from:12,index:58 space/nothing "
-" 
-, line:13,index:59 space/nothing "    " 
-, line:13,index:60 keyword let keyword|exprstmt
-, line:13,index:61 space/nothing " " 
-, line:13,index:62 identifier valid_dot_exponent identifier
-, line:13,index:63 space/nothing "    " 
-, line:13,index:64 operator = binary_right_associative|overloadable|operator_|assignment
-, line:13,index:65 space/nothing " " 
-, line:13,index:66 numeral 1 literal
-, line:13,index:67 operator . binary_left_associative|prefix|postfix|operator_|high_prefix|high_postfix|access
-, line:13,index:68 numeral 0 literal
-, line:13,index:69 identifier e7 identifier
-, line:13,index:70 special-semi-identifier 7 literal
-, line:13,index:71 operator ; operator_
-, line:13,index:72 space/nothing "      " 
-, line:13,index:73 space/nothing "// Suffix combined after implicit dot reduction" 
-, 2 lines from:13,index:74 space/nothing "
-" 
-, line:14,index:75 space/nothing "    " 
-, line:14,index:76 keyword let keyword|exprstmt
-, line:14,index:77 space/nothing " " 
-, line:14,index:78 identifier valid_hex_float identifier
-, line:14,index:79 space/nothing "       " 
-, line:14,index:80 operator = binary_right_associative|overloadable|operator_|assignment
-, line:14,index:81 space/nothing " " 
-, line:14,index:82 numeral 427 literal
-, line:14,index:83 identifier p12 identifier
-, line:14,index:84 special-semi-identifier 12 literal
-, line:14,index:85 operator ; operator_
-, line:14,index:86 space/nothing "  " 
-, line:14,index:87 space/nothing "// Hexadecimal float binary exponent" 
-, 2 lines from:14,index:88 space/nothing "
-" 
-, line:15,index:89 space/nothing "    " 
-, 2 lines from:15,index:90 space/nothing "
-" 
-, line:16,index:91 space/nothing "    " 
-, line:16,index:92 keyword let keyword|exprstmt
-, line:16,index:93 space/nothing " " 
-, line:16,index:94 identifier explicit_pos_sign identifier
-, line:16,index:95 space/nothing "     " 
-, line:16,index:96 operator = binary_right_associative|overloadable|operator_|assignment
-, line:16,index:97 space/nothing " " 
-, line:16,index:98 numeral 9 literal
-, line:16,index:99 identifier e identifier
-, line:16,index:100 special-semi-identifier 3 literal
-, line:16,index:101 operator ; operator_
-, line:16,index:102 space/nothing "      " 
-, line:16,index:103 space/nothing "// Multi-token step-over reduction via sign '+'" 
-, 2 lines from:16,index:104 space/nothing "
-" 
-, line:17,index:105 space/nothing "    " 
-, line:17,index:106 keyword let keyword|exprstmt
-, line:17,index:107 space/nothing " " 
-, line:17,index:108 identifier explicit_neg_sign identifier
-, line:17,index:109 space/nothing "     " 
-, line:17,index:110 operator = binary_right_associative|overloadable|operator_|assignment
-, line:17,index:111 space/nothing " " 
-, line:17,index:112 numeral 9 literal
-, line:17,index:113 identifier e identifier
-, line:17,index:114 special-semi-identifier 3 literal
-, line:17,index:115 operator ; operator_
-, line:17,index:116 space/nothing "      " 
-, line:17,index:117 space/nothing "// Multi-token step-over reduction via sign '-'" 
-, 2 lines from:17,index:118 space/nothing "
-" 
-, line:18,index:119 space/nothing "    " 
-, line:18,index:120 keyword let keyword|exprstmt
-, line:18,index:121 space/nothing " " 
-, line:18,index:122 identifier explicit_hex_neg identifier
-, line:18,index:123 space/nothing "      " 
-, line:18,index:124 operator = binary_right_associative|overloadable|operator_|assignment
-, line:18,index:125 space/nothing " " 
-, line:18,index:126 numeral 57005 literal
-, line:18,index:127 identifier p identifier
-, line:18,index:128 special-semi-identifier 5 literal
-, line:18,index:129 operator ; operator_
-, line:18,index:130 space/nothing " " 
-, line:18,index:131 space/nothing "// Hex float with explicit negative exponent sign" 
-, 2 lines from:18,index:132 space/nothing "
-" 
-, line:19,index:133 space/nothing "" 
-, 2 lines from:19,index:134 space/nothing "
-" 
-, line:20,index:135 space/nothing "    " 
-, line:20,index:136 space/nothing "// Colony binary operator + separation test (Parser check)" 
-, 2 lines from:20,index:137 space/nothing "
-" 
-, line:21,index:138 space/nothing "    " 
-, line:21,index:139 keyword let keyword|exprstmt
-, line:21,index:140 space/nothing " " 
-, line:21,index:141 identifier parser_isolation_test identifier
-, line:21,index:142 space/nothing " " 
-, line:21,index:143 operator = binary_right_associative|overloadable|operator_|assignment
-, line:21,index:144 space/nothing " " 
-, line:21,index:145 numeral 1 literal
-, line:21,index:146 identifier e6 identifier
-, line:21,index:147 special-semi-identifier 6 literal
-, line:21,index:148 operator + binary_left_associative|prefix|overloadable|operator_|additive|low_prefix|low_postfix|non_assignment
-, line:21,index:149 space/nothing " " 
-, line:21,index:150 numeral 9 literal
-, line:21,index:151 operator ; operator_
-, line:21,index:152 space/nothing "    " 
-, line:21,index:153 space/nothing "// This is valid: standalone 1e6 added to 9!" 
-, 2 lines from:21,index:154 space/nothing "
-" 
-, line:22,index:155 space/nothing "" 
-, 2 lines from:22,index:156 space/nothing "
-" 
-, line:23,index:157 space/nothing "" 
-, 2 lines from:23,index:158 space/nothing "
-" 
-, line:24,index:159 space/nothing "    " 
-, line:24,index:160 space/nothing "// ------------------------------------------------------------------------" 
-, 2 lines from:24,index:161 space/nothing "
-" 
-, line:25,index:162 space/nothing "    " 
-, line:25,index:163 space/nothing "// SECTION 2: LEGAL COLONY ODDITIES & CUSTOM LITERALS" 
-, 2 lines from:25,index:164 space/nothing "
-" 
-, line:26,index:165 space/nothing "    " 
-, line:26,index:166 space/nothing "// (Valid according to the spec, syntax-checked context-free)" 
-, 2 lines from:26,index:167 space/nothing "
-" 
-, line:27,index:168 space/nothing "    " 
-, line:27,index:169 space/nothing "// ------------------------------------------------------------------------" 
-, 2 lines from:27,index:170 space/nothing "
-" 
-, line:28,index:171 space/nothing "    " 
-, 2 lines from:28,index:172 space/nothing "
-" 
-, line:29,index:173 space/nothing "    " 
-, line:29,index:174 keyword let keyword|exprstmt
-, line:29,index:175 space/nothing " " 
-, line:29,index:176 identifier custom_metric_time identifier
-, line:29,index:177 space/nothing " " 
-, line:29,index:178 operator = binary_right_associative|overloadable|operator_|assignment
-, line:29,index:179 space/nothing " " 
-, line:29,index:180 numeral 1 literal
-, line:29,index:181 space/nothing " " 
-, line:29,index:182 identifier ms identifier
-, line:29,index:183 identifier ms identifier
-, line:29,index:184 space/nothing " " 
-, line:29,index:185 operator < binary_left_associative|operator_|comparison|non_assignment
-, line:29,index:186 space/nothing " " 
-, line:29,index:187 numeral 1 literal
-, line:29,index:188 identifier ns identifier
-, line:29,index:189 identifier ns identifier
-, line:29,index:190 operator ; operator_
-, line:29,index:191 space/nothing "   " 
-, line:29,index:192 space/nothing "// Literal litcnt-token combining rule" 
-, 2 lines from:29,index:193 space/nothing "
-" 
-, line:30,index:194 space/nothing "    " 
-, line:30,index:195 keyword let keyword|exprstmt
-, line:30,index:196 space/nothing " " 
-, line:30,index:197 identifier custom_regex_match identifier
-, line:30,index:198 space/nothing " " 
-, line:30,index:199 operator = binary_right_associative|overloadable|operator_|assignment
-, line:30,index:200 space/nothing " " 
-, line:30,index:201 litteral "AB" literal
-, line:30,index:202 identifier _regex identifier
-, line:30,index:203 identifier _regex identifier
-, line:30,index:204 operator ; operator_
-, line:30,index:205 space/nothing "   " 
-, line:30,index:206 space/nothing "// String literal operator combining pass" 
-, 2 lines from:30,index:207 space/nothing "
-" 
-, line:31,index:208 space/nothing "    " 
-, line:31,index:209 keyword let keyword|exprstmt
-, line:31,index:210 space/nothing " " 
-, line:31,index:211 identifier c_style_concat identifier
-, line:31,index:212 space/nothing "     " 
-, line:31,index:213 operator = binary_right_associative|overloadable|operator_|assignment
-, line:31,index:214 space/nothing " " 
-, line:31,index:215 litteral "A" literal
-, line:31,index:216 litteral "B" literal
-, line:31,index:217 litteral "B" literal
-, line:31,index:218 operator ; operator_
-, line:31,index:219 space/nothing "       " 
-, line:31,index:220 space/nothing "// Evaluates identically to "AB"" 
-, 2 lines from:31,index:221 space/nothing "
-" 
-, line:32,index:222 space/nothing "    " 
-, 2 lines from:32,index:223 space/nothing "
-" 
-, line:33,index:224 space/nothing "    " 
-, line:33,index:225 keyword let keyword|exprstmt
-, line:33,index:226 space/nothing " " 
-, line:33,index:227 identifier recursive_ip_dots identifier
-, line:33,index:228 space/nothing "  " 
-, line:33,index:229 operator = binary_right_associative|overloadable|operator_|assignment
-, line:33,index:230 space/nothing " " 
-, line:33,index:231 numeral 128 literal
-, line:33,index:232 operator . binary_left_associative|prefix|postfix|operator_|high_prefix|high_postfix|access
-, line:33,index:233 numeral 5 literal
-, line:33,index:234 operator . binary_left_associative|prefix|postfix|operator_|high_prefix|high_postfix|access
-, line:33,index:235 numeral 36 literal
-, line:33,index:236 operator . binary_left_associative|prefix|postfix|operator_|high_prefix|high_postfix|access
-, line:33,index:237 numeral 4 literal
-, line:33,index:238 identifier ip identifier
-, line:33,index:239 identifier ip identifier
-, line:33,index:240 operator ; operator_
-, line:33,index:241 space/nothing " " 
-, line:33,index:242 space/nothing "// Custom literal address (dot operator stacking)" 
-, 2 lines from:33,index:243 space/nothing "
-" 
-, line:34,index:244 space/nothing "    " 
-, line:34,index:245 keyword let keyword|exprstmt
-, line:34,index:246 space/nothing " " 
-, line:34,index:247 identifier trailing_time_exp identifier
-, line:34,index:248 space/nothing "  " 
-, line:34,index:249 operator = binary_right_associative|overloadable|operator_|assignment
-, line:34,index:250 space/nothing " " 
-, line:34,index:251 numeral 170 literal
-, line:34,index:252 operator . binary_left_associative|prefix|postfix|operator_|high_prefix|high_postfix|access
-, line:34,index:253 numeral 8 literal
-, line:34,index:254 identifier p8ms identifier
-, line:34,index:255 numeral 8 literal
-, line:34,index:256 identifier ms identifier
-, line:34,index:257 identifier ms identifier
-, line:34,index:258 operator ; operator_
-, line:34,index:259 space/nothing "    " 
-, line:34,index:260 space/nothing "// Complex offset representation left to Semantic Analysis" 
-, 2 lines from:34,index:261 space/nothing "
-" 
-, line:35,index:262 space/nothing "" 
-, 2 lines from:35,index:263 space/nothing "
-" 
-, line:36,index:264 space/nothing "" 
-, 2 lines from:36,index:265 space/nothing "
-" 
-, line:37,index:266 space/nothing "    " 
-, line:37,index:267 space/nothing "// ------------------------------------------------------------------------" 
-, 2 lines from:37,index:268 space/nothing "
-" 
-, line:38,index:269 space/nothing "    " 
-, line:38,index:270 space/nothing "// SECTION 3: STRICT FRONTEND SYNTAX ERRORS (MUST FAIL PARSING)" 
-, 2 lines from:38,index:271 space/nothing "
-" 
-, line:39,index:272 space/nothing "    " 
-, line:39,index:273 space/nothing "// (Your combining loop should actively block these with error messages)" 
-, 2 lines from:39,index:274 space/nothing "
-" 
-, line:40,index:275 space/nothing "    " 
-, line:40,index:276 space/nothing "// ------------------------------------------------------------------------" 
-, 2 lines from:40,index:277 space/nothing "
-" 
-, line:41,index:278 space/nothing "    " 
-, 2 lines from:41,index:279 space/nothing "
-" 
-, line:42,index:280 space/nothing "    " 
-, line:42,index:281 space/nothing "// ERROR: Whitespace separating components within a floating literal" 
-, 2 lines from:42,index:282 space/nothing "
-" 
-, line:43,index:283 space/nothing "    " 
-, line:43,index:284 keyword let keyword|exprstmt
-, line:43,index:285 space/nothing " " 
-, line:43,index:286 identifier bad_space_error_1 identifier
-, line:43,index:287 space/nothing " " 
-, line:43,index:288 operator = binary_right_associative|overloadable|operator_|assignment
-, line:43,index:289 space/nothing " " 
-, line:43,index:290 numeral 1 literal
-, line:43,index:291 identifier e identifier
-, line:43,index:292 special-semi-identifier 6 literal
-, line:43,index:293 operator ; operator_
-, line:43,index:294 space/nothing "   " 
-, line:43,index:295 space/nothing "// Fault: Intermittent space before sign" 
-, 2 lines from:43,index:296 space/nothing "
-" 
-, line:44,index:297 space/nothing "    " 
-, line:44,index:298 keyword let keyword|exprstmt
-, line:44,index:299 space/nothing " " 
-, line:44,index:300 identifier bad_space_error_2 identifier
-, line:44,index:301 space/nothing " " 
-, line:44,index:302 operator = binary_right_associative|overloadable|operator_|assignment
-, line:44,index:303 space/nothing " " 
-, line:44,index:304 numeral 1 literal
-, line:44,index:305 operator . binary_left_associative|prefix|postfix|operator_|high_prefix|high_postfix|access
-, line:44,index:306 numeral 0 literal
-, line:44,index:307 identifier e identifier
-, line:44,index:308 special-semi-identifier 7 literal
-, line:44,index:309 operator ; operator_
-, line:44,index:310 space/nothing " " 
-, line:44,index:311 space/nothing "// Fault: Intermittent space before trailing numeral" 
-, 2 lines from:44,index:312 space/nothing "
-" 
-, line:45,index:313 space/nothing "    " 
-, line:45,index:314 keyword let keyword|exprstmt
-, line:45,index:315 space/nothing " " 
-, line:45,index:316 identifier bad_space_error_3 identifier
-, line:45,index:317 space/nothing " " 
-, line:45,index:318 operator = binary_right_associative|overloadable|operator_|assignment
-, line:45,index:319 space/nothing " " 
-, line:45,index:320 numeral 1 literal
-, line:45,index:321 operator . binary_left_associative|prefix|postfix|operator_|high_prefix|high_postfix|access
-, line:45,index:322 numeral 0 literal
-, line:45,index:323 identifier e7 identifier
-, line:45,index:324 special-semi-identifier 7 literal
-, line:45,index:325 operator ; operator_
-, line:45,index:326 space/nothing "  " 
-, line:45,index:327 space/nothing "// Fault: Space separating dot-literal components" 
-, 2 lines from:45,index:328 space/nothing "
-" 
-, line:46,index:329 space/nothing "" 
-, 2 lines from:46,index:330 space/nothing "
-" 
-, line:47,index:331 space/nothing "    " 
-, line:47,index:332 space/nothing "// ERROR: Trailing uncompleted sequence items" 
-, 2 lines from:47,index:333 space/nothing "
-" 
-, line:48,index:334 space/nothing "    " 
-, line:48,index:335 keyword let keyword|exprstmt
-, line:48,index:336 space/nothing " " 
-, line:48,index:337 identifier hanging_sign_error identifier
-, line:48,index:338 space/nothing " " 
-, line:48,index:339 operator = binary_right_associative|overloadable|operator_|assignment
-, line:48,index:340 space/nothing " " 
-, line:48,index:341 numeral 1 literal
-, line:48,index:342 operator . binary_left_associative|prefix|postfix|operator_|high_prefix|high_postfix|access
-, line:48,index:343 numeral 0 literal
-, line:48,index:344 identifier e identifier
-, line:48,index:345 special-semi-identifier 0 literal
-, line:48,index:346 operator ; operator_
-, line:48,index:347 space/nothing "  " 
-, line:48,index:348 space/nothing "// Fault: Missing exponent numeric tail entirely" 
-, 2 lines from:48,index:349 space/nothing "
-" 
-, line:49,index:350 space/nothing "    " 
-, line:49,index:351 keyword let keyword|exprstmt
-, line:49,index:352 space/nothing " " 
-, line:49,index:353 identifier hanging_exp_error identifier
-, line:49,index:354 space/nothing "  " 
-, line:49,index:355 operator = binary_right_associative|overloadable|operator_|assignment
-, line:49,index:356 space/nothing " " 
-, line:49,index:357 numeral 1 literal
-, line:49,index:358 operator . binary_left_associative|prefix|postfix|operator_|high_prefix|high_postfix|access
-, line:49,index:359 numeral 0 literal
-, line:49,index:360 identifier e0 identifier
-, line:49,index:361 special-semi-identifier 0 literal
-, line:49,index:362 operator ; operator_
-, line:49,index:363 space/nothing "   " 
-, line:49,index:364 space/nothing "// Fault: Isolated structural exponent tag at statement border" 
-, 2 lines from:49,index:365 space/nothing "
-" 
-, line:50,index:366 space/nothing "" 
-, 2 lines from:50,index:367 space/nothing "
-" 
-, line:51,index:368 space/nothing "    " 
-, line:51,index:369 space/nothing "// ERROR: Multiple nested exponent contaminations" 
-, 2 lines from:51,index:370 space/nothing "
-" 
-, line:52,index:371 space/nothing "    " 
-, line:52,index:372 keyword let keyword|exprstmt
-, line:52,index:373 space/nothing " " 
-, line:52,index:374 identifier double_exp_error identifier
-, line:52,index:375 space/nothing "   " 
-, line:52,index:376 operator = binary_right_associative|overloadable|operator_|assignment
-, line:52,index:377 space/nothing " " 
-, line:52,index:378 numeral 1 literal
-, line:52,index:379 space/nothing " " 
-, line:52,index:380 identifier e8 identifier
-, line:52,index:381 identifier e8 identifier
-, line:52,index:382 operator ; operator_
-, line:52,index:383 space/nothing "  " 
-, line:52,index:384 space/nothing "// Fault: Second exponent signature cannot fit layout constraints" 
-, 2 lines from:52,index:385 space/nothing "
-" 
-, line:53,index:386 space/nothing "" 
-, 2 lines from:53,index:387 space/nothing "
-" 
-, line:54,index:388 space/nothing "" 
-, 2 lines from:54,index:389 space/nothing "
-" 
-, line:55,index:390 space/nothing "    " 
-, line:55,index:391 space/nothing "// ------------------------------------------------------------------------" 
-, 2 lines from:55,index:392 space/nothing "
-" 
-, line:56,index:393 space/nothing "    " 
-, line:56,index:394 space/nothing "// SECTION 4: ADDITIONAL ADVANCED LANGUAGE BOUNDARY CHECKS" 
-, 2 lines from:56,index:395 space/nothing "
-" 
-, line:57,index:396 space/nothing "    " 
-, line:57,index:397 space/nothing "// (Ellipsis patterns, automatic semicolons, and escaping syntax traps)" 
-, 2 lines from:57,index:398 space/nothing "
-" 
-, line:58,index:399 space/nothing "    " 
-, line:58,index:400 space/nothing "// ------------------------------------------------------------------------" 
-, 2 lines from:58,index:401 space/nothing "
-" 
-, line:59,index:402 space/nothing "    " 
-, 2 lines from:59,index:403 space/nothing "
-" 
-, line:60,index:404 space/nothing "    " 
-, line:60,index:405 space/nothing "// Unsafe Escaped Name Identifiers" 
-, 2 lines from:60,index:406 space/nothing "
-" 
-, line:61,index:407 space/nothing "    " 
-, line:61,index:408 keyword let keyword|exprstmt
-, line:61,index:409 space/nothing " " 
-, line:61,index:410 "\" prefix|operator_|escaped
-, line:61,index:411 identifier 1m identifier|literal|escaped
-, line:61,index:412 space/nothing " " 
-, line:61,index:413 operator = binary_right_associative|overloadable|operator_|assignment
-, line:61,index:414 space/nothing " " 
-, line:61,index:415 numeral 5 literal
-, line:61,index:416 operator ; operator_
-, line:61,index:417 space/nothing " " 
-, 2 lines from:61,index:418 space/nothing "
-" 
-, line:62,index:419 space/nothing "    " 
-, line:62,index:420 keyword let keyword|exprstmt
-, line:62,index:421 space/nothing " " 
-, line:62,index:422 "\" prefix|operator_|escaped
-, line:62,index:423 identifier if identifier|escaped
-, line:62,index:424 space/nothing " " 
-, line:62,index:425 operator = binary_right_associative|overloadable|operator_|assignment
-, line:62,index:426 space/nothing " " 
-, line:62,index:427 numeral 10 literal
-, line:62,index:428 operator ; operator_
-, line:62,index:429 space/nothing " " 
-, 2 lines from:62,index:430 space/nothing "
-" 
-, line:63,index:431 space/nothing "    " 
-, line:63,index:432 keyword let keyword|exprstmt
-, line:63,index:433 space/nothing " " 
-, line:63,index:434 identifier escape_sum identifier
-, line:63,index:435 space/nothing " " 
-, line:63,index:436 operator = binary_right_associative|overloadable|operator_|assignment
-, line:63,index:437 space/nothing " " 
-, line:63,index:438 "\" prefix|operator_|escaped
-, line:63,index:439 identifier 1m identifier|literal|escaped
-, line:63,index:440 space/nothing " " 
-, line:63,index:441 operator + binary_left_associative|prefix|overloadable|operator_|additive|low_prefix|low_postfix|non_assignment
-, line:63,index:442 space/nothing " " 
-, line:63,index:443 "\" prefix|operator_|escaped
-, line:63,index:444 identifier if identifier|escaped
-, line:63,index:445 operator ; operator_
-, line:63,index:446 space/nothing " " 
-, line:63,index:447 space/nothing "// Escaping flips literals/keywords back to identifiers" 
-, 2 lines from:63,index:448 space/nothing "
-" 
-, line:64,index:449 space/nothing "" 
-, 2 lines from:64,index:450 space/nothing "
-" 
-, line:65,index:451 space/nothing "    " 
-, line:65,index:452 space/nothing "// Variadic Pratt pack expansions context-free tests" 
-, 2 lines from:65,index:453 space/nothing "
-" 
-, line:66,index:454 space/nothing "    " 
-, line:66,index:455 keyword let keyword|exprstmt
-, line:66,index:456 space/nothing " " 
-, line:66,index:457 identifier pack_leli identifier
-, line:66,index:458 space/nothing " " 
-, line:66,index:459 operator = binary_right_associative|overloadable|operator_|assignment
-, line:66,index:460 space/nothing " " 
-, line:66,index:461 operator ... operator_
-, line:66,index:462 identifier args identifier
-, line:66,index:463 operator ; operator_
-, line:66,index:464 space/nothing "     " 
-, line:66,index:465 space/nothing "// Prefix pack declaration" 
-, 2 lines from:66,index:466 space/nothing "
-" 
-, line:67,index:467 space/nothing "    " 
-, line:67,index:468 keyword let keyword|exprstmt
-, line:67,index:469 space/nothing " " 
-, line:67,index:470 identifier pack_reli identifier
-, line:67,index:471 space/nothing " " 
-, line:67,index:472 operator = binary_right_associative|overloadable|operator_|assignment
-, line:67,index:473 space/nothing " " 
-, line:67,index:474 identifier args identifier
-, line:67,index:475 operator ... operator_
-, line:67,index:476 operator [ binary_left_associative|prefix|overloadable|operator_|opening
-, line:67,index:477 numeral 0 literal
-, line:67,index:478 operator ] operator_|closing
-, line:67,index:479 operator ; operator_
-, line:67,index:480 space/nothing "  " 
-, line:67,index:481 space/nothing "// Postfix unexpanded indexing" 
-, 2 lines from:67,index:482 space/nothing "
-" 
-, line:68,index:483 space/nothing "    " 
-, line:68,index:484 keyword let keyword|exprstmt
-, line:68,index:485 space/nothing " " 
-, line:68,index:486 identifier pack_meli identifier
-, line:68,index:487 space/nothing " " 
-, line:68,index:488 operator = binary_right_associative|overloadable|operator_|assignment
-, line:68,index:489 space/nothing " " 
-, line:68,index:490 identifier a identifier
-, line:68,index:491 operator ... operator_
-, line:68,index:492 identifier b identifier
-, line:68,index:493 operator ; operator_
-, line:68,index:494 space/nothing "       " 
-, line:68,index:495 space/nothing "// Multi-dimensional expansion binding tighter than access" 
-, 2 lines from:68,index:496 space/nothing "
-" 
-, line:69,index:497 space/nothing "" 
-, 2 lines from:69,index:498 space/nothing "
-" 
-, line:70,index:499 space/nothing "    " 
-, line:70,index:500 space/nothing "// Automatic Semicolon Duplication Check (ASD)" 
-, 2 lines from:70,index:501 space/nothing "
-" 
-, line:71,index:502 space/nothing "    " 
-, line:71,index:503 space/nothing "// An implicit semicolon must be duplicated tightly at perfect boundary conditions" 
-, 2 lines from:71,index:504 space/nothing "
-" 
-, line:72,index:505 space/nothing "    " 
-, line:72,index:506 keyword if keyword|exprstmt
-, line:72,index:507 space/nothing " " 
-, line:72,index:508 operator ( binary_left_associative|prefix|overloadable|operator_|opening
-, line:72,index:509 identifier escape_sum identifier
-, line:72,index:510 space/nothing " " 
-, line:72,index:511 operator > binary_left_associative|operator_|comparison|non_assignment
-, line:72,index:512 space/nothing " " 
-, line:72,index:513 numeral 0 literal
-, line:72,index:514 operator ) operator_|closing
-, line:72,index:515 space/nothing " " 
-, line:72,index:516 operator { prefix|overloadable|operator_|opening
-, line:72,index:517 space/nothing "" 
-, 2 lines from:72,index:518 space/nothing "
-" 
-, line:73,index:519 space/nothing "        " 
-, line:73,index:520 identifier print identifier
-, line:73,index:521 operator ( binary_left_associative|prefix|overloadable|operator_|opening
-, line:73,index:522 litteral "Success" literal
-, line:73,index:523 operator ) operator_|closing
-, line:73,index:524 space/nothing "" 
-, 2 lines from:73,index:525 space/nothing "
-" 
-, line:74,index:526 space/nothing "    " 
-, line:74,index:527 operator } operator_|closing
-, line:74,index:528 operator ; operator_
-, line:74,index:529 space/nothing " " 
-, line:74,index:530 space/nothing "// Missing semicolon here should pass or fail depending on token prefix handlers!" 
-, 2 lines from:74,index:531 space/nothing "
-" 
-, line:75,index:532 operator } operator_|closing
-, line:75,index:533 eof reserved
-, line:75,index:534 eof reserved
-]
-
-
-

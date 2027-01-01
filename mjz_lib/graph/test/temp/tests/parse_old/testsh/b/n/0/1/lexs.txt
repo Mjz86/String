@@ -1,109 +1,0 @@
-[line:1,index:0 keyword fn keyword|exprstmt
-, line:1,index:1 space/nothing " " 
-, line:1,index:2 identifier outer identifier
-, line:1,index:3 operator ( binary_left_associative|prefix|overloadable|operator_|opening
-, line:1,index:4 operator ) operator_|closing
-, line:1,index:5 space/nothing " " 
-, line:1,index:6 operator { prefix|overloadable|operator_|opening
-, line:1,index:7 space/nothing "" 
-, 2 lines from:1,index:8 space/nothing "
-" 
-, line:2,index:9 space/nothing "" 
-, 2 lines from:2,index:10 space/nothing "
-" 
-, line:3,index:11 space/nothing "    " 
-, line:3,index:12 keyword let keyword|exprstmt
-, line:3,index:13 space/nothing " " 
-, line:3,index:14 identifier x identifier
-, line:3,index:15 space/nothing " " 
-, line:3,index:16 operator = binary_right_associative|overloadable|operator_|assignment
-, line:3,index:17 space/nothing "" 
-, 2 lines from:3,index:18 space/nothing "
-" 
-, line:4,index:19 space/nothing "        " 
-, line:4,index:20 keyword fn keyword|exprstmt
-, line:4,index:21 space/nothing " " 
-, line:4,index:22 identifier inner identifier
-, line:4,index:23 operator [ binary_left_associative|prefix|overloadable|operator_|opening
-, line:4,index:24 identifier T identifier
-, line:4,index:25 operator ] operator_|closing
-, line:4,index:26 space/nothing " " 
-, line:4,index:27 operator ( binary_left_associative|prefix|overloadable|operator_|opening
-, line:4,index:28 operator ) operator_|closing
-, line:4,index:29 space/nothing " " 
-, line:4,index:30 operator : binary_left_associative|operator_|colon|non_assignment
-, line:4,index:31 space/nothing " " 
-, line:4,index:32 identifier T identifier
-, line:4,index:33 space/nothing " " 
-, line:4,index:34 operator { prefix|overloadable|operator_|opening
-, line:4,index:35 space/nothing "" 
-, 2 lines from:4,index:36 space/nothing "
-" 
-, line:5,index:37 space/nothing "            " 
-, line:5,index:38 identifier value identifier
-, line:5,index:39 operator ; operator_
-, line:5,index:40 space/nothing "" 
-, 2 lines from:5,index:41 space/nothing "
-" 
-, line:6,index:42 space/nothing "        " 
-, line:6,index:43 operator } operator_|closing
-, line:6,index:44 operator ; operator_
-, line:6,index:45 space/nothing "" 
-, 2 lines from:6,index:46 space/nothing "
-" 
-, line:7,index:47 space/nothing "" 
-, 2 lines from:7,index:48 space/nothing "
-" 
-, line:8,index:49 space/nothing "    " 
-, line:8,index:50 keyword return keyword|exprstmt
-, line:8,index:51 space/nothing " " 
-, line:8,index:52 identifier x identifier
-, line:8,index:53 operator ; operator_
-, line:8,index:54 space/nothing "" 
-, 2 lines from:8,index:55 space/nothing "
-" 
-, line:9,index:56 operator } operator_|closing
-, line:9,index:57 space/nothing "" 
-, 2 lines from:9,index:58 space/nothing "
-" 
-, line:10,index:59 keyword fn keyword|exprstmt
-, line:10,index:60 keyword fn keyword|exprstmt
-, line:10,index:61 space/nothing " " 
-, line:10,index:62 identifier a identifier
-, line:10,index:63 operator ( binary_left_associative|prefix|overloadable|operator_|opening
-, line:10,index:64 operator ) operator_|closing
-, line:10,index:65 space/nothing " " 
-, line:10,index:66 operator = binary_right_associative|overloadable|operator_|assignment
-, line:10,index:67 space/nothing "" 
-, 2 lines from:10,index:68 space/nothing "
-" 
-, line:11,index:69 space/nothing "    " 
-, line:11,index:70 keyword fn keyword|exprstmt
-, line:11,index:71 space/nothing " " 
-, line:11,index:72 identifier b identifier
-, line:11,index:73 operator ( binary_left_associative|prefix|overloadable|operator_|opening
-, line:11,index:74 operator ) operator_|closing
-, line:11,index:75 space/nothing " " 
-, line:11,index:76 operator = binary_right_associative|overloadable|operator_|assignment
-, line:11,index:77 space/nothing "" 
-, 2 lines from:11,index:78 space/nothing "
-" 
-, line:12,index:79 space/nothing "        " 
-, line:12,index:80 keyword fn keyword|exprstmt
-, line:12,index:81 space/nothing " " 
-, line:12,index:82 identifier c identifier
-, line:12,index:83 operator ( binary_left_associative|prefix|overloadable|operator_|opening
-, line:12,index:84 operator ) operator_|closing
-, line:12,index:85 space/nothing " " 
-, line:12,index:86 operator = binary_right_associative|overloadable|operator_|assignment
-, line:12,index:87 space/nothing "" 
-, 2 lines from:12,index:88 space/nothing "
-" 
-, line:13,index:89 space/nothing "            " 
-, line:13,index:90 numeral 5 literal
-, line:13,index:91 operator ; operator_
-, line:13,index:92 eof reserved
-]
-
-
-

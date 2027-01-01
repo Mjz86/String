@@ -1,3 +1,0 @@
-fn print(...);
-
-fn main() { print("hello"); };

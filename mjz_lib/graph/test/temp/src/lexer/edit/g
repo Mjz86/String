@@ -1,4 +1,0 @@
-
-MJZ_CX_FN bool dec_floaty() noexcept {
-  //  [0-9]+[] [][eEpP][+-]?[0-9]+
-}

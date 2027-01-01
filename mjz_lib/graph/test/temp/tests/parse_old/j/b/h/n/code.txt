@@ -1,1 +1,0 @@
-res := vec.matrix + alpha ..= beta >|< stream -> 2.0e+3;

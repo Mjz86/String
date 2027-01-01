@@ -1,5 +1,0 @@
-fn main() {
-    let x = [1,2,3];
-    let y = foo();
-    let z = 5;
-}

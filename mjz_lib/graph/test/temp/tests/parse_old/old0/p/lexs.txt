@@ -1,1006 +1,0 @@
-[line:1,index:0 keyword fn keyword|exprstmt
-, line:1,index:1 space/nothing " " 
-, line:1,index:2 identifier lexer_torture identifier
-, line:1,index:3 operator ( binary_left_associative|prefix|overloadable|operator_|opening
-, line:1,index:4 operator ) operator_|closing
-, line:1,index:5 space/nothing " " 
-, line:1,index:6 operator { prefix|overloadable|operator_|opening
-, line:1,index:7 space/nothing "" 
-, 2 lines from:1,index:8 space/nothing "
-" 
-, line:2,index:9 space/nothing "" 
-, 2 lines from:2,index:10 space/nothing "
-" 
-, line:3,index:11 space/nothing "    " 
-, line:3,index:12 space/nothing "// basic" 
-, 2 lines from:3,index:13 space/nothing "
-" 
-, line:4,index:14 space/nothing "    " 
-, line:4,index:15 numeral 0 literal
-, line:4,index:16 operator ; operator_
-, line:4,index:17 space/nothing "" 
-, 2 lines from:4,index:18 space/nothing "
-" 
-, line:5,index:19 space/nothing "    " 
-, line:5,index:20 numeral 1 literal
-, line:5,index:21 operator ; operator_
-, line:5,index:22 space/nothing "" 
-, 2 lines from:5,index:23 space/nothing "
-" 
-, line:6,index:24 space/nothing "    " 
-, line:6,index:25 numeral 12 literal
-, line:6,index:26 operator ; operator_
-, line:6,index:27 space/nothing "" 
-, 2 lines from:6,index:28 space/nothing "
-" 
-, line:7,index:29 space/nothing "    " 
-, line:7,index:30 numeral 123456789 literal
-, line:7,index:31 operator ; operator_
-, line:7,index:32 space/nothing "" 
-, 2 lines from:7,index:33 space/nothing "
-" 
-, line:8,index:34 space/nothing "" 
-, 2 lines from:8,index:35 space/nothing "
-" 
-, line:9,index:36 space/nothing "    " 
-, line:9,index:37 space/nothing "// separators" 
-, 2 lines from:9,index:38 space/nothing "
-" 
-, line:10,index:39 space/nothing "    " 
-, line:10,index:40 numeral 12 literal
-, line:10,index:41 operator ; operator_
-, line:10,index:42 space/nothing "" 
-, 2 lines from:10,index:43 space/nothing "
-" 
-, line:11,index:44 space/nothing "    " 
-, line:11,index:45 numeral 1 literal
-, line:11,index:46 litteral "" literal
-, line:11,index:47 litteral "" literal
-, line:11,index:48 numeral 2 literal
-, line:11,index:49 numeral 2 literal
-, line:11,index:50 operator ; operator_
-, line:11,index:51 space/nothing "        " 
-, line:11,index:52 space/nothing "// should fail" 
-, 2 lines from:11,index:53 space/nothing "
-" 
-, line:12,index:54 space/nothing "    " 
-, line:12,index:55 numeral 1002 literal
-, line:12,index:56 operator ; operator_
-, line:12,index:57 space/nothing "       " 
-, line:12,index:58 space/nothing "// depending on tokenization" 
-, 2 lines from:12,index:59 space/nothing "
-" 
-, line:13,index:60 space/nothing "    " 
-, line:13,index:61 numeral 1 literal
-, line:13,index:62 operator . binary_left_associative|prefix|postfix|operator_|high_prefix|high_postfix|access
-, line:13,index:63 numeral 2 literal
-, line:13,index:64 operator ; operator_
-, line:13,index:65 space/nothing "" 
-, 2 lines from:13,index:66 space/nothing "
-" 
-, line:14,index:67 space/nothing "    " 
-, line:14,index:68 numeral 1 literal
-, line:14,index:69 operator .. binary_left_associative|prefix|postfix|overloadable|operator_|range|non_assignment
-, line:14,index:70 numeral 2 literal
-, line:14,index:71 operator ; operator_
-, line:14,index:72 space/nothing "" 
-, 2 lines from:14,index:73 space/nothing "
-" 
-, line:15,index:74 space/nothing "    " 
-, line:15,index:75 numeral 1 literal
-, line:15,index:76 operator ... operator_
-, line:15,index:77 numeral 2 literal
-, line:15,index:78 operator ; operator_
-, line:15,index:79 space/nothing "" 
-, 2 lines from:15,index:80 space/nothing "
-" 
-, line:16,index:81 space/nothing "    " 
-, line:16,index:82 numeral 10 literal
-, line:16,index:83 operator . binary_left_associative|prefix|postfix|operator_|high_prefix|high_postfix|access
-, line:16,index:84 numeral 2 literal
-, line:16,index:85 operator ; operator_
-, line:16,index:86 space/nothing "" 
-, 2 lines from:16,index:87 space/nothing "
-" 
-, line:17,index:88 space/nothing "    " 
-, line:17,index:89 numeral 1 literal
-, line:17,index:90 operator . binary_left_associative|prefix|postfix|operator_|high_prefix|high_postfix|access
-, line:17,index:91 numeral 2 literal
-, line:17,index:92 operator ; operator_
-, line:17,index:93 space/nothing "" 
-, 2 lines from:17,index:94 space/nothing "
-" 
-, line:18,index:95 space/nothing "    " 
-, line:18,index:96 numeral 1 literal
-, line:18,index:97 operator . binary_left_associative|prefix|postfix|operator_|high_prefix|high_postfix|access
-, line:18,index:98 numeral 2 literal
-, line:18,index:99 operator . binary_left_associative|prefix|postfix|operator_|high_prefix|high_postfix|access
-, line:18,index:100 numeral 3 literal
-, line:18,index:101 operator ; operator_
-, line:18,index:102 space/nothing "" 
-, 2 lines from:18,index:103 space/nothing "
-" 
-, line:19,index:104 space/nothing "    " 
-, line:19,index:105 numeral 1 literal
-, line:19,index:106 operator . binary_left_associative|prefix|postfix|operator_|high_prefix|high_postfix|access
-, line:19,index:107 numeral 2 literal
-, line:19,index:108 operator . binary_left_associative|prefix|postfix|operator_|high_prefix|high_postfix|access
-, line:19,index:109 numeral 3 literal
-, line:19,index:110 operator . binary_left_associative|prefix|postfix|operator_|high_prefix|high_postfix|access
-, line:19,index:111 numeral 4 literal
-, line:19,index:112 operator ; operator_
-, line:19,index:113 space/nothing "" 
-, 2 lines from:19,index:114 space/nothing "
-" 
-, line:20,index:115 space/nothing "    " 
-, line:20,index:116 numeral 1 literal
-, line:20,index:117 operator . binary_left_associative|prefix|postfix|operator_|high_prefix|high_postfix|access
-, line:20,index:118 numeral 2 literal
-, line:20,index:119 operator . binary_left_associative|prefix|postfix|operator_|high_prefix|high_postfix|access
-, line:20,index:120 numeral 3 literal
-, line:20,index:121 operator . binary_left_associative|prefix|postfix|operator_|high_prefix|high_postfix|access
-, line:20,index:122 numeral 4 literal
-, line:20,index:123 operator . binary_left_associative|prefix|postfix|operator_|high_prefix|high_postfix|access
-, line:20,index:124 numeral 5 literal
-, line:20,index:125 operator ; operator_
-, line:20,index:126 space/nothing "" 
-, 2 lines from:20,index:127 space/nothing "
-" 
-, line:21,index:128 space/nothing "" 
-, 2 lines from:21,index:129 space/nothing "
-" 
-, line:22,index:130 space/nothing "    " 
-, line:22,index:131 space/nothing "// leading zero variants" 
-, 2 lines from:22,index:132 space/nothing "
-" 
-, line:23,index:133 space/nothing "    " 
-, line:23,index:134 numeral 0 literal
-, line:23,index:135 operator ; operator_
-, line:23,index:136 space/nothing "" 
-, 2 lines from:23,index:137 space/nothing "
-" 
-, line:24,index:138 space/nothing "    " 
-, line:24,index:139 numeral 0 literal
-, line:24,index:140 operator ; operator_
-, line:24,index:141 space/nothing "" 
-, 2 lines from:24,index:142 space/nothing "
-" 
-, line:25,index:143 space/nothing "    " 
-, line:25,index:144 numeral 0 literal
-, line:25,index:145 operator ; operator_
-, line:25,index:146 space/nothing "" 
-, 2 lines from:25,index:147 space/nothing "
-" 
-, line:26,index:148 space/nothing "    " 
-, line:26,index:149 numeral 0 literal
-, line:26,index:150 operator . binary_left_associative|prefix|postfix|operator_|high_prefix|high_postfix|access
-, line:26,index:151 numeral 0 literal
-, line:26,index:152 operator ; operator_
-, line:26,index:153 space/nothing "" 
-, 2 lines from:26,index:154 space/nothing "
-" 
-, line:27,index:155 space/nothing "    " 
-, line:27,index:156 numeral 0 literal
-, line:27,index:157 operator . binary_left_associative|prefix|postfix|operator_|high_prefix|high_postfix|access
-, line:27,index:158 numeral 0 literal
-, line:27,index:159 operator . binary_left_associative|prefix|postfix|operator_|high_prefix|high_postfix|access
-, line:27,index:160 numeral 0 literal
-, line:27,index:161 operator ; operator_
-, line:27,index:162 space/nothing "" 
-, 2 lines from:27,index:163 space/nothing "
-" 
-, line:28,index:164 space/nothing "" 
-, 2 lines from:28,index:165 space/nothing "
-" 
-, line:29,index:166 space/nothing "    " 
-, line:29,index:167 space/nothing "// exponent-looking things" 
-, 2 lines from:29,index:168 space/nothing "
-" 
-, line:30,index:169 space/nothing "    " 
-, line:30,index:170 numeral 1 literal
-, line:30,index:171 identifier e7 identifier
-, line:30,index:172 special-semi-identifier 7 literal
-, line:30,index:173 operator ; operator_
-, line:30,index:174 space/nothing "" 
-, 2 lines from:30,index:175 space/nothing "
-" 
-, line:31,index:176 space/nothing "    " 
-, line:31,index:177 numeral 1 literal
-, line:31,index:178 identifier e identifier
-, line:31,index:179 special-semi-identifier 7 literal
-, line:31,index:180 operator ; operator_
-, line:31,index:181 space/nothing "" 
-, 2 lines from:31,index:182 space/nothing "
-" 
-, line:32,index:183 space/nothing "    " 
-, line:32,index:184 numeral 1 literal
-, line:32,index:185 identifier e identifier
-, line:32,index:186 special-semi-identifier 7 literal
-, line:32,index:187 operator ; operator_
-, line:32,index:188 space/nothing "" 
-, 2 lines from:32,index:189 space/nothing "
-" 
-, line:33,index:190 space/nothing "" 
-, 2 lines from:33,index:191 space/nothing "
-" 
-, line:34,index:192 space/nothing "    " 
-, line:34,index:193 numeral 1 literal
-, line:34,index:194 operator . binary_left_associative|prefix|postfix|operator_|high_prefix|high_postfix|access
-, line:34,index:195 numeral 2 literal
-, line:34,index:196 identifier e7 identifier
-, line:34,index:197 special-semi-identifier 7 literal
-, line:34,index:198 operator ; operator_
-, line:34,index:199 space/nothing "" 
-, 2 lines from:34,index:200 space/nothing "
-" 
-, line:35,index:201 space/nothing "    " 
-, line:35,index:202 numeral 1 literal
-, line:35,index:203 operator . binary_left_associative|prefix|postfix|operator_|high_prefix|high_postfix|access
-, line:35,index:204 numeral 2 literal
-, line:35,index:205 identifier e identifier
-, line:35,index:206 special-semi-identifier 7 literal
-, line:35,index:207 operator ; operator_
-, line:35,index:208 space/nothing "" 
-, 2 lines from:35,index:209 space/nothing "
-" 
-, line:36,index:210 space/nothing "    " 
-, line:36,index:211 numeral 1 literal
-, line:36,index:212 operator . binary_left_associative|prefix|postfix|operator_|high_prefix|high_postfix|access
-, line:36,index:213 numeral 2 literal
-, line:36,index:214 identifier e identifier
-, line:36,index:215 special-semi-identifier 7 literal
-, line:36,index:216 operator ; operator_
-, line:36,index:217 space/nothing "" 
-, 2 lines from:36,index:218 space/nothing "
-" 
-, line:37,index:219 space/nothing "" 
-, 2 lines from:37,index:220 space/nothing "
-" 
-, line:38,index:221 space/nothing "    " 
-, line:38,index:222 numeral 1 literal
-, line:38,index:223 identifier p7 identifier
-, line:38,index:224 special-semi-identifier 7 literal
-, line:38,index:225 operator ; operator_
-, line:38,index:226 space/nothing "" 
-, 2 lines from:38,index:227 space/nothing "
-" 
-, line:39,index:228 space/nothing "    " 
-, line:39,index:229 numeral 1 literal
-, line:39,index:230 identifier p identifier
-, line:39,index:231 special-semi-identifier 7 literal
-, line:39,index:232 operator ; operator_
-, line:39,index:233 space/nothing "" 
-, 2 lines from:39,index:234 space/nothing "
-" 
-, line:40,index:235 space/nothing "    " 
-, line:40,index:236 numeral 1 literal
-, line:40,index:237 identifier p identifier
-, line:40,index:238 special-semi-identifier 7 literal
-, line:40,index:239 operator ; operator_
-, line:40,index:240 space/nothing "" 
-, 2 lines from:40,index:241 space/nothing "
-" 
-, line:41,index:242 space/nothing "" 
-, 2 lines from:41,index:243 space/nothing "
-" 
-, line:42,index:244 space/nothing "    " 
-, line:42,index:245 numeral 1 literal
-, line:42,index:246 operator . binary_left_associative|prefix|postfix|operator_|high_prefix|high_postfix|access
-, line:42,index:247 numeral 2 literal
-, line:42,index:248 identifier p7 identifier
-, line:42,index:249 special-semi-identifier 7 literal
-, line:42,index:250 operator ; operator_
-, line:42,index:251 space/nothing "" 
-, 2 lines from:42,index:252 space/nothing "
-" 
-, line:43,index:253 space/nothing "    " 
-, line:43,index:254 numeral 1 literal
-, line:43,index:255 operator . binary_left_associative|prefix|postfix|operator_|high_prefix|high_postfix|access
-, line:43,index:256 numeral 2 literal
-, line:43,index:257 identifier p identifier
-, line:43,index:258 special-semi-identifier 7 literal
-, line:43,index:259 operator ; operator_
-, line:43,index:260 space/nothing "" 
-, 2 lines from:43,index:261 space/nothing "
-" 
-, line:44,index:262 space/nothing "    " 
-, line:44,index:263 numeral 1 literal
-, line:44,index:264 operator . binary_left_associative|prefix|postfix|operator_|high_prefix|high_postfix|access
-, line:44,index:265 numeral 2 literal
-, line:44,index:266 identifier p identifier
-, line:44,index:267 special-semi-identifier 7 literal
-, line:44,index:268 operator ; operator_
-, line:44,index:269 space/nothing "" 
-, 2 lines from:44,index:270 space/nothing "
-" 
-, line:45,index:271 space/nothing "" 
-, 2 lines from:45,index:272 space/nothing "
-" 
-, line:46,index:273 space/nothing "    " 
-, line:46,index:274 space/nothing "// identifier tails" 
-, 2 lines from:46,index:275 space/nothing "
-" 
-, line:47,index:276 space/nothing "    " 
-, line:47,index:277 numeral 10 literal
-, line:47,index:278 identifier ms identifier
-, line:47,index:279 identifier ms identifier
-, line:47,index:280 operator ; operator_
-, line:47,index:281 space/nothing "" 
-, 2 lines from:47,index:282 space/nothing "
-" 
-, line:48,index:283 space/nothing "    " 
-, line:48,index:284 numeral 10 literal
-, line:48,index:285 identifier kg identifier
-, line:48,index:286 identifier kg identifier
-, line:48,index:287 operator ; operator_
-, line:48,index:288 space/nothing "" 
-, 2 lines from:48,index:289 space/nothing "
-" 
-, line:49,index:290 space/nothing "    " 
-, line:49,index:291 numeral 10 literal
-, line:49,index:292 identifier foo identifier
-, line:49,index:293 identifier foo identifier
-, line:49,index:294 operator ; operator_
-, line:49,index:295 space/nothing "" 
-, 2 lines from:49,index:296 space/nothing "
-" 
-, line:50,index:297 space/nothing "" 
-, 2 lines from:50,index:298 space/nothing "
-" 
-, line:51,index:299 space/nothing "    " 
-, line:51,index:300 numeral 1 literal
-, line:51,index:301 operator . binary_left_associative|prefix|postfix|operator_|high_prefix|high_postfix|access
-, line:51,index:302 numeral 2 literal
-, line:51,index:303 identifier ms identifier
-, line:51,index:304 identifier ms identifier
-, line:51,index:305 operator ; operator_
-, line:51,index:306 space/nothing "" 
-, 2 lines from:51,index:307 space/nothing "
-" 
-, line:52,index:308 space/nothing "    " 
-, line:52,index:309 numeral 1 literal
-, line:52,index:310 operator . binary_left_associative|prefix|postfix|operator_|high_prefix|high_postfix|access
-, line:52,index:311 numeral 2 literal
-, line:52,index:312 identifier kg identifier
-, line:52,index:313 identifier kg identifier
-, line:52,index:314 operator ; operator_
-, line:52,index:315 space/nothing "" 
-, 2 lines from:52,index:316 space/nothing "
-" 
-, line:53,index:317 space/nothing "    " 
-, line:53,index:318 numeral 1 literal
-, line:53,index:319 operator . binary_left_associative|prefix|postfix|operator_|high_prefix|high_postfix|access
-, line:53,index:320 numeral 2 literal
-, line:53,index:321 identifier foo identifier
-, line:53,index:322 identifier foo identifier
-, line:53,index:323 operator ; operator_
-, line:53,index:324 space/nothing "" 
-, 2 lines from:53,index:325 space/nothing "
-" 
-, line:54,index:326 space/nothing "" 
-, 2 lines from:54,index:327 space/nothing "
-" 
-, line:55,index:328 space/nothing "    " 
-, line:55,index:329 space/nothing "// exponent ambiguity" 
-, 2 lines from:55,index:330 space/nothing "
-" 
-, line:56,index:331 space/nothing "    " 
-, line:56,index:332 numeral 1 literal
-, line:56,index:333 identifier e7ms identifier
-, line:56,index:334 numeral 7 literal
-, line:56,index:335 identifier ms identifier
-, line:56,index:336 identifier ms identifier
-, line:56,index:337 operator ; operator_
-, line:56,index:338 space/nothing "" 
-, 2 lines from:56,index:339 space/nothing "
-" 
-, line:57,index:340 space/nothing "    " 
-, line:57,index:341 numeral 1 literal
-, line:57,index:342 operator . binary_left_associative|prefix|postfix|operator_|high_prefix|high_postfix|access
-, line:57,index:343 numeral 2 literal
-, line:57,index:344 identifier e7ms identifier
-, line:57,index:345 numeral 7 literal
-, line:57,index:346 identifier ms identifier
-, line:57,index:347 identifier ms identifier
-, line:57,index:348 operator ; operator_
-, line:57,index:349 space/nothing "" 
-, 2 lines from:57,index:350 space/nothing "
-" 
-, line:58,index:351 space/nothing "    " 
-, line:58,index:352 numeral 1 literal
-, line:58,index:353 identifier p7ms identifier
-, line:58,index:354 numeral 7 literal
-, line:58,index:355 identifier ms identifier
-, line:58,index:356 identifier ms identifier
-, line:58,index:357 operator ; operator_
-, line:58,index:358 space/nothing "" 
-, 2 lines from:58,index:359 space/nothing "
-" 
-, line:59,index:360 space/nothing "    " 
-, line:59,index:361 numeral 1 literal
-, line:59,index:362 operator . binary_left_associative|prefix|postfix|operator_|high_prefix|high_postfix|access
-, line:59,index:363 numeral 2 literal
-, line:59,index:364 identifier p7ms identifier
-, line:59,index:365 numeral 7 literal
-, line:59,index:366 identifier ms identifier
-, line:59,index:367 identifier ms identifier
-, line:59,index:368 operator ; operator_
-, line:59,index:369 space/nothing "" 
-, 2 lines from:59,index:370 space/nothing "
-" 
-, line:60,index:371 space/nothing "" 
-, 2 lines from:60,index:372 space/nothing "
-" 
-, line:61,index:373 space/nothing "    " 
-, line:61,index:374 space/nothing "// maximal dot chains" 
-, 2 lines from:61,index:375 space/nothing "
-" 
-, line:62,index:376 space/nothing "    " 
-, line:62,index:377 numeral 1 literal
-, line:62,index:378 operator . binary_left_associative|prefix|postfix|operator_|high_prefix|high_postfix|access
-, line:62,index:379 numeral 2 literal
-, line:62,index:380 operator . binary_left_associative|prefix|postfix|operator_|high_prefix|high_postfix|access
-, line:62,index:381 numeral 3 literal
-, line:62,index:382 operator . binary_left_associative|prefix|postfix|operator_|high_prefix|high_postfix|access
-, line:62,index:383 numeral 4 literal
-, line:62,index:384 identifier ip identifier
-, line:62,index:385 identifier ip identifier
-, line:62,index:386 operator ; operator_
-, line:62,index:387 space/nothing "" 
-, 2 lines from:62,index:388 space/nothing "
-" 
-, line:63,index:389 space/nothing "    " 
-, line:63,index:390 numeral 127 literal
-, line:63,index:391 operator . binary_left_associative|prefix|postfix|operator_|high_prefix|high_postfix|access
-, line:63,index:392 numeral 0 literal
-, line:63,index:393 operator . binary_left_associative|prefix|postfix|operator_|high_prefix|high_postfix|access
-, line:63,index:394 numeral 0 literal
-, line:63,index:395 operator . binary_left_associative|prefix|postfix|operator_|high_prefix|high_postfix|access
-, line:63,index:396 numeral 1 literal
-, line:63,index:397 identifier ip identifier
-, line:63,index:398 identifier ip identifier
-, line:63,index:399 operator ; operator_
-, line:63,index:400 space/nothing "" 
-, 2 lines from:63,index:401 space/nothing "
-" 
-, line:64,index:402 space/nothing "    " 
-, line:64,index:403 numeral 255 literal
-, line:64,index:404 operator . binary_left_associative|prefix|postfix|operator_|high_prefix|high_postfix|access
-, line:64,index:405 numeral 255 literal
-, line:64,index:406 operator . binary_left_associative|prefix|postfix|operator_|high_prefix|high_postfix|access
-, line:64,index:407 numeral 255 literal
-, line:64,index:408 operator . binary_left_associative|prefix|postfix|operator_|high_prefix|high_postfix|access
-, line:64,index:409 numeral 255 literal
-, line:64,index:410 identifier ip identifier
-, line:64,index:411 identifier ip identifier
-, line:64,index:412 operator ; operator_
-, line:64,index:413 space/nothing "" 
-, 2 lines from:64,index:414 space/nothing "
-" 
-, line:65,index:415 space/nothing "" 
-, 2 lines from:65,index:416 space/nothing "
-" 
-, line:66,index:417 space/nothing "    " 
-, line:66,index:418 space/nothing "// pathological" 
-, 2 lines from:66,index:419 space/nothing "
-" 
-, line:67,index:420 space/nothing "    " 
-, line:67,index:421 numeral 1 literal
-, line:67,index:422 operator . binary_left_associative|prefix|postfix|operator_|high_prefix|high_postfix|access
-, line:67,index:423 numeral 2 literal
-, line:67,index:424 operator . binary_left_associative|prefix|postfix|operator_|high_prefix|high_postfix|access
-, line:67,index:425 numeral 3 literal
-, line:67,index:426 identifier e4 identifier
-, line:67,index:427 special-semi-identifier 4 literal
-, line:67,index:428 operator ; operator_
-, line:67,index:429 space/nothing "" 
-, 2 lines from:67,index:430 space/nothing "
-" 
-, line:68,index:431 space/nothing "    " 
-, line:68,index:432 numeral 1 literal
-, line:68,index:433 operator . binary_left_associative|prefix|postfix|operator_|high_prefix|high_postfix|access
-, line:68,index:434 numeral 2 literal
-, line:68,index:435 identifier e3 identifier
-, line:68,index:436 special-semi-identifier 3 literal
-, line:68,index:437 operator . binary_left_associative|prefix|postfix|operator_|high_prefix|high_postfix|access
-, line:68,index:438 numeral 4 literal
-, line:68,index:439 operator ; operator_
-, line:68,index:440 space/nothing "" 
-, 2 lines from:68,index:441 space/nothing "
-" 
-, line:69,index:442 space/nothing "    " 
-, line:69,index:443 numeral 1 literal
-, line:69,index:444 identifier e3 identifier
-, line:69,index:445 special-semi-identifier 3 literal
-, line:69,index:446 operator . binary_left_associative|prefix|postfix|operator_|high_prefix|high_postfix|access
-, line:69,index:447 numeral 4 literal
-, line:69,index:448 operator ; operator_
-, line:69,index:449 space/nothing "" 
-, 2 lines from:69,index:450 space/nothing "
-" 
-, line:70,index:451 space/nothing "    " 
-, line:70,index:452 numeral 1 literal
-, line:70,index:453 operator . binary_left_associative|prefix|postfix|operator_|high_prefix|high_postfix|access
-, line:70,index:454 numeral 2 literal
-, line:70,index:455 identifier p3 identifier
-, line:70,index:456 special-semi-identifier 3 literal
-, line:70,index:457 operator . binary_left_associative|prefix|postfix|operator_|high_prefix|high_postfix|access
-, line:70,index:458 numeral 4 literal
-, line:70,index:459 operator ; operator_
-, line:70,index:460 space/nothing "" 
-, 2 lines from:70,index:461 space/nothing "
-" 
-, line:71,index:462 space/nothing "    " 
-, line:71,index:463 numeral 1 literal
-, line:71,index:464 identifier p3 identifier
-, line:71,index:465 special-semi-identifier 3 literal
-, line:71,index:466 operator . binary_left_associative|prefix|postfix|operator_|high_prefix|high_postfix|access
-, line:71,index:467 numeral 4 literal
-, line:71,index:468 operator ; operator_
-, line:71,index:469 space/nothing "" 
-, 2 lines from:71,index:470 space/nothing "
-" 
-, line:72,index:471 space/nothing "" 
-, 2 lines from:72,index:472 space/nothing "
-" 
-, line:73,index:473 space/nothing "    " 
-, line:73,index:474 space/nothing "// access ambiguity" 
-, 2 lines from:73,index:475 space/nothing "
-" 
-, line:74,index:476 space/nothing "    " 
-, line:74,index:477 identifier a identifier
-, line:74,index:478 operator . binary_left_associative|prefix|postfix|operator_|high_prefix|high_postfix|access
-, line:74,index:479 numeral 1 literal
-, line:74,index:480 operator ; operator_
-, line:74,index:481 space/nothing "" 
-, 2 lines from:74,index:482 space/nothing "
-" 
-, line:75,index:483 space/nothing "    " 
-, line:75,index:484 numeral 1 literal
-, line:75,index:485 operator . binary_left_associative|prefix|postfix|operator_|high_prefix|high_postfix|access
-, line:75,index:486 numeral 0 literal
-, line:75,index:487 identifier a identifier
-, line:75,index:488 identifier a identifier
-, line:75,index:489 operator ; operator_
-, line:75,index:490 space/nothing "" 
-, 2 lines from:75,index:491 space/nothing "
-" 
-, line:76,index:492 space/nothing "    " 
-, line:76,index:493 numeral 1 literal
-, line:76,index:494 operator . binary_left_associative|prefix|postfix|operator_|high_prefix|high_postfix|access
-, line:76,index:495 numeral 2 literal
-, line:76,index:496 operator . binary_left_associative|prefix|postfix|operator_|high_prefix|high_postfix|access
-, line:76,index:497 numeral 0 literal
-, line:76,index:498 identifier a identifier
-, line:76,index:499 identifier a identifier
-, line:76,index:500 operator ; operator_
-, line:76,index:501 space/nothing "" 
-, 2 lines from:76,index:502 space/nothing "
-" 
-, line:77,index:503 space/nothing "    " 
-, line:77,index:504 numeral 1 literal
-, line:77,index:505 operator . binary_left_associative|prefix|postfix|operator_|high_prefix|high_postfix|access
-, line:77,index:506 numeral 2 literal
-, line:77,index:507 operator . binary_left_associative|prefix|postfix|operator_|high_prefix|high_postfix|access
-, line:77,index:508 numeral 3 literal
-, line:77,index:509 operator . binary_left_associative|prefix|postfix|operator_|high_prefix|high_postfix|access
-, line:77,index:510 numeral 0 literal
-, line:77,index:511 identifier a identifier
-, line:77,index:512 identifier a identifier
-, line:77,index:513 operator ; operator_
-, line:77,index:514 space/nothing "" 
-, 2 lines from:77,index:515 space/nothing "
-" 
-, line:78,index:516 space/nothing "" 
-, 2 lines from:78,index:517 space/nothing "
-" 
-, line:79,index:518 space/nothing "    " 
-, line:79,index:519 space/nothing "// literal concatenation interaction" 
-, 2 lines from:79,index:520 space/nothing "
-" 
-, line:80,index:521 space/nothing "    " 
-, line:80,index:522 litteral "A" literal
-, line:80,index:523 numeral 1 literal
-, line:80,index:524 numeral 1 literal
-, line:80,index:525 operator ; operator_
-, line:80,index:526 space/nothing "" 
-, 2 lines from:80,index:527 space/nothing "
-" 
-, line:81,index:528 space/nothing "    " 
-, line:81,index:529 litteral "A" literal
-, line:81,index:530 numeral 1 literal
-, line:81,index:531 numeral 1 literal
-, line:81,index:532 identifier e7 identifier
-, line:81,index:533 special-semi-identifier 7 literal
-, line:81,index:534 operator ; operator_
-, line:81,index:535 space/nothing "" 
-, 2 lines from:81,index:536 space/nothing "
-" 
-, line:82,index:537 space/nothing "    " 
-, line:82,index:538 litteral "A" literal
-, line:82,index:539 numeral 1 literal
-, line:82,index:540 numeral 1 literal
-, line:82,index:541 operator . binary_left_associative|prefix|postfix|operator_|high_prefix|high_postfix|access
-, line:82,index:542 numeral 2 literal
-, line:82,index:543 operator ; operator_
-, line:82,index:544 space/nothing "" 
-, 2 lines from:82,index:545 space/nothing "
-" 
-, line:83,index:546 space/nothing "    " 
-, line:83,index:547 numeral 1 literal
-, line:83,index:548 litteral "A" literal
-, line:83,index:549 litteral "A" literal
-, line:83,index:550 operator ; operator_
-, line:83,index:551 space/nothing "" 
-, 2 lines from:83,index:552 space/nothing "
-" 
-, line:84,index:553 space/nothing "    " 
-, line:84,index:554 numeral 1 literal
-, line:84,index:555 operator . binary_left_associative|prefix|postfix|operator_|high_prefix|high_postfix|access
-, line:84,index:556 numeral 2 literal
-, line:84,index:557 litteral "A" literal
-, line:84,index:558 litteral "A" literal
-, line:84,index:559 operator ; operator_
-, line:84,index:560 space/nothing "" 
-, 2 lines from:84,index:561 space/nothing "
-" 
-, line:85,index:562 space/nothing "" 
-, 2 lines from:85,index:563 space/nothing "
-" 
-, line:86,index:564 space/nothing "    " 
-, line:86,index:565 space/nothing "// keyword-like suffixes" 
-, 2 lines from:86,index:566 space/nothing "
-" 
-, line:87,index:567 space/nothing "    " 
-, line:87,index:568 numeral 1 literal
-, line:87,index:569 identifier if identifier
-, line:87,index:570 identifier if identifier
-, line:87,index:571 operator ; operator_
-, line:87,index:572 space/nothing "" 
-, 2 lines from:87,index:573 space/nothing "
-" 
-, line:88,index:574 space/nothing "    " 
-, line:88,index:575 numeral 1 literal
-, line:88,index:576 identifier for identifier
-, line:88,index:577 identifier for identifier
-, line:88,index:578 operator ; operator_
-, line:88,index:579 space/nothing "" 
-, 2 lines from:88,index:580 space/nothing "
-" 
-, line:89,index:581 space/nothing "    " 
-, line:89,index:582 numeral 1 literal
-, line:89,index:583 identifier while identifier
-, line:89,index:584 identifier while identifier
-, line:89,index:585 operator ; operator_
-, line:89,index:586 space/nothing "" 
-, 2 lines from:89,index:587 space/nothing "
-" 
-, line:90,index:588 space/nothing "    " 
-, line:90,index:589 numeral 1 literal
-, line:90,index:590 identifier return identifier
-, line:90,index:591 identifier return identifier
-, line:90,index:592 operator ; operator_
-, line:90,index:593 space/nothing "" 
-, 2 lines from:90,index:594 space/nothing "
-" 
-, line:91,index:595 space/nothing "" 
-, 2 lines from:91,index:596 space/nothing "
-" 
-, line:92,index:597 space/nothing "    " 
-, line:92,index:598 space/nothing "// escaped identifiers" 
-, 2 lines from:92,index:599 space/nothing "
-" 
-, line:93,index:600 space/nothing "    " 
-, line:93,index:601 numeral 1 literal
-, line:93,index:602 "\" prefix|operator_|escaped
-, line:93,index:603 identifier if identifier|escaped
-, line:93,index:604 identifier if identifier|escaped
-, line:93,index:605 operator ; operator_
-, line:93,index:606 space/nothing "" 
-, 2 lines from:93,index:607 space/nothing "
-" 
-, line:94,index:608 space/nothing "    " 
-, line:94,index:609 numeral 1 literal
-, line:94,index:610 "\" prefix|operator_|escaped
-, line:94,index:611 identifier for identifier|escaped
-, line:94,index:612 identifier for identifier|escaped
-, line:94,index:613 operator ; operator_
-, line:94,index:614 space/nothing "" 
-, 2 lines from:94,index:615 space/nothing "
-" 
-, line:95,index:616 space/nothing "" 
-, 2 lines from:95,index:617 space/nothing "
-" 
-, line:96,index:618 space/nothing "    " 
-, line:96,index:619 space/nothing "// radix" 
-, 2 lines from:96,index:620 space/nothing "
-" 
-, line:97,index:621 space/nothing "    " 
-, line:97,index:622 numeral 57005 literal
-, line:97,index:623 operator ; operator_
-, line:97,index:624 space/nothing "" 
-, 2 lines from:97,index:625 space/nothing "
-" 
-, line:98,index:626 space/nothing "    " 
-, line:98,index:627 numeral 57005 literal
-, line:98,index:628 operator . binary_left_associative|prefix|postfix|operator_|high_prefix|high_postfix|access
-, line:98,index:629 numeral 48879 literal
-, line:98,index:630 operator ; operator_
-, line:98,index:631 space/nothing "" 
-, 2 lines from:98,index:632 space/nothing "
-" 
-, line:99,index:633 space/nothing "    " 
-, line:99,index:634 numeral 57005 literal
-, line:99,index:635 operator . binary_left_associative|prefix|postfix|operator_|high_prefix|high_postfix|access
-, line:99,index:636 numeral 48879 literal
-, line:99,index:637 operator . binary_left_associative|prefix|postfix|operator_|high_prefix|high_postfix|access
-, line:99,index:638 numeral 51966 literal
-, line:99,index:639 operator ; operator_
-, line:99,index:640 space/nothing "" 
-, 2 lines from:99,index:641 space/nothing "
-" 
-, line:100,index:642 space/nothing "" 
-, 2 lines from:100,index:643 space/nothing "
-" 
-, line:101,index:644 space/nothing "    " 
-, line:101,index:645 numeral 10 literal
-, line:101,index:646 operator ; operator_
-, line:101,index:647 space/nothing "" 
-, 2 lines from:101,index:648 space/nothing "
-" 
-, line:102,index:649 space/nothing "    " 
-, line:102,index:650 numeral 10 literal
-, line:102,index:651 operator . binary_left_associative|prefix|postfix|operator_|high_prefix|high_postfix|access
-, line:102,index:652 numeral 15 literal
-, line:102,index:653 operator ; operator_
-, line:102,index:654 space/nothing "" 
-, 2 lines from:102,index:655 space/nothing "
-" 
-, line:103,index:656 space/nothing "    " 
-, line:103,index:657 numeral 83 literal
-, line:103,index:658 operator . binary_left_associative|prefix|postfix|operator_|high_prefix|high_postfix|access
-, line:103,index:659 numeral 302 literal
-, line:103,index:660 operator ; operator_
-, line:103,index:661 space/nothing "" 
-, 2 lines from:103,index:662 space/nothing "
-" 
-, line:104,index:663 space/nothing "" 
-, 2 lines from:104,index:664 space/nothing "
-" 
-, line:105,index:665 space/nothing "    " 
-, line:105,index:666 space/nothing "// mixed separators" 
-, 2 lines from:105,index:667 space/nothing "
-" 
-, line:106,index:668 space/nothing "    " 
-, line:106,index:669 numeral 1000000 literal
-, line:106,index:670 operator ; operator_
-, line:106,index:671 space/nothing "" 
-, 2 lines from:106,index:672 space/nothing "
-" 
-, line:107,index:673 space/nothing "    " 
-, line:107,index:674 numeral 1 literal
-, line:107,index:675 operator . binary_left_associative|prefix|postfix|operator_|high_prefix|high_postfix|access
-, line:107,index:676 numeral 0 literal
-, line:107,index:677 operator . binary_left_associative|prefix|postfix|operator_|high_prefix|high_postfix|access
-, line:107,index:678 numeral 0 literal
-, line:107,index:679 operator ; operator_
-, line:107,index:680 space/nothing "" 
-, 2 lines from:107,index:681 space/nothing "
-" 
-, line:108,index:682 space/nothing "    " 
-, line:108,index:683 numeral 1000 literal
-, line:108,index:684 operator . binary_left_associative|prefix|postfix|operator_|high_prefix|high_postfix|access
-, line:108,index:685 numeral 0 literal
-, line:108,index:686 operator ; operator_
-, line:108,index:687 space/nothing "" 
-, 2 lines from:108,index:688 space/nothing "
-" 
-, line:109,index:689 space/nothing "    " 
-, line:109,index:690 numeral 1 literal
-, line:109,index:691 operator . binary_left_associative|prefix|postfix|operator_|high_prefix|high_postfix|access
-, line:109,index:692 numeral 0 literal
-, line:109,index:693 operator ; operator_
-, line:109,index:694 space/nothing "" 
-, 2 lines from:109,index:695 space/nothing "
-" 
-, line:110,index:696 space/nothing "" 
-, 2 lines from:110,index:697 space/nothing "
-" 
-, line:111,index:698 space/nothing "    " 
-, line:111,index:699 space/nothing "// giant chains" 
-, 2 lines from:111,index:700 space/nothing "
-" 
-, line:112,index:701 space/nothing "    " 
-, line:112,index:702 numeral 1 literal
-, line:112,index:703 operator . binary_left_associative|prefix|postfix|operator_|high_prefix|high_postfix|access
-, line:112,index:704 numeral 2 literal
-, line:112,index:705 operator . binary_left_associative|prefix|postfix|operator_|high_prefix|high_postfix|access
-, line:112,index:706 numeral 3 literal
-, line:112,index:707 operator . binary_left_associative|prefix|postfix|operator_|high_prefix|high_postfix|access
-, line:112,index:708 numeral 4 literal
-, line:112,index:709 operator . binary_left_associative|prefix|postfix|operator_|high_prefix|high_postfix|access
-, line:112,index:710 numeral 5 literal
-, line:112,index:711 operator . binary_left_associative|prefix|postfix|operator_|high_prefix|high_postfix|access
-, line:112,index:712 numeral 6 literal
-, line:112,index:713 operator . binary_left_associative|prefix|postfix|operator_|high_prefix|high_postfix|access
-, line:112,index:714 numeral 7 literal
-, line:112,index:715 operator . binary_left_associative|prefix|postfix|operator_|high_prefix|high_postfix|access
-, line:112,index:716 numeral 8 literal
-, line:112,index:717 operator . binary_left_associative|prefix|postfix|operator_|high_prefix|high_postfix|access
-, line:112,index:718 numeral 9 literal
-, line:112,index:719 operator . binary_left_associative|prefix|postfix|operator_|high_prefix|high_postfix|access
-, line:112,index:720 numeral 10 literal
-, line:112,index:721 operator ; operator_
-, line:112,index:722 space/nothing "" 
-, 2 lines from:112,index:723 space/nothing "
-" 
-, line:113,index:724 space/nothing "" 
-, 2 lines from:113,index:725 space/nothing "
-" 
-, line:114,index:726 space/nothing "    " 
-, line:114,index:727 space/nothing "// operator boundaries" 
-, 2 lines from:114,index:728 space/nothing "
-" 
-, line:115,index:729 space/nothing "    " 
-, line:115,index:730 numeral 1 literal
-, line:115,index:731 operator + binary_left_associative|prefix|overloadable|operator_|additive|low_prefix|low_postfix|non_assignment
-, line:115,index:732 numeral 2 literal
-, line:115,index:733 operator ; operator_
-, line:115,index:734 space/nothing "" 
-, 2 lines from:115,index:735 space/nothing "
-" 
-, line:116,index:736 space/nothing "    " 
-, line:116,index:737 numeral 1 literal
-, line:116,index:738 operator . binary_left_associative|prefix|postfix|operator_|high_prefix|high_postfix|access
-, line:116,index:739 numeral 2 literal
-, line:116,index:740 operator + binary_left_associative|prefix|overloadable|operator_|additive|low_prefix|low_postfix|non_assignment
-, line:116,index:741 numeral 3 literal
-, line:116,index:742 operator . binary_left_associative|prefix|postfix|operator_|high_prefix|high_postfix|access
-, line:116,index:743 numeral 4 literal
-, line:116,index:744 operator ; operator_
-, line:116,index:745 space/nothing "" 
-, 2 lines from:116,index:746 space/nothing "
-" 
-, line:117,index:747 space/nothing "    " 
-, line:117,index:748 numeral 1 literal
-, line:117,index:749 operator .. binary_left_associative|prefix|postfix|overloadable|operator_|range|non_assignment
-, line:117,index:750 numeral 2 literal
-, line:117,index:751 operator + binary_left_associative|prefix|overloadable|operator_|additive|low_prefix|low_postfix|non_assignment
-, line:117,index:752 numeral 3 literal
-, line:117,index:753 operator ; operator_
-, line:117,index:754 space/nothing "" 
-, 2 lines from:117,index:755 space/nothing "
-" 
-, line:118,index:756 space/nothing "    " 
-, line:118,index:757 numeral 1 literal
-, line:118,index:758 operator ... operator_
-, line:118,index:759 numeral 2 literal
-, line:118,index:760 operator + binary_left_associative|prefix|overloadable|operator_|additive|low_prefix|low_postfix|non_assignment
-, line:118,index:761 numeral 3 literal
-, line:118,index:762 operator ; operator_
-, line:118,index:763 space/nothing "" 
-, 2 lines from:118,index:764 space/nothing "
-" 
-, line:119,index:765 space/nothing "" 
-, 2 lines from:119,index:766 space/nothing "
-" 
-, line:120,index:767 space/nothing "    " 
-, line:120,index:768 space/nothing "// member access" 
-, 2 lines from:120,index:769 space/nothing "
-" 
-, line:121,index:770 space/nothing "    " 
-, line:121,index:771 identifier foo identifier
-, line:121,index:772 operator . binary_left_associative|prefix|postfix|operator_|high_prefix|high_postfix|access
-, line:121,index:773 numeral 1 literal
-, line:121,index:774 operator ; operator_
-, line:121,index:775 space/nothing "" 
-, 2 lines from:121,index:776 space/nothing "
-" 
-, line:122,index:777 space/nothing "    " 
-, line:122,index:778 identifier foo identifier
-, line:122,index:779 operator . binary_left_associative|prefix|postfix|operator_|high_prefix|high_postfix|access
-, line:122,index:780 numeral 1 literal
-, line:122,index:781 operator . binary_left_associative|prefix|postfix|operator_|high_prefix|high_postfix|access
-, line:122,index:782 numeral 2 literal
-, line:122,index:783 operator ; operator_
-, line:122,index:784 space/nothing "" 
-, 2 lines from:122,index:785 space/nothing "
-" 
-, line:123,index:786 space/nothing "    " 
-, line:123,index:787 identifier foo identifier
-, line:123,index:788 operator . binary_left_associative|prefix|postfix|operator_|high_prefix|high_postfix|access
-, line:123,index:789 numeral 1 literal
-, line:123,index:790 operator . binary_left_associative|prefix|postfix|operator_|high_prefix|high_postfix|access
-, line:123,index:791 numeral 2 literal
-, line:123,index:792 operator . binary_left_associative|prefix|postfix|operator_|high_prefix|high_postfix|access
-, line:123,index:793 numeral 3 literal
-, line:123,index:794 operator ; operator_
-, line:123,index:795 space/nothing "" 
-, 2 lines from:123,index:796 space/nothing "
-" 
-, line:124,index:797 space/nothing "" 
-, 2 lines from:124,index:798 space/nothing "
-" 
-, line:125,index:799 space/nothing "    " 
-, line:125,index:800 space/nothing "// ranges" 
-, 2 lines from:125,index:801 space/nothing "
-" 
-, line:126,index:802 space/nothing "    " 
-, line:126,index:803 numeral 1 literal
-, line:126,index:804 operator .. binary_left_associative|prefix|postfix|overloadable|operator_|range|non_assignment
-, line:126,index:805 numeral 10 literal
-, line:126,index:806 operator ; operator_
-, line:126,index:807 space/nothing "" 
-, 2 lines from:126,index:808 space/nothing "
-" 
-, line:127,index:809 space/nothing "    " 
-, line:127,index:810 numeral 1 literal
-, line:127,index:811 operator ..= binary_right_associative|overloadable|operator_|range
-, line:127,index:812 numeral 10 literal
-, line:127,index:813 operator ; operator_
-, line:127,index:814 space/nothing "" 
-, 2 lines from:127,index:815 space/nothing "
-" 
-, line:128,index:816 space/nothing "    " 
-, line:128,index:817 numeral 1 literal
-, line:128,index:818 operator . binary_left_associative|prefix|postfix|operator_|high_prefix|high_postfix|access
-, line:128,index:819 numeral 2 literal
-, line:128,index:820 operator .. binary_left_associative|prefix|postfix|overloadable|operator_|range|non_assignment
-, line:128,index:821 numeral 10 literal
-, line:128,index:822 operator ; operator_
-, line:128,index:823 space/nothing "" 
-, 2 lines from:128,index:824 space/nothing "
-" 
-, line:129,index:825 space/nothing "    " 
-, line:129,index:826 numeral 1 literal
-, line:129,index:827 operator . binary_left_associative|prefix|postfix|operator_|high_prefix|high_postfix|access
-, line:129,index:828 numeral 2 literal
-, line:129,index:829 operator ..= binary_right_associative|overloadable|operator_|range
-, line:129,index:830 numeral 10 literal
-, line:129,index:831 operator ; operator_
-, line:129,index:832 space/nothing "" 
-, 2 lines from:129,index:833 space/nothing "
-" 
-, line:130,index:834 space/nothing "" 
-, 2 lines from:130,index:835 space/nothing "
-" 
-, line:131,index:836 space/nothing "    " 
-, line:131,index:837 space/nothing "// pipelines" 
-, 2 lines from:131,index:838 space/nothing "
-" 
-, line:132,index:839 space/nothing "    " 
-, line:132,index:840 numeral 1 literal
-, line:132,index:841 operator . binary_left_associative|prefix|postfix|operator_|high_prefix|high_postfix|access
-, line:132,index:842 numeral 2 literal
-, line:132,index:843 space/nothing " " 
-, line:132,index:844 operator |> binary_left_associative|overloadable|operator_|pipeline|non_assignment
-, line:132,index:845 space/nothing " " 
-, line:132,index:846 identifier f identifier
-, line:132,index:847 operator ; operator_
-, line:132,index:848 space/nothing "" 
-, 2 lines from:132,index:849 space/nothing "
-" 
-, line:133,index:850 space/nothing "    " 
-, line:133,index:851 numeral 1 literal
-, line:133,index:852 operator . binary_left_associative|prefix|postfix|operator_|high_prefix|high_postfix|access
-, line:133,index:853 numeral 2 literal
-, line:133,index:854 operator . binary_left_associative|prefix|postfix|operator_|high_prefix|high_postfix|access
-, line:133,index:855 numeral 3 literal
-, line:133,index:856 space/nothing " " 
-, line:133,index:857 operator |> binary_left_associative|overloadable|operator_|pipeline|non_assignment
-, line:133,index:858 space/nothing " " 
-, line:133,index:859 identifier g identifier
-, line:133,index:860 operator ; operator_
-, line:133,index:861 space/nothing "" 
-, 2 lines from:133,index:862 space/nothing "
-" 
-, line:134,index:863 space/nothing "" 
-, 2 lines from:134,index:864 space/nothing "
-" 
-, line:135,index:865 operator } operator_|closing
-, line:135,index:866 eof reserved
-, line:135,index:867 eof reserved
-]
-
-
-
