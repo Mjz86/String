@@ -43,13 +43,12 @@ using namespace mjz::graph_ns;
 
 inline constexpr uintlen_t sw_tasks = 10;
 inline constexpr uintlen_t sw_frame_bytes = uintlen_t(7 + 24 * 81);
-inline constexpr uintlen_t sw_edges[11][2] = {
-    {0, 4}, {0, 5}, {1, 5}, {3, 6}, {4, 6}, {2, 7},
-    {4, 7}, {5, 8}, {6, 8}, {7, 9}, {8, 9}};
+inline constexpr uintlen_t sw_edges[11][2] = {{0, 4}, {0, 5}, {1, 5}, {3, 6},
+                                              {4, 6}, {2, 7}, {4, 7}, {5, 8},
+                                              {6, 8}, {7, 9}, {8, 9}};
 inline constexpr const char *sw_names[sw_tasks] = {
-    "kindle     ", "fill pot   ", "scrub      ", "chop       ",
-    "salt pork  ", "boil       ", "soften     ", "roux       ",
-    "ladle      ", "serve      "};
+    "kindle     ", "fill pot   ", "scrub      ", "chop       ", "salt pork  ",
+    "boil       ", "soften     ", "roux       ", "ladle      ", "serve      "};
 
 // the live CSR : done tasks drop their arcs ( they block nobody )
 inline std::vector<std::vector<uintlen_t>>
@@ -99,11 +98,13 @@ inline void sw_load(sw_state_t &st) noexcept {
 inline void sw_apply_key(sw_state_t &st, char key) noexcept {
   const bool live = sw_outcome(st) == 'p';
   switch (key) {
-  case 'h': case 'a':
+  case 'h':
+  case 'a':
     st.cursor = (st.cursor + sw_tasks - 1) % sw_tasks;
     st.msg = std::string("the eye falls on ") + sw_names[st.cursor];
     return;
-  case 'l': case 'd':
+  case 'l':
+  case 'd':
     st.cursor = (st.cursor + 1) % sw_tasks;
     st.msg = std::string("the eye falls on ") + sw_names[st.cursor];
     return;
@@ -127,8 +128,12 @@ inline void sw_apply_key(sw_state_t &st, char key) noexcept {
     st.msg = st.pane ? "the wave pane is up ( the fresh toposort )"
                      : "the wave pane is down";
     return;
-  case 'r': sw_load(st); return;
-  case 'q': st.quit = true; return;
+  case 'r':
+    sw_load(st);
+    return;
+  case 'q':
+    st.quit = true;
+    return;
   default:
     st.msg = (key == '.' || key == ' ')
                  ? "the beat passes ( the pot heats )"
@@ -173,11 +178,21 @@ inline std::string sw_digest_of(uintlen_t c, uintlen_t w, uintlen_t r,
                                 uintlen_t d, uintlen_t h, uintlen_t s,
                                 uintlen_t t, char o) noexcept {
   std::string x = "[D] c";
-  x += std::to_string(unsigned(c)); x += " w"; x += std::to_string(unsigned(w));
-  x += " r"; x += std::to_string(unsigned(r)); x += " d";
-  x += std::to_string(unsigned(d)); x += " h"; x += std::to_string(unsigned(h));
-  x += " s"; x += std::to_string(unsigned(s)); x += " t";
-  x += std::to_string(unsigned(t)); x += " o"; x += o;
+  x += std::to_string(unsigned(c));
+  x += " w";
+  x += std::to_string(unsigned(w));
+  x += " r";
+  x += std::to_string(unsigned(r));
+  x += " d";
+  x += std::to_string(unsigned(d));
+  x += " h";
+  x += std::to_string(unsigned(h));
+  x += " s";
+  x += std::to_string(unsigned(s));
+  x += " t";
+  x += std::to_string(unsigned(t));
+  x += " o";
+  x += o;
   return x;
 }
 inline std::string sw_digest(const sw_state_t &st) noexcept {
@@ -202,9 +217,9 @@ inline void sw_render(const sw_state_t &st, std::string &out) noexcept {
          " r=reset q=quit";
   L[4] = " the line ( < the cook's eye , wave = the fresh toposort ):";
   for (uintlen_t u{}; u < sw_tasks; ++u)
-    L[5 + u] = std::string(" ") + char('0' + u) + "  " + sw_names[u] +
-               "wave " + std::to_string(unsigned(seq[size_t(u)])) +
-               (st.done[u]              ? "  (done)"
+    L[5 + u] = std::string(" ") + char('0' + u) + "  " + sw_names[u] + "wave " +
+               std::to_string(unsigned(seq[size_t(u)])) +
+               (st.done[u]            ? "  (done)"
                 : seq[size_t(u)] == 1 ? "  READY"
                                       : "  wait") +
                (st.cursor == u ? " <" : "");
@@ -230,11 +245,10 @@ inline void sw_render(const sw_state_t &st, std::string &out) noexcept {
     L[19] = " -- the fresh toposort re-prices every undone task every beat";
     L[20] = " ; idle beats heat the pot to a scorch .";
   }
-  L[22] = sw_outcome(st) == 'W'
-              ? " THE CAPTAIN IS SERVED -- ten dishes , no scorch"
-          : sw_outcome(st) == 'd'
-              ? " SERVED , BUT SCORCHED -- 'r' resets the bench"
-              : " note: " + st.msg;
+  L[22] =
+      sw_outcome(st) == 'W' ? " THE CAPTAIN IS SERVED -- ten dishes , no scorch"
+      : sw_outcome(st) == 'd' ? " SERVED , BUT SCORCHED -- 'r' resets the bench"
+                              : " note: " + st.msg;
   L[23] = sw_digest(st);
   for (uintlen_t i{}; i < 24; ++i)
     sw_pad(out, L[i]);
@@ -243,15 +257,28 @@ inline void sw_render(const sw_state_t &st, std::string &out) noexcept {
 inline bool sw_audit_frames(const std::string &fr, uintlen_t want,
                             const char *&why) noexcept {
   why = "";
-  if (fr.size() % sw_frame_bytes != 0 || fr.size() / sw_frame_bytes != want) { why = "frame count"; return false; }
+  if (fr.size() % sw_frame_bytes != 0 || fr.size() / sw_frame_bytes != want) {
+    why = "frame count";
+    return false;
+  }
   for (uintlen_t f = 0, n = uintlen_t(fr.size() / sw_frame_bytes); f < n; ++f) {
     const std::string o = fr.substr(size_t(f) * sw_frame_bytes, sw_frame_bytes);
-    if (o.compare(0, 7, "\x1b[2J\x1b[H")) { why = "clear-screen lead"; return false; }
+    if (o.compare(0, 7, "\x1b[2J\x1b[H")) {
+      why = "clear-screen lead";
+      return false;
+    }
     for (size_t p = 7; p < o.size(); ++p) {
       const unsigned b = unsigned(static_cast<unsigned char>(o[p]));
-      if (b == 0x1bu || (b < 0x20u && o[p] != '\n')) { why = "stray byte"; return false; }
+      if (b == 0x1bu || (b < 0x20u && o[p] != '\n')) {
+        why = "stray byte";
+        return false;
+      }
     }
-    for (uintlen_t r = 0; r < 24; ++r) if (o[size_t(7 + r * 81 + 80)] != '\n') { why = "width"; return false; }
+    for (uintlen_t r = 0; r < 24; ++r)
+      if (o[size_t(7 + r * 81 + 80)] != '\n') {
+        why = "width";
+        return false;
+      }
   }
   return true;
 }
@@ -291,9 +318,9 @@ inline tui_app_t make_stewline_app() noexcept {
     stewline_detail::sw_render(st, io);
     if (st.quit) {
       const std::string bye = "STEWLINE closed -- the stockpot cools";
-      io.replace(uintlen_t(7), 80,
-                 std::string(80, ' ').replace((80 - bye.size()) / 2,
-                                              bye.size(), bye));
+      io.replace(
+          uintlen_t(7), 80,
+          std::string(80, ' ').replace((80 - bye.size()) / 2, bye.size(), bye));
       return false;
     }
     return true;
@@ -331,36 +358,78 @@ inline int run_stewline_facts() noexcept {
     bool ok = waves == 5;
     for (uintlen_t u{}; u < sw_tasks; ++u)
       ok = ok && seq[size_t(u)] == want[u] && seq[size_t(sw_tasks + u)] == u;
-    sw_fact(ok, "the virgin line : the toposort prices waves 1 1 1 1 2 2 3 3 4 5 , order 0..9", total, failed);
+    sw_fact(ok,
+            "the virgin line : the toposort prices waves 1 1 1 1 2 2 3 3 4 5 , "
+            "order 0..9",
+            total, failed);
   }
-  sw_fact(sw_play("", 1) == "[D] c0 w5 r4 d0 h1 s0 t1 op", "one idle beat : the ready set is 4 wide , the pot heats to 1", total, failed);
-  sw_fact(sw_play("b", 0) == "[D] c0 w4 r4 d1 h0 s0 t1 op", "a single begin : kindle done , the line re-waves to 4", total, failed);
-  sw_fact(sw_play("blblblb", 0) == "[D] c3 w4 r2 d4 h0 s0 t7 op", "four begins : the ready set narrows to salt pork + boil", total, failed);
-  sw_fact(sw_play("llllb", 0) == "[D] c4 w5 r4 d0 h5 s1 t5 op", "a false begin : salt pork sits at wave 2 -- the dish scorches", total, failed);
-  sw_fact(sw_play("........", 0) == "[D] c0 w5 r4 d0 h3 s1 t8 op", "eight idle beats : the pot hits 8 , scorch , heat falls to 3", total, failed);
-  sw_fact(sw_play("blblblblblblblblblb", 0) == "[D] c9 w0 r0 d10 h1 s0 t19 oW", "the 19-key service : all ten done in dependency order ( W )", total, failed);
-  sw_fact(sw_run("blblblblblblblblblb", 0).find("THE CAPTAIN IS SERVED") != std::string::npos, "the win frames carry the THE CAPTAIN IS SERVED banner", total, failed);
-  sw_fact(sw_play("llllbr", 0) == "[D] c0 w5 r4 d0 h1 s0 t1 op", "'r' restores the virgin bench ( one beat in )", total, failed);
+  sw_fact(sw_play("", 1) == "[D] c0 w5 r4 d0 h1 s0 t1 op",
+          "one idle beat : the ready set is 4 wide , the pot heats to 1", total,
+          failed);
+  sw_fact(sw_play("b", 0) == "[D] c0 w4 r4 d1 h0 s0 t1 op",
+          "a single begin : kindle done , the line re-waves to 4", total,
+          failed);
+  sw_fact(sw_play("blblblb", 0) == "[D] c3 w4 r2 d4 h0 s0 t7 op",
+          "four begins : the ready set narrows to salt pork + boil", total,
+          failed);
+  sw_fact(sw_play("llllb", 0) == "[D] c4 w5 r4 d0 h5 s1 t5 op",
+          "a false begin : salt pork sits at wave 2 -- the dish scorches",
+          total, failed);
+  sw_fact(sw_play("........", 0) == "[D] c0 w5 r4 d0 h3 s1 t8 op",
+          "eight idle beats : the pot hits 8 , scorch , heat falls to 3", total,
+          failed);
+  sw_fact(sw_play("blblblblblblblblblb", 0) == "[D] c9 w0 r0 d10 h1 s0 t19 oW",
+          "the 19-key service : all ten done in dependency order ( W )", total,
+          failed);
+  sw_fact(sw_run("blblblblblblblblblb", 0).find("THE CAPTAIN IS SERVED") !=
+              std::string::npos,
+          "the win frames carry the THE CAPTAIN IS SERVED banner", total,
+          failed);
+  sw_fact(sw_play("llllbr", 0) == "[D] c0 w5 r4 d0 h1 s0 t1 op",
+          "'r' restores the virgin bench ( one beat in )", total, failed);
   {
     const std::vector<std::vector<uintlen_t>> r1{{1}, {0}}, r2{{1}, {2}, {1}};
-    auto [o1, w1] = calculate_acyclic_graph_topological_sort_components<version_t{}>(make_basic_forest<version_t{}>(r1));
-    auto [o2, w2] = calculate_acyclic_graph_topological_sort_components<version_t{}>(make_basic_forest<version_t{}>(r2));
-    sw_fact(w1 == 0 && o1[0] == uintlen_t(-1) && o1[1] == uintlen_t(-1) && w2 == 1 && o2[0] == 0 && o2[1] == uintlen_t(-1) && o2[2] == uintlen_t(-1),
-            "the kernel 's guard : a 2-cycle blocks both nodes , a pendant cycle blocks only its own", total, failed);
+    auto [o1, w1] =
+        calculate_acyclic_graph_topological_sort_components<version_t{}>(
+            make_basic_forest<version_t{}>(r1));
+    auto [o2, w2] =
+        calculate_acyclic_graph_topological_sort_components<version_t{}>(
+            make_basic_forest<version_t{}>(r2));
+    sw_fact(w1 == 0 && o1[0] == uintlen_t(-1) && o1[1] == uintlen_t(-1) &&
+                w2 == 1 && o2[0] == 0 && o2[1] == uintlen_t(-1) &&
+                o2[2] == uintlen_t(-1),
+            "the kernel 's guard : a 2-cycle blocks both nodes , a pendant "
+            "cycle blocks only its own",
+            total, failed);
   }
-  sw_fact(sw_run("lb.gl", 4) == sw_run("lb.gl", 4) && sw_audit_frames(sw_run("lb.gl", 4), 9, why), "the same script twice is byte-identical + the 9 frames audit clean", total, failed);
-  sw_fact(sw_audit_frames(sw_run("llbblbgll.", 4), 14, why), "THE FRAME AUDIT : the 14-frame stream ( 10 keys + 4 settles ) is whole 24x80", total, failed);
-  sw_fact(sw_run("h", 2) != sw_run("l", 2) && sw_run("l", 2) != sw_run("b", 2), "scripts h / l / b render three different frame streams", total, failed);
+  sw_fact(sw_run("lb.gl", 4) == sw_run("lb.gl", 4) &&
+              sw_audit_frames(sw_run("lb.gl", 4), 9, why),
+          "the same script twice is byte-identical + the 9 frames audit clean",
+          total, failed);
+  sw_fact(sw_audit_frames(sw_run("llbblbgll.", 4), 14, why),
+          "THE FRAME AUDIT : the 14-frame stream ( 10 keys + 4 settles ) is "
+          "whole 24x80",
+          total, failed);
+  sw_fact(sw_run("h", 2) != sw_run("l", 2) && sw_run("l", 2) != sw_run("b", 2),
+          "scripts h / l / b render three different frame streams", total,
+          failed);
   {
     tui_host_t host;
     tui_app_t app = make_stewline_app();
     std::string cap;
     host.run_piped(app, "bq", 30, cap);
-    sw_fact(cap.size() >= sw_frame_bytes && cap.substr(cap.size() - sw_frame_bytes).compare(0, 7, "\x1b[2J\x1b[H") == 0 && cap.find("STEWLINE closed") != std::string::npos,
-            "the piped capture ends in the whole STEWLINE goodbye frame", total, failed);
+    sw_fact(cap.size() >= sw_frame_bytes &&
+                cap.substr(cap.size() - sw_frame_bytes)
+                        .compare(0, 7, "\x1b[2J\x1b[H") == 0 &&
+                cap.find("STEWLINE closed") != std::string::npos,
+            "the piped capture ends in the whole STEWLINE goodbye frame", total,
+            failed);
     tui_app_t a2 = make_stewline_app();
     std::string f2;
-    sw_fact(tui_host_t::run_scripted(a2, "bq", 0, f2) == 1, "'q' quits on the second key of bq ( the goodbye frame is the last )", total, failed);
+    sw_fact(
+        tui_host_t::run_scripted(a2, "bq", 0, f2) == 1,
+        "'q' quits on the second key of bq ( the goodbye frame is the last )",
+        total, failed);
   }
   std::printf("stewline facts: %d facts, %d failed\n", total, failed);
   return failed == 0 ? 0 : 1;
@@ -387,28 +456,51 @@ struct sw_model_t {
     return cnt() == sw_tasks ? (scorch ? 'd' : 'W') : 'p';
   }
   void step(char k) noexcept {
-    if (k == 'h' || k == 'a') cursor = (cursor + sw_tasks - 1) % sw_tasks;
-    else if (k == 'l' || k == 'd') cursor = (cursor + 1) % sw_tasks;
+    if (k == 'h' || k == 'a')
+      cursor = (cursor + sw_tasks - 1) % sw_tasks;
+    else if (k == 'l' || k == 'd')
+      cursor = (cursor + 1) % sw_tasks;
     else if (k == 'b' && outcome() == 'p' && !((done >> cursor) & 1u)) {
-      if (sw_m_layer(done, cursor) == 1) { done |= uint32_t(1) << cursor; began = true; }
-      else ++scorch;
-    } else if (k == 'r') { cursor = 0; done = 0; heat = 0; scorch = 0; tick = 0; began = false; }
+      if (sw_m_layer(done, cursor) == 1) {
+        done |= uint32_t(1) << cursor;
+        began = true;
+      } else
+        ++scorch;
+    } else if (k == 'r') {
+      cursor = 0;
+      done = 0;
+      heat = 0;
+      scorch = 0;
+      tick = 0;
+      began = false;
+    }
     ++tick;
-    if (outcome() != 'p') return;
-    if (began) heat = heat > 2 ? heat - 2 : 0;
+    if (outcome() != 'p')
+      return;
+    if (began)
+      heat = heat > 2 ? heat - 2 : 0;
     else {
       uintlen_t r = 0;
-      for (uintlen_t u{}; u < sw_tasks; ++u) r += uintlen_t(!((done >> u) & 1u) && sw_m_layer(done, u) == 1);
-      if (r) ++heat;
+      for (uintlen_t u{}; u < sw_tasks; ++u)
+        r += uintlen_t(!((done >> u) & 1u) && sw_m_layer(done, u) == 1);
+      if (r)
+        ++heat;
     }
     began = false;
-    if (heat >= 8) { ++scorch; heat = 3; }
+    if (heat >= 8) {
+      ++scorch;
+      heat = 3;
+    }
   }
   std::string digest() const noexcept {
     uintlen_t w = 0, r = 0;
     for (uintlen_t u{}; u < sw_tasks; ++u)
-      if (!((done >> u) & 1u)) { w = std::max(w, sw_m_layer(done, u)); r += uintlen_t(sw_m_layer(done, u) == 1); }
-    return sw_digest_of(cursor, cnt() == sw_tasks ? 0 : w, r, cnt(), heat, scorch, tick, outcome());
+      if (!((done >> u) & 1u)) {
+        w = std::max(w, sw_m_layer(done, u));
+        r += uintlen_t(sw_m_layer(done, u) == 1);
+      }
+    return sw_digest_of(cursor, cnt() == sw_tasks ? 0 : w, r, cnt(), heat,
+                        scorch, tick, outcome());
   }
 };
 
@@ -438,7 +530,8 @@ inline int run_stewline_selffuzz(uint64_t iters, uint64_t seed) noexcept {
         !sw_audit_frames(frames, uintlen_t(script.size() + 3), why))
       ++fails;
   }
-  std::printf("stewline self-fuzz: %u checks, %u fails\n", unsigned(checks), unsigned(fails));
+  std::printf("stewline self-fuzz: %u checks, %u fails\n", unsigned(checks),
+              unsigned(fails));
   return int(fails);
 }
 

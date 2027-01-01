@@ -62,26 +62,31 @@ inline int run_agent_e_all() noexcept {
   int failed = 0;
   {
     const int r = run_choir();
-    std::printf("agent_e: choir ( the quarrelsome loft ) ... %s\n", r ? "FAIL" : "ok");
+    std::printf("agent_e: choir ( the quarrelsome loft ) ... %s\n",
+                r ? "FAIL" : "ok");
     failed |= r;
   }
   {
     const int r = run_galley();
-    std::printf("agent_e: galley ( the cook 's pass board ) ... %s\n", r ? "FAIL" : "ok");
+    std::printf("agent_e: galley ( the cook 's pass board ) ... %s\n",
+                r ? "FAIL" : "ok");
     failed |= r;
   }
   {
     const int r = run_pigeon();
-    std::printf("agent_e: pigeon ( the rooftop courier ) ... %s\n", r ? "FAIL" : "ok");
+    std::printf("agent_e: pigeon ( the rooftop courier ) ... %s\n",
+                r ? "FAIL" : "ok");
     failed |= r;
   }
   {
     const int r = run_citadel();
-    std::printf("agent_e: citadel ( the dominion keep ) ... %s\n", r ? "FAIL" : "ok");
+    std::printf("agent_e: citadel ( the dominion keep ) ... %s\n",
+                r ? "FAIL" : "ok");
     failed |= r;
   }
-  std::printf("agent_e: 4 idea consoles ( choir , galley , pigeon , citadel ) , %s\n",
-              failed ? "FAILED" : "all green");
+  std::printf(
+      "agent_e: 4 idea consoles ( choir , galley , pigeon , citadel ) , %s\n",
+      failed ? "FAILED" : "all green");
   return failed;
 }
 

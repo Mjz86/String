@@ -46,9 +46,8 @@ using namespace mjz::graph_ns;
 inline constexpr uintlen_t th_rooms = 24;
 inline constexpr uintlen_t th_gate = 5;
 inline constexpr uintlen_t th_frame_bytes = uintlen_t(7 + 24 * 81);
-inline constexpr uintlen_t th_seals0[8][2] = {{2, 3},   {7, 8},  {16, 17},
-                                              {20, 21}, {3, 9},  {10, 16},
-                                              {12, 18}, {17, 23}};
+inline constexpr uintlen_t th_seals0[8][2] = {
+    {2, 3}, {7, 8}, {16, 17}, {20, 21}, {3, 9}, {10, 16}, {12, 18}, {17, 23}};
 
 // the opening maze : the full grid minus the pre-sealed tunnels
 inline void th_maze_init(bool (&adj)[th_rooms][th_rooms]) noexcept {
@@ -79,9 +78,8 @@ inline th_bfs_t th_kernel(const bool (&adj)[th_rooms][th_rooms],
   const std::vector<uintlen_t> visit{src};
   auto ecb = [](uintlen_t, uintlen_t, uintlen_t) noexcept {};
   auto tcb = [](edge_id_t<version_t{}>) noexcept {};
-  const auto [mx, vis] = calculate_breadth_first_levels_and_parent<
-      version_t{}>(lv, ord, par, make_basic_forest<version_t{}>(rows), visit,
-                   ecb, tcb, tcb);
+  const auto [mx, vis] = calculate_breadth_first_levels_and_parent<version_t{}>(
+      lv, ord, par, make_basic_forest<version_t{}>(rows), visit, ecb, tcb, tcb);
   th_bfs_t r{};
   for (uintlen_t i{}; i < th_rooms; ++i) {
     r.level[i] = lv[size_t(i)];
@@ -176,17 +174,32 @@ inline void th_apply_key(th_state_t &st, char key) noexcept {
     return;
   }
   const uintlen_t n = th_neighbor(st.t, dir);
-  if (n == th_rooms) { st.msg = "the outer wall of the labyrinth stands"; return; }
+  if (n == th_rooms) {
+    st.msg = "the outer wall of the labyrinth stands";
+    return;
+  }
   if (seal) {
-    if (!st.adj[st.t][n]) { st.msg = "that tunnel is already sealed stone"; return; }
+    if (!st.adj[st.t][n]) {
+      st.msg = "that tunnel is already sealed stone";
+      return;
+    }
     st.adj[st.t][n] = st.adj[n][st.t] = false;
     ++st.seals;
     st.msg = "theseus seals a tunnel behind him";
     return;
   }
-  if (th_outcome(st) != 'p') { st.msg = "the thread is spent -- 'r' resets the labyrinth"; return; }
-  if (!st.adj[st.t][n]) { st.msg = "the tunnel is sealed stone"; return; }
-  if (n == st.m) { st.msg = "the beast stands in that room"; return; }
+  if (th_outcome(st) != 'p') {
+    st.msg = "the thread is spent -- 'r' resets the labyrinth";
+    return;
+  }
+  if (!st.adj[st.t][n]) {
+    st.msg = "the tunnel is sealed stone";
+    return;
+  }
+  if (n == st.m) {
+    st.msg = "the beast stands in that room";
+    return;
+  }
   st.t = n;
   st.msg = "theseus slips through the dark";
 }
@@ -234,10 +247,17 @@ inline std::string th_cell(const th_state_t &st, uintlen_t u) noexcept {
 inline std::string th_digest_of(uintlen_t t, uintlen_t m, uintlen_t d,
                                 uintlen_t x, uintlen_t tk, char o) noexcept {
   std::string s = "[D] T";
-  s += std::to_string(unsigned(t)); s += " M"; s += std::to_string(unsigned(m));
-  s += " d"; s += std::to_string(unsigned(d)); s += " x";
-  s += std::to_string(unsigned(x)); s += " t"; s += std::to_string(unsigned(tk));
-  s += " o"; s += o;
+  s += std::to_string(unsigned(t));
+  s += " M";
+  s += std::to_string(unsigned(m));
+  s += " d";
+  s += std::to_string(unsigned(d));
+  s += " x";
+  s += std::to_string(unsigned(x));
+  s += " t";
+  s += std::to_string(unsigned(tk));
+  s += " o";
+  s += o;
   return s;
 }
 inline std::string th_digest(const th_state_t &st) noexcept {
@@ -314,15 +334,28 @@ inline void th_render(const th_state_t &st, std::string &out) noexcept {
 inline bool th_audit_frames(const std::string &fr, uintlen_t want,
                             const char *&why) noexcept {
   why = "";
-  if (fr.size() % th_frame_bytes != 0 || fr.size() / th_frame_bytes != want) { why = "frame count"; return false; }
+  if (fr.size() % th_frame_bytes != 0 || fr.size() / th_frame_bytes != want) {
+    why = "frame count";
+    return false;
+  }
   for (uintlen_t f = 0, n = uintlen_t(fr.size() / th_frame_bytes); f < n; ++f) {
     const std::string o = fr.substr(size_t(f) * th_frame_bytes, th_frame_bytes);
-    if (o.compare(0, 7, "\x1b[2J\x1b[H")) { why = "clear-screen lead"; return false; }
+    if (o.compare(0, 7, "\x1b[2J\x1b[H")) {
+      why = "clear-screen lead";
+      return false;
+    }
     for (size_t p = 7; p < o.size(); ++p) {
       const unsigned b = unsigned(static_cast<unsigned char>(o[p]));
-      if (b == 0x1bu || (b < 0x20u && o[p] != '\n')) { why = "stray byte"; return false; }
+      if (b == 0x1bu || (b < 0x20u && o[p] != '\n')) {
+        why = "stray byte";
+        return false;
+      }
     }
-    for (uintlen_t r = 0; r < 24; ++r) if (o[size_t(7 + r * 81 + 80)] != '\n') { why = "width"; return false; }
+    for (uintlen_t r = 0; r < 24; ++r)
+      if (o[size_t(7 + r * 81 + 80)] != '\n') {
+        why = "width";
+        return false;
+      }
   }
   return true;
 }
@@ -366,9 +399,9 @@ inline tui_app_t make_theseus_app() noexcept {
     theseus_detail::th_render(st, io);
     if (st.quit) {
       const std::string bye = "THESEUS closed -- the thread runs out";
-      io.replace(uintlen_t(7), 80,
-                 std::string(80, ' ').replace((80 - bye.size()) / 2,
-                                              bye.size(), bye));
+      io.replace(
+          uintlen_t(7), 80,
+          std::string(80, ' ').replace((80 - bye.size()) / 2, bye.size(), bye));
       return false;
     }
     return true;
@@ -403,37 +436,77 @@ inline int run_theseus_facts() noexcept {
     th_state_t st;
     th_load(st);
     const th_bfs_t b = th_kernel(st.adj, 8);
-    th_fact(b.level[8] == 1 && b.level[2] == 2 && b.level[14] == 2 && b.level[19] == 4 && b.level[18] == 5 && b.level[5] == 5 && b.parent[18] == 19 && b.max_level == 6 && b.visited == 24,
-            "the opening field : the beast at 8 one hop from 2 9 14 , theseus at 18 four hops out , the gate four hops out", total, failed);
+    th_fact(b.level[8] == 1 && b.level[2] == 2 && b.level[14] == 2 &&
+                b.level[19] == 4 && b.level[18] == 5 && b.level[5] == 5 &&
+                b.parent[18] == 19 && b.max_level == 6 && b.visited == 24,
+            "the opening field : the beast at 8 one hop from 2 9 14 , theseus "
+            "at 18 four hops out , the gate four hops out",
+            total, failed);
   }
   {
     bool a[th_rooms][th_rooms]{};
     a[0][1] = a[1][0] = a[1][2] = a[2][1] = a[2][3] = a[3][2] = true;
     const th_bfs_t b = th_kernel(a, 0);
-    th_fact(b.level[0] == 1 && b.level[1] == 2 && b.level[3] == 4 && b.level[4] == 0 && b.parent[3] == 2 && b.visited == 4 && b.max_level == 4,
-            "the kernel on a hand path : levels 1 2 3 4 , the isolated room stays 0", total, failed);
+    th_fact(b.level[0] == 1 && b.level[1] == 2 && b.level[3] == 4 &&
+                b.level[4] == 0 && b.parent[3] == 2 && b.visited == 4 &&
+                b.max_level == 4,
+            "the kernel on a hand path : levels 1 2 3 4 , the isolated room "
+            "stays 0",
+            total, failed);
   }
-  th_fact(th_play("", 1) == "[D] T18 M14 d3 x0 t1 op", "one idle beat opens the hunt : the beast walks 8 -> 14", total, failed);
-  th_fact(th_play("l", 0) == "[D] T19 M14 d2 x0 t1 op", "theseus east to 19 ; the beast cuts to 14 , the scent 2", total, failed);
-  th_fact(th_play("lk", 0) == "[D] T13 M14 d1 x0 t2 op", "the second beat is a rest -- the beast paws the ground", total, failed);
-  th_fact(th_play("L", 0) == "[D] T18 M8 d9 x1 t1 op", "'L' seals the 18-19 tunnel : theseus walls himself in , the scent is lost", total, failed);
-  th_fact(th_play("llhhl", 0) == "[D] T19 M19 d0 x0 t5 oL", "the foolish dance : the beast corners theseus at 19 ( L )", total, failed);
-  th_fact(th_play("lkkhklljlllk", 0) == "[D] T5 M8 d4 x0 t12 oW", "the 12-key escape : the west wing loop to the gate ( W )", total, failed);
-  th_fact(th_run("lkkhklljlllk", 0).find("THESEUS ESCAPES THE LABYRINTH") != std::string::npos, "the win frames carry the THESEUS ESCAPES THE LABYRINTH banner", total, failed);
-  th_fact(th_run("llhhl", 0).find("THE BEAST FEASTS") != std::string::npos, "the loss frames carry the THE BEAST FEASTS banner", total, failed);
-  th_fact(th_play("lr", 0) == "[D] T18 M14 d3 x0 t1 op", "'r' restores the opening labyrinth ( the hunt re-opens )", total, failed);
-  th_fact(th_run("lLKg", 4) == th_run("lLKg", 4) && th_audit_frames(th_run("lLKg", 4), 8, why), "the same script twice is byte-identical + the 8 frames audit clean", total, failed);
-  th_fact(th_audit_frames(th_run("llhkhklljL", 4), 14, why), "THE FRAME AUDIT : the 14-frame stream ( 10 keys + 4 settles ) is whole 24x80", total, failed);
+  th_fact(th_play("", 1) == "[D] T18 M14 d3 x0 t1 op",
+          "one idle beat opens the hunt : the beast walks 8 -> 14", total,
+          failed);
+  th_fact(th_play("l", 0) == "[D] T19 M14 d2 x0 t1 op",
+          "theseus east to 19 ; the beast cuts to 14 , the scent 2", total,
+          failed);
+  th_fact(th_play("lk", 0) == "[D] T13 M14 d1 x0 t2 op",
+          "the second beat is a rest -- the beast paws the ground", total,
+          failed);
+  th_fact(th_play("L", 0) == "[D] T18 M8 d9 x1 t1 op",
+          "'L' seals the 18-19 tunnel : theseus walls himself in , the scent "
+          "is lost",
+          total, failed);
+  th_fact(th_play("llhhl", 0) == "[D] T19 M19 d0 x0 t5 oL",
+          "the foolish dance : the beast corners theseus at 19 ( L )", total,
+          failed);
+  th_fact(th_play("lkkhklljlllk", 0) == "[D] T5 M8 d4 x0 t12 oW",
+          "the 12-key escape : the west wing loop to the gate ( W )", total,
+          failed);
+  th_fact(th_run("lkkhklljlllk", 0).find("THESEUS ESCAPES THE LABYRINTH") !=
+              std::string::npos,
+          "the win frames carry the THESEUS ESCAPES THE LABYRINTH banner",
+          total, failed);
+  th_fact(th_run("llhhl", 0).find("THE BEAST FEASTS") != std::string::npos,
+          "the loss frames carry the THE BEAST FEASTS banner", total, failed);
+  th_fact(th_play("lr", 0) == "[D] T18 M14 d3 x0 t1 op",
+          "'r' restores the opening labyrinth ( the hunt re-opens )", total,
+          failed);
+  th_fact(th_run("lLKg", 4) == th_run("lLKg", 4) &&
+              th_audit_frames(th_run("lLKg", 4), 8, why),
+          "the same script twice is byte-identical + the 8 frames audit clean",
+          total, failed);
+  th_fact(th_audit_frames(th_run("llhkhklljL", 4), 14, why),
+          "THE FRAME AUDIT : the 14-frame stream ( 10 keys + 4 settles ) is "
+          "whole 24x80",
+          total, failed);
   {
     tui_host_t host;
     tui_app_t app = make_theseus_app();
     std::string cap;
     host.run_piped(app, "lq", 30, cap);
-    th_fact(cap.size() >= th_frame_bytes && cap.substr(cap.size() - th_frame_bytes).compare(0, 7, "\x1b[2J\x1b[H") == 0 && cap.find("THESEUS closed") != std::string::npos,
-            "the piped capture ends in the whole THESEUS goodbye frame", total, failed);
+    th_fact(cap.size() >= th_frame_bytes &&
+                cap.substr(cap.size() - th_frame_bytes)
+                        .compare(0, 7, "\x1b[2J\x1b[H") == 0 &&
+                cap.find("THESEUS closed") != std::string::npos,
+            "the piped capture ends in the whole THESEUS goodbye frame", total,
+            failed);
     tui_app_t a2 = make_theseus_app();
     std::string f2;
-    th_fact(tui_host_t::run_scripted(a2, "lq", 0, f2) == 1, "'q' quits on the second key of lq ( the goodbye frame is the last )", total, failed);
+    th_fact(
+        tui_host_t::run_scripted(a2, "lq", 0, f2) == 1,
+        "'q' quits on the second key of lq ( the goodbye frame is the last )",
+        total, failed);
   }
   std::printf("theseus facts: %d facts, %d failed\n", total, failed);
   return failed == 0 ? 0 : 1;
@@ -491,7 +564,8 @@ inline int run_theseus_selffuzz(uint64_t iters, uint64_t seed) noexcept {
         !th_audit_frames(frames, uintlen_t(script.size() + 3), why))
       ++fails;
   }
-  std::printf("theseus self-fuzz: %u checks, %u fails\n", unsigned(checks), unsigned(fails));
+  std::printf("theseus self-fuzz: %u checks, %u fails\n", unsigned(checks),
+              unsigned(fails));
   return int(fails);
 }
 
@@ -509,7 +583,8 @@ inline int run_theseus() noexcept {
 // own run entry ( the historical spelling stays ) .
 namespace mjz::graph_ns::test_ns {
 inline int
-run_test_graph_users_tui_idea_comp_agent_f_usage_theseus(int argc, char **argv) {
+run_test_graph_users_tui_idea_comp_agent_f_usage_theseus(int argc,
+                                                         char **argv) {
   (void)argc;
   (void)argv;
   return theseus_detail::run_theseus_facts();

@@ -47,9 +47,8 @@ inline constexpr uintlen_t pc_rooms = 12;
 inline constexpr uintlen_t pc_keep = 11;
 inline constexpr uintlen_t pc_frame_bytes = uintlen_t(7 + 24 * 81);
 inline constexpr uintlen_t pc_arcs0[17][2] = {
-    {0, 1}, {1, 2}, {2, 3}, {0, 4}, {1, 5},  {2, 6},  {3, 7},
-    {4, 5}, {5, 6}, {6, 7}, {4, 8}, {5, 9},  {6, 10}, {7, 11},
-    {8, 9}, {9, 10}, {10, 11}};
+    {0, 1}, {1, 2}, {2, 3}, {0, 4},  {1, 5},  {2, 6}, {3, 7},  {4, 5},  {5, 6},
+    {6, 7}, {4, 8}, {5, 9}, {6, 10}, {7, 11}, {8, 9}, {9, 10}, {10, 11}};
 
 inline void pc_arcs_init(bool (&arc)[pc_rooms][pc_rooms]) noexcept {
   for (uintlen_t u{}; u < pc_rooms; ++u)
@@ -128,35 +127,65 @@ inline char pc_outcome(const pc_state_t &st) noexcept {
 inline void pc_apply_key(pc_state_t &st, char key) noexcept {
   const uintlen_t r = st.focus / 4, c = st.focus % 4;
   const auto toggle = [&](uintlen_t nr, uintlen_t nc, const char *dir) {
-    if (nr > 2 || nc > 3) { st.msg = "the mason stands at the outer wall"; return; }
+    if (nr > 2 || nc > 3) {
+      st.msg = "the mason stands at the outer wall";
+      return;
+    }
     const uintlen_t n = nr * 4 + nc;
     st.arc[st.focus][n] = !st.arc[st.focus][n];
-    st.msg = std::string(st.arc[st.focus][n] ? "the mason digs " : "the mason seals ") + std::to_string(unsigned(st.focus)) + "->" + std::to_string(unsigned(n)) + " ( " + dir + " )";
+    st.msg = std::string(st.arc[st.focus][n] ? "the mason digs "
+                                             : "the mason seals ") +
+             std::to_string(unsigned(st.focus)) + "->" +
+             std::to_string(unsigned(n)) + " ( " + dir + " )";
   };
   switch (key) {
   case 'h':
-    if (c) --st.focus; else st.msg = "the mason stands at the west wall";
+    if (c)
+      --st.focus;
+    else
+      st.msg = "the mason stands at the west wall";
     return;
   case 'l':
-    if (c < 3) ++st.focus; else st.msg = "the mason stands at the east wall";
+    if (c < 3)
+      ++st.focus;
+    else
+      st.msg = "the mason stands at the east wall";
     return;
   case 'k':
-    if (r) st.focus -= 4; else st.msg = "the mason stands at the north wall";
+    if (r)
+      st.focus -= 4;
+    else
+      st.msg = "the mason stands at the north wall";
     return;
   case 'j':
-    if (r < 2) st.focus += 4; else st.msg = "the mason stands at the south wall";
+    if (r < 2)
+      st.focus += 4;
+    else
+      st.msg = "the mason stands at the south wall";
     return;
-  case 'W': toggle(r - 1, c, "north"); return;
-  case 'S': toggle(r + 1, c, "south"); return;
-  case 'A': toggle(r, c - 1, "west"); return;
-  case 'D': toggle(r, c + 1, "east"); return;
+  case 'W':
+    toggle(r - 1, c, "north");
+    return;
+  case 'S':
+    toggle(r + 1, c, "south");
+    return;
+  case 'A':
+    toggle(r, c - 1, "west");
+    return;
+  case 'D':
+    toggle(r, c + 1, "east");
+    return;
   case 'g':
     st.pane = !st.pane;
     st.msg = st.pane ? "the idom pane is up ( the fresh tree )"
                      : "the idom pane is down";
     return;
-  case 'r': pc_load(st); return;
-  case 'q': st.quit = true; return;
+  case 'r':
+    pc_load(st);
+    return;
+  case 'q':
+    st.quit = true;
+    return;
   default:
     st.msg = (key == '.' || key == ' ')
                  ? "the plan rests on the table"
@@ -179,9 +208,15 @@ inline void pc_pad(std::string &out, const std::string &text) noexcept {
 inline std::string pc_digest_of(uintlen_t f, uintlen_t p, uintlen_t r,
                                 uintlen_t w, char o) noexcept {
   std::string x = "[D] f";
-  x += std::to_string(unsigned(f)); x += " p"; x += std::to_string(unsigned(p));
-  x += " r"; x += std::to_string(unsigned(r)); x += " w";
-  x += std::to_string(unsigned(w)); x += " o"; x += o;
+  x += std::to_string(unsigned(f));
+  x += " p";
+  x += std::to_string(unsigned(p));
+  x += " r";
+  x += std::to_string(unsigned(r));
+  x += " w";
+  x += std::to_string(unsigned(w));
+  x += " o";
+  x += o;
   return x;
 }
 inline std::string pc_digest(const pc_state_t &st) noexcept {
@@ -215,7 +250,8 @@ inline void pc_render(const pc_state_t &st, std::string &out) noexcept {
       std::string south(80, ' ');
       for (uintlen_t col{}; col < 4; ++col) {
         const uintlen_t u = row * 4 + col;
-        south[5 + col * 5] = st.arc[u][u + 4] ? (st.arc[u + 4][u] ? '*' : 'v') : (st.arc[u + 4][u] ? '^' : 'x');
+        south[5 + col * 5] = st.arc[u][u + 4] ? (st.arc[u + 4][u] ? '*' : 'v')
+                                              : (st.arc[u + 4][u] ? '^' : 'x');
       }
       L[5 + row * 2] = south;
     }
@@ -234,8 +270,7 @@ inline void pc_render(const pc_state_t &st, std::string &out) noexcept {
           break;
         c = idom[size_t(c)];
       }
-      L[11] += "  ( wardens " + std::to_string(unsigned(pc_wardens(st))) +
-               " )";
+      L[11] += "  ( wardens " + std::to_string(unsigned(pc_wardens(st))) + " )";
     }
   }
   L[13] = " passages " + std::to_string(unsigned(pc_arcs(st))) + " | reach " +
@@ -257,8 +292,8 @@ inline void pc_render(const pc_state_t &st, std::string &out) noexcept {
     L[18] = " plan fails its census .";
   }
   L[20] = pc_outcome(st) == 'W'
-               ? " THE KEEP STANDS GUARDED -- five wardens , twelve rooms"
-               : " note: " + st.msg;
+              ? " THE KEEP STANDS GUARDED -- five wardens , twelve rooms"
+              : " note: " + st.msg;
   L[23] = pc_digest(st);
   for (uintlen_t i{}; i < 24; ++i)
     pc_pad(out, L[i]);
@@ -267,15 +302,28 @@ inline void pc_render(const pc_state_t &st, std::string &out) noexcept {
 inline bool pc_audit_frames(const std::string &fr, uintlen_t want,
                             const char *&why) noexcept {
   why = "";
-  if (fr.size() % pc_frame_bytes != 0 || fr.size() / pc_frame_bytes != want) { why = "frame count"; return false; }
+  if (fr.size() % pc_frame_bytes != 0 || fr.size() / pc_frame_bytes != want) {
+    why = "frame count";
+    return false;
+  }
   for (uintlen_t f = 0, n = uintlen_t(fr.size() / pc_frame_bytes); f < n; ++f) {
     const std::string o = fr.substr(size_t(f) * pc_frame_bytes, pc_frame_bytes);
-    if (o.compare(0, 7, "\x1b[2J\x1b[H")) { why = "clear-screen lead"; return false; }
+    if (o.compare(0, 7, "\x1b[2J\x1b[H")) {
+      why = "clear-screen lead";
+      return false;
+    }
     for (size_t p = 7; p < o.size(); ++p) {
       const unsigned b = unsigned(static_cast<unsigned char>(o[p]));
-      if (b == 0x1bu || (b < 0x20u && o[p] != '\n')) { why = "stray byte"; return false; }
+      if (b == 0x1bu || (b < 0x20u && o[p] != '\n')) {
+        why = "stray byte";
+        return false;
+      }
     }
-    for (uintlen_t r = 0; r < 24; ++r) if (o[size_t(7 + r * 81 + 80)] != '\n') { why = "width"; return false; }
+    for (uintlen_t r = 0; r < 24; ++r)
+      if (o[size_t(7 + r * 81 + 80)] != '\n') {
+        why = "width";
+        return false;
+      }
   }
   return true;
 }
@@ -315,9 +363,9 @@ inline tui_app_t make_portcullis_app() noexcept {
     portcullis_detail::pc_render(st, io);
     if (st.quit) {
       const std::string bye = "PORTCULLIS closed -- the wards sleep";
-      io.replace(uintlen_t(7), 80,
-                 std::string(80, ' ').replace((80 - bye.size()) / 2,
-                                              bye.size(), bye));
+      io.replace(
+          uintlen_t(7), 80,
+          std::string(80, ' ').replace((80 - bye.size()) / 2, bye.size(), bye));
       return false;
     }
     return true;
@@ -356,20 +404,36 @@ inline int run_portcullis_facts() noexcept {
     bool ok = idom[0] == 0;
     for (uintlen_t u{}; u < pc_rooms; ++u)
       ok = ok && idom[size_t(u)] == want[u];
-    pc_fact(ok, "the opening plan : idoms 0 0 1 2 0 0 0 0 4 0 0 0 ( only the sally wards the keep )", total, failed);
+    pc_fact(ok,
+            "the opening plan : idoms 0 0 1 2 0 0 0 0 4 0 0 0 ( only the sally "
+            "wards the keep )",
+            total, failed);
   }
   {
     const std::vector<std::vector<uintlen_t>> diamond{{1, 2}, {3}, {3}, {}};
     const std::vector<std::vector<uintlen_t>> chain{{1}, {2}, {3}, {}};
     const std::vector<uintlen_t> d = pc_idoms_of(diamond, 0);
     const std::vector<uintlen_t> c = pc_idoms_of(chain, 0);
-    pc_fact(d[0] == 0 && d[1] == 0 && d[2] == 0 && d[3] == 0 && c[1] == 0 && c[2] == 1 && c[3] == 2,
-            "the kernel on hand graphs : the diamond 's idoms are the entry , the chain 's are its own chain", total, failed);
+    pc_fact(d[0] == 0 && d[1] == 0 && d[2] == 0 && d[3] == 0 && c[1] == 0 &&
+                c[2] == 1 && c[3] == 2,
+            "the kernel on hand graphs : the diamond 's idoms are the entry , "
+            "the chain 's are its own chain",
+            total, failed);
   }
-  pc_fact(pc_play("", 1) == "[D] f0 p17 r12 w1 op", "the opening bench : 17 passages , 12 rooms , 1 warden", total, failed);
-  pc_fact(pc_play("D", 0) == "[D] f0 p16 r9 w2 op", "sealing the sally's only east arc strands rooms 1 2 3 ( r9 ) -- two wardens stand", total, failed);
-  pc_fact(pc_play("jlW", 0) == "[D] f5 p18 r12 w1 op", "digging 5->1 changes nothing the tree cares for ( r12 w1 )", total, failed);
-  pc_fact(pc_play("llljSjhhDkD", 0) == "[D] f5 p14 r12 w5 oW", "the 11-key solution : seal 7->11 , 9->10 , 5->6 -- five wardens stand ( W )", total, failed);
+  pc_fact(pc_play("", 1) == "[D] f0 p17 r12 w1 op",
+          "the opening bench : 17 passages , 12 rooms , 1 warden", total,
+          failed);
+  pc_fact(pc_play("D", 0) == "[D] f0 p16 r9 w2 op",
+          "sealing the sally's only east arc strands rooms 1 2 3 ( r9 ) -- two "
+          "wardens stand",
+          total, failed);
+  pc_fact(pc_play("jlW", 0) == "[D] f5 p18 r12 w1 op",
+          "digging 5->1 changes nothing the tree cares for ( r12 w1 )", total,
+          failed);
+  pc_fact(pc_play("llljSjhhDkD", 0) == "[D] f5 p14 r12 w5 oW",
+          "the 11-key solution : seal 7->11 , 9->10 , 5->6 -- five wardens "
+          "stand ( W )",
+          total, failed);
   {
     pc_state_t st;
     pc_load(st);
@@ -380,28 +444,51 @@ inline int run_portcullis_facts() noexcept {
     bool ok = pc_wardens(st) == 5 && pc_reach(st) == 12;
     for (uintlen_t u{}; u < pc_rooms; ++u)
       ok = ok && idom[size_t(u)] == want[u];
-    pc_fact(ok, "the solved plan 's idoms 0 0 1 2 0 0 2 2 4 0 6 10 -- the chain 11 10 6 2 1 0", total, failed);
+    pc_fact(ok,
+            "the solved plan 's idoms 0 0 1 2 0 0 2 2 4 0 6 10 -- the chain 11 "
+            "10 6 2 1 0",
+            total, failed);
   }
-  pc_fact(pc_run("llljSjhhDkD", 0).find("THE KEEP STANDS GUARDED") != std::string::npos, "the win frames carry the THE KEEP STANDS GUARDED banner", total, failed);
-  pc_fact(pc_play("llljSjhhDkDr", 0) == "[D] f0 p17 r12 w1 op", "'r' after the win restores the opening plan", total, failed);
+  pc_fact(pc_run("llljSjhhDkD", 0).find("THE KEEP STANDS GUARDED") !=
+              std::string::npos,
+          "the win frames carry the THE KEEP STANDS GUARDED banner", total,
+          failed);
+  pc_fact(pc_play("llljSjhhDkDr", 0) == "[D] f0 p17 r12 w1 op",
+          "'r' after the win restores the opening plan", total, failed);
   {
     const std::vector<std::vector<uintlen_t>> empty(4);
     const std::vector<uintlen_t> e = pc_idoms_of(empty, 0);
-    pc_fact(e[0] == 0 && e[1] == uintlen_t(-1) && e[2] == uintlen_t(-1) && e[3] == uintlen_t(-1),
-            "the kernel 's guard : with no arcs only the entry dominates itself , the rest read -1", total, failed);
+    pc_fact(e[0] == 0 && e[1] == uintlen_t(-1) && e[2] == uintlen_t(-1) &&
+                e[3] == uintlen_t(-1),
+            "the kernel 's guard : with no arcs only the entry dominates "
+            "itself , the rest read -1",
+            total, failed);
   }
-  pc_fact(pc_run("lDSWg", 4) == pc_run("lDSWg", 4) && pc_audit_frames(pc_run("lDSWg", 4), 9, why), "the same script twice is byte-identical + the 9 frames audit clean", total, failed);
-  pc_fact(pc_audit_frames(pc_run("hjklWASDg.", 4), 14, why), "THE FRAME AUDIT : the 14-frame stream ( 10 keys + 4 settles ) is whole 24x80", total, failed);
+  pc_fact(pc_run("lDSWg", 4) == pc_run("lDSWg", 4) &&
+              pc_audit_frames(pc_run("lDSWg", 4), 9, why),
+          "the same script twice is byte-identical + the 9 frames audit clean",
+          total, failed);
+  pc_fact(pc_audit_frames(pc_run("hjklWASDg.", 4), 14, why),
+          "THE FRAME AUDIT : the 14-frame stream ( 10 keys + 4 settles ) is "
+          "whole 24x80",
+          total, failed);
   {
     tui_host_t host;
     tui_app_t app = make_portcullis_app();
     std::string cap;
     host.run_piped(app, "Dq", 30, cap);
-    pc_fact(cap.size() >= pc_frame_bytes && cap.substr(cap.size() - pc_frame_bytes).compare(0, 7, "\x1b[2J\x1b[H") == 0 && cap.find("PORTCULLIS closed") != std::string::npos,
-            "the piped capture ends in the whole PORTCULLIS goodbye frame", total, failed);
+    pc_fact(cap.size() >= pc_frame_bytes &&
+                cap.substr(cap.size() - pc_frame_bytes)
+                        .compare(0, 7, "\x1b[2J\x1b[H") == 0 &&
+                cap.find("PORTCULLIS closed") != std::string::npos,
+            "the piped capture ends in the whole PORTCULLIS goodbye frame",
+            total, failed);
     tui_app_t a2 = make_portcullis_app();
     std::string f2;
-    pc_fact(tui_host_t::run_scripted(a2, "Dq", 0, f2) == 1, "'q' quits on the second key of Dq ( the goodbye frame is the last )", total, failed);
+    pc_fact(
+        tui_host_t::run_scripted(a2, "Dq", 0, f2) == 1,
+        "'q' quits on the second key of Dq ( the goodbye frame is the last )",
+        total, failed);
   }
   std::printf("portcullis facts: %d facts, %d failed\n", total, failed);
   return failed == 0 ? 0 : 1;
@@ -411,7 +498,8 @@ struct pc_model_t {
   pc_state_t s{};
   pc_model_t() noexcept { pc_load(s); }
   void step(char k) noexcept { pc_apply_key(s, k); } // rules , no kernel
-  void dfs(uintlen_t avoid, uintlen_t at, bool (&seen)[pc_rooms]) const noexcept {
+  void dfs(uintlen_t avoid, uintlen_t at,
+           bool (&seen)[pc_rooms]) const noexcept {
     if (at == avoid || seen[at])
       return;
     seen[at] = true;
@@ -472,7 +560,8 @@ inline int run_portcullis_selffuzz(uint64_t iters, uint64_t seed) noexcept {
         !pc_audit_frames(frames, uintlen_t(script.size() + 3), why))
       ++fails;
   }
-  std::printf("portcullis self-fuzz: %u checks, %u fails\n", unsigned(checks), unsigned(fails));
+  std::printf("portcullis self-fuzz: %u checks, %u fails\n", unsigned(checks),
+              unsigned(fails));
   return int(fails);
 }
 

@@ -52,10 +52,9 @@ inline fb_answer_t fb_spread(const std::vector<unsigned char> &walls,
   for (uintlen_t u{}; u < fb_n; ++u) {
     if (walls[size_t(u)])
       continue;
-    const uintlen_t nb[4] = {u >= fb_w ? u - fb_w : fb_n,
-                             u + fb_w < fb_n ? u + fb_w : fb_n,
-                             u % fb_w ? u - 1 : fb_n,
-                             u % fb_w + 1 < fb_w ? u + 1 : fb_n};
+    const uintlen_t nb[4] = {
+        u >= fb_w ? u - fb_w : fb_n, u + fb_w < fb_n ? u + fb_w : fb_n,
+        u % fb_w ? u - 1 : fb_n, u % fb_w + 1 < fb_w ? u + 1 : fb_n};
     for (uintlen_t k{}; k < 4; ++k)
       if (nb[k] < fb_n && !walls[size_t(nb[k])])
         rows[size_t(u)].push_back(nb[k]);
@@ -74,8 +73,7 @@ inline fb_answer_t fb_spread(const std::vector<unsigned char> &walls,
 struct fb_state_t {
   uintlen_t row{3}, col{2};
   uintlen_t strike{32};
-  std::vector<unsigned char> walls =
-      std::vector<unsigned char>(fb_n, 0);
+  std::vector<unsigned char> walls = std::vector<unsigned char>(fb_n, 0);
   uintlen_t beats{};
   uintlen_t tick{};
   bool quit{false};
@@ -97,15 +95,18 @@ inline void fb_apply_key(fb_state_t &st, char key) noexcept {
     return;
   }
   switch (key) {
-  case 'h': case 'l':
+  case 'h':
+  case 'l':
     st.col = key == 'l' ? st.col + (st.col + 1 < fb_w) : st.col - (st.col > 0);
     st.msg = "the hand walks the moor";
     return;
-  case 'k': case 'j':
+  case 'k':
+  case 'j':
     st.row = key == 'j' ? st.row + (st.row + 1 < fb_h) : st.row - (st.row > 0);
     st.msg = "the hand walks the moor";
     return;
-  case 'x': case 's': {
+  case 'x':
+  case 's': {
     const uintlen_t at = st.node();
     if (at == fb_shrine || at == st.strike ||
         (key == 's' && st.walls[size_t(at)])) {
@@ -167,7 +168,8 @@ inline void fb_render(const fb_state_t &st, std::string &out) noexcept {
   out.clear();
   out += "\x1b[2J\x1b[H";
   const char pulse[4] = {'|', '/', '-', '\\'};
-  std::string title = std::string("FIREBREAK -- the backburn moor ") + pulse[st.tick % 4];
+  std::string title =
+      std::string("FIREBREAK -- the backburn moor ") + pulse[st.tick % 4];
   fb_pad(out, std::string(80, ' ').replace((80 - title.size()) / 2,
                                            title.size(), title));
   fb_pad(out, " keys: hjkl=walk x=dig/fill a break s=strike anew r q");
@@ -177,11 +179,12 @@ inline void fb_render(const fb_state_t &st, std::string &out) noexcept {
     for (uintlen_t c{}; c < fb_w; ++c) {
       const uintlen_t u = r * fb_w + c;
       const uintlen_t lv = a.level[size_t(u)];
-      const char ch = st.walls[size_t(u)] ? '#' : u == st.strike ? '@'
-                    : u == fb_shrine ? '*'
-                    : lv && lv <= st.beats
+      const char ch = st.walls[size_t(u)] ? '#'
+                      : u == st.strike    ? '@'
+                      : u == fb_shrine    ? '*'
+                      : lv && lv <= st.beats
                           ? (lv < 11 ? char('0' + lv - 1) : 'A')
-                    : '.';
+                          : '.';
       line += std::string(u == st.node() ? "[" : " ") + ch +
               (u == st.node() ? "]" : " ");
     }
@@ -189,12 +192,12 @@ inline void fb_render(const fb_state_t &st, std::string &out) noexcept {
   }
   fb_pad(out, " @ the strike * the shrine # a break ; digits = the burn wave");
   fb_pad(out, " ablaze " + std::to_string(unsigned(a.burnt)) + "/70 | waves " +
-              std::to_string(unsigned(a.waves)) + " | beat " +
-              std::to_string(unsigned(st.beats)) + " | shrine " +
-              (a.level[fb_shrine]
-                   ? std::string("wave ") +
-                         std::to_string(unsigned(a.level[fb_shrine] - 1))
-                   : std::string("SAVED")));
+                  std::to_string(unsigned(a.waves)) + " | beat " +
+                  std::to_string(unsigned(st.beats)) + " | shrine " +
+                  (a.level[fb_shrine]
+                       ? std::string("wave ") +
+                             std::to_string(unsigned(a.level[fb_shrine] - 1))
+                       : std::string("SAVED")));
   fb_pad(out, " the kernel: calculate_breadth_first_levels_no_parent .");
   if (st.outcome() == 'W')
     fb_pad(out, " THE SHRINE STANDS -- the moor is cleared , the ring held");
@@ -260,9 +263,9 @@ inline tui_app_t make_firebreak_app() noexcept {
     firebreak_detail::fb_render(st, io);
     if (st.quit) {
       const std::string bye = "FIREBREAK closed -- the embers rest";
-      io.replace(uintlen_t(7), 80,
-                 std::string(80, ' ').replace((80 - bye.size()) / 2,
-                                              bye.size(), bye));
+      io.replace(
+          uintlen_t(7), 80,
+          std::string(80, ' ').replace((80 - bye.size()) / 2, bye.size(), bye));
       return false;
     }
     return true;
@@ -319,31 +322,31 @@ inline int run_firebreak_facts() noexcept {
           total, failed);
   fb_fact(fb_play("x", 0) == "[D] r3 c2 s32 b70 m11 h7 v1 oB" &&
               fb_play("llllllx", 0) == "[D] r3 c8 s32 b70 m11 h7 v7 oB",
-          "the refused digs: the strike cell and the shrine stay open",
-          total, failed);
+          "the refused digs: the strike cell and the shrine stay open", total,
+          failed);
   fb_fact(fb_play("kkklllxjxjxjxjxjxjx", 0) == "[D] r6 c5 s32 b35 m6 h0 v1 oS",
           "the column wall ( 19 keys ) : saved but only 35 ablaze", total,
           failed);
   fb_fact(fb_play("klllllxlxlxjhhxllxjhhxlxlx", 0) ==
-              "[D] r4 c8 s32 b62 m11 h0 v3 oW" &&
+                  "[D] r4 c8 s32 b62 m11 h0 v3 oW" &&
               fb_frames("klllllxlxlxjhhxllxjhhxlxlx", 0)
                       .find("THE SHRINE STANDS") != std::string::npos,
           "THE RING ( the win lands at the 24th key , 7 breaks ) : the"
           " shrine stands -- the win",
           total, failed);
   fb_fact(fb_play("klllllxlxlxjhhxllxjhhxlxlxxxx", 0) ==
-              "[D] r4 c8 s32 b62 m11 h0 v6 oW" &&
+                  "[D] r4 c8 s32 b62 m11 h0 v6 oW" &&
               fb_play("lxr", 0) == "[D] r3 c2 s32 b70 m11 h7 v1 oB",
           "the won moor freezes ; 'r' restores the open moor", total, failed);
   {
     const char *why = "";
-    fb_fact(fb_audit(fb_frames("hjklxshjkl", 2), 12, why) &&
-                fb_frames("", 1).find(
-                    "calculate_breadth_first_levels_no_parent") !=
-                    std::string::npos,
-            "THE FRAME AUDIT: 12 frames clean ( 10 keys + 2 settles ) , the"
-            " kernel 's name rides the frame",
-            total, failed);
+    fb_fact(
+        fb_audit(fb_frames("hjklxshjkl", 2), 12, why) &&
+            fb_frames("", 1).find("calculate_breadth_first_levels_no_parent") !=
+                std::string::npos,
+        "THE FRAME AUDIT: 12 frames clean ( 10 keys + 2 settles ) , the"
+        " kernel 's name rides the frame",
+        total, failed);
   }
   fb_fact(fb_frames("hjklxs.", 3) == fb_frames("hjklxs.", 3) &&
               fb_frames("h", 2) != fb_frames("x", 2),
@@ -356,7 +359,8 @@ inline int run_firebreak_facts() noexcept {
     host.run_piped(app_lval0_v, "lq", 30, capture);
     std::string frames;
     mjz::graph_ns::test_ns::tui_app_t app_lval1_v = make_firebreak_app();
-    const uintlen_t steps = tui_host_t::run_scripted(app_lval1_v, "lq", 0, frames);
+    const uintlen_t steps =
+        tui_host_t::run_scripted(app_lval1_v, "lq", 0, frames);
     fb_fact(capture.size() >= fb_frame_bytes &&
                 capture.find("FIREBREAK closed") != std::string::npos &&
                 steps == 1,
@@ -411,7 +415,9 @@ inline int run_firebreak() noexcept {
 
 // THE NORMALIZED MAIN : the cmake wrapper 's face over the run entry .
 namespace mjz::graph_ns::test_ns {
-inline int run_test_graph_users_tui_idea_comp_agent_a_usage_firebreak(int argc, char **argv) {
+inline int
+run_test_graph_users_tui_idea_comp_agent_a_usage_firebreak(int argc,
+                                                           char **argv) {
   (void)argc;
   (void)argv;
   return firebreak_detail::run_firebreak_facts();

@@ -38,9 +38,9 @@ using namespace mjz::graph_ns;
 inline constexpr uintlen_t dy_n = 8;
 inline constexpr uintlen_t dy_frame_bytes = uintlen_t(7 + 24 * 81);
 inline constexpr uintlen_t dy_spoil = 40;
-inline constexpr uintlen_t dy_adj[dy_n][3] = {
-    {5, 6, 7}, {4, 6, 7}, {4, 5, 7}, {4, 5, 6},
-    {1, 2, 3}, {0, 2, 3}, {0, 1, 3}, {0, 1, 2}};
+inline constexpr uintlen_t dy_adj[dy_n][3] = {{5, 6, 7}, {4, 6, 7}, {4, 5, 7},
+                                              {4, 5, 6}, {1, 2, 3}, {0, 2, 3},
+                                              {0, 1, 3}, {0, 1, 2}};
 
 inline std::vector<std::vector<uintlen_t>> dy_rows() noexcept {
   std::vector<std::vector<uintlen_t>> rows(dy_n);
@@ -85,11 +85,13 @@ inline void dy_apply_key(dy_state_t &st, char key) noexcept {
     return;
   }
   switch (key) {
-  case 'h': case 'j':
+  case 'h':
+  case 'j':
     st.cur = (st.cur + dy_n - 1) % dy_n;
     st.msg = "the hand walks left";
     return;
-  case 'l': case 'k':
+  case 'l':
+  case 'k':
     st.cur = (st.cur + 1) % dy_n;
     st.msg = "the hand walks right";
     return;
@@ -174,12 +176,13 @@ inline void dy_render(const dy_state_t &st, std::string &out) noexcept {
   }
   dy_pad(out, "");
   dy_pad(out, " vats " + std::to_string(unsigned(vats)) + " of 2 | day " +
-              std::to_string(unsigned(st.day)) + "/" +
-              std::to_string(unsigned(dy_spoil)));
+                  std::to_string(unsigned(st.day)) + "/" +
+                  std::to_string(unsigned(dy_spoil)));
   dy_pad(out, " the kernel: color_graph_greedy_by_order -- regroup the warps");
   dy_pad(out, " ahead of the wefts and the two vats carry the day .");
   if (st.outcome() == 'W')
-    dy_pad(out, " THE TWO-VAT DAY -- the shop closes early , the patron smiles");
+    dy_pad(out,
+           " THE TWO-VAT DAY -- the shop closes early , the patron smiles");
   else if (st.outcome() == 'L')
     dy_pad(out, " THE BATCH SPOILED -- the day ran out , 'r' reopens the shop");
   else
@@ -253,9 +256,9 @@ inline tui_app_t make_dyeshed_app() noexcept {
     dyeshed_detail::dy_render(st, io);
     if (st.quit) {
       const std::string bye = "DYESHED closed -- the vats rest";
-      io.replace(uintlen_t(7), 80,
-                 std::string(80, ' ').replace((80 - bye.size()) / 2,
-                                              bye.size(), bye));
+      io.replace(
+          uintlen_t(7), 80,
+          std::string(80, ' ').replace((80 - bye.size()) / 2, bye.size(), bye));
       return false;
     }
     return true;
@@ -296,8 +299,7 @@ inline int run_dyeshed_facts() noexcept {
     const auto [cb, vb] = dy_price(bad);
     dy_fact(forest.node_count() == dy_n && forest.edge_count() == 24 &&
                 forest.is_undirected_graph() && vi == 2 && ci[0] == 0 &&
-                vb == 4 && cb[0] == 0 && cb[3] == 3 && cb[6] == 2 &&
-                cb[7] == 3,
+                vb == 4 && cb[0] == 0 && cb[3] == 3 && cb[6] == 2 && cb[7] == 3,
             "the census + pinned prices: 8 fabrics over 24 arcs ( 12 clash"
             " pairs ) ; identity 2 vats , the default 4 ( colors 0123 0123 )",
             total, failed);
@@ -320,8 +322,7 @@ inline int run_dyeshed_facts() noexcept {
           "forty idle steps spoil the batch ( outcome L )", total, failed);
   dy_fact(dy_play("axxxx", 0) == "[D] c0 q41526370 v2 d0 oW" &&
               dy_play("aar", 0) == "[D] c0 q04152637 v4 d1 op",
-          "the won day freezes ; 'r' restores the opening rail", total,
-          failed);
+          "the won day freezes ; 'r' restores the opening rail", total, failed);
   dy_fact(dy_frames("", 1).find("color_graph_greedy_by_order") !=
               std::string::npos,
           "the kernel 's own name rides every frame ( the fresh greedy )",
@@ -344,7 +345,8 @@ inline int run_dyeshed_facts() noexcept {
     host.run_piped(app_lval0_v, "lq", 30, capture);
     std::string frames;
     mjz::graph_ns::test_ns::tui_app_t app_lval1_v = make_dyeshed_app();
-    const uintlen_t steps = tui_host_t::run_scripted(app_lval1_v, "lq", 0, frames);
+    const uintlen_t steps =
+        tui_host_t::run_scripted(app_lval1_v, "lq", 0, frames);
     dy_fact(capture.size() >= dy_frame_bytes &&
                 capture.find("DYESHED closed") != std::string::npos &&
                 steps == 1,

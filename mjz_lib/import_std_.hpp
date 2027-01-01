@@ -540,9 +540,8 @@ SOFTWARE.
 #include <__msvc_int128.hpp>
 #endif
 
-
 #if __has_include(<execution>)
-#include  <execution>
+#include <execution>
 #endif
 
 #if __cplusplus > 202002L
@@ -550,7 +549,6 @@ SOFTWARE.
 #include <expected>
 #endif
 #endif
-
 
 #include <algorithm>
 #include <array>

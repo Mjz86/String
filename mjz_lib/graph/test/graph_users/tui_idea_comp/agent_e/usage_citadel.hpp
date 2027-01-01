@@ -49,24 +49,32 @@ inline std::vector<uintlen_t> ect_price(const uint8_t a[ect_nodes][ect_nodes],
   std::vector<std::vector<uintlen_t>> rows(ect_nodes);
   for (uintlen_t u{}; u < ect_nodes; ++u)
     for (uintlen_t v{}; v < ect_nodes; ++v)
-      if (a[u][v]) rows[u].push_back(v);
+      if (a[u][v])
+        rows[u].push_back(v);
   const auto forest = make_basic_forest<version_t{}>(rows);
-  return calculate_dominators_from_entry<version_t{}>(gate, forest, forest.make_inv());
+  return calculate_dominators_from_entry<version_t{}>(gate, forest,
+                                                      forest.make_inv());
 }
-inline uintlen_t ect_depth(const std::vector<uintlen_t> &idom, uintlen_t v) noexcept {
+inline uintlen_t ect_depth(const std::vector<uintlen_t> &idom,
+                           uintlen_t v) noexcept {
   uintlen_t d{};
-  while (d < ect_nodes && idom[v] < ect_nodes && idom[v] != v) { v = idom[v]; ++d; }
+  while (d < ect_nodes && idom[v] < ect_nodes && idom[v] != v) {
+    v = idom[v];
+    ++d;
+  }
   return d;
 }
 inline uintlen_t ect_reached(const std::vector<uintlen_t> &idom) noexcept {
   uintlen_t r{};
-  for (uintlen_t x : idom) r += x != uintlen_t(-1);
+  for (uintlen_t x : idom)
+    r += x != uintlen_t(-1);
   return r;
 }
 inline uintlen_t ect_deepest(const std::vector<uintlen_t> &idom) noexcept {
   uintlen_t best{};
   for (uintlen_t v{}; v < ect_nodes; ++v)
-    if (idom[v] != uintlen_t(-1) && ect_depth(idom, v) > best) best = ect_depth(idom, v);
+    if (idom[v] != uintlen_t(-1) && ect_depth(idom, v) > best)
+      best = ect_depth(idom, v);
   return best;
 }
 
@@ -78,26 +86,44 @@ struct ect_state_t {
 };
 inline void ect_load(ect_state_t &st) noexcept {
   for (auto &row : st.a) // the whole passage board wipes clean
-    for (auto &e : row) e = 0;
+    for (auto &e : row)
+      e = 0;
   st.cursor = 0, st.target = 1, st.gate = 0, st.tick = 0;
   st.quit = false;
   st.msg = "raise the deep keep -- chain five wards from the gate";
   const uintlen_t p[6][2] = {{0, 1}, {0, 2}, {1, 3}, {2, 3}, {0, 4}, {4, 5}};
-  for (const auto &e : p) st.a[e[0]][e[1]] = 1;
+  for (const auto &e : p)
+    st.a[e[0]][e[1]] = 1;
 }
 
 inline void ect_apply_key(ect_state_t &st, char key) noexcept {
   uintlen_t *who = nullptr;
   uintlen_t delta{};
   switch (key) {
-  case 'h': who = &st.cursor; delta = 11; break;
-  case 'l': who = &st.cursor; delta = 1; break;
-  case 'j': who = &st.target; delta = 1; break;
-  case 'k': who = &st.target; delta = 11; break;
+  case 'h':
+    who = &st.cursor;
+    delta = 11;
+    break;
+  case 'l':
+    who = &st.cursor;
+    delta = 1;
+    break;
+  case 'j':
+    who = &st.target;
+    delta = 1;
+    break;
+  case 'k':
+    who = &st.target;
+    delta = 11;
+    break;
   case 'a': {
-    if (st.cursor == st.target) { st.msg = "a chamber never leads to itself"; return; }
+    if (st.cursor == st.target) {
+      st.msg = "a chamber never leads to itself";
+      return;
+    }
     st.a[st.cursor][st.target] = uint8_t(!st.a[st.cursor][st.target]);
-    st.msg = std::string("the passage ") + ect_id(st.cursor) + ">" + ect_id(st.target) +
+    st.msg = std::string("the passage ") + ect_id(st.cursor) + ">" +
+             ect_id(st.target) +
              (st.a[st.cursor][st.target] ? " is cut" : " is sealed");
     return;
   }
@@ -105,38 +131,51 @@ inline void ect_apply_key(ect_state_t &st, char key) noexcept {
     st.gate = (st.gate + 1) % 12;
     st.msg = std::string("the gate moves to chamber ") + ect_id(st.gate);
     return;
-  case 'r': ect_load(st); return;
-  case 'q': st.quit = true; return;
-  default: st.msg = std::string("the key '") + key + "' is off the keep -- hl jk a e r q"; return;
+  case 'r':
+    ect_load(st);
+    return;
+  case 'q':
+    st.quit = true;
+    return;
+  default:
+    st.msg =
+        std::string("the key '") + key + "' is off the keep -- hl jk a e r q";
+    return;
   }
   *who = (*who + delta) % 12;
   st.msg = std::string(who == &st.cursor ? "the cursor rests on chamber "
-                                         : "the target points at chamber ") + ect_id(*who);
+                                         : "the target points at chamber ") +
+           ect_id(*who);
 }
 
 inline void ect_pad(std::string &out, const std::string &text) noexcept {
   std::string line = text;
   for (char &c : line)
-    if (c < 32 || c > 126) c = '.';
-  if (line.size() > 80) line.resize(80);
+    if (c < 32 || c > 126)
+      c = '.';
+  if (line.size() > 80)
+    line.resize(80);
   line.append(80 - line.size(), ' ');
   out += line;
   out += '\n';
 }
 
-inline std::string ect_digest(const ect_state_t &st, const std::vector<uintlen_t> &idom,
+inline std::string ect_digest(const ect_state_t &st,
+                              const std::vector<uintlen_t> &idom,
                               uintlen_t arrows) noexcept {
-  return std::string("[D] c") + ect_id(st.cursor) + " n" + ect_id(st.target) + " g" +
-         ect_id(st.gate) + " a" + std::to_string(unsigned(arrows)) + " r" +
-         std::to_string(unsigned(ect_reached(idom))) + " d" +
-         std::to_string(unsigned(ect_deepest(idom))) + " t" + std::to_string(unsigned(st.tick));
+  return std::string("[D] c") + ect_id(st.cursor) + " n" + ect_id(st.target) +
+         " g" + ect_id(st.gate) + " a" + std::to_string(unsigned(arrows)) +
+         " r" + std::to_string(unsigned(ect_reached(idom))) + " d" +
+         std::to_string(unsigned(ect_deepest(idom))) + " t" +
+         std::to_string(unsigned(st.tick));
 }
 
 inline void ect_render(const ect_state_t &st, std::string &out) noexcept {
   out.clear();
   out += "\x1b[2J\x1b[H";
   const std::string title = "CITADEL -- the dominion keep";
-  ect_pad(out, std::string(80, ' ').replace((80 - title.size()) / 2, title.size(), title));
+  ect_pad(out, std::string(80, ' ').replace((80 - title.size()) / 2,
+                                            title.size(), title));
   ect_pad(out, " keys: h/l cursor j/k target a=passage e=gate r=reset q=quit");
   const std::vector<uintlen_t> idom = ect_price(st.a, st.gate);
   uintlen_t arrows{}, shown{};
@@ -145,37 +184,54 @@ inline void ect_render(const ect_state_t &st, std::string &out) noexcept {
     for (uintlen_t v{}; v < ect_nodes; ++v)
       if (st.a[u][v]) {
         ++arrows;
-        if (shown < 13) { led += std::string() + ect_id(u) + ">" + ect_id(v) + " "; ++shown; }
+        if (shown < 13) {
+          led += std::string() + ect_id(u) + ">" + ect_id(v) + " ";
+          ++shown;
+        }
       }
   for (uintlen_t row{}; row < 2; ++row) { // the two wards of six chambers
     std::string line = row ? " low " : " top ";
     for (uintlen_t c{}; c < 6; ++c) {
       const uintlen_t n = row * 6 + c;
-      const char hold = n == st.gate ? 'G' : idom[n] == uintlen_t(-1) ? '-' : idom[n] == st.gate ? 'G' : ect_id(idom[n]);
-      line += std::string(" ") + (st.cursor == n ? '[' : ' ') + ect_id(n) + hold +
-              (st.target == n ? '>' : (st.cursor == n ? ']' : ' '));
+      const char hold = n == st.gate               ? 'G'
+                        : idom[n] == uintlen_t(-1) ? '-'
+                        : idom[n] == st.gate       ? 'G'
+                                                   : ect_id(idom[n]);
+      line += std::string(" ") + (st.cursor == n ? '[' : ' ') + ect_id(n) +
+              hold + (st.target == n ? '>' : (st.cursor == n ? ']' : ' '));
     }
     ect_pad(out, line);
   }
-  ect_pad(out, " the holder letter is the immediate dominator ; - lies outside the gate .");
+  ect_pad(out, " the holder letter is the immediate dominator ; - lies outside "
+               "the gate .");
   ect_pad(out, " the ledger : " + led);
-  ect_pad(out, " CITADEL hud: arrows " + std::to_string(unsigned(arrows)) + " | gate " +
-                   ect_id(st.gate) + " | held " + std::to_string(unsigned(ect_reached(idom))) +
-                   "/12 | deepest " + std::to_string(unsigned(ect_deepest(idom))) +
+  ect_pad(out, " CITADEL hud: arrows " + std::to_string(unsigned(arrows)) +
+                   " | gate " + ect_id(st.gate) + " | held " +
+                   std::to_string(unsigned(ect_reached(idom))) +
+                   "/12 | deepest " +
+                   std::to_string(unsigned(ect_deepest(idom))) +
                    " | dom_dominators");
-  ect_pad(out, ect_deepest(idom) >= 5 ? " THE DEEP KEEP STANDS -- five wards deep from the gate"
-                                      : " " + std::to_string(unsigned(12 - ect_reached(idom))) + " chambers lie outside -- raise the keep");
-  ect_pad(out, " the kernel: calculate_dominators_from_entry ( dom_dominators.hpp )");
+  ect_pad(out, ect_deepest(idom) >= 5
+                   ? " THE DEEP KEEP STANDS -- five wards deep from the gate"
+                   : " " + std::to_string(unsigned(12 - ect_reached(idom))) +
+                         " chambers lie outside -- raise the keep");
+  ect_pad(
+      out,
+      " the kernel: calculate_dominators_from_entry ( dom_dominators.hpp )");
   ect_pad(out, " note: " + st.msg);
   ect_pad(out, ect_digest(st, idom, arrows));
-  while (out.size() < ect_frame_bytes) ect_pad(out, "");
+  while (out.size() < ect_frame_bytes)
+    ect_pad(out, "");
   out.resize(ect_frame_bytes);
 }
 
-inline bool ect_audit_frames(const std::string &frames, uintlen_t expect, const char *&why) noexcept {
+inline bool ect_audit_frames(const std::string &frames, uintlen_t expect,
+                             const char *&why) noexcept {
   why = "";
-  if (frames.size() % ect_frame_bytes != 0 || frames.size() / ect_frame_bytes != expect) {
-    why = "the stream is not the expected whole 24x80 frames"; return false;
+  if (frames.size() % ect_frame_bytes != 0 ||
+      frames.size() / ect_frame_bytes != expect) {
+    why = "the stream is not the expected whole 24x80 frames";
+    return false;
   }
   for (uintlen_t f{}, count = frames.size() / ect_frame_bytes; f < count; ++f) {
     const uintlen_t base = f * ect_frame_bytes;
@@ -184,22 +240,32 @@ inline bool ect_audit_frames(const std::string &frames, uintlen_t expect, const 
       return false;
     }
     for (uintlen_t i = 7; i < ect_frame_bytes; ++i) {
-      const uintlen_t b = uintlen_t(static_cast<unsigned char>(frames[base + i]));
-      if (b == 0x1bu || (b < 0x20u && b != uintlen_t('\n'))) { why = "a stray escape or control byte"; return false; }
+      const uintlen_t b =
+          uintlen_t(static_cast<unsigned char>(frames[base + i]));
+      if (b == 0x1bu || (b < 0x20u && b != uintlen_t('\n'))) {
+        why = "a stray escape or control byte";
+        return false;
+      }
     }
     for (uintlen_t r{}; r < 24; ++r)
-      if (frames[base + 7 + r * 81 + 80] != '\n') { why = "a line is not 80 columns"; return false; }
+      if (frames[base + 7 + r * 81 + 80] != '\n') {
+        why = "a line is not 80 columns";
+        return false;
+      }
   }
   return true;
 }
 
 inline std::string ect_last_digest(const std::string &frames) noexcept {
-  if (frames.size() < ect_frame_bytes) return "";
+  if (frames.size() < ect_frame_bytes)
+    return "";
   const std::string last = frames.substr(frames.size() - ect_frame_bytes);
   const uintlen_t hit = last.find("[D] ");
-  if (hit == std::string::npos) return "";
+  if (hit == std::string::npos)
+    return "";
   std::string out = last.substr(hit, last.find('\n', hit) - hit);
-  while (!out.empty() && out.back() == ' ') out.pop_back();
+  while (!out.empty() && out.back() == ' ')
+    out.pop_back();
   return out;
 }
 
@@ -236,7 +302,8 @@ namespace citadel_detail {
 
 inline int ect_fact(bool ok, const char *desc, int &total, int &failed) {
   ++total;
-  if (!ok) ++failed;
+  if (!ok)
+    ++failed;
   std::printf("citadel: %s ... %s\n", desc, ok ? "PASS" : "FAIL");
   return ok ? 0 : 1;
 }
@@ -254,17 +321,20 @@ inline int run_citadel_facts() noexcept {
     z[0][1] = z[1][2] = z[2][3] = 1;
     const std::vector<uintlen_t> idom = ect_price(z, 0);
     ect_fact(idom[0] == 0 && idom[1] == 0 && idom[2] == 1 && idom[3] == 2 &&
-                 idom[4] == uintlen_t(-1) && ect_reached(idom) == 4 && ect_deepest(idom) == 3,
-             "the chain : each chamber holds through its predecessor", total, failed);
+                 idom[4] == uintlen_t(-1) && ect_reached(idom) == 4 &&
+                 ect_deepest(idom) == 3,
+             "the chain : each chamber holds through its predecessor", total,
+             failed);
   }
   {
     uint8_t z[ect_nodes][ect_nodes]{};
     z[0][1] = z[0][2] = z[1][3] = z[2][3] = 1;
     const std::vector<uintlen_t> d0 = ect_price(z, 0);
     const std::vector<uintlen_t> d1 = ect_price(z, 1);
-    ect_fact(d0[3] == 0 && ect_deepest(d0) == 1 && d1[3] == 1 && d1[0] == uintlen_t(-1) &&
-                 ect_reached(d1) == 2 && d1[1] == 1,
-             "the diamond joins at the gate ; the moved gate re-dominates", total, failed);
+    ect_fact(d0[3] == 0 && ect_deepest(d0) == 1 && d1[3] == 1 &&
+                 d1[0] == uintlen_t(-1) && ect_reached(d1) == 2 && d1[1] == 1,
+             "the diamond joins at the gate ; the moved gate re-dominates",
+             total, failed);
   }
   {
     uint8_t z[ect_nodes][ect_nodes]{};
@@ -275,11 +345,13 @@ inline int run_citadel_facts() noexcept {
     const std::vector<uintlen_t> lo = ect_price(y, 0);
     ect_fact(idom[2] == 0 && lo[1] == 0 && lo[2] == 1 && ect_reached(lo) == 3 &&
                  ect_deepest(lo) == 2,
-             "the shortcut law and the loop : the idom tree still stands", total, failed);
+             "the shortcut law and the loop : the idom tree still stands",
+             total, failed);
   }
   {
     ect_fact(ect_last_digest(ect_play("", 1)) == "[D] c0 n1 g0 a6 r6 d2 t1",
-             "the opening keep : 6 passages , 6 held , deepest 2", total, failed);
+             "the opening keep : 6 passages , 6 held , deepest 2", total,
+             failed);
   }
   {
     ect_fact(ect_last_digest(ect_play("e", 0)) == "[D] c0 n1 g1 a6 r2 d1 t1",
@@ -287,16 +359,19 @@ inline int run_citadel_facts() noexcept {
   }
   {
     ect_fact(ect_last_digest(ect_play("a", 0)) == "[D] c0 n1 g0 a5 r5 d2 t1",
-             "one 'a' : sealing 0>1 cuts chamber 1 off from the gate", total, failed);
+             "one 'a' : sealing 0>1 cuts chamber 1 off from the gate", total,
+             failed);
   }
   {
     const std::string f = ect_play("llllljjjjjajlajla", 0);
     ect_fact(ect_last_digest(f) == "[D] c7 n8 g0 a9 r9 d5 t17" &&
                  f.find("THE DEEP KEEP STANDS") != std::string::npos,
-             "the 17-key build : the deep keep stands ( depth 5 )", total, failed);
+             "the 17-key build : the deep keep stands ( depth 5 )", total,
+             failed);
   }
   {
-    tui_app_t a = make_citadel_app(), b = make_citadel_app(), c = make_citadel_app();
+    tui_app_t a = make_citadel_app(), b = make_citadel_app(),
+              c = make_citadel_app();
     std::string fa, fb, fc, fd;
     tui_host_t::run_scripted(a, "eaka", 2, fa);
     tui_host_t::run_scripted(b, "eaka", 2, fb);
@@ -304,21 +379,26 @@ inline int run_citadel_facts() noexcept {
     tui_host_t::run_scripted(a, "e", 2, fd);
     const char *why = "";
     ect_fact(fa == fb && ect_audit_frames(fa, 6, why),
-             "the same script twice renders byte-identical clean frames", total, failed);
+             "the same script twice renders byte-identical clean frames", total,
+             failed);
     ect_fact(ect_audit_frames(fc, 12, why) && fd != fc,
-             "THE FRAME AUDIT : the 10-key play is clean , scripts differ", total, failed);
+             "THE FRAME AUDIT : the 10-key play is clean , scripts differ",
+             total, failed);
   }
   {
     tui_host_t host;
-    tui_app_t app = make_citadel_app(), app2 = make_citadel_app(), app3 = make_citadel_app();
+    tui_app_t app = make_citadel_app(), app2 = make_citadel_app(),
+              app3 = make_citadel_app();
     std::string cap, f2;
     host.run_piped(app, "eq", 30, cap);
     const uintlen_t steps = tui_host_t::run_scripted(app2, "eq", 0, f2);
     tui_host_t::run_scripted(app3, "eak", 0, f2);
     tui_host_t::run_scripted(app3, "r", 0, f2);
-    ect_fact(cap.size() >= ect_frame_bytes && cap.find("CITADEL closed") != std::string::npos &&
-                 steps == 1 && ect_last_digest(f2) == "[D] c0 n1 g0 a6 r6 d2 t1",
-             "the piped goodbye , the quit step count , the reset", total, failed);
+    ect_fact(
+        cap.size() >= ect_frame_bytes &&
+            cap.find("CITADEL closed") != std::string::npos && steps == 1 &&
+            ect_last_digest(f2) == "[D] c0 n1 g0 a6 r6 d2 t1",
+        "the piped goodbye , the quit step count , the reset", total, failed);
   }
   std::printf("citadel facts: %d facts, %d failed\n", total, failed);
   return failed == 0 ? 0 : 1;
@@ -336,29 +416,46 @@ inline std::vector<uintlen_t> ect_oracle(const uint8_t a[ect_nodes][ect_nodes],
   while (!stack.empty()) {
     const uintlen_t u = stack.back();
     stack.pop_back();
-    for (uintlen_t v{}; v < n; ++v) if (a[u][v] && !seen[v]) { seen[v] = 1; stack.push_back(v); }
+    for (uintlen_t v{}; v < n; ++v)
+      if (a[u][v] && !seen[v]) {
+        seen[v] = 1;
+        stack.push_back(v);
+      }
   }
-  for (uintlen_t v{}; v < n; ++v) dom[v] = seen[v] ? (v == gate ? uint16_t(1u << gate) : all) : uint16_t(0);
+  for (uintlen_t v{}; v < n; ++v)
+    dom[v] = seen[v] ? (v == gate ? uint16_t(1u << gate) : all) : uint16_t(0);
   for (bool changed = true; changed;) {
     changed = false;
     for (uintlen_t v{}; v < n; ++v) {
-      if (!seen[v] || v == gate) continue;
+      if (!seen[v] || v == gate)
+        continue;
       uint16_t inter = all;
-      for (uintlen_t p{}; p < n; ++p) if (a[p][v] && seen[p]) inter &= dom[p];
+      for (uintlen_t p{}; p < n; ++p)
+        if (a[p][v] && seen[p])
+          inter &= dom[p];
       const uint16_t next = uint16_t(inter | uint16_t(1u << v));
-      if (next != dom[v]) { dom[v] = next; changed = true; }
+      if (next != dom[v]) {
+        dom[v] = next;
+        changed = true;
+      }
     }
   }
   std::vector<uintlen_t> idom(n, uintlen_t(-1));
   idom[gate] = gate;
   for (uintlen_t v{}; v < n; ++v) {
-    if (!seen[v] || v == gate) continue;
+    if (!seen[v] || v == gate)
+      continue;
     uintlen_t best = gate, bestsz{};
     for (uintlen_t d{}; d < n; ++d) {
-      if (d == v || !((dom[v] >> d) & 1)) continue;
+      if (d == v || !((dom[v] >> d) & 1))
+        continue;
       uintlen_t sz{};
-      for (uintlen_t b{}; b < n; ++b) sz += (dom[d] >> b) & 1;
-      if (sz > bestsz) { bestsz = sz; best = d; }
+      for (uintlen_t b{}; b < n; ++b)
+        sz += (dom[d] >> b) & 1;
+      if (sz > bestsz) {
+        bestsz = sz;
+        best = d;
+      }
     }
     idom[v] = best;
   }
@@ -381,12 +478,17 @@ inline int run_citadel_selffuzz(uint64_t iters, uint64_t seed) noexcept {
     tui_app_t app = make_citadel_app();
     std::string frames;
     tui_host_t::run_scripted(app, script, 3, frames);
-    for (char k : script) { ect_apply_key(model, k); ++model.tick; }
-    for (uintlen_t i{}; i < 3; ++i) ++model.tick;
+    for (char k : script) {
+      ect_apply_key(model, k);
+      ++model.tick;
+    }
+    for (uintlen_t i{}; i < 3; ++i)
+      ++model.tick;
     const std::vector<uintlen_t> idom = ect_oracle(model.a, model.gate);
     uintlen_t arrows{};
     for (uintlen_t u{}; u < ect_nodes; ++u)
-      for (uintlen_t v{}; v < ect_nodes; ++v) arrows += model.a[u][v];
+      for (uintlen_t v{}; v < ect_nodes; ++v)
+        arrows += model.a[u][v];
     ++checks;
     if (ect_last_digest(frames) != ect_digest(model, idom, arrows))
       ++fails;
@@ -395,21 +497,24 @@ inline int run_citadel_selffuzz(uint64_t iters, uint64_t seed) noexcept {
     if (!ect_audit_frames(frames, uintlen_t(script.size() + 3), why))
       ++fails;
   }
-  std::printf("citadel self-fuzz: %u checks, %u fails\n", unsigned(checks), unsigned(fails));
+  std::printf("citadel self-fuzz: %u checks, %u fails\n", unsigned(checks),
+              unsigned(fails));
   return int(fails);
 }
 
 } // namespace citadel_detail
 
 inline int run_citadel() noexcept {
-  return citadel_detail::run_citadel_facts() | citadel_detail::run_citadel_selffuzz(260, 0x43495441444531ULL);
+  return citadel_detail::run_citadel_facts() |
+         citadel_detail::run_citadel_selffuzz(260, 0x43495441444531ULL);
 }
 } // namespace mjz::graph_ns::test_ns
 // THE NORMALIZED MAIN : run_{RELATIVE_TO_GRAPH_FILENAME}(argc,argv) -- the
 // cmake wrapper ( the generated tus/<slug>.cpp ) calls this own entry .
 namespace mjz::graph_ns::test_ns {
-inline int run_test_graph_users_tui_idea_comp_agent_e_usage_citadel(int argc,
-                                                                    char **argv) {
+inline int
+run_test_graph_users_tui_idea_comp_agent_e_usage_citadel(int argc,
+                                                         char **argv) {
   (void)argc;
   (void)argv;
   return citadel_detail::run_citadel_facts();

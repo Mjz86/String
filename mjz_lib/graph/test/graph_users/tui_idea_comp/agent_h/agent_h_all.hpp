@@ -35,9 +35,9 @@ SOFTWARE.*/
 //              path passes through over the live one-way track grid .
 #ifndef MJZ_SRC_TUI_IDEA_agent_h_agent_h_all_FILE_
 #define MJZ_SRC_TUI_IDEA_agent_h_agent_h_all_FILE_
+#include "usage_hearsay.hpp"
 #include "usage_peckorder.hpp"
 #include "usage_redtape.hpp"
-#include "usage_hearsay.hpp"
 #include "usage_turnstile.hpp"
 
 #include <cstdio>
@@ -66,22 +66,26 @@ inline int run_agent_h_all() noexcept {
   int failed = 0;
   {
     const int r = run_hearsay();
-    std::printf("agent_h: hearsay ( the court rumor flood ) ... %s\n", r ? "FAIL" : "ok");
+    std::printf("agent_h: hearsay ( the court rumor flood ) ... %s\n",
+                r ? "FAIL" : "ok");
     failed |= r;
   }
   {
     const int r = run_peckorder();
-    std::printf("agent_h: peckorder ( the aviary coop painter ) ... %s\n", r ? "FAIL" : "ok");
+    std::printf("agent_h: peckorder ( the aviary coop painter ) ... %s\n",
+                r ? "FAIL" : "ok");
     failed |= r;
   }
   {
     const int r = run_redtape();
-    std::printf("agent_h: redtape ( the records-office stamp desk ) ... %s\n", r ? "FAIL" : "ok");
+    std::printf("agent_h: redtape ( the records-office stamp desk ) ... %s\n",
+                r ? "FAIL" : "ok");
     failed |= r;
   }
   {
     const int r = run_turnstile();
-    std::printf("agent_h: turnstile ( the night metro choke map ) ... %s\n", r ? "FAIL" : "ok");
+    std::printf("agent_h: turnstile ( the night metro choke map ) ... %s\n",
+                r ? "FAIL" : "ok");
     failed |= r;
   }
   std::printf("agent_h: 4 live consoles ( hearsay , peckorder , redtape , "

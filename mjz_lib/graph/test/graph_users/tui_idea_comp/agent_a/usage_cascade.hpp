@@ -37,14 +37,14 @@ using namespace mjz::graph_ns;
 inline constexpr uintlen_t ca_n = 9;
 inline constexpr uintlen_t ca_cables = 4;
 inline constexpr uintlen_t ca_frame_bytes = uintlen_t(7 + 24 * 81);
-inline constexpr uintlen_t ca_stone[9][2] = {{0, 1}, {1, 2}, {2, 3}, {3, 7},
-                                             {0, 4}, {4, 5}, {5, 6}, {6, 7},
-                                             {7, 8}};
+inline constexpr uintlen_t ca_stone[9][2] = {
+    {0, 1}, {1, 2}, {2, 3}, {3, 7}, {0, 4}, {4, 5}, {5, 6}, {6, 7}, {7, 8}};
 inline constexpr uintlen_t ca_tail[ca_cables] = {2, 5, 6, 3};
 inline constexpr uintlen_t ca_head[ca_cables][4] = {
     {1, 4, 5, 6}, {1, 2, 8, 6}, {2, 3, 7, 8}, {4, 5, 6, 8}};
 
-inline std::vector<std::vector<uintlen_t>> ca_rows(const uintlen_t *off) noexcept {
+inline std::vector<std::vector<uintlen_t>>
+ca_rows(const uintlen_t *off) noexcept {
   std::vector<std::vector<uintlen_t>> rows(ca_n);
   for (uintlen_t e{}; e < 9; ++e)
     rows[size_t(ca_stone[e][0])].push_back(ca_stone[e][1]);
@@ -60,14 +60,21 @@ struct ca_answer_t {
 
 // THE LIVE KERNEL : the fresh topological wave walk ( the lib ) over the
 // live cable graph -- wave_of [ i ] = the wave station i falls ( 0 = jammed )
-inline ca_answer_t ca_sort(const std::vector<std::vector<uintlen_t>> &rows) noexcept {
+inline ca_answer_t
+ca_sort(const std::vector<std::vector<uintlen_t>> &rows) noexcept {
   const auto forest = make_basic_forest<version_t{}>(rows);
   ca_answer_t ans;
   ans.wave_of.assign(ca_n, 0);
   uintlen_t waveno{};
   auto dummy = [](auto &&...) noexcept -> bool { return false; };
-  auto on_entry = [&](uintlen_t i) noexcept -> bool { ans.wave_of[i] = waveno; return false; };
-  auto on_wave = [&](uintlen_t w, std::span<const uintlen_t>) noexcept -> bool { waveno = w; return false; };
+  auto on_entry = [&](uintlen_t i) noexcept -> bool {
+    ans.wave_of[i] = waveno;
+    return false;
+  };
+  auto on_wave = [&](uintlen_t w, std::span<const uintlen_t>) noexcept -> bool {
+    waveno = w;
+    return false;
+  };
   auto [order, waves] =
       calculate_acyclic_graph_topological_sort_events<version_t{}>(
           forest, dummy, dummy, on_entry, dummy, dummy, on_wave, dummy);
@@ -158,7 +165,8 @@ inline void ca_render(const ca_state_t &st, std::string &out) noexcept {
   out.clear();
   out += "\x1b[2J\x1b[H";
   const char pulse[4] = {'|', '/', '-', '\\'};
-  std::string title = std::string("CASCADE -- the mountain relay ") + pulse[st.tick % 4];
+  std::string title =
+      std::string("CASCADE -- the mountain relay ") + pulse[st.tick % 4];
   ca_pad(out, std::string(80, ' ').replace((80 - title.size()) / 2,
                                            title.size(), title));
   ca_pad(out, "");
@@ -169,23 +177,22 @@ inline void ca_render(const ca_state_t &st, std::string &out) noexcept {
   for (uintlen_t c{}; c < ca_cables; ++c)
     cables += std::string(c == st.sel ? "[" : " ") + char('0' + c) + ':' +
               char('0' + ca_tail[c]) + '>' +
-              char('0' + ca_head[c][st.off[c] & 3]) +
-              (c == st.sel ? "]" : " ");
+              char('0' + ca_head[c][st.off[c] & 3]) + (c == st.sel ? "]" : " ");
   ca_pad(out, " cables:" + cables);
   ca_pad(out, " [n] the hand 's cable , t>h = the tail feeds the head");
   std::string nums, fall;
   for (uintlen_t i{}; i < ca_n; ++i) {
     const uintlen_t w = a.wave_of[size_t(i)];
     nums += std::string(" ") + char('0' + i) + " ";
-    fall += std::string(" ") + (w ? (w <= st.beats ? char('0' + w) : '.')
-                                  : '#') + " ";
+    fall += std::string(" ") +
+            (w ? (w <= st.beats ? char('0' + w) : '.') : '#') + " ";
   }
   ca_pad(out, " stations:" + nums);
   ca_pad(out, " their fall:" + fall);
   ca_pad(out, " digits = the wave a station falls , . standing , # jammed");
-  ca_pad(out, " fallen " + std::to_string(unsigned(a.fallen)) + "/9 | the echo "
-              + std::to_string(unsigned(a.waves)) + " waves | beat " +
-              std::to_string(unsigned(st.beats)));
+  ca_pad(out, " fallen " + std::to_string(unsigned(a.fallen)) +
+                  "/9 | the echo " + std::to_string(unsigned(a.waves)) +
+                  " waves | beat " + std::to_string(unsigned(st.beats)));
   ca_pad(out, " the echo law: a station falls the wave after all its feeders");
   ca_pad(out, " fall ; a loop jams everything downstream -- re-point it .");
   ca_pad(out, " the kernel: calculate_acyclic_graph_topological_sort_events");
@@ -255,9 +262,9 @@ inline tui_app_t make_cascade_app() noexcept {
     cascade_detail::ca_render(st, io);
     if (st.quit) {
       const std::string bye = "CASCADE closed -- the mountain rests";
-      io.replace(uintlen_t(7), 80,
-                 std::string(80, ' ').replace((80 - bye.size()) / 2,
-                                              bye.size(), bye));
+      io.replace(
+          uintlen_t(7), 80,
+          std::string(80, ' ').replace((80 - bye.size()) / 2, bye.size(), bye));
       return false;
     }
     return true;
@@ -299,8 +306,8 @@ inline int run_cascade_facts() noexcept {
     const ca_answer_t x = ca_sort(ca_rows(o0));
     ca_fact(a.fallen == 4 && a.waves == 4 && a.wave_of[0] == 1 &&
                 a.wave_of[4] == 2 && a.wave_of[5] == 3 && a.wave_of[6] == 4 &&
-                a.wave_of[1] == 0 && a.order[0] == 0 && a.order[4] ==
-                    uintlen_t(-1) && m.fallen == 9 && m.waves == 6 &&
+                a.wave_of[1] == 0 && a.order[0] == 0 &&
+                a.order[4] == uintlen_t(-1) && m.fallen == 9 && m.waves == 6 &&
                 m.wave_of[8] == 6 && x.fallen == 4 && x.waves == 4,
             "the jammed opening ( only 0 4 5 6 fall ) ; the bare masonry ( "
             "all nine , six waves ) ; the monotone law ( extra cables never"
@@ -350,7 +357,8 @@ inline int run_cascade_facts() noexcept {
     host.run_piped(app_lval0_v, "lq", 30, capture);
     std::string frames;
     mjz::graph_ns::test_ns::tui_app_t app_lval1_v = make_cascade_app();
-    const uintlen_t steps = tui_host_t::run_scripted(app_lval1_v, "lq", 0, frames);
+    const uintlen_t steps =
+        tui_host_t::run_scripted(app_lval1_v, "lq", 0, frames);
     ca_fact(capture.size() >= ca_frame_bytes &&
                 capture.find("CASCADE closed") != std::string::npos &&
                 steps == 1,
@@ -413,7 +421,9 @@ inline int run_cascade() noexcept {
 
 // THE NORMALIZED MAIN : the cmake wrapper 's face over the run entry .
 namespace mjz::graph_ns::test_ns {
-inline int run_test_graph_users_tui_idea_comp_agent_a_usage_cascade(int argc, char **argv) {
+inline int
+run_test_graph_users_tui_idea_comp_agent_a_usage_cascade(int argc,
+                                                         char **argv) {
   (void)argc;
   (void)argv;
   return cascade_detail::run_cascade_facts();

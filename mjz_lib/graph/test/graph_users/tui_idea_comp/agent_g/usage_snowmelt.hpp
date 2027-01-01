@@ -58,15 +58,20 @@ struct sm_state_t {
   }
 };
 // the live CSR : one row per cell , the carved channels in e w s n order .
-inline std::vector<std::vector<uintlen_t>> sm_adj(const sm_state_t &st) noexcept {
+inline std::vector<std::vector<uintlen_t>>
+sm_adj(const sm_state_t &st) noexcept {
   std::vector<std::vector<uintlen_t>> rows(sm_nodes);
   for (uintlen_t r{}; r < sm_rows_n; ++r)
     for (uintlen_t c{}; c < sm_cols_n; ++c) {
       const uintlen_t v = r * sm_cols_n + c;
-      if (c + 1 < sm_cols_n && st.e[r][c]) rows[size_t(v)].push_back(v + 1);
-      if (c && st.w[r][c]) rows[size_t(v)].push_back(v - 1);
-      if (r + 1 < sm_rows_n && st.s[r][c]) rows[size_t(v)].push_back(v + sm_cols_n);
-      if (r && st.n[r][c]) rows[size_t(v)].push_back(v - sm_cols_n);
+      if (c + 1 < sm_cols_n && st.e[r][c])
+        rows[size_t(v)].push_back(v + 1);
+      if (c && st.w[r][c])
+        rows[size_t(v)].push_back(v - 1);
+      if (r + 1 < sm_rows_n && st.s[r][c])
+        rows[size_t(v)].push_back(v + sm_cols_n);
+      if (r && st.n[r][c])
+        rows[size_t(v)].push_back(v - sm_cols_n);
     }
   return rows;
 }
@@ -78,39 +83,62 @@ sm_sort(const sm_state_t &st) noexcept {
   auto r = calculate_acyclic_graph_sequenced_components<version_t{}>(forest);
   return {std::move(r.first), uintlen_t(r.second)};
 }
-inline std::string sm_digest_of(uintlen_t waves, uintlen_t chan, uintlen_t blocked,
-                                uintlen_t streams, uintlen_t tick) noexcept {
-  return "[D] w" + std::to_string(unsigned(waves)) + " c" + std::to_string(unsigned(chan)) +
-         " b" + std::to_string(unsigned(blocked)) + " s" + std::to_string(unsigned(streams)) +
-         " t" + std::to_string(unsigned(tick));
+inline std::string sm_digest_of(uintlen_t waves, uintlen_t chan,
+                                uintlen_t blocked, uintlen_t streams,
+                                uintlen_t tick) noexcept {
+  return "[D] w" + std::to_string(unsigned(waves)) + " c" +
+         std::to_string(unsigned(chan)) + " b" +
+         std::to_string(unsigned(blocked)) + " s" +
+         std::to_string(unsigned(streams)) + " t" +
+         std::to_string(unsigned(tick));
 }
 inline void sm_apply_key(sm_state_t &st, char key) noexcept {
   int dr = 0, dc = 0;
   const uintlen_t r = st.row, c = st.col;
-  if (key == 'h') dc = -1;
-  else if (key == 'l') dc = 1;
-  else if (key == 'k') dr = -1;
-  else if (key == 'j') dr = 1;
-  else if (key == 'w' && r) { st.n[r][c] = !st.n[r][c]; st.msg = "the channel turns"; }
-  else if (key == 'a' && c) { st.w[r][c] = !st.w[r][c]; st.msg = "the channel turns"; }
-  else if (key == 's' && r + 1 < sm_rows_n) { st.s[r][c] = !st.s[r][c]; st.msg = "the channel turns"; }
-  else if (key == 'd' && c + 1 < sm_cols_n) { st.e[r][c] = !st.e[r][c]; st.msg = "the channel turns"; }
-  else if (key == 'w' || key == 'a' || key == 's' || key == 'd')
+  if (key == 'h')
+    dc = -1;
+  else if (key == 'l')
+    dc = 1;
+  else if (key == 'k')
+    dr = -1;
+  else if (key == 'j')
+    dr = 1;
+  else if (key == 'w' && r) {
+    st.n[r][c] = !st.n[r][c];
+    st.msg = "the channel turns";
+  } else if (key == 'a' && c) {
+    st.w[r][c] = !st.w[r][c];
+    st.msg = "the channel turns";
+  } else if (key == 's' && r + 1 < sm_rows_n) {
+    st.s[r][c] = !st.s[r][c];
+    st.msg = "the channel turns";
+  } else if (key == 'd' && c + 1 < sm_cols_n) {
+    st.e[r][c] = !st.e[r][c];
+    st.msg = "the channel turns";
+  } else if (key == 'w' || key == 'a' || key == 's' || key == 'd')
     st.msg = "the melt cannot leave the slope there";
-  else if (key == 'r') st = sm_state_t{};
-  else if (key == 'q') st.quit = true;
-  else st.msg = std::string("the key '") + key + "' is not on the slope";
+  else if (key == 'r')
+    st = sm_state_t{};
+  else if (key == 'q')
+    st.quit = true;
+  else
+    st.msg = std::string("the key '") + key + "' is not on the slope";
   if (dr || dc) {
-    if (unsigned(int(st.row) + dr) >= sm_rows_n || unsigned(int(st.col) + dc) >= sm_cols_n)
+    if (unsigned(int(st.row) + dr) >= sm_rows_n ||
+        unsigned(int(st.col) + dc) >= sm_cols_n)
       st.msg = "the edge of the slope -- the cursor stays";
-    else { st.row = uintlen_t(int(st.row) + dr); st.col = uintlen_t(int(st.col) + dc);
-           st.msg = "the cursor rides on"; }
+    else {
+      st.row = uintlen_t(int(st.row) + dr);
+      st.col = uintlen_t(int(st.col) + dc);
+      st.msg = "the cursor rides on";
+    }
   }
 }
 inline void sm_pad(std::string &out, const std::string &text) noexcept {
   std::string line = text;
   for (char &c : line)
-    if (c < 32 || c > 126) c = '.';
+    if (c < 32 || c > 126)
+      c = '.';
   line.resize(80, ' ');
   out += line;
   out += '\n';
@@ -119,14 +147,16 @@ inline void sm_render(const sm_state_t &st, std::string &out) noexcept {
   out.clear();
   out += "\x1b[2J\x1b[H";
   const std::string title = "SNOWMELT -- the thaw wave bench";
-  sm_pad(out, std::string(80, ' ').replace((80 - title.size()) / 2, title.size(), title));
+  sm_pad(out, std::string(80, ' ').replace((80 - title.size()) / 2,
+                                           title.size(), title));
   sm_pad(out, " keys: hjkl move wasd=channel cursor->neighbour r=reset q=quit");
   const auto sort = sm_sort(st);
   const auto &seq = sort.first;
   const uintlen_t waves = sort.second;
   uintlen_t blocked{}, streams{};
   for (uintlen_t v{}; v < sm_nodes; ++v)
-    blocked += uintlen_t(!seq[size_t(v)]), streams += uintlen_t(seq[size_t(v)] == 1);
+    blocked += uintlen_t(!seq[size_t(v)]),
+        streams += uintlen_t(seq[size_t(v)] == 1);
   for (uintlen_t r{}; r < sm_rows_n; ++r) {
     std::string line = "  ";
     for (uintlen_t c{}; c < sm_cols_n; ++c) {
@@ -154,47 +184,66 @@ inline void sm_render(const sm_state_t &st, std::string &out) noexcept {
   sm_pad(out, " waves " + std::to_string(unsigned(waves)) + " | channels " +
                   std::to_string(unsigned(st.channels())) + " | frozen " +
                   std::to_string(unsigned(blocked)) + " | sources " +
-                  std::to_string(unsigned(streams)) + " | tick " + std::to_string(unsigned(st.tick)));
+                  std::to_string(unsigned(streams)) + " | tick " +
+                  std::to_string(unsigned(st.tick)));
   std::string ord = " order :";
   for (uintlen_t i = sm_nodes; i < 2 * sm_nodes; ++i)
     ord += seq[size_t(i)] < 0 ? std::string(" .")
                               : " " + std::to_string(unsigned(seq[size_t(i)]));
   sm_pad(out, ord);
   sm_pad(out, " note: " + st.msg);
-  sm_pad(out, " the law: wave 1 melts the sources , each wave melts what the last freed");
+  sm_pad(out, " the law: wave 1 melts the sources , each wave melts what the "
+              "last freed");
   if (waves == 5 && st.channels() >= 16 && blocked == 0)
     sm_pad(out, " THE THAW FITS THE WINDOW -- 5 waves over 16 channels");
   sm_pad(out, sm_digest_of(waves, st.channels(), blocked, streams, st.tick));
-  while (out.size() < sm_frame_bytes) sm_pad(out, "");
+  while (out.size() < sm_frame_bytes)
+    sm_pad(out, "");
   out.resize(sm_frame_bytes);
 }
 inline bool sm_audit_frames(const std::string &frames, uintlen_t expect_count,
                             const char *&why) noexcept {
   why = "";
   if (frames.size() % sm_frame_bytes != 0 ||
-      frames.size() / sm_frame_bytes != expect_count) { why = "bad frame count"; return false; }
+      frames.size() / sm_frame_bytes != expect_count) {
+    why = "bad frame count";
+    return false;
+  }
   for (uintlen_t frame = 0; frame < expect_count; ++frame) {
     const std::string one =
         frames.substr(uintlen_t(frame) * sm_frame_bytes, sm_frame_bytes);
-    if (one.compare(0, 7, "\x1b[2J\x1b[H") != 0) { why = "no clear-screen lead"; return false; }
+    if (one.compare(0, 7, "\x1b[2J\x1b[H") != 0) {
+      why = "no clear-screen lead";
+      return false;
+    }
     for (uintlen_t row = 0; row < 24; ++row)
-      if (one[uintlen_t(7) + row * 81 + 80] != '\n') { why = "not 80 columns"; return false; }
+      if (one[uintlen_t(7) + row * 81 + 80] != '\n') {
+        why = "not 80 columns";
+        return false;
+      }
     for (uintlen_t pass = 7; pass < one.size(); ++pass) {
       const uintlen_t byte = uintlen_t(static_cast<unsigned char>(one[pass]));
-      if (byte == 0x1bu || (byte < 0x20u && byte != uintlen_t('\n')))
-        { why = "a stray escape or control byte inside a frame"; return false; }
+      if (byte == 0x1bu || (byte < 0x20u && byte != uintlen_t('\n'))) {
+        why = "a stray escape or control byte inside a frame";
+        return false;
+      }
     }
   }
   return true;
 }
 inline std::string sm_last_digest(const std::string &frames) noexcept {
-  if (frames.size() < sm_frame_bytes) return "";
-  const std::string last = frames.substr(frames.size() - sm_frame_bytes, sm_frame_bytes);
+  if (frames.size() < sm_frame_bytes)
+    return "";
+  const std::string last =
+      frames.substr(frames.size() - sm_frame_bytes, sm_frame_bytes);
   const uintlen_t hit = last.find("[D] ");
-  if (hit == std::string::npos) return "";
+  if (hit == std::string::npos)
+    return "";
   std::string out = last.substr(hit, last.find('\n', hit) - hit);
-  while (!out.empty() && out.back() == ' ') out.pop_back();
-  return out; }
+  while (!out.empty() && out.back() == ' ')
+    out.pop_back();
+  return out;
+}
 inline uint64_t sm_next(uint64_t &state) noexcept {
   state = state * 6364136223846793005ULL + 1442695040888963407ULL;
   uint64_t z = state;
@@ -212,17 +261,26 @@ struct sm_model_t {
     for (uintlen_t r{}; r < 4; ++r)
       for (uintlen_t c{}; c < 5; ++c) {
         const uintlen_t v = r * 5 + c;
-        if (c + 1 < 5 && e[r][c]) nb[v][nn[v]++] = v + 1;
-        if (c && w[r][c]) nb[v][nn[v]++] = v - 1;
-        if (r + 1 < 4 && s[r][c]) nb[v][nn[v]++] = v + 5;
-        if (r && n[r][c]) nb[v][nn[v]++] = v - 5;
+        if (c + 1 < 5 && e[r][c])
+          nb[v][nn[v]++] = v + 1;
+        if (c && w[r][c])
+          nb[v][nn[v]++] = v - 1;
+        if (r + 1 < 4 && s[r][c])
+          nb[v][nn[v]++] = v + 5;
+        if (r && n[r][c])
+          nb[v][nn[v]++] = v - 5;
       }
     for (uintlen_t v{}; v < 20; ++v)
-      for (uintlen_t i{}; i < nn[v]; ++i) indeg[nb[v][i]]++;
-    for (uintlen_t v{}; v < 20; ++v) seq[v] = 0;
+      for (uintlen_t i{}; i < nn[v]; ++i)
+        indeg[nb[v][i]]++;
+    for (uintlen_t v{}; v < 20; ++v)
+      seq[v] = 0;
     uintlen_t q[20], head{};
     for (uintlen_t v{}; v < 20; ++v)
-      if (!indeg[v]) { q[head++] = v; seq[v] = 1; }
+      if (!indeg[v]) {
+        q[head++] = v;
+        seq[v] = 1;
+      }
     uintlen_t tail{};
     waves = head ? 1u : 0u;
     while (tail < head) {
@@ -230,23 +288,37 @@ struct sm_model_t {
       while (tail < nd) {
         const uintlen_t u = q[tail++];
         for (uintlen_t i{}; i < nn[u]; ++i)
-          if (!--indeg[nb[u][i]]) { q[head++] = nb[u][i]; seq[nb[u][i]] = waves + 1; }
+          if (!--indeg[nb[u][i]]) {
+            q[head++] = nb[u][i];
+            seq[nb[u][i]] = waves + 1;
+          }
       }
-      if (tail < head) ++waves;
+      if (tail < head)
+        ++waves;
     }
   }
   void step(char k) noexcept {
     int dr = 0, dc = 0;
-    if (k == 'h') dc = -1;
-    else if (k == 'l') dc = 1;
-    else if (k == 'k') dr = -1;
-    else if (k == 'j') dr = 1;
-    else if (k == 'w' && row) n[row][col] = !n[row][col];
-    else if (k == 'a' && col) w[row][col] = !w[row][col];
-    else if (k == 's' && row + 1 < 4) s[row][col] = !s[row][col];
-    else if (k == 'd' && col + 1 < 5) e[row][col] = !e[row][col];
-    else if (k == 'r') *this = sm_model_t{};
-    if ((dr || dc) && unsigned(int(row) + dr) < 4 && unsigned(int(col) + dc) < 5) {
+    if (k == 'h')
+      dc = -1;
+    else if (k == 'l')
+      dc = 1;
+    else if (k == 'k')
+      dr = -1;
+    else if (k == 'j')
+      dr = 1;
+    else if (k == 'w' && row)
+      n[row][col] = !n[row][col];
+    else if (k == 'a' && col)
+      w[row][col] = !w[row][col];
+    else if (k == 's' && row + 1 < 4)
+      s[row][col] = !s[row][col];
+    else if (k == 'd' && col + 1 < 5)
+      e[row][col] = !e[row][col];
+    else if (k == 'r')
+      *this = sm_model_t{};
+    if ((dr || dc) && unsigned(int(row) + dr) < 4 &&
+        unsigned(int(col) + dc) < 5) {
       row = uintlen_t(int(row) + dr);
       col = uintlen_t(int(col) + dc);
     }
@@ -257,7 +329,8 @@ struct sm_model_t {
     mkahn(seq, waves);
     for (uintlen_t r{}; r < 4; ++r)
       for (uintlen_t c{}; c < 5; ++c)
-        chan += uintlen_t(e[r][c]) + uintlen_t(w[r][c]) + uintlen_t(s[r][c]) + uintlen_t(n[r][c]);
+        chan += uintlen_t(e[r][c]) + uintlen_t(w[r][c]) + uintlen_t(s[r][c]) +
+                uintlen_t(n[r][c]);
     for (uintlen_t v{}; v < 20; ++v) {
       blocked += uintlen_t(!seq[v]);
       streams += uintlen_t(seq[v] == 1);
@@ -271,13 +344,15 @@ inline tui_app_t make_snowmelt_app() noexcept {
   snowmelt_detail::sm_state_t st{};
   tui_app_t app{};
   app.step = [st](std::string &io) mutable {
-    for (char key : io) snowmelt_detail::sm_apply_key(st, key);
+    for (char key : io)
+      snowmelt_detail::sm_apply_key(st, key);
     ++st.tick;
     snowmelt_detail::sm_render(st, io);
     if (st.quit) {
       const std::string bye = "SNOWMELT closed -- the slope rests";
-      io.replace(uintlen_t(7), 80, std::string(80, ' ').replace(
-                                       (80 - bye.size()) / 2, bye.size(), bye));
+      io.replace(
+          uintlen_t(7), 80,
+          std::string(80, ' ').replace((80 - bye.size()) / 2, bye.size(), bye));
       return false;
     }
     return true;
@@ -287,7 +362,8 @@ inline tui_app_t make_snowmelt_app() noexcept {
 namespace snowmelt_detail {
 inline int sm_fact(bool ok, const char *desc, int &total, int &failed) {
   ++total;
-  if (!ok) ++failed;
+  if (!ok)
+    ++failed;
   std::printf("snowmelt: %s ... %s\n", desc, ok ? "PASS" : "FAIL");
   return ok ? 0 : 1;
 }
@@ -298,15 +374,18 @@ inline int run_snowmelt_facts() noexcept {
     tui_app_t app = make_snowmelt_app();
     std::string frames;
     tui_host_t::run_scripted(app, script, settle, frames);
-    const std::string last = frames.substr(frames.size() - sm_frame_bytes, sm_frame_bytes);
+    const std::string last =
+        frames.substr(frames.size() - sm_frame_bytes, sm_frame_bytes);
     sm_fact(sm_last_digest(frames) == want &&
-                (!banner || last.find(banner) != std::string::npos), desc, total,
-            failed);
+                (!banner || last.find(banner) != std::string::npos),
+            desc, total, failed);
   };
   auto topo = [](const std::vector<std::vector<uintlen_t>> &rows) {
     const sm_forest_t forest = make_basic_forest<version_t{}>(rows);
-    auto r = calculate_acyclic_graph_topological_sort_components<version_t{}>(forest);
-    return std::pair<std::vector<uintlen_t>, uintlen_t>(std::move(r.first), uintlen_t(r.second));
+    auto r = calculate_acyclic_graph_topological_sort_components<version_t{}>(
+        forest);
+    return std::pair<std::vector<uintlen_t>, uintlen_t>(std::move(r.first),
+                                                        uintlen_t(r.second));
   };
   {
     const auto chain = topo(std::vector<std::vector<uintlen_t>>{{1}, {2}, {}});
@@ -314,20 +393,23 @@ inline int run_snowmelt_facts() noexcept {
     const auto mix = topo(std::vector<std::vector<uintlen_t>>{{1}, {0}, {}});
     sm_fact(chain.second == 3 && chain.first[0] == 0 && chain.first[1] == 1 &&
                 chain.first[2] == 2 && cyc.second == 0 &&
-                cyc.first[0] == uintlen_t(-1) && cyc.first[1] == uintlen_t(-1) &&
-                mix.second == 1 && mix.first[0] == 2 && mix.first[1] == uintlen_t(-1),
+                cyc.first[0] == uintlen_t(-1) &&
+                cyc.first[1] == uintlen_t(-1) && mix.second == 1 &&
+                mix.first[0] == 2 && mix.first[1] == uintlen_t(-1),
             "the tiny graphs: the chain runs 3 waves ( order 0 1 2 ) , the "
-            "2-cycle freezes ( 0 waves , order -1 -1 ) , the mixed melts the free cell",
+            "2-cycle freezes ( 0 waves , order -1 -1 ) , the mixed melts the "
+            "free cell",
             total, failed);
   }
   {
     const sm_forest_t f = make_basic_forest<version_t{}>(
         std::vector<std::vector<uintlen_t>>{{1, 2}, {3}, {3}, {}});
-    auto d = calculate_acyclic_graph_topological_sort_components<version_t{}>(f);
+    auto d =
+        calculate_acyclic_graph_topological_sort_components<version_t{}>(f);
     auto q = calculate_acyclic_graph_sequenced_components<version_t{}>(f);
     sm_fact(uintlen_t(d.second) == 3 && d.first[0] == 0 && d.first[3] == 3 &&
-                uintlen_t(q.second) == 3 && q.first[0] == 1 && q.first[1] == 2 &&
-                q.first[2] == 2 && q.first[3] == 3,
+                uintlen_t(q.second) == 3 && q.first[0] == 1 &&
+                q.first[1] == 2 && q.first[2] == 2 && q.first[3] == 3,
             "the diamond: order 0 1 2 3 over 3 waves , the sequenced kernel "
             "numbers the waves 1 2 2 3",
             total, failed);
@@ -340,8 +422,8 @@ inline int run_snowmelt_facts() noexcept {
       "one row chained: 5 waves already , but only 4 channels -- not the win");
   pin("dla", 0, "[D] w1 c2 b2 s18 t3", nullptr,
       "dla: the two-way channel is a cycle -- 2 cells frozen at wave 0");
-  pin("dldldldjhhhhdldldldjhhhhdldldldjhhhhdldldld", 0,
-      "[D] w5 c16 b0 s4 t43", "THE THAW FITS THE WINDOW",
+  pin("dldldldjhhhhdldldldjhhhhdldldldjhhhhdldldld", 0, "[D] w5 c16 b0 s4 t43",
+      "THE THAW FITS THE WINDOW",
       "the 43-key win script: four row chains , 5 waves , 16 channels");
   pin("dldr", 0, "[D] w1 c0 b0 s20 t1", nullptr,
       "'r' restores the bare slope ( the reset lands the tick back at 1 )");
@@ -392,12 +474,16 @@ inline int run_snowmelt_selffuzz(uint64_t iters, uint64_t seed) noexcept {
     tui_app_t app = make_snowmelt_app();
     std::string frames;
     tui_host_t::run_scripted(app, script, 3, frames);
-    for (char k : script) model.step(k);
-    for (uintlen_t i{}; i < 3; ++i) model.step(0);
+    for (char k : script)
+      model.step(k);
+    for (uintlen_t i{}; i < 3; ++i)
+      model.step(0);
     const char *why = "";
     checks += 2;
-    if (sm_last_digest(frames) != model.digest()) ++fails;
-    if (!sm_audit_frames(frames, uintlen_t(script.size() + 3), why)) ++fails;
+    if (sm_last_digest(frames) != model.digest())
+      ++fails;
+    if (!sm_audit_frames(frames, uintlen_t(script.size() + 3), why))
+      ++fails;
   }
   std::printf("snowmelt self-fuzz: %u checks, %u fails\n", unsigned(checks),
               unsigned(fails));
@@ -411,7 +497,9 @@ inline int run_snowmelt() noexcept {
 } // namespace mjz::graph_ns::test_ns
 // THE NORMALIZED MAIN : run_{RELATIVE_TO_GRAPH_FILENAME}(argc,argv) .
 namespace mjz::graph_ns::test_ns {
-inline int run_test_graph_users_tui_idea_comp_agent_g_usage_snowmelt(int argc, char **argv) {
+inline int
+run_test_graph_users_tui_idea_comp_agent_g_usage_snowmelt(int argc,
+                                                          char **argv) {
   (void)argc;
   (void)argv;
   return snowmelt_detail::run_snowmelt_facts();

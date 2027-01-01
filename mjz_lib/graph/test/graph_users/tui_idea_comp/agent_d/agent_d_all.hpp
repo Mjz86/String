@@ -62,27 +62,32 @@ inline int run_agent_d_all() noexcept {
   int failed = 0;
   {
     const int r = run_cistern();
-    std::printf("agent_d: cistern ( the weir works ) ... %s\n", r ? "FAIL" : "ok");
+    std::printf("agent_d: cistern ( the weir works ) ... %s\n",
+                r ? "FAIL" : "ok");
     failed |= r;
   }
   {
     const int r = run_pigment();
-    std::printf("agent_d: pigment ( the guild palette ) ... %s\n", r ? "FAIL" : "ok");
+    std::printf("agent_d: pigment ( the guild palette ) ... %s\n",
+                r ? "FAIL" : "ok");
     failed |= r;
   }
   {
     const int r = run_gatekeep();
-    std::printf("agent_d: gatekeep ( the vault survey ) ... %s\n", r ? "FAIL" : "ok");
+    std::printf("agent_d: gatekeep ( the vault survey ) ... %s\n",
+                r ? "FAIL" : "ok");
     failed |= r;
   }
   {
     const int r = run_beacon();
-    std::printf("agent_d: beacon ( the fog relay ) ... %s\n", r ? "FAIL" : "ok");
+    std::printf("agent_d: beacon ( the fog relay ) ... %s\n",
+                r ? "FAIL" : "ok");
     failed |= r;
   }
-  std::printf("agent_d: 4 idea consoles ( cistern , pigment , gatekeep , beacon )"
-              " , %s\n",
-              failed ? "FAILED" : "all green");
+  std::printf(
+      "agent_d: 4 idea consoles ( cistern , pigment , gatekeep , beacon )"
+      " , %s\n",
+      failed ? "FAILED" : "all green");
   return failed;
 }
 

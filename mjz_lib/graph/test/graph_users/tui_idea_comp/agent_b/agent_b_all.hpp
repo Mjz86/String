@@ -67,17 +67,20 @@ inline int run_agent_b_all() noexcept {
   }
   {
     const int r = run_kilnorder();
-    std::printf("agent_b: kilnorder ( the load order ) ... %s\n", r ? "FAIL" : "ok");
+    std::printf("agent_b: kilnorder ( the load order ) ... %s\n",
+                r ? "FAIL" : "ok");
     failed |= r;
   }
   {
     const int r = run_sparkfall();
-    std::printf("agent_b: sparkfall ( the spark crawl ) ... %s\n", r ? "FAIL" : "ok");
+    std::printf("agent_b: sparkfall ( the spark crawl ) ... %s\n",
+                r ? "FAIL" : "ok");
     failed |= r;
   }
   {
     const int r = run_gatehold();
-    std::printf("agent_b: gatehold ( the keep of gates ) ... %s\n", r ? "FAIL" : "ok");
+    std::printf("agent_b: gatehold ( the keep of gates ) ... %s\n",
+                r ? "FAIL" : "ok");
     failed |= r;
   }
   std::printf("agent_b: 4 idea consoles ( dyeveil , kilnorder , sparkfall , "

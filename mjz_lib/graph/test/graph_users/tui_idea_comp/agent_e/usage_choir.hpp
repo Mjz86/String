@@ -49,14 +49,17 @@ inline char ech_id(uintlen_t i) noexcept {
   return char(i < 10 ? '0' + int(i) : 'A' + int(i) - 10);
 }
 inline std::vector<uintlen_t> ech_order(uintlen_t mode) noexcept {
-  return std::vector<uintlen_t>(ech_orders[mode & 3], ech_orders[mode & 3] + 12);
+  return std::vector<uintlen_t>(ech_orders[mode & 3],
+                                ech_orders[mode & 3] + 12);
 }
 // THE LIVE KERNEL : the fresh greedy coloring over the live quarrels .
-inline auto ech_price(const uint8_t q[ech_nodes][ech_nodes], uintlen_t mode) noexcept {
+inline auto ech_price(const uint8_t q[ech_nodes][ech_nodes],
+                      uintlen_t mode) noexcept {
   std::vector<std::vector<uintlen_t>> rows(ech_nodes);
   for (uintlen_t u{}; u < ech_nodes; ++u)
     for (uintlen_t v{}; v < ech_nodes; ++v)
-      if (q[u][v]) rows[u].push_back(v);
+      if (q[u][v])
+        rows[u].push_back(v);
   return color_graph_greedy_by_order<version_t{}>(
       make_basic_forest<version_t{}>(rows), ech_order(mode));
 }
@@ -69,7 +72,8 @@ struct ech_state_t {
 };
 inline void ech_load(ech_state_t &st) noexcept {
   for (auto &row : st.q) // the whole quarrel board wipes clean
-    for (auto &e : row) e = 0;
+    for (auto &e : row)
+      e = 0;
   st.cursor = 0, st.partner = 2, st.mode = 0, st.tick = 0;
   st.quit = false;
   st.msg = "settle one quarrel and the loft sings in two stands";
@@ -85,12 +89,29 @@ inline void ech_apply_key(ech_state_t &st, char key) noexcept {
   uintlen_t *who = nullptr;
   uintlen_t delta{};
   switch (key) {
-  case 'h': case 'a': who = &st.cursor; delta = 11; break;
-  case 'l': case 'd': who = &st.cursor; delta = 1; break;
-  case 'j': who = &st.partner; delta = 1; break;
-  case 'k': who = &st.partner; delta = 11; break;
+  case 'h':
+  case 'a':
+    who = &st.cursor;
+    delta = 11;
+    break;
+  case 'l':
+  case 'd':
+    who = &st.cursor;
+    delta = 1;
+    break;
+  case 'j':
+    who = &st.partner;
+    delta = 1;
+    break;
+  case 'k':
+    who = &st.partner;
+    delta = 11;
+    break;
   case 't': {
-    if (st.cursor == st.partner) { st.msg = "a singer never quarrels with himself"; return; }
+    if (st.cursor == st.partner) {
+      st.msg = "a singer never quarrels with himself";
+      return;
+    }
     const uintlen_t a = st.cursor, b = st.partner;
     st.q[a][b] = st.q[b][a] = uint8_t(!st.q[a][b]);
     st.msg = std::string("the quarrel ") + ech_id(a) + "*" + ech_id(b) +
@@ -101,20 +122,30 @@ inline void ech_apply_key(ech_state_t &st, char key) noexcept {
     st.mode = (st.mode + 1) % 4;
     st.msg = std::string("the threading order is ") + ech_modes[st.mode];
     return;
-  case 'r': ech_load(st); return;
-  case 'q': st.quit = true; return;
-  default: st.msg = std::string("the key '") + key + "' is off the loft -- hl jk t o r q"; return;
+  case 'r':
+    ech_load(st);
+    return;
+  case 'q':
+    st.quit = true;
+    return;
+  default:
+    st.msg =
+        std::string("the key '") + key + "' is off the loft -- hl jk t o r q";
+    return;
   }
   *who = (*who + delta) % 12;
   st.msg = std::string(who == &st.cursor ? "the cursor rests on singer "
-                                         : "the partner points at singer ") + ech_id(*who);
+                                         : "the partner points at singer ") +
+           ech_id(*who);
 }
 
 inline void ech_pad(std::string &out, const std::string &text) noexcept {
   std::string line = text;
   for (char &c : line)
-    if (c < 32 || c > 126) c = '.';
-  if (line.size() > 80) line.resize(80);
+    if (c < 32 || c > 126)
+      c = '.';
+  if (line.size() > 80)
+    line.resize(80);
   line.append(80 - line.size(), ' ');
   out += line;
   out += '\n';
@@ -123,8 +154,8 @@ inline void ech_pad(std::string &out, const std::string &text) noexcept {
 inline std::string ech_digest(const ech_state_t &st, const uintlen_t *colors,
                               uintlen_t count, uintlen_t pairs) noexcept {
   std::string d = std::string("[D] c") + ech_id(st.cursor) + " p" +
-                  ech_id(st.partner) + " m" + char('0' + int(st.mode)) +
-                  " q" + std::to_string(unsigned(pairs)) + " s" +
+                  ech_id(st.partner) + " m" + char('0' + int(st.mode)) + " q" +
+                  std::to_string(unsigned(pairs)) + " s" +
                   std::to_string(unsigned(count)) + " f";
   for (uintlen_t i{}; i < ech_nodes; ++i)
     d += char('a' + int(colors[i]));
@@ -134,13 +165,17 @@ inline std::string ech_digest(const ech_state_t &st, const uintlen_t *colors,
 inline void ech_render(const ech_state_t &st, std::string &out) noexcept {
   out.clear();
   out += "\x1b[2J\x1b[H";
-  const std::string title = std::string("CHOIR -- the quarrelsome loft ( ") + ech_modes[st.mode] + " )";
-  ech_pad(out, std::string(80, ' ').replace((80 - title.size()) / 2, title.size(), title));
-  ech_pad(out, " keys: h/l cursor j/k partner t=quarrel o=order r=reset q=quit");
+  const std::string title = std::string("CHOIR -- the quarrelsome loft ( ") +
+                            ech_modes[st.mode] + " )";
+  ech_pad(out, std::string(80, ' ').replace((80 - title.size()) / 2,
+                                            title.size(), title));
+  ech_pad(out,
+          " keys: h/l cursor j/k partner t=quarrel o=order r=reset q=quit");
   const auto [colors, count] = ech_price(st.q, st.mode);
   uintlen_t pairs{};
   for (uintlen_t u{}; u < ech_nodes; ++u)
-    for (uintlen_t v = u + 1; v < ech_nodes; ++v) pairs += st.q[u][v];
+    for (uintlen_t v = u + 1; v < ech_nodes; ++v)
+      pairs += st.q[u][v];
   for (uintlen_t row{}; row < 2; ++row) { // the two stands of six singers
     std::string line = row ? " low " : " top ";
     for (uintlen_t c{}; c < 6; ++c) {
@@ -153,12 +188,14 @@ inline void ech_render(const ech_state_t &st, std::string &out) noexcept {
     ech_pad(out, line);
   }
   ech_pad(out, " * marks the cursor 's quarrels ; the letter is the section .");
-  ech_pad(out, " CHOIR hud: sections " + std::to_string(unsigned(count)) + " | quarrels " +
-                   std::to_string(unsigned(pairs)) + " | order " + ech_modes[st.mode] +
+  ech_pad(out, " CHOIR hud: sections " + std::to_string(unsigned(count)) +
+                   " | quarrels " + std::to_string(unsigned(pairs)) +
+                   " | order " + ech_modes[st.mode] +
                    " | kernel color_graph_greedy_by_order");
-  ech_pad(out, count <= 2 ? " THE LOFT SINGS IN TWO STANDS -- two sections carry it"
-                          : " the choirmaster wants two stands -- now " +
-                                std::to_string(unsigned(count)) + " sections");
+  ech_pad(out, count <= 2
+                   ? " THE LOFT SINGS IN TWO STANDS -- two sections carry it"
+                   : " the choirmaster wants two stands -- now " +
+                         std::to_string(unsigned(count)) + " sections");
   ech_pad(out, " note: " + st.msg);
   ech_pad(out, ech_digest(st, colors.data(), count, pairs));
   while (out.size() < ech_frame_bytes)
@@ -166,9 +203,11 @@ inline void ech_render(const ech_state_t &st, std::string &out) noexcept {
   out.resize(ech_frame_bytes);
 }
 
-inline bool ech_audit_frames(const std::string &frames, uintlen_t expect, const char *&why) noexcept {
+inline bool ech_audit_frames(const std::string &frames, uintlen_t expect,
+                             const char *&why) noexcept {
   why = "";
-  if (frames.size() % ech_frame_bytes != 0 || frames.size() / ech_frame_bytes != expect) {
+  if (frames.size() % ech_frame_bytes != 0 ||
+      frames.size() / ech_frame_bytes != expect) {
     why = "the stream is not the expected whole 24x80 frames";
     return false;
   }
@@ -179,11 +218,18 @@ inline bool ech_audit_frames(const std::string &frames, uintlen_t expect, const 
       return false;
     }
     for (uintlen_t i = 7; i < ech_frame_bytes; ++i) {
-      const uintlen_t b = uintlen_t(static_cast<unsigned char>(frames[base + i]));
-      if (b == 0x1bu || (b < 0x20u && b != uintlen_t('\n'))) { why = "a stray escape or control byte"; return false; }
+      const uintlen_t b =
+          uintlen_t(static_cast<unsigned char>(frames[base + i]));
+      if (b == 0x1bu || (b < 0x20u && b != uintlen_t('\n'))) {
+        why = "a stray escape or control byte";
+        return false;
+      }
     }
     for (uintlen_t r{}; r < 24; ++r)
-      if (frames[base + 7 + r * 81 + 80] != '\n') { why = "a line is not 80 columns"; return false; }
+      if (frames[base + 7 + r * 81 + 80] != '\n') {
+        why = "a line is not 80 columns";
+        return false;
+      }
   }
   return true;
 }
@@ -196,7 +242,8 @@ inline std::string ech_last_digest(const std::string &frames) noexcept {
   if (hit == std::string::npos)
     return "";
   std::string out = last.substr(hit, last.find('\n', hit) - hit);
-  while (!out.empty() && out.back() == ' ') out.pop_back();
+  while (!out.empty() && out.back() == ' ')
+    out.pop_back();
   return out;
 }
 
@@ -251,7 +298,8 @@ inline int run_choir_facts() noexcept {
     uint8_t z[ech_nodes][ech_nodes]{};
     const auto [c0, n0] = ech_price(z, 0);
     bool ok = n0 == 1;
-    for (uintlen_t i{}; i < ech_nodes; ++i) ok = ok && c0[i] == 0;
+    for (uintlen_t i{}; i < ech_nodes; ++i)
+      ok = ok && c0[i] == 0;
     for (uintlen_t u{}; u < 4; ++u)
       for (uintlen_t v{}; v < 4; ++v)
         if (u != v)
@@ -270,29 +318,38 @@ inline int run_choir_facts() noexcept {
     std::vector<std::vector<uintlen_t>> rows(8);
     for (uintlen_t i{}; i < 4; ++i)
       for (uintlen_t j{}; j < 4; ++j)
-        if (i != j) { rows[i].push_back(j + 4); rows[j + 4].push_back(i); }
+        if (i != j) {
+          rows[i].push_back(j + 4);
+          rows[j + 4].push_back(i);
+        }
     const auto forest = make_basic_forest<version_t{}>(rows);
-    const uintlen_t nat[8] = {0, 1, 2, 3, 4, 5, 6, 7}, wev[8] = {4, 0, 5, 1, 6, 2, 7, 3};
+    const uintlen_t nat[8] = {0, 1, 2, 3, 4, 5, 6, 7},
+                    wev[8] = {4, 0, 5, 1, 6, 2, 7, 3};
     const auto cn = color_graph_greedy_by_order<version_t{}>(
         forest, std::vector<uintlen_t>(nat, nat + 8));
     const auto cw = color_graph_greedy_by_order<version_t{}>(
         forest, std::vector<uintlen_t>(wev, wev + 8));
     ech_fact(cn.second == 2 && cw.second == 4,
-             "the crown law : rank threads 2 stands , the weave 4", total, failed);
+             "the crown law : rank threads 2 stands , the weave 4", total,
+             failed);
   }
   {
-    ech_fact(ech_last_digest(ech_play("", 1)) == "[D] c0 p2 m0 q9 s3 fabcaaababcaa t1",
-             "the opening loft : 9 quarrels , 3 stands under rank", total, failed);
+    ech_fact(ech_last_digest(ech_play("", 1)) ==
+                 "[D] c0 p2 m0 q9 s3 fabcaaababcaa t1",
+             "the opening loft : 9 quarrels , 3 stands under rank", total,
+             failed);
   }
   {
     const std::string f = ech_play("t", 0);
     ech_fact(ech_last_digest(f) == "[D] c0 p2 m0 q8 s2 fababaababaaa t1",
-             "one settled quarrel and the loft sings in two stands", total, failed);
+             "one settled quarrel and the loft sings in two stands", total,
+             failed);
     ech_fact(f.find("CHOIR hud: sections 2") != std::string::npos,
              "the settled loft carries the two-stand hud", total, failed);
   }
   {
-    ech_fact(ech_last_digest(ech_play("ooo", 0)) == "[D] c0 p2 m3 q9 s3 facbaaabcabaa t3",
+    ech_fact(ech_last_digest(ech_play("ooo", 0)) ==
+                 "[D] c0 p2 m3 q9 s3 facbaaabcabaa t3",
              "the spread order re-prices the same quarrels", total, failed);
   }
   {
@@ -302,7 +359,8 @@ inline int run_choir_facts() noexcept {
     tui_host_t::run_scripted(b, "togo", 2, fb);
     const char *why = "";
     ech_fact(fa == fb && ech_audit_frames(fa, 6, why),
-             "the same script twice renders byte-identical clean frames", total, failed);
+             "the same script twice renders byte-identical clean frames", total,
+             failed);
   }
   {
     tui_app_t a = make_choir_app(), b = make_choir_app(), c = make_choir_app();
@@ -312,7 +370,8 @@ inline int run_choir_facts() noexcept {
     tui_host_t::run_scripted(c, "o", 2, fc);
     const char *why = "";
     ech_fact(ech_audit_frames(fa, 12, why) && fa != fb && fb != fc && fc != fa,
-             "THE FRAME AUDIT : the 10-key play is clean , scripts differ", total, failed);
+             "THE FRAME AUDIT : the 10-key play is clean , scripts differ",
+             total, failed);
   }
   {
     tui_host_t host;
@@ -322,8 +381,9 @@ inline int run_choir_facts() noexcept {
     tui_app_t app2 = make_choir_app();
     std::string f2;
     const uintlen_t steps = tui_host_t::run_scripted(app2, "tq", 0, f2);
-    ech_fact(cap.size() >= ech_frame_bytes && cap.find("CHOIR closed") != std::string::npos &&
-                 steps == 1, "the piped goodbye and the quit step count", total, failed);
+    ech_fact(cap.size() >= ech_frame_bytes &&
+                 cap.find("CHOIR closed") != std::string::npos && steps == 1,
+             "the piped goodbye and the quit step count", total, failed);
   }
   {
     tui_app_t app = make_choir_app();
@@ -375,12 +435,17 @@ inline int run_choir_selffuzz(uint64_t iters, uint64_t seed) noexcept {
     tui_app_t app = make_choir_app();
     std::string frames;
     tui_host_t::run_scripted(app, script, 3, frames);
-    for (char k : script) { ech_apply_key(model, k); ++model.tick; }
-    for (uintlen_t i{}; i < 3; ++i) ++model.tick;
+    for (char k : script) {
+      ech_apply_key(model, k);
+      ++model.tick;
+    }
+    for (uintlen_t i{}; i < 3; ++i)
+      ++model.tick;
     uintlen_t out[ech_nodes], pp{};
     const uintlen_t ocnt = ech_oracle(model.q, model.mode, out);
     for (uintlen_t u{}; u < ech_nodes; ++u)
-      for (uintlen_t v = u + 1; v < ech_nodes; ++v) pp += model.q[u][v];
+      for (uintlen_t v = u + 1; v < ech_nodes; ++v)
+        pp += model.q[u][v];
     ++checks;
     if (ech_last_digest(frames) != ech_digest(model, out, ocnt, pp))
       ++fails;
@@ -389,7 +454,8 @@ inline int run_choir_selffuzz(uint64_t iters, uint64_t seed) noexcept {
     if (!ech_audit_frames(frames, uintlen_t(script.size() + 3), why))
       ++fails;
   }
-  std::printf("choir self-fuzz: %u checks, %u fails\n", unsigned(checks), unsigned(fails));
+  std::printf("choir self-fuzz: %u checks, %u fails\n", unsigned(checks),
+              unsigned(fails));
   return int(fails);
 }
 

@@ -39,8 +39,8 @@ inline constexpr uintlen_t wk_n = 10;
 inline constexpr uintlen_t wk_frame_bytes = uintlen_t(7 + 24 * 81);
 inline constexpr uintlen_t wk_stone[8][2] = {{0, 1}, {1, 2}, {2, 3}, {3, 4},
                                              {1, 5}, {5, 9}, {0, 6}, {6, 7}};
-inline constexpr uintlen_t wk_gate[6][2] = {
-    {4, 9}, {8, 9}, {2, 5}, {7, 5}, {7, 8}, {3, 7}};
+inline constexpr uintlen_t wk_gate[6][2] = {{4, 9}, {8, 9}, {2, 5},
+                                            {7, 5}, {7, 8}, {3, 7}};
 
 inline std::vector<std::vector<uintlen_t>> wk_rows(uintlen_t mask) noexcept {
   std::vector<std::vector<uintlen_t>> rows(wk_n);
@@ -83,7 +83,9 @@ struct wk_state_t {
   bool quit{false};
   std::string msg{"the vault has three doors -- the ward must hold them"};
   std::vector<uintlen_t> idoms() const noexcept { return wk_price(mask); }
-  bool safe() const noexcept { return wk_chain(idoms()).find('5') != std::string::npos; }
+  bool safe() const noexcept {
+    return wk_chain(idoms()).find('5') != std::string::npos;
+  }
   bool beacon() const noexcept { return idoms()[8] != uintlen_t(-1); }
   char outcome() const noexcept { return safe() && beacon() ? 'W' : 'p'; }
 };
@@ -97,13 +99,15 @@ inline void wk_apply_key(wk_state_t &st, char key) noexcept {
     return;
   }
   switch (key) {
-  case 'h': case 'l':
+  case 'h':
+  case 'l':
     st.sel = (st.sel + (key == 'h' ? 5 : 1)) % 6;
     st.msg = "the hand walks the gate row";
     return;
   case 'x':
     st.mask ^= uintlen_t(1) << st.sel;
-    st.msg = st.mask >> st.sel & 1 ? "the portcullis stands open" : "drops shut";
+    st.msg =
+        st.mask >> st.sel & 1 ? "the portcullis stands open" : "drops shut";
     return;
   case 'r':
     wk_load(st);
@@ -148,7 +152,8 @@ inline void wk_render(const wk_state_t &st, std::string &out) noexcept {
   out.clear();
   out += "\x1b[2J\x1b[H";
   const char pulse[4] = {'|', '/', '-', '\\'};
-  std::string title = std::string("WARDKEEP -- the ward of the baily ") + pulse[st.tick % 4];
+  std::string title =
+      std::string("WARDKEEP -- the ward of the baily ") + pulse[st.tick % 4];
   wk_pad(out, std::string(80, ' ').replace((80 - title.size()) / 2,
                                            title.size(), title));
   wk_pad(out, "");
@@ -170,7 +175,11 @@ inline void wk_render(const wk_state_t &st, std::string &out) noexcept {
     if (ch == '.' && chain.find(char('0' + i)) != std::string::npos)
       ch = '*';
     halls += std::string(" ") +
-             (i == 0 ? 'A' : i == 5 ? 'W' : i == 8 ? 'B' : i == 9 ? 'T' : ch) +
+             (i == 0   ? 'A'
+              : i == 5 ? 'W'
+              : i == 8 ? 'B'
+              : i == 9 ? 'T'
+                       : ch) +
              " ";
     lit += idom[size_t(i)] != uintlen_t(-1);
   }
@@ -180,11 +189,11 @@ inline void wk_render(const wk_state_t &st, std::string &out) noexcept {
   wk_pad(out, " A barbican W the ward B beacon T treasury * on the chain , d"
               " dark");
   wk_pad(out, " the vault 's chain: " + chain + " ( the moat " +
-              std::to_string(unsigned(chain.size())) + " halls deep )");
+                  std::to_string(unsigned(chain.size())) + " halls deep )");
   wk_pad(out, " lit halls " + std::to_string(unsigned(lit)) + "/10 | dark " +
-              std::to_string(unsigned(wk_n - lit)) + " | gates open " +
-              std::to_string(unsigned(open)) + " | watch " +
-              std::to_string(unsigned(st.watch)));
+                  std::to_string(unsigned(wk_n - lit)) + " | gates open " +
+                  std::to_string(unsigned(open)) + " | watch " +
+                  std::to_string(unsigned(st.watch)));
   wk_pad(out, " the ward law: the ward guards the vault iff every path to the");
   wk_pad(out, " treasury passes hall 5 , and the beacon 8 must stay lit .");
   wk_pad(out, " the kernel: calculate_dominators_from_entry");
@@ -253,9 +262,9 @@ inline tui_app_t make_wardkeep_app() noexcept {
     wardkeep_detail::wk_render(st, io);
     if (st.quit) {
       const std::string bye = "WARDKEEP closed -- the ward rests";
-      io.replace(uintlen_t(7), 80,
-                 std::string(80, ' ').replace((80 - bye.size()) / 2,
-                                              bye.size(), bye));
+      io.replace(
+          uintlen_t(7), 80,
+          std::string(80, ' ').replace((80 - bye.size()) / 2, bye.size(), bye));
       return false;
     }
     return true;
@@ -289,8 +298,8 @@ inline int run_wardkeep_facts() noexcept {
   { // the census + the pinned dominators ( hand-known kernel answers )
     const auto forest = make_basic_forest<version_t{}>(wk_rows(0x3Fu));
     wk_fact(forest.node_count() == wk_n && forest.edge_count() == 14 &&
-                wk_price(0x3Fu) == std::vector<uintlen_t>{0, 0, 1, 2, 3, 0,
-                                                          0, 0, 7, 0} &&
+                wk_price(0x3Fu) ==
+                    std::vector<uintlen_t>{0, 0, 1, 2, 3, 0, 0, 0, 7, 0} &&
                 wk_chain(wk_price(0x3Fu)) == "90",
             "the census + the open keep 's idoms: 0 0 1 2 3 0 0 0 7 0"
             " ( the vault hangs straight off the barbican )",
@@ -346,7 +355,8 @@ inline int run_wardkeep_facts() noexcept {
     host.run_piped(app_lval0_v, "lq", 30, capture);
     std::string frames;
     mjz::graph_ns::test_ns::tui_app_t app_lval1_v = make_wardkeep_app();
-    const uintlen_t steps = tui_host_t::run_scripted(app_lval1_v, "lq", 0, frames);
+    const uintlen_t steps =
+        tui_host_t::run_scripted(app_lval1_v, "lq", 0, frames);
     wk_fact(capture.size() >= wk_frame_bytes &&
                 capture.find("WARDKEEP closed") != std::string::npos &&
                 steps == 1,
@@ -388,8 +398,8 @@ inline int run_wardkeep_selffuzz(uint64_t iters, uint64_t seed) noexcept {
               chain[chain.size() - 1] == '0';
     for (char c : chain)
       ok = ok && c >= '0' && c <= '9';
-    ok = ok && !(dig[dig.size() - 1] == 'W' &&
-                 chain.find('5') == std::string::npos);
+    ok = ok &&
+         !(dig[dig.size() - 1] == 'W' && chain.find('5') == std::string::npos);
     if (!ok)
       ++fails;
     ++checks; // determinism : the same script replays byte-identical
@@ -412,7 +422,9 @@ inline int run_wardkeep() noexcept {
 
 // THE NORMALIZED MAIN : the cmake wrapper 's face over the run entry .
 namespace mjz::graph_ns::test_ns {
-inline int run_test_graph_users_tui_idea_comp_agent_a_usage_wardkeep(int argc, char **argv) {
+inline int
+run_test_graph_users_tui_idea_comp_agent_a_usage_wardkeep(int argc,
+                                                          char **argv) {
   (void)argc;
   (void)argv;
   return wardkeep_detail::run_wardkeep_facts();

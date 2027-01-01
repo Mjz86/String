@@ -46,8 +46,8 @@ using namespace mjz::graph_ns;
 inline constexpr uintlen_t bq_nobles = 9;
 inline constexpr uintlen_t bq_frame_bytes = uintlen_t(7 + 24 * 81);
 inline constexpr const char *bq_names[bq_nobles] = {
-    "Adric", "Bree", "Cedric", "Doreen", "Edric", "Fiona", "Gareth",
-    "Hilda", "the heir Ivo"};
+    "Adric", "Bree",   "Cedric", "Doreen",      "Edric",
+    "Fiona", "Gareth", "Hilda",  "the heir Ivo"};
 
 // the feud web as symmetric CSR rows : evens are the a-family , odds the
 // b-family ; a_i feuds b_j for i != j ; the heir ( 8 ) feuds with all .
@@ -104,7 +104,8 @@ inline void bq_apply_key(bq_state_t &st, char key) noexcept {
     st.msg = std::string("the herald's finger rests on ") +
              bq_names[st.order[st.cursor]];
     return;
-  case ',': case '<':
+  case ',':
+  case '<':
     if (!st.cursor) {
       st.msg = "the picked noble already stands at the head of the line";
       return;
@@ -112,10 +113,11 @@ inline void bq_apply_key(bq_state_t &st, char key) noexcept {
     std::swap(st.order[st.cursor], st.order[st.cursor - 1]);
     --st.cursor;
     ++st.shifts;
-    st.msg = std::string(bq_names[st.order[st.cursor]]) +
-             " steps one place ahead";
+    st.msg =
+        std::string(bq_names[st.order[st.cursor]]) + " steps one place ahead";
     return;
-  case '.': case '>':
+  case '.':
+  case '>':
     if (st.cursor + 1 == bq_nobles) {
       st.msg = "the picked noble already stands at the tail of the line";
       return;
@@ -123,21 +125,24 @@ inline void bq_apply_key(bq_state_t &st, char key) noexcept {
     std::swap(st.order[st.cursor], st.order[st.cursor + 1]);
     ++st.cursor;
     ++st.shifts;
-    st.msg = std::string(bq_names[st.order[st.cursor]]) +
-             " steps one place back";
+    st.msg =
+        std::string(bq_names[st.order[st.cursor]]) + " steps one place back";
     return;
   case 'g':
     st.pane = !st.pane;
     st.msg = st.pane ? "the feud pane is up ( the fixed web )"
                      : "the feud pane is down";
     return;
-  case 'r': bq_load(st); return;
-  case 'q': st.quit = true; return;
+  case 'r':
+    bq_load(st);
+    return;
+  case 'q':
+    st.quit = true;
+    return;
   default:
-    st.msg = (key == ' ')
-                 ? "the hall holds its breath"
-                 : std::string("the key '") + key +
-                       "' is not in the hall -- try h l , . g r q";
+    st.msg = (key == ' ') ? "the hall holds its breath"
+                          : std::string("the key '") + key +
+                                "' is not in the hall -- try h l , . g r q";
     return;
   }
 }
@@ -155,9 +160,15 @@ inline void bq_pad(std::string &out, const std::string &text) noexcept {
 inline std::string bq_digest_of(uintlen_t s, uintlen_t k, uintlen_t sh,
                                 const std::string &cols, char o) noexcept {
   std::string x = "[D] s";
-  x += std::to_string(unsigned(s)); x += " K"; x += std::to_string(unsigned(k));
-  x += " S"; x += std::to_string(unsigned(sh)); x += " c"; x += cols;
-  x += " o"; x += o;
+  x += std::to_string(unsigned(s));
+  x += " K";
+  x += std::to_string(unsigned(k));
+  x += " S";
+  x += std::to_string(unsigned(sh));
+  x += " c";
+  x += cols;
+  x += " o";
+  x += o;
   return x;
 }
 inline std::string bq_digest(const bq_state_t &st) noexcept {
@@ -220,8 +231,8 @@ inline void bq_render(const bq_state_t &st, std::string &out) noexcept {
     L[17] = " feud already sits at .";
   }
   L[20] = bq_outcome(st) == 'W'
-               ? " THE HALL IS SEATED -- three tables hold the feuds"
-               : " note: " + st.msg;
+              ? " THE HALL IS SEATED -- three tables hold the feuds"
+              : " note: " + st.msg;
   L[23] = bq_digest(st);
   for (uintlen_t i{}; i < 24; ++i)
     bq_pad(out, L[i]);
@@ -230,15 +241,28 @@ inline void bq_render(const bq_state_t &st, std::string &out) noexcept {
 inline bool bq_audit_frames(const std::string &fr, uintlen_t want,
                             const char *&why) noexcept {
   why = "";
-  if (fr.size() % bq_frame_bytes != 0 || fr.size() / bq_frame_bytes != want) { why = "frame count"; return false; }
+  if (fr.size() % bq_frame_bytes != 0 || fr.size() / bq_frame_bytes != want) {
+    why = "frame count";
+    return false;
+  }
   for (uintlen_t f = 0, n = uintlen_t(fr.size() / bq_frame_bytes); f < n; ++f) {
     const std::string o = fr.substr(size_t(f) * bq_frame_bytes, bq_frame_bytes);
-    if (o.compare(0, 7, "\x1b[2J\x1b[H")) { why = "clear-screen lead"; return false; }
+    if (o.compare(0, 7, "\x1b[2J\x1b[H")) {
+      why = "clear-screen lead";
+      return false;
+    }
     for (size_t p = 7; p < o.size(); ++p) {
       const unsigned b = unsigned(static_cast<unsigned char>(o[p]));
-      if (b == 0x1bu || (b < 0x20u && o[p] != '\n')) { why = "stray byte"; return false; }
+      if (b == 0x1bu || (b < 0x20u && o[p] != '\n')) {
+        why = "stray byte";
+        return false;
+      }
     }
-    for (uintlen_t r = 0; r < 24; ++r) if (o[size_t(7 + r * 81 + 80)] != '\n') { why = "width"; return false; }
+    for (uintlen_t r = 0; r < 24; ++r)
+      if (o[size_t(7 + r * 81 + 80)] != '\n') {
+        why = "width";
+        return false;
+      }
   }
   return true;
 }
@@ -278,9 +302,9 @@ inline tui_app_t make_banquet_app() noexcept {
     banquet_detail::bq_render(st, io);
     if (st.quit) {
       const std::string bye = "BANQUET closed -- the hall empties";
-      io.replace(uintlen_t(7), 80,
-                 std::string(80, ' ').replace((80 - bye.size()) / 2,
-                                              bye.size(), bye));
+      io.replace(
+          uintlen_t(7), 80,
+          std::string(80, ' ').replace((80 - bye.size()) / 2, bye.size(), bye));
       return false;
     }
     return true;
@@ -315,8 +339,12 @@ inline int run_banquet_facts() noexcept {
     const traversal_result_t<version_t{}> forest =
         make_basic_forest<version_t{}>(bq_rows());
     const std::vector<std::vector<uintlen_t>> rows = bq_rows();
-    bq_fact(forest.is_graph() && forest.node_count() == bq_nobles && forest.edge_count() == 40 && forest.is_undirected_graph() && rows[8].size() == 8,
-            "the feud web : 9 nobles over 20 feuds ( 40 arcs ) , the heir feuds with all eight", total, failed);
+    bq_fact(forest.is_graph() && forest.node_count() == bq_nobles &&
+                forest.edge_count() == 40 && forest.is_undirected_graph() &&
+                rows[8].size() == 8,
+            "the feud web : 9 nobles over 20 feuds ( 40 arcs ) , the heir "
+            "feuds with all eight",
+            total, failed);
   }
   {
     std::vector<uintlen_t> order{};
@@ -326,7 +354,9 @@ inline int run_banquet_facts() noexcept {
     std::string cs;
     for (uintlen_t u{}; u < bq_nobles; ++u)
       cs += char('0' + cols[size_t(u)]);
-    bq_fact(count == 5 && cs == "001122334", "the natural line burns five tables ( colors 001122334 )", total, failed);
+    bq_fact(count == 5 && cs == "001122334",
+            "the natural line burns five tables ( colors 001122334 )", total,
+            failed);
   }
   {
     const std::vector<uintlen_t> perfect{0, 2, 4, 6, 1, 3, 5, 7, 8};
@@ -334,37 +364,70 @@ inline int run_banquet_facts() noexcept {
     std::string cs;
     for (uintlen_t u{}; u < bq_nobles; ++u)
       cs += char('0' + cols[size_t(u)]);
-    bq_fact(count == 3 && cs == "010101012", "the perfect line seats the hall at three tables ( 010101012 ) -- the known best", total, failed);
+    bq_fact(count == 3 && cs == "010101012",
+            "the perfect line seats the hall at three tables ( 010101012 ) -- "
+            "the known best",
+            total, failed);
   }
   {
     const std::vector<std::vector<uintlen_t>> tri{{1, 2}, {0, 2}, {0, 1}};
     const std::vector<std::vector<uintlen_t>> path{{1}, {0, 2}, {1}};
     const std::vector<uintlen_t> ord{0, 1, 2};
-    const auto [c1, k1] = color_graph_greedy_by_order<version_t{}>(make_basic_forest<version_t{}>(tri), ord);
-    const auto [c2, k2] = color_graph_greedy_by_order<version_t{}>(make_basic_forest<version_t{}>(path), ord);
-    bq_fact(k1 == 3 && c1[0] == 0 && c1[1] == 1 && c1[2] == 2 && k2 == 2 && c2[0] == 0 && c2[1] == 1 && c2[2] == 0,
-            "the kernel on hand graphs : the triangle needs three tables , the path two", total, failed);
+    const auto [c1, k1] = color_graph_greedy_by_order<version_t{}>(
+        make_basic_forest<version_t{}>(tri), ord);
+    const auto [c2, k2] = color_graph_greedy_by_order<version_t{}>(
+        make_basic_forest<version_t{}>(path), ord);
+    bq_fact(k1 == 3 && c1[0] == 0 && c1[1] == 1 && c1[2] == 2 && k2 == 2 &&
+                c2[0] == 0 && c2[1] == 1 && c2[2] == 0,
+            "the kernel on hand graphs : the triangle needs three tables , the "
+            "path two",
+            total, failed);
   }
-  bq_fact(bq_play("", 1) == "[D] s0 K5 S0 c001122334 op", "the opening hall : five tables , nobody shifted", total, failed);
-  bq_fact(bq_play("l", 0) == "[D] s1 K5 S0 c001122334 op", "the herald's finger alone moves -- the seating stands", total, failed);
-  bq_fact(bq_play(",", 0) == "[D] s0 K5 S0 c001122334 op", "a shift off the head of the line is refused", total, failed);
-  bq_fact(bq_play("l.", 0) == "[D] s2 K3 S1 c010101012 oW", "ONE slide : Bree behind Cedric and the crown opens at three ( W )", total, failed);
-  bq_fact(bq_play("l...ll..l.", 0) == "[D] s1 K3 S6 c010101012 oW", "the six-shift line : the families gathered , still three tables", total, failed);
-  bq_fact(bq_run("l.", 0).find("THE HALL IS SEATED") != std::string::npos, "the win frames carry the THE HALL IS SEATED banner", total, failed);
-  bq_fact(bq_play("l.r", 0) == "[D] s0 K5 S0 c001122334 op", "'r' restores the natural line", total, failed);
-  bq_fact(bq_run("l,.><g", 4) == bq_run("l,.><g", 4) && bq_audit_frames(bq_run("l,.><g", 4), 10, why), "the same script twice is byte-identical + the 10 frames audit clean", total, failed);
-  bq_fact(bq_audit_frames(bq_run("hl,..ll,,g", 4), 14, why), "THE FRAME AUDIT : the 14-frame stream ( 10 keys + 4 settles ) is whole 24x80", total, failed);
-  bq_fact(bq_run("h", 2) != bq_run("l", 2) && bq_run("l", 2) != bq_run(".", 2), "scripts h / l / . render three different frame streams", total, failed);
+  bq_fact(bq_play("", 1) == "[D] s0 K5 S0 c001122334 op",
+          "the opening hall : five tables , nobody shifted", total, failed);
+  bq_fact(bq_play("l", 0) == "[D] s1 K5 S0 c001122334 op",
+          "the herald's finger alone moves -- the seating stands", total,
+          failed);
+  bq_fact(bq_play(",", 0) == "[D] s0 K5 S0 c001122334 op",
+          "a shift off the head of the line is refused", total, failed);
+  bq_fact(bq_play("l.", 0) == "[D] s2 K3 S1 c010101012 oW",
+          "ONE slide : Bree behind Cedric and the crown opens at three ( W )",
+          total, failed);
+  bq_fact(bq_play("l...ll..l.", 0) == "[D] s1 K3 S6 c010101012 oW",
+          "the six-shift line : the families gathered , still three tables",
+          total, failed);
+  bq_fact(bq_run("l.", 0).find("THE HALL IS SEATED") != std::string::npos,
+          "the win frames carry the THE HALL IS SEATED banner", total, failed);
+  bq_fact(bq_play("l.r", 0) == "[D] s0 K5 S0 c001122334 op",
+          "'r' restores the natural line", total, failed);
+  bq_fact(bq_run("l,.><g", 4) == bq_run("l,.><g", 4) &&
+              bq_audit_frames(bq_run("l,.><g", 4), 10, why),
+          "the same script twice is byte-identical + the 10 frames audit clean",
+          total, failed);
+  bq_fact(bq_audit_frames(bq_run("hl,..ll,,g", 4), 14, why),
+          "THE FRAME AUDIT : the 14-frame stream ( 10 keys + 4 settles ) is "
+          "whole 24x80",
+          total, failed);
+  bq_fact(bq_run("h", 2) != bq_run("l", 2) && bq_run("l", 2) != bq_run(".", 2),
+          "scripts h / l / . render three different frame streams", total,
+          failed);
   {
     tui_host_t host;
     tui_app_t app = make_banquet_app();
     std::string cap;
     host.run_piped(app, ",q", 30, cap);
-    bq_fact(cap.size() >= bq_frame_bytes && cap.substr(cap.size() - bq_frame_bytes).compare(0, 7, "\x1b[2J\x1b[H") == 0 && cap.find("BANQUET closed") != std::string::npos,
-            "the piped capture ends in the whole BANQUET goodbye frame", total, failed);
+    bq_fact(cap.size() >= bq_frame_bytes &&
+                cap.substr(cap.size() - bq_frame_bytes)
+                        .compare(0, 7, "\x1b[2J\x1b[H") == 0 &&
+                cap.find("BANQUET closed") != std::string::npos,
+            "the piped capture ends in the whole BANQUET goodbye frame", total,
+            failed);
     tui_app_t a2 = make_banquet_app();
     std::string f2;
-    bq_fact(tui_host_t::run_scripted(a2, ",q", 0, f2) == 1, "'q' quits on the second key of ,q ( the goodbye frame is the last )", total, failed);
+    bq_fact(
+        tui_host_t::run_scripted(a2, ",q", 0, f2) == 1,
+        "'q' quits on the second key of ,q ( the goodbye frame is the last )",
+        total, failed);
   }
   std::printf("banquet facts: %d facts, %d failed\n", total, failed);
   return failed == 0 ? 0 : 1;
@@ -398,8 +461,7 @@ struct bq_model_t {
     std::string cs;
     for (uintlen_t u{}; u < bq_nobles; ++u)
       cs += char('0' + cols[u]);
-    return bq_digest_of(s.cursor, count, s.shifts, cs,
-                        count == 3 ? 'W' : 'p');
+    return bq_digest_of(s.cursor, count, s.shifts, cs, count == 3 ? 'W' : 'p');
   }
 };
 
@@ -427,7 +489,8 @@ inline int run_banquet_selffuzz(uint64_t iters, uint64_t seed) noexcept {
         !bq_audit_frames(frames, uintlen_t(script.size() + 3), why))
       ++fails;
   }
-  std::printf("banquet self-fuzz: %u checks, %u fails\n", unsigned(checks), unsigned(fails));
+  std::printf("banquet self-fuzz: %u checks, %u fails\n", unsigned(checks),
+              unsigned(fails));
   return int(fails);
 }
 
@@ -445,7 +508,8 @@ inline int run_banquet() noexcept {
 // own run entry ( the historical spelling stays ) .
 namespace mjz::graph_ns::test_ns {
 inline int
-run_test_graph_users_tui_idea_comp_agent_f_usage_banquet(int argc, char **argv) {
+run_test_graph_users_tui_idea_comp_agent_f_usage_banquet(int argc,
+                                                         char **argv) {
   (void)argc;
   (void)argv;
   return banquet_detail::run_banquet_facts();
