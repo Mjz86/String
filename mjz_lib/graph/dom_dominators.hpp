@@ -81,34 +81,32 @@ MJZ_CX_FN void calculate_dominators_from_entry_and_ranges(
     bool fresh_call = true;
     uintlen_t i = 0;
     do {
-      if (fresh_call) {
+      if (std::exchange(fresh_call, false)) {
         semi_dominator_discovery_ordinal[inverse_depth_first_ordinal[timer] =
                                              current_node] = timer;
         i = 0;
         timer++;
       }
-      if (auto &&current_node_adj = *(adj_bg + intlen_t(current_node));
-          i < std::ranges::size(current_node_adj)) {
-        uintlen_t connection_node =
-            uintlen_t(*(std::ranges::begin(current_node_adj) + intlen_t(i)));
-        if (total_node_count <= connection_node ||
-            uintlen_t(-1) !=
-                semi_dominator_discovery_ordinal[connection_node]) {
-          i++;
-          fresh_call = false;
-          continue;
-        }
-        call_stack[call_stack_ptr++] = depth_first_parent[connection_node] =
-            std::exchange(current_node, connection_node);
-        call_stack[call_stack_ptr++] = std::exchange(i, uintlen_t());
-        fresh_call = true;
+      auto &&current_node_adj = *(adj_bg + intlen_t(current_node));
+      if (i == uintlen_t(std::ranges::size(current_node_adj))) {
+        if (!call_stack_ptr)
+          break;
+        i = call_stack[--call_stack_ptr] + 1;
+        current_node = call_stack[--call_stack_ptr];
         continue;
       }
-      if (!call_stack_ptr)
-        break;
-      i = call_stack[--call_stack_ptr] + 1;
-      current_node = call_stack[--call_stack_ptr];
-      fresh_call = false;
+
+      uintlen_t connection_node =
+          uintlen_t(*(std::ranges::begin(current_node_adj) + intlen_t(i)));
+      if (total_node_count <= connection_node ||
+          uintlen_t(-1) != semi_dominator_discovery_ordinal[connection_node]) {
+        i++;
+        continue;
+      }
+      call_stack[call_stack_ptr++] = depth_first_parent[connection_node] =
+          std::exchange(current_node, connection_node);
+      call_stack[call_stack_ptr++] = std::exchange(i, uintlen_t());
+      fresh_call = true;
     } while (true);
   }
 
