@@ -115,10 +115,11 @@ MJZ_CX_FN void calculate_dominators_from_entry_and_ranges(
   auto disjoint_set_union_parent =
       double_duty_buffer_with_non_overlaping_sub_lifetimes.subspan(
           total_node_count, total_node_count);
-
+  // inverse_depth_first_ordinal[-1] -> disjoint_set_union_parent.back()
   auto inverse_depth_first_ordinal =
       double_duty_buffer_with_non_overlaping_sub_lifetimes.subspan(
           total_node_count * 2, total_node_count);
+  //
   for (uintlen_t i = 0; i < total_node_count; i++) {
     uintlen_t *dark_trick_that_depends_on_OOB_but_not_UB =
         inverse_depth_first_ordinal.data() +
