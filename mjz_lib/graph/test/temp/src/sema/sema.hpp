@@ -1,6 +1,7 @@
 
 #ifndef MJZ_MCC_SRC_SEMA_sema_FILE_
 #define MJZ_MCC_SRC_SEMA_sema_FILE_
+#include "comptime.hpp"
 #include "scope.hpp"
 
 namespace mcc::sema_ns {
@@ -36,6 +37,187 @@ namespace mcc::sema_ns {
 //   visitor registers the name before the init : the init sees the new
 //   name , the spec wants the outer one -- the scope-splitting is the
 //   context pass 's next step ) .
+// THE NAME FILL ( the 1f891b5 + acb735e split ) : the parser 's context
+// pass builds the SCOPE TOPOLOGY + the per-node MEMBERSHIP (
+// node_context ) -- THIS walk , the sema 's own task , fills the NAMES :
+// every identifier a LOOKUP row of its scope ( the membership the pass
+// recorded ) , the let / fn / param DECLS ( the leading-identifier
+// descent ) , + the two name diagnostics . the registration order
+// reproduces the old single-walk visitors ( the fn name -> the params
+// -> the children ) so the own-scope TIME filter keeps its source-order
+// semantics ( a decl is visible to the lookups that follow it ) .
+struct scope_names_filler_t {
+  parser_ns::scope_context_t &sc;
+  uintlen_t depth{};
+
+  // the membership the pass recorded : the scope this node lives in .
+  // the scope-OWNER nodes ( fn / curly / eof ) RESTORE their ctx to the
+  // enclosing after their subtree ( the exchange pattern ) -- their OWN
+  // row reads the enclosing , their CHILDREN 's rows read the owned
+  // scope ( recorded at visit time ) . the guard skips the subtrees the
+  // pass 's depth guard never reached ( ctx = the -1 default )
+  MJZ_CX_FN uintlen_t ctx_scope(uintlen_t n_i) const noexcept {
+    uintlen_t s = sc.node_context[n_i].parent_scope;
+    if (s == uintlen_t(-1) || sc.scope_node.size() <= s)
+      return uintlen_t(-1);
+    return s;
+  }
+  MJZ_CX_FN void visit_ids(auto &&ids) noexcept {
+    for (uintlen_t id : ids)
+      visit(sc.id_areana[id]);
+  }
+  // the leading-identifier descent ( let a = 1 -> the assign 's lhs ,
+  // a:i32 -> a ) . TWO flavors ( the pinned behavior ) : the LET descent
+  // ERRORS on a non-identifier leaf ( " only 'let id' style " ) , the
+  // PARAM descent silently skips ( the ` fn print ( ... ) ; ` forward
+  // decl -- the ellipsis literal is a leaf , no error , no decl )
+  MJZ_CX_FN void descend_name(uintlen_t cur, uintlen_t scope,
+                              bool let_style) noexcept {
+    for (uintlen_t d{}; d < 8 && cur != uintlen_t(-1); ++d) {
+      const parser_ns::AST_node_t &cur_r = sc.node_areana[cur];
+      if (cur_r.is_identifier()) {
+        parser_ns::scope_node_t::scope_of(sc, scope).register_name(
+            parser_ns::identifier_hash_of_ast(sc, cur),
+            parser_ns::scope_node_t::make_taged(cur, {}));
+        return;
+      }
+      if (!cur_r.is_lexical() || !cur_r.is_tree()) {
+        if (let_style && cur_r.is_lexical())
+          sc.error(cur,
+                   MCC_SAD_ERR("  only 'let id' style is supported till now "));
+        return;
+      }
+      auto kids = parser_ns::parse_output_base_t::children_ids_of(cur_r);
+      if (!kids.size())
+        return;
+      cur = sc.id_areana[*kids.begin()];
+    }
+  }
+  MJZ_CX_FN void visit(uintlen_t n_i) noexcept {
+    if (512u < ++depth) {
+      --depth;
+      return;
+    }
+    uintlen_t s = ctx_scope(n_i);
+    if (s == uintlen_t(-1)) {
+      --depth;
+      return;
+    }
+    const parser_ns::AST_node_t &n = sc.node_areana[n_i];
+    if (n.is_identifier())
+      parser_ns::scope_node_t::scope_of(sc, s).register_lookup(
+          parser_ns::identifier_hash_of_ast(sc, n_i),
+          parser_ns::scope_node_t::make_taged(n_i, {}));
+    switch (n.state) {
+    case lexer_ns::keyword_e::kw_let_token: {
+      // the let 's own ctx = its enclosing scope : the name decl + the
+      // init 's lookups both land there
+      auto kids = parser_ns::parse_output_base_t::children_ids_of(n);
+      for (uintlen_t id : kids) {
+        descend_name(sc.id_areana[id], s, true);
+        break;
+      }
+      visit_ids(kids);
+      break;
+    }
+    case lexer_ns::keyword_e::kw_fn_token: {
+      // the fn 's own ctx = the ENCLOSING ( the visitor restored it ) :
+      // the name declares there . the params + the body read their OWN
+      // ctx rows ( the fn scope -- recorded at visit time )
+      auto kids = parser_ns::parse_output_base_t::children_ids_of(n);
+      uintlen_t slot{};
+      std::array<uintlen_t, 16> slot_nodes{};
+      for (uintlen_t id : kids) {
+        uintlen_t node_i = sc.id_areana[id];
+        if (slot < slot_nodes.size())
+          slot_nodes[slot] = node_i;
+        slot++;
+        if (slot == 1) {
+          const parser_ns::AST_node_t &decl_name = sc.node_areana[node_i];
+          if (decl_name.is_identifier()) {
+            parser_ns::scope_node_t::scope_of(sc, s).register_name(
+                parser_ns::identifier_hash_of_ast(sc, node_i),
+                parser_ns::scope_node_t::make_taged(node_i, {}));
+          } else if (decl_name.is_lexical()) {
+            sc.error(
+                node_i,
+                MCC_SAD_ERR("  only 'fn id' style is supported till now "));
+          }
+        }
+      }
+      // the params r DECLS of the fn scope : slot 5 's statements , the
+      // comma trees flat , each param ' s leading identifier -- the
+      // statement 's own ctx IS the fn scope
+      if (5 < slot && 5 < slot_nodes.size()) {
+        const parser_ns::AST_node_t &params_open =
+            sc.node_areana[slot_nodes[5]];
+        if (params_open.state == lexer_ns::keyword_e::left_paren_token) {
+          for (uintlen_t pid :
+               parser_ns::parse_output_base_t::children_ids_of(params_open)) {
+            uintlen_t stmt = sc.id_areana[pid];
+            uintlen_t p_scope = ctx_scope(stmt);
+            if (p_scope == uintlen_t(-1))
+              continue;
+            const parser_ns::AST_node_t &stmt_r = sc.node_areana[stmt];
+            if (stmt_r.state == lexer_ns::keyword_e::comma_token) {
+              for (uintlen_t cid :
+                   parser_ns::parse_output_base_t::children_ids_of(stmt_r))
+                descend_name(sc.id_areana[cid], p_scope, false);
+            } else {
+              descend_name(stmt, p_scope, false);
+            }
+          }
+        }
+      }
+      // the children : every identifier a LOOKUP row ( their own ctx =
+      // the fn scope : the name , the params , the types , the body )
+      visit_ids(kids);
+      break;
+    }
+    default:
+      // the plain nodes + the blocks : the children 's own ctx rows r
+      // the membership ( the block 's children = the block scope )
+      visit_ids(parser_ns::parse_output_base_t::children_ids_of(n));
+      break;
+    }
+    --depth;
+  }
+  MJZ_CX_FN void fill() noexcept {
+    // the root : the eof 's children -- their own ctx rows = scope 0
+    uintlen_t root_i = sc.node_areana.size() - 1;
+    visit_ids(parser_ns::parse_output_base_t::children_ids_of(
+        sc.node_areana[root_i]));
+    // THE COMPLETE EPILOGUE ( the acb735e split 's other half ) : the
+    // pass leaves the scopes OPEN ( the fill registers on open scopes ,
+    // the timers stay honest ) -- the completes + the sorts happen
+    // HERE , after the names , in the graph lib 's topological order (
+    // the ancestors first : the same wave order the sema round rides )
+    std::vector<std::vector<uintlen_t>> children(sc.scope_node.size());
+    for (uintlen_t scope_i{}; scope_i < sc.scope_node.size(); ++scope_i)
+      for (auto parent : sc.scope_node[scope_i].parent_scopes)
+        children[parser_ns::scope_node_t::decompose_taged(parent).first]
+            .push_back(scope_i);
+    auto forest = mjz::graph_ns::make_basic_forest(children);
+    auto [order, waves] =
+        mjz::graph_ns::calculate_acyclic_graph_topological_sort_components(
+            forest);
+    for (uintlen_t scope_i : order)
+      if (!sc.scope_node[scope_i].is_complete())
+        parser_ns::scope_node_t::complete(sc, scope_i);
+    for (uintlen_t scope_i{}; scope_i < sc.scope_node.size(); ++scope_i)
+      if (!sc.scope_node[scope_i].is_complete())
+        parser_ns::scope_node_t::complete(sc, scope_i);
+  }
+};
+
+// the entry : the runner calls this once after the context pass ( under
+// the post_parse || semantic_analize flags ) -- the names r the sema 's
+MJZ_CX_FN void fill_scope_names(parser_ns::scope_context_t &sc) noexcept {
+  asserts(sc.node_context.size(),
+          "fill_scope_names needs the context pass ( post_parse )");
+  scope_names_filler_t{sc}.fill();
+}
+
 struct sema_round_t {
   parser_ns::scope_context_t &sc;
 
@@ -228,14 +410,40 @@ struct sema_round_t {
     // the builtin universe first ( the manually-inserted parent of the
     // root ) : the round below resolves through it like any parent
     install_builtin_universe();
+    // THE GRAPH-LIB WIRING ( the e282476 ask : use my graph lib in here )
+    // : the resolution order rides the author 's toposort -- the scope
+    // graph 's children CSR -> make_basic_forest ( his lib ) ->
+    // calculate_acyclic_graph_topological_sort_components ( his Kahn ,
+    // the events.md wave model verbatim ) : wave 0 = the builtin
+    // universe ( no parents ) , wave 1 = the root , then each nesting
+    // level -- ancestors complete + resolve BEFORE the scopes that walk
+    // into them . the report loop stays index-ordered ( the output is
+    // unchanged ) , only the ORDER of the completes + resolutions is
+    // his scheduler 's now
+    uintlen_t wave_count{};
+    {
+      std::vector<std::vector<uintlen_t>> children(sc.scope_node.size());
+      for (uintlen_t scope_i{}; scope_i < sc.scope_node.size(); ++scope_i)
+        for (auto parent : sc.scope_node[scope_i].parent_scopes)
+          children[parser_ns::scope_node_t::decompose_taged(parent).first]
+              .push_back(scope_i);
+      auto forest = mjz::graph_ns::make_basic_forest(children);
+      auto [order, waves] =
+          mjz::graph_ns::calculate_acyclic_graph_topological_sort_components(
+              forest);
+      wave_count = waves;
+      for (uintlen_t scope_i : order) {
+        parser_ns::scope_node_t &scope = sc.scope_node[scope_i];
+        if (!scope.is_complete())
+          parser_ns::scope_node_t::complete(sc, scope_i);
+      }
+    }
     // the round : resolve every lookup row of every scope , the report
     // first , the diagnostics above
     str_t report{};
     uintlen_t found{}, not_found{};
     for (uintlen_t scope_i{}; scope_i < sc.scope_node.size(); ++scope_i) {
       parser_ns::scope_node_t &scope = sc.scope_node[scope_i];
-      if (!scope.is_complete())
-        parser_ns::scope_node_t::complete(sc, scope_i);
       for (auto &look : scope.non_adl_lookup) {
         resolve(scope_i, look);
         if (look.result_scope == uintlen_t(-1))
@@ -246,6 +454,12 @@ struct sema_round_t {
     }
     formatln_to(report, "[sema] {} lookups : {} found , {} not found"_fmt,
                 found + not_found, found, not_found);
+    formatln_to(report, "[sema] {} waves ( the graph lib 's toposort )"_fmt,
+                wave_count);
+    // THE COMPTIME ROUND ( the dcde111 ask ) : the turing-complete sema
+    // draft -- the interpreter over the # calls , the memo + the cycle
+    // detection . the differential : this line vs run.txt ( gcc )
+    formatln_to(report, "{}"_fmt, comptime_round(sc));
     for (uintlen_t scope_i{}; scope_i < sc.scope_node.size(); ++scope_i) {
       parser_ns::scope_node_t &scope = sc.scope_node[scope_i];
       uintlen_t origin_node =

@@ -42,11 +42,11 @@ struct test_folder_node_data_t {
         content = std::move(content_);
         return *this;
       }
-      MJZ_NCX_FN void finish() noexcept{
-          if (!buf_out)
+      MJZ_NCX_FN void finish() noexcept {
+        if (!buf_out)
           return;
         store();
-        buf_out=nullptr;
+        buf_out = nullptr;
       }
     };
     static_cast<lexer_ns::output_config_t &>(lex_output) =
@@ -104,6 +104,25 @@ struct test_folder_node_data_t {
       MJZ_RAII_RELEASE { std::swap<parse_output_base_t>(sc, parse_output); };
 
       ast_out = formatln("{::nmcf}\n\n\n"_fmt, sc);
+      
+      if (config().post_parse || config().semantic_analize) {
+        sema_ns::fill_scope_names(sc);
+      }
+
+      if (config().post_parse) {
+        out_pp = post_parse_dot_of(sc);
+      }
+
+      if (config().semantic_analize) {
+        out_sema = sema_ns::sema_round_t{sc}.run();
+      }
+      if (config().codegen) {
+        out_c = codegen_ns::cgen_t{sc}.run();
+      }
+
+      if (config().post_parse || config().semantic_analize) {
+        sema_ns::fill_scope_names(sc);
+      }
 
       if (config().post_parse) {
         out_pp = post_parse_dot_of(sc);

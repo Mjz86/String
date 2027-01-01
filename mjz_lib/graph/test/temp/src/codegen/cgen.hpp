@@ -41,7 +41,7 @@ struct cgen_t {
       return {};
     const lexer_ns::token_t &t = sc.lex_tokens[n.token_index];
     return sc.file.content.make_substring(t.expr.line.content.i,
-                                           t.expr.line.content.n);
+                                          t.expr.line.content.n);
   }
   MJZ_CX_FN str_t esc(str_t v) const noexcept {
     str_t out{};
@@ -301,8 +301,7 @@ struct cgen_t {
     for (uintlen_t ki = 1; ki < kids.size(); ++ki) {
       uintlen_t a_i = sc.id_areana[kids.begin()[ki]];
       if (node(a_i).state == keyword_e::comma_token) {
-        for (uintlen_t cid :
-             parse_output_base_t::children_ids_of(node(a_i))) {
+        for (uintlen_t cid : parse_output_base_t::children_ids_of(node(a_i))) {
           print_arg(out, sc.id_areana[cid]);
           out += ";"_str;
         }
@@ -333,8 +332,7 @@ struct cgen_t {
         return;
       uintlen_t init_i = sc.id_areana[*kids.begin()];
       const parser_ns::AST_node_t &init = node(init_i);
-      if (init.state == keyword_e::colon_token &&
-          init.id_of_children.n >= 2) {
+      if (init.state == keyword_e::colon_token && init.id_of_children.n >= 2) {
         // let name : type = init
         str_t type =
             c_type(src_of(node(sc.id_areana[init.id_of_children.i + 1])));
@@ -348,8 +346,7 @@ struct cgen_t {
         out += ";"_str;
         return;
       }
-      if (init.state == keyword_e::assign_token &&
-          init.id_of_children.n >= 2) {
+      if (init.state == keyword_e::assign_token && init.id_of_children.n >= 2) {
         // let name = init
         out += "int "_str;
         expr(out, sc.id_areana[init.id_of_children.i]);
@@ -401,8 +398,7 @@ struct cgen_t {
     // the print builtin statement : the call whose callee is print
     auto kids = parse_output_base_t::children_ids_of(n);
     if (n.state == keyword_e::left_paren_token && kids.size() && !user_print) {
-      const parser_ns::AST_node_t &callee =
-          node(sc.id_areana[*kids.begin()]);
+      const parser_ns::AST_node_t &callee = node(sc.id_areana[*kids.begin()]);
       if (callee.is_identifier() && src_of(callee) == "print"_str) {
         print_call(out, n_i);
         return;
@@ -423,16 +419,16 @@ struct cgen_t {
       out += get<1>(param) + " "_str + get<0>(param);
     }
   }
-  MJZ_CX_FN void
-  fn_prototype(str_t &out, str_t name, str_t ret,
-               const std::vector<tuple_t<str_t, str_t>> &params) const
-      noexcept {
+  MJZ_CX_FN void fn_prototype(
+      str_t &out, str_t name, str_t ret,
+      const std::vector<tuple_t<str_t, str_t>> &params) const noexcept {
     out += ret + " "_str + name + "("_str;
     fn_params(out, params);
     out += ");\n"_str;
   }
-  MJZ_CX_FN void emit_fn(str_t &out, uintlen_t fn_i,
-                         bool prototype) const noexcept {
+  MJZ_CX_FN void
+  emit_fn(str_t &out, uintlen_t fn_i, bool prototype,
+          const std::vector<uintlen_t> &main_lets = {}) const noexcept {
     const parser_ns::AST_node_t &n = node(fn_i);
     auto kids = parse_output_base_t::children_ids_of(n);
     if (kids.size() < 9)
@@ -442,8 +438,13 @@ struct cgen_t {
       return;
     str_t name = src_of(node(id_i));
     auto params = params_of(n);
-    str_t ret{"void"};
-    {
+    // THE SLOT FORMS : the fn ALWAYS carries the 9 slots ( the fixed
+    // layout ) -- the ` : ret ` absent = the ret slot is the none
+    // sentinel . everything-is-an-expression : the last expr IS the
+    // value , the none-ret default is int ( the comptime semantics :
+    // every value int64 -- a declared : void stays void via c_type )
+    str_t ret{"int"};
+    if (8 <= kids.size()) {
       const parser_ns::AST_node_t &ret_slot =
           node(sc.id_areana[kids.begin()[6]]);
       if (ret_slot.is_lexical() &&
@@ -461,6 +462,14 @@ struct cgen_t {
     if (body.state == keyword_e::left_curly_token) {
       if (name == "main"_str) {
         out += "int main(int argc, char** argv) { (void)argc; (void)argv;"_str;
+        // the non-constant root lets : the C globals need CONSTANT
+        // initializers -- the call-inited lets ( the # fact ( 5 ) shape )
+        // land in main 's prologue ( the colony 's order-independent
+        // root lets mapped to the C pre-main run )
+        for (uintlen_t let_i : main_lets) {
+          out += " "_str;
+          statement(out, let_i);
+        }
         for (uintlen_t kid : parse_output_base_t::children_ids_of(body)) {
           out += " "_str;
           statement(out, sc.id_areana[kid]);
@@ -535,8 +544,7 @@ struct cgen_t {
       if (!node(sc.id_areana[f_kids.begin()[0]]).is_identifier())
         continue;
       str_t name = src_of(node(sc.id_areana[f_kids.begin()[0]]));
-      const parser_ns::AST_node_t &body =
-          node(sc.id_areana[f_kids.begin()[8]]);
+      const parser_ns::AST_node_t &body = node(sc.id_areana[f_kids.begin()[8]]);
       if (body.state != keyword_e::left_curly_token)
         continue;
       user_print |= name == "print"_str;
@@ -545,14 +553,54 @@ struct cgen_t {
         emit_fn(out, stmt_i, true);
     }
     // the definitions : the fns + the root lets ( the C globals ) + the
-    // forward-decl prototypes ( the bodiless fns self-emit here )
+    // forward-decl prototypes ( the bodiless fns self-emit here ) . the
+    // root lets split ( collected FIRST -- main may precede them ) : the
+    // CONSTANT inits ( the numerals ) -> the C globals , the CALL inits
+    // ( the # fact ( 5 ) shape ) -> main 's prologue ( the C global
+    // initializers must be constant )
+    std::vector<uintlen_t> main_lets{};
+    for (uintlen_t kid : parse_output_base_t::children_ids_of(root)) {
+      uintlen_t stmt_i = statement_payload(sc.id_areana[kid]);
+      const parser_ns::AST_node_t &f = node(stmt_i);
+      if (f.state != keyword_e::kw_let_token)
+        continue;
+      bool constant_init{};
+      auto l_kids = parse_output_base_t::children_ids_of(f);
+      if (l_kids.size()) {
+        uintlen_t init_i = sc.id_areana[*l_kids.begin()];
+        // the init : the assign ( x = init ) -- its rhs decides
+        if (node(init_i).state == keyword_e::assign_token) {
+          auto a_kids = parse_output_base_t::children_ids_of(node(init_i));
+          if (1 < a_kids.size()) {
+            uintlen_t rhs = sc.id_areana[a_kids.begin()[1]];
+            constant_init = node(rhs).state == keyword_e::number_token;
+          }
+        }
+      }
+      if (!constant_init)
+        main_lets.push_back(stmt_i);
+    }
     for (uintlen_t kid : parse_output_base_t::children_ids_of(root)) {
       uintlen_t stmt_i = statement_payload(sc.id_areana[kid]);
       const parser_ns::AST_node_t &f = node(stmt_i);
       if (f.state == keyword_e::kw_fn_token)
-        emit_fn(out, stmt_i, false);
-      else if (f.state == keyword_e::kw_let_token)
-        statement(out, stmt_i);
+        emit_fn(out, stmt_i, false, main_lets);
+      else if (f.state == keyword_e::kw_let_token) {
+        // the constant lets only here ( the call-inited ride main )
+        bool constant_init{};
+        auto l_kids = parse_output_base_t::children_ids_of(f);
+        if (l_kids.size()) {
+          uintlen_t init_i = sc.id_areana[*l_kids.begin()];
+          if (node(init_i).state == keyword_e::assign_token) {
+            auto a_kids = parse_output_base_t::children_ids_of(node(init_i));
+            if (1 < a_kids.size())
+              constant_init = node(sc.id_areana[a_kids.begin()[1]]).state ==
+                              keyword_e::number_token;
+          }
+        }
+        if (constant_init)
+          statement(out, stmt_i);
+      }
       // the other root statements ( the anonymous blocks ) r skipped :
       // C blocks r not file-scope-legal ( the DRAFT )
     }

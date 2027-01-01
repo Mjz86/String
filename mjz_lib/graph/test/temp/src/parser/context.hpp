@@ -273,12 +273,6 @@ conext_sensitive_spec_base_t::visit(scope_context_t &scope_context,
   auto [AST_node, ctx, parent_index, parent_ctx, children_ids_] =
       scope_context.context_default(nodes_index);
 
-  if (AST_node.is_identifier()) {
-    scope_node_t::scope_of(scope_context, ctx.parent_scope)
-        .register_lookup(identifier_hash_of_ast(scope_context, nodes_index),
-                         scope_node_t::make_taged(nodes_index, {}));
-  }
-
   return scope_context.context_visit_ids(conext_sensitive, children_ids_);
 }
 
@@ -309,11 +303,7 @@ MJZ_CX_FN uintlen_t visit_scope_opening(scope_context_t &scope_context,
   //
   scope_context.context_visit_ids(conext_sensitive, children_ids_);
   //
-  scope_node_t::complete(
-      scope_context,
-      scope_node_t::get_representative(
-          scope_context,
-          std::exchange(ctx.parent_scope, parent_ctx.parent_scope)));
+  std::exchange(ctx.parent_scope, parent_ctx.parent_scope);
   return ret;
 }
 
@@ -341,72 +331,7 @@ struct conext_sensitive_spec_t<keyword_e::eof_token>
     //
     scope_context.context_visit_ids(conext_sensitive, children_ids_);
     //
-    scope_node_t::complete(
-        scope_context,
-        scope_node_t::get_representative(
-            scope_context, std::exchange(ctx.parent_scope, uintlen_t(-1))));
-  }
-};
-
-template <>
-struct conext_sensitive_spec_t<keyword_e::kw_let_token>
-    : conext_sensitive_spec_base_t {
-  MJZ_CX_FN void visit(scope_context_t &scope_context,
-                       conext_sensitive_t &conext_sensitive,
-                       uintlen_t nodes_index) const noexcept override {
-
-    auto [AST_node, ctx, parent_index, parent_ctx, children_ids_] =
-        scope_context.context_default(nodes_index);
-
-    ////---//// fix : begin ( the let 's declared name -- the old visitor
-    ////---//// expected the bare name as child 0 , the parser gives the
-    ////---//// whole init expr : the name was never registered )
-    // the declared name : the let 's single child is the INIT
-    // EXPRESSION ( let a = 1 -> the assign binary a = 1 ) -- the name
-    // is its leading identifier ( the assign 's lhs ) , the same
-    // descent the fn params use . the pattern forms ( let (|a,b|) =
-    // ... ) r the later work .
-    {
-      uintlen_t cur = uintlen_t(-1);
-      for (uintlen_t id : children_ids_) {
-        cur = scope_context.id_areana[id];
-        break;
-      }
-      for (uintlen_t depth{}; depth < 8 && cur != uintlen_t(-1); ++depth) {
-        auto &cur_r = scope_context.node_areana[cur];
-        if (cur_r.is_identifier()) {
-          scope_node_t::scope_of(scope_context, ctx.parent_scope)
-              .register_name(identifier_hash_of_ast(scope_context, cur),
-                             scope_node_t::make_taged(cur, {}));
-          break;
-        }
-        if (!cur_r.is_lexical() || !cur_r.is_tree()) {
-          if (cur_r.is_lexical())
-            scope_context.error(
-                cur,
-                MCC_SAD_ERR("  only 'let id' style is supported till now "));
-          break;
-        }
-        auto kids = parse_output_base_t::children_ids_of(cur_r);
-        if (!kids.size())
-          break;
-        cur = scope_context.id_areana[*kids.begin()];
-      }
-    }
-
-    scope_context.context_visit_ids(conext_sensitive, children_ids_);
-
-    ////---//// fix : the premature complete ( ) of the enclosing scope
-    ////---//// removed here ( the leftover of the let-owns-a-scope
-    ////---//// design -- the freeze pushed every later registration past
-    ////---//// the sort , the equal-range lookup then missed the tail )
-    // the enclosing scope 's owner ( the eof / the block visitor )
-    // completes it -- the let used to complete the ENCLOSING scope here (
-    // a leftover from the let-owns-a-scope design ) : the premature
-    // freeze made every LATER registration land past the sort , the
-    // lookup 's equal-range search then missed the unsorted tail ( the
-    // draft sema probe caught it : every root-scope lookup read NOT
-    // FOUND ) .
+    std::exchange(ctx.parent_scope, uintlen_t(-1));
   }
 };
 
@@ -416,97 +341,7 @@ struct conext_sensitive_spec_t<keyword_e::kw_fn_token>
   MJZ_CX_FN void visit(scope_context_t &scope_context,
                        conext_sensitive_t &conext_sensitive,
                        uintlen_t nodes_index) const noexcept override {
-    auto [AST_node, ctx, parent_index, parent_ctx, children_ids_] =
-        scope_context.context_default(nodes_index);
-
-    ////---//// fix : begin ( the fn visitor : the slot walk + the param
-    ////---//// decls -- the old scan-loop errored on every non-identifier
-    ////---//// child ( the anonymous-fn error storm ) , the params were
-    ////---//// never registered as decls )
-    // the slot walk : child 0 is the id slot ( the parser ' s fixed
-    // 9-slot layout ) -- the none-sentinel = the anonymous fn ( no
-    // decl , no error ) , the identifier = the fn 's name , anything
-    // else = the only-fn-id-style error . checking the SLOT ( not
-    // scanning for the first identifier ) stops the error storm the
-    // anonymous fns used to get ( one error per non-identifier child ) .
-    uintlen_t slot{};
-    std::array<uintlen_t, 16> slot_nodes{};
-    for (uintlen_t id : children_ids_) {
-      uintlen_t node_i = scope_context.id_areana[id];
-      if (slot < slot_nodes.size())
-        slot_nodes[slot] = node_i;
-      slot++;
-      if (slot == 1) {
-        auto &decl_name = scope_context.node_areana[node_i];
-        if (decl_name.is_identifier()) {
-          scope_node_t::scope_of(scope_context, ctx.parent_scope)
-              .register_name(identifier_hash_of_ast(scope_context, node_i),
-                             scope_node_t::make_taged(node_i, {}));
-        } else if (decl_name.is_lexical()) {
-          scope_context.error(
-              node_i,
-              MCC_SAD_ERR("  only 'fn id' style is supported till now "));
-        }
-      }
-    }
-
-    scope_node_t::scope_of(
-        scope_context,
-        ctx.parent_scope = scope_node_t::establish(
-            scope_context, scope_node_t::make_taged(nodes_index, {})))
-        .register_parent(scope_node_t::make_taged(parent_ctx.parent_scope, {}));
-
-    // the param names r DECLS of the fn scope ( the draft sema resolves
-    // the body 's lookups to them ) : slot 5 is the ( params ) opening ,
-    // its statements r the params ( the comma trees r flat , the parser
-    // flattens both-associative binaries ) -- each param ' s leading
-    // identifier ( the identifier itself , or the a:i32 decl 's lhs )
-    // gets registered
-    if (5 < slot && 5 < slot_nodes.size()) {
-      auto &params_open = scope_context.node_areana[slot_nodes[5]];
-      if (params_open.state == keyword_e::left_paren_token) {
-        for (uintlen_t pid :
-             parse_output_base_t::children_ids_of(params_open)) {
-          uintlen_t stmt = scope_context.id_areana[pid];
-          auto &stmt_r = scope_context.node_areana[stmt];
-          // the comma statement : the flat operands r the params
-          std::vector<uintlen_t> params_list{};
-          if (stmt_r.state == keyword_e::comma_token) {
-            for (uintlen_t cid : parse_output_base_t::children_ids_of(stmt_r))
-              params_list.push_back(scope_context.id_areana[cid]);
-          } else {
-            params_list.push_back(stmt);
-          }
-          for (uintlen_t param : params_list) {
-            // the leading identifier descent ( a:i32 -> a )
-            uintlen_t cur = param;
-            for (uintlen_t depth{}; depth < 8; ++depth) {
-              auto &cur_r = scope_context.node_areana[cur];
-              if (cur_r.is_identifier()) {
-                scope_node_t::scope_of(scope_context, ctx.parent_scope)
-                    .register_name(identifier_hash_of_ast(scope_context, cur),
-                                   scope_node_t::make_taged(cur, {}));
-                break;
-              }
-              auto kids = parse_output_base_t::children_ids_of(cur_r);
-              if (!kids.size())
-                break;
-              cur = scope_context.id_areana[*kids.begin()];
-            }
-          }
-        }
-      }
-    }
-    ////---//// fix : end
-
-    //
-    scope_context.context_visit_ids(conext_sensitive, children_ids_);
-    //
-    scope_node_t::complete(
-        scope_context,
-        scope_node_t::get_representative(
-            scope_context,
-            std::exchange(ctx.parent_scope, parent_ctx.parent_scope)));
+    visit_scope_opening(scope_context, conext_sensitive, nodes_index);
   }
 };
 

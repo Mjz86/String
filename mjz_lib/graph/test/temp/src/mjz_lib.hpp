@@ -4,6 +4,8 @@
 #define MJZ_TRUST_LEVEL_ 10
 #if __has_include("../../mjz_lib/alllib_import.hpp")
 #include "../../mjz_lib/alllib_import.hpp"
+#elif __has_include("../../../../alllib_import.hpp")
+#include "../../../../alllib_import.hpp"
 #else
 #include "../../../alllib_import.hpp"
 #endif
