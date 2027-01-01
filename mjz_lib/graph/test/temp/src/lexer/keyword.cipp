@@ -5,11 +5,11 @@
 MJZ_MCC_LEX_OPF_CONV_(reserved/* must be the first one*/," <> >< ?? ?= ")\
 MJZ_MCC_LEX_OPF_CONV_(densified/* must be the first one*/," ")\
 MJZ_MCC_LEX_OPF_CONV_(implicit_," ")\
-MJZ_MCC_LEX_OPF_CONV_(binary_right_associative," __meli__ ! = += , -= *= /= %= &= |= ^= <<= >>= **= := =: =:= ..= ** => <| -> ||= &&= ^^= ")\
-MJZ_MCC_LEX_OPF_CONV_(binary_left_associative," __meli__ __nexp__ __pexp__ __ldot__ __lcnt__ .. is as , + - * / % <*> >*< <.> >.< & | ^ << >> ^^ && || == != < <= > >= <=> |> <|> >|< . ->. .* ->* : @ :: ( [ [| (| [: (: ")\
+MJZ_MCC_LEX_OPF_CONV_(binary_right_associative," __meli__ ! = += , -= *= /= %= &= |= ^= <<= >>= **= := =: =:= ..= ** => <| ~> ||= &&= ^^= ")\
+MJZ_MCC_LEX_OPF_CONV_(binary_left_associative," __meli__ __nexp__ __pexp__ __ldot__ __lcnt__ .. is as , + - * / % <*> >*< <.> >.< & | ^ << >> ^^ && || == != < <= > >= <=> |> <|> >|< . -> ->. .* ->* : @ :: ( [ [| (| [: (: ")\
 MJZ_MCC_LEX_OPF_CONV_(prefix," __leli__ , @ $ .. ( [ [| (| [: (: { ++ -- ! ~ ## # + - * & \\ :: #= #? #+ . ")\
 MJZ_MCC_LEX_OPF_CONV_(postfix," __reli__ , .. ++ -- ? . ")\
-MJZ_MCC_LEX_OPF_CONV_(overloadable," = + - * / % <*> >*< <.> >.< ** & | ^ << >> ++ -- ! ~ ## # -> ->. .* ->* ( [ [| (| [: (: { .. ..= += -= *= /= %= &= |= ^= ||= ^^= &&= <<= >>= **= := =: =:= <| |> <|> >|< ? ")\
+MJZ_MCC_LEX_OPF_CONV_(overloadable," = + - * / % <*> >*< <.> >.< ** & | ^ << >> ++ -- ! ~ ## # -> ~> ->. .* ->* ( [ [| (| [: (: { .. ..= += -= *= /= %= &= |= ^= ||= ^^= &&= <<= >>= **= := =: =:= <| |> <|> >|< ? ")\
 MJZ_MCC_LEX_OPF_CONV_(alternative," and and_eq bitand_eq bitxor_eq bitor_eq bitxor bitand bitor compl not not_eq or or_eq xor xor_eq ")\
 MJZ_MCC_LEX_OPF_CONV_(keyword," ")\
 MJZ_MCC_LEX_OPF_CONV_(operator_," ; ")\
@@ -39,9 +39,9 @@ MJZ_MCC_LEX_OPF_CONV_(coercion," as ")\
 MJZ_MCC_LEX_OPF_CONV_(non_assignment," => @ ? ^^ && || ! ## # & * + - / % <*> >*< <.> >.< ^ | ~ ** ++ -- >> << <|> >|< <| |> .. < <= > >= <=> == != is as : =: ")\
 MJZ_MCC_LEX_OPF_CONV_(high_prefix/* conditional family if op is used as pre */," . ++ -- ? ! * & ")\
 MJZ_MCC_LEX_OPF_CONV_(high_postfix/* conditional family if op is used as postfix */," . ++ -- ? ! * & ")\
-MJZ_MCC_LEX_OPF_CONV_(macro," ! $ -> ")\
+MJZ_MCC_LEX_OPF_CONV_(macro," ! $ ~> ")\
 MJZ_MCC_LEX_OPF_CONV_(opening/* '{' is prefix only because of reasons */," ( [ [| (| [: (: { ")\
-MJZ_MCC_LEX_OPF_CONV_(access," ->* ->. __ldot__ . .* :: ")\
+MJZ_MCC_LEX_OPF_CONV_(access," -> ->* ->. __ldot__ . .* :: ")\
 MJZ_MCC_LEX_OPF_CONV_(scope," :: __meli__ ")\
 MJZ_MCC_LEX_OPF_CONV_(escaped/*must be highest precedence , these are lexer involved */," \\ __lcnt__ __nexp__ __pexp__ __ldot__ __leli__ __meli__ __reli__ ")
 
@@ -60,7 +60,7 @@ MJZ_MCCLEXKW0("#", operator_family_e::operator_, hash_token, "" , "" , " compile
 MJZ_MCCLEXKW0("$", operator_family_e::operator_, dollar_token, "" , "" , " compile time value prefix ")\
 MJZ_MCCLEXKW0("%", operator_family_e::operator_, modulus_token, "" , "" , "OVERLOADABLE binary operator of mod")\
 MJZ_MCCLEXKW0("&", operator_family_e::operator_, bitwise_and_token, "" , "" , "OVERLOADABLE binary operator of bitwise and, prefix of making a pointer, prefix of defining reference types")\
-MJZ_MCCLEXKW0("(", operator_family_e::operator_, left_paren_token, "" , "" , "opening parenthesis, OVERLOADABLE as a call , it does NOT support ADL without -> ")\
+MJZ_MCCLEXKW0("(", operator_family_e::operator_, left_paren_token, "" , "" , "opening parenthesis, OVERLOADABLE as a call , it does NOT support ADL without ~> ")\
 MJZ_MCCLEXKW0(")", operator_family_e::operator_, right_paren_token, "" , "" , "closing parenthesis")\
 MJZ_MCCLEXKW0("*", operator_family_e::operator_, multiply_token, "" , "" , "OVERLOADABLE binary operator of multiplication, prefix of pointer dereference, prefix of defining pointer types")\
 MJZ_MCCLEXKW0("+", operator_family_e::operator_, add_token, "" , "" , "OVERLOADABLE binary operator of addition, OVERLOADABLE prefix of plus")\
@@ -75,7 +75,7 @@ MJZ_MCCLEXKW0("=", operator_family_e::operator_, assign_token, "" , "" , "OVERLO
 MJZ_MCCLEXKW0(">", operator_family_e::operator_, greater_than_token, "" , "" , "OVERLOADABLE binary operator of compare more")\
 MJZ_MCCLEXKW0("?", operator_family_e::operator_, question_token, "" , "" , "OVERLOADABLE result Error lifting operator like rust ")\
 MJZ_MCCLEXKW0("@", operator_family_e::operator_, at_token, "" , "" , "binary operator of lifetime of reference or pointer declaration")\
-MJZ_MCCLEXKW0("[", operator_family_e::operator_, left_square_token, "" , "" , "opening square bracket, OVERLOADABLE as a call( it does NOT support ADL without -> ) ,however if the lhs is a type like T[U1,U2,] ( optional trailing comma ) is a generic like c++ T<U1,U2> , [T;N] is array type like c++ T[N] , [T;] is slice type ( T must be a type ) , [a,b,c,] is array expression ( a b c must not be types ,the trailing comma is optional its type is an array type ) , [k1:v1,k2:v2,] is array-dictionary expression (the trailing comma is optional , note that the type of it is a tuple of two arrays( K and V ), but creation of a std::dictionary[K,V] by it will make it a dictionary ) ")\
+MJZ_MCCLEXKW0("[", operator_family_e::operator_, left_square_token, "" , "" , "opening square bracket, OVERLOADABLE as a call( it does NOT support ADL without ~> ) ,however if the lhs is a type like T[U1,U2,] ( optional trailing comma ) is a generic like c++ T<U1,U2> , [T;N] is array type like c++ T[N] , [T;] is slice type ( T must be a type ) , [a,b,c,] is array expression ( a b c must not be types ,the trailing comma is optional its type is an array type ) , [k1:v1,k2:v2,] is array-dictionary expression (the trailing comma is optional , note that the type of it is a tuple of two arrays( K and V ), but creation of a std::dictionary[K,V] by it will make it a dictionary ) ")\
 MJZ_MCCLEXKW0("\\", operator_family_e::operator_, backslash_token, "" , "" , "prefix of keywords used as names")\
 MJZ_MCCLEXKW0("]", operator_family_e::operator_, right_square_token, "" , "" , "closing square bracket, OVERLOADABLE as a call, for generic, it closes the template pram list")\
 MJZ_MCCLEXKW0("^", operator_family_e::operator_, caret_token, "" , "" , "OVERLOADABLE binary operator of bitwise xor")\
@@ -83,6 +83,7 @@ MJZ_MCCLEXKW0("{", operator_family_e::operator_, left_curly_token, "" , "" , "op
 MJZ_MCCLEXKW0("|", operator_family_e::operator_, pipe_token, "" , "" , "OVERLOADABLE binary operator of bitwise or")\
 MJZ_MCCLEXKW0("}", operator_family_e::operator_, right_curly_token, "" , "" , "closing curly bracket")\
 MJZ_MCCLEXKW0("~", operator_family_e::operator_, tilde_token, "" , "" , "OVERLOADABLE prefix operator of bitwise not")\
+MJZ_MCCLEXKW0("~>", operator_family_e::operator_, tilde_arrow_token, "" , "" , "OVERLOADABLE operator of ADL function call useful for like ( x := pipe |> map ~> fn(x) -x |> filter ~> fn(x) { x%3==0 } ; ) or ( swap ~> (x,y); ) -- the wiggly arrow bends : the callee 's lookup runs through the args ' namespaces ")\
 MJZ_MCCLEXKW0("!=", operator_family_e::operator_, not_equal_token, "" , "" , "OVERLOADABLE binary operator of not equal comparison")\
 MJZ_MCCLEXKW0("##", operator_family_e::operator_, hashhash_token, "" , "" , "attribute prefix operator")\
 MJZ_MCCLEXKW0("#+", operator_family_e::operator_, abi_hash_add_token, "" , "" , " prefix operator of adding a salt to the recursive hash ABI value")\
@@ -97,7 +98,7 @@ MJZ_MCCLEXKW0("++", operator_family_e::operator_, increment_token, "" , "" , "OV
 MJZ_MCCLEXKW0("+=", operator_family_e::operator_, add_assign_token, "" , "" , "OVERLOADABLE binary operator of add assign")\
 MJZ_MCCLEXKW0("--", operator_family_e::operator_, decrement_token, "" , "" , "OVERLOADABLE prefix and postfix decrement operator")\
 MJZ_MCCLEXKW0("-=", operator_family_e::operator_, subtract_assign_token, "" , "" , "OVERLOADABLE binary operator of subtract assign")\
-MJZ_MCCLEXKW0("->", operator_family_e::operator_, arrow_token, "" , "" , "OVERLOADABLE operator of ADL function call useful for like ( x := pipe |> map -> fn(x) -x |> filter -> fn(x) { x%3==0 } ; ) or ( swap -> (x,y); ) ")\
+MJZ_MCCLEXKW0("->", operator_family_e::operator_, arrow_token, "" , "" , "OVERLOADABLE binary operator of pointer dereference member access ( the ->. and ->* family ) ")\
 MJZ_MCCLEXKW0(".*", operator_family_e::operator_, pointer_to_member_token, "" , "" , "binary operator of member pointer access")\
 MJZ_MCCLEXKW0("..", operator_family_e::operator_, range_token, "" , "" , "OVERLOADABLE binary operator of range creation")\
 MJZ_MCCLEXKW0("/=", operator_family_e::operator_, divide_assign_token, "" , "" , "OVERLOADABLE binary operator of division assign")\
