@@ -30,7 +30,7 @@ template <version_t version_v = version_t{},
           range_of_usable_index_ranges_c<version_v> R1,
           range_of_usable_index_ranges_c<version_v> R2>
 MJZ_CX_FN void calculate_dominators_from_entry_and_ranges(
-    std::vector<uintlen_t> &ret, uintlen_t entry_node, R1 &&edge_of_node_,
+    std::vector<uintlen_t> &ret, const uintlen_t entry_node, R1 &&edge_of_node_,
     R2 &&pred_of_node_) noexcept {
   auto &&adj_bg = std::ranges::begin(edge_of_node_);
   const auto &pred_bg = std::ranges::begin(pred_of_node_);
@@ -44,9 +44,7 @@ MJZ_CX_FN void calculate_dominators_from_entry_and_ranges(
   asserts(total_node_count <= max_size_total);
   asserts(max_size_total <= max_size_total + ret_append_intact_sz);
   //
-  ret.reserve(max_size_total + ret_append_intact_sz);
-  ret.resize(total_node_count * 4 + ret_append_intact_sz, uintlen_t(-1));
-  ret.resize(max_size_total + ret_append_intact_sz);
+  ret.resize(max_size_total + ret_append_intact_sz, uintlen_t(-1));
   //
   uintlen_t bump_alloc_ptr{ret_append_intact_sz};
   auto alloc_storage_fn_ = [&](uintlen_t sz) noexcept {
@@ -64,35 +62,35 @@ MJZ_CX_FN void calculate_dominators_from_entry_and_ranges(
   auto linked_list_head = alloc_ptr_fn_(total_node_count);
   auto linked_list_next = alloc_ptr_fn_(total_node_count);
   auto semi_dominator_discovery_ordinal = alloc_ptr_fn_(total_node_count);
-  //
-  auto inverse_depth_first_ordinal = alloc_ptr_fn_(total_node_count);
   auto depth_first_parent = alloc_ptr_fn_(total_node_count);
   std::span<uintlen_t> double_duty_buffer_with_non_overlaping_sub_lifetimes =
-      alloc_ptr_fn_(total_node_count * 2);
+      alloc_ptr_fn_(total_node_count * 3);
+
+  //
 
   {
     std::span<uintlen_t> call_stack =
         double_duty_buffer_with_non_overlaping_sub_lifetimes;
     uintlen_t current_node = entry_node;
     asserts(current_node < total_node_count);
-    immediate_dominators[current_node] = current_node;
-    depth_first_parent[current_node] = uintlen_t(-1);
     uintlen_t call_stack_ptr{};
     bool fresh_call = true;
     uintlen_t i = 0;
+    uintlen_t edge_count_of_current_node = uintlen_t(-1);
     do {
-      if (std::exchange(fresh_call, false)) {
-        semi_dominator_discovery_ordinal[inverse_depth_first_ordinal[timer] =
-                                             current_node] = timer;
-        i = 0;
-        timer++;
-      }
       auto &&current_node_adj = *(adj_bg + intlen_t(current_node));
-      if (i == uintlen_t(std::ranges::size(current_node_adj))) {
+      if (std::exchange(fresh_call, false)) {
+        edge_count_of_current_node =
+            uintlen_t(std::ranges::size(current_node_adj));
+        semi_dominator_discovery_ordinal[current_node] = timer++;
+        i = 0;
+      }
+      if (i == edge_count_of_current_node) {
         if (!call_stack_ptr)
           break;
         i = call_stack[--call_stack_ptr] + 1;
         current_node = call_stack[--call_stack_ptr];
+        edge_count_of_current_node = call_stack[--call_stack_ptr];
         continue;
       }
 
@@ -103,22 +101,31 @@ MJZ_CX_FN void calculate_dominators_from_entry_and_ranges(
         i++;
         continue;
       }
+      call_stack[call_stack_ptr++] = edge_count_of_current_node;
       call_stack[call_stack_ptr++] = depth_first_parent[connection_node] =
           std::exchange(current_node, connection_node);
       call_stack[call_stack_ptr++] = std::exchange(i, uintlen_t());
       fresh_call = true;
     } while (true);
   }
-
-  auto disjoint_set_union_label_path =
+  auto inverse_depth_first_ordinal =
       double_duty_buffer_with_non_overlaping_sub_lifetimes.subspan(
           0, total_node_count);
   auto disjoint_set_union_parent =
       double_duty_buffer_with_non_overlaping_sub_lifetimes.subspan(
           total_node_count, total_node_count);
-  for (uintlen_t i = 0; i < total_node_count; i++)
-    disjoint_set_union_label_path[i] = disjoint_set_union_parent[i] = i;
 
+  auto disjoint_set_union_label_path =
+      double_duty_buffer_with_non_overlaping_sub_lifetimes.subspan(
+          total_node_count * 2, total_node_count);
+  for (uintlen_t i = 0; i < total_node_count; i++) {
+    const uintlen_t time = semi_dominator_discovery_ordinal[i];
+    if (~time)
+      inverse_depth_first_ordinal[time] = i;
+  }
+  for (uintlen_t i = 0; i < total_node_count; i++) {
+    disjoint_set_union_label_path[i] = disjoint_set_union_parent[i] = i;
+  }
   auto disjoint_set_union_path_find =
       [&](const uintlen_t original_node) noexcept {
         uintlen_t root_node = original_node;
@@ -187,6 +194,7 @@ MJZ_CX_FN void calculate_dominators_from_entry_and_ranges(
     }
   }
 
+  immediate_dominators[entry_node] = entry_node;
   for (uintlen_t i = 1; i < timer; i++) {
     uintlen_t current_ordered_node = inverse_depth_first_ordinal[i];
 
