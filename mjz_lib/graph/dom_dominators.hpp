@@ -108,21 +108,23 @@ MJZ_CX_FN void calculate_dominators_from_entry_and_ranges(
       fresh_call = true;
     } while (true);
   }
-  auto inverse_depth_first_ordinal =
+  auto disjoint_set_union_label_path =
       double_duty_buffer_with_non_overlaping_sub_lifetimes.subspan(
           0, total_node_count);
+
   auto disjoint_set_union_parent =
       double_duty_buffer_with_non_overlaping_sub_lifetimes.subspan(
           total_node_count, total_node_count);
 
-  auto disjoint_set_union_label_path =
+  auto inverse_depth_first_ordinal =
       double_duty_buffer_with_non_overlaping_sub_lifetimes.subspan(
           total_node_count * 2, total_node_count);
   for (uintlen_t i = 0; i < total_node_count; i++) {
-    uintlen_t time = semi_dominator_discovery_ordinal[i];
-    inverse_depth_first_ordinal[~time ? time : uintlen_t()] = i;
+    uintlen_t *dark_trick_that_depends_on_OOB_but_not_UB =
+        inverse_depth_first_ordinal.data() +
+        intlen_t(semi_dominator_discovery_ordinal[i]);
+    *dark_trick_that_depends_on_OOB_but_not_UB = i;
   }
-  inverse_depth_first_ordinal[0] = entry_node;
   for (uintlen_t i = 0; i < total_node_count; i++) {
     disjoint_set_union_label_path[i] = disjoint_set_union_parent[i] = i;
   }
