@@ -1,0 +1,135 @@
+fn lexer_torture() {
+
+    // basic
+    0;
+    1;
+    12;
+    123456789;
+
+    // separators
+    1'2;
+    1''2;        // should fail
+    1'0'0'2;       // depending on tokenization
+    1.2;
+    1..2;
+    1...2;
+    1'0.2;
+    1.0'2;
+    1.2.3;
+    1.2.3.4;
+    1.2.3.4.5;
+
+    // leading zero variants
+    0o0;
+    0o00;
+    0o0'0;
+    0.0;
+    0.0.0;
+
+    // exponent-looking things
+    1e7;
+    1e+7;
+    1e-7;
+
+    1.2e7;
+    1.2e+7;
+    1.2e-7;
+
+    1p7;
+    1p+7;
+    1p-7;
+
+    1.2p7;
+    1.2p+7;
+    1.2p-7;
+
+    // identifier tails
+    10ms;
+    10kg;
+    10foo;
+
+    1.2ms;
+    1.2kg;
+    1.2foo;
+
+    // exponent ambiguity
+    1e7ms;
+    1.2e7ms;
+    1p7ms;
+    1.2p7ms;
+
+    // maximal dot chains
+    1.2.3.4ip;
+    127.0.0.1ip;
+    255.255.255.255ip;
+
+    // pathological
+    1.2.3e4;
+    1.2e3.4;
+    1e3.4;
+    1.2p3.4;
+    1p3.4;
+
+    // access ambiguity
+    a.1;
+    1.a;
+    1.2.a;
+    1.2.3.a;
+
+    // literal concatenation interaction
+    "A"1;
+    "A"1e7;
+    "A"1.2;
+    1"A";
+    1.2"A";
+
+    // keyword-like suffixes
+    1if;
+    1for;
+    1while;
+    1return;
+
+    // escaped identifiers
+    1\if;
+    1\for;
+
+    // radix
+    0xDEAD;
+    0xDEAD.BEEF;
+    0xDEAD.BEEF.CAFE;
+
+    0b1010;
+    0b1010.1111;
+    0o123.456;
+
+    // mixed separators
+    1'000'000;
+    1.000.000;
+    1'000.000;
+    1.000'000;
+
+    // giant chains
+    1.2.3.4.5.6.7.8.9.10;
+
+    // operator boundaries
+    1+2;
+    1.2+3.4;
+    1..2+3;
+    1...2+3;
+
+    // member access
+    foo.1;
+    foo.1.2;
+    foo.1.2.3;
+
+    // ranges
+    1..10;
+    1..=10;
+    1.2..10;
+    1.2..=10;
+
+    // pipelines
+    1.2 |> f;
+    1.2.3 |> g;
+
+}

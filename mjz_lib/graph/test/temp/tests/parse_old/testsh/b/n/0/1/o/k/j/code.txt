@@ -1,0 +1,162 @@
+// fn_stress_test.mc
+
+fn empty() {};
+
+fn expr_body() 123;
+
+fn expr_body2() a + b * c;
+
+fn ret_simple() :int value;
+
+fn ret_generic() :Result[T] value;
+
+fn ret_scope() :A::B::C value;
+
+fn generic[T]() T;
+
+fn generic2[T,U]() T + U;
+
+fn capture[|x|]() x;
+
+fn capture2[|x,y,z|]() x + y + z;
+
+fn combo[|x|][T](a) : T x;
+
+fn combo2[|a,b|][T,U](x,y) : Result[T,U] x + y;
+
+// anonymous functions
+
+let f = fn() 1;
+
+let g = fn(x) x;
+
+let h = fn[T](x): T x;
+
+let i =
+    fn[|a,b|][T,U](x,y):
+    Result[T,U]
+    x + y;
+
+// fn used as ordinary expression
+
+a + fn() 1;
+
+foo(fn() 2);
+
+bar |> fn(x) x;
+
+(fn(x) x)(123);
+
+// nested anonymous functions
+
+let nested =
+    fn()
+        fn()
+            fn()
+                1;
+
+// nested named functions
+
+fn outer() {
+    fn inner() 5;
+};
+
+fn outer2[T]() {
+    fn inner[U](value): U value;
+};
+
+// function returning a function
+
+fn returns_fn():
+    fn(T) U
+    fn(x) x;
+
+// body is itself a function
+
+fn fn_body()
+    fn() value;
+
+// return and body both functions
+
+fn fn_ret_and_body[T]():
+    fn(T) Result[T]
+    fn(value) value;
+
+// everything together
+
+let complex =
+    fn[|x|][T](a):
+    Result[T]
+    fn() x;
+
+// precedence tests
+
+fn precedence1()
+    a + b * c ** d;
+
+fn precedence2()
+    a |>( b <| c);
+
+fn precedence3()
+    a = b += c *= d;
+
+// call expressions
+
+fn call_body()
+    foo(bar(baz));
+
+// access expressions
+
+fn access_ret():
+    A::B::C
+    value;
+
+// generic return expression
+
+fn generic_ret()
+    Result[T,U,V]:
+    value;
+
+// lambda factory
+
+fn lambda_factory()
+    fn(x)
+        fn(y)
+            x + y;
+
+// nested captures + generics
+
+fn capture_generic[|a,b|][T,U](x,y):
+    Result[T,U]
+    a + b + x + y;
+
+// body begins with parenthesized expression
+
+fn paren_body()
+    (a + b) * c;
+
+// body begins with fn call
+
+fn call_lambda()
+    (fn(x) x)(123);
+
+// fn on both sides of operators
+
+(fn() 1) + (fn() 2);
+
+(fn(x) x) |> (fn(y) y);
+
+// generic fn returning generic fn
+
+fn higher[T]():
+    fn(U) Result[T,U]
+    fn(x) x;
+
+// recursive-looking structure
+
+fn recurse_like()
+    fn()
+        fn()
+            fn()
+                fn()
+                    0;

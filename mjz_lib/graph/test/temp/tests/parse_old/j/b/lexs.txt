@@ -1,0 +1,76 @@
+[line:1,index:0 identifier scope_ identifier
+, line:1,index:1 operator : binary_left_associative|operator_|colon|non_assignment
+, line:1,index:2 space/nothing " " 
+, line:1,index:3 identifier worker_scope identifier
+, line:1,index:4 operator = binary_right_associative|overloadable|operator_|assignment
+, line:1,index:5 space/nothing " " 
+, line:1,index:6 operator { prefix|overloadable|operator_|opening
+, line:1,index:7 space/nothing "" 
+, 2 lines from:1,index:8 space/nothing "
+" 
+, line:2,index:9 space/nothing "    " 
+, line:2,index:10 keyword let keyword|exprstmt
+, line:2,index:11 space/nothing " " 
+, line:2,index:12 identifier state identifier
+, line:2,index:13 space/nothing " " 
+, line:2,index:14 operator : binary_left_associative|operator_|colon|non_assignment
+, line:2,index:15 space/nothing " " 
+, line:2,index:16 identifier Int identifier
+, line:2,index:17 space/nothing " " 
+, line:2,index:18 operator = binary_right_associative|overloadable|operator_|assignment
+, line:2,index:19 space/nothing " " 
+, line:2,index:20 numeral 0 literal
+, line:2,index:21 operator ; operator_
+, line:2,index:22 space/nothing "" 
+, 2 lines from:2,index:23 space/nothing "
+" 
+, line:3,index:24 space/nothing "    " 
+, line:3,index:25 identifier state identifier
+, line:3,index:26 space/nothing " " 
+, line:3,index:27 operator + binary_left_associative|prefix|overloadable|operator_|additive|low_prefix|low_postfix|non_assignment
+, line:3,index:28 space/nothing " " 
+, line:3,index:29 numeral 1 literal
+, line:3,index:30 space/nothing " " 
+, line:3,index:31 operator =: binary_right_associative|overloadable|operator_|colon|non_assignment
+, line:3,index:32 space/nothing " " 
+, line:3,index:33 identifier next_state identifier
+, line:3,index:34 operator ; operator_
+, line:3,index:35 space/nothing "" 
+, 2 lines from:3,index:36 space/nothing "
+" 
+, line:4,index:37 space/nothing "    " 
+, line:4,index:38 keyword goto keyword|exprstmt
+, line:4,index:39 space/nothing " " 
+, line:4,index:40 identifier cleanup identifier
+, line:4,index:41 space/nothing " " 
+, line:4,index:42 operator =:= binary_right_associative|overloadable|operator_|assignment|colon
+, line:4,index:43 space/nothing " " 
+, line:4,index:44 identifier next_state identifier
+, line:4,index:45 space/nothing " " 
+, line:4,index:46 operator > binary_left_associative|operator_|comparison|non_assignment
+, line:4,index:47 space/nothing " " 
+, line:4,index:48 numeral 10 literal
+, line:4,index:49 operator ; operator_
+, line:4,index:50 space/nothing "" 
+, 2 lines from:4,index:51 space/nothing "
+" 
+, line:5,index:52 space/nothing "    " 
+, line:5,index:53 identifier cleanup identifier
+, line:5,index:54 operator : binary_left_associative|operator_|colon|non_assignment
+, line:5,index:55 space/nothing " " 
+, line:5,index:56 identifier ret identifier
+, line:5,index:57 space/nothing " " 
+, line:5,index:58 operator =: binary_right_associative|overloadable|operator_|colon|non_assignment
+, line:5,index:59 space/nothing " " 
+, line:5,index:60 identifier res identifier
+, line:5,index:61 operator ; operator_
+, line:5,index:62 space/nothing "" 
+, 2 lines from:5,index:63 space/nothing "
+" 
+, line:6,index:64 operator } operator_|closing
+, line:6,index:65 operator ; operator_
+, line:6,index:66 eof reserved
+]
+
+
+

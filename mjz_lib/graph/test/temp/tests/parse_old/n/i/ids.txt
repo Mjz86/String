@@ -1,0 +1,8 @@
+[(speed_limit, 1), (km, 2), (hr, 3), (ip_address, 4), (ip, 5), (raw_pattern, 6), (_regex, 7), (process_packet, 8), (execution_engine, 9), (global_logger, 10), (db_pool, 11), (T, 12), (PackArgs, 13), (header, 14), (payload, 15), (std, 16), (result, 17), (error_t, 18), (spawn_child, 19), (is_valid, 20), (malformed_header, 21), (write_audit, 22), (success, 23), (meta_generator, 24), (TypeExpr, 25), (field_identifier, 26), (string_t, 27), (ast_blueprint, 28), (internal_var, 29), (pipeline_orchestration, 30), (data_source, 31), (stream_t, 32), (filtered_tuple, 33), (map, 34), (packet, 35), (unwrap, 36), (filter, 37), (timestamp, 38), (ms, 39), (collections, 40), (to_tuple, 41), (first_packet, 42), (middle_stream, 43), (sub_stream, 44), (last_packet, 45), (io, 46), (stdout, 47), (print_line, 48), (transform, 49), (p, 50), (serialize, 51)]
+
+
+
+[(\b[A-Za-z]+)\b, 1)]
+
+
+

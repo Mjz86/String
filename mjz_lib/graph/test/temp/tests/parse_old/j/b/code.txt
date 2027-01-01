@@ -1,0 +1,6 @@
+scope_: worker_scope= {
+    let state : Int = 0;
+    state + 1 =: next_state;
+    goto cleanup =:= next_state > 10;
+    cleanup: ret =: res;
+};

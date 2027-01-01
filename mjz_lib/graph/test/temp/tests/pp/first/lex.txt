@@ -1,0 +1,59 @@
+[line:1,index:0 operator paired with 44 { prefix|overloadable|operator_|opening
+, line:2,index:1 operator paired with 40 { prefix|overloadable|operator_|opening
+, line:3,index:2 operator paired with 34 { prefix|overloadable|operator_|opening
+, line:5,index:3 identifier afffffffffffff identifier
+, line:5,index:4 operator ; operator_
+, line:7,index:5 operator paired with 29 { prefix|overloadable|operator_|opening
+, line:8,index:6 operator paired with 7 { prefix|overloadable|operator_|opening
+, line:8,index:7 operator paired with 6 } operator_|closing
+, line:8,index:8 operator ; operator_
+, line:9,index:9 operator paired with 24 { prefix|overloadable|operator_|opening
+, line:10,index:10 keyword let keyword|exprstmt
+, line:10,index:11 identifier c identifier
+, line:10,index:12 operator ; operator_
+, line:11,index:13 operator paired with 16 { prefix|overloadable|operator_|opening
+, line:12,index:14 operator paired with 15 { prefix|overloadable|operator_|opening
+, line:12,index:15 operator paired with 14 } operator_|closing
+, line:13,index:16 operator paired with 13 } operator_|closing
+, line:13,index:17 operator ; operator_
+, line:15,index:18 operator paired with 19 { prefix|overloadable|operator_|opening
+, line:15,index:19 operator paired with 18 } operator_|closing
+, line:15,index:20 operator ; operator_
+, line:17,index:21 keyword let keyword|exprstmt
+, line:17,index:22 identifier j identifier
+, line:17,index:23 operator ; operator_
+, line:18,index:24 operator paired with 9 } operator_|closing
+, line:18,index:25 operator ; operator_
+, line:20,index:26 operator paired with 27 { prefix|overloadable|operator_|opening
+, line:20,index:27 operator paired with 26 } operator_|closing
+, line:20,index:28 operator ; operator_
+, line:22,index:29 operator paired with 5 } operator_|closing
+, line:22,index:30 operator ; implicit_|operator_
+, line:23,index:31 keyword let keyword|exprstmt
+, line:23,index:32 identifier a identifier
+, line:23,index:33 operator ; operator_
+, line:24,index:34 operator paired with 2 } operator_|closing
+, line:24,index:35 operator ; implicit_|operator_
+, line:26,index:36 operator paired with 39 { prefix|overloadable|operator_|opening
+, line:26,index:37 identifier a identifier
+, line:26,index:38 operator ; operator_
+, line:26,index:39 operator paired with 36 } operator_|closing
+, line:28,index:40 operator paired with 1 } operator_|closing
+, line:28,index:41 operator ; operator_
+, line:30,index:42 operator paired with 43 { prefix|overloadable|operator_|opening
+, line:32,index:43 operator paired with 42 } operator_|closing
+, line:34,index:44 operator paired with 0 } operator_|closing
+, line:35,index:45 operator ; operator_
+, line:36,index:46 operator paired with 49 { prefix|overloadable|operator_|opening
+, line:36,index:47 keyword let keyword|exprstmt
+, line:36,index:48 identifier h identifier
+, line:36,index:49 operator paired with 46 } operator_|closing
+, line:36,index:50 operator ; operator_
+, line:38,index:51 keyword let keyword|exprstmt
+, line:38,index:52 identifier k identifier
+, line:38,index:53 operator ; operator_
+, line:38,index:54 eof reserved
+]
+
+
+

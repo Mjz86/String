@@ -1,0 +1,25 @@
+[line:9,index:0 numeral 1 literal
+, line:9,index:1 keyword __ldot__ implicit_|binary_left_associative|keyword|access|escaped
+, line:9,index:2 numeral 8 literal
+, line:9,index:3 operator = binary_right_associative|overloadable|operator_|assignment
+, line:9,index:4 numeral 8 literal
+, line:9,index:5 keyword __ldot__ implicit_|binary_left_associative|keyword|access|escaped
+, line:9,index:6 numeral 5 literal
+, line:9,index:7 operator . binary_left_associative|prefix|postfix|operator_|high_prefix|high_postfix|access
+, line:9,index:8 numeral 9 literal
+, line:9,index:9 operator . binary_left_associative|prefix|postfix|operator_|high_prefix|high_postfix|access
+, line:9,index:10 numeral 0 literal
+, line:9,index:11 operator . binary_left_associative|prefix|postfix|operator_|high_prefix|high_postfix|access
+, line:9,index:12 numeral 9 literal
+, line:9,index:13 numeral 0 implicit_|binary_left_associative|keyword|escaped
+, line:9,index:14 numeral 0 literal
+, line:9,index:15 numeral 0 implicit_|binary_left_associative|keyword|escaped
+, line:9,index:16 numeral 0 literal
+, line:9,index:17 numeral 0 implicit_|binary_left_associative|keyword|escaped
+, line:9,index:18 numeral 0 literal
+, line:9,index:19 operator ; operator_
+, line:9,index:20 eof reserved
+]
+
+
+

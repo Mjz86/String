@@ -1,0 +1,241 @@
+[line:1,index:0 space/nothing "// Native Colony Code Sample" 
+, 2 lines from:1,index:1 space/nothing "
+" 
+, line:2,index:2 space/nothing "// Written to execute cleanly through the mcc parser pipeline" 
+, 2 lines from:2,index:3 space/nothing "
+" 
+, line:3,index:4 space/nothing "" 
+, 2 lines from:3,index:5 space/nothing "
+" 
+, line:4,index:6 keyword fn keyword|exprstmt
+, line:4,index:7 space/nothing " " 
+, line:4,index:8 identifier evaluate_flat_tree identifier
+, line:4,index:9 operator ( binary_left_associative|prefix|overloadable|operator_|opening
+, line:4,index:10 identifier arena_vector identifier
+, line:4,index:11 operator , binary_right_associative|binary_left_associative|prefix|postfix|operator_|comma
+, line:4,index:12 space/nothing " " 
+, line:4,index:13 identifier node_count identifier
+, line:4,index:14 operator ) operator_|closing
+, line:4,index:15 space/nothing " " 
+, line:4,index:16 operator { prefix|overloadable|operator_|opening
+, line:4,index:17 space/nothing "" 
+, 2 lines from:4,index:18 space/nothing "
+" 
+, line:5,index:19 space/nothing "    " 
+, line:5,index:20 keyword let keyword|exprstmt
+, line:5,index:21 space/nothing " " 
+, line:5,index:22 "\" prefix|operator_|escaped
+, line:5,index:23 identifier index identifier|escaped
+, line:5,index:24 space/nothing " " 
+, line:5,index:25 operator = binary_right_associative|overloadable|operator_|assignment
+, line:5,index:26 space/nothing " " 
+, line:5,index:27 numeral 0 literal
+, line:5,index:28 operator ; operator_
+, line:5,index:29 space/nothing "" 
+, 2 lines from:5,index:30 space/nothing "
+" 
+, line:6,index:31 space/nothing "    " 
+, line:6,index:32 keyword let keyword|exprstmt
+, line:6,index:33 space/nothing " " 
+, line:6,index:34 "\" prefix|operator_|escaped
+, line:6,index:35 identifier execution_limit identifier|escaped
+, line:6,index:36 space/nothing " " 
+, line:6,index:37 operator = binary_right_associative|overloadable|operator_|assignment
+, line:6,index:38 space/nothing " " 
+, line:6,index:39 numeral 207 literal
+, line:6,index:40 identifier ms identifier
+, line:6,index:41 identifier ms identifier
+, line:6,index:42 operator ; operator_
+, line:6,index:43 space/nothing " " 
+, line:6,index:44 space/nothing "// Resolves to literal '207' and identifier 'ms' via combining pass" 
+, 2 lines from:6,index:45 space/nothing "
+" 
+, line:7,index:46 space/nothing "" 
+, 2 lines from:7,index:47 space/nothing "
+" 
+, line:8,index:48 space/nothing "    " 
+, line:8,index:49 keyword while keyword|exprstmt
+, line:8,index:50 space/nothing " " 
+, line:8,index:51 operator ( binary_left_associative|prefix|overloadable|operator_|opening
+, line:8,index:52 "\" prefix|operator_|escaped
+, line:8,index:53 identifier index identifier|escaped
+, line:8,index:54 space/nothing " " 
+, line:8,index:55 operator < binary_left_associative|operator_|comparison|non_assignment
+, line:8,index:56 space/nothing " " 
+, line:8,index:57 identifier node_count identifier
+, line:8,index:58 operator ) operator_|closing
+, line:8,index:59 space/nothing " " 
+, line:8,index:60 operator { prefix|overloadable|operator_|opening
+, line:8,index:61 space/nothing "" 
+, 2 lines from:8,index:62 space/nothing "
+" 
+, line:9,index:63 space/nothing "        " 
+, line:9,index:64 keyword let keyword|exprstmt
+, line:9,index:65 space/nothing " " 
+, line:9,index:66 "\" prefix|operator_|escaped
+, line:9,index:67 identifier node identifier|escaped
+, line:9,index:68 space/nothing " " 
+, line:9,index:69 operator = binary_right_associative|overloadable|operator_|assignment
+, line:9,index:70 space/nothing " " 
+, line:9,index:71 identifier arena_vector identifier
+, line:9,index:72 operator [ binary_left_associative|prefix|overloadable|operator_|opening
+, line:9,index:73 "\" prefix|operator_|escaped
+, line:9,index:74 identifier index identifier|escaped
+, line:9,index:75 operator ] operator_|closing
+, line:9,index:76 operator ; operator_
+, line:9,index:77 space/nothing "" 
+, 2 lines from:9,index:78 space/nothing "
+" 
+, line:10,index:79 space/nothing "        " 
+, 2 lines from:10,index:80 space/nothing "
+" 
+, line:11,index:81 space/nothing "        " 
+, line:11,index:82 space/nothing "// The escape pass forcibly treats keywords as valid identifiers (unsafe action superset)" 
+, 2 lines from:11,index:83 space/nothing "
+" 
+, line:12,index:84 space/nothing "        " 
+, line:12,index:85 keyword let keyword|exprstmt
+, line:12,index:86 space/nothing " " 
+, line:12,index:87 "\" prefix|operator_|escaped
+, line:12,index:88 identifier struct identifier|escaped
+, line:12,index:89 space/nothing " " 
+, line:12,index:90 operator = binary_right_associative|overloadable|operator_|assignment
+, line:12,index:91 space/nothing " " 
+, line:12,index:92 "\" prefix|operator_|escaped
+, line:12,index:93 identifier node identifier|escaped
+, line:12,index:94 operator . binary_left_associative|prefix|postfix|operator_|high_prefix|high_postfix|access
+, line:12,index:95 identifier token_type identifier
+, line:12,index:96 operator ; operator_
+, line:12,index:97 space/nothing " " 
+, 2 lines from:12,index:98 space/nothing "
+" 
+, line:13,index:99 space/nothing "        " 
+, 2 lines from:13,index:100 space/nothing "
+" 
+, line:14,index:101 space/nothing "        " 
+, line:14,index:102 keyword if keyword|exprstmt
+, line:14,index:103 space/nothing " " 
+, line:14,index:104 operator ( binary_left_associative|prefix|overloadable|operator_|opening
+, line:14,index:105 "\" prefix|operator_|escaped
+, line:14,index:106 identifier struct identifier|escaped
+, line:14,index:107 space/nothing " " 
+, line:14,index:108 operator == binary_left_associative|operator_|equality|non_assignment
+, line:14,index:109 space/nothing " " 
+, line:14,index:110 numeral 0 literal
+, line:14,index:111 operator ) operator_|closing
+, line:14,index:112 space/nothing " " 
+, line:14,index:113 operator { prefix|overloadable|operator_|opening
+, line:14,index:114 space/nothing "" 
+, 2 lines from:14,index:115 space/nothing "
+" 
+, line:15,index:116 space/nothing "            " 
+, line:15,index:117 "\" prefix|operator_|escaped
+, line:15,index:118 identifier print identifier|escaped
+, line:15,index:119 operator ( binary_left_associative|prefix|overloadable|operator_|opening
+, line:15,index:120 litteral "Encountered valid atomic leaf node." literal
+, line:15,index:121 operator ) operator_|closing
+, line:15,index:122 operator ; operator_
+, line:15,index:123 space/nothing "" 
+, 2 lines from:15,index:124 space/nothing "
+" 
+, line:16,index:125 space/nothing "        " 
+, line:16,index:126 operator } operator_|closing
+, line:16,index:127 space/nothing " " 
+, 2 lines from:16,index:128 space/nothing "
+" 
+, line:17,index:129 space/nothing "        " 
+, line:17,index:130 keyword else keyword
+, line:17,index:131 space/nothing " " 
+, line:17,index:132 operator { prefix|overloadable|operator_|opening
+, line:17,index:133 space/nothing "" 
+, 2 lines from:17,index:134 space/nothing "
+" 
+, line:18,index:135 space/nothing "            " 
+, line:18,index:136 space/nothing "// Infix / Middle Ellipsis Morphing (meli-token)" 
+, 2 lines from:18,index:137 space/nothing "
+" 
+, line:19,index:138 space/nothing "            " 
+, line:19,index:139 space/nothing "// Binds tighter than member access: pack...member forms a deterministic high-priority binary node" 
+, 2 lines from:19,index:140 space/nothing "
+" 
+, line:20,index:141 space/nothing "            " 
+, line:20,index:142 keyword let keyword|exprstmt
+, line:20,index:143 space/nothing " " 
+, line:20,index:144 "\" prefix|operator_|escaped
+, line:20,index:145 identifier payloads identifier|escaped
+, line:20,index:146 space/nothing " " 
+, line:20,index:147 operator = binary_right_associative|overloadable|operator_|assignment
+, line:20,index:148 space/nothing " " 
+, line:20,index:149 "\" prefix|operator_|escaped
+, line:20,index:150 identifier node identifier|escaped
+, line:20,index:151 operator . binary_left_associative|prefix|postfix|operator_|high_prefix|high_postfix|access
+, line:20,index:152 identifier children identifier
+, line:20,index:153 operator ... operator_
+, line:20,index:154 identifier payload identifier
+, line:20,index:155 operator ; operator_
+, line:20,index:156 space/nothing "" 
+, 2 lines from:20,index:157 space/nothing "
+" 
+, line:21,index:158 space/nothing "            " 
+, 2 lines from:21,index:159 space/nothing "
+" 
+, line:22,index:160 space/nothing "            " 
+, line:22,index:161 space/nothing "// Explicit parenthesized evaluation structure for parameter packs as required by your spec" 
+, 2 lines from:22,index:162 space/nothing "
+" 
+, line:23,index:163 space/nothing "            " 
+, line:23,index:164 "\" prefix|operator_|escaped
+, line:23,index:165 identifier process_pack_expansion identifier|escaped
+, line:23,index:166 operator ( binary_left_associative|prefix|overloadable|operator_|opening
+, line:23,index:167 operator ( binary_left_associative|prefix|overloadable|operator_|opening
+, line:23,index:168 "\" prefix|operator_|escaped
+, line:23,index:169 identifier node identifier|escaped
+, line:23,index:170 operator . binary_left_associative|prefix|postfix|operator_|high_prefix|high_postfix|access
+, line:23,index:171 identifier children identifier
+, line:23,index:172 operator , binary_right_associative|binary_left_associative|prefix|postfix|operator_|comma
+, line:23,index:173 space/nothing " " 
+, line:23,index:174 operator ... operator_
+, line:23,index:175 operator ) operator_|closing
+, line:23,index:176 operator ) operator_|closing
+, line:23,index:177 operator ; operator_
+, line:23,index:178 space/nothing "" 
+, 2 lines from:23,index:179 space/nothing "
+" 
+, line:24,index:180 space/nothing "        " 
+, line:24,index:181 operator } operator_|closing
+, line:24,index:182 operator ; operator_
+, line:24,index:183 space/nothing "" 
+, 2 lines from:24,index:184 space/nothing "
+" 
+, line:25,index:185 space/nothing "        " 
+, 2 lines from:25,index:186 space/nothing "
+" 
+, line:26,index:187 space/nothing "        " 
+, line:26,index:188 "\" prefix|operator_|escaped
+, line:26,index:189 identifier index identifier|escaped
+, line:26,index:190 space/nothing " " 
+, line:26,index:191 operator = binary_right_associative|overloadable|operator_|assignment
+, line:26,index:192 space/nothing " " 
+, line:26,index:193 "\" prefix|operator_|escaped
+, line:26,index:194 identifier index identifier|escaped
+, line:26,index:195 space/nothing " " 
+, line:26,index:196 operator + binary_left_associative|prefix|overloadable|operator_|additive|low_prefix|low_postfix|non_assignment
+, line:26,index:197 space/nothing " " 
+, line:26,index:198 numeral 1 literal
+, line:26,index:199 operator ; operator_
+, line:26,index:200 space/nothing "" 
+, 2 lines from:26,index:201 space/nothing "
+" 
+, line:27,index:202 space/nothing "    " 
+, line:27,index:203 operator } operator_|closing
+, line:27,index:204 operator ; operator_
+, line:27,index:205 space/nothing "" 
+, 2 lines from:27,index:206 space/nothing "
+" 
+, line:28,index:207 operator } operator_|closing
+, line:28,index:208 operator ; operator_
+, line:28,index:209 eof reserved
+]
+
+
+

@@ -1,0 +1,1029 @@
+[line:1,index:0 keyword fn keyword|exprstmt
+, line:1,index:1 space/nothing " " 
+, line:1,index:2 identifier mega_stress_test identifier
+, line:1,index:3 operator ( binary_left_associative|prefix|overloadable|operator_|opening
+, line:1,index:4 space/nothing "  " 
+, line:1,index:5 identifier a identifier
+, line:1,index:6 operator : binary_left_associative|operator_|colon|non_assignment
+, line:1,index:7 space/nothing " " 
+, line:1,index:8 identifier i32 identifier
+, line:1,index:9 operator , binary_right_associative|binary_left_associative|prefix|postfix|operator_|comma
+, line:1,index:10 space/nothing " " 
+, line:1,index:11 identifier b identifier
+, line:1,index:12 operator : binary_left_associative|operator_|colon|non_assignment
+, line:1,index:13 space/nothing " " 
+, line:1,index:14 identifier i32 identifier
+, line:1,index:15 operator , binary_right_associative|binary_left_associative|prefix|postfix|operator_|comma
+, line:1,index:16 space/nothing "   " 
+, line:1,index:17 identifier c identifier
+, line:1,index:18 operator : binary_left_associative|operator_|colon|non_assignment
+, line:1,index:19 space/nothing " " 
+, line:1,index:20 identifier i32 identifier
+, line:1,index:21 operator , binary_right_associative|binary_left_associative|prefix|postfix|operator_|comma
+, line:1,index:22 space/nothing "   " 
+, line:1,index:23 identifier d identifier
+, line:1,index:24 operator : binary_left_associative|operator_|colon|non_assignment
+, line:1,index:25 space/nothing " " 
+, line:1,index:26 identifier i32 identifier
+, line:1,index:27 operator , binary_right_associative|binary_left_associative|prefix|postfix|operator_|comma
+, line:1,index:28 space/nothing "   " 
+, line:1,index:29 identifier e identifier
+, line:1,index:30 operator : binary_left_associative|operator_|colon|non_assignment
+, line:1,index:31 space/nothing " " 
+, line:1,index:32 identifier i32 identifier
+, line:1,index:33 operator , binary_right_associative|binary_left_associative|prefix|postfix|operator_|comma
+, line:1,index:34 space/nothing "   " 
+, line:1,index:35 identifier f identifier
+, line:1,index:36 operator : binary_left_associative|operator_|colon|non_assignment
+, line:1,index:37 space/nothing " " 
+, line:1,index:38 identifier i32 identifier
+, line:1,index:39 operator ) operator_|closing
+, line:1,index:40 space/nothing " " 
+, line:1,index:41 operator { prefix|overloadable|operator_|opening
+, line:1,index:42 space/nothing "" 
+, 2 lines from:1,index:43 space/nothing "
+" 
+, line:2,index:44 space/nothing "    " 
+, line:2,index:45 space/nothing "// Initial accumulation with arithmetic and pipelines" 
+, 2 lines from:2,index:46 space/nothing "
+" 
+, line:3,index:47 space/nothing "    " 
+, line:3,index:48 keyword let keyword|exprstmt
+, line:3,index:49 space/nothing "   " 
+, line:3,index:50 identifier acc identifier
+, line:3,index:51 space/nothing " " 
+, line:3,index:52 operator := binary_right_associative|overloadable|operator_|assignment|colon
+, line:3,index:53 space/nothing " " 
+, line:3,index:54 identifier a identifier
+, line:3,index:55 space/nothing " " 
+, line:3,index:56 operator + binary_left_associative|prefix|overloadable|operator_|additive|low_prefix|low_postfix|non_assignment
+, line:3,index:57 space/nothing " " 
+, line:3,index:58 identifier b identifier
+, line:3,index:59 space/nothing " " 
+, line:3,index:60 operator * binary_left_associative|prefix|overloadable|operator_|multiplicative|non_assignment|high_prefix|high_postfix
+, line:3,index:61 space/nothing " " 
+, line:3,index:62 identifier c identifier
+, line:3,index:63 space/nothing " " 
+, line:3,index:64 operator - binary_left_associative|prefix|overloadable|operator_|additive|low_prefix|low_postfix|non_assignment
+, line:3,index:65 space/nothing " " 
+, line:3,index:66 identifier d identifier
+, line:3,index:67 space/nothing " " 
+, line:3,index:68 operator / binary_left_associative|overloadable|operator_|multiplicative|non_assignment
+, line:3,index:69 space/nothing " " 
+, line:3,index:70 identifier e identifier
+, line:3,index:71 space/nothing " " 
+, line:3,index:72 operator |> binary_left_associative|overloadable|operator_|pipeline|non_assignment
+, line:3,index:73 space/nothing " " 
+, line:3,index:74 operator ( binary_left_associative|prefix|overloadable|operator_|opening
+, line:3,index:75 identifier a identifier
+, line:3,index:76 space/nothing " " 
+, line:3,index:77 operator << binary_left_associative|overloadable|operator_|shift|non_assignment
+, line:3,index:78 space/nothing " " 
+, line:3,index:79 numeral 1 literal
+, line:3,index:80 operator ) operator_|closing
+, line:3,index:81 space/nothing " " 
+, line:3,index:82 operator + binary_left_associative|prefix|overloadable|operator_|additive|low_prefix|low_postfix|non_assignment
+, line:3,index:83 space/nothing " " 
+, line:3,index:84 operator ( binary_left_associative|prefix|overloadable|operator_|opening
+, line:3,index:85 identifier b identifier
+, line:3,index:86 space/nothing " " 
+, line:3,index:87 operator & binary_left_associative|prefix|overloadable|operator_|bitwise|non_assignment|high_prefix|high_postfix
+, line:3,index:88 space/nothing " " 
+, line:3,index:89 identifier c identifier
+, line:3,index:90 operator ) operator_|closing
+, line:3,index:91 operator ; operator_
+, line:3,index:92 space/nothing "" 
+, 2 lines from:3,index:93 space/nothing "
+" 
+, line:4,index:94 space/nothing "    " 
+, 2 lines from:4,index:95 space/nothing "
+" 
+, line:5,index:96 space/nothing "    " 
+, line:5,index:97 space/nothing "// Nested if/else with exponentiation and bitwise operators" 
+, 2 lines from:5,index:98 space/nothing "
+" 
+, line:6,index:99 space/nothing "    " 
+, line:6,index:100 keyword if keyword|exprstmt
+, line:6,index:101 space/nothing " " 
+, line:6,index:102 operator ( binary_left_associative|prefix|overloadable|operator_|opening
+, line:6,index:103 identifier a identifier
+, line:6,index:104 space/nothing " " 
+, line:6,index:105 operator > binary_left_associative|operator_|comparison|non_assignment
+, line:6,index:106 space/nothing " " 
+, line:6,index:107 identifier b identifier
+, line:6,index:108 operator ) operator_|closing
+, line:6,index:109 space/nothing " " 
+, line:6,index:110 operator { prefix|overloadable|operator_|opening
+, line:6,index:111 space/nothing "" 
+, 2 lines from:6,index:112 space/nothing "
+" 
+, line:7,index:113 space/nothing "        " 
+, line:7,index:114 identifier acc identifier
+, line:7,index:115 space/nothing " " 
+, line:7,index:116 operator := binary_right_associative|overloadable|operator_|assignment|colon
+, line:7,index:117 space/nothing " " 
+, line:7,index:118 identifier acc identifier
+, line:7,index:119 space/nothing " " 
+, line:7,index:120 operator |> binary_left_associative|overloadable|operator_|pipeline|non_assignment
+, line:7,index:121 space/nothing " " 
+, line:7,index:122 operator ( binary_left_associative|prefix|overloadable|operator_|opening
+, line:7,index:123 identifier acc identifier
+, line:7,index:124 space/nothing " " 
+, line:7,index:125 operator ** binary_right_associative|overloadable|operator_|exponentiation|non_assignment
+, line:7,index:126 space/nothing " " 
+, line:7,index:127 numeral 2 literal
+, line:7,index:128 space/nothing " " 
+, line:7,index:129 operator + binary_left_associative|prefix|overloadable|operator_|additive|low_prefix|low_postfix|non_assignment
+, line:7,index:130 space/nothing " " 
+, line:7,index:131 operator ( binary_left_associative|prefix|overloadable|operator_|opening
+, line:7,index:132 identifier a identifier
+, line:7,index:133 space/nothing " " 
+, line:7,index:134 operator << binary_left_associative|overloadable|operator_|shift|non_assignment
+, line:7,index:135 space/nothing " " 
+, line:7,index:136 numeral 2 literal
+, line:7,index:137 operator ) operator_|closing
+, line:7,index:138 operator ) operator_|closing
+, line:7,index:139 space/nothing " " 
+, line:7,index:140 operator - binary_left_associative|prefix|overloadable|operator_|additive|low_prefix|low_postfix|non_assignment
+, line:7,index:141 space/nothing " " 
+, line:7,index:142 operator ( binary_left_associative|prefix|overloadable|operator_|opening
+, line:7,index:143 identifier b identifier
+, line:7,index:144 space/nothing " " 
+, line:7,index:145 operator & binary_left_associative|prefix|overloadable|operator_|bitwise|non_assignment|high_prefix|high_postfix
+, line:7,index:146 space/nothing " " 
+, line:7,index:147 identifier c identifier
+, line:7,index:148 operator ) operator_|closing
+, line:7,index:149 operator ; operator_
+, line:7,index:150 space/nothing "" 
+, 2 lines from:7,index:151 space/nothing "
+" 
+, line:8,index:152 space/nothing "    " 
+, line:8,index:153 operator } operator_|closing
+, line:8,index:154 space/nothing " " 
+, line:8,index:155 keyword else keyword
+, line:8,index:156 space/nothing " " 
+, line:8,index:157 keyword if keyword|exprstmt
+, line:8,index:158 space/nothing " " 
+, line:8,index:159 operator ( binary_left_associative|prefix|overloadable|operator_|opening
+, line:8,index:160 identifier a identifier
+, line:8,index:161 space/nothing " " 
+, line:8,index:162 operator == binary_left_associative|operator_|equality|non_assignment
+, line:8,index:163 space/nothing " " 
+, line:8,index:164 identifier b identifier
+, line:8,index:165 operator ) operator_|closing
+, line:8,index:166 space/nothing " " 
+, line:8,index:167 operator { prefix|overloadable|operator_|opening
+, line:8,index:168 space/nothing "" 
+, 2 lines from:8,index:169 space/nothing "
+" 
+, line:9,index:170 space/nothing "        " 
+, line:9,index:171 identifier acc identifier
+, line:9,index:172 space/nothing " " 
+, line:9,index:173 operator := binary_right_associative|overloadable|operator_|assignment|colon
+, line:9,index:174 space/nothing " " 
+, line:9,index:175 identifier acc identifier
+, line:9,index:176 space/nothing " " 
+, line:9,index:177 operator | binary_left_associative|overloadable|operator_|bitwise|non_assignment
+, line:9,index:178 space/nothing " " 
+, line:9,index:179 operator ( binary_left_associative|prefix|overloadable|operator_|opening
+, line:9,index:180 identifier b identifier
+, line:9,index:181 space/nothing " " 
+, line:9,index:182 operator & binary_left_associative|prefix|overloadable|operator_|bitwise|non_assignment|high_prefix|high_postfix
+, line:9,index:183 space/nothing " " 
+, line:9,index:184 identifier a identifier
+, line:9,index:185 operator ) operator_|closing
+, line:9,index:186 space/nothing " " 
+, line:9,index:187 operator |> binary_left_associative|overloadable|operator_|pipeline|non_assignment
+, line:9,index:188 space/nothing " " 
+, line:9,index:189 identifier acc identifier
+, line:9,index:190 space/nothing " " 
+, line:9,index:191 operator & binary_left_associative|prefix|overloadable|operator_|bitwise|non_assignment|high_prefix|high_postfix
+, line:9,index:192 space/nothing " " 
+, line:9,index:193 numeral 255 literal
+, line:9,index:194 operator ; operator_
+, line:9,index:195 space/nothing "" 
+, 2 lines from:9,index:196 space/nothing "
+" 
+, line:10,index:197 space/nothing "    " 
+, line:10,index:198 operator } operator_|closing
+, line:10,index:199 space/nothing " " 
+, line:10,index:200 keyword else keyword
+, line:10,index:201 space/nothing " " 
+, line:10,index:202 operator { prefix|overloadable|operator_|opening
+, line:10,index:203 space/nothing "" 
+, 2 lines from:10,index:204 space/nothing "
+" 
+, line:11,index:205 space/nothing "        " 
+, line:11,index:206 identifier acc identifier
+, line:11,index:207 space/nothing " " 
+, line:11,index:208 operator := binary_right_associative|overloadable|operator_|assignment|colon
+, line:11,index:209 space/nothing " " 
+, line:11,index:210 identifier acc identifier
+, line:11,index:211 space/nothing " " 
+, line:11,index:212 operator - binary_left_associative|prefix|overloadable|operator_|additive|low_prefix|low_postfix|non_assignment
+, line:11,index:213 space/nothing " " 
+, line:11,index:214 operator ( binary_left_associative|prefix|overloadable|operator_|opening
+, line:11,index:215 operator ( binary_left_associative|prefix|overloadable|operator_|opening
+, line:11,index:216 identifier c identifier
+, line:11,index:217 space/nothing " " 
+, line:11,index:218 operator >> binary_left_associative|overloadable|operator_|shift|non_assignment
+, line:11,index:219 space/nothing " " 
+, line:11,index:220 numeral 1 literal
+, line:11,index:221 operator ) operator_|closing
+, line:11,index:222 space/nothing " " 
+, line:11,index:223 operator + binary_left_associative|prefix|overloadable|operator_|additive|low_prefix|low_postfix|non_assignment
+, line:11,index:224 space/nothing " " 
+, line:11,index:225 identifier d identifier
+, line:11,index:226 operator ) operator_|closing
+, line:11,index:227 space/nothing " " 
+, line:11,index:228 operator |> binary_left_associative|overloadable|operator_|pipeline|non_assignment
+, line:11,index:229 space/nothing " " 
+, line:11,index:230 identifier acc identifier
+, line:11,index:231 space/nothing " " 
+, line:11,index:232 operator + binary_left_associative|prefix|overloadable|operator_|additive|low_prefix|low_postfix|non_assignment
+, line:11,index:233 space/nothing " " 
+, line:11,index:234 identifier e identifier
+, line:11,index:235 operator ; operator_
+, line:11,index:236 space/nothing "" 
+, 2 lines from:11,index:237 space/nothing "
+" 
+, line:12,index:238 space/nothing "    " 
+, line:12,index:239 operator } operator_|closing
+, line:12,index:240 operator ; operator_
+, line:12,index:241 space/nothing "" 
+, 2 lines from:12,index:242 space/nothing "
+" 
+, line:13,index:243 space/nothing "    " 
+, 2 lines from:13,index:244 space/nothing "
+" 
+, line:14,index:245 space/nothing "    " 
+, line:14,index:246 space/nothing "// While loop with logical AND and comparison" 
+, 2 lines from:14,index:247 space/nothing "
+" 
+, line:15,index:248 space/nothing "    " 
+, line:15,index:249 keyword while keyword|exprstmt
+, line:15,index:250 space/nothing " " 
+, line:15,index:251 operator ( binary_left_associative|prefix|overloadable|operator_|opening
+, line:15,index:252 identifier c identifier
+, line:15,index:253 space/nothing " " 
+, line:15,index:254 operator > binary_left_associative|operator_|comparison|non_assignment
+, line:15,index:255 space/nothing " " 
+, line:15,index:256 numeral 0 literal
+, line:15,index:257 space/nothing " " 
+, line:15,index:258 operator && binary_left_associative|operator_|logical|non_assignment
+, line:15,index:259 space/nothing " " 
+, line:15,index:260 identifier acc identifier
+, line:15,index:261 space/nothing " " 
+, line:15,index:262 operator != binary_left_associative|operator_|equality|non_assignment
+, line:15,index:263 space/nothing " " 
+, line:15,index:264 numeral 0 literal
+, line:15,index:265 operator ) operator_|closing
+, line:15,index:266 space/nothing " " 
+, line:15,index:267 operator { prefix|overloadable|operator_|opening
+, line:15,index:268 space/nothing "" 
+, 2 lines from:15,index:269 space/nothing "
+" 
+, line:16,index:270 space/nothing "        " 
+, line:16,index:271 identifier acc identifier
+, line:16,index:272 space/nothing " " 
+, line:16,index:273 operator -= binary_right_associative|overloadable|operator_|assignment|additive
+, line:16,index:274 space/nothing " " 
+, line:16,index:275 numeral 1 literal
+, line:16,index:276 operator ; operator_
+, line:16,index:277 space/nothing "" 
+, 2 lines from:16,index:278 space/nothing "
+" 
+, line:17,index:279 space/nothing "        " 
+, line:17,index:280 identifier c identifier
+, line:17,index:281 operator -- prefix|postfix|overloadable|operator_|non_assignment|high_prefix|high_postfix
+, line:17,index:282 operator ; operator_
+, line:17,index:283 space/nothing "" 
+, 2 lines from:17,index:284 space/nothing "
+" 
+, line:18,index:285 space/nothing "        " 
+, line:18,index:286 keyword if keyword|exprstmt
+, line:18,index:287 space/nothing " " 
+, line:18,index:288 operator ( binary_left_associative|prefix|overloadable|operator_|opening
+, line:18,index:289 operator ( binary_left_associative|prefix|overloadable|operator_|opening
+, line:18,index:290 identifier acc identifier
+, line:18,index:291 space/nothing " " 
+, line:18,index:292 operator % binary_left_associative|overloadable|operator_|multiplicative|non_assignment
+, line:18,index:293 space/nothing " " 
+, line:18,index:294 numeral 3 literal
+, line:18,index:295 operator ) operator_|closing
+, line:18,index:296 space/nothing " " 
+, line:18,index:297 operator == binary_left_associative|operator_|equality|non_assignment
+, line:18,index:298 space/nothing " " 
+, line:18,index:299 numeral 0 literal
+, line:18,index:300 operator ) operator_|closing
+, line:18,index:301 space/nothing " " 
+, line:18,index:302 operator { prefix|overloadable|operator_|opening
+, line:18,index:303 space/nothing " " 
+, line:18,index:304 identifier acc identifier
+, line:18,index:305 space/nothing " " 
+, line:18,index:306 operator := binary_right_associative|overloadable|operator_|assignment|colon
+, line:18,index:307 space/nothing " " 
+, line:18,index:308 identifier acc identifier
+, line:18,index:309 space/nothing " " 
+, line:18,index:310 operator ^ binary_left_associative|overloadable|operator_|bitwise|non_assignment
+, line:18,index:311 space/nothing " " 
+, line:18,index:312 identifier f identifier
+, line:18,index:313 operator ; operator_
+, line:18,index:314 space/nothing " " 
+, line:18,index:315 operator } operator_|closing
+, line:18,index:316 operator ; operator_
+, line:18,index:317 space/nothing "" 
+, 2 lines from:18,index:318 space/nothing "
+" 
+, line:19,index:319 space/nothing "    " 
+, line:19,index:320 operator } operator_|closing
+, line:19,index:321 operator ; operator_
+, line:19,index:322 space/nothing "" 
+, 2 lines from:19,index:323 space/nothing "
+" 
+, line:20,index:324 space/nothing "    " 
+, 2 lines from:20,index:325 space/nothing "
+" 
+, line:21,index:326 space/nothing "    " 
+, line:21,index:327 space/nothing "// For loop with nested pipelines and conditional branching" 
+, 2 lines from:21,index:328 space/nothing "
+" 
+, line:22,index:329 space/nothing "    " 
+, line:22,index:330 keyword for keyword|exprstmt
+, line:22,index:331 space/nothing " " 
+, line:22,index:332 operator ( binary_left_associative|prefix|overloadable|operator_|opening
+, line:22,index:333 keyword let keyword|exprstmt
+, line:22,index:334 space/nothing " " 
+, line:22,index:335 identifier i identifier
+, line:22,index:336 space/nothing " " 
+, line:22,index:337 operator := binary_right_associative|overloadable|operator_|assignment|colon
+, line:22,index:338 space/nothing " " 
+, line:22,index:339 numeral 0 literal
+, line:22,index:340 operator ; operator_
+, line:22,index:341 space/nothing " " 
+, line:22,index:342 identifier i identifier
+, line:22,index:343 space/nothing " " 
+, line:22,index:344 operator < binary_left_associative|operator_|comparison|non_assignment
+, line:22,index:345 space/nothing " " 
+, line:22,index:346 numeral 25 literal
+, line:22,index:347 operator ; operator_
+, line:22,index:348 space/nothing " " 
+, line:22,index:349 identifier i identifier
+, line:22,index:350 operator ++ prefix|postfix|overloadable|operator_|non_assignment|high_prefix|high_postfix
+, line:22,index:351 operator ) operator_|closing
+, line:22,index:352 space/nothing " " 
+, line:22,index:353 operator { prefix|overloadable|operator_|opening
+, line:22,index:354 space/nothing "" 
+, 2 lines from:22,index:355 space/nothing "
+" 
+, line:23,index:356 space/nothing "        " 
+, line:23,index:357 identifier acc identifier
+, line:23,index:358 space/nothing " " 
+, line:23,index:359 operator := binary_right_associative|overloadable|operator_|assignment|colon
+, line:23,index:360 space/nothing " " 
+, line:23,index:361 identifier acc identifier
+, line:23,index:362 space/nothing " " 
+, line:23,index:363 operator |> binary_left_associative|overloadable|operator_|pipeline|non_assignment
+, line:23,index:364 space/nothing " " 
+, line:23,index:365 identifier i identifier
+, line:23,index:366 space/nothing " " 
+, line:23,index:367 operator + binary_left_associative|prefix|overloadable|operator_|additive|low_prefix|low_postfix|non_assignment
+, line:23,index:368 space/nothing " " 
+, line:23,index:369 numeral 1 literal
+, line:23,index:370 operator ; operator_
+, line:23,index:371 space/nothing "" 
+, 2 lines from:23,index:372 space/nothing "
+" 
+, line:24,index:373 space/nothing "        " 
+, line:24,index:374 keyword if keyword|exprstmt
+, line:24,index:375 space/nothing " " 
+, line:24,index:376 operator ( binary_left_associative|prefix|overloadable|operator_|opening
+, line:24,index:377 identifier acc identifier
+, line:24,index:378 space/nothing " " 
+, line:24,index:379 operator % binary_left_associative|overloadable|operator_|multiplicative|non_assignment
+, line:24,index:380 space/nothing " " 
+, line:24,index:381 numeral 5 literal
+, line:24,index:382 space/nothing " " 
+, line:24,index:383 operator == binary_left_associative|operator_|equality|non_assignment
+, line:24,index:384 space/nothing " " 
+, line:24,index:385 numeral 0 literal
+, line:24,index:386 operator ) operator_|closing
+, line:24,index:387 space/nothing " " 
+, line:24,index:388 operator { prefix|overloadable|operator_|opening
+, line:24,index:389 space/nothing "" 
+, 2 lines from:24,index:390 space/nothing "
+" 
+, line:25,index:391 space/nothing "            " 
+, line:25,index:392 identifier acc identifier
+, line:25,index:393 space/nothing " " 
+, line:25,index:394 operator := binary_right_associative|overloadable|operator_|assignment|colon
+, line:25,index:395 space/nothing " " 
+, line:25,index:396 identifier acc identifier
+, line:25,index:397 space/nothing " " 
+, line:25,index:398 operator & binary_left_associative|prefix|overloadable|operator_|bitwise|non_assignment|high_prefix|high_postfix
+, line:25,index:399 space/nothing " " 
+, line:25,index:400 numeral 127 literal
+, line:25,index:401 operator ; operator_
+, line:25,index:402 space/nothing "" 
+, 2 lines from:25,index:403 space/nothing "
+" 
+, line:26,index:404 space/nothing "        " 
+, line:26,index:405 operator } operator_|closing
+, line:26,index:406 space/nothing " " 
+, line:26,index:407 keyword else keyword
+, line:26,index:408 space/nothing " " 
+, line:26,index:409 operator { prefix|overloadable|operator_|opening
+, line:26,index:410 space/nothing "" 
+, 2 lines from:26,index:411 space/nothing "
+" 
+, line:27,index:412 space/nothing "            " 
+, line:27,index:413 identifier acc identifier
+, line:27,index:414 space/nothing " " 
+, line:27,index:415 operator := binary_right_associative|overloadable|operator_|assignment|colon
+, line:27,index:416 space/nothing " " 
+, line:27,index:417 identifier acc identifier
+, line:27,index:418 space/nothing " " 
+, line:27,index:419 operator | binary_left_associative|overloadable|operator_|bitwise|non_assignment
+, line:27,index:420 space/nothing " " 
+, line:27,index:421 numeral 90 literal
+, line:27,index:422 operator ; operator_
+, line:27,index:423 space/nothing "" 
+, 2 lines from:27,index:424 space/nothing "
+" 
+, line:28,index:425 space/nothing "        " 
+, line:28,index:426 operator } operator_|closing
+, line:28,index:427 operator ; operator_
+, line:28,index:428 space/nothing "" 
+, 2 lines from:28,index:429 space/nothing "
+" 
+, line:29,index:430 space/nothing "    " 
+, line:29,index:431 operator } operator_|closing
+, line:29,index:432 operator ; operator_
+, line:29,index:433 space/nothing "" 
+, 2 lines from:29,index:434 space/nothing "
+" 
+, line:30,index:435 space/nothing "    " 
+, 2 lines from:30,index:436 space/nothing "
+" 
+, line:31,index:437 space/nothing "    " 
+, line:31,index:438 space/nothing "// Recursive-like nested function call simulation using pipeline" 
+, 2 lines from:31,index:439 space/nothing "
+" 
+, line:32,index:440 space/nothing "    " 
+, line:32,index:441 identifier acc identifier
+, line:32,index:442 space/nothing " " 
+, line:32,index:443 operator := binary_right_associative|overloadable|operator_|assignment|colon
+, line:32,index:444 space/nothing " " 
+, line:32,index:445 identifier acc identifier
+, line:32,index:446 space/nothing "" 
+, 2 lines from:32,index:447 space/nothing "
+" 
+, line:33,index:448 space/nothing "        " 
+, line:33,index:449 operator |> binary_left_associative|overloadable|operator_|pipeline|non_assignment
+, line:33,index:450 space/nothing " " 
+, line:33,index:451 keyword if keyword|exprstmt
+, line:33,index:452 space/nothing " " 
+, line:33,index:453 operator ( binary_left_associative|prefix|overloadable|operator_|opening
+, line:33,index:454 identifier a identifier
+, line:33,index:455 space/nothing " " 
+, line:33,index:456 operator > binary_left_associative|operator_|comparison|non_assignment
+, line:33,index:457 space/nothing " " 
+, line:33,index:458 identifier c identifier
+, line:33,index:459 operator ) operator_|closing
+, line:33,index:460 space/nothing " " 
+, line:33,index:461 operator { prefix|overloadable|operator_|opening
+, line:33,index:462 space/nothing " " 
+, line:33,index:463 operator ( binary_left_associative|prefix|overloadable|operator_|opening
+, line:33,index:464 identifier a identifier
+, line:33,index:465 space/nothing " " 
+, line:33,index:466 operator + binary_left_associative|prefix|overloadable|operator_|additive|low_prefix|low_postfix|non_assignment
+, line:33,index:467 space/nothing " " 
+, line:33,index:468 identifier b identifier
+, line:33,index:469 operator ) operator_|closing
+, line:33,index:470 space/nothing " " 
+, line:33,index:471 operator |> binary_left_associative|overloadable|operator_|pipeline|non_assignment
+, line:33,index:472 space/nothing " " 
+, line:33,index:473 operator ( binary_left_associative|prefix|overloadable|operator_|opening
+, line:33,index:474 identifier b identifier
+, line:33,index:475 space/nothing " " 
+, line:33,index:476 operator - binary_left_associative|prefix|overloadable|operator_|additive|low_prefix|low_postfix|non_assignment
+, line:33,index:477 space/nothing " " 
+, line:33,index:478 identifier c identifier
+, line:33,index:479 operator ) operator_|closing
+, line:33,index:480 operator ; operator_
+, line:33,index:481 space/nothing " " 
+, line:33,index:482 operator } operator_|closing
+, line:33,index:483 space/nothing " " 
+, line:33,index:484 keyword else keyword
+, line:33,index:485 space/nothing " " 
+, line:33,index:486 operator { prefix|overloadable|operator_|opening
+, line:33,index:487 space/nothing " " 
+, line:33,index:488 operator ( binary_left_associative|prefix|overloadable|operator_|opening
+, line:33,index:489 identifier c identifier
+, line:33,index:490 space/nothing " " 
+, line:33,index:491 operator - binary_left_associative|prefix|overloadable|operator_|additive|low_prefix|low_postfix|non_assignment
+, line:33,index:492 space/nothing " " 
+, line:33,index:493 identifier d identifier
+, line:33,index:494 operator ) operator_|closing
+, line:33,index:495 space/nothing " " 
+, line:33,index:496 operator |> binary_left_associative|overloadable|operator_|pipeline|non_assignment
+, line:33,index:497 space/nothing " " 
+, line:33,index:498 operator ( binary_left_associative|prefix|overloadable|operator_|opening
+, line:33,index:499 identifier d identifier
+, line:33,index:500 space/nothing " " 
+, line:33,index:501 operator + binary_left_associative|prefix|overloadable|operator_|additive|low_prefix|low_postfix|non_assignment
+, line:33,index:502 space/nothing " " 
+, line:33,index:503 identifier e identifier
+, line:33,index:504 operator ) operator_|closing
+, line:33,index:505 operator ; operator_
+, line:33,index:506 space/nothing " " 
+, line:33,index:507 operator } operator_|closing
+, line:33,index:508 space/nothing "" 
+, 2 lines from:33,index:509 space/nothing "
+" 
+, line:34,index:510 space/nothing "        " 
+, line:34,index:511 operator |> binary_left_associative|overloadable|operator_|pipeline|non_assignment
+, line:34,index:512 space/nothing " " 
+, line:34,index:513 identifier acc identifier
+, line:34,index:514 space/nothing " " 
+, line:34,index:515 operator ** binary_right_associative|overloadable|operator_|exponentiation|non_assignment
+, line:34,index:516 space/nothing " " 
+, line:34,index:517 numeral 2 literal
+, line:34,index:518 space/nothing "" 
+, 2 lines from:34,index:519 space/nothing "
+" 
+, line:35,index:520 space/nothing "        " 
+, line:35,index:521 operator |> binary_left_associative|overloadable|operator_|pipeline|non_assignment
+, line:35,index:522 space/nothing " " 
+, line:35,index:523 identifier acc identifier
+, line:35,index:524 space/nothing " " 
+, line:35,index:525 operator + binary_left_associative|prefix|overloadable|operator_|additive|low_prefix|low_postfix|non_assignment
+, line:35,index:526 space/nothing " " 
+, line:35,index:527 numeral 10 literal
+, line:35,index:528 space/nothing "" 
+, 2 lines from:35,index:529 space/nothing "
+" 
+, line:36,index:530 space/nothing "        " 
+, line:36,index:531 operator |> binary_left_associative|overloadable|operator_|pipeline|non_assignment
+, line:36,index:532 space/nothing " " 
+, line:36,index:533 identifier acc identifier
+, line:36,index:534 space/nothing " " 
+, line:36,index:535 operator - binary_left_associative|prefix|overloadable|operator_|additive|low_prefix|low_postfix|non_assignment
+, line:36,index:536 space/nothing " " 
+, line:36,index:537 operator ( binary_left_associative|prefix|overloadable|operator_|opening
+, line:36,index:538 identifier b identifier
+, line:36,index:539 space/nothing " " 
+, line:36,index:540 operator * binary_left_associative|prefix|overloadable|operator_|multiplicative|non_assignment|high_prefix|high_postfix
+, line:36,index:541 space/nothing " " 
+, line:36,index:542 numeral 2 literal
+, line:36,index:543 operator ) operator_|closing
+, line:36,index:544 space/nothing "" 
+, 2 lines from:36,index:545 space/nothing "
+" 
+, line:37,index:546 space/nothing "        " 
+, line:37,index:547 operator |> binary_left_associative|overloadable|operator_|pipeline|non_assignment
+, line:37,index:548 space/nothing " " 
+, line:37,index:549 identifier acc identifier
+, line:37,index:550 space/nothing " " 
+, line:37,index:551 operator | binary_left_associative|overloadable|operator_|bitwise|non_assignment
+, line:37,index:552 space/nothing " " 
+, line:37,index:553 operator ( binary_left_associative|prefix|overloadable|operator_|opening
+, line:37,index:554 identifier f identifier
+, line:37,index:555 space/nothing " " 
+, line:37,index:556 operator << binary_left_associative|overloadable|operator_|shift|non_assignment
+, line:37,index:557 space/nothing " " 
+, line:37,index:558 numeral 1 literal
+, line:37,index:559 operator ) operator_|closing
+, line:37,index:560 operator ; operator_
+, line:37,index:561 space/nothing "" 
+, 2 lines from:37,index:562 space/nothing "
+" 
+, line:38,index:563 space/nothing "    " 
+, 2 lines from:38,index:564 space/nothing "
+" 
+, line:39,index:565 space/nothing "    " 
+, line:39,index:566 space/nothing "// Do-while loop with break and nested conditions" 
+, 2 lines from:39,index:567 space/nothing "
+" 
+, line:40,index:568 space/nothing "    " 
+, line:40,index:569 keyword let keyword|exprstmt
+, line:40,index:570 space/nothing "   " 
+, line:40,index:571 identifier temp identifier
+, line:40,index:572 space/nothing " " 
+, line:40,index:573 operator := binary_right_associative|overloadable|operator_|assignment|colon
+, line:40,index:574 space/nothing " " 
+, line:40,index:575 identifier acc identifier
+, line:40,index:576 operator ; operator_
+, line:40,index:577 space/nothing "" 
+, 2 lines from:40,index:578 space/nothing "
+" 
+, line:41,index:579 space/nothing "    " 
+, line:41,index:580 keyword do keyword|exprstmt
+, line:41,index:581 space/nothing " " 
+, line:41,index:582 operator { prefix|overloadable|operator_|opening
+, line:41,index:583 space/nothing "" 
+, 2 lines from:41,index:584 space/nothing "
+" 
+, line:42,index:585 space/nothing "        " 
+, line:42,index:586 identifier temp identifier
+, line:42,index:587 space/nothing " " 
+, line:42,index:588 operator := binary_right_associative|overloadable|operator_|assignment|colon
+, line:42,index:589 space/nothing " " 
+, line:42,index:590 identifier temp identifier
+, line:42,index:591 space/nothing " " 
+, line:42,index:592 operator - binary_left_associative|prefix|overloadable|operator_|additive|low_prefix|low_postfix|non_assignment
+, line:42,index:593 space/nothing " " 
+, line:42,index:594 numeral 1 literal
+, line:42,index:595 operator ; operator_
+, line:42,index:596 space/nothing "" 
+, 2 lines from:42,index:597 space/nothing "
+" 
+, line:43,index:598 space/nothing "        " 
+, line:43,index:599 keyword if keyword|exprstmt
+, line:43,index:600 space/nothing " " 
+, line:43,index:601 operator ( binary_left_associative|prefix|overloadable|operator_|opening
+, line:43,index:602 identifier temp identifier
+, line:43,index:603 space/nothing " " 
+, line:43,index:604 operator == binary_left_associative|operator_|equality|non_assignment
+, line:43,index:605 space/nothing " " 
+, line:43,index:606 numeral 0 literal
+, line:43,index:607 operator ) operator_|closing
+, line:43,index:608 space/nothing " " 
+, line:43,index:609 operator { prefix|overloadable|operator_|opening
+, line:43,index:610 space/nothing " " 
+, line:43,index:611 keyword break keyword|exprstmt
+, line:43,index:612 operator ; operator_
+, line:43,index:613 space/nothing " " 
+, line:43,index:614 operator } operator_|closing
+, line:43,index:615 operator ; operator_
+, line:43,index:616 space/nothing "" 
+, 2 lines from:43,index:617 space/nothing "
+" 
+, line:44,index:618 space/nothing "        " 
+, line:44,index:619 keyword if keyword|exprstmt
+, line:44,index:620 space/nothing " " 
+, line:44,index:621 operator ( binary_left_associative|prefix|overloadable|operator_|opening
+, line:44,index:622 operator ( binary_left_associative|prefix|overloadable|operator_|opening
+, line:44,index:623 identifier temp identifier
+, line:44,index:624 space/nothing " " 
+, line:44,index:625 operator & binary_left_associative|prefix|overloadable|operator_|bitwise|non_assignment|high_prefix|high_postfix
+, line:44,index:626 space/nothing " " 
+, line:44,index:627 numeral 3 literal
+, line:44,index:628 operator ) operator_|closing
+, line:44,index:629 space/nothing " " 
+, line:44,index:630 operator == binary_left_associative|operator_|equality|non_assignment
+, line:44,index:631 space/nothing " " 
+, line:44,index:632 numeral 0 literal
+, line:44,index:633 operator ) operator_|closing
+, line:44,index:634 space/nothing " " 
+, line:44,index:635 operator { prefix|overloadable|operator_|opening
+, line:44,index:636 space/nothing " " 
+, line:44,index:637 identifier temp identifier
+, line:44,index:638 space/nothing " " 
+, line:44,index:639 operator := binary_right_associative|overloadable|operator_|assignment|colon
+, line:44,index:640 space/nothing " " 
+, line:44,index:641 identifier temp identifier
+, line:44,index:642 space/nothing " " 
+, line:44,index:643 operator ^ binary_left_associative|overloadable|operator_|bitwise|non_assignment
+, line:44,index:644 space/nothing " " 
+, line:44,index:645 numeral 42 literal
+, line:44,index:646 operator ; operator_
+, line:44,index:647 space/nothing " " 
+, line:44,index:648 operator } operator_|closing
+, line:44,index:649 operator ; operator_
+, line:44,index:650 space/nothing "" 
+, 2 lines from:44,index:651 space/nothing "
+" 
+, line:45,index:652 space/nothing "    " 
+, line:45,index:653 operator } operator_|closing
+, line:45,index:654 space/nothing " " 
+, line:45,index:655 keyword while keyword|exprstmt
+, line:45,index:656 keyword while keyword|exprstmt
+, line:45,index:657 space/nothing " " 
+, line:45,index:658 operator ( binary_left_associative|prefix|overloadable|operator_|opening
+, line:45,index:659 identifier temp identifier
+, line:45,index:660 space/nothing " " 
+, line:45,index:661 operator > binary_left_associative|operator_|comparison|non_assignment
+, line:45,index:662 space/nothing " " 
+, line:45,index:663 numeral 0 literal
+, line:45,index:664 operator ) operator_|closing
+, line:45,index:665 operator ; operator_
+, line:45,index:666 space/nothing "" 
+, 2 lines from:45,index:667 space/nothing "
+" 
+, line:46,index:668 space/nothing "    " 
+, 2 lines from:46,index:669 space/nothing "
+" 
+, line:47,index:670 space/nothing "    " 
+, line:47,index:671 space/nothing "// Nested bitwise and shift manipulations" 
+, 2 lines from:47,index:672 space/nothing "
+" 
+, line:48,index:673 space/nothing "    " 
+, line:48,index:674 identifier acc identifier
+, line:48,index:675 space/nothing " " 
+, line:48,index:676 operator := binary_right_associative|overloadable|operator_|assignment|colon
+, line:48,index:677 space/nothing " " 
+, line:48,index:678 identifier acc identifier
+, line:48,index:679 space/nothing " " 
+, line:48,index:680 operator |> binary_left_associative|overloadable|operator_|pipeline|non_assignment
+, line:48,index:681 space/nothing " " 
+, line:48,index:682 operator ( binary_left_associative|prefix|overloadable|operator_|opening
+, line:48,index:683 identifier acc identifier
+, line:48,index:684 space/nothing " " 
+, line:48,index:685 operator << binary_left_associative|overloadable|operator_|shift|non_assignment
+, line:48,index:686 space/nothing " " 
+, line:48,index:687 numeral 1 literal
+, line:48,index:688 operator ) operator_|closing
+, line:48,index:689 space/nothing " " 
+, line:48,index:690 operator - binary_left_associative|prefix|overloadable|operator_|additive|low_prefix|low_postfix|non_assignment
+, line:48,index:691 space/nothing " " 
+, line:48,index:692 operator ( binary_left_associative|prefix|overloadable|operator_|opening
+, line:48,index:693 identifier acc identifier
+, line:48,index:694 space/nothing " " 
+, line:48,index:695 operator >> binary_left_associative|overloadable|operator_|shift|non_assignment
+, line:48,index:696 space/nothing " " 
+, line:48,index:697 numeral 2 literal
+, line:48,index:698 operator ) operator_|closing
+, line:48,index:699 space/nothing " " 
+, line:48,index:700 operator |> binary_left_associative|overloadable|operator_|pipeline|non_assignment
+, line:48,index:701 space/nothing " " 
+, line:48,index:702 operator ( binary_left_associative|prefix|overloadable|operator_|opening
+, line:48,index:703 identifier acc identifier
+, line:48,index:704 space/nothing " " 
+, line:48,index:705 operator & binary_left_associative|prefix|overloadable|operator_|bitwise|non_assignment|high_prefix|high_postfix
+, line:48,index:706 space/nothing " " 
+, line:48,index:707 numeral 240 literal
+, line:48,index:708 operator ) operator_|closing
+, line:48,index:709 space/nothing " " 
+, line:48,index:710 operator | binary_left_associative|overloadable|operator_|bitwise|non_assignment
+, line:48,index:711 space/nothing " " 
+, line:48,index:712 operator ( binary_left_associative|prefix|overloadable|operator_|opening
+, line:48,index:713 identifier acc identifier
+, line:48,index:714 space/nothing " " 
+, line:48,index:715 operator & binary_left_associative|prefix|overloadable|operator_|bitwise|non_assignment|high_prefix|high_postfix
+, line:48,index:716 space/nothing " " 
+, line:48,index:717 numeral 15 literal
+, line:48,index:718 operator ) operator_|closing
+, line:48,index:719 operator ; operator_
+, line:48,index:720 space/nothing "" 
+, 2 lines from:48,index:721 space/nothing "
+" 
+, line:49,index:722 space/nothing "    " 
+, 2 lines from:49,index:723 space/nothing "
+" 
+, line:50,index:724 space/nothing "    " 
+, line:50,index:725 space/nothing "// Final conditional pipelines" 
+, 2 lines from:50,index:726 space/nothing "
+" 
+, line:51,index:727 space/nothing "    " 
+, line:51,index:728 keyword if keyword|exprstmt
+, line:51,index:729 space/nothing " " 
+, line:51,index:730 operator ( binary_left_associative|prefix|overloadable|operator_|opening
+, line:51,index:731 operator ( binary_left_associative|prefix|overloadable|operator_|opening
+, line:51,index:732 identifier acc identifier
+, line:51,index:733 space/nothing " " 
+, line:51,index:734 operator & binary_left_associative|prefix|overloadable|operator_|bitwise|non_assignment|high_prefix|high_postfix
+, line:51,index:735 space/nothing " " 
+, line:51,index:736 numeral 240 literal
+, line:51,index:737 operator ) operator_|closing
+, line:51,index:738 space/nothing " " 
+, line:51,index:739 operator > binary_left_associative|operator_|comparison|non_assignment
+, line:51,index:740 space/nothing " " 
+, line:51,index:741 numeral 128 literal
+, line:51,index:742 operator ) operator_|closing
+, line:51,index:743 space/nothing " " 
+, line:51,index:744 operator { prefix|overloadable|operator_|opening
+, line:51,index:745 space/nothing "" 
+, 2 lines from:51,index:746 space/nothing "
+" 
+, line:52,index:747 space/nothing "        " 
+, line:52,index:748 identifier acc identifier
+, line:52,index:749 space/nothing " " 
+, line:52,index:750 operator := binary_right_associative|overloadable|operator_|assignment|colon
+, line:52,index:751 space/nothing " " 
+, line:52,index:752 identifier acc identifier
+, line:52,index:753 space/nothing " " 
+, line:52,index:754 operator |> binary_left_associative|overloadable|operator_|pipeline|non_assignment
+, line:52,index:755 space/nothing " " 
+, line:52,index:756 operator ( binary_left_associative|prefix|overloadable|operator_|opening
+, line:52,index:757 identifier acc identifier
+, line:52,index:758 space/nothing " " 
+, line:52,index:759 operator << binary_left_associative|overloadable|operator_|shift|non_assignment
+, line:52,index:760 space/nothing " " 
+, line:52,index:761 numeral 2 literal
+, line:52,index:762 operator ) operator_|closing
+, line:52,index:763 space/nothing " " 
+, line:52,index:764 operator + binary_left_associative|prefix|overloadable|operator_|additive|low_prefix|low_postfix|non_assignment
+, line:52,index:765 space/nothing " " 
+, line:52,index:766 numeral 5 literal
+, line:52,index:767 space/nothing " " 
+, line:52,index:768 operator |> binary_left_associative|overloadable|operator_|pipeline|non_assignment
+, line:52,index:769 space/nothing " " 
+, line:52,index:770 identifier acc identifier
+, line:52,index:771 space/nothing " " 
+, line:52,index:772 operator - binary_left_associative|prefix|overloadable|operator_|additive|low_prefix|low_postfix|non_assignment
+, line:52,index:773 space/nothing " " 
+, line:52,index:774 operator ( binary_left_associative|prefix|overloadable|operator_|opening
+, line:52,index:775 identifier c identifier
+, line:52,index:776 space/nothing " " 
+, line:52,index:777 operator * binary_left_associative|prefix|overloadable|operator_|multiplicative|non_assignment|high_prefix|high_postfix
+, line:52,index:778 space/nothing " " 
+, line:52,index:779 numeral 2 literal
+, line:52,index:780 operator ) operator_|closing
+, line:52,index:781 operator ; operator_
+, line:52,index:782 space/nothing "" 
+, 2 lines from:52,index:783 space/nothing "
+" 
+, line:53,index:784 space/nothing "    " 
+, line:53,index:785 operator } operator_|closing
+, line:53,index:786 space/nothing " " 
+, line:53,index:787 keyword else keyword
+, line:53,index:788 space/nothing " " 
+, line:53,index:789 operator { prefix|overloadable|operator_|opening
+, line:53,index:790 space/nothing "" 
+, 2 lines from:53,index:791 space/nothing "
+" 
+, line:54,index:792 space/nothing "        " 
+, line:54,index:793 identifier acc identifier
+, line:54,index:794 space/nothing " " 
+, line:54,index:795 operator := binary_right_associative|overloadable|operator_|assignment|colon
+, line:54,index:796 space/nothing " " 
+, line:54,index:797 identifier acc identifier
+, line:54,index:798 space/nothing " " 
+, line:54,index:799 operator |> binary_left_associative|overloadable|operator_|pipeline|non_assignment
+, line:54,index:800 space/nothing " " 
+, line:54,index:801 operator ( binary_left_associative|prefix|overloadable|operator_|opening
+, line:54,index:802 identifier acc identifier
+, line:54,index:803 space/nothing " " 
+, line:54,index:804 operator >> binary_left_associative|overloadable|operator_|shift|non_assignment
+, line:54,index:805 space/nothing " " 
+, line:54,index:806 numeral 1 literal
+, line:54,index:807 operator ) operator_|closing
+, line:54,index:808 space/nothing " " 
+, line:54,index:809 operator - binary_left_associative|prefix|overloadable|operator_|additive|low_prefix|low_postfix|non_assignment
+, line:54,index:810 space/nothing " " 
+, line:54,index:811 numeral 3 literal
+, line:54,index:812 space/nothing " " 
+, line:54,index:813 operator |> binary_left_associative|overloadable|operator_|pipeline|non_assignment
+, line:54,index:814 space/nothing " " 
+, line:54,index:815 identifier acc identifier
+, line:54,index:816 space/nothing " " 
+, line:54,index:817 operator + binary_left_associative|prefix|overloadable|operator_|additive|low_prefix|low_postfix|non_assignment
+, line:54,index:818 space/nothing " " 
+, line:54,index:819 operator ( binary_left_associative|prefix|overloadable|operator_|opening
+, line:54,index:820 identifier d identifier
+, line:54,index:821 space/nothing " " 
+, line:54,index:822 operator << binary_left_associative|overloadable|operator_|shift|non_assignment
+, line:54,index:823 space/nothing " " 
+, line:54,index:824 numeral 1 literal
+, line:54,index:825 operator ) operator_|closing
+, line:54,index:826 operator ; operator_
+, line:54,index:827 space/nothing "" 
+, 2 lines from:54,index:828 space/nothing "
+" 
+, line:55,index:829 space/nothing "    " 
+, line:55,index:830 operator } operator_|closing
+, line:55,index:831 operator ; operator_
+, line:55,index:832 space/nothing "" 
+, 2 lines from:55,index:833 space/nothing "
+" 
+, line:56,index:834 space/nothing "    " 
+, 2 lines from:56,index:835 space/nothing "
+" 
+, line:57,index:836 space/nothing "    " 
+, line:57,index:837 space/nothing "// Another layer of nested loops" 
+, 2 lines from:57,index:838 space/nothing "
+" 
+, line:58,index:839 space/nothing "    " 
+, line:58,index:840 keyword for keyword|exprstmt
+, line:58,index:841 space/nothing " " 
+, line:58,index:842 operator ( binary_left_associative|prefix|overloadable|operator_|opening
+, line:58,index:843 keyword let keyword|exprstmt
+, line:58,index:844 space/nothing " " 
+, line:58,index:845 identifier j identifier
+, line:58,index:846 space/nothing " " 
+, line:58,index:847 operator := binary_right_associative|overloadable|operator_|assignment|colon
+, line:58,index:848 space/nothing " " 
+, line:58,index:849 numeral 0 literal
+, line:58,index:850 operator ; operator_
+, line:58,index:851 space/nothing " " 
+, line:58,index:852 identifier j identifier
+, line:58,index:853 space/nothing " " 
+, line:58,index:854 operator < binary_left_associative|operator_|comparison|non_assignment
+, line:58,index:855 space/nothing " " 
+, line:58,index:856 numeral 10 literal
+, line:58,index:857 operator ; operator_
+, line:58,index:858 space/nothing " " 
+, line:58,index:859 identifier j identifier
+, line:58,index:860 operator ++ prefix|postfix|overloadable|operator_|non_assignment|high_prefix|high_postfix
+, line:58,index:861 operator ) operator_|closing
+, line:58,index:862 space/nothing " " 
+, line:58,index:863 operator { prefix|overloadable|operator_|opening
+, line:58,index:864 space/nothing "" 
+, 2 lines from:58,index:865 space/nothing "
+" 
+, line:59,index:866 space/nothing "        " 
+, line:59,index:867 keyword while keyword|exprstmt
+, line:59,index:868 space/nothing " " 
+, line:59,index:869 operator ( binary_left_associative|prefix|overloadable|operator_|opening
+, line:59,index:870 identifier f identifier
+, line:59,index:871 space/nothing " " 
+, line:59,index:872 operator > binary_left_associative|operator_|comparison|non_assignment
+, line:59,index:873 space/nothing " " 
+, line:59,index:874 numeral 0 literal
+, line:59,index:875 operator ) operator_|closing
+, line:59,index:876 space/nothing " " 
+, line:59,index:877 operator { prefix|overloadable|operator_|opening
+, line:59,index:878 space/nothing "" 
+, 2 lines from:59,index:879 space/nothing "
+" 
+, line:60,index:880 space/nothing "            " 
+, line:60,index:881 identifier acc identifier
+, line:60,index:882 space/nothing " " 
+, line:60,index:883 operator := binary_right_associative|overloadable|operator_|assignment|colon
+, line:60,index:884 space/nothing " " 
+, line:60,index:885 identifier acc identifier
+, line:60,index:886 space/nothing " " 
+, line:60,index:887 operator + binary_left_associative|prefix|overloadable|operator_|additive|low_prefix|low_postfix|non_assignment
+, line:60,index:888 space/nothing " " 
+, line:60,index:889 identifier j identifier
+, line:60,index:890 operator ; operator_
+, line:60,index:891 space/nothing "" 
+, 2 lines from:60,index:892 space/nothing "
+" 
+, line:61,index:893 space/nothing "            " 
+, line:61,index:894 identifier f identifier
+, line:61,index:895 operator -- prefix|postfix|overloadable|operator_|non_assignment|high_prefix|high_postfix
+, line:61,index:896 operator ; operator_
+, line:61,index:897 space/nothing "" 
+, 2 lines from:61,index:898 space/nothing "
+" 
+, line:62,index:899 space/nothing "            " 
+, line:62,index:900 keyword if keyword|exprstmt
+, line:62,index:901 space/nothing " " 
+, line:62,index:902 operator ( binary_left_associative|prefix|overloadable|operator_|opening
+, line:62,index:903 operator ( binary_left_associative|prefix|overloadable|operator_|opening
+, line:62,index:904 identifier acc identifier
+, line:62,index:905 space/nothing " " 
+, line:62,index:906 operator % binary_left_associative|overloadable|operator_|multiplicative|non_assignment
+, line:62,index:907 space/nothing " " 
+, line:62,index:908 numeral 7 literal
+, line:62,index:909 operator ) operator_|closing
+, line:62,index:910 space/nothing " " 
+, line:62,index:911 operator == binary_left_associative|operator_|equality|non_assignment
+, line:62,index:912 space/nothing " " 
+, line:62,index:913 numeral 0 literal
+, line:62,index:914 operator ) operator_|closing
+, line:62,index:915 space/nothing " " 
+, line:62,index:916 operator { prefix|overloadable|operator_|opening
+, line:62,index:917 space/nothing " " 
+, line:62,index:918 identifier acc identifier
+, line:62,index:919 space/nothing " " 
+, line:62,index:920 operator := binary_right_associative|overloadable|operator_|assignment|colon
+, line:62,index:921 space/nothing " " 
+, line:62,index:922 identifier acc identifier
+, line:62,index:923 space/nothing " " 
+, line:62,index:924 operator ^ binary_left_associative|overloadable|operator_|bitwise|non_assignment
+, line:62,index:925 space/nothing " " 
+, line:62,index:926 numeral 15 literal
+, line:62,index:927 operator ; operator_
+, line:62,index:928 space/nothing " " 
+, line:62,index:929 operator } operator_|closing
+, line:62,index:930 operator ; operator_
+, line:62,index:931 space/nothing "" 
+, 2 lines from:62,index:932 space/nothing "
+" 
+, line:63,index:933 space/nothing "        " 
+, line:63,index:934 operator } operator_|closing
+, line:63,index:935 operator ; operator_
+, line:63,index:936 space/nothing "" 
+, 2 lines from:63,index:937 space/nothing "
+" 
+, line:64,index:938 space/nothing "    " 
+, line:64,index:939 operator } operator_|closing
+, line:64,index:940 operator ; operator_
+, line:64,index:941 space/nothing "" 
+, 2 lines from:64,index:942 space/nothing "
+" 
+, line:65,index:943 space/nothing "    " 
+, 2 lines from:65,index:944 space/nothing "
+" 
+, line:66,index:945 space/nothing "    " 
+, line:66,index:946 space/nothing "// Return final accumulated result" 
+, 2 lines from:66,index:947 space/nothing "
+" 
+, line:67,index:948 space/nothing "    " 
+, line:67,index:949 keyword return keyword|exprstmt
+, line:67,index:950 space/nothing " " 
+, line:67,index:951 identifier acc identifier
+, line:67,index:952 operator ; operator_
+, line:67,index:953 space/nothing "" 
+, 2 lines from:67,index:954 space/nothing "
+" 
+, line:68,index:955 operator } operator_|closing
+, line:68,index:956 operator ; operator_
+, line:68,index:957 eof reserved
+]
+
+
+

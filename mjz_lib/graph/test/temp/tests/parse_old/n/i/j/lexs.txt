@@ -1,0 +1,29 @@
+[3 lines from:1,index:0 space/nothing "/#XYZ(
+   This block is completely hidden from the lexer engine.
+)XYZ#/" 
+, line:3,index:1 space/nothing "" 
+, 2 lines from:3,index:2 space/nothing "
+" 
+, 4 lines from:4,index:3 space/nothing "/#TXT(
+   This time the terminator is explicitly specified as 'TXT'.
+   The lexer matches both sides, and the parser ignores everything inside!
+)TXT#/" 
+, line:7,index:4 space/nothing "" 
+, 2 lines from:7,index:5 space/nothing "
+" 
+, line:8,index:6 space/nothing "" 
+, 2 lines from:8,index:7 space/nothing "
+" 
+, line:9,index:8 keyword let keyword|exprstmt
+, line:9,index:9 space/nothing " " 
+, line:9,index:10 identifier structural_gate identifier
+, line:9,index:11 space/nothing " " 
+, line:9,index:12 operator := binary_right_associative|overloadable|operator_|assignment|colon
+, line:9,index:13 space/nothing " " 
+, line:9,index:14 keyword true keyword|literal
+, line:9,index:15 operator ; operator_
+, line:9,index:16 eof reserved
+]
+
+
+

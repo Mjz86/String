@@ -1,0 +1,44 @@
+// precedence_probe.cpp
+
+a = b = c = d;
+
+a ** b ** c ** d;
+
+a << b << c << d;
+
+a |> b |> c |> d;
+
+a <| b <| c <| d;
+
+a |> (b <| c) |> (d <| e);
+
+a + b * c ** d;
+
+a ** b * c ** d;
+
+a == b == c;
+
+a < b < c;
+
+a && b || c && d;
+
+a += b += c += d;
+
+a = b += c = d;
+
+
+a.b.c.d;
+
+a->b->c->d;
+
+a::b::c::d;
+
+x...[0];
+
+x...rest...[0];
+
+...(call(x))[0];
+
+(((((a)))));
+
+fn a(){1;} + fn b(){2;} * fn c(){3;}

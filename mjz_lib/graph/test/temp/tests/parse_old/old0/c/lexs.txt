@@ -1,0 +1,967 @@
+[297 lines from:1,index:0 space/nothing "/#COMMENT(
+#include <iostream>
+#include <vector>
+#include <string_view>
+#include <cstdint>
+#include <cassert>
+
+// Stubs matching your keyword configuration namespace
+namespace mcc::lexer_ns {
+    enum class keyword_e : uint32_t {
+        identifier_token = 0,
+        numeric_literal,
+        plus_token,
+        star_token,
+        semicolon_token,
+        fn_keyword,
+        if_keyword
+    };
+}
+
+namespace colony::parser_ns {
+    using namespace mcc::lexer_ns;
+
+    struct Node {
+        keyword_e token_type;
+        std::string_view payload;
+        uint32_t child_count{0};
+        uint32_t relative_left_offset{0}; // Distance to start of children for top-down jumps
+        bool is_valid{true};              // Used to identify "gaps" before compression
+    };
+
+    class FlatTreeBuilder {
+    private:
+        std::vector<Node> sparse_arena;
+
+    public:
+        // 1. Simulates Pratt Parser inserting nodes (with potential structural gaps)
+        size_t emit_node(keyword_e type, std::string_view text, uint32_t children) {
+            sparse_arena.push_back(Node{type, text, children, 0, true});
+            return sparse_arena.size() - 1;
+        }
+
+        // Simulates a discarded/re-routed expression slot during Pratt parsing
+        void create_gap(size_t index) {
+            if (index < sparse_arena.size()) {
+                sparse_arena[index].is_valid = false;
+            }
+        }
+
+        // 2. Compresses the sparse arena into a completely dense, gapless RPN layout
+        std::vector<Node> compress_and_finalize() {
+            std::vector<Node> rpn_vector;
+            rpn_vector.reserve(sparse_arena.size());
+
+            for (const auto& node : sparse_arena) {
+                if (node.is_valid) {
+                    rpn_vector.push_back(node);
+                }
+            }
+
+            // Compute relative offsets for backward/top-down traversal skips
+            // In pure RPN, scanning backward lets you jump over subtrees instantly
+            for (size_t i = 0; i < rpn_vector.size(); ++i) {
+                if (rpn_vector[i].child_count > 0) {
+                    // Calculate how many flat elements belong to this operator's children
+                    uint32_t total_children_weight = 0;
+                    uint32_t children_to_find = rpn_vector[i].child_count;
+                    
+                    long long cursor = static_cast<long long>(i) - 1;
+                    while (children_to_find > 0 && cursor >= 0) {
+                        children_to_find--;
+                        children_to_find += rpn_vector[cursor].child_count;
+                        total_children_weight++;
+                        cursor--;
+                    }
+                    rpn_vector[i].relative_left_offset = total_children_weight;
+                }
+            }
+            return rpn_vector;
+        }
+    };
+
+    // 3. Demonstrates pure cache-friendly linear traversal of the tree
+    void debug_print_rpn(const std::vector<Node>& rpn_tree) {
+        std::cout << "--- Flat RPN Vector Layout (Dense Memory) ---\n";
+        for (size_t i = 0; i < rpn_tree.size(); ++i) {
+            std::cout << "[" << i << "] Token: " << static_cast<uint32_t>(rpn_tree[i].token_type)
+                      << " | Text: '" << rpn_tree[i].payload 
+                      << "' | Children: " << rpn_tree[i].child_count 
+                      << " | Left-Offset: " << rpn_tree[i].relative_left_offset << "\n";
+        }
+    }
+
+    // Evaluates or performs Sema passes using a stack instead of pointer recursion
+    void evaluate_rpn_demo(const std::vector<Node>& rpn_tree) {
+        std::cout << "\n--- Simulating Bottom-Up Semantic Stack Evaluation ---\n";
+        std::vector<std::string> eval_stack;
+
+        for (const auto& node : rpn_tree) {
+            if (node.child_count == 0) {
+                eval_stack.push_back(std::string(node.payload));
+            } else {
+                // Operator: pop children out sequentially
+                std::string expr = "(";
+                std::vector<std::string> parts;
+                for (uint32_t c = 0; c < node.child_count; ++c) {
+                    parts.insert(parts.begin(), eval_stack.back());
+                    eval_stack.pop_back();
+                }
+                
+                for (size_t p = 0; p < parts.size(); ++p) {
+                    expr += parts[p] + (p + 1 < parts.size() ? " " + std::string(node.payload) + " " : "");
+                }
+                expr += ")";
+                eval_stack.push_back(expr);
+            }
+        }
+        if (!eval_stack.empty()) {
+            std::cout << "Sema Computed Parse Tree Result: " << eval_stack.back() << "\n";
+        }
+    }
+}
+
+int main() {
+    using namespace colony::parser_ns;
+    FlatTreeBuilder builder;
+
+    // Simulate parsing the expression: "let x = 5 + 3 * 2;"
+    // Pratt parser shifts things around, temporarily inserting items and creating gaps
+    builder.emit_node(keyword_e::identifier_token, "5", 0);
+    size_t temporary_slot = builder.emit_node(keyword_e::plus_token, "+", 2); // Pratt placeholder
+    builder.emit_node(keyword_e::identifier_token, "3", 0);
+    builder.emit_node(keyword_e::identifier_token, "2", 0);
+    builder.emit_node(keyword_e::star_token, "*", 2);
+    
+    // Parser resolves precedence: star binds tighter, plus migrates out or replaces slot
+    builder.create_gap(temporary_slot); // Voiding the gap 
+    builder.emit_node(keyword_e::plus_token, "+", 2); // Emitted efficiently at current stream tail
+
+    // Compress to completely contiguous memory block
+    std::vector<Node> finalized_tree = builder.compress_and_finalize();
+    
+    debug_print_rpn(finalized_tree);
+    evaluate_rpn_demo(finalized_tree);
+
+    return 0;
+}
+
+
+#include <iostream>
+#include <vector>
+#include <optional>
+#include <cassert>
+
+namespace mcc::lexer_ns {
+    enum class keyword_e : uint32_t {
+        identifier_token,
+        semicolon_token,
+        open_brace,       // {
+        close_brace,      // }
+        open_paren,       // (
+        close_paren,      // )
+        if_keyword,
+        else_keyword
+    };
+
+    // Simulates family categorization features inside your 64-bit family mask layout
+    struct Token {
+        keyword_e type;
+        std::string_view text;
+        bool has_prefix_handler{false};
+        bool has_infix_handler{false};
+    };
+
+    // Mimics the symmetric pairing checks declared in keywords.hpp
+    inline bool is_opening(keyword_e key) {
+        return key == keyword_e::open_brace || key == keyword_e::open_paren;
+    }
+
+    inline bool is_closing(keyword_e key) {
+        return key == keyword_e::close_brace || key == keyword_e::close_paren;
+    }
+
+    inline keyword_e opening_to_closing_fn(keyword_e key) {
+        if (key == keyword_e::open_brace) return keyword_e::close_brace;
+        if (key == keyword_e::open_paren) return keyword_e::close_paren;
+        return keyword_e::identifier_token;
+    }
+}
+
+namespace colony::preparse_ns {
+    using namespace mcc::lexer_ns;
+
+    // 1. Open Paring Validation Pass via Pre-parse Stack Structure
+    bool validate_open_close_pairing(const std::vector<Token>& tokens) {
+        std::vector<keyword_e> pairing_stack;
+        
+        for (size_t i = 0; i < tokens.size(); ++i) {
+            if (is_opening(tokens[i].type)) {
+                pairing_stack.push_back(tokens[i].type);
+            } else if (is_closing(tokens[i].type)) {
+                if (pairing_stack.empty()) {
+                    std::cerr << "Structural Error: Unmatched closing token '" 
+                              << tokens[i].text << "' at token position " << i << "\n";
+                    return false;
+                }
+                keyword_e expected_close = opening_to_closing_fn(pairing_stack.back());
+                if (tokens[i].type != expected_close) {
+                    std::cerr << "Structural Error: Mismatched brace pair context. Expected closing for stack layer, found '" 
+                              << tokens[i].text << "'\n";
+                    return false;
+                }
+                pairing_stack.pop_back();
+            }
+        }
+        if (!pairing_stack.empty()) {
+            std::cerr << "Structural Error: File ended with unclosed scope boundaries.\n";
+            return false;
+        }
+        return true;
+    }
+
+    // 2. Automatic Semicolon Duplication Engine (ASD)
+    // Converts: ';' space-seq? closing-family space-seq? TOKEN -> ';' closing-family ';' TOKEN
+    std::vector<Token> apply_automatic_semicolon_duplication(const std::vector<Token>& source) {
+        std::vector<Token> output;
+        output.reserve(source.size() * 2); // Bounds allocation safety
+
+        if (source.size() < 3) return source;
+
+        for (size_t i = 0; i < source.size(); ++i) {
+            output.push_back(source[i]);
+
+            // Ensure lookbehind conditions have enough space
+            if (i >= 1 && (i + 1) < source.size()) {
+                const Token& prev = source[i - 1];
+                const Token& current = source[i];
+                const Token& next = source[i + 1];
+
+                // Sequence pattern matching: ';' -> 'closing-family' -> 'TOKEN'
+                if (prev.type == keyword_e::semicolon_token && is_closing(current.type)) {
+                    
+                    // ASD Constraint: TOKEN has prefix handler but lacks postfix/infix tracking hooks
+                    if (next.has_prefix_handler && !next.has_infix_handler) {
+                        
+                        // Perform the clean, duplicate injection
+                        std::cout << "[ASD Recovery Log]: Injecting implicit duplication semicolon between '" 
+                                  << current.text << "' and '" << next.text << "'\n";
+                        
+                        output.push_back(Token{keyword_e::semicolon_token, "; (ASD Implicit)"});
+                    }
+                }
+            }
+        }
+        return output;
+    }
+}
+
+int main() {
+    using namespace mcc::lexer_ns;
+    using namespace colony::preparse_ns;
+
+    // Simulate input stream: "if (cond) { action(); }; if (cond)..."
+    // Note the trailing explicit semicolon following the block close brace: };
+    std::vector<Token> token_stream = {
+        { keyword_e::if_keyword, "if", true, false },
+        { keyword_e::open_paren, "(", false, false },
+        { keyword_e::identifier_token, "cond", false, false },
+        { keyword_e::close_paren, ")", false, false },
+        { keyword_e::open_brace, "{", false, false },
+        { keyword_e::identifier_token, "action", false, false },
+        { keyword_e::open_paren, "(", false, false },
+        { keyword_e::close_paren, ")", false, false },
+        { keyword_e::semicolon_token, ";", false, false },
+        { keyword_e::close_brace, "}", false, false }, // The 'closing-family' token
+        { keyword_e::semicolon_token, ";", false, false }, // Trailing explicit semi
+        { keyword_e::if_keyword, "if", true, false }       // 'TOKEN' with prefix only handler
+    };
+
+    std::cout << "Step 1: Running Pre-Parse Open/Close Verification...\n";
+    if (!validate_open_close_pairing(token_stream)) {
+        return 1;
+    }
+    std::cout << "Verification Successful. Pairings are perfectly symmetrical.\n\n";
+
+    std::cout << "Step 2: Invoking Automatic Semicolon Duplication Check...\n";
+    std::vector<Token> processed_stream = apply_automatic_semicolon_duplication(token_stream);
+
+    std::cout << "\n--- Final Lexer Stream Handed To Pratt Parser ---\n";
+    for (const auto& tok : processed_stream) {
+        std::cout << "Token View: [" << tok.text << "]\n";
+    }
+
+    return 0;
+}
+
+)COMMENT#/" 
+, line:297,index:1 space/nothing "" 
+, 2 lines from:297,index:2 space/nothing "
+" 
+, line:298,index:3 space/nothing "" 
+, 2 lines from:298,index:4 space/nothing "
+" 
+, line:299,index:5 space/nothing "// ============================================================================" 
+, 2 lines from:299,index:6 space/nothing "
+" 
+, line:300,index:7 space/nothing "// COLONY SPECIFICATION STRESS TEST & BULK ERROR RECOVERY SUITE" 
+, 2 lines from:300,index:8 space/nothing "
+" 
+, line:301,index:9 space/nothing "// ============================================================================" 
+, 2 lines from:301,index:10 space/nothing "
+" 
+, line:302,index:11 space/nothing "" 
+, 2 lines from:302,index:12 space/nothing "
+" 
+, line:303,index:13 space/nothing "/* 1. Multi-Line and Nested Comment Validation Pass
+   /* This is a nested inner comment block validating your non-regular grammar */
+   The lexer must balance these completely and delete them before parsing.
+*/" 
+, 4 lines from:303,index:14 space/nothing "" 
+, 2 lines from:306,index:15 space/nothing "
+" 
+, line:307,index:16 space/nothing "" 
+, 2 lines from:307,index:17 space/nothing "
+" 
+, 4 lines from:308,index:18 space/nothing "/#CUSTOM_TERM_32_BYTES_MAX(
+   2. Raw Comment Validation Block
+   Inside here, any character sequence including /* or */ or // is treated as clean whitespace.
+)CUSTOM_TERM_32_BYTES_MAX#/" 
+, line:311,index:19 space/nothing "" 
+, 2 lines from:311,index:20 space/nothing "
+" 
+, line:312,index:21 space/nothing "" 
+, 2 lines from:312,index:22 space/nothing "
+" 
+, line:313,index:23 keyword fn keyword|exprstmt
+, line:313,index:24 space/nothing " " 
+, line:313,index:25 identifier verify_lexical_pipeline identifier
+, line:313,index:26 operator [| binary_left_associative|prefix|overloadable|operator_|opening
+, line:313,index:27 space/nothing " " 
+, line:313,index:28 "\" prefix|operator_|escaped
+, line:313,index:29 identifier compile_ctx identifier|escaped
+, line:313,index:30 space/nothing " " 
+, line:313,index:31 operator |] operator_|closing
+, line:313,index:32 operator ( binary_left_associative|prefix|overloadable|operator_|opening
+, line:313,index:33 space/nothing " " 
+, line:313,index:34 "\" prefix|operator_|escaped
+, line:313,index:35 identifier stream_len identifier|escaped
+, line:313,index:36 space/nothing " " 
+, line:313,index:37 operator : binary_left_associative|operator_|colon|non_assignment
+, line:313,index:38 space/nothing " " 
+, line:313,index:39 identifier uint32_t identifier
+, line:313,index:40 space/nothing " " 
+, line:313,index:41 operator ) operator_|closing
+, line:313,index:42 space/nothing " " 
+, line:313,index:43 operator : binary_left_associative|operator_|colon|non_assignment
+, line:313,index:44 space/nothing " " 
+, line:313,index:45 identifier void identifier
+, line:313,index:46 space/nothing " " 
+, line:313,index:47 operator { prefix|overloadable|operator_|opening
+, line:313,index:48 space/nothing "" 
+, 2 lines from:313,index:49 space/nothing "
+" 
+, line:314,index:50 space/nothing "    " 
+, 2 lines from:314,index:51 space/nothing "
+" 
+, line:315,index:52 space/nothing "    " 
+, line:315,index:53 space/nothing "// ------------------------------------------------------------------------" 
+, 2 lines from:315,index:54 space/nothing "
+" 
+, line:316,index:55 space/nothing "    " 
+, line:316,index:56 space/nothing "// SECTION A: THE ESCAPE '\' PASS & UNSAFE SUPERSET IDENTIFIERS" 
+, 2 lines from:316,index:57 space/nothing "
+" 
+, line:317,index:58 space/nothing "    " 
+, line:317,index:59 space/nothing "// ------------------------------------------------------------------------" 
+, 2 lines from:317,index:60 space/nothing "
+" 
+, line:318,index:61 space/nothing "    " 
+, line:318,index:62 keyword let keyword|exprstmt
+, line:318,index:63 space/nothing " " 
+, line:318,index:64 "\" prefix|operator_|escaped
+, line:318,index:65 identifier 1m identifier|literal|escaped
+, line:318,index:66 space/nothing " " 
+, line:318,index:67 operator = binary_right_associative|overloadable|operator_|assignment
+, line:318,index:68 space/nothing " " 
+, line:318,index:69 numeral 1000 literal
+, line:318,index:70 operator ; operator_
+, line:318,index:71 space/nothing "              " 
+, line:318,index:72 space/nothing "// Begins with numeral but forced to identifier" 
+, 2 lines from:318,index:73 space/nothing "
+" 
+, line:319,index:74 space/nothing "    " 
+, line:319,index:75 keyword let keyword|exprstmt
+, line:319,index:76 space/nothing " " 
+, line:319,index:77 "\" prefix|operator_|escaped
+, line:319,index:78 identifier if identifier|escaped
+, line:319,index:79 space/nothing " " 
+, line:319,index:80 operator = binary_right_associative|overloadable|operator_|assignment
+, line:319,index:81 space/nothing " " 
+, line:319,index:82 numeral 5 literal
+, line:319,index:83 operator ; operator_
+, line:319,index:84 space/nothing "                 " 
+, line:319,index:85 space/nothing "// Keyword overridden to clean identifier" 
+, 2 lines from:319,index:86 space/nothing "
+" 
+, line:320,index:87 space/nothing "    " 
+, line:320,index:88 keyword let keyword|exprstmt
+, line:320,index:89 space/nothing " " 
+, line:320,index:90 "\" prefix|operator_|escaped
+, line:320,index:91 identifier while identifier|escaped
+, line:320,index:92 space/nothing " " 
+, line:320,index:93 operator = binary_right_associative|overloadable|operator_|assignment
+, line:320,index:94 space/nothing " " 
+, line:320,index:95 numeral 20 literal
+, line:320,index:96 operator ; operator_
+, line:320,index:97 space/nothing "             " 
+, line:320,index:98 space/nothing "// Keyword overridden to clean identifier" 
+, 2 lines from:320,index:99 space/nothing "
+" 
+, line:321,index:100 space/nothing "    " 
+, line:321,index:101 keyword let keyword|exprstmt
+, line:321,index:102 space/nothing " " 
+, line:321,index:103 "\" prefix|operator_|escaped
+, line:321,index:104 identifier struct identifier|escaped
+, line:321,index:105 space/nothing " " 
+, line:321,index:106 operator = binary_right_associative|overloadable|operator_|assignment
+, line:321,index:107 space/nothing " " 
+, line:321,index:108 "\" prefix|operator_|escaped
+, line:321,index:109 identifier if identifier|escaped
+, line:321,index:110 space/nothing " " 
+, line:321,index:111 operator + binary_left_associative|prefix|overloadable|operator_|additive|low_prefix|low_postfix|non_assignment
+, line:321,index:112 space/nothing " " 
+, line:321,index:113 "\" prefix|operator_|escaped
+, line:321,index:114 identifier while identifier|escaped
+, line:321,index:115 operator ; operator_
+, line:321,index:116 space/nothing "  " 
+, line:321,index:117 space/nothing "// Nested identifier expressions" 
+, 2 lines from:321,index:118 space/nothing "
+" 
+, line:322,index:119 space/nothing "    " 
+, 2 lines from:322,index:120 space/nothing "
+" 
+, line:323,index:121 space/nothing "    " 
+, line:323,index:122 space/nothing "// Character literals and escaped sub-literals" 
+, 2 lines from:323,index:123 space/nothing "
+" 
+, line:324,index:124 space/nothing "    " 
+, line:324,index:125 keyword let keyword|exprstmt
+, line:324,index:126 space/nothing " " 
+, line:324,index:127 "\" prefix|operator_|escaped
+, line:324,index:128 identifier bell_char identifier|escaped
+, line:324,index:129 space/nothing " " 
+, line:324,index:130 operator = binary_right_associative|overloadable|operator_|assignment
+, line:324,index:131 space/nothing " " 
+, line:324,index:132 litteral "" literal
+, line:324,index:133 operator ; operator_
+, line:324,index:134 space/nothing "" 
+, 2 lines from:324,index:135 space/nothing "
+" 
+, line:325,index:136 space/nothing "    " 
+, line:325,index:137 keyword let keyword|exprstmt
+, line:325,index:138 space/nothing " " 
+, line:325,index:139 "\" prefix|operator_|escaped
+, line:325,index:140 identifier unicode_point identifier|escaped
+, line:325,index:141 space/nothing " " 
+, line:325,index:142 operator = binary_right_associative|overloadable|operator_|assignment
+, line:325,index:143 space/nothing " " 
+, line:325,index:144 litteral "A" literal
+, line:325,index:145 operator ; operator_
+, line:325,index:146 space/nothing " " 
+, 2 lines from:325,index:147 space/nothing "
+" 
+, line:326,index:148 space/nothing "    " 
+, line:326,index:149 keyword let keyword|exprstmt
+, line:326,index:150 space/nothing " " 
+, line:326,index:151 "\" prefix|operator_|escaped
+, line:326,index:152 identifier raw_str identifier|escaped
+, line:326,index:153 space/nothing " " 
+, line:326,index:154 operator = binary_right_associative|overloadable|operator_|assignment
+, line:326,index:155 space/nothing " " 
+, line:326,index:156 litteral "Testing Raw Strings with embedded " quotes and \ backslashes" literal
+, line:326,index:157 operator ; operator_
+, line:326,index:158 space/nothing "" 
+, 2 lines from:326,index:159 space/nothing "
+" 
+, line:327,index:160 space/nothing "" 
+, 2 lines from:327,index:161 space/nothing "
+" 
+, line:328,index:162 space/nothing "    " 
+, line:328,index:163 space/nothing "// ------------------------------------------------------------------------" 
+, 2 lines from:328,index:164 space/nothing "
+" 
+, line:329,index:165 space/nothing "    " 
+, line:329,index:166 space/nothing "// SECTION B: NUMERIC RESOLVING & LITERAL COMBINING PASSTHROUGH" 
+, 2 lines from:329,index:167 space/nothing "
+" 
+, line:330,index:168 space/nothing "    " 
+, line:330,index:169 space/nothing "// ------------------------------------------------------------------------" 
+, 2 lines from:330,index:170 space/nothing "
+" 
+, line:331,index:171 space/nothing "    " 
+, line:331,index:172 keyword let keyword|exprstmt
+, line:331,index:173 space/nothing " " 
+, line:331,index:174 "\" prefix|operator_|escaped
+, line:331,index:175 identifier interval identifier|escaped
+, line:331,index:176 space/nothing " " 
+, line:331,index:177 operator = binary_right_associative|overloadable|operator_|assignment
+, line:331,index:178 space/nothing " " 
+, line:331,index:179 numeral 45 literal
+, line:331,index:180 identifier ms identifier
+, line:331,index:181 identifier ms identifier
+, line:331,index:182 operator ; operator_
+, line:331,index:183 space/nothing "         " 
+, line:331,index:184 space/nothing "// Splits cleanly to numeral '45' and id 'ms' via litcnt-token" 
+, 2 lines from:331,index:185 space/nothing "
+" 
+, line:332,index:186 space/nothing "    " 
+, line:332,index:187 keyword let keyword|exprstmt
+, line:332,index:188 space/nothing " " 
+, line:332,index:189 "\" prefix|operator_|escaped
+, line:332,index:190 identifier freq identifier|escaped
+, line:332,index:191 space/nothing " " 
+, line:332,index:192 operator = binary_right_associative|overloadable|operator_|assignment
+, line:332,index:193 space/nothing " " 
+, line:332,index:194 numeral 12 literal
+, line:332,index:195 operator . binary_left_associative|prefix|postfix|operator_|high_prefix|high_postfix|access
+, line:332,index:196 numeral 5 literal
+, line:332,index:197 identifier Hz identifier
+, line:332,index:198 identifier Hz identifier
+, line:332,index:199 operator ; operator_
+, line:332,index:200 space/nothing "           " 
+, line:332,index:201 space/nothing "// Floating numeral split with identifier" 
+, 2 lines from:332,index:202 space/nothing "
+" 
+, line:333,index:203 space/nothing "    " 
+, line:333,index:204 keyword let keyword|exprstmt
+, line:333,index:205 space/nothing " " 
+, line:333,index:206 "\" prefix|operator_|escaped
+, line:333,index:207 identifier big_float identifier|escaped
+, line:333,index:208 space/nothing " " 
+, line:333,index:209 operator = binary_right_associative|overloadable|operator_|assignment
+, line:333,index:210 space/nothing " " 
+, line:333,index:211 numeral 170 literal
+, line:333,index:212 operator . binary_left_associative|prefix|postfix|operator_|high_prefix|high_postfix|access
+, line:333,index:213 numeral 8 literal
+, line:333,index:214 identifier e8 identifier
+, line:333,index:215 special-semi-identifier 8 literal
+, line:333,index:216 operator ; operator_
+, line:333,index:217 space/nothing "     " 
+, line:333,index:218 space/nothing "// Handed to Sema to correct litcnt-token and dot-token" 
+, 2 lines from:333,index:219 space/nothing "
+" 
+, line:334,index:220 space/nothing "    " 
+, line:334,index:221 keyword let keyword|exprstmt
+, line:334,index:222 space/nothing " " 
+, line:334,index:223 "\" prefix|operator_|escaped
+, line:334,index:224 identifier ip_addr identifier|escaped
+, line:334,index:225 space/nothing " " 
+, line:334,index:226 operator = binary_right_associative|overloadable|operator_|assignment
+, line:334,index:227 space/nothing " " 
+, line:334,index:228 numeral 192 literal
+, line:334,index:229 operator . binary_left_associative|prefix|postfix|operator_|high_prefix|high_postfix|access
+, line:334,index:230 numeral 168 literal
+, line:334,index:231 operator . binary_left_associative|prefix|postfix|operator_|high_prefix|high_postfix|access
+, line:334,index:232 numeral 1 literal
+, line:334,index:233 operator . binary_left_associative|prefix|postfix|operator_|high_prefix|high_postfix|access
+, line:334,index:234 numeral 1 literal
+, line:334,index:235 identifier ip identifier
+, line:334,index:236 identifier ip identifier
+, line:334,index:237 operator ; operator_
+, line:334,index:238 space/nothing " " 
+, line:334,index:239 space/nothing "// Niche litdot-token chain side-effect" 
+, 2 lines from:334,index:240 space/nothing "
+" 
+, line:335,index:241 space/nothing "    " 
+, line:335,index:242 keyword let keyword|exprstmt
+, line:335,index:243 space/nothing " " 
+, line:335,index:244 "\" prefix|operator_|escaped
+, line:335,index:245 identifier hex_val identifier|escaped
+, line:335,index:246 space/nothing " " 
+, line:335,index:247 operator = binary_right_associative|overloadable|operator_|assignment
+, line:335,index:248 space/nothing " " 
+, line:335,index:249 numeral 34358755327 literal
+, line:335,index:250 operator ; operator_
+, line:335,index:251 space/nothing "  " 
+, line:335,index:252 space/nothing "// Hex literal containing separator ticks" 
+, 2 lines from:335,index:253 space/nothing "
+" 
+, line:336,index:254 space/nothing "" 
+, 2 lines from:336,index:255 space/nothing "
+" 
+, line:337,index:256 space/nothing "    " 
+, line:337,index:257 space/nothing "// ------------------------------------------------------------------------" 
+, 2 lines from:337,index:258 space/nothing "
+" 
+, line:338,index:259 space/nothing "    " 
+, line:338,index:260 space/nothing "// SECTION C: ELLIPSIS MORPHING PASSTHROUGH (MELI, LELI, RELI)" 
+, 2 lines from:338,index:261 space/nothing "
+" 
+, line:339,index:262 space/nothing "    " 
+, line:339,index:263 space/nothing "// ------------------------------------------------------------------------" 
+, 2 lines from:339,index:264 space/nothing "
+" 
+, line:340,index:265 space/nothing "    " 
+, line:340,index:266 space/nothing "// 1. Middle Ellipsis (meli-token) - Binds tighter than member access '.'" 
+, 2 lines from:340,index:267 space/nothing "
+" 
+, line:341,index:268 space/nothing "    " 
+, line:341,index:269 keyword let keyword|exprstmt
+, line:341,index:270 space/nothing " " 
+, line:341,index:271 "\" prefix|operator_|escaped
+, line:341,index:272 identifier matrix_expansion identifier|escaped
+, line:341,index:273 space/nothing " " 
+, line:341,index:274 operator = binary_right_associative|overloadable|operator_|assignment
+, line:341,index:275 space/nothing " " 
+, line:341,index:276 identifier pack identifier
+, line:341,index:277 operator ... operator_
+, line:341,index:278 identifier member identifier
+, line:341,index:279 operator ; operator_
+, line:341,index:280 space/nothing " " 
+, 2 lines from:341,index:281 space/nothing "
+" 
+, line:342,index:282 space/nothing "    " 
+, 2 lines from:342,index:283 space/nothing "
+" 
+, line:343,index:284 space/nothing "    " 
+, line:343,index:285 space/nothing "// 2. Left Ellipsis (leli-token) - Pack declarations" 
+, 2 lines from:343,index:286 space/nothing "
+" 
+, line:344,index:287 space/nothing "    " 
+, line:344,index:288 keyword let keyword|exprstmt
+, line:344,index:289 space/nothing " " 
+, line:344,index:290 "\" prefix|operator_|escaped
+, line:344,index:291 identifier expanded_call identifier|escaped
+, line:344,index:292 space/nothing " " 
+, line:344,index:293 operator = binary_right_associative|overloadable|operator_|assignment
+, line:344,index:294 space/nothing " " 
+, line:344,index:295 operator ... operator_
+, line:344,index:296 identifier args identifier
+, line:344,index:297 operator ; operator_
+, line:344,index:298 space/nothing " " 
+, 2 lines from:344,index:299 space/nothing "
+" 
+, line:345,index:300 space/nothing "    " 
+, 2 lines from:345,index:301 space/nothing "
+" 
+, line:346,index:302 space/nothing "    " 
+, line:346,index:303 space/nothing "// 3. Right Ellipsis (reli-token) - Unexpanded pack indexing" 
+, 2 lines from:346,index:304 space/nothing "
+" 
+, line:347,index:305 space/nothing "    " 
+, line:347,index:306 keyword let keyword|exprstmt
+, line:347,index:307 space/nothing " " 
+, line:347,index:308 "\" prefix|operator_|escaped
+, line:347,index:309 identifier indexed_element identifier|escaped
+, line:347,index:310 space/nothing " " 
+, line:347,index:311 operator = binary_right_associative|overloadable|operator_|assignment
+, line:347,index:312 space/nothing " " 
+, line:347,index:313 identifier args identifier
+, line:347,index:314 operator ... operator_
+, line:347,index:315 operator [ binary_left_associative|prefix|overloadable|operator_|opening
+, line:347,index:316 "\" prefix|operator_|escaped
+, line:347,index:317 identifier if identifier|escaped
+, line:347,index:318 operator ] operator_|closing
+, line:347,index:319 operator ; operator_
+, line:347,index:320 space/nothing " " 
+, 2 lines from:347,index:321 space/nothing "
+" 
+, line:348,index:322 space/nothing "" 
+, 2 lines from:348,index:323 space/nothing "
+" 
+, line:349,index:324 space/nothing "    " 
+, line:349,index:325 space/nothing "// 4. Pattern matching tuple half-expansion structures" 
+, 2 lines from:349,index:326 space/nothing "
+" 
+, line:350,index:327 space/nothing "    " 
+, line:350,index:328 keyword let keyword|exprstmt
+, line:350,index:329 space/nothing " " 
+, line:350,index:330 operator (| binary_left_associative|prefix|overloadable|operator_|opening
+, line:350,index:331 space/nothing " " 
+, line:350,index:332 "\" prefix|operator_|escaped
+, line:350,index:333 identifier head identifier|escaped
+, line:350,index:334 operator , binary_right_associative|binary_left_associative|prefix|postfix|operator_|comma
+, line:350,index:335 space/nothing " " 
+, line:350,index:336 "\" prefix|operator_|escaped
+, line:350,index:337 identifier mid identifier|escaped
+, line:350,index:338 operator , binary_right_associative|binary_left_associative|prefix|postfix|operator_|comma
+, line:350,index:339 space/nothing " " 
+, line:350,index:340 operator ... operator_
+, line:350,index:341 operator , binary_right_associative|binary_left_associative|prefix|postfix|operator_|comma
+, line:350,index:342 space/nothing " " 
+, line:350,index:343 "\" prefix|operator_|escaped
+, line:350,index:344 identifier tail identifier|escaped
+, line:350,index:345 space/nothing " " 
+, line:350,index:346 operator |) operator_|closing
+, line:350,index:347 space/nothing " " 
+, line:350,index:348 operator = binary_right_associative|overloadable|operator_|assignment
+, line:350,index:349 space/nothing " " 
+, line:350,index:350 "\" prefix|operator_|escaped
+, line:350,index:351 identifier get_structured_tuple identifier|escaped
+, line:350,index:352 operator ( binary_left_associative|prefix|overloadable|operator_|opening
+, line:350,index:353 operator ) operator_|closing
+, line:350,index:354 operator ; operator_
+, line:350,index:355 space/nothing "" 
+, 2 lines from:350,index:356 space/nothing "
+" 
+, line:351,index:357 space/nothing "" 
+, 2 lines from:351,index:358 space/nothing "
+" 
+, line:352,index:359 space/nothing "    " 
+, line:352,index:360 space/nothing "// ------------------------------------------------------------------------" 
+, 2 lines from:352,index:361 space/nothing "
+" 
+, line:353,index:362 space/nothing "    " 
+, line:353,index:363 space/nothing "// SECTION D: EXPRSTMT & SYMMETRIC OPEN/CLOSE STRUCTURAL CONTROL FLOW" 
+, 2 lines from:353,index:364 space/nothing "
+" 
+, line:354,index:365 space/nothing "    " 
+, line:354,index:366 space/nothing "// ------------------------------------------------------------------------" 
+, 2 lines from:354,index:367 space/nothing "
+" 
+, line:355,index:368 space/nothing "    " 
+, 2 lines from:355,index:369 space/nothing "
+" 
+, line:356,index:370 space/nothing "    " 
+, line:356,index:371 space/nothing "// Testing 'for' exprstmt generic dispatch rules" 
+, 2 lines from:356,index:372 space/nothing "
+" 
+, line:357,index:373 space/nothing "    " 
+, line:357,index:374 keyword for keyword|exprstmt
+, line:357,index:375 space/nothing " " 
+, line:357,index:376 operator ( binary_left_associative|prefix|overloadable|operator_|opening
+, line:357,index:377 keyword let keyword|exprstmt
+, line:357,index:378 space/nothing " " 
+, line:357,index:379 "\" prefix|operator_|escaped
+, line:357,index:380 identifier i identifier|escaped
+, line:357,index:381 space/nothing " " 
+, line:357,index:382 operator = binary_right_associative|overloadable|operator_|assignment
+, line:357,index:383 space/nothing " " 
+, line:357,index:384 numeral 0 literal
+, line:357,index:385 operator ; operator_
+, line:357,index:386 space/nothing " " 
+, line:357,index:387 "\" prefix|operator_|escaped
+, line:357,index:388 identifier i identifier|escaped
+, line:357,index:389 space/nothing " " 
+, line:357,index:390 operator < binary_left_associative|operator_|comparison|non_assignment
+, line:357,index:391 space/nothing " " 
+, line:357,index:392 numeral 10 literal
+, line:357,index:393 operator ; operator_
+, line:357,index:394 space/nothing " " 
+, line:357,index:395 "\" prefix|operator_|escaped
+, line:357,index:396 identifier i identifier|escaped
+, line:357,index:397 space/nothing " " 
+, line:357,index:398 operator = binary_right_associative|overloadable|operator_|assignment
+, line:357,index:399 space/nothing " " 
+, line:357,index:400 "\" prefix|operator_|escaped
+, line:357,index:401 identifier i identifier|escaped
+, line:357,index:402 space/nothing " " 
+, line:357,index:403 operator + binary_left_associative|prefix|overloadable|operator_|additive|low_prefix|low_postfix|non_assignment
+, line:357,index:404 space/nothing " " 
+, line:357,index:405 numeral 1 literal
+, line:357,index:406 operator ) operator_|closing
+, line:357,index:407 space/nothing " " 
+, line:357,index:408 operator { prefix|overloadable|operator_|opening
+, line:357,index:409 space/nothing "" 
+, 2 lines from:357,index:410 space/nothing "
+" 
+, line:358,index:411 space/nothing "        " 
+, line:358,index:412 "\" prefix|operator_|escaped
+, line:358,index:413 identifier stream_len identifier|escaped
+, line:358,index:414 space/nothing " " 
+, line:358,index:415 operator = binary_right_associative|overloadable|operator_|assignment
+, line:358,index:416 space/nothing " " 
+, line:358,index:417 "\" prefix|operator_|escaped
+, line:358,index:418 identifier stream_len identifier|escaped
+, line:358,index:419 space/nothing " " 
+, line:358,index:420 operator + binary_left_associative|prefix|overloadable|operator_|additive|low_prefix|low_postfix|non_assignment
+, line:358,index:421 space/nothing " " 
+, line:358,index:422 numeral 1 literal
+, line:358,index:423 operator ; operator_
+, line:358,index:424 space/nothing "" 
+, 2 lines from:358,index:425 space/nothing "
+" 
+, line:359,index:426 space/nothing "    " 
+, line:359,index:427 operator } operator_|closing
+, line:359,index:428 operator ; operator_
+, line:359,index:429 space/nothing "" 
+, 2 lines from:359,index:430 space/nothing "
+" 
+, line:360,index:431 space/nothing "" 
+, 2 lines from:360,index:432 space/nothing "
+" 
+, line:361,index:433 space/nothing "    " 
+, line:361,index:434 space/nothing "// Testing 'do-while' exprstmt generic dispatch rules" 
+, 2 lines from:361,index:435 space/nothing "
+" 
+, line:362,index:436 space/nothing "    " 
+, line:362,index:437 keyword do keyword|exprstmt
+, line:362,index:438 space/nothing " " 
+, line:362,index:439 operator { prefix|overloadable|operator_|opening
+, line:362,index:440 space/nothing "" 
+, 2 lines from:362,index:441 space/nothing "
+" 
+, line:363,index:442 space/nothing "        " 
+, line:363,index:443 "\" prefix|operator_|escaped
+, line:363,index:444 identifier 1m identifier|literal|escaped
+, line:363,index:445 space/nothing " " 
+, line:363,index:446 operator = binary_right_associative|overloadable|operator_|assignment
+, line:363,index:447 space/nothing " " 
+, line:363,index:448 "\" prefix|operator_|escaped
+, line:363,index:449 identifier 1m identifier|literal|escaped
+, line:363,index:450 space/nothing " " 
+, line:363,index:451 operator - binary_left_associative|prefix|overloadable|operator_|additive|low_prefix|low_postfix|non_assignment
+, line:363,index:452 space/nothing " " 
+, line:363,index:453 numeral 1 literal
+, line:363,index:454 operator ; operator_
+, line:363,index:455 space/nothing "" 
+, 2 lines from:363,index:456 space/nothing "
+" 
+, line:364,index:457 space/nothing "    " 
+, line:364,index:458 operator } operator_|closing
+, line:364,index:459 space/nothing " " 
+, line:364,index:460 keyword while keyword|exprstmt
+, line:364,index:461 keyword while keyword|exprstmt
+, line:364,index:462 space/nothing " " 
+, line:364,index:463 operator ( binary_left_associative|prefix|overloadable|operator_|opening
+, line:364,index:464 "\" prefix|operator_|escaped
+, line:364,index:465 identifier 1m identifier|literal|escaped
+, line:364,index:466 space/nothing " " 
+, line:364,index:467 operator > binary_left_associative|operator_|comparison|non_assignment
+, line:364,index:468 space/nothing " " 
+, line:364,index:469 numeral 0 literal
+, line:364,index:470 operator ) operator_|closing
+, line:364,index:471 operator ; operator_
+, line:364,index:472 space/nothing "" 
+, 2 lines from:364,index:473 space/nothing "
+" 
+, line:365,index:474 space/nothing "" 
+, 2 lines from:365,index:475 space/nothing "
+" 
+, line:366,index:476 space/nothing "    " 
+, line:366,index:477 space/nothing "// ------------------------------------------------------------------------" 
+, 2 lines from:366,index:478 space/nothing "
+" 
+, line:367,index:479 space/nothing "    " 
+, line:367,index:480 space/nothing "// SECTION E: THE ASD TRAILING SEMICOLON SEQUENCING TEST" 
+, 2 lines from:367,index:481 space/nothing "
+" 
+, line:368,index:482 space/nothing "    " 
+, line:368,index:483 space/nothing "// ------------------------------------------------------------------------" 
+, 2 lines from:368,index:484 space/nothing "
+" 
+, line:369,index:485 space/nothing "    " 
+, line:369,index:486 space/nothing "// This block tests if your error rewriter or manual sequence validation " 
+, 2 lines from:369,index:487 space/nothing "
+" 
+, line:370,index:488 space/nothing "    " 
+, line:370,index:489 space/nothing "// can handle trailing tokens cleanly." 
+, 2 lines from:370,index:490 space/nothing "
+" 
+, line:371,index:491 space/nothing "    " 
+, 2 lines from:371,index:492 space/nothing "
+" 
+, line:372,index:493 space/nothing "    " 
+, line:372,index:494 keyword if keyword|exprstmt
+, line:372,index:495 space/nothing " " 
+, line:372,index:496 operator ( binary_left_associative|prefix|overloadable|operator_|opening
+, line:372,index:497 "\" prefix|operator_|escaped
+, line:372,index:498 identifier struct identifier|escaped
+, line:372,index:499 space/nothing " " 
+, line:372,index:500 operator == binary_left_associative|operator_|equality|non_assignment
+, line:372,index:501 space/nothing " " 
+, line:372,index:502 numeral 25 literal
+, line:372,index:503 operator ) operator_|closing
+, line:372,index:504 space/nothing " " 
+, line:372,index:505 operator { prefix|overloadable|operator_|opening
+, line:372,index:506 space/nothing "" 
+, 2 lines from:372,index:507 space/nothing "
+" 
+, line:373,index:508 space/nothing "        " 
+, line:373,index:509 space/nothing "// Explicit parenthesized evaluation structure for parameter packs as per specification" 
+, 2 lines from:373,index:510 space/nothing "
+" 
+, line:374,index:511 space/nothing "        " 
+, line:374,index:512 "\" prefix|operator_|escaped
+, line:374,index:513 identifier process_pack_expansion identifier|escaped
+, line:374,index:514 operator ( binary_left_associative|prefix|overloadable|operator_|opening
+, line:374,index:515 operator ( binary_left_associative|prefix|overloadable|operator_|opening
+, line:374,index:516 operator ( binary_left_associative|prefix|overloadable|operator_|opening
+, line:374,index:517 "\" prefix|operator_|escaped
+, line:374,index:518 identifier node identifier|escaped
+, line:374,index:519 operator . binary_left_associative|prefix|postfix|operator_|high_prefix|high_postfix|access
+, line:374,index:520 identifier member identifier
+, line:374,index:521 operator ) operator_|closing
+, line:374,index:522 operator , binary_right_associative|binary_left_associative|prefix|postfix|operator_|comma
+, line:374,index:523 space/nothing " " 
+, line:374,index:524 operator ... operator_
+, line:374,index:525 operator ) operator_|closing
+, line:374,index:526 operator ) operator_|closing
+, line:374,index:527 operator ; operator_
+, line:374,index:528 space/nothing " " 
+, 2 lines from:374,index:529 space/nothing "
+" 
+, line:375,index:530 space/nothing "    " 
+, line:375,index:531 operator } operator_|closing
+, line:375,index:532 space/nothing "" 
+, 2 lines from:375,index:533 space/nothing "
+" 
+, line:376,index:534 space/nothing "    " 
+, line:376,index:535 keyword else keyword
+, line:376,index:536 space/nothing " " 
+, line:376,index:537 operator { prefix|overloadable|operator_|opening
+, line:376,index:538 space/nothing "" 
+, 2 lines from:376,index:539 space/nothing "
+" 
+, line:377,index:540 space/nothing "        " 
+, line:377,index:541 "\" prefix|operator_|escaped
+, line:377,index:542 identifier print identifier|escaped
+, line:377,index:543 operator ( binary_left_associative|prefix|overloadable|operator_|opening
+, line:377,index:544 litteral "Fallback cascade triggered cleanly." literal
+, line:377,index:545 operator ) operator_|closing
+, line:377,index:546 operator ; operator_
+, line:377,index:547 space/nothing "" 
+, 2 lines from:377,index:548 space/nothing "
+" 
+, line:378,index:549 space/nothing "    " 
+, line:378,index:550 operator } operator_|closing
+, line:378,index:551 operator ; operator_
+, line:378,index:552 space/nothing "" 
+, 2 lines from:378,index:553 space/nothing "
+" 
+, line:379,index:554 space/nothing "" 
+, 2 lines from:379,index:555 space/nothing "
+" 
+, line:380,index:556 space/nothing "    " 
+, line:380,index:557 space/nothing "// Valid syntax even if Sema flags it later as a type error" 
+, 2 lines from:380,index:558 space/nothing "
+" 
+, line:381,index:559 space/nothing "    " 
+, line:381,index:560 keyword let keyword|exprstmt
+, line:381,index:561 space/nothing " " 
+, line:381,index:562 "\" prefix|operator_|escaped
+, line:381,index:563 identifier anonymous_layout identifier|escaped
+, line:381,index:564 space/nothing " " 
+, line:381,index:565 operator = binary_right_associative|overloadable|operator_|assignment
+, line:381,index:566 space/nothing "  " 
+, line:381,index:567 operator { prefix|overloadable|operator_|opening
+, line:381,index:568 space/nothing " " 
+, line:381,index:569 identifier a identifier
+, line:381,index:570 space/nothing " " 
+, line:381,index:571 operator + binary_left_associative|prefix|overloadable|operator_|additive|low_prefix|low_postfix|non_assignment
+, line:381,index:572 space/nothing " " 
+, line:381,index:573 identifier b identifier
+, line:381,index:574 space/nothing " " 
+, line:381,index:575 operator } operator_|closing
+, line:381,index:576 operator ; operator_
+, line:381,index:577 space/nothing " " 
+, 2 lines from:381,index:578 space/nothing "
+" 
+, line:382,index:579 operator } operator_|closing
+, line:382,index:580 operator ; operator_
+, line:382,index:581 eof reserved
+]
+
+
+

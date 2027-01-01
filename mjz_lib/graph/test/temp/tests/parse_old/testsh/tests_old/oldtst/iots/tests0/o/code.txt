@@ -1,0 +1,18 @@
+//x :: y (z [aa .. bb ..= cc += dd -= ee *= ff /= gg %= hh &= ii |= jj ^= kk <<= ll >>= mm **= nn := oo <| pp |> qq => rr]);
+
+//z [aa .. bb ..= cc += dd -= ee *= ff /= gg %= hh &= ii |= jj ^= kk <<= ll >>= mm **= nn := oo <| pp |> qq => rr];
+
+//z [ dd -= ee *= ff /= gg %= hh &= ii |= jj ^= kk <<= ll >>= mm **= nn := oo <| pp |> qq => rr];
+
+
+//z [  nn := oo <| pp |> qq => rr];
+
+
+
+//z [  oo <| pp |> qq => rr];
+
+
+// z [  pp |> qq => rr];
+
+
+z [qq => rr];

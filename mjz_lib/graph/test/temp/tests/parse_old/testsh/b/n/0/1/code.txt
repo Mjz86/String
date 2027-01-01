@@ -1,0 +1,13 @@
+fn outer() {
+
+    let x =
+        fn inner[T] () : T {
+            value;
+        };
+
+    return x;
+}
+fn a() =
+    fn b() =
+        fn c() =
+            5;

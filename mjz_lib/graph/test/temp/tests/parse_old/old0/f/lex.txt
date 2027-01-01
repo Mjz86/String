@@ -1,0 +1,43 @@
+[line:1,index:0 numeral 1 literal
+, line:1,index:1 keyword __ldot__ implicit_|binary_left_associative|keyword|access|escaped
+, line:1,index:2 numeral 0 literal
+, line:1,index:3 special-semi-identifier e implicit_|binary_left_associative|keyword|exponentiation|escaped
+, line:1,index:4 special-semi-identifier 7 literal
+, line:1,index:5 operator ; operator_
+, line:2,index:6 numeral 1 literal
+, line:2,index:7 special-semi-identifier e implicit_|binary_left_associative|keyword|exponentiation|escaped
+, line:2,index:8 special-semi-identifier 6 literal
+, line:2,index:9 operator ; operator_
+, line:3,index:10 numeral 10 literal
+, line:3,index:11 special-semi-identifier e implicit_|binary_left_associative|keyword|exponentiation|escaped
+, line:3,index:12 special-semi-identifier 77 literal
+, line:3,index:13 operator ; operator_
+, line:4,index:14 numeral 9 literal
+, line:4,index:15 special-semi-identifier e+ implicit_|binary_left_associative|keyword|exponentiation|escaped
+, line:4,index:16 special-semi-identifier 3 literal
+, line:4,index:17 operator ; operator_
+, line:5,index:18 numeral 9 literal
+, line:5,index:19 special-semi-identifier e- implicit_|binary_left_associative|keyword|exponentiation|escaped
+, line:5,index:20 special-semi-identifier 3 literal
+, line:5,index:21 operator ; operator_
+, line:6,index:22 numeral 1 literal
+, line:6,index:23 special-semi-identifier e implicit_|binary_left_associative|keyword|exponentiation|escaped
+, line:6,index:24 special-semi-identifier 6 literal
+, line:6,index:25 operator + binary_left_associative|prefix|overloadable|operator_|additive|low_prefix|low_postfix|non_assignment
+, line:6,index:26 numeral 9 literal
+, line:6,index:27 operator ; operator_
+, line:7,index:28 operator paired with 36 { prefix|overloadable|operator_|opening
+, line:7,index:29 operator paired with 35 [ binary_left_associative|prefix|overloadable|operator_|opening
+, line:7,index:30 operator paired with 34 ( binary_left_associative|prefix|overloadable|operator_|opening
+, line:7,index:31 operator paired with 33 [ binary_left_associative|prefix|overloadable|operator_|opening
+, line:7,index:32 identifier a identifier
+, line:7,index:33 operator paired with 31 ] operator_|closing
+, line:7,index:34 operator paired with 30 ) operator_|closing
+, line:7,index:35 operator paired with 29 ] operator_|closing
+, line:7,index:36 operator paired with 28 } operator_|closing
+, line:7,index:37 operator ; operator_
+, line:7,index:38 eof reserved
+]
+
+
+

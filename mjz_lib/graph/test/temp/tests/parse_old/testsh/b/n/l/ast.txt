@@ -1,0 +1,19 @@
+none:
+line:1,index:13 operator ; operator_:
+|line:1,index:0 keyword fn keyword|exprstmt:
+||line:1,index:1 identifier hi identifier
+||none
+||none
+||none
+||none
+||line:1,index:2 operator paired with 3 ( binary_left_associative|prefix|overloadable|operator_|opening
+||line:1,index:6 operator paired with 10 [ binary_left_associative|overloadable|operator_|opening:
+|||line:1,index:5 identifier expr identifier
+|||line:1,index:8 operator | binary_left_associative|overloadable|operator_|bitwise|non_assignment:
+||||line:1,index:7 identifier a identifier
+||||line:1,index:9 identifier b identifier
+||none
+||line:1,index:12 identifier c identifier
+
+
+

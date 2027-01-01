@@ -1,0 +1,33 @@
+[line:1,index:0 identifier res identifier
+, line:1,index:1 space/nothing " " 
+, line:1,index:2 operator := binary_right_associative|overloadable|operator_|assignment|colon
+, line:1,index:3 space/nothing " " 
+, line:1,index:4 identifier vec identifier
+, line:1,index:5 operator . binary_left_associative|prefix|postfix|operator_|high_prefix|high_postfix|access
+, line:1,index:6 identifier matrix identifier
+, line:1,index:7 space/nothing " " 
+, line:1,index:8 operator + binary_left_associative|prefix|overloadable|operator_|additive|low_prefix|low_postfix|non_assignment
+, line:1,index:9 space/nothing " " 
+, line:1,index:10 identifier alpha identifier
+, line:1,index:11 space/nothing " " 
+, line:1,index:12 operator ..= binary_right_associative|overloadable|operator_|range
+, line:1,index:13 space/nothing " " 
+, line:1,index:14 identifier beta identifier
+, line:1,index:15 space/nothing " " 
+, line:1,index:16 operator >|< binary_left_associative|overloadable|operator_|pipelines|non_assignment
+, line:1,index:17 space/nothing " " 
+, line:1,index:18 identifier stream identifier
+, line:1,index:19 space/nothing " " 
+, line:1,index:20 operator -> binary_right_associative|overloadable|operator_|macro
+, line:1,index:21 space/nothing " " 
+, line:1,index:22 numeral 2 literal
+, line:1,index:23 operator . binary_left_associative|prefix|postfix|operator_|high_prefix|high_postfix|access
+, line:1,index:24 numeral 0 literal
+, line:1,index:25 identifier e identifier
+, line:1,index:26 special-semi-identifier 3 literal
+, line:1,index:27 operator ; operator_
+, line:1,index:28 eof reserved
+]
+
+
+

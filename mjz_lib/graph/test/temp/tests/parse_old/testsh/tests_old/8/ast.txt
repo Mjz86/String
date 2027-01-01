@@ -1,0 +1,45 @@
+none:
+line:1,index:3 operator ; implicit_|operator_:
+|line:1,index:0 operator paired with 2 ( prefix|overloadable|operator_|opening:
+||line:1,index:1 operator ; operator_
+line:1,index:5 operator ; operator_:
+|line:1,index:4 identifier o identifier
+line:2,index:9 operator ; implicit_|operator_:
+|line:2,index:6 operator paired with 8 { prefix|overloadable|operator_|opening:
+||line:2,index:7 operator ; operator_
+line:2,index:11 operator ; operator_:
+|line:2,index:10 identifier i identifier
+line:4,index:16 operator ; implicit_|operator_:
+|line:4,index:12 operator + prefix|overloadable|operator_|additive|low_prefix|low_postfix|non_assignment:
+||line:4,index:13 operator paired with 15 { prefix|overloadable|operator_|opening:
+|||line:4,index:14 operator ; operator_
+line:4,index:18 operator ; operator_:
+|line:4,index:17 identifier g identifier
+line:5,index:25 operator ; implicit_|operator_:
+|line:5,index:19 keyword fn keyword|exprstmt:
+||none
+||none
+||none
+||none
+||none
+||line:5,index:20 operator paired with 21 ( binary_left_associative|prefix|overloadable|operator_|opening
+||none
+||none
+||line:5,index:22 operator paired with 24 { prefix|overloadable|operator_|opening:
+|||line:5,index:23 operator ; operator_
+line:9,index:32 operator ; implicit_|operator_:
+|line:7,index:26 operator paired with 31 { prefix|overloadable|operator_|opening:
+||line:8,index:30 operator ; operator_:
+|||line:8,index:28 operator paired with 29 ( binary_left_associative|overloadable|operator_|opening:
+||||line:8,index:27 identifier hi identifier
+line:10,index:36 operator ; operator_:
+|line:10,index:34 operator paired with 35 ( binary_left_associative|overloadable|operator_|opening:
+||line:10,index:33 identifier print identifier
+line:16,index:43 operator ; operator_:
+|line:13,index:37 keyword if keyword|exprstmt:
+||line:13,index:38 operator paired with 39 ( binary_left_associative|prefix|overloadable|operator_|opening
+||line:14,index:40 identifier l identifier
+||line:16,index:42 identifier k identifier
+
+
+

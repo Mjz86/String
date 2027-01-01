@@ -1,0 +1,8 @@
+[(empty, 1), (one, 2), (ret_expr, 3), (a, 4), (b, 5), (named, 6), (typed, 7), (int, 8), (typed_expr, 9), (nested_type, 10), (A, 11), (B, 12), (C, 13), (value, 14), (capture1, 15), (x, 16), (capture2, 17), (y, 18), (z, 19), (lambda, 20), (generic, 21), (T, 22), (generic2, 23), (U, 24), (generic_ret, 25), (combo, 26), (combo2, 27), (outer, 28), (inner, 29), (f, 30), (make, 31), (g, 32), (add, 33), (produce, 34), (factory, 35), (made, 36), (expr1, 37), (expr2, 38), (c, 39), (expr3, 40), (nested, 41), (level1, 42), (level2, 43), (level3, 44), (weird, 45), (d, 46), (e, 47), (h, 48), (weird2, 49), (chain, 50), (tuple_like, 51), (call_inside, 52), (call, 53), (pack_inside, 54), (args, 55), (bad1, 56), (bad2, 57), (bad3, 58), (bad4, 59), (bad5, 60), (bad6, 61), (bad7, 62), (bad8, 63), (broken_outer, 64), (broken_inner, 65)]
+
+
+
+[]
+
+
+

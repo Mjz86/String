@@ -1,0 +1,34 @@
+[line:1,index:0 operator paired with 4 [ binary_left_associative|prefix|overloadable|operator_|opening
+, line:1,index:1 identifier f identifier
+, line:1,index:2 operator ; operator_
+, line:1,index:3 numeral 0 literal
+, line:1,index:4 operator paired with 0 ] operator_|closing
+, line:1,index:5 operator ; operator_
+, line:4,index:6 operator paired with 27 { prefix|overloadable|operator_|opening
+, line:5,index:7 identifier qwertyu identifier
+, line:5,index:8 operator : binary_left_associative|operator_|colon|non_assignment
+, line:5,index:9 identifier dfg identifier
+, line:5,index:10 operator , binary_right_associative|binary_left_associative|prefix|postfix|operator_|comma
+, line:8,index:11 identifier qwertyu identifier
+, line:8,index:12 operator : binary_left_associative|operator_|colon|non_assignment
+, line:8,index:13 identifier dfg identifier
+, line:8,index:14 operator , binary_right_associative|binary_left_associative|prefix|postfix|operator_|comma
+, line:10,index:15 identifier qwertyu identifier
+, line:10,index:16 operator : binary_left_associative|operator_|colon|non_assignment
+, line:10,index:17 identifier dfg identifier
+, line:10,index:18 operator , binary_right_associative|binary_left_associative|prefix|postfix|operator_|comma
+, line:12,index:19 identifier qwertyu identifier
+, line:12,index:20 operator : binary_left_associative|operator_|colon|non_assignment
+, line:12,index:21 identifier dfg identifier
+, line:12,index:22 operator , binary_right_associative|binary_left_associative|prefix|postfix|operator_|comma
+, line:14,index:23 identifier qwertyu identifier
+, line:14,index:24 operator : binary_left_associative|operator_|colon|non_assignment
+, line:14,index:25 identifier dfg identifier
+, line:14,index:26 operator , binary_right_associative|binary_left_associative|prefix|postfix|operator_|comma
+, line:16,index:27 operator paired with 6 } operator_|closing
+, line:16,index:28 operator ; operator_
+, line:16,index:29 eof reserved
+]
+
+
+

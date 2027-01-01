@@ -1,0 +1,19 @@
+[line:2,index:0 keyword fn keyword|exprstmt
+, line:2,index:1 identifier func identifier
+, line:2,index:2 operator paired with 10 ( binary_left_associative|prefix|overloadable|operator_|opening
+, line:2,index:3 identifier a identifier
+, line:2,index:4 operator , binary_right_associative|binary_left_associative|prefix|postfix|operator_|comma
+, line:2,index:5 identifier b identifier
+, line:2,index:6 operator , binary_right_associative|binary_left_associative|prefix|postfix|operator_|comma
+, line:2,index:7 identifier c identifier
+, line:2,index:8 operator , binary_right_associative|binary_left_associative|prefix|postfix|operator_|comma
+, line:2,index:9 identifier d identifier
+, line:2,index:10 operator paired with 2 ) operator_|closing
+, line:2,index:11 operator paired with 12 { prefix|overloadable|operator_|opening
+, line:6,index:12 operator paired with 11 } operator_|closing
+, line:6,index:13 operator ; operator_
+, line:9,index:14 eof reserved
+]
+
+
+

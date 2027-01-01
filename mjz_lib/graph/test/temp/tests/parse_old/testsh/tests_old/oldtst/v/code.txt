@@ -1,0 +1,10 @@
+
+
+fn name(...args){
+ let a :=  +args...[0];
+ 
+ let a :=  +...args+ args...[0];
+ let expanded :=  args + ...;
+
+ ...(call(args));
+}

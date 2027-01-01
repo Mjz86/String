@@ -1,0 +1,224 @@
+// ---------- basic ----------
+
+fn empty() {};
+
+fn one() {
+    1;
+}
+
+fn ret_expr() = 123;
+
+
+// ---------- identifier optional ----------
+
+let a = fn () {
+    5;
+};
+
+let b =
+    fn named() {
+        6;
+    };
+
+
+// ---------- return type ----------
+
+fn typed() : int {
+    1;
+}
+
+fn typed_expr() : int = 5;
+
+fn nested_type() : A::B::C {
+    value;
+}
+
+
+// ---------- capture list ----------
+
+fn capture1 [|x|] () {
+    x;
+}
+
+fn capture2 [|x,y,z|] () {
+    x + y + z;
+}
+
+let lambda =
+    fn [|a,b|] () {
+        a * b;
+    };
+
+
+// ---------- generic list ----------
+
+fn generic[T]() {
+    T;
+}
+
+fn generic2[T,U]() {
+    T;
+    U;
+}
+
+fn generic_ret[T]() : T {
+    value;
+}
+
+
+// ---------- capture + generic ----------
+
+fn combo [|x|] [T] () : T {
+    x;
+}
+
+fn combo2 [|a,b|] [T,U] () {
+    a;
+    b;
+}
+
+
+// ---------- qualifiers ----------
+
+// replace these with real qualifier-family operators
+
+fn   () {
+    1;
+}
+
+fn   () {
+    2;
+}
+
+
+// ---------- nested fn ----------
+
+fn outer() {
+
+    fn inner() {
+        10;
+    }
+
+    inner();
+}
+
+
+// ---------- fn as expression ----------
+
+let f =
+    fn make() {
+        42;
+    };
+
+let g =
+    fn () {
+        77;
+    };
+
+a + fn add() { 1; } * b;
+
+x =
+    fn produce() {
+        5;
+    };
+
+
+// ---------- return fn ----------
+
+fn factory() {
+
+    return fn made() {
+        123;
+    };
+}
+
+
+// ---------- body as expression ----------
+
+fn expr1() = a + b;
+
+fn expr2() =
+    a * b + c;
+
+fn expr3() =
+    fn nested() {
+        1;
+    };
+
+
+// ---------- deeply nested ----------
+
+fn level1() {
+
+    fn level2() {
+
+        fn level3() {
+            999;
+        }
+
+        level3();
+    }
+
+    level2();
+}
+
+
+// ---------- weird precedence ----------
+
+fn weird() =
+    a + b * c ** d << e == f && g |> h;
+
+fn weird2() {
+    a = b += c *= d;
+}
+
+
+// ---------- should parse ----------
+
+fn chain() : int = fn x() { 1; };
+
+fn tuple_like() {
+    (a,b,c);
+}
+
+fn call_inside() {
+    call(a,b,c);
+}
+
+fn pack_inside() {
+    ...call(args);
+}
+
+
+// ---------- error recovery tests ----------
+
+// missing parameter list
+fn bad1();
+
+// missing body
+fn bad2();
+
+// missing return type
+fn bad3() ;
+
+// missing body after '='
+fn bad4() ;
+
+// malformed generic list
+fn bad5[T]();
+
+// malformed capture list
+fn bad6[|x,y|]() {};
+
+// missing closing paren
+fn bad7();
+
+fn bad8(x,y);
+
+// nested broken fn
+fn broken_outer() {
+
+    fn broken_inner()
+
+    value;
+}

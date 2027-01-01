@@ -1,0 +1,12 @@
+[line:20,index:0 operator paired with 5 ( binary_left_associative|prefix|overloadable|operator_|opening
+, line:20,index:1 identifier a identifier
+, line:20,index:2 operator , binary_right_associative|binary_left_associative|prefix|postfix|operator_|comma
+, line:20,index:3 identifier b identifier
+, line:20,index:4 operator , binary_right_associative|binary_left_associative|prefix|postfix|operator_|comma
+, line:20,index:5 operator paired with 0 ) operator_|closing
+, line:20,index:6 operator ; operator_
+, line:20,index:7 eof reserved
+]
+
+
+

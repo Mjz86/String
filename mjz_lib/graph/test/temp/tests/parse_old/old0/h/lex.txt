@@ -1,0 +1,42 @@
+[line:1,index:0 keyword __leli__ implicit_|prefix|keyword|escaped
+, line:1,index:1 identifier args1 identifier
+, line:1,index:2 keyword __meli__ implicit_|binary_right_associative|binary_left_associative|keyword|scope|escaped
+, line:1,index:3 identifier args2 identifier
+, line:1,index:4 operator ; operator_
+, line:2,index:5 identifier args1 identifier
+, line:2,index:6 keyword __meli__ implicit_|binary_right_associative|binary_left_associative|keyword|scope|escaped
+, line:2,index:7 identifier args2 identifier
+, line:2,index:8 keyword __reli__ implicit_|postfix|keyword|escaped
+, line:2,index:9 operator ; operator_
+, line:4,index:10 keyword __leli__ implicit_|prefix|keyword|escaped
+, line:4,index:11 identifier args0 identifier
+, line:4,index:12 keyword __meli__ implicit_|binary_right_associative|binary_left_associative|keyword|scope|escaped
+, line:4,index:13 identifier args1 identifier
+, line:4,index:14 keyword __meli__ implicit_|binary_right_associative|binary_left_associative|keyword|scope|escaped
+, line:4,index:15 identifier args2 identifier
+, line:4,index:16 keyword __meli__ implicit_|binary_right_associative|binary_left_associative|keyword|scope|escaped
+, line:4,index:17 identifier args3 identifier
+, line:4,index:18 operator ; operator_
+, line:8,index:19 keyword fn keyword|exprstmt
+, line:8,index:20 identifier accumulate identifier
+, line:8,index:21 operator paired with 30 ( binary_left_associative|prefix|overloadable|operator_|opening
+, line:8,index:22 keyword __leli__ implicit_|prefix|keyword|escaped
+, line:8,index:23 identifier args0 identifier
+, line:8,index:24 keyword __meli__ implicit_|binary_right_associative|binary_left_associative|keyword|scope|escaped
+, line:8,index:25 identifier args1 identifier
+, line:8,index:26 keyword __meli__ implicit_|binary_right_associative|binary_left_associative|keyword|scope|escaped
+, line:8,index:27 identifier args2 identifier
+, line:8,index:28 keyword __meli__ implicit_|binary_right_associative|binary_left_associative|keyword|scope|escaped
+, line:8,index:29 identifier args3 identifier
+, line:8,index:30 operator paired with 21 ) operator_|closing
+, line:8,index:31 operator paired with 35 { prefix|overloadable|operator_|opening
+, line:9,index:32 identifier args3 identifier
+, line:9,index:33 operator + binary_left_associative|prefix|overloadable|operator_|additive|low_prefix|low_postfix|non_assignment
+, line:9,index:34 operator ... operator_|literal
+, line:10,index:35 operator paired with 31 } operator_|closing
+, line:10,index:36 operator ; operator_
+, line:10,index:37 eof reserved
+]
+
+
+

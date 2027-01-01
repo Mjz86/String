@@ -1,0 +1,33 @@
+a + fn() { 1; }
+
+foo(
+    fn() { 2; }
+);
+
+bar |> fn(x) { x; }
+
+fn f[T,U,V](a,b,c) : Result[T,U,V] {
+    body;
+}
+
+fn g
+    [|Capture|]
+    [T]
+    ()
+    : T
+{
+    value;
+}
+
+let x =
+    fn[T]()
+        : fn(U):V
+    {
+        body;
+    };
+
+fn outer[T]() {
+    fn inner[U]() : U {
+        value;
+    }
+};

@@ -1,0 +1,228 @@
+// --- COLONY ARCHITECTURAL STRESS TEST ---
+
+fn check_tree_depth() {
+    let x ;
+    ((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((0))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))));
+}
+let torture_string ;
+    "\\ \" \n \t \r \\ \" \n \t \r \\ \" \n \t \r \\ \" \n \t \r \\ \" \n \t "
+    "\r \\ \" \n \t \r \\ \" \n \t \r \\ \" \n \t \r \\ \" \n \t \r \\ \" \n "
+    "\t \r \\ \" \n \t \r \\ \" \n \t \r \\ \" \n \t \r \\ \" \n \t \r \\ \" "
+    "\n \t \r \\ \" \n \t \r \\ \" \n \t \r \\ \" \n \t \r \\ \" \n \t \r \\ "
+    "\" \n \t \r \\ \" \n \t \r \\ \" \n \t \r \\ \" \n \t \r \\ \" \n \t \r "
+    "\\ \" \n \t \r \\ \" \n \t \r \\ \" \n \t \r \\ \" \n \t \r \\ \" \n \t "
+    "\r \\ \" \n \t \r \\ \" \n \t \r \\ \" \n \t \r \\ \" \n \t \r \\ \" \n "
+    "\t \r \\ \" \n \t \r \\ \" \n \t \r \\ \" \n \t \r \\ \" \n \t \r \\ \" "
+    "\n \t \r \\ \" \n \t \r \\ \" \n \t \r \\ \" \n \t \r \\ \" \n \t \r \\ "
+    "\" \n \t \r \\ \" \n \t \r \\ \" \n \t \r \\ \" \n \t \r \\ \" \n \t \r "
+    "\\ \" \n \t \r \\ \" \n \t \r ";
+
+fn shadow_keywords() {
+  let let_not_let_0 ;
+  let fn_not_fn_0 ;
+  {
+    {
+      {
+        let constexpr_not_constexpr_0 ;
+        let let_not_let_1 ;
+        {
+          {
+            let fn_not_fn_1 ;
+            let constexpr_not_constexpr_1 ;
+            {
+              let let_not_let_2 ;
+              let fn_not_fn_2 ;
+              let constexpr_not_constexpr_2 ;
+              {
+                let let_not_let_3 ;
+                let fn_not_fn_3 ;
+                {
+                  let constexpr_not_constexpr_3 ;
+                  let let_not_let_4 ;
+                  let fn_not_fn_4 ;
+                  {
+                    let constexpr_not_constexpr_4 ;
+                    let let_not_let_5 ;
+                    {
+                      let fn_not_fn_5 ;
+                      let constexpr_not_constexpr_5 ;
+                    }
+                    let let_not_let_6 ;
+                    let fn_not_fn_6 ;
+                    {
+                      let constexpr_not_constexpr_6 ;
+                      {
+                        let let_not_let_7 ;
+                        let fn_not_fn_7 ;
+                        let constexpr_not_constexpr_7 ;
+                        let let_not_let_8 ;
+                        {
+                          let fn_not_fn_8 ;
+                          let constexpr_not_constexpr_8 ;
+                          let let_not_let_9 ;
+                        }
+                        let fn_not_fn_9 ;
+                        let constexpr_not_constexpr_9 ;
+                        let let_not_let_10 ;
+                      }
+                      let fn_not_fn_10 ;
+                      let constexpr_not_constexpr_10 ;
+                    }
+                    let let_not_let_11 ;
+                    let fn_not_fn_11 ;
+                    {
+                      let constexpr_not_constexpr_11 ;
+                      let let_not_let_12 ;
+                      let fn_not_fn_12 ;
+                    }
+                    let constexpr_not_constexpr_12 ;
+                    let let_not_let_13 ;
+                    {
+                      let fn_not_fn_13 ;
+                      let constexpr_not_constexpr_13 ;
+                      let let_not_let_14 ;
+                      {
+                        let fn_not_fn_14 ;
+                        let constexpr_not_constexpr_14 ;
+                        {
+                          let let_not_let_15 ;
+                          let fn_not_fn_15 ;
+                          let constexpr_not_constexpr_15 ;
+                          {
+                            let let_not_let_16 ;
+                            let fn_not_fn_16 ;
+                          }
+                          let constexpr_not_constexpr_16 ;
+                          let let_not_let_17 ;
+                        }
+                        let fn_not_fn_17 ;
+                        let constexpr_not_constexpr_17 ;
+                      }
+                      let let_not_let_18 ;
+                    }
+                    let fn_not_fn_18 ;
+                    {
+                      let constexpr_not_constexpr_18 ;
+                      let let_not_let_19 ;
+                      let fn_not_fn_19 ;
+                      let constexpr_not_constexpr_19 ;
+                    }
+                    let let_not_let_20 ;
+                    let fn_not_fn_20 ;
+                    {
+                      let constexpr_not_constexpr_20 ;
+                      let let_not_let_21 ;
+                    }
+                    let fn_not_fn_21 ;
+                    {
+                      let constexpr_not_constexpr_21 ;
+                      let let_not_let_22 ;
+                      let fn_not_fn_22 ;
+                      let constexpr_not_constexpr_22 ;
+                      {
+                        let let_not_let_23 ;
+                        let fn_not_fn_23 ;
+                        let constexpr_not_constexpr_23 ;
+                        {
+                          let let_not_let_24 ;
+                          let fn_not_fn_24 ;
+                        }
+                        let constexpr_not_constexpr_24 ;
+                        let let_not_let_25 ;
+                      }
+                      let fn_not_fn_25 ;
+                      let constexpr_not_constexpr_25 ;
+                      let let_not_let_26 ;
+                      {
+                        let fn_not_fn_26 ;
+                        {
+                          let constexpr_not_constexpr_26 ;
+                          let let_not_let_27 ;
+                          let fn_not_fn_27 ;
+                        }
+                        let constexpr_not_constexpr_27 ;
+                      }
+                      let let_not_let_28 ;
+                      {
+                        let fn_not_fn_28 ;
+                        let constexpr_not_constexpr_28 ;
+                        {
+                          let let_not_let_29 ;
+                          let fn_not_fn_29 ;
+                        }
+                        let constexpr_not_constexpr_29 ;
+                        let let_not_let_30 ;
+                        {
+                          let fn_not_fn_30 ;
+                          let constexpr_not_constexpr_30 ;
+                        }
+                        let let_not_let_31 ;
+                        let fn_not_fn_31 ;
+                      }
+                      let constexpr_not_constexpr_31 ;
+                      {
+                        let let_not_let_32 ;
+                        let fn_not_fn_32 ;
+                        {
+                          let constexpr_not_constexpr_32 ;
+                          let let_not_let_33 ;
+                          {
+                            let fn_not_fn_33 ;
+                            let constexpr_not_constexpr_33 ;
+                            let let_not_let_34 ;
+                            let fn_not_fn_34 ;
+                            {
+                              let constexpr_not_constexpr_34 ;
+                              let let_not_let_35 ;
+                              {
+                                let fn_not_fn_35 ;
+                                let constexpr_not_constexpr_35 ;
+                                {
+                                  let let_not_let_36 ;
+                                  let fn_not_fn_36 ;
+                                  let constexpr_not_constexpr_36 ;
+                                  {
+                                    let let_not_let_37 ;
+                                    let fn_not_fn_37 ;
+                                  }
+                                  let constexpr_not_constexpr_37 ;
+                                  let let_not_let_38 ;
+                                }
+                                let fn_not_fn_38 ;
+                                let constexpr_not_constexpr_38 ;
+                              }
+                              let let_not_let_39 ;
+                            }
+                            let fn_not_fn_39 ;
+                            let constexpr_not_constexpr_39 ;
+                            let let_not_let_40 ;
+                          }
+                          let fn_not_fn_40 ;
+                        }
+                      };
+                      let constexpr_not_constexpr_40 ;
+                      let let_not_let_41 ;
+                      {
+                        let fn_not_fn_41 ;
+                        let constexpr_not_constexpr_41 ;
+                        let let_not_let_42 ;
+                      }
+                      let fn_not_fn_42 ;
+                      let constexpr_not_constexpr_42 ;
+                    }
+                    let let_not_let_43 ;
+                  }
+                  let fn_not_fn_43 ;
+                }
+                let constexpr_not_constexpr_43 ;
+              }
+            };
+            let let_not_let_44 ;
+          }
+          let fn_not_fn_44 ;
+          let constexpr_not_constexpr_44 ;
+        }
+      }
+    }
+  }
+};

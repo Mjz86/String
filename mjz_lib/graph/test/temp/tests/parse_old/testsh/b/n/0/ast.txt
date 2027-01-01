@@ -1,0 +1,717 @@
+none:
+line:3,index:6 operator ; operator_:
+|line:3,index:0 keyword fn keyword|exprstmt:
+||line:3,index:1 identifier empty identifier
+||none
+||none
+||none
+||none
+||line:3,index:2 operator paired with 3 ( binary_left_associative|prefix|overloadable|operator_|opening
+||none
+||none
+||line:3,index:4 operator paired with 5 { prefix|overloadable|operator_|opening
+line:7,index:15 operator ; implicit_|operator_:
+|line:5,index:7 keyword fn keyword|exprstmt:
+||line:5,index:8 identifier one identifier
+||none
+||none
+||none
+||none
+||line:5,index:9 operator paired with 10 ( binary_left_associative|prefix|overloadable|operator_|opening
+||none
+||none
+||line:5,index:11 operator paired with 14 { prefix|overloadable|operator_|opening:
+|||line:6,index:13 operator ; operator_:
+||||line:6,index:12 numeral 1 literal
+line:9,index:22 operator ; operator_:
+|line:9,index:16 keyword fn keyword|exprstmt:
+||line:9,index:17 identifier ret_expr identifier
+||none
+||none
+||none
+||none
+||line:9,index:18 operator paired with 19 ( binary_left_associative|prefix|overloadable|operator_|opening
+||none
+||none
+||line:9,index:21 numeral 123 literal
+line:16,index:33 operator ; operator_:
+|line:14,index:23 keyword let keyword|exprstmt:
+||line:14,index:25 operator = binary_right_associative|overloadable|operator_|assignment:
+|||line:14,index:24 identifier a identifier
+|||line:14,index:26 keyword fn keyword|exprstmt:
+||||none
+||||none
+||||none
+||||none
+||||none
+||||line:14,index:27 operator paired with 28 ( binary_left_associative|prefix|overloadable|operator_|opening
+||||none
+||||none
+||||line:14,index:29 operator paired with 32 { prefix|overloadable|operator_|opening:
+|||||line:15,index:31 operator ; operator_:
+||||||line:15,index:30 numeral 5 literal
+line:21,index:45 operator ; operator_:
+|line:18,index:34 keyword let keyword|exprstmt:
+||line:18,index:36 operator = binary_right_associative|overloadable|operator_|assignment:
+|||line:18,index:35 identifier b identifier
+|||line:19,index:37 keyword fn keyword|exprstmt:
+||||line:19,index:38 identifier named identifier
+||||none
+||||none
+||||none
+||||none
+||||line:19,index:39 operator paired with 40 ( binary_left_associative|prefix|overloadable|operator_|opening
+||||none
+||||none
+||||line:19,index:41 operator paired with 44 { prefix|overloadable|operator_|opening:
+|||||line:20,index:43 operator ; operator_:
+||||||line:20,index:42 numeral 6 literal
+line:28,index:56 operator ; implicit_|operator_:
+|line:26,index:46 keyword fn keyword|exprstmt:
+||line:26,index:47 identifier typed identifier
+||none
+||none
+||none
+||none
+||line:26,index:48 operator paired with 49 ( binary_left_associative|prefix|overloadable|operator_|opening
+||line:26,index:51 identifier int identifier
+||none
+||line:26,index:52 operator paired with 55 { prefix|overloadable|operator_|opening:
+|||line:27,index:54 operator ; operator_:
+||||line:27,index:53 numeral 1 literal
+line:30,index:65 operator ; operator_:
+|line:30,index:57 keyword fn keyword|exprstmt:
+||line:30,index:58 identifier typed_expr identifier
+||none
+||none
+||none
+||none
+||line:30,index:59 operator paired with 60 ( binary_left_associative|prefix|overloadable|operator_|opening
+||line:30,index:62 identifier int identifier
+||none
+||line:30,index:64 numeral 5 literal
+line:34,index:80 operator ; implicit_|operator_:
+|line:32,index:66 keyword fn keyword|exprstmt:
+||line:32,index:67 identifier nested_type identifier
+||none
+||none
+||none
+||none
+||line:32,index:68 operator paired with 69 ( binary_left_associative|prefix|overloadable|operator_|opening
+||line:32,index:74 operator :: binary_left_associative|operator_|access|scope:
+|||line:32,index:72 operator :: binary_left_associative|operator_|access|scope:
+||||line:32,index:71 identifier A identifier
+||||line:32,index:73 identifier B identifier
+|||line:32,index:75 identifier C identifier
+||none
+||line:32,index:76 operator paired with 79 { prefix|overloadable|operator_|opening:
+|||line:33,index:78 operator ; operator_:
+||||line:33,index:77 identifier value identifier
+line:41,index:92 operator ; implicit_|operator_:
+|line:39,index:81 keyword fn keyword|exprstmt:
+||line:39,index:82 identifier capture1 identifier
+||none
+||none
+||line:39,index:83 operator paired with 85 [| binary_left_associative|prefix|overloadable|operator_|opening:
+|||line:39,index:84 identifier x identifier
+||none
+||line:39,index:86 operator paired with 87 ( binary_left_associative|prefix|overloadable|operator_|opening
+||none
+||none
+||line:39,index:88 operator paired with 91 { prefix|overloadable|operator_|opening:
+|||line:40,index:90 operator ; operator_:
+||||line:40,index:89 identifier x identifier
+line:45,index:112 operator ; implicit_|operator_:
+|line:43,index:93 keyword fn keyword|exprstmt:
+||line:43,index:94 identifier capture2 identifier
+||none
+||none
+||line:43,index:95 operator paired with 101 [| binary_left_associative|prefix|overloadable|operator_|opening:
+|||line:43,index:99 operator , binary_right_associative|binary_left_associative|operator_|comma:
+||||line:43,index:96 identifier x identifier
+||||line:43,index:98 identifier y identifier
+||||line:43,index:100 identifier z identifier
+||none
+||line:43,index:102 operator paired with 103 ( binary_left_associative|prefix|overloadable|operator_|opening
+||none
+||none
+||line:43,index:104 operator paired with 111 { prefix|overloadable|operator_|opening:
+|||line:44,index:110 operator ; operator_:
+||||line:44,index:108 operator + binary_left_associative|overloadable|operator_|additive|low_prefix|low_postfix|non_assignment:
+|||||line:44,index:106 operator + binary_left_associative|overloadable|operator_|additive|low_prefix|low_postfix|non_assignment:
+||||||line:44,index:105 identifier x identifier
+||||||line:44,index:107 identifier y identifier
+|||||line:44,index:109 identifier z identifier
+line:50,index:130 operator ; operator_:
+|line:47,index:113 keyword let keyword|exprstmt:
+||line:47,index:115 operator = binary_right_associative|overloadable|operator_|assignment:
+|||line:47,index:114 identifier lambda identifier
+|||line:48,index:116 keyword fn keyword|exprstmt:
+||||none
+||||none
+||||none
+||||line:48,index:117 operator paired with 121 [| binary_left_associative|prefix|overloadable|operator_|opening:
+|||||line:48,index:119 operator , binary_right_associative|binary_left_associative|operator_|comma:
+||||||line:48,index:118 identifier a identifier
+||||||line:48,index:120 identifier b identifier
+||||none
+||||line:48,index:122 operator paired with 123 ( binary_left_associative|prefix|overloadable|operator_|opening
+||||none
+||||none
+||||line:48,index:124 operator paired with 129 { prefix|overloadable|operator_|opening:
+|||||line:49,index:128 operator ; operator_:
+||||||line:49,index:126 operator * binary_left_associative|overloadable|operator_|multiplicative|non_assignment|high_prefix|high_postfix:
+|||||||line:49,index:125 identifier a identifier
+|||||||line:49,index:127 identifier b identifier
+line:57,index:142 operator ; implicit_|operator_:
+|line:55,index:131 keyword fn keyword|exprstmt:
+||line:55,index:132 identifier generic identifier
+||none
+||none
+||none
+||line:55,index:133 operator paired with 135 [ binary_left_associative|prefix|overloadable|operator_|opening:
+|||line:55,index:134 identifier T identifier
+||line:55,index:136 operator paired with 137 ( binary_left_associative|prefix|overloadable|operator_|opening
+||none
+||none
+||line:55,index:138 operator paired with 141 { prefix|overloadable|operator_|opening:
+|||line:56,index:140 operator ; operator_:
+||||line:56,index:139 identifier T identifier
+line:62,index:158 operator ; implicit_|operator_:
+|line:59,index:143 keyword fn keyword|exprstmt:
+||line:59,index:144 identifier generic2 identifier
+||none
+||none
+||none
+||line:59,index:145 operator paired with 149 [ binary_left_associative|prefix|overloadable|operator_|opening:
+|||line:59,index:147 operator , binary_right_associative|binary_left_associative|operator_|comma:
+||||line:59,index:146 identifier T identifier
+||||line:59,index:148 identifier U identifier
+||line:59,index:150 operator paired with 151 ( binary_left_associative|prefix|overloadable|operator_|opening
+||none
+||none
+||line:59,index:152 operator paired with 157 { prefix|overloadable|operator_|opening:
+|||line:60,index:154 operator ; operator_:
+||||line:60,index:153 identifier T identifier
+|||line:61,index:156 operator ; operator_:
+||||line:61,index:155 identifier U identifier
+line:66,index:172 operator ; implicit_|operator_:
+|line:64,index:159 keyword fn keyword|exprstmt:
+||line:64,index:160 identifier generic_ret identifier
+||none
+||none
+||none
+||line:64,index:161 operator paired with 163 [ binary_left_associative|prefix|overloadable|operator_|opening:
+|||line:64,index:162 identifier T identifier
+||line:64,index:164 operator paired with 165 ( binary_left_associative|prefix|overloadable|operator_|opening
+||line:64,index:167 identifier T identifier
+||none
+||line:64,index:168 operator paired with 171 { prefix|overloadable|operator_|opening:
+|||line:65,index:170 operator ; operator_:
+||||line:65,index:169 identifier value identifier
+line:73,index:189 operator ; implicit_|operator_:
+|line:71,index:173 keyword fn keyword|exprstmt:
+||line:71,index:174 identifier combo identifier
+||none
+||none
+||line:71,index:175 operator paired with 177 [| binary_left_associative|prefix|overloadable|operator_|opening:
+|||line:71,index:176 identifier x identifier
+||line:71,index:178 operator paired with 180 [ binary_left_associative|prefix|overloadable|operator_|opening:
+|||line:71,index:179 identifier T identifier
+||line:71,index:181 operator paired with 182 ( binary_left_associative|prefix|overloadable|operator_|opening
+||line:71,index:184 identifier T identifier
+||none
+||line:71,index:185 operator paired with 188 { prefix|overloadable|operator_|opening:
+|||line:72,index:187 operator ; operator_:
+||||line:72,index:186 identifier x identifier
+line:78,index:210 operator ; implicit_|operator_:
+|line:75,index:190 keyword fn keyword|exprstmt:
+||line:75,index:191 identifier combo2 identifier
+||none
+||none
+||line:75,index:192 operator paired with 196 [| binary_left_associative|prefix|overloadable|operator_|opening:
+|||line:75,index:194 operator , binary_right_associative|binary_left_associative|operator_|comma:
+||||line:75,index:193 identifier a identifier
+||||line:75,index:195 identifier b identifier
+||line:75,index:197 operator paired with 201 [ binary_left_associative|prefix|overloadable|operator_|opening:
+|||line:75,index:199 operator , binary_right_associative|binary_left_associative|operator_|comma:
+||||line:75,index:198 identifier T identifier
+||||line:75,index:200 identifier U identifier
+||line:75,index:202 operator paired with 203 ( binary_left_associative|prefix|overloadable|operator_|opening
+||none
+||none
+||line:75,index:204 operator paired with 209 { prefix|overloadable|operator_|opening:
+|||line:76,index:206 operator ; operator_:
+||||line:76,index:205 identifier a identifier
+|||line:77,index:208 operator ; operator_:
+||||line:77,index:207 identifier b identifier
+line:87,index:218 operator ; implicit_|operator_:
+|line:85,index:211 keyword fn keyword|exprstmt:
+||none
+||none
+||none
+||none
+||none
+||line:85,index:212 operator paired with 213 ( binary_left_associative|prefix|overloadable|operator_|opening
+||none
+||none
+||line:85,index:214 operator paired with 217 { prefix|overloadable|operator_|opening:
+|||line:86,index:216 operator ; operator_:
+||||line:86,index:215 numeral 1 literal
+line:91,index:226 operator ; implicit_|operator_:
+|line:89,index:219 keyword fn keyword|exprstmt:
+||none
+||none
+||none
+||none
+||none
+||line:89,index:220 operator paired with 221 ( binary_left_associative|prefix|overloadable|operator_|opening
+||none
+||none
+||line:89,index:222 operator paired with 225 { prefix|overloadable|operator_|opening:
+|||line:90,index:224 operator ; operator_:
+||||line:90,index:223 numeral 2 literal
+line:103,index:246 operator ; implicit_|operator_:
+|line:96,index:227 keyword fn keyword|exprstmt:
+||line:96,index:228 identifier outer identifier
+||none
+||none
+||none
+||none
+||line:96,index:229 operator paired with 230 ( binary_left_associative|prefix|overloadable|operator_|opening
+||none
+||none
+||line:96,index:231 operator paired with 245 { prefix|overloadable|operator_|opening:
+|||line:100,index:240 operator ; implicit_|operator_:
+||||line:98,index:232 keyword fn keyword|exprstmt:
+|||||line:98,index:233 identifier inner identifier
+|||||none
+|||||none
+|||||none
+|||||none
+|||||line:98,index:234 operator paired with 235 ( binary_left_associative|prefix|overloadable|operator_|opening
+|||||none
+|||||none
+|||||line:98,index:236 operator paired with 239 { prefix|overloadable|operator_|opening:
+||||||line:99,index:238 operator ; operator_:
+|||||||line:99,index:237 numeral 10 literal
+|||line:102,index:244 operator ; operator_:
+||||line:102,index:242 operator paired with 243 ( binary_left_associative|overloadable|operator_|opening:
+|||||line:102,index:241 identifier inner identifier
+line:111,index:258 operator ; operator_:
+|line:108,index:247 keyword let keyword|exprstmt:
+||line:108,index:249 operator = binary_right_associative|overloadable|operator_|assignment:
+|||line:108,index:248 identifier f identifier
+|||line:109,index:250 keyword fn keyword|exprstmt:
+||||line:109,index:251 identifier make identifier
+||||none
+||||none
+||||none
+||||none
+||||line:109,index:252 operator paired with 253 ( binary_left_associative|prefix|overloadable|operator_|opening
+||||none
+||||none
+||||line:109,index:254 operator paired with 257 { prefix|overloadable|operator_|opening:
+|||||line:110,index:256 operator ; operator_:
+||||||line:110,index:255 numeral 42 literal
+line:116,index:269 operator ; operator_:
+|line:113,index:259 keyword let keyword|exprstmt:
+||line:113,index:261 operator = binary_right_associative|overloadable|operator_|assignment:
+|||line:113,index:260 identifier g identifier
+|||line:114,index:262 keyword fn keyword|exprstmt:
+||||none
+||||none
+||||none
+||||none
+||||none
+||||line:114,index:263 operator paired with 264 ( binary_left_associative|prefix|overloadable|operator_|opening
+||||none
+||||none
+||||line:114,index:265 operator paired with 268 { prefix|overloadable|operator_|opening:
+|||||line:115,index:267 operator ; operator_:
+||||||line:115,index:266 numeral 77 literal
+line:118,index:282 operator ; operator_:
+|line:118,index:271 operator + binary_left_associative|overloadable|operator_|additive|low_prefix|low_postfix|non_assignment:
+||line:118,index:270 identifier a identifier
+||line:118,index:280 operator * binary_left_associative|overloadable|operator_|multiplicative|non_assignment|high_prefix|high_postfix:
+|||line:118,index:272 keyword fn keyword|exprstmt:
+||||line:118,index:273 identifier add identifier
+||||none
+||||none
+||||none
+||||none
+||||line:118,index:274 operator paired with 275 ( binary_left_associative|prefix|overloadable|operator_|opening
+||||none
+||||none
+||||line:118,index:276 operator paired with 279 { prefix|overloadable|operator_|opening:
+|||||line:118,index:278 operator ; operator_:
+||||||line:118,index:277 numeral 1 literal
+|||line:118,index:281 identifier b identifier
+line:123,index:293 operator ; operator_:
+|line:120,index:284 operator = binary_right_associative|overloadable|operator_|assignment:
+||line:120,index:283 identifier x identifier
+||line:121,index:285 keyword fn keyword|exprstmt:
+|||line:121,index:286 identifier produce identifier
+|||none
+|||none
+|||none
+|||none
+|||line:121,index:287 operator paired with 288 ( binary_left_associative|prefix|overloadable|operator_|opening
+|||none
+|||none
+|||line:121,index:289 operator paired with 292 { prefix|overloadable|operator_|opening:
+||||line:122,index:291 operator ; operator_:
+|||||line:122,index:290 numeral 5 literal
+line:133,index:310 operator ; implicit_|operator_:
+|line:128,index:294 keyword fn keyword|exprstmt:
+||line:128,index:295 identifier factory identifier
+||none
+||none
+||none
+||none
+||line:128,index:296 operator paired with 297 ( binary_left_associative|prefix|overloadable|operator_|opening
+||none
+||none
+||line:128,index:298 operator paired with 309 { prefix|overloadable|operator_|opening:
+|||line:132,index:308 operator ; operator_:
+||||line:130,index:299 keyword return keyword|exprstmt:
+|||||line:130,index:300 keyword fn keyword|exprstmt:
+||||||line:130,index:301 identifier made identifier
+||||||none
+||||||none
+||||||none
+||||||none
+||||||line:130,index:302 operator paired with 303 ( binary_left_associative|prefix|overloadable|operator_|opening
+||||||none
+||||||none
+||||||line:130,index:304 operator paired with 307 { prefix|overloadable|operator_|opening:
+|||||||line:131,index:306 operator ; operator_:
+||||||||line:131,index:305 numeral 123 literal
+line:138,index:319 operator ; operator_:
+|line:138,index:311 keyword fn keyword|exprstmt:
+||line:138,index:312 identifier expr1 identifier
+||none
+||none
+||none
+||none
+||line:138,index:313 operator paired with 314 ( binary_left_associative|prefix|overloadable|operator_|opening
+||none
+||none
+||line:138,index:317 operator + binary_left_associative|overloadable|operator_|additive|low_prefix|low_postfix|non_assignment:
+|||line:138,index:316 identifier a identifier
+|||line:138,index:318 identifier b identifier
+line:141,index:330 operator ; operator_:
+|line:140,index:320 keyword fn keyword|exprstmt:
+||line:140,index:321 identifier expr2 identifier
+||none
+||none
+||none
+||none
+||line:140,index:322 operator paired with 323 ( binary_left_associative|prefix|overloadable|operator_|opening
+||none
+||none
+||line:141,index:328 operator + binary_left_associative|overloadable|operator_|additive|low_prefix|low_postfix|non_assignment:
+|||line:141,index:326 operator * binary_left_associative|overloadable|operator_|multiplicative|non_assignment|high_prefix|high_postfix:
+||||line:141,index:325 identifier a identifier
+||||line:141,index:327 identifier b identifier
+|||line:141,index:329 identifier c identifier
+line:146,index:344 operator ; operator_:
+|line:143,index:331 keyword fn keyword|exprstmt:
+||line:143,index:332 identifier expr3 identifier
+||none
+||none
+||none
+||none
+||line:143,index:333 operator paired with 334 ( binary_left_associative|prefix|overloadable|operator_|opening
+||none
+||none
+||line:144,index:336 keyword fn keyword|exprstmt:
+|||line:144,index:337 identifier nested identifier
+|||none
+|||none
+|||none
+|||none
+|||line:144,index:338 operator paired with 339 ( binary_left_associative|prefix|overloadable|operator_|opening
+|||none
+|||none
+|||line:144,index:340 operator paired with 343 { prefix|overloadable|operator_|opening:
+||||line:145,index:342 operator ; operator_:
+|||||line:145,index:341 numeral 1 literal
+line:163,index:375 operator ; implicit_|operator_:
+|line:151,index:345 keyword fn keyword|exprstmt:
+||line:151,index:346 identifier level1 identifier
+||none
+||none
+||none
+||none
+||line:151,index:347 operator paired with 348 ( binary_left_associative|prefix|overloadable|operator_|opening
+||none
+||none
+||line:151,index:349 operator paired with 374 { prefix|overloadable|operator_|opening:
+|||line:160,index:369 operator ; implicit_|operator_:
+||||line:153,index:350 keyword fn keyword|exprstmt:
+|||||line:153,index:351 identifier level2 identifier
+|||||none
+|||||none
+|||||none
+|||||none
+|||||line:153,index:352 operator paired with 353 ( binary_left_associative|prefix|overloadable|operator_|opening
+|||||none
+|||||none
+|||||line:153,index:354 operator paired with 368 { prefix|overloadable|operator_|opening:
+||||||line:157,index:363 operator ; implicit_|operator_:
+|||||||line:155,index:355 keyword fn keyword|exprstmt:
+||||||||line:155,index:356 identifier level3 identifier
+||||||||none
+||||||||none
+||||||||none
+||||||||none
+||||||||line:155,index:357 operator paired with 358 ( binary_left_associative|prefix|overloadable|operator_|opening
+||||||||none
+||||||||none
+||||||||line:155,index:359 operator paired with 362 { prefix|overloadable|operator_|opening:
+|||||||||line:156,index:361 operator ; operator_:
+||||||||||line:156,index:360 numeral 999 literal
+||||||line:159,index:367 operator ; operator_:
+|||||||line:159,index:365 operator paired with 366 ( binary_left_associative|overloadable|operator_|opening:
+||||||||line:159,index:364 identifier level3 identifier
+|||line:162,index:373 operator ; operator_:
+||||line:162,index:371 operator paired with 372 ( binary_left_associative|overloadable|operator_|opening:
+|||||line:162,index:370 identifier level2 identifier
+line:169,index:396 operator ; operator_:
+|line:168,index:376 keyword fn keyword|exprstmt:
+||line:168,index:377 identifier weird identifier
+||none
+||none
+||none
+||none
+||line:168,index:378 operator paired with 379 ( binary_left_associative|prefix|overloadable|operator_|opening
+||none
+||none
+||line:169,index:392 operator && binary_left_associative|operator_|logical|non_assignment:
+|||line:169,index:390 operator == binary_left_associative|operator_|equality|non_assignment:
+||||line:169,index:388 operator << binary_left_associative|overloadable|operator_|shift|non_assignment:
+|||||line:169,index:382 operator + binary_left_associative|overloadable|operator_|additive|low_prefix|low_postfix|non_assignment:
+||||||line:169,index:381 identifier a identifier
+||||||line:169,index:384 operator * binary_left_associative|overloadable|operator_|multiplicative|non_assignment|high_prefix|high_postfix:
+|||||||line:169,index:383 identifier b identifier
+|||||||line:169,index:386 operator ** binary_right_associative|overloadable|operator_|exponentiation|non_assignment:
+||||||||line:169,index:385 identifier c identifier
+||||||||line:169,index:387 identifier d identifier
+|||||line:169,index:389 identifier e identifier
+||||line:169,index:391 identifier f identifier
+|||line:169,index:394 operator |> binary_left_associative|overloadable|operator_|pipeline|non_assignment:
+||||line:169,index:393 identifier g identifier
+||||line:169,index:395 identifier h identifier
+line:173,index:411 operator ; implicit_|operator_:
+|line:171,index:397 keyword fn keyword|exprstmt:
+||line:171,index:398 identifier weird2 identifier
+||none
+||none
+||none
+||none
+||line:171,index:399 operator paired with 400 ( binary_left_associative|prefix|overloadable|operator_|opening
+||none
+||none
+||line:171,index:401 operator paired with 410 { prefix|overloadable|operator_|opening:
+|||line:172,index:409 operator ; operator_:
+||||line:172,index:403 operator = binary_right_associative|overloadable|operator_|assignment:
+|||||line:172,index:402 identifier a identifier
+|||||line:172,index:405 operator += binary_right_associative|overloadable|operator_|assignment|additive:
+||||||line:172,index:404 identifier b identifier
+||||||line:172,index:407 operator *= binary_right_associative|overloadable|operator_|assignment|multiplicative:
+|||||||line:172,index:406 identifier c identifier
+|||||||line:172,index:408 identifier d identifier
+line:178,index:427 operator ; operator_:
+|line:178,index:412 keyword fn keyword|exprstmt:
+||line:178,index:413 identifier chain identifier
+||none
+||none
+||none
+||none
+||line:178,index:414 operator paired with 415 ( binary_left_associative|prefix|overloadable|operator_|opening
+||line:178,index:417 identifier int identifier
+||none
+||line:178,index:419 keyword fn keyword|exprstmt:
+|||line:178,index:420 identifier x identifier
+|||none
+|||none
+|||none
+|||none
+|||line:178,index:421 operator paired with 422 ( binary_left_associative|prefix|overloadable|operator_|opening
+|||none
+|||none
+|||line:178,index:423 operator paired with 426 { prefix|overloadable|operator_|opening:
+||||line:178,index:425 operator ; operator_:
+|||||line:178,index:424 numeral 1 literal
+line:182,index:442 operator ; implicit_|operator_:
+|line:180,index:428 keyword fn keyword|exprstmt:
+||line:180,index:429 identifier tuple_like identifier
+||none
+||none
+||none
+||none
+||line:180,index:430 operator paired with 431 ( binary_left_associative|prefix|overloadable|operator_|opening
+||none
+||none
+||line:180,index:432 operator paired with 441 { prefix|overloadable|operator_|opening:
+|||line:181,index:440 operator ; operator_:
+||||line:181,index:433 operator paired with 439 ( prefix|overloadable|operator_|opening:
+|||||line:181,index:437 operator , binary_right_associative|binary_left_associative|operator_|comma:
+||||||line:181,index:434 identifier a identifier
+||||||line:181,index:436 identifier b identifier
+||||||line:181,index:438 identifier c identifier
+line:186,index:458 operator ; implicit_|operator_:
+|line:184,index:443 keyword fn keyword|exprstmt:
+||line:184,index:444 identifier call_inside identifier
+||none
+||none
+||none
+||none
+||line:184,index:445 operator paired with 446 ( binary_left_associative|prefix|overloadable|operator_|opening
+||none
+||none
+||line:184,index:447 operator paired with 457 { prefix|overloadable|operator_|opening:
+|||line:185,index:456 operator ; operator_:
+||||line:185,index:449 operator paired with 455 ( binary_left_associative|overloadable|operator_|opening:
+|||||line:185,index:448 identifier call identifier
+|||||line:185,index:453 operator , binary_right_associative|binary_left_associative|operator_|comma:
+||||||line:185,index:450 identifier a identifier
+||||||line:185,index:452 identifier b identifier
+||||||line:185,index:454 identifier c identifier
+line:190,index:471 operator ; implicit_|operator_:
+|line:188,index:459 keyword fn keyword|exprstmt:
+||line:188,index:460 identifier pack_inside identifier
+||none
+||none
+||none
+||none
+||line:188,index:461 operator paired with 462 ( binary_left_associative|prefix|overloadable|operator_|opening
+||none
+||none
+||line:188,index:463 operator paired with 470 { prefix|overloadable|operator_|opening:
+|||line:189,index:469 operator ; operator_:
+||||line:189,index:466 operator paired with 468 ( binary_left_associative|overloadable|operator_|opening:
+|||||line:189,index:464 keyword __leli__ implicit_|prefix|keyword|escaped:
+||||||line:189,index:465 identifier call identifier
+|||||line:189,index:467 identifier args identifier
+line:196,index:476 operator ; operator_:
+|line:196,index:472 keyword fn keyword|exprstmt:
+||line:196,index:473 identifier bad1 identifier
+||none
+||none
+||none
+||none
+||line:196,index:474 operator paired with 475 ( binary_left_associative|prefix|overloadable|operator_|opening
+||none
+||none
+||none
+line:199,index:481 operator ; operator_:
+|line:199,index:477 keyword fn keyword|exprstmt:
+||line:199,index:478 identifier bad2 identifier
+||none
+||none
+||none
+||none
+||line:199,index:479 operator paired with 480 ( binary_left_associative|prefix|overloadable|operator_|opening
+||none
+||none
+||none
+line:202,index:486 operator ; operator_:
+|line:202,index:482 keyword fn keyword|exprstmt:
+||line:202,index:483 identifier bad3 identifier
+||none
+||none
+||none
+||none
+||line:202,index:484 operator paired with 485 ( binary_left_associative|prefix|overloadable|operator_|opening
+||none
+||none
+||none
+line:205,index:491 operator ; operator_:
+|line:205,index:487 keyword fn keyword|exprstmt:
+||line:205,index:488 identifier bad4 identifier
+||none
+||none
+||none
+||none
+||line:205,index:489 operator paired with 490 ( binary_left_associative|prefix|overloadable|operator_|opening
+||none
+||none
+||none
+line:208,index:499 operator ; operator_:
+|line:208,index:492 keyword fn keyword|exprstmt:
+||line:208,index:493 identifier bad5 identifier
+||none
+||none
+||none
+||line:208,index:494 operator paired with 496 [ binary_left_associative|prefix|overloadable|operator_|opening:
+|||line:208,index:495 identifier T identifier
+||line:208,index:497 operator paired with 498 ( binary_left_associative|prefix|overloadable|operator_|opening
+||none
+||none
+||none
+line:211,index:511 operator ; operator_:
+|line:211,index:500 keyword fn keyword|exprstmt:
+||line:211,index:501 identifier bad6 identifier
+||none
+||none
+||line:211,index:502 operator paired with 506 [| binary_left_associative|prefix|overloadable|operator_|opening:
+|||line:211,index:504 operator , binary_right_associative|binary_left_associative|operator_|comma:
+||||line:211,index:503 identifier x identifier
+||||line:211,index:505 identifier y identifier
+||none
+||line:211,index:507 operator paired with 508 ( binary_left_associative|prefix|overloadable|operator_|opening
+||none
+||none
+||line:211,index:509 operator paired with 510 { prefix|overloadable|operator_|opening
+line:214,index:516 operator ; operator_:
+|line:214,index:512 keyword fn keyword|exprstmt:
+||line:214,index:513 identifier bad7 identifier
+||none
+||none
+||none
+||none
+||line:214,index:514 operator paired with 515 ( binary_left_associative|prefix|overloadable|operator_|opening
+||none
+||none
+||none
+line:216,index:524 operator ; operator_:
+|line:216,index:517 keyword fn keyword|exprstmt:
+||line:216,index:518 identifier bad8 identifier
+||none
+||none
+||none
+||none
+||line:216,index:519 operator paired with 523 ( binary_left_associative|prefix|overloadable|operator_|opening:
+|||line:216,index:521 operator , binary_right_associative|binary_left_associative|operator_|comma:
+||||line:216,index:520 identifier x identifier
+||||line:216,index:522 identifier y identifier
+||none
+||none
+||none
+line:224,index:537 operator ; implicit_|operator_:
+|line:219,index:525 keyword fn keyword|exprstmt:
+||line:219,index:526 identifier broken_outer identifier
+||none
+||none
+||none
+||none
+||line:219,index:527 operator paired with 528 ( binary_left_associative|prefix|overloadable|operator_|opening
+||none
+||none
+||line:219,index:529 operator paired with 536 { prefix|overloadable|operator_|opening:
+|||line:223,index:535 operator ; operator_:
+||||line:221,index:530 keyword fn keyword|exprstmt:
+|||||line:221,index:531 identifier broken_inner identifier
+|||||none
+|||||none
+|||||none
+|||||none
+|||||line:221,index:532 operator paired with 533 ( binary_left_associative|prefix|overloadable|operator_|opening
+|||||none
+|||||none
+|||||line:223,index:534 identifier value identifier
+
+
+

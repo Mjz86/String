@@ -1,0 +1,116 @@
+fn empty() {};
+
+fn expr_body() 123;
+
+fn expr_body2() a + b * c;
+
+fn block_body() {
+value;
+};
+
+fn ret_type() : int {
+value;
+};
+
+fn ret_type_expr() : Result[T] {
+value;
+};
+
+fn ret_type_scope() : A::B::C = {
+value;
+};
+
+fn generic[T]() {
+T;
+};
+
+fn generic2[T,U]() {
+T;
+U;
+};
+
+fn capture[|x|]() {
+x;
+};
+
+fn capture2[|x,y,z|]() {
+x + y + z;
+};
+
+fn combo[|x|][T]() : T {
+x;
+};
+
+fn combo2[|a,b|][T,U]() : Result[T,U] {
+a;
+b;
+};
+
+let f = fn() 1;
+
+let g = fn(x) x;
+
+let h = fn[T](x) : T x;
+
+let i =
+fn[|a,b|][T,U](x,y)
+: Result[T,U]
+x + y;
+
+a + fn() 1;
+
+foo(fn() 2);
+
+bar |> fn(x) x;
+
+let nested =
+fn() fn() fn() 1;
+
+fn outer() {
+fn inner() 5;
+};
+
+fn outer2[T]() {
+fn inner[U]() : U value;
+};
+
+fn returns_fn()
+: fn(T) U
+fn(x) x;
+
+fn fn_body()
+fn() value;
+
+fn fn_ret_and_body[T]()
+: Result[T]
+fn() value;
+
+let complex =
+fn[|x|][T](a)
+: Result[T]
+fn() x;
+
+fn precedence1()
+a + b * c ** d;
+
+fn precedence2()
+(a |> b) <| c;
+
+fn precedence3()
+a = b += c *= d;
+
+fn call_body()
+foo(bar(baz));
+
+fn access_ret()
+: A::B::C
+value;
+
+fn generic_ret()
+: Result[T,U,V]
+value;
+
+fn lambda_factory()
+fn(x)
+fn(y)
+x + y;

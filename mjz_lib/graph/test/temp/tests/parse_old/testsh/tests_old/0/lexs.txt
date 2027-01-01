@@ -1,0 +1,20 @@
+[line:1,index:0 space/nothing " " 
+, line:1,index:1 keyword fn keyword|exprstmt
+, line:1,index:2 space/nothing " " 
+, line:1,index:3 operator ( binary_left_associative|prefix|overloadable|operator_|opening
+, line:1,index:4 operator ) operator_|closing
+, line:1,index:5 space/nothing " " 
+, line:1,index:6 operator : binary_left_associative|operator_|colon|non_assignment
+, line:1,index:7 space/nothing " " 
+, line:1,index:8 operator + binary_left_associative|prefix|overloadable|operator_|additive|low_prefix|low_postfix|non_assignment
+, line:1,index:9 identifier hi identifier
+, line:1,index:10 space/nothing " " 
+, line:1,index:11 operator = binary_right_associative|overloadable|operator_|assignment
+, line:1,index:12 space/nothing " " 
+, line:1,index:13 identifier i identifier
+, line:1,index:14 operator ; operator_
+, line:1,index:15 eof reserved
+]
+
+
+

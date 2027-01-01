@@ -1,0 +1,6 @@
+
+g <| fn y() { k; } <| l;
+
+
+ o |>  fn x(x,Y) : std::vec[T;5] +  x+y |> u ;
+i + 5;

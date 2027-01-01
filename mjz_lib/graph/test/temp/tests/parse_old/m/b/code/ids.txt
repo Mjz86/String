@@ -1,0 +1,8 @@
+[(test_pratt_anarchy, 1), (translation_context, 2), (void, 3), (weird, 4), (x, 5), (y, 6), (cascading_dots, 7), (escaped_layer, 8), (if, 9), (cosmic_address, 10), (fusion, 11), (Beta, 12), (z, 13), (w, 14), (isolated_statement, 15), (disrupted_literal, 16), (ms, 17), (disrupted_string, 18), (_suffix, 19), (stacked_fixity, 20), (target_variable, 21), (multi_pack, 22), (pack_a, 23), (pack_b, 24), (pack_c, 25), (niche_network, 26), (D0_subnet_mask, 27), (abstract_type_bypass, 28), (alpha, 29), (beta, 30), (gamma, 31), (sink, 32), (source_data, 33), (transform_a, 34), (override_val, 35)]
+
+
+
+[(Alpha, 1), (Hello, 2), (World, 3)]
+
+
+

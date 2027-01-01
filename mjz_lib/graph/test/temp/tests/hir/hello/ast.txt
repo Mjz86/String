@@ -1,0 +1,12 @@
+none:
+line:1,index:7 operator ; operator_:
+|line:1,index:1 operator = binary_right_associative|overloadable|operator_|assignment:
+||line:1,index:0 identifier a identifier
+||line:1,index:3 operator + binary_left_associative|overloadable|operator_|additive|low_prefix|low_postfix|non_assignment:
+|||line:1,index:2 identifier b identifier
+|||line:1,index:5 operator * binary_left_associative|overloadable|operator_|multiplicative|non_assignment|high_prefix|high_postfix:
+||||line:1,index:4 identifier c identifier
+||||line:1,index:6 identifier d identifier
+
+
+

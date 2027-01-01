@@ -1,0 +1,20 @@
+[line:1,index:0 space/nothing "  " 
+, line:1,index:1 identifier a identifier
+, line:1,index:2 operator , binary_right_associative|binary_left_associative|prefix|postfix|operator_|comma
+, line:1,index:3 operator , binary_right_associative|binary_left_associative|prefix|postfix|operator_|comma
+, line:1,index:4 operator , binary_right_associative|binary_left_associative|prefix|postfix|operator_|comma
+, line:1,index:5 operator , binary_right_associative|binary_left_associative|prefix|postfix|operator_|comma
+, line:1,index:6 operator , binary_right_associative|binary_left_associative|prefix|postfix|operator_|comma
+, line:1,index:7 operator , binary_right_associative|binary_left_associative|prefix|postfix|operator_|comma
+, line:1,index:8 operator , binary_right_associative|binary_left_associative|prefix|postfix|operator_|comma
+, line:1,index:9 operator , binary_right_associative|binary_left_associative|prefix|postfix|operator_|comma
+, line:1,index:10 operator , binary_right_associative|binary_left_associative|prefix|postfix|operator_|comma
+, line:1,index:11 identifier b identifier
+, line:1,index:12 operator , binary_right_associative|binary_left_associative|prefix|postfix|operator_|comma
+, line:1,index:13 identifier c identifier
+, line:1,index:14 operator ; operator_
+, line:1,index:15 eof reserved
+]
+
+
+

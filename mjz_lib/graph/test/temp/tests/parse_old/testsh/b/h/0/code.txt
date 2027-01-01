@@ -1,0 +1,24 @@
+fn main() {
+
+    let a = 1 + * 2;
+
+    let b = foo();
+
+    let c = 1 + + + 9 ;
+
+    let d = [1,2,3];
+
+    return 0;
+}
+
+
+fn main() {
+    let x = 1 + 9;
+    let y = 2;
+    let z = 3;
+}
+
+fn main() {
+    let x = 1 +0 ;
+    let y = 2;
+}

@@ -1,0 +1,517 @@
+[line:9,index:0 keyword let keyword|exprstmt
+, line:9,index:1 identifier x identifier
+, line:9,index:2 operator = binary_right_associative|overloadable|operator_|assignment
+, line:9,index:3 numeral 5 literal
+, line:9,index:4 operator ; operator_
+, line:10,index:5 keyword let keyword|exprstmt
+, line:10,index:6 identifier y identifier
+, line:10,index:7 operator = binary_right_associative|overloadable|operator_|assignment
+, line:10,index:8 numeral 10 literal
+, line:10,index:9 operator ; operator_
+, line:16,index:10 identifier i identifier
+, line:16,index:11 operator >> binary_left_associative|overloadable|operator_|shift|non_assignment
+, line:16,index:12 keyword fn keyword|exprstmt
+, line:16,index:13 identifier h identifier
+, line:16,index:14 operator paired with 15 ( binary_left_associative|prefix|overloadable|operator_|opening
+, line:16,index:15 operator paired with 14 ) operator_|closing
+, line:16,index:16 operator paired with 19 { prefix|overloadable|operator_|opening
+, line:17,index:17 identifier l identifier
+, line:17,index:18 operator ; operator_
+, line:18,index:19 operator paired with 16 } operator_|closing
+, line:18,index:20 operator >> binary_left_associative|overloadable|operator_|shift|non_assignment
+, line:18,index:21 identifier o identifier
+, line:18,index:22 operator ; operator_
+, line:20,index:23 identifier a identifier
+, line:20,index:24 operator + binary_left_associative|prefix|overloadable|operator_|additive|low_prefix|low_postfix|non_assignment
+, line:20,index:25 keyword fn keyword|exprstmt
+, line:20,index:26 identifier f identifier
+, line:20,index:27 operator paired with 28 ( binary_left_associative|prefix|overloadable|operator_|opening
+, line:20,index:28 operator paired with 27 ) operator_|closing
+, line:20,index:29 operator paired with 32 { prefix|overloadable|operator_|opening
+, line:21,index:30 numeral 1 literal
+, line:21,index:31 operator ; operator_
+, line:22,index:32 operator paired with 29 } operator_|closing
+, line:22,index:33 operator * binary_left_associative|prefix|overloadable|operator_|multiplicative|non_assignment|high_prefix|high_postfix
+, line:22,index:34 identifier b identifier
+, line:22,index:35 operator ; operator_
+, line:24,index:36 keyword let keyword|exprstmt
+, line:24,index:37 identifier g identifier
+, line:24,index:38 operator = binary_right_associative|overloadable|operator_|assignment
+, line:25,index:39 keyword fn keyword|exprstmt
+, line:25,index:40 identifier make identifier
+, line:25,index:41 operator paired with 42 ( binary_left_associative|prefix|overloadable|operator_|opening
+, line:25,index:42 operator paired with 41 ) operator_|closing
+, line:25,index:43 operator paired with 47 { prefix|overloadable|operator_|opening
+, line:26,index:44 keyword return keyword|exprstmt
+, line:26,index:45 numeral 42 literal
+, line:26,index:46 operator ; operator_
+, line:27,index:47 operator paired with 43 } operator_|closing
+, line:27,index:48 operator ; operator_
+, line:33,index:49 litteral "A" literal
+, line:33,index:50 litteral "B" implicit_|binary_left_associative|keyword|escaped
+, line:33,index:51 litteral "B" literal
+, line:33,index:52 operator ; operator_
+, line:34,index:53 litteral "A" literal
+, line:34,index:54 litteral "B" implicit_|binary_left_associative|keyword|escaped
+, line:34,index:55 litteral "B" literal
+, line:34,index:56 litteral "C" implicit_|binary_left_associative|keyword|escaped
+, line:34,index:57 litteral "C" literal
+, line:34,index:58 operator ; operator_
+, line:35,index:59 litteral "A" literal
+, line:35,index:60 litteral "B" implicit_|binary_left_associative|keyword|escaped
+, line:35,index:61 litteral "B" literal
+, line:35,index:62 litteral "C" implicit_|binary_left_associative|keyword|escaped
+, line:35,index:63 litteral "C" literal
+, line:35,index:64 identifier _regex implicit_|binary_left_associative|keyword|escaped
+, line:35,index:65 identifier _regex identifier
+, line:35,index:66 operator ; operator_
+, line:37,index:67 litteral "hello" literal
+, line:37,index:68 identifier _tag implicit_|binary_left_associative|keyword|escaped
+, line:37,index:69 identifier _tag identifier
+, line:37,index:70 operator ; operator_
+, line:38,index:71 numeral 123 literal
+, line:38,index:72 identifier ms implicit_|binary_left_associative|keyword|escaped
+, line:38,index:73 identifier ms identifier
+, line:38,index:74 operator ; operator_
+, line:39,index:75 numeral 1 literal
+, line:39,index:76 identifier ns implicit_|binary_left_associative|keyword|escaped
+, line:39,index:77 identifier ns identifier
+, line:39,index:78 operator ; operator_
+, line:45,index:79 numeral 170 literal
+, line:45,index:80 keyword __ldot__ implicit_|binary_left_associative|keyword|access|escaped
+, line:45,index:81 numeral 8 literal
+, line:45,index:82 operator ; operator_
+, line:46,index:83 numeral 170 literal
+, line:46,index:84 keyword __ldot__ implicit_|binary_left_associative|keyword|access|escaped
+, line:46,index:85 numeral 8 literal
+, line:46,index:86 special-semi-identifier e implicit_|binary_left_associative|keyword|exponentiation|escaped
+, line:46,index:87 special-semi-identifier 8 literal
+, line:46,index:88 operator ; operator_
+, line:47,index:89 numeral 170 literal
+, line:47,index:90 keyword __ldot__ implicit_|binary_left_associative|keyword|access|escaped
+, line:47,index:91 numeral 8 literal
+, line:47,index:92 special-semi-identifier e implicit_|binary_left_associative|keyword|exponentiation|escaped
+, line:47,index:93 numeral 8 literal
+, line:47,index:94 identifier ms implicit_|binary_left_associative|keyword|escaped
+, line:47,index:95 identifier ms identifier
+, line:47,index:96 operator ; operator_
+, line:49,index:97 numeral 128 literal
+, line:49,index:98 keyword __ldot__ implicit_|binary_left_associative|keyword|access|escaped
+, line:49,index:99 numeral 5 literal
+, line:49,index:100 keyword __ldot__ implicit_|binary_left_associative|keyword|access|escaped
+, line:49,index:101 numeral 36 literal
+, line:49,index:102 keyword __ldot__ implicit_|binary_left_associative|keyword|access|escaped
+, line:49,index:103 numeral 4 literal
+, line:49,index:104 identifier ip implicit_|binary_left_associative|keyword|escaped
+, line:49,index:105 identifier ip identifier
+, line:49,index:106 operator ; operator_
+, line:51,index:107 numeral 1 literal
+, line:51,index:108 keyword __ldot__ implicit_|binary_left_associative|keyword|access|escaped
+, line:51,index:109 numeral 2 literal
+, line:51,index:110 keyword __ldot__ implicit_|binary_left_associative|keyword|access|escaped
+, line:51,index:111 numeral 3 literal
+, line:51,index:112 operator ; operator_
+, line:52,index:113 numeral 1 literal
+, line:52,index:114 keyword __ldot__ implicit_|binary_left_associative|keyword|access|escaped
+, line:52,index:115 numeral 2 literal
+, line:52,index:116 keyword __ldot__ implicit_|binary_left_associative|keyword|access|escaped
+, line:52,index:117 numeral 3 literal
+, line:52,index:118 keyword __ldot__ implicit_|binary_left_associative|keyword|access|escaped
+, line:52,index:119 numeral 4 literal
+, line:52,index:120 operator ; operator_
+, line:58,index:121 keyword __leli__ implicit_|prefix|keyword|escaped
+, line:58,index:122 identifier args identifier
+, line:58,index:123 operator ; operator_
+, line:59,index:124 identifier args identifier
+, line:59,index:125 keyword __reli__ implicit_|postfix|keyword|escaped
+, line:59,index:126 operator ; operator_
+, line:60,index:127 identifier x identifier
+, line:60,index:128 keyword __meli__ implicit_|binary_right_associative|binary_left_associative|keyword|scope|escaped
+, line:60,index:129 identifier y identifier
+, line:60,index:130 operator ; operator_
+, line:62,index:131 operator ... operator_|literal
+, line:62,index:132 operator paired with 137 ( binary_left_associative|prefix|overloadable|operator_|opening
+, line:62,index:133 identifier call identifier
+, line:62,index:134 operator paired with 136 ( binary_left_associative|prefix|overloadable|operator_|opening
+, line:62,index:135 identifier args identifier
+, line:62,index:136 operator paired with 134 ) operator_|closing
+, line:62,index:137 operator paired with 132 ) operator_|closing
+, line:62,index:138 operator ; operator_
+, line:63,index:139 operator ... operator_|literal
+, line:63,index:140 operator paired with 145 ( binary_left_associative|prefix|overloadable|operator_|opening
+, line:63,index:141 identifier f identifier
+, line:63,index:142 operator paired with 144 ( binary_left_associative|prefix|overloadable|operator_|opening
+, line:63,index:143 identifier x identifier
+, line:63,index:144 operator paired with 142 ) operator_|closing
+, line:63,index:145 operator paired with 140 ) operator_|closing
+, line:63,index:146 operator ; operator_
+, line:65,index:147 identifier args identifier
+, line:65,index:148 keyword __reli__ implicit_|postfix|keyword|escaped
+, line:65,index:149 operator paired with 151 [ binary_left_associative|prefix|overloadable|operator_|opening
+, line:65,index:150 numeral 0 literal
+, line:65,index:151 operator paired with 149 ] operator_|closing
+, line:65,index:152 operator ; operator_
+, line:66,index:153 identifier args identifier
+, line:66,index:154 keyword __meli__ implicit_|binary_right_associative|binary_left_associative|keyword|scope|escaped
+, line:66,index:155 identifier rest identifier
+, line:66,index:156 keyword __reli__ implicit_|postfix|keyword|escaped
+, line:66,index:157 operator paired with 159 [ binary_left_associative|prefix|overloadable|operator_|opening
+, line:66,index:158 numeral 0 literal
+, line:66,index:159 operator paired with 157 ] operator_|closing
+, line:66,index:160 operator ; operator_
+, line:68,index:161 identifier x identifier
+, line:68,index:162 keyword __meli__ implicit_|binary_right_associative|binary_left_associative|keyword|scope|escaped
+, line:68,index:163 identifier y identifier
+, line:68,index:164 operator ; operator_
+, line:70,index:165 keyword __leli__ implicit_|prefix|keyword|escaped
+, line:70,index:166 identifier args identifier
+, line:70,index:167 operator ; operator_
+, line:72,index:168 identifier args identifier
+, line:72,index:169 keyword __reli__ implicit_|postfix|keyword|escaped
+, line:72,index:170 operator ; operator_
+, line:74,index:171 operator ... operator_|literal
+, line:74,index:172 operator paired with 177 ( binary_left_associative|prefix|overloadable|operator_|opening
+, line:74,index:173 identifier call identifier
+, line:74,index:174 operator paired with 176 ( binary_left_associative|prefix|overloadable|operator_|opening
+, line:74,index:175 identifier args identifier
+, line:74,index:176 operator paired with 174 ) operator_|closing
+, line:74,index:177 operator paired with 172 ) operator_|closing
+, line:74,index:178 operator ; operator_
+, line:76,index:179 identifier args identifier
+, line:76,index:180 keyword __reli__ implicit_|postfix|keyword|escaped
+, line:76,index:181 operator paired with 183 [ binary_left_associative|prefix|overloadable|operator_|opening
+, line:76,index:182 numeral 0 literal
+, line:76,index:183 operator paired with 181 ] operator_|closing
+, line:76,index:184 operator ; operator_
+, line:78,index:185 identifier args identifier
+, line:78,index:186 keyword __meli__ implicit_|binary_right_associative|binary_left_associative|keyword|scope|escaped
+, line:78,index:187 identifier rest identifier
+, line:78,index:188 operator ; operator_
+, line:84,index:189 keyword let keyword|exprstmt
+, line:84,index:190 operator paired with 199 (| binary_left_associative|prefix|overloadable|operator_|opening
+, line:84,index:191 identifier a identifier
+, line:84,index:192 operator , binary_right_associative|binary_left_associative|prefix|postfix|operator_|comma
+, line:84,index:193 identifier c identifier
+, line:84,index:194 operator , binary_right_associative|binary_left_associative|prefix|postfix|operator_|comma
+, line:84,index:195 keyword __leli__ implicit_|prefix|keyword|escaped
+, line:84,index:196 identifier rest identifier
+, line:84,index:197 operator , binary_right_associative|binary_left_associative|prefix|postfix|operator_|comma
+, line:84,index:198 identifier b identifier
+, line:84,index:199 operator paired with 190 |) operator_|closing
+, line:84,index:200 operator = binary_right_associative|overloadable|operator_|assignment
+, line:84,index:201 identifier tuple identifier
+, line:84,index:202 operator ; operator_
+, line:86,index:203 keyword let keyword|exprstmt
+, line:86,index:204 operator paired with 207 (| binary_left_associative|prefix|overloadable|operator_|opening
+, line:86,index:205 keyword __leli__ implicit_|prefix|keyword|escaped
+, line:86,index:206 identifier rest identifier
+, line:86,index:207 operator paired with 204 |) operator_|closing
+, line:86,index:208 operator = binary_right_associative|overloadable|operator_|assignment
+, line:86,index:209 identifier tuple2 identifier
+, line:86,index:210 operator ; operator_
+, line:88,index:211 keyword let keyword|exprstmt
+, line:88,index:212 operator paired with 218 (| binary_left_associative|prefix|overloadable|operator_|opening
+, line:88,index:213 identifier a identifier
+, line:88,index:214 operator , binary_right_associative|binary_left_associative|prefix|postfix|operator_|comma
+, line:88,index:215 operator ... operator_|literal
+, line:88,index:216 operator , binary_right_associative|binary_left_associative|prefix|postfix|operator_|comma
+, line:88,index:217 identifier b identifier
+, line:88,index:218 operator paired with 212 |) operator_|closing
+, line:88,index:219 operator = binary_right_associative|overloadable|operator_|assignment
+, line:88,index:220 identifier tuple3 identifier
+, line:88,index:221 operator ; operator_
+, line:94,index:222 identifier obj identifier
+, line:94,index:223 operator . binary_left_associative|prefix|postfix|operator_|high_prefix|high_postfix|access
+, line:94,index:224 identifier field identifier
+, line:94,index:225 operator ; operator_
+, line:95,index:226 identifier obj identifier
+, line:95,index:227 operator -> binary_right_associative|overloadable|operator_|macro
+, line:95,index:228 identifier field identifier
+, line:95,index:229 operator ; operator_
+, line:96,index:230 identifier obj identifier
+, line:96,index:231 operator ->. binary_left_associative|overloadable|operator_|access
+, line:96,index:232 identifier field identifier
+, line:96,index:233 operator ; operator_
+, line:97,index:234 identifier obj identifier
+, line:97,index:235 operator ->* binary_left_associative|overloadable|operator_|access
+, line:97,index:236 identifier ptr identifier
+, line:97,index:237 operator ; operator_
+, line:99,index:238 identifier A identifier
+, line:99,index:239 operator :: binary_left_associative|prefix|operator_|access|scope
+, line:99,index:240 identifier B identifier
+, line:99,index:241 operator :: binary_left_associative|prefix|operator_|access|scope
+, line:99,index:242 identifier C identifier
+, line:99,index:243 operator ; operator_
+, line:105,index:244 identifier a identifier
+, line:105,index:245 operator += binary_right_associative|overloadable|operator_|assignment|additive
+, line:105,index:246 identifier b identifier
+, line:105,index:247 operator ** binary_right_associative|overloadable|operator_|exponentiation|non_assignment
+, line:105,index:248 identifier c identifier
+, line:105,index:249 operator * binary_left_associative|prefix|overloadable|operator_|multiplicative|non_assignment|high_prefix|high_postfix
+, line:105,index:250 identifier d identifier
+, line:105,index:251 operator << binary_left_associative|overloadable|operator_|shift|non_assignment
+, line:105,index:252 identifier e identifier
+, line:105,index:253 operator == binary_left_associative|operator_|equality|non_assignment
+, line:105,index:254 identifier f identifier
+, line:105,index:255 operator && binary_left_associative|operator_|logical|non_assignment
+, line:105,index:256 identifier g identifier
+, line:105,index:257 operator |> binary_left_associative|overloadable|operator_|pipeline|non_assignment
+, line:105,index:258 identifier h identifier
+, line:105,index:259 operator ; operator_
+, line:107,index:260 identifier a identifier
+, line:107,index:261 operator + binary_left_associative|prefix|overloadable|operator_|additive|low_prefix|low_postfix|non_assignment
+, line:107,index:262 identifier b identifier
+, line:107,index:263 operator * binary_left_associative|prefix|overloadable|operator_|multiplicative|non_assignment|high_prefix|high_postfix
+, line:107,index:264 identifier c identifier
+, line:107,index:265 operator ** binary_right_associative|overloadable|operator_|exponentiation|non_assignment
+, line:107,index:266 identifier d identifier
+, line:107,index:267 operator << binary_left_associative|overloadable|operator_|shift|non_assignment
+, line:107,index:268 identifier e identifier
+, line:107,index:269 operator < binary_left_associative|operator_|comparison|non_assignment
+, line:107,index:270 identifier f identifier
+, line:107,index:271 operator == binary_left_associative|operator_|equality|non_assignment
+, line:107,index:272 identifier g identifier
+, line:107,index:273 operator && binary_left_associative|operator_|logical|non_assignment
+, line:107,index:274 identifier h identifier
+, line:107,index:275 operator || binary_left_associative|operator_|logical|non_assignment
+, line:107,index:276 identifier i identifier
+, line:107,index:277 operator ; operator_
+, line:109,index:278 identifier a identifier
+, line:109,index:279 operator <| binary_right_associative|overloadable|operator_|pipeline|non_assignment
+, line:109,index:280 operator paired with 284 ( binary_left_associative|prefix|overloadable|operator_|opening
+, line:109,index:281 identifier b identifier
+, line:109,index:282 operator |> binary_left_associative|overloadable|operator_|pipeline|non_assignment
+, line:109,index:283 identifier c identifier
+, line:109,index:284 operator paired with 280 ) operator_|closing
+, line:109,index:285 operator <| binary_right_associative|overloadable|operator_|pipeline|non_assignment
+, line:109,index:286 operator paired with 290 ( binary_left_associative|prefix|overloadable|operator_|opening
+, line:109,index:287 identifier d identifier
+, line:109,index:288 operator |> binary_left_associative|overloadable|operator_|pipeline|non_assignment
+, line:109,index:289 identifier e identifier
+, line:109,index:290 operator paired with 286 ) operator_|closing
+, line:109,index:291 operator ; operator_
+, line:115,index:292 identifier result identifier
+, line:115,index:293 operator = binary_right_associative|overloadable|operator_|assignment
+, line:116,index:294 identifier alpha identifier
+, line:117,index:295 operator + binary_left_associative|prefix|overloadable|operator_|additive|low_prefix|low_postfix|non_assignment
+, line:117,index:296 identifier beta identifier
+, line:117,index:297 operator * binary_left_associative|prefix|overloadable|operator_|multiplicative|non_assignment|high_prefix|high_postfix
+, line:117,index:298 identifier gamma identifier
+, line:118,index:299 operator ** binary_right_associative|overloadable|operator_|exponentiation|non_assignment
+, line:118,index:300 identifier delta identifier
+, line:119,index:301 operator << binary_left_associative|overloadable|operator_|shift|non_assignment
+, line:119,index:302 identifier epsilon identifier
+, line:120,index:303 operator == binary_left_associative|operator_|equality|non_assignment
+, line:120,index:304 identifier zeta identifier
+, line:121,index:305 operator && binary_left_associative|operator_|logical|non_assignment
+, line:121,index:306 identifier eta identifier
+, line:122,index:307 operator |> binary_left_associative|overloadable|operator_|pipeline|non_assignment
+, line:122,index:308 identifier theta identifier
+, line:122,index:309 operator ; operator_
+, line:128,index:310 identifier a identifier
+, line:128,index:311 operator = binary_right_associative|overloadable|operator_|assignment
+, line:128,index:312 identifier b identifier
+, line:128,index:313 operator += binary_right_associative|overloadable|operator_|assignment|additive
+, line:128,index:314 identifier c identifier
+, line:128,index:315 operator *= binary_right_associative|overloadable|operator_|assignment|multiplicative
+, line:128,index:316 identifier d identifier
+, line:128,index:317 operator **= binary_right_associative|overloadable|operator_|assignment|exponentiation
+, line:128,index:318 identifier e identifier
+, line:128,index:319 operator ; operator_
+, line:130,index:320 identifier x identifier
+, line:130,index:321 operator << binary_left_associative|overloadable|operator_|shift|non_assignment
+, line:130,index:322 identifier y identifier
+, line:130,index:323 operator << binary_left_associative|overloadable|operator_|shift|non_assignment
+, line:130,index:324 identifier z identifier
+, line:130,index:325 operator ; operator_
+, line:131,index:326 identifier x identifier
+, line:131,index:327 operator + binary_left_associative|prefix|overloadable|operator_|additive|low_prefix|low_postfix|non_assignment
+, line:131,index:328 identifier y identifier
+, line:131,index:329 operator + binary_left_associative|prefix|overloadable|operator_|additive|low_prefix|low_postfix|non_assignment
+, line:131,index:330 identifier z identifier
+, line:131,index:331 operator ; operator_
+, line:132,index:332 identifier x identifier
+, line:132,index:333 operator * binary_left_associative|prefix|overloadable|operator_|multiplicative|non_assignment|high_prefix|high_postfix
+, line:132,index:334 identifier y identifier
+, line:132,index:335 operator * binary_left_associative|prefix|overloadable|operator_|multiplicative|non_assignment|high_prefix|high_postfix
+, line:132,index:336 identifier z identifier
+, line:132,index:337 operator ; operator_
+, line:134,index:338 identifier a identifier
+, line:134,index:339 operator |> binary_left_associative|overloadable|operator_|pipeline|non_assignment
+, line:134,index:340 identifier b identifier
+, line:134,index:341 operator |> binary_left_associative|overloadable|operator_|pipeline|non_assignment
+, line:134,index:342 identifier c identifier
+, line:134,index:343 operator ; operator_
+, line:135,index:344 identifier a identifier
+, line:135,index:345 operator <| binary_right_associative|overloadable|operator_|pipeline|non_assignment
+, line:135,index:346 identifier b identifier
+, line:135,index:347 operator <| binary_right_associative|overloadable|operator_|pipeline|non_assignment
+, line:135,index:348 identifier c identifier
+, line:135,index:349 operator ; operator_
+, line:141,index:350 litteral "A" literal
+, line:141,index:351 litteral "B" implicit_|binary_left_associative|keyword|escaped
+, line:141,index:352 litteral "B" literal
+, line:141,index:353 identifier _tag implicit_|binary_left_associative|keyword|escaped
+, line:141,index:354 identifier _tag identifier
+, line:141,index:355 operator . binary_left_associative|prefix|postfix|operator_|high_prefix|high_postfix|access
+, line:141,index:356 identifier method identifier
+, line:141,index:357 operator paired with 358 ( binary_left_associative|prefix|overloadable|operator_|opening
+, line:141,index:358 operator paired with 357 ) operator_|closing
+, line:141,index:359 operator ; operator_
+, line:143,index:360 identifier foo identifier
+, line:143,index:361 operator . binary_left_associative|prefix|postfix|operator_|high_prefix|high_postfix|access
+, line:143,index:362 identifier bar identifier
+, line:143,index:363 operator . binary_left_associative|prefix|postfix|operator_|high_prefix|high_postfix|access
+, line:143,index:364 identifier baz identifier
+, line:143,index:365 operator ; operator_
+, line:145,index:366 identifier foo identifier
+, line:146,index:367 operator . binary_left_associative|prefix|postfix|operator_|high_prefix|high_postfix|access
+, line:146,index:368 identifier bar identifier
+, line:146,index:369 operator paired with 370 ( binary_left_associative|prefix|overloadable|operator_|opening
+, line:146,index:370 operator paired with 369 ) operator_|closing
+, line:147,index:371 operator . binary_left_associative|prefix|postfix|operator_|high_prefix|high_postfix|access
+, line:147,index:372 identifier baz identifier
+, line:147,index:373 operator paired with 374 ( binary_left_associative|prefix|overloadable|operator_|opening
+, line:147,index:374 operator paired with 373 ) operator_|closing
+, line:148,index:375 operator . binary_left_associative|prefix|postfix|operator_|high_prefix|high_postfix|access
+, line:148,index:376 identifier qux identifier
+, line:148,index:377 operator ; operator_
+, line:154,index:378 keyword fn keyword|exprstmt
+, line:154,index:379 identifier outer identifier
+, line:154,index:380 operator paired with 381 ( binary_left_associative|prefix|overloadable|operator_|opening
+, line:154,index:381 operator paired with 380 ) operator_|closing
+, line:154,index:382 operator paired with 399 { prefix|overloadable|operator_|opening
+, line:156,index:383 keyword let keyword|exprstmt
+, line:156,index:384 identifier local identifier
+, line:156,index:385 operator = binary_right_associative|overloadable|operator_|assignment
+, line:157,index:386 keyword fn keyword|exprstmt
+, line:157,index:387 identifier inner identifier
+, line:157,index:388 operator paired with 389 ( binary_left_associative|prefix|overloadable|operator_|opening
+, line:157,index:389 operator paired with 388 ) operator_|closing
+, line:157,index:390 operator paired with 394 { prefix|overloadable|operator_|opening
+, line:158,index:391 keyword return keyword|exprstmt
+, line:158,index:392 identifier value identifier
+, line:158,index:393 operator ; operator_
+, line:159,index:394 operator paired with 390 } operator_|closing
+, line:159,index:395 operator ; operator_
+, line:161,index:396 keyword return keyword|exprstmt
+, line:161,index:397 identifier local identifier
+, line:161,index:398 operator ; operator_
+, line:162,index:399 operator paired with 382 } operator_|closing
+, line:162,index:400 operator ; implicit_|operator_
+, line:168,index:401 keyword fn keyword|exprstmt
+, line:168,index:402 identifier final_boss identifier
+, line:168,index:403 operator paired with 406 ( binary_left_associative|prefix|overloadable|operator_|opening
+, line:168,index:404 keyword __leli__ implicit_|prefix|keyword|escaped
+, line:168,index:405 identifier args identifier
+, line:168,index:406 operator paired with 403 ) operator_|closing
+, line:168,index:407 operator paired with 510 { prefix|overloadable|operator_|opening
+, line:170,index:408 keyword let keyword|exprstmt
+, line:170,index:409 identifier ip identifier
+, line:170,index:410 operator = binary_right_associative|overloadable|operator_|assignment
+, line:171,index:411 numeral 128 literal
+, line:171,index:412 keyword __ldot__ implicit_|binary_left_associative|keyword|access|escaped
+, line:171,index:413 numeral 5 literal
+, line:171,index:414 keyword __ldot__ implicit_|binary_left_associative|keyword|access|escaped
+, line:171,index:415 numeral 36 literal
+, line:171,index:416 keyword __ldot__ implicit_|binary_left_associative|keyword|access|escaped
+, line:171,index:417 numeral 4 literal
+, line:171,index:418 identifier ip implicit_|binary_left_associative|keyword|escaped
+, line:171,index:419 identifier ip identifier
+, line:171,index:420 operator ; operator_
+, line:173,index:421 keyword let keyword|exprstmt
+, line:173,index:422 identifier regex identifier
+, line:173,index:423 operator = binary_right_associative|overloadable|operator_|assignment
+, line:174,index:424 litteral "A" literal
+, line:174,index:425 litteral "B" implicit_|binary_left_associative|keyword|escaped
+, line:174,index:426 litteral "B" literal
+, line:174,index:427 litteral "C" implicit_|binary_left_associative|keyword|escaped
+, line:174,index:428 litteral "C" literal
+, line:174,index:429 identifier _regex implicit_|binary_left_associative|keyword|escaped
+, line:174,index:430 identifier _regex identifier
+, line:175,index:431 operator . binary_left_associative|prefix|postfix|operator_|high_prefix|high_postfix|access
+, line:175,index:432 identifier compile identifier
+, line:175,index:433 operator paired with 434 ( binary_left_associative|prefix|overloadable|operator_|opening
+, line:175,index:434 operator paired with 433 ) operator_|closing
+, line:176,index:435 operator . binary_left_associative|prefix|postfix|operator_|high_prefix|high_postfix|access
+, line:176,index:436 identifier match identifier|escaped
+, line:176,index:437 operator paired with 443 ( binary_left_associative|prefix|overloadable|operator_|opening
+, line:177,index:438 identifier args identifier
+, line:177,index:439 keyword __reli__ implicit_|postfix|keyword|escaped
+, line:177,index:440 operator paired with 442 [ binary_left_associative|prefix|overloadable|operator_|opening
+, line:177,index:441 numeral 0 literal
+, line:177,index:442 operator paired with 440 ] operator_|closing
+, line:178,index:443 operator paired with 437 ) operator_|closing
+, line:178,index:444 operator ; operator_
+, line:180,index:445 keyword let keyword|exprstmt
+, line:180,index:446 identifier pack identifier
+, line:180,index:447 operator = binary_right_associative|overloadable|operator_|assignment
+, line:181,index:448 identifier args identifier
+, line:181,index:449 keyword __meli__ implicit_|binary_right_associative|binary_left_associative|keyword|scope|escaped
+, line:181,index:450 identifier rest identifier
+, line:181,index:451 keyword __reli__ implicit_|postfix|keyword|escaped
+, line:181,index:452 operator paired with 454 [ binary_left_associative|prefix|overloadable|operator_|opening
+, line:181,index:453 numeral 0 literal
+, line:181,index:454 operator paired with 452 ] operator_|closing
+, line:181,index:455 operator ; operator_
+, line:183,index:456 keyword let keyword|exprstmt
+, line:183,index:457 identifier expansion identifier
+, line:183,index:458 operator = binary_right_associative|overloadable|operator_|assignment
+, line:184,index:459 operator ... operator_|literal
+, line:184,index:460 operator paired with 465 ( binary_left_associative|prefix|overloadable|operator_|opening
+, line:184,index:461 identifier call identifier
+, line:184,index:462 operator paired with 464 ( binary_left_associative|prefix|overloadable|operator_|opening
+, line:184,index:463 identifier args identifier
+, line:184,index:464 operator paired with 462 ) operator_|closing
+, line:184,index:465 operator paired with 460 ) operator_|closing
+, line:184,index:466 operator ; operator_
+, line:186,index:467 keyword let keyword|exprstmt
+, line:186,index:468 identifier expr identifier
+, line:186,index:469 operator = binary_right_associative|overloadable|operator_|assignment
+, line:187,index:470 identifier a identifier
+, line:187,index:471 operator += binary_right_associative|overloadable|operator_|assignment|additive
+, line:187,index:472 identifier b identifier
+, line:187,index:473 operator ** binary_right_associative|overloadable|operator_|exponentiation|non_assignment
+, line:187,index:474 identifier c identifier
+, line:187,index:475 operator * binary_left_associative|prefix|overloadable|operator_|multiplicative|non_assignment|high_prefix|high_postfix
+, line:187,index:476 identifier d identifier
+, line:187,index:477 operator << binary_left_associative|overloadable|operator_|shift|non_assignment
+, line:187,index:478 identifier e identifier
+, line:187,index:479 operator == binary_left_associative|operator_|equality|non_assignment
+, line:187,index:480 identifier f identifier
+, line:187,index:481 operator && binary_left_associative|operator_|logical|non_assignment
+, line:187,index:482 identifier g identifier
+, line:187,index:483 operator |> binary_left_associative|overloadable|operator_|pipeline|non_assignment
+, line:187,index:484 identifier h identifier
+, line:187,index:485 operator ; operator_
+, line:189,index:486 keyword let keyword|exprstmt
+, line:189,index:487 identifier floaty identifier
+, line:189,index:488 operator = binary_right_associative|overloadable|operator_|assignment
+, line:190,index:489 numeral 170 literal
+, line:190,index:490 keyword __ldot__ implicit_|binary_left_associative|keyword|access|escaped
+, line:190,index:491 numeral 8 literal
+, line:190,index:492 special-semi-identifier e implicit_|binary_left_associative|keyword|exponentiation|escaped
+, line:190,index:493 numeral 8 literal
+, line:190,index:494 identifier ms implicit_|binary_left_associative|keyword|escaped
+, line:190,index:495 identifier ms identifier
+, line:190,index:496 operator ; operator_
+, line:192,index:497 keyword let keyword|exprstmt
+, line:192,index:498 identifier weird identifier
+, line:192,index:499 operator = binary_right_associative|overloadable|operator_|assignment
+, line:193,index:500 identifier x identifier
+, line:193,index:501 operator .. binary_left_associative|prefix|postfix|overloadable|operator_|range|non_assignment
+, line:193,index:502 operator . binary_left_associative|prefix|postfix|operator_|high_prefix|high_postfix|access
+, line:193,index:503 operator .. binary_left_associative|prefix|postfix|overloadable|operator_|range|non_assignment
+, line:193,index:504 operator . binary_left_associative|prefix|postfix|operator_|high_prefix|high_postfix|access
+, line:193,index:505 operator .. binary_left_associative|prefix|postfix|overloadable|operator_|range|non_assignment
+, line:193,index:506 identifier y identifier
+, line:193,index:507 operator ; operator_
+, line:195,index:508 keyword return keyword|exprstmt
+, line:195,index:509 operator ; operator_
+, line:196,index:510 operator paired with 407 } operator_|closing
+, line:196,index:511 operator ; implicit_|operator_
+, line:196,index:512 eof reserved
+]
+
+
+

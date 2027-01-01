@@ -1,0 +1,1 @@
+val := (| x as Int, y is Float |) <| (: #?verify!(#=x) :) + $meta_var;

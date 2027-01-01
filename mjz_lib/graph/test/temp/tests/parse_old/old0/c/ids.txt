@@ -1,0 +1,8 @@
+[(verify_lexical_pipeline, 1), (compile_ctx, 2), (stream_len, 3), (uint32_t, 4), (void, 5), (1m, 6), (if, 7), (while, 8), (struct, 9), (bell_char, 10), (unicode_point, 11), (raw_str, 12), (interval, 13), (ms, 14), (freq, 15), (Hz, 16), (big_float, 17), (ip_addr, 18), (ip, 19), (hex_val, 20), (matrix_expansion, 21), (pack, 22), (member, 23), (expanded_call, 24), (args, 25), (indexed_element, 26), (head, 27), (mid, 28), (tail, 29), (get_structured_tuple, 30), (i, 31), (process_pack_expansion, 32), (node, 33), (print, 34), (anonymous_layout, 35), (a, 36), (b, 37)]
+
+
+
+[(, 1), (A, 2), (Testing Raw Strings with embedded " quotes and \ backslashes, 3), (Fallback cascade triggered cleanly., 4)]
+
+
+

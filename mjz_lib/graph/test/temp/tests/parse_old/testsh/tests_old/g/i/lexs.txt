@@ -1,0 +1,110 @@
+[line:1,index:0 space/nothing "" 
+, 2 lines from:1,index:1 space/nothing "
+" 
+, 87 lines from:2,index:2 space/nothing "/#RAW(
+// =============================
+// invalid literals
+// =============================
+
+"abc;
+'abc;
+";
+'\;
+
+"\q";
+
+"\u";
+"\u0";
+"\u00";
+"\u000";
+
+"\U";
+"\U0";
+"\U00";
+"\U000";
+"\U0000";
+"\U00000";
+"\U000000";
+"\U0000000";
+
+"\uD800";
+"\uDBFF";
+"\uDC00";
+"\uDFFF";
+
+"\U00110000";
+"\U001FFFFF";
+"\UFFFFFFFF";
+
+'';
+'ab';
+'abc';
+
+
+// =============================
+// invalid raw strings
+// =============================
+
+R"(unterminated;
+
+R"TAG(test)BAD";
+
+R"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA(
+test
+)AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA";
+
+
+
+
+// =============================
+// invalid comments
+// =============================
+
+/*
+unterminated
+
+/#END(
+abc
+)BAD#/;
+
+
+// =============================
+// invalid numerics
+// =============================
+
+0b2;
+0b012;
+
+0o8;
+0o9;
+
+0xG;
+0xXYZ;
+
+1'';
+1'''2;
+
+
+0xffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff;
+
+)RAW#/" 
+, line:88,index:3 space/nothing "" 
+, 2 lines from:88,index:4 space/nothing "
+" 
+, line:89,index:5 space/nothing "" 
+, 2 lines from:89,index:6 space/nothing "
+" 
+, line:90,index:7 space/nothing "" 
+, 2 lines from:90,index:8 space/nothing "
+" 
+, line:91,index:9 space/nothing "" 
+, 2 lines from:91,index:10 space/nothing "
+" 
+, line:92,index:11 space/nothing "//0xffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff;" 
+, 2 lines from:92,index:12 space/nothing "
+" 
+, line:93,index:13 eof reserved
+]
+
+
+

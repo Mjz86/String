@@ -1,0 +1,410 @@
+none:
+line:152,index:432 operator ; operator_:
+|line:39,index:0 keyword fn keyword|exprstmt:
+||line:39,index:1 identifier execute_rigorous_compliance identifier
+||none
+||none
+||line:39,index:2 operator paired with 4 [| binary_left_associative|prefix|overloadable|operator_|opening:
+|||line:39,index:3 identifier translation_context identifier|escaped
+||none
+||line:39,index:5 operator paired with 9 ( binary_left_associative|prefix|overloadable|operator_|opening:
+|||line:39,index:7 operator : binary_left_associative|operator_|colon|non_assignment:
+||||line:39,index:6 identifier stream_offset identifier|escaped
+||||line:39,index:8 identifier uint64_t identifier
+||line:39,index:11 identifier void identifier
+||none
+||line:39,index:12 operator paired with 431 { prefix|overloadable|operator_|opening:
+|||line:45,index:17 operator ; operator_:
+||||line:45,index:13 keyword let keyword|exprstmt:
+|||||line:45,index:15 operator = binary_right_associative|overloadable|operator_|assignment:
+||||||line:45,index:14 identifier 1m identifier|literal|escaped
+||||||line:45,index:16 numeral 1 literal
+|||line:46,index:22 operator ; operator_:
+||||line:46,index:18 keyword let keyword|exprstmt:
+|||||line:46,index:20 operator = binary_right_associative|overloadable|operator_|assignment:
+||||||line:46,index:19 identifier if identifier|escaped
+||||||line:46,index:21 numeral 2 literal
+|||line:47,index:27 operator ; operator_:
+||||line:47,index:23 keyword let keyword|exprstmt:
+|||||line:47,index:25 operator = binary_right_associative|overloadable|operator_|assignment:
+||||||line:47,index:24 identifier while identifier|escaped
+||||||line:47,index:26 numeral 3 literal
+|||line:48,index:32 operator ; operator_:
+||||line:48,index:28 keyword let keyword|exprstmt:
+|||||line:48,index:30 operator = binary_right_associative|overloadable|operator_|assignment:
+||||||line:48,index:29 identifier do identifier|escaped
+||||||line:48,index:31 numeral 4 literal
+|||line:49,index:37 operator ; operator_:
+||||line:49,index:33 keyword let keyword|exprstmt:
+|||||line:49,index:35 operator = binary_right_associative|overloadable|operator_|assignment:
+||||||line:49,index:34 identifier for identifier|escaped
+||||||line:49,index:36 numeral 5 literal
+|||line:50,index:42 operator ; operator_:
+||||line:50,index:38 keyword let keyword|exprstmt:
+|||||line:50,index:40 operator = binary_right_associative|overloadable|operator_|assignment:
+||||||line:50,index:39 identifier fn identifier|escaped
+||||||line:50,index:41 numeral 6 literal
+|||line:51,index:55 operator ; operator_:
+||||line:51,index:43 keyword let keyword|exprstmt:
+|||||line:51,index:45 operator = binary_right_associative|overloadable|operator_|assignment:
+||||||line:51,index:44 identifier struct identifier|escaped
+||||||line:51,index:53 operator | binary_left_associative|overloadable|operator_|bitwise|non_assignment:
+|||||||line:51,index:51 operator | binary_left_associative|overloadable|operator_|bitwise|non_assignment:
+||||||||line:51,index:49 operator | binary_left_associative|overloadable|operator_|bitwise|non_assignment:
+|||||||||line:51,index:47 operator | binary_left_associative|overloadable|operator_|bitwise|non_assignment:
+||||||||||line:51,index:46 identifier if identifier|escaped
+||||||||||line:51,index:48 identifier while identifier|escaped
+|||||||||line:51,index:50 identifier do identifier|escaped
+||||||||line:51,index:52 identifier for identifier|escaped
+|||||||line:51,index:54 identifier fn identifier|escaped
+|||line:54,index:60 operator ; operator_:
+||||line:54,index:56 keyword let keyword|exprstmt:
+|||||line:54,index:58 operator = binary_right_associative|overloadable|operator_|assignment:
+||||||line:54,index:57 identifier _extended_conformance_identifier_buffer_tracking_index_99999 identifier|escaped
+||||||line:54,index:59 identifier 1m identifier|literal|escaped
+|||line:59,index:65 operator ; operator_:
+||||line:59,index:61 keyword let keyword|exprstmt:
+|||||line:59,index:63 operator = binary_right_associative|overloadable|operator_|assignment:
+||||||line:59,index:62 identifier bell_ascii identifier|escaped
+||||||line:59,index:64 litteral "" literal
+|||line:60,index:70 operator ; operator_:
+||||line:60,index:66 keyword let keyword|exprstmt:
+|||||line:60,index:68 operator = binary_right_associative|overloadable|operator_|assignment:
+||||||line:60,index:67 identifier backspace_ascii identifier|escaped
+||||||line:60,index:69 litteral "" literal
+|||line:61,index:75 operator ; operator_:
+||||line:61,index:71 keyword let keyword|exprstmt:
+|||||line:61,index:73 operator = binary_right_associative|overloadable|operator_|assignment:
+||||||line:61,index:72 identifier form_feed_ascii identifier|escaped
+||||||line:61,index:74 litteral "" literal
+|||line:62,index:80 operator ; operator_:
+||||line:62,index:76 keyword let keyword|exprstmt:
+|||||line:62,index:78 operator = binary_right_associative|overloadable|operator_|assignment:
+||||||line:62,index:77 identifier vertical_tab_ascii identifier|escaped
+||||||line:62,index:79 litteral "" literal
+|||line:63,index:85 operator ; operator_:
+||||line:63,index:81 keyword let keyword|exprstmt:
+|||||line:63,index:83 operator = binary_right_associative|overloadable|operator_|assignment:
+||||||line:63,index:82 identifier octal_sequence_check identifier|escaped
+||||||line:63,index:84 litteral "a" literal
+|||line:64,index:90 operator ; operator_:
+||||line:64,index:86 keyword let keyword|exprstmt:
+|||||line:64,index:88 operator = binary_right_associative|overloadable|operator_|assignment:
+||||||line:64,index:87 identifier unicode_16_bit identifier|escaped
+||||||line:64,index:89 litteral "A" literal
+|||line:65,index:95 operator ; operator_:
+||||line:65,index:91 keyword let keyword|exprstmt:
+|||||line:65,index:93 operator = binary_right_associative|overloadable|operator_|assignment:
+||||||line:65,index:92 identifier unicode_32_bit identifier|escaped
+||||||line:65,index:94 litteral "A" literal
+|||line:68,index:100 operator ; operator_:
+||||line:68,index:96 keyword let keyword|exprstmt:
+|||||line:68,index:98 operator = binary_right_associative|overloadable|operator_|assignment:
+||||||line:68,index:97 identifier payload_string identifier|escaped
+||||||line:68,index:99 litteral "\String \Payload "Contains" Quotes \a \b" literal
+|||line:74,index:107 operator ; operator_:
+||||line:74,index:101 keyword let keyword|exprstmt:
+|||||line:74,index:103 operator = binary_right_associative|overloadable|operator_|assignment:
+||||||line:74,index:102 identifier nanoseconds identifier|escaped
+||||||line:74,index:105 keyword __lcnt__ implicit_|binary_left_associative|keyword|escaped:
+|||||||line:74,index:104 numeral 45 literal
+|||||||line:74,index:106 identifier ms identifier
+|||line:75,index:116 operator ; operator_:
+||||line:75,index:108 keyword let keyword|exprstmt:
+|||||line:75,index:110 operator = binary_right_associative|overloadable|operator_|assignment:
+||||||line:75,index:109 identifier gigahertz identifier|escaped
+||||||line:75,index:114 keyword __lcnt__ implicit_|binary_left_associative|keyword|escaped:
+|||||||line:75,index:112 keyword __ldot__ implicit_|binary_left_associative|keyword|access|escaped:
+||||||||line:75,index:111 numeral 3 literal
+||||||||line:75,index:113 numeral 8 literal
+|||||||line:75,index:115 identifier GHz identifier
+|||line:76,index:125 operator ; operator_:
+||||line:76,index:117 keyword let keyword|exprstmt:
+|||||line:76,index:119 operator = binary_right_associative|overloadable|operator_|assignment:
+||||||line:76,index:118 identifier scientific_float identifier|escaped
+||||||line:76,index:123 keyword __nexp__ implicit_|binary_left_associative|keyword|exponentiation|escaped:
+|||||||line:76,index:121 keyword __ldot__ implicit_|binary_left_associative|keyword|access|escaped:
+||||||||line:76,index:120 numeral 1 literal
+||||||||line:76,index:122 numeral 602 literal
+|||||||line:76,index:124 special-semi-identifier 19 literal
+|||line:77,index:134 operator ; operator_:
+||||line:77,index:126 keyword let keyword|exprstmt:
+|||||line:77,index:128 operator = binary_right_associative|overloadable|operator_|assignment:
+||||||line:77,index:127 identifier hex_float_notation identifier|escaped
+||||||line:77,index:132 keyword __pexp__ implicit_|binary_left_associative|keyword|exponentiation|escaped:
+|||||||line:77,index:130 keyword __ldot__ implicit_|binary_left_associative|keyword|access|escaped:
+||||||||line:77,index:129 numeral 1 literal
+||||||||line:77,index:131 numeral 10 literal
+|||||||line:77,index:133 special-semi-identifier 8 literal
+|||line:80,index:147 operator ; operator_:
+||||line:80,index:135 keyword let keyword|exprstmt:
+|||||line:80,index:137 operator = binary_right_associative|overloadable|operator_|assignment:
+||||||line:80,index:136 identifier tick_separator_mask identifier|escaped
+||||||line:80,index:145 keyword __lcnt__ implicit_|binary_left_associative|keyword|escaped:
+|||||||line:80,index:143 keyword __lcnt__ implicit_|binary_left_associative|keyword|escaped:
+||||||||line:80,index:141 keyword __lcnt__ implicit_|binary_left_associative|keyword|escaped:
+|||||||||line:80,index:139 keyword __lcnt__ implicit_|binary_left_associative|keyword|escaped:
+||||||||||line:80,index:138 numeral 32767 literal
+||||||||||line:80,index:140 litteral "" literal
+|||||||||line:80,index:142 litteral "FFFF" literal
+||||||||line:80,index:144 litteral "" literal
+|||||||line:80,index:146 identifier EEEE identifier
+|||line:81,index:160 operator ; operator_:
+||||line:81,index:148 keyword let keyword|exprstmt:
+|||||line:81,index:150 operator = binary_right_associative|overloadable|operator_|assignment:
+||||||line:81,index:149 identifier cascading_ip_literal identifier|escaped
+||||||line:81,index:158 keyword __lcnt__ implicit_|binary_left_associative|keyword|escaped:
+|||||||line:81,index:156 keyword __ldot__ implicit_|binary_left_associative|keyword|access|escaped:
+||||||||line:81,index:154 keyword __ldot__ implicit_|binary_left_associative|keyword|access|escaped:
+|||||||||line:81,index:152 keyword __ldot__ implicit_|binary_left_associative|keyword|access|escaped:
+||||||||||line:81,index:151 numeral 192 literal
+||||||||||line:81,index:153 numeral 168 literal
+|||||||||line:81,index:155 numeral 1 literal
+||||||||line:81,index:157 numeral 1 literal
+|||||||line:81,index:159 identifier ip identifier
+|||line:82,index:171 operator ; operator_:
+||||line:82,index:161 keyword let keyword|exprstmt:
+|||||line:82,index:163 operator = binary_right_associative|overloadable|operator_|assignment:
+||||||line:82,index:162 identifier adjacent_literal_concatenation identifier|escaped
+||||||line:82,index:169 keyword __lcnt__ implicit_|binary_left_associative|keyword|escaped:
+|||||||line:82,index:167 keyword __lcnt__ implicit_|binary_left_associative|keyword|escaped:
+||||||||line:82,index:165 keyword __lcnt__ implicit_|binary_left_associative|keyword|escaped:
+|||||||||line:82,index:164 litteral "Alpha" literal
+|||||||||line:82,index:166 litteral "Beta" literal
+||||||||line:82,index:168 litteral "Gamma" literal
+|||||||line:82,index:170 identifier _custom_literal_compile_hook identifier
+|||line:88,index:178 operator ; operator_:
+||||line:88,index:172 keyword let keyword|exprstmt:
+|||||line:88,index:174 operator = binary_right_associative|overloadable|operator_|assignment:
+||||||line:88,index:173 identifier matrix_expansion_layer identifier|escaped
+||||||line:88,index:176 keyword __meli__ implicit_|binary_right_associative|binary_left_associative|keyword|scope|escaped:
+|||||||line:88,index:175 identifier pack_a identifier
+|||||||line:88,index:177 identifier member_b identifier
+|||line:91,index:184 operator ; operator_:
+||||line:91,index:179 keyword let keyword|exprstmt:
+|||||line:91,index:181 operator = binary_right_associative|overloadable|operator_|assignment:
+||||||line:91,index:180 identifier forwarded_arguments identifier|escaped
+||||||line:91,index:182 keyword __leli__ implicit_|prefix|keyword|escaped:
+|||||||line:91,index:183 identifier unpacked_collection identifier
+|||line:94,index:193 operator ; operator_:
+||||line:94,index:185 keyword let keyword|exprstmt:
+|||||line:94,index:187 operator = binary_right_associative|overloadable|operator_|assignment:
+||||||line:94,index:186 identifier extracted_index identifier|escaped
+||||||line:94,index:190 operator paired with 192 [ binary_left_associative|overloadable|operator_|opening:
+|||||||line:94,index:189 keyword __reli__ implicit_|postfix|keyword|escaped:
+||||||||line:94,index:188 identifier collection_pack identifier
+|||||||line:94,index:191 identifier if identifier|escaped
+|||line:97,index:208 operator ; operator_:
+||||line:97,index:194 keyword let keyword|exprstmt:
+|||||line:97,index:204 operator = binary_right_associative|overloadable|operator_|assignment:
+||||||line:97,index:195 operator paired with 203 (| prefix|overloadable|operator_|opening:
+|||||||line:97,index:201 operator , binary_right_associative|binary_left_associative|operator_|comma:
+||||||||line:97,index:196 identifier head_node identifier|escaped
+||||||||line:97,index:198 identifier pivot_node identifier|escaped
+||||||||line:97,index:200 operator ... operator_|literal
+||||||||line:97,index:202 identifier tail_node identifier|escaped
+||||||line:97,index:206 operator paired with 207 ( binary_left_associative|overloadable|operator_|opening:
+|||||||line:97,index:205 identifier retrieve_tuple_layout identifier|escaped
+|||line:102,index:217 operator ; operator_:
+||||line:102,index:209 keyword let keyword|exprstmt:
+|||||line:102,index:211 operator = binary_right_associative|overloadable|operator_|assignment:
+||||||line:102,index:210 identifier accumulator identifier|escaped
+||||||line:102,index:213 operator ** binary_right_associative|overloadable|operator_|exponentiation|non_assignment:
+|||||||line:102,index:212 identifier 1m identifier|literal|escaped
+|||||||line:102,index:215 operator ** binary_right_associative|overloadable|operator_|exponentiation|non_assignment:
+||||||||line:102,index:214 numeral 3 literal
+||||||||line:102,index:216 numeral 2 literal
+|||line:103,index:233 operator ; operator_:
+||||line:103,index:219 operator = binary_right_associative|overloadable|operator_|assignment:
+|||||line:103,index:218 identifier accumulator identifier|escaped
+|||||line:103,index:227 operator - binary_left_associative|overloadable|operator_|additive|low_prefix|low_postfix|non_assignment:
+||||||line:103,index:225 operator + binary_left_associative|overloadable|operator_|additive|low_prefix|low_postfix|non_assignment:
+|||||||line:103,index:223 operator % binary_left_associative|overloadable|operator_|multiplicative|non_assignment:
+||||||||line:103,index:221 operator * binary_left_associative|overloadable|operator_|multiplicative|non_assignment|high_prefix|high_postfix:
+|||||||||line:103,index:220 identifier accumulator identifier|escaped
+|||||||||line:103,index:222 numeral 10 literal
+||||||||line:103,index:224 numeral 3 literal
+|||||||line:103,index:226 numeral 400 literal
+||||||line:103,index:228 operator paired with 232 ( prefix|overloadable|operator_|opening:
+|||||||line:103,index:230 operator << binary_left_associative|overloadable|operator_|shift|non_assignment:
+||||||||line:103,index:229 numeral 20 literal
+||||||||line:103,index:231 numeral 2 literal
+|||line:105,index:246 operator ; operator_:
+||||line:105,index:234 keyword let keyword|exprstmt:
+|||||line:105,index:236 operator = binary_right_associative|overloadable|operator_|assignment:
+||||||line:105,index:235 identifier pipeline_eval identifier|escaped
+||||||line:105,index:238 operator ..= binary_right_associative|overloadable|operator_|range:
+|||||||line:105,index:237 identifier accumulator identifier|escaped
+|||||||line:105,index:240 operator |> binary_left_associative|overloadable|operator_|pipeline|non_assignment:
+||||||||line:105,index:239 numeral 1000 literal
+||||||||line:105,index:241 operator paired with 245 ( prefix|overloadable|operator_|opening:
+|||||||||line:105,index:243 operator <| binary_right_associative|overloadable|operator_|pipeline|non_assignment:
+||||||||||line:105,index:242 identifier transform_buffer_pipeline identifier|escaped
+||||||||||line:105,index:244 identifier stream_offset identifier|escaped
+|||line:109,index:269 operator ; operator_:
+||||line:107,index:247 keyword if keyword|exprstmt:
+|||||line:107,index:248 operator paired with 260 ( binary_left_associative|prefix|overloadable|operator_|opening:
+||||||line:107,index:256 operator || binary_left_associative|operator_|logical|non_assignment:
+|||||||line:107,index:252 operator && binary_left_associative|operator_|logical|non_assignment:
+||||||||line:107,index:250 operator <= binary_left_associative|operator_|comparison|non_assignment:
+|||||||||line:107,index:249 identifier pipeline_eval identifier|escaped
+|||||||||line:107,index:251 numeral 5000 literal
+||||||||line:107,index:254 operator != binary_left_associative|operator_|equality|non_assignment:
+|||||||||line:107,index:253 identifier accumulator identifier|escaped
+|||||||||line:107,index:255 numeral 0 literal
+|||||||line:107,index:258 operator == binary_left_associative|operator_|equality|non_assignment:
+||||||||line:107,index:257 identifier struct identifier|escaped
+||||||||line:107,index:259 numeral 0 literal
+|||||line:107,index:261 operator paired with 268 { prefix|overloadable|operator_|opening:
+||||||line:108,index:267 operator ; operator_:
+|||||||line:108,index:263 operator = binary_right_associative|overloadable|operator_|assignment:
+||||||||line:108,index:262 identifier stream_offset identifier|escaped
+||||||||line:108,index:265 operator >> binary_left_associative|overloadable|operator_|shift|non_assignment:
+|||||||||line:108,index:264 identifier stream_offset identifier|escaped
+|||||||||line:108,index:266 numeral 1 literal
+|||||none
+|||line:118,index:300 operator ; operator_:
+||||line:116,index:270 keyword for keyword|exprstmt:
+|||||line:116,index:271 operator paired with 286 ( binary_left_associative|prefix|overloadable|operator_|opening:
+||||||line:116,index:276 operator ; operator_:
+|||||||line:116,index:272 keyword let keyword|exprstmt:
+||||||||line:116,index:274 operator = binary_right_associative|overloadable|operator_|assignment:
+|||||||||line:116,index:273 identifier idx identifier|escaped
+|||||||||line:116,index:275 numeral 0 literal
+||||||line:116,index:280 operator ; operator_:
+|||||||line:116,index:278 operator < binary_left_associative|operator_|comparison|non_assignment:
+||||||||line:116,index:277 identifier idx identifier|escaped
+||||||||line:116,index:279 numeral 100 literal
+||||||line:116,index:282 operator = binary_right_associative|overloadable|operator_|assignment:
+|||||||line:116,index:281 identifier idx identifier|escaped
+|||||||line:116,index:284 operator + binary_left_associative|overloadable|operator_|additive|low_prefix|low_postfix|non_assignment:
+||||||||line:116,index:283 identifier idx identifier|escaped
+||||||||line:116,index:285 numeral 1 literal
+|||||line:116,index:287 operator paired with 299 { prefix|overloadable|operator_|opening:
+||||||line:117,index:298 operator ; operator_:
+|||||||line:117,index:288 keyword if keyword|exprstmt:
+||||||||line:117,index:289 operator paired with 293 ( binary_left_associative|prefix|overloadable|operator_|opening:
+|||||||||line:117,index:291 operator == binary_left_associative|operator_|equality|non_assignment:
+||||||||||line:117,index:290 identifier idx identifier|escaped
+||||||||||line:117,index:292 numeral 50 literal
+||||||||line:117,index:294 operator paired with 297 { prefix|overloadable|operator_|opening:
+|||||||||line:117,index:296 operator ; operator_:
+||||||||||line:117,index:295 keyword break keyword|exprstmt
+||||||||none
+|||line:123,index:321 operator ; operator_:
+||||line:121,index:301 keyword do keyword|exprstmt:
+|||||line:123,index:314 operator paired with 320 ( binary_left_associative|prefix|overloadable|operator_|opening:
+||||||line:123,index:316 operator > binary_left_associative|operator_|comparison|non_assignment:
+|||||||line:123,index:315 identifier nanoseconds identifier|escaped
+|||||||line:123,index:318 keyword __lcnt__ implicit_|binary_left_associative|keyword|escaped:
+||||||||line:123,index:317 numeral 0 literal
+||||||||line:123,index:319 identifier ms identifier
+|||||line:121,index:302 operator paired with 311 { prefix|overloadable|operator_|opening:
+||||||line:122,index:310 operator ; operator_:
+|||||||line:122,index:304 operator = binary_right_associative|overloadable|operator_|assignment:
+||||||||line:122,index:303 identifier nanoseconds identifier|escaped
+||||||||line:122,index:306 operator - binary_left_associative|overloadable|operator_|additive|low_prefix|low_postfix|non_assignment:
+|||||||||line:122,index:305 identifier nanoseconds identifier|escaped
+|||||||||line:122,index:308 keyword __lcnt__ implicit_|binary_left_associative|keyword|escaped:
+||||||||||line:122,index:307 numeral 1 literal
+||||||||||line:122,index:309 identifier ms identifier
+|||line:128,index:344 operator ; operator_:
+||||line:126,index:322 keyword while keyword|exprstmt:
+|||||line:126,index:323 operator paired with 331 ( binary_left_associative|prefix|overloadable|operator_|opening:
+||||||line:126,index:325 operator > binary_left_associative|operator_|comparison|non_assignment:
+|||||||line:126,index:324 identifier gigahertz identifier|escaped
+|||||||line:126,index:329 keyword __lcnt__ implicit_|binary_left_associative|keyword|escaped:
+||||||||line:126,index:327 keyword __ldot__ implicit_|binary_left_associative|keyword|access|escaped:
+|||||||||line:126,index:326 numeral 0 literal
+|||||||||line:126,index:328 numeral 0 literal
+||||||||line:126,index:330 identifier GHz identifier
+|||||line:126,index:332 operator paired with 343 { prefix|overloadable|operator_|opening:
+||||||line:127,index:342 operator ; operator_:
+|||||||line:127,index:334 operator = binary_right_associative|overloadable|operator_|assignment:
+||||||||line:127,index:333 identifier gigahertz identifier|escaped
+||||||||line:127,index:336 operator - binary_left_associative|overloadable|operator_|additive|low_prefix|low_postfix|non_assignment:
+|||||||||line:127,index:335 identifier gigahertz identifier|escaped
+|||||||||line:127,index:340 keyword __lcnt__ implicit_|binary_left_associative|keyword|escaped:
+||||||||||line:127,index:338 keyword __ldot__ implicit_|binary_left_associative|keyword|access|escaped:
+|||||||||||line:127,index:337 numeral 0 literal
+|||||||||||line:127,index:339 numeral 1 literal
+||||||||||line:127,index:341 identifier GHz identifier
+|||line:137,index:374 operator ; operator_:
+||||line:132,index:345 keyword if keyword|exprstmt:
+|||||line:132,index:346 operator paired with 350 ( binary_left_associative|prefix|overloadable|operator_|opening:
+||||||line:132,index:348 operator == binary_left_associative|operator_|equality|non_assignment:
+|||||||line:132,index:347 identifier struct identifier|escaped
+|||||||line:132,index:349 numeral 42 literal
+|||||line:132,index:351 operator paired with 365 { prefix|overloadable|operator_|opening:
+||||||line:133,index:364 operator ; operator_:
+|||||||line:133,index:353 operator paired with 363 ( binary_left_associative|overloadable|operator_|opening:
+||||||||line:133,index:352 identifier process_pack_expansion identifier|escaped
+||||||||line:133,index:354 operator paired with 362 ( prefix|overloadable|operator_|opening:
+|||||||||line:133,index:360 operator , binary_right_associative|binary_left_associative|operator_|comma:
+||||||||||line:133,index:355 operator paired with 359 ( prefix|overloadable|operator_|opening:
+|||||||||||line:133,index:357 operator . binary_left_associative|operator_|high_prefix|high_postfix|access:
+||||||||||||line:133,index:356 identifier matrix_expansion_layer identifier|escaped
+||||||||||||line:133,index:358 identifier callback_id identifier
+||||||||||line:133,index:361 operator ... operator_|literal
+|||||line:135,index:367 operator paired with 373 { prefix|overloadable|operator_|opening:
+||||||line:136,index:372 operator ; operator_:
+|||||||line:136,index:369 operator paired with 371 ( binary_left_associative|overloadable|operator_|opening:
+||||||||line:136,index:368 identifier print identifier|escaped
+||||||||line:136,index:370 litteral "Structural flow processed flawlessly through lookahead loops!" literal
+|||line:144,index:413 operator ; operator_:
+||||line:140,index:375 keyword let keyword|exprstmt:
+|||||line:140,index:377 operator = binary_right_associative|overloadable|operator_|assignment:
+||||||line:140,index:376 identifier local_lambda identifier|escaped
+||||||line:140,index:378 keyword fn keyword|exprstmt:
+|||||||line:140,index:379 identifier anonymous_worker identifier|escaped
+|||||||none
+|||||||none
+|||||||line:140,index:380 operator paired with 382 [| binary_left_associative|prefix|overloadable|operator_|opening:
+||||||||line:140,index:381 identifier translation_context identifier|escaped
+|||||||line:140,index:383 operator paired with 385 [ binary_left_associative|prefix|overloadable|operator_|opening:
+||||||||line:140,index:384 identifier allocator_override identifier|escaped
+|||||||line:140,index:386 operator paired with 395 ( binary_left_associative|prefix|overloadable|operator_|opening:
+||||||||line:140,index:390 operator , binary_right_associative|binary_left_associative|operator_|comma:
+|||||||||line:140,index:388 operator : binary_left_associative|operator_|colon|non_assignment:
+||||||||||line:140,index:387 identifier task_id identifier|escaped
+||||||||||line:140,index:389 identifier uint32_t identifier
+|||||||||line:140,index:392 operator : binary_left_associative|operator_|colon|non_assignment:
+||||||||||line:140,index:391 identifier pack_data identifier|escaped
+||||||||||line:140,index:393 keyword __leli__ implicit_|prefix|keyword|escaped:
+|||||||||||line:140,index:394 identifier type identifier
+|||||||line:140,index:397 identifier void identifier
+|||||||none
+|||||||line:141,index:399 operator paired with 412 { prefix|overloadable|operator_|opening:
+||||||||line:142,index:406 operator ; operator_:
+|||||||||line:142,index:400 keyword let keyword|exprstmt:
+||||||||||line:142,index:402 operator = binary_right_associative|overloadable|operator_|assignment:
+|||||||||||line:142,index:401 identifier operation_score identifier|escaped
+|||||||||||line:142,index:404 operator * binary_left_associative|overloadable|operator_|multiplicative|non_assignment|high_prefix|high_postfix:
+||||||||||||line:142,index:403 identifier task_id identifier|escaped
+||||||||||||line:142,index:405 numeral 2 literal
+||||||||line:143,index:411 operator ; operator_:
+|||||||||line:143,index:408 operator paired with 410 ( binary_left_associative|overloadable|operator_|opening:
+||||||||||line:143,index:407 identifier print identifier|escaped
+||||||||||line:143,index:409 litteral "Inner execution complete." literal
+|||line:150,index:422 operator ; operator_:
+||||line:150,index:414 keyword let keyword|exprstmt:
+|||||line:150,index:416 operator = binary_right_associative|overloadable|operator_|assignment:
+||||||line:150,index:415 identifier abstract_layout_variant identifier|escaped
+||||||line:150,index:417 operator paired with 421 { prefix|overloadable|operator_|opening:
+|||||||line:150,index:419 operator + binary_left_associative|overloadable|operator_|additive|low_prefix|low_postfix|non_assignment:
+||||||||line:150,index:418 identifier alpha identifier|escaped
+||||||||line:150,index:420 identifier beta identifier|escaped
+|||line:151,index:430 operator ; operator_:
+||||line:151,index:423 keyword let keyword|exprstmt:
+|||||line:151,index:425 operator = binary_right_associative|overloadable|operator_|assignment:
+||||||line:151,index:424 identifier array_type_meta_expression identifier|escaped
+||||||line:151,index:427 operator paired with 429 [ binary_left_associative|overloadable|operator_|opening:
+|||||||line:151,index:426 identifier T identifier|escaped
+|||||||line:151,index:428 numeral 9 literal
+line:155,index:437 operator ; operator_:
+|line:155,index:434 operator paired with 436 ( binary_left_associative|overloadable|operator_|opening:
+||line:155,index:433 identifier static_assert identifier
+||line:155,index:435 keyword true keyword|literal
+
+
+

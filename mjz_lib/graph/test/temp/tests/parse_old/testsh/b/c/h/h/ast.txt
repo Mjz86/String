@@ -1,0 +1,102 @@
+none:
+line:26,index:123 operator ; implicit_|operator_:
+|line:1,index:0 keyword fn keyword|exprstmt:
+||line:1,index:1 identifier evil identifier
+||none
+||none
+||none
+||none
+||line:1,index:2 operator paired with 3 ( binary_left_associative|prefix|overloadable|operator_|opening
+||none
+||none
+||line:1,index:4 operator paired with 122 { prefix|overloadable|operator_|opening:
+|||line:3,index:19 operator ; operator_:
+||||line:3,index:5 keyword let keyword|exprstmt:
+|||||line:3,index:7 operator = binary_right_associative|overloadable|operator_|assignment:
+||||||line:3,index:6 identifier a identifier
+||||||line:3,index:17 operator paired with 18 ( binary_left_associative|overloadable|operator_|opening:
+|||||||line:3,index:15 operator paired with 16 ( binary_left_associative|overloadable|operator_|opening:
+||||||||line:3,index:13 operator paired with 14 ( binary_left_associative|overloadable|operator_|opening:
+|||||||||line:3,index:11 operator paired with 12 ( binary_left_associative|overloadable|operator_|opening:
+||||||||||line:3,index:9 operator paired with 10 ( binary_left_associative|overloadable|operator_|opening:
+|||||||||||line:3,index:8 identifier foo identifier
+|||line:5,index:32 operator ; operator_:
+||||line:5,index:20 keyword let keyword|exprstmt:
+|||||line:5,index:22 operator = binary_right_associative|overloadable|operator_|assignment:
+||||||line:5,index:21 identifier b identifier
+||||||line:5,index:23 operator paired with 31 [ prefix|overloadable|operator_|opening:
+|||||||line:5,index:24 operator paired with 30 [ prefix|overloadable|operator_|opening:
+||||||||line:5,index:25 operator paired with 29 [ prefix|overloadable|operator_|opening:
+|||||||||line:5,index:26 operator paired with 28 [ prefix|overloadable|operator_|opening:
+||||||||||line:5,index:27 numeral 1 literal
+|||line:7,index:48 operator ; operator_:
+||||line:7,index:33 keyword let keyword|exprstmt:
+|||||line:7,index:35 operator = binary_right_associative|overloadable|operator_|assignment:
+||||||line:7,index:34 identifier c identifier
+||||||line:7,index:45 operator paired with 47 ( binary_left_associative|overloadable|operator_|opening:
+|||||||line:7,index:36 operator paired with 44 ( prefix|overloadable|operator_|opening:
+||||||||line:7,index:37 operator paired with 43 ( prefix|overloadable|operator_|opening:
+|||||||||line:7,index:38 operator paired with 42 ( prefix|overloadable|operator_|opening:
+||||||||||line:7,index:39 operator paired with 41 ( prefix|overloadable|operator_|opening:
+|||||||||||line:7,index:40 identifier foo identifier
+|||||||line:7,index:46 numeral 1 literal
+|||line:9,index:71 operator ; operator_:
+||||line:9,index:49 keyword let keyword|exprstmt:
+|||||line:9,index:51 operator = binary_right_associative|overloadable|operator_|assignment:
+||||||line:9,index:50 identifier d identifier
+||||||line:9,index:68 operator paired with 70 ( binary_left_associative|overloadable|operator_|opening:
+|||||||line:9,index:65 operator paired with 67 [ binary_left_associative|overloadable|operator_|opening:
+||||||||line:9,index:62 operator paired with 64 ( binary_left_associative|overloadable|operator_|opening:
+|||||||||line:9,index:59 operator paired with 61 [ binary_left_associative|overloadable|operator_|opening:
+||||||||||line:9,index:56 operator paired with 58 ( binary_left_associative|overloadable|operator_|opening:
+|||||||||||line:9,index:53 operator paired with 55 [ binary_left_associative|overloadable|operator_|opening:
+||||||||||||line:9,index:52 identifier foo identifier
+||||||||||||line:9,index:54 numeral 1 literal
+|||||||||||line:9,index:57 numeral 2 literal
+||||||||||line:9,index:60 numeral 3 literal
+|||||||||line:9,index:63 numeral 4 literal
+||||||||line:9,index:66 numeral 5 literal
+|||||||line:9,index:69 numeral 6 literal
+|||line:11,index:81 operator ; operator_:
+||||line:11,index:72 keyword let keyword|exprstmt:
+|||||line:11,index:79 operator , binary_right_associative|binary_left_associative|operator_|comma:
+||||||line:11,index:74 operator = binary_right_associative|overloadable|operator_|assignment:
+|||||||line:11,index:73 identifier e identifier
+|||||||line:11,index:75 numeral 1 literal
+||||||none
+||||||none
+||||||none
+||||||line:11,index:80 numeral 2 literal
+|||line:13,index:102 operator ; operator_:
+||||line:13,index:82 keyword let keyword|exprstmt:
+|||||line:13,index:84 operator = binary_right_associative|overloadable|operator_|assignment:
+||||||line:13,index:83 identifier f identifier
+||||||line:13,index:85 operator paired with 101 ( prefix|overloadable|operator_|opening:
+|||||||line:13,index:86 operator paired with 100 ( prefix|overloadable|operator_|opening:
+||||||||line:13,index:87 operator paired with 99 ( prefix|overloadable|operator_|opening:
+|||||||||line:13,index:88 operator paired with 98 ( prefix|overloadable|operator_|opening:
+||||||||||line:13,index:89 operator paired with 97 ( prefix|overloadable|operator_|opening:
+|||||||||||line:13,index:90 operator paired with 96 ( prefix|overloadable|operator_|opening:
+||||||||||||line:13,index:91 operator paired with 95 ( prefix|overloadable|operator_|opening:
+|||||||||||||line:13,index:92 operator paired with 94 ( prefix|overloadable|operator_|opening:
+||||||||||||||line:13,index:93 numeral 1 literal
+|||line:17,index:109 operator ; operator_:
+||||line:15,index:103 keyword let keyword|exprstmt:
+|||||line:15,index:105 operator = binary_right_associative|overloadable|operator_|assignment:
+||||||line:15,index:104 identifier g identifier
+||||||line:15,index:107 operator paired with 108 ( binary_left_associative|overloadable|operator_|opening:
+|||||||line:15,index:106 identifier foo identifier
+|||line:24,index:121 operator ; operator_:
+||||line:19,index:110 keyword let keyword|exprstmt:
+|||||line:19,index:112 operator = binary_right_associative|overloadable|operator_|assignment:
+||||||line:19,index:111 identifier h identifier
+||||||line:19,index:114 operator paired with 120 ( binary_left_associative|overloadable|operator_|opening:
+|||||||line:19,index:113 identifier foo identifier
+|||||||line:22,index:118 operator , binary_right_associative|binary_left_associative|operator_|comma:
+||||||||line:20,index:115 numeral 1 literal
+||||||||none
+||||||||none
+||||||||line:23,index:119 numeral 2 literal
+
+
+

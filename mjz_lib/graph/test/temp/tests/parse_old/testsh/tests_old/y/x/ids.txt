@@ -1,0 +1,8 @@
+[(standard_high, 1), (standard_low, 2), (sign_explicit, 3), (separated_float, 4), (separated_expo, 5), (hex_separated, 6), (hex_float_pos, 7), (hex_float_neg, 8), (hex_float_sign, 9), (distance, 10), (km, 11), (duration, 12), (ms, 13), (typed_f, 14), (f32, 15), (typed_d, 16), (f64, 17), (force_ms, 18), (Newtons, 19), (energy, 20), (Joules, 21), (ipv4_test, 22), (version, 23), (weird_hex, 24), (x2, 25), (x3, 26), (bin_float, 27), (oct_float, 28), (space_break_1, 29), (space_break_2, 30), (e, 31), (extreme_1, 32), (extreme_2, 33), (_suffix, 34), (string_combine, 35), (float_string, 36), (split_sign_1, 37), (split_sign_2, 38), (escaped_suffix, 39), (if, 40)]
+
+
+
+[(Hello , 1), (World, 2), (_suffix, 3), (units, 4)]
+
+
+

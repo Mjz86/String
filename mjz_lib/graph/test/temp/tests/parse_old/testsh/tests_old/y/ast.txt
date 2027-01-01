@@ -1,0 +1,184 @@
+none:
+line:16,index:125 operator ; operator_:
+|line:16,index:123 operator << binary_left_associative|overloadable|operator_|shift|non_assignment:
+||line:15,index:112 operator << binary_left_associative|overloadable|operator_|shift|non_assignment:
+|||line:14,index:103 operator << binary_left_associative|overloadable|operator_|shift|non_assignment:
+||||line:13,index:92 operator << binary_left_associative|overloadable|operator_|shift|non_assignment:
+|||||line:12,index:85 operator << binary_left_associative|overloadable|operator_|shift|non_assignment:
+||||||line:11,index:74 operator << binary_left_associative|overloadable|operator_|shift|non_assignment:
+|||||||line:10,index:67 operator << binary_left_associative|overloadable|operator_|shift|non_assignment:
+||||||||line:9,index:62 operator << binary_left_associative|overloadable|operator_|shift|non_assignment:
+|||||||||line:8,index:55 operator << binary_left_associative|overloadable|operator_|shift|non_assignment:
+||||||||||line:7,index:46 operator << binary_left_associative|overloadable|operator_|shift|non_assignment:
+|||||||||||line:6,index:35 operator << binary_left_associative|overloadable|operator_|shift|non_assignment:
+||||||||||||line:5,index:24 operator << binary_left_associative|overloadable|operator_|shift|non_assignment:
+|||||||||||||line:4,index:15 operator << binary_left_associative|overloadable|operator_|shift|non_assignment:
+||||||||||||||line:3,index:8 operator << binary_left_associative|overloadable|operator_|shift|non_assignment:
+|||||||||||||||line:2,index:1 operator << binary_left_associative|overloadable|operator_|shift|non_assignment:
+||||||||||||||||line:1,index:0 identifier a identifier
+||||||||||||||||line:2,index:3 operator paired with 7 ( binary_left_associative|overloadable|operator_|opening:
+|||||||||||||||||line:2,index:2 identifier OUT identifier
+|||||||||||||||||line:2,index:5 keyword __ldot__ implicit_|binary_left_associative|keyword|access|escaped:
+||||||||||||||||||line:2,index:4 numeral 58 literal
+||||||||||||||||||line:2,index:6 numeral 0 literal
+|||||||||||||||line:3,index:10 operator paired with 14 ( binary_left_associative|overloadable|operator_|opening:
+||||||||||||||||line:3,index:9 identifier OUT identifier
+||||||||||||||||line:3,index:12 keyword __pexp__ implicit_|binary_left_associative|keyword|exponentiation|escaped:
+|||||||||||||||||line:3,index:11 numeral 4 literal
+|||||||||||||||||line:3,index:13 special-semi-identifier 2 literal
+||||||||||||||line:4,index:17 operator paired with 23 ( binary_left_associative|overloadable|operator_|opening:
+|||||||||||||||line:4,index:16 identifier OUT identifier
+|||||||||||||||line:4,index:21 keyword __nexp__ implicit_|binary_left_associative|keyword|exponentiation|escaped:
+||||||||||||||||line:4,index:19 keyword __ldot__ implicit_|binary_left_associative|keyword|access|escaped:
+|||||||||||||||||line:4,index:18 numeral 123 literal
+|||||||||||||||||line:4,index:20 numeral 456 literal
+||||||||||||||||line:4,index:22 special-semi-identifier 67 literal
+|||||||||||||line:5,index:26 operator paired with 34 ( binary_left_associative|overloadable|operator_|opening:
+||||||||||||||line:5,index:25 identifier OUT identifier
+||||||||||||||line:5,index:32 keyword __lcnt__ implicit_|binary_left_associative|keyword|escaped:
+|||||||||||||||line:5,index:30 keyword __nexp__ implicit_|binary_left_associative|keyword|exponentiation|escaped:
+||||||||||||||||line:5,index:28 keyword __ldot__ implicit_|binary_left_associative|keyword|access|escaped:
+|||||||||||||||||line:5,index:27 numeral 123 literal
+|||||||||||||||||line:5,index:29 numeral 456 literal
+||||||||||||||||line:5,index:31 special-semi-identifier 67 literal
+|||||||||||||||line:5,index:33 identifier f identifier
+||||||||||||line:6,index:37 operator paired with 45 ( binary_left_associative|overloadable|operator_|opening:
+|||||||||||||line:6,index:36 identifier OUT identifier
+|||||||||||||line:6,index:43 keyword __lcnt__ implicit_|binary_left_associative|keyword|escaped:
+||||||||||||||line:6,index:41 keyword __pexp__ implicit_|binary_left_associative|keyword|exponentiation|escaped:
+|||||||||||||||line:6,index:39 keyword __ldot__ implicit_|binary_left_associative|keyword|access|escaped:
+||||||||||||||||line:6,index:38 numeral 0 literal
+||||||||||||||||line:6,index:40 numeral 1 literal
+|||||||||||||||line:6,index:42 numeral 4 literal
+||||||||||||||line:6,index:44 identifier f identifier
+|||||||||||line:7,index:48 operator paired with 54 ( binary_left_associative|overloadable|operator_|opening:
+||||||||||||line:7,index:47 identifier OUT identifier
+||||||||||||line:7,index:52 keyword __pexp__ implicit_|binary_left_associative|keyword|exponentiation|escaped:
+|||||||||||||line:7,index:50 keyword __ldot__ implicit_|binary_left_associative|keyword|access|escaped:
+||||||||||||||line:7,index:49 numeral 16 literal
+||||||||||||||line:7,index:51 numeral 1 literal
+|||||||||||||line:7,index:53 special-semi-identifier 0 literal
+||||||||||line:8,index:57 operator paired with 61 ( binary_left_associative|overloadable|operator_|opening:
+|||||||||||line:8,index:56 identifier OUT identifier
+|||||||||||line:8,index:59 keyword __pexp__ implicit_|binary_left_associative|keyword|exponentiation|escaped:
+||||||||||||line:8,index:58 numeral 1 literal
+||||||||||||line:8,index:60 special-semi-identifier 5 literal
+|||||||||line:9,index:64 operator paired with 66 ( binary_left_associative|overloadable|operator_|opening:
+||||||||||line:9,index:63 identifier OUT identifier
+||||||||||line:9,index:65 numeral 485 literal
+||||||||line:10,index:69 operator paired with 73 ( binary_left_associative|overloadable|operator_|opening:
+|||||||||line:10,index:68 identifier OUT identifier
+|||||||||line:10,index:71 keyword __ldot__ implicit_|binary_left_associative|keyword|access|escaped:
+||||||||||line:10,index:70 numeral 3 literal
+||||||||||line:10,index:72 numeral 141592 literal
+|||||||line:11,index:76 operator paired with 84 ( binary_left_associative|overloadable|operator_|opening:
+||||||||line:11,index:75 identifier OUT identifier
+||||||||line:11,index:82 keyword __lcnt__ implicit_|binary_left_associative|keyword|escaped:
+|||||||||line:11,index:80 keyword __nexp__ implicit_|binary_left_associative|keyword|exponentiation|escaped:
+||||||||||line:11,index:78 keyword __ldot__ implicit_|binary_left_associative|keyword|access|escaped:
+|||||||||||line:11,index:77 numeral 1 literal
+|||||||||||line:11,index:79 numeral 18 literal
+||||||||||line:11,index:81 special-semi-identifier 4932 literal
+|||||||||line:11,index:83 identifier l identifier
+||||||line:12,index:89 operator paired with 91 ( binary_left_associative|overloadable|operator_|opening:
+|||||||line:12,index:87 operator :: binary_left_associative|operator_|access|scope:
+||||||||line:12,index:86 identifier std identifier
+||||||||line:12,index:88 identifier setprecision identifier
+|||||||line:12,index:90 numeral 39 literal
+|||||line:13,index:94 operator paired with 102 ( binary_left_associative|overloadable|operator_|opening:
+||||||line:13,index:93 identifier OUT identifier
+||||||line:13,index:100 keyword __lcnt__ implicit_|binary_left_associative|keyword|escaped:
+|||||||line:13,index:98 keyword __pexp__ implicit_|binary_left_associative|keyword|exponentiation|escaped:
+||||||||line:13,index:96 keyword __ldot__ implicit_|binary_left_associative|keyword|access|escaped:
+|||||||||line:13,index:95 numeral 3 literal
+|||||||||line:13,index:97 numeral 4028234 literal
+||||||||line:13,index:99 numeral 38 literal
+|||||||line:13,index:101 identifier f identifier
+||||line:14,index:105 operator paired with 111 ( binary_left_associative|overloadable|operator_|opening:
+|||||line:14,index:104 identifier OUT identifier
+|||||line:14,index:109 keyword __pexp__ implicit_|binary_left_associative|keyword|exponentiation|escaped:
+||||||line:14,index:107 keyword __ldot__ implicit_|binary_left_associative|keyword|access|escaped:
+|||||||line:14,index:106 numeral 3 literal
+|||||||line:14,index:108 numeral 4028234 literal
+||||||line:14,index:110 special-semi-identifier 38 literal
+|||line:15,index:114 operator paired with 122 ( binary_left_associative|overloadable|operator_|opening:
+||||line:15,index:113 identifier OUT identifier
+||||line:15,index:120 keyword __lcnt__ implicit_|binary_left_associative|keyword|escaped:
+|||||line:15,index:118 keyword __pexp__ implicit_|binary_left_associative|keyword|exponentiation|escaped:
+||||||line:15,index:116 keyword __ldot__ implicit_|binary_left_associative|keyword|access|escaped:
+|||||||line:15,index:115 numeral 3 literal
+|||||||line:15,index:117 numeral 4028234 literal
+||||||line:15,index:119 numeral 38 literal
+|||||line:15,index:121 identifier l identifier
+||line:16,index:124 litteral "
+" literal
+line:18,index:147 operator ; operator_:
+|line:18,index:127 operator paired with 146 ( binary_left_associative|overloadable|operator_|opening:
+||line:18,index:126 identifier static_assert identifier
+||line:18,index:135 operator == binary_left_associative|operator_|equality|non_assignment:
+|||line:18,index:133 keyword __lcnt__ implicit_|binary_left_associative|keyword|escaped:
+||||line:18,index:131 keyword __pexp__ implicit_|binary_left_associative|keyword|exponentiation|escaped:
+|||||line:18,index:129 keyword __ldot__ implicit_|binary_left_associative|keyword|access|escaped:
+||||||line:18,index:128 numeral 3 literal
+||||||line:18,index:130 numeral 4028234 literal
+|||||line:18,index:132 numeral 38 literal
+||||line:18,index:134 identifier f identifier
+|||line:18,index:144 operator paired with 145 ( binary_left_associative|overloadable|operator_|opening:
+||||line:18,index:142 operator :: binary_left_associative|operator_|access|scope:
+|||||line:18,index:139 operator paired with 141 [ binary_left_associative|overloadable|operator_|opening:
+||||||line:18,index:137 operator :: binary_left_associative|operator_|access|scope:
+|||||||line:18,index:136 identifier std identifier
+|||||||line:18,index:138 identifier numeric_limits identifier
+||||||line:18,index:140 identifier float identifier
+|||||line:18,index:143 identifier max identifier
+line:21,index:166 operator ; operator_:
+|line:20,index:149 operator paired with 165 ( binary_left_associative|overloadable|operator_|opening:
+||line:20,index:148 identifier static_assert identifier
+||line:20,index:157 operator == binary_left_associative|operator_|equality|non_assignment:
+|||line:20,index:155 keyword __lcnt__ implicit_|binary_left_associative|keyword|escaped:
+||||line:20,index:153 keyword __pexp__ implicit_|binary_left_associative|keyword|exponentiation|escaped:
+|||||line:20,index:151 keyword __ldot__ implicit_|binary_left_associative|keyword|access|escaped:
+||||||line:20,index:150 numeral 3 literal
+||||||line:20,index:152 numeral 4028234 literal
+|||||line:20,index:154 numeral 38 literal
+||||line:20,index:156 identifier f identifier
+|||line:21,index:163 keyword __lcnt__ implicit_|binary_left_associative|keyword|escaped:
+||||line:21,index:161 keyword __pexp__ implicit_|binary_left_associative|keyword|exponentiation|escaped:
+|||||line:21,index:159 keyword __ldot__ implicit_|binary_left_associative|keyword|access|escaped:
+||||||line:21,index:158 numeral 3 literal
+||||||line:21,index:160 numeral 4028235 literal
+|||||line:21,index:162 numeral 38 literal
+||||line:21,index:164 identifier f identifier
+line:24,index:181 operator ; operator_:
+|line:23,index:168 operator paired with 180 ( binary_left_associative|overloadable|operator_|opening:
+||line:23,index:167 identifier static_assert identifier
+||line:23,index:174 operator != binary_left_associative|operator_|equality|non_assignment:
+|||line:23,index:172 keyword __pexp__ implicit_|binary_left_associative|keyword|exponentiation|escaped:
+||||line:23,index:170 keyword __ldot__ implicit_|binary_left_associative|keyword|access|escaped:
+|||||line:23,index:169 numeral 3 literal
+|||||line:23,index:171 numeral 4028234 literal
+||||line:23,index:173 special-semi-identifier 38 literal
+|||line:24,index:178 keyword __pexp__ implicit_|binary_left_associative|keyword|exponentiation|escaped:
+||||line:24,index:176 keyword __ldot__ implicit_|binary_left_associative|keyword|access|escaped:
+|||||line:24,index:175 numeral 3 literal
+|||||line:24,index:177 numeral 4028235 literal
+||||line:24,index:179 special-semi-identifier 38 literal
+line:28,index:198 operator ; operator_:
+|line:27,index:183 operator paired with 197 ( binary_left_associative|overloadable|operator_|opening:
+||line:27,index:182 identifier static_assert identifier
+||line:27,index:191 operator != binary_left_associative|operator_|equality|non_assignment:
+|||line:27,index:189 keyword __lcnt__ implicit_|binary_left_associative|keyword|escaped:
+||||line:27,index:187 keyword __pexp__ implicit_|binary_left_associative|keyword|exponentiation|escaped:
+|||||line:27,index:185 keyword __ldot__ implicit_|binary_left_associative|keyword|access|escaped:
+||||||line:27,index:184 numeral 3 literal
+||||||line:27,index:186 numeral 4028234 literal
+|||||line:27,index:188 numeral 38 literal
+||||line:27,index:190 identifier f identifier
+|||line:28,index:195 keyword __pexp__ implicit_|binary_left_associative|keyword|exponentiation|escaped:
+||||line:28,index:193 keyword __ldot__ implicit_|binary_left_associative|keyword|access|escaped:
+|||||line:28,index:192 numeral 3 literal
+|||||line:28,index:194 numeral 4028234 literal
+||||line:28,index:196 special-semi-identifier 38 literal
+
+
+

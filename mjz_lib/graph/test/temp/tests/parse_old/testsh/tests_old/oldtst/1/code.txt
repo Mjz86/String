@@ -1,0 +1,49 @@
+//'fn' ('id' ('=:='|':=')?)?  '[...]'? '(...)' tighter-expr?
+
+{
+{
+ 8 ;
+ /*
+ 8 
+ */
+ k ;
+  f()  ;
+};
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+fn name[|x|][T](arg:T) : macrO!(ret_t) = {
+  
+  print(arg);
+}
+
++{
+;
+}
+
+fn name(x) {
+
+  print(x);
+}
+
+
+
+
+let a =  G |> fn(x) x*2 |>
+ y;
+

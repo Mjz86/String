@@ -1,0 +1,106 @@
+[line:1,index:0 identifier a identifier
+, line:1,index:1 operator ++ prefix|postfix|overloadable|operator_|non_assignment|high_prefix|high_postfix
+, line:1,index:2 operator ++ prefix|postfix|overloadable|operator_|non_assignment|high_prefix|high_postfix
+, line:1,index:3 operator ; operator_
+, line:1,index:4 space/nothing "" 
+, 2 lines from:1,index:5 space/nothing "
+" 
+, line:2,index:6 operator -- prefix|postfix|overloadable|operator_|non_assignment|high_prefix|high_postfix
+, line:2,index:7 operator ( binary_left_associative|prefix|overloadable|operator_|opening
+, line:2,index:8 identifier b identifier
+, line:2,index:9 operator ++ prefix|postfix|overloadable|operator_|non_assignment|high_prefix|high_postfix
+, line:2,index:10 operator ) operator_|closing
+, line:2,index:11 operator ; operator_
+, line:2,index:12 space/nothing "" 
+, 2 lines from:2,index:13 space/nothing "
+" 
+, line:3,index:14 operator ( binary_left_associative|prefix|overloadable|operator_|opening
+, line:3,index:15 operator ++ prefix|postfix|overloadable|operator_|non_assignment|high_prefix|high_postfix
+, line:3,index:16 identifier c identifier
+, line:3,index:17 operator ) operator_|closing
+, line:3,index:18 operator -- prefix|postfix|overloadable|operator_|non_assignment|high_prefix|high_postfix
+, line:3,index:19 operator ; operator_
+, line:3,index:20 space/nothing "" 
+, 2 lines from:3,index:21 space/nothing "
+" 
+, line:4,index:22 operator ( binary_left_associative|prefix|overloadable|operator_|opening
+, line:4,index:23 operator -- prefix|postfix|overloadable|operator_|non_assignment|high_prefix|high_postfix
+, line:4,index:24 identifier d identifier
+, line:4,index:25 operator ) operator_|closing
+, line:4,index:26 operator -- prefix|postfix|overloadable|operator_|non_assignment|high_prefix|high_postfix
+, line:4,index:27 operator ; operator_
+, line:4,index:28 space/nothing "" 
+, 2 lines from:4,index:29 space/nothing "
+" 
+, line:5,index:30 operator * binary_left_associative|prefix|overloadable|operator_|multiplicative|non_assignment|high_prefix|high_postfix
+, line:5,index:31 identifier p identifier
+, line:5,index:32 operator ++ prefix|postfix|overloadable|operator_|non_assignment|high_prefix|high_postfix
+, line:5,index:33 operator ; operator_
+, line:5,index:34 space/nothing "" 
+, 2 lines from:5,index:35 space/nothing "
+" 
+, line:6,index:36 operator * binary_left_associative|prefix|overloadable|operator_|multiplicative|non_assignment|high_prefix|high_postfix
+, line:6,index:37 operator ++ prefix|postfix|overloadable|operator_|non_assignment|high_prefix|high_postfix
+, line:6,index:38 identifier p identifier
+, line:6,index:39 operator ; operator_
+, line:6,index:40 space/nothing "" 
+, 2 lines from:6,index:41 space/nothing "
+" 
+, line:7,index:42 space/nothing "" 
+, 2 lines from:7,index:43 space/nothing "
+" 
+, line:8,index:44 numeral 1 literal
+, line:8,index:45 operator ... operator_
+, line:8,index:46 operator ; operator_
+, line:8,index:47 space/nothing "" 
+, 2 lines from:8,index:48 space/nothing "
+" 
+, line:9,index:49 numeral 10000 literal
+, line:9,index:50 operator ... operator_
+, line:9,index:51 operator ; operator_
+, line:9,index:52 space/nothing "" 
+, 2 lines from:9,index:53 space/nothing "
+" 
+, line:10,index:54 operator ... operator_
+, line:10,index:55 numeral 11111 literal
+, line:10,index:56 operator ; operator_
+, line:10,index:57 space/nothing "" 
+, 2 lines from:10,index:58 space/nothing "
+" 
+, line:11,index:59 space/nothing "" 
+, 2 lines from:11,index:60 space/nothing "
+" 
+, line:12,index:61 space/nothing " " 
+, line:12,index:62 numeral 1 literal
+, line:12,index:63 space/nothing " " 
+, line:12,index:64 operator >> binary_left_associative|overloadable|operator_|shift|non_assignment
+, line:12,index:65 space/nothing " " 
+, line:12,index:66 numeral 8 literal
+, line:12,index:67 space/nothing " " 
+, line:12,index:68 operator << binary_left_associative|overloadable|operator_|shift|non_assignment
+, line:12,index:69 numeral 9 literal
+, line:12,index:70 operator ; operator_
+, line:12,index:71 space/nothing "" 
+, 2 lines from:12,index:72 space/nothing "
+" 
+, line:13,index:73 space/nothing " " 
+, line:13,index:74 operator ( binary_left_associative|prefix|overloadable|operator_|opening
+, line:13,index:75 numeral 1 literal
+, line:13,index:76 space/nothing " " 
+, line:13,index:77 operator |> binary_left_associative|overloadable|operator_|pipeline|non_assignment
+, line:13,index:78 space/nothing " " 
+, line:13,index:79 numeral 6 literal
+, line:13,index:80 operator ) operator_|closing
+, line:13,index:81 space/nothing " " 
+, line:13,index:82 operator <| binary_right_associative|overloadable|operator_|pipeline|non_assignment
+, line:13,index:83 space/nothing " " 
+, line:13,index:84 numeral 8 literal
+, line:13,index:85 operator ; operator_
+, line:13,index:86 space/nothing "" 
+, 2 lines from:13,index:87 space/nothing "
+" 
+, line:14,index:88 eof reserved
+]
+
+
+

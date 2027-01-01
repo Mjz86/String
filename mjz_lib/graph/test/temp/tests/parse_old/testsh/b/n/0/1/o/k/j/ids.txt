@@ -1,0 +1,8 @@
+[(empty, 1), (expr_body, 2), (expr_body2, 3), (a, 4), (b, 5), (c, 6), (ret_simple, 7), (int, 8), (value, 9), (ret_generic, 10), (Result, 11), (T, 12), (ret_scope, 13), (A, 14), (B, 15), (C, 16), (generic, 17), (generic2, 18), (U, 19), (capture, 20), (x, 21), (capture2, 22), (y, 23), (z, 24), (combo, 25), (combo2, 26), (f, 27), (g, 28), (h, 29), (i, 30), (foo, 31), (bar, 32), (nested, 33), (outer, 34), (inner, 35), (outer2, 36), (returns_fn, 37), (fn_body, 38), (fn_ret_and_body, 39), (complex, 40), (precedence1, 41), (d, 42), (precedence2, 43), (precedence3, 44), (call_body, 45), (baz, 46), (access_ret, 47), (generic_ret, 48), (V, 49), (lambda_factory, 50), (capture_generic, 51), (paren_body, 52), (call_lambda, 53), (higher, 54), (recurse_like, 55)]
+
+
+
+[]
+
+
+

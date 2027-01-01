@@ -1,0 +1,8 @@
+[(res, 1), (vec, 2), (matrix, 3), (alpha, 4), (beta, 5), (stream, 6)]
+
+
+
+[]
+
+
+

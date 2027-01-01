@@ -1,0 +1,9 @@
+/#XYZ(
+   This block is completely hidden from the lexer engine.
+)XYZ#/
+/#TXT(
+   This time the terminator is explicitly specified as 'TXT'.
+   The lexer matches both sides, and the parser ignores everything inside!
+)TXT#/
+
+let structural_gate := true;

@@ -1,0 +1,15 @@
+none:
+line:2,index:12 operator ; operator_:
+|line:2,index:0 keyword let keyword|exprstmt:
+||line:2,index:5 operator = binary_right_associative|overloadable|operator_|assignment:
+|||line:2,index:1 keyword __leli__ implicit_|prefix|keyword|escaped:
+||||line:2,index:3 keyword __meli__ implicit_|binary_right_associative|binary_left_associative|keyword|scope|escaped:
+|||||line:2,index:2 identifier a identifier
+|||||line:2,index:4 identifier b identifier
+|||line:2,index:6 operator paired with 11 (| prefix|overloadable|operator_|opening:
+||||line:2,index:8 operator paired with 10 ( binary_left_associative|overloadable|operator_|opening:
+|||||line:2,index:7 operator ... operator_|literal
+|||||line:2,index:9 identifier args identifier
+
+
+

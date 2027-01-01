@@ -1,0 +1,87 @@
+none:
+line:28,index:88 operator ; operator_:
+|line:4,index:0 keyword fn keyword|exprstmt:
+||line:4,index:1 identifier evaluate_flat_tree identifier
+||none
+||none
+||none
+||none
+||line:4,index:2 operator paired with 6 ( binary_left_associative|prefix|overloadable|operator_|opening:
+|||line:4,index:4 operator , binary_right_associative|binary_left_associative|operator_|comma:
+||||line:4,index:3 identifier arena_vector identifier
+||||line:4,index:5 identifier node_count identifier
+||none
+||none
+||line:4,index:7 operator paired with 87 { prefix|overloadable|operator_|opening:
+|||line:5,index:12 operator ; operator_:
+||||line:5,index:8 keyword let keyword|exprstmt:
+|||||line:5,index:10 operator = binary_right_associative|overloadable|operator_|assignment:
+||||||line:5,index:9 identifier index identifier|escaped
+||||||line:5,index:11 numeral 0 literal
+|||line:6,index:19 operator ; operator_:
+||||line:6,index:13 keyword let keyword|exprstmt:
+|||||line:6,index:15 operator = binary_right_associative|overloadable|operator_|assignment:
+||||||line:6,index:14 identifier execution_limit identifier|escaped
+||||||line:6,index:17 keyword __lcnt__ implicit_|binary_left_associative|keyword|escaped:
+|||||||line:6,index:16 numeral 207 literal
+|||||||line:6,index:18 identifier ms identifier
+|||line:27,index:86 operator ; operator_:
+||||line:8,index:20 keyword while keyword|exprstmt:
+|||||line:8,index:21 operator paired with 25 ( binary_left_associative|prefix|overloadable|operator_|opening:
+||||||line:8,index:23 operator < binary_left_associative|operator_|comparison|non_assignment:
+|||||||line:8,index:22 identifier index identifier|escaped
+|||||||line:8,index:24 identifier node_count identifier
+|||||line:8,index:26 operator paired with 85 { prefix|overloadable|operator_|opening:
+||||||line:9,index:34 operator ; operator_:
+|||||||line:9,index:27 keyword let keyword|exprstmt:
+||||||||line:9,index:29 operator = binary_right_associative|overloadable|operator_|assignment:
+|||||||||line:9,index:28 identifier node identifier|escaped
+|||||||||line:9,index:31 operator paired with 33 [ binary_left_associative|overloadable|operator_|opening:
+||||||||||line:9,index:30 identifier arena_vector identifier
+||||||||||line:9,index:32 identifier index identifier|escaped
+||||||line:12,index:41 operator ; operator_:
+|||||||line:12,index:35 keyword let keyword|exprstmt:
+||||||||line:12,index:37 operator = binary_right_associative|overloadable|operator_|assignment:
+|||||||||line:12,index:36 identifier struct identifier|escaped
+|||||||||line:12,index:39 operator . binary_left_associative|operator_|high_prefix|high_postfix|access:
+||||||||||line:12,index:38 identifier node identifier|escaped
+||||||||||line:12,index:40 identifier token_type identifier
+||||||line:24,index:78 operator ; operator_:
+|||||||line:14,index:42 keyword if keyword|exprstmt:
+||||||||line:14,index:43 operator paired with 47 ( binary_left_associative|prefix|overloadable|operator_|opening:
+|||||||||line:14,index:45 operator == binary_left_associative|operator_|equality|non_assignment:
+||||||||||line:14,index:44 identifier struct identifier|escaped
+||||||||||line:14,index:46 numeral 0 literal
+||||||||line:14,index:48 operator paired with 54 { prefix|overloadable|operator_|opening:
+|||||||||line:15,index:53 operator ; operator_:
+||||||||||line:15,index:50 operator paired with 52 ( binary_left_associative|overloadable|operator_|opening:
+|||||||||||line:15,index:49 identifier print identifier|escaped
+|||||||||||line:15,index:51 litteral "Encountered valid atomic leaf node." literal
+||||||||line:17,index:56 operator paired with 77 { prefix|overloadable|operator_|opening:
+|||||||||line:20,index:65 operator ; operator_:
+||||||||||line:20,index:57 keyword let keyword|exprstmt:
+|||||||||||line:20,index:59 operator = binary_right_associative|overloadable|operator_|assignment:
+||||||||||||line:20,index:58 identifier payloads identifier|escaped
+||||||||||||line:20,index:61 operator . binary_left_associative|operator_|high_prefix|high_postfix|access:
+|||||||||||||line:20,index:60 identifier node identifier|escaped
+|||||||||||||line:20,index:63 keyword __meli__ implicit_|binary_right_associative|binary_left_associative|keyword|scope|escaped:
+||||||||||||||line:20,index:62 identifier children identifier
+||||||||||||||line:20,index:64 identifier payload identifier
+|||||||||line:23,index:76 operator ; operator_:
+||||||||||line:23,index:67 operator paired with 75 ( binary_left_associative|overloadable|operator_|opening:
+|||||||||||line:23,index:66 identifier process_pack_expansion identifier|escaped
+|||||||||||line:23,index:68 operator paired with 74 ( prefix|overloadable|operator_|opening:
+||||||||||||line:23,index:72 operator , binary_right_associative|binary_left_associative|operator_|comma:
+|||||||||||||line:23,index:70 operator . binary_left_associative|operator_|high_prefix|high_postfix|access:
+||||||||||||||line:23,index:69 identifier node identifier|escaped
+||||||||||||||line:23,index:71 identifier children identifier
+|||||||||||||line:23,index:73 operator ... operator_|literal
+||||||line:26,index:84 operator ; operator_:
+|||||||line:26,index:80 operator = binary_right_associative|overloadable|operator_|assignment:
+||||||||line:26,index:79 identifier index identifier|escaped
+||||||||line:26,index:82 operator + binary_left_associative|overloadable|operator_|additive|low_prefix|low_postfix|non_assignment:
+|||||||||line:26,index:81 identifier index identifier|escaped
+|||||||||line:26,index:83 numeral 1 literal
+
+
+

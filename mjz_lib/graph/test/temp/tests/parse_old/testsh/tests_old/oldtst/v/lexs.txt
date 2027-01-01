@@ -1,0 +1,96 @@
+[line:1,index:0 space/nothing "" 
+, 2 lines from:1,index:1 space/nothing "
+" 
+, line:2,index:2 space/nothing "" 
+, 2 lines from:2,index:3 space/nothing "
+" 
+, line:3,index:4 keyword fn keyword|exprstmt
+, line:3,index:5 space/nothing " " 
+, line:3,index:6 identifier name identifier
+, line:3,index:7 operator ( binary_left_associative|prefix|overloadable|operator_|opening
+, line:3,index:8 operator ... operator_
+, line:3,index:9 identifier args identifier
+, line:3,index:10 operator ) operator_|closing
+, line:3,index:11 operator { prefix|overloadable|operator_|opening
+, line:3,index:12 space/nothing "" 
+, 2 lines from:3,index:13 space/nothing "
+" 
+, line:4,index:14 space/nothing " " 
+, line:4,index:15 keyword let keyword|exprstmt
+, line:4,index:16 space/nothing " " 
+, line:4,index:17 identifier a identifier
+, line:4,index:18 space/nothing " " 
+, line:4,index:19 operator := binary_right_associative|overloadable|operator_|assignment|colon
+, line:4,index:20 space/nothing "  " 
+, line:4,index:21 operator + binary_left_associative|prefix|overloadable|operator_|additive|low_prefix|low_postfix|non_assignment
+, line:4,index:22 identifier args identifier
+, line:4,index:23 operator ... operator_
+, line:4,index:24 operator [ binary_left_associative|prefix|overloadable|operator_|opening
+, line:4,index:25 numeral 0 literal
+, line:4,index:26 operator ] operator_|closing
+, line:4,index:27 operator ; operator_
+, line:4,index:28 space/nothing "" 
+, 2 lines from:4,index:29 space/nothing "
+" 
+, line:5,index:30 space/nothing " " 
+, 2 lines from:5,index:31 space/nothing "
+" 
+, line:6,index:32 space/nothing " " 
+, line:6,index:33 keyword let keyword|exprstmt
+, line:6,index:34 space/nothing " " 
+, line:6,index:35 identifier a identifier
+, line:6,index:36 space/nothing " " 
+, line:6,index:37 operator := binary_right_associative|overloadable|operator_|assignment|colon
+, line:6,index:38 space/nothing "  " 
+, line:6,index:39 operator + binary_left_associative|prefix|overloadable|operator_|additive|low_prefix|low_postfix|non_assignment
+, line:6,index:40 operator ... operator_
+, line:6,index:41 identifier args identifier
+, line:6,index:42 operator + binary_left_associative|prefix|overloadable|operator_|additive|low_prefix|low_postfix|non_assignment
+, line:6,index:43 space/nothing " " 
+, line:6,index:44 identifier args identifier
+, line:6,index:45 operator ... operator_
+, line:6,index:46 operator [ binary_left_associative|prefix|overloadable|operator_|opening
+, line:6,index:47 numeral 0 literal
+, line:6,index:48 operator ] operator_|closing
+, line:6,index:49 operator ; operator_
+, line:6,index:50 space/nothing "" 
+, 2 lines from:6,index:51 space/nothing "
+" 
+, line:7,index:52 space/nothing " " 
+, line:7,index:53 keyword let keyword|exprstmt
+, line:7,index:54 space/nothing " " 
+, line:7,index:55 identifier expanded identifier
+, line:7,index:56 space/nothing " " 
+, line:7,index:57 operator := binary_right_associative|overloadable|operator_|assignment|colon
+, line:7,index:58 space/nothing "  " 
+, line:7,index:59 identifier args identifier
+, line:7,index:60 space/nothing " " 
+, line:7,index:61 operator + binary_left_associative|prefix|overloadable|operator_|additive|low_prefix|low_postfix|non_assignment
+, line:7,index:62 space/nothing " " 
+, line:7,index:63 operator ... operator_
+, line:7,index:64 operator ; operator_
+, line:7,index:65 space/nothing "" 
+, 2 lines from:7,index:66 space/nothing "
+" 
+, line:8,index:67 space/nothing "" 
+, 2 lines from:8,index:68 space/nothing "
+" 
+, line:9,index:69 space/nothing " " 
+, line:9,index:70 operator ... operator_
+, line:9,index:71 operator ( binary_left_associative|prefix|overloadable|operator_|opening
+, line:9,index:72 identifier call identifier
+, line:9,index:73 operator ( binary_left_associative|prefix|overloadable|operator_|opening
+, line:9,index:74 identifier args identifier
+, line:9,index:75 operator ) operator_|closing
+, line:9,index:76 operator ) operator_|closing
+, line:9,index:77 operator ; operator_
+, line:9,index:78 space/nothing "" 
+, 2 lines from:9,index:79 space/nothing "
+" 
+, line:10,index:80 operator } operator_|closing
+, line:10,index:81 eof reserved
+, line:10,index:82 eof reserved
+]
+
+
+

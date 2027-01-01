@@ -1,0 +1,23 @@
+[line:1,index:0 keyword let keyword|exprstmt
+, line:1,index:1 space/nothing " " 
+, line:1,index:2 identifier a identifier
+, line:1,index:3 space/nothing " " 
+, line:1,index:4 operator : binary_left_associative|operator_|colon|non_assignment
+, line:1,index:5 space/nothing " " 
+, line:1,index:6 identifier i32 identifier
+, line:1,index:7 space/nothing " " 
+, line:1,index:8 operator = binary_right_associative|overloadable|operator_|assignment
+, line:1,index:9 space/nothing " " 
+, line:1,index:10 numeral 5 literal
+, line:1,index:11 operator ; operator_
+, line:1,index:12 space/nothing "" 
+, 2 lines from:1,index:13 space/nothing "
+" 
+, line:2,index:14 space/nothing "" 
+, 2 lines from:2,index:15 space/nothing "
+" 
+, line:3,index:16 eof reserved
+]
+
+
+

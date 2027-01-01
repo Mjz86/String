@@ -1,0 +1,286 @@
+[line:2,index:0 operator paired with 1 ( binary_left_associative|prefix|overloadable|operator_|opening
+, line:2,index:1 operator paired with 0 ) operator_|closing
+, line:2,index:2 operator , binary_right_associative|binary_left_associative|prefix|postfix|operator_|comma
+, line:3,index:3 operator paired with 4 { prefix|overloadable|operator_|opening
+, line:3,index:4 operator paired with 3 } operator_|closing
+, line:3,index:5 operator , binary_right_associative|binary_left_associative|prefix|postfix|operator_|comma
+, line:4,index:6 operator paired with 7 [ binary_left_associative|prefix|overloadable|operator_|opening
+, line:4,index:7 operator paired with 6 ] operator_|closing
+, line:4,index:8 operator , binary_right_associative|binary_left_associative|prefix|postfix|operator_|comma
+, line:4,index:9 operator ; operator_
+, line:5,index:10 identifier a identifier
+, line:5,index:11 operator paired with 12 ( binary_left_associative|prefix|overloadable|operator_|opening
+, line:5,index:12 operator paired with 11 ) operator_|closing
+, line:5,index:13 operator , binary_right_associative|binary_left_associative|prefix|postfix|operator_|comma
+, line:6,index:14 identifier a identifier
+, line:6,index:15 operator paired with 16 [ binary_left_associative|prefix|overloadable|operator_|opening
+, line:6,index:16 operator paired with 15 ] operator_|closing
+, line:6,index:17 operator , binary_right_associative|binary_left_associative|prefix|postfix|operator_|comma
+, line:6,index:18 operator ; operator_
+, line:8,index:19 operator paired with 21 ( binary_left_associative|prefix|overloadable|operator_|opening
+, line:8,index:20 identifier b identifier
+, line:8,index:21 operator paired with 19 ) operator_|closing
+, line:8,index:22 operator , binary_right_associative|binary_left_associative|prefix|postfix|operator_|comma
+, line:9,index:23 operator paired with 25 { prefix|overloadable|operator_|opening
+, line:9,index:24 identifier b identifier
+, line:9,index:25 operator paired with 23 } operator_|closing
+, line:9,index:26 operator , binary_right_associative|binary_left_associative|prefix|postfix|operator_|comma
+, line:10,index:27 operator paired with 29 [ binary_left_associative|prefix|overloadable|operator_|opening
+, line:10,index:28 identifier b identifier
+, line:10,index:29 operator paired with 27 ] operator_|closing
+, line:10,index:30 operator , binary_right_associative|binary_left_associative|prefix|postfix|operator_|comma
+, line:10,index:31 operator ; operator_
+, line:11,index:32 identifier a identifier
+, line:11,index:33 operator paired with 35 ( binary_left_associative|prefix|overloadable|operator_|opening
+, line:11,index:34 identifier b identifier
+, line:11,index:35 operator paired with 33 ) operator_|closing
+, line:11,index:36 operator , binary_right_associative|binary_left_associative|prefix|postfix|operator_|comma
+, line:12,index:37 identifier a identifier
+, line:12,index:38 operator paired with 40 [ binary_left_associative|prefix|overloadable|operator_|opening
+, line:12,index:39 identifier b identifier
+, line:12,index:40 operator paired with 38 ] operator_|closing
+, line:12,index:41 operator , binary_right_associative|binary_left_associative|prefix|postfix|operator_|comma
+, line:12,index:42 operator ; operator_
+, line:14,index:43 operator paired with 46 ( binary_left_associative|prefix|overloadable|operator_|opening
+, line:14,index:44 identifier b identifier
+, line:14,index:45 operator , binary_right_associative|binary_left_associative|prefix|postfix|operator_|comma
+, line:14,index:46 operator paired with 43 ) operator_|closing
+, line:14,index:47 operator , binary_right_associative|binary_left_associative|prefix|postfix|operator_|comma
+, line:15,index:48 operator paired with 51 { prefix|overloadable|operator_|opening
+, line:15,index:49 identifier b identifier
+, line:15,index:50 operator , binary_right_associative|binary_left_associative|prefix|postfix|operator_|comma
+, line:15,index:51 operator paired with 48 } operator_|closing
+, line:15,index:52 operator , binary_right_associative|binary_left_associative|prefix|postfix|operator_|comma
+, line:16,index:53 operator paired with 56 [ binary_left_associative|prefix|overloadable|operator_|opening
+, line:16,index:54 identifier b identifier
+, line:16,index:55 operator , binary_right_associative|binary_left_associative|prefix|postfix|operator_|comma
+, line:16,index:56 operator paired with 53 ] operator_|closing
+, line:16,index:57 operator , binary_right_associative|binary_left_associative|prefix|postfix|operator_|comma
+, line:16,index:58 operator ; operator_
+, line:18,index:59 identifier a identifier
+, line:18,index:60 operator paired with 63 ( binary_left_associative|prefix|overloadable|operator_|opening
+, line:18,index:61 identifier b identifier
+, line:18,index:62 operator , binary_right_associative|binary_left_associative|prefix|postfix|operator_|comma
+, line:18,index:63 operator paired with 60 ) operator_|closing
+, line:18,index:64 operator , binary_right_associative|binary_left_associative|prefix|postfix|operator_|comma
+, line:19,index:65 identifier a identifier
+, line:19,index:66 operator paired with 69 [ binary_left_associative|prefix|overloadable|operator_|opening
+, line:19,index:67 identifier b identifier
+, line:19,index:68 operator , binary_right_associative|binary_left_associative|prefix|postfix|operator_|comma
+, line:19,index:69 operator paired with 66 ] operator_|closing
+, line:19,index:70 operator , binary_right_associative|binary_left_associative|prefix|postfix|operator_|comma
+, line:19,index:71 operator ; operator_
+, line:22,index:72 operator paired with 76 ( binary_left_associative|prefix|overloadable|operator_|opening
+, line:22,index:73 identifier b identifier
+, line:22,index:74 operator , binary_right_associative|binary_left_associative|prefix|postfix|operator_|comma
+, line:22,index:75 identifier c identifier
+, line:22,index:76 operator paired with 72 ) operator_|closing
+, line:22,index:77 operator , binary_right_associative|binary_left_associative|prefix|postfix|operator_|comma
+, line:23,index:78 operator paired with 82 { prefix|overloadable|operator_|opening
+, line:23,index:79 identifier b identifier
+, line:23,index:80 operator , binary_right_associative|binary_left_associative|prefix|postfix|operator_|comma
+, line:23,index:81 identifier c identifier
+, line:23,index:82 operator paired with 78 } operator_|closing
+, line:23,index:83 operator , binary_right_associative|binary_left_associative|prefix|postfix|operator_|comma
+, line:24,index:84 operator paired with 88 [ binary_left_associative|prefix|overloadable|operator_|opening
+, line:24,index:85 identifier b identifier
+, line:24,index:86 operator , binary_right_associative|binary_left_associative|prefix|postfix|operator_|comma
+, line:24,index:87 identifier c identifier
+, line:24,index:88 operator paired with 84 ] operator_|closing
+, line:24,index:89 operator , binary_right_associative|binary_left_associative|prefix|postfix|operator_|comma
+, line:24,index:90 operator ; operator_
+, line:26,index:91 identifier a identifier
+, line:26,index:92 operator paired with 96 ( binary_left_associative|prefix|overloadable|operator_|opening
+, line:26,index:93 identifier b identifier
+, line:26,index:94 operator , binary_right_associative|binary_left_associative|prefix|postfix|operator_|comma
+, line:26,index:95 identifier c identifier
+, line:26,index:96 operator paired with 92 ) operator_|closing
+, line:26,index:97 operator , binary_right_associative|binary_left_associative|prefix|postfix|operator_|comma
+, line:27,index:98 identifier a identifier
+, line:27,index:99 operator paired with 103 [ binary_left_associative|prefix|overloadable|operator_|opening
+, line:27,index:100 identifier b identifier
+, line:27,index:101 operator , binary_right_associative|binary_left_associative|prefix|postfix|operator_|comma
+, line:27,index:102 identifier c identifier
+, line:27,index:103 operator paired with 99 ] operator_|closing
+, line:27,index:104 operator , binary_right_associative|binary_left_associative|prefix|postfix|operator_|comma
+, line:27,index:105 operator ; operator_
+, line:29,index:106 operator paired with 111 ( binary_left_associative|prefix|overloadable|operator_|opening
+, line:29,index:107 identifier b identifier
+, line:29,index:108 operator , binary_right_associative|binary_left_associative|prefix|postfix|operator_|comma
+, line:29,index:109 identifier c identifier
+, line:29,index:110 operator , binary_right_associative|binary_left_associative|prefix|postfix|operator_|comma
+, line:29,index:111 operator paired with 106 ) operator_|closing
+, line:29,index:112 operator , binary_right_associative|binary_left_associative|prefix|postfix|operator_|comma
+, line:30,index:113 operator paired with 118 { prefix|overloadable|operator_|opening
+, line:30,index:114 identifier b identifier
+, line:30,index:115 operator , binary_right_associative|binary_left_associative|prefix|postfix|operator_|comma
+, line:30,index:116 identifier c identifier
+, line:30,index:117 operator , binary_right_associative|binary_left_associative|prefix|postfix|operator_|comma
+, line:30,index:118 operator paired with 113 } operator_|closing
+, line:30,index:119 operator , binary_right_associative|binary_left_associative|prefix|postfix|operator_|comma
+, line:31,index:120 operator paired with 125 [ binary_left_associative|prefix|overloadable|operator_|opening
+, line:31,index:121 identifier b identifier
+, line:31,index:122 operator , binary_right_associative|binary_left_associative|prefix|postfix|operator_|comma
+, line:31,index:123 identifier c identifier
+, line:31,index:124 operator , binary_right_associative|binary_left_associative|prefix|postfix|operator_|comma
+, line:31,index:125 operator paired with 120 ] operator_|closing
+, line:31,index:126 operator , binary_right_associative|binary_left_associative|prefix|postfix|operator_|comma
+, line:31,index:127 operator ; operator_
+, line:33,index:128 identifier a identifier
+, line:33,index:129 operator paired with 134 ( binary_left_associative|prefix|overloadable|operator_|opening
+, line:33,index:130 identifier b identifier
+, line:33,index:131 operator , binary_right_associative|binary_left_associative|prefix|postfix|operator_|comma
+, line:33,index:132 identifier c identifier
+, line:33,index:133 operator , binary_right_associative|binary_left_associative|prefix|postfix|operator_|comma
+, line:33,index:134 operator paired with 129 ) operator_|closing
+, line:33,index:135 operator , binary_right_associative|binary_left_associative|prefix|postfix|operator_|comma
+, line:34,index:136 identifier a identifier
+, line:34,index:137 operator paired with 142 [ binary_left_associative|prefix|overloadable|operator_|opening
+, line:34,index:138 identifier b identifier
+, line:34,index:139 operator , binary_right_associative|binary_left_associative|prefix|postfix|operator_|comma
+, line:34,index:140 identifier c identifier
+, line:34,index:141 operator , binary_right_associative|binary_left_associative|prefix|postfix|operator_|comma
+, line:34,index:142 operator paired with 137 ] operator_|closing
+, line:34,index:143 operator , binary_right_associative|binary_left_associative|prefix|postfix|operator_|comma
+, line:34,index:144 operator ; operator_
+, line:38,index:145 operator paired with 146 ( binary_left_associative|prefix|overloadable|operator_|opening
+, line:38,index:146 operator paired with 145 ) operator_|closing
+, line:38,index:147 operator , binary_right_associative|binary_left_associative|prefix|postfix|operator_|comma
+, line:39,index:148 operator paired with 149 { prefix|overloadable|operator_|opening
+, line:39,index:149 operator paired with 148 } operator_|closing
+, line:39,index:150 operator , binary_right_associative|binary_left_associative|prefix|postfix|operator_|comma
+, line:40,index:151 operator paired with 152 [ binary_left_associative|prefix|overloadable|operator_|opening
+, line:40,index:152 operator paired with 151 ] operator_|closing
+, line:40,index:153 operator , binary_right_associative|binary_left_associative|prefix|postfix|operator_|comma
+, line:40,index:154 operator ; operator_
+, line:41,index:155 litteral "" literal
+, line:41,index:156 operator paired with 157 ( binary_left_associative|prefix|overloadable|operator_|opening
+, line:41,index:157 operator paired with 156 ) operator_|closing
+, line:41,index:158 operator , binary_right_associative|binary_left_associative|prefix|postfix|operator_|comma
+, line:42,index:159 litteral "" literal
+, line:42,index:160 operator paired with 161 [ binary_left_associative|prefix|overloadable|operator_|opening
+, line:42,index:161 operator paired with 160 ] operator_|closing
+, line:42,index:162 operator , binary_right_associative|binary_left_associative|prefix|postfix|operator_|comma
+, line:42,index:163 operator ; operator_
+, line:44,index:164 operator paired with 166 ( binary_left_associative|prefix|overloadable|operator_|opening
+, line:44,index:165 numeral 80 literal
+, line:44,index:166 operator paired with 164 ) operator_|closing
+, line:44,index:167 operator , binary_right_associative|binary_left_associative|prefix|postfix|operator_|comma
+, line:45,index:168 operator paired with 170 { prefix|overloadable|operator_|opening
+, line:45,index:169 numeral 80 literal
+, line:45,index:170 operator paired with 168 } operator_|closing
+, line:45,index:171 operator , binary_right_associative|binary_left_associative|prefix|postfix|operator_|comma
+, line:46,index:172 operator paired with 174 [ binary_left_associative|prefix|overloadable|operator_|opening
+, line:46,index:173 numeral 80 literal
+, line:46,index:174 operator paired with 172 ] operator_|closing
+, line:46,index:175 operator , binary_right_associative|binary_left_associative|prefix|postfix|operator_|comma
+, line:46,index:176 operator ; operator_
+, line:47,index:177 litteral "" literal
+, line:47,index:178 operator paired with 180 ( binary_left_associative|prefix|overloadable|operator_|opening
+, line:47,index:179 numeral 80 literal
+, line:47,index:180 operator paired with 178 ) operator_|closing
+, line:47,index:181 operator , binary_right_associative|binary_left_associative|prefix|postfix|operator_|comma
+, line:48,index:182 litteral "" literal
+, line:48,index:183 operator paired with 185 [ binary_left_associative|prefix|overloadable|operator_|opening
+, line:48,index:184 numeral 80 literal
+, line:48,index:185 operator paired with 183 ] operator_|closing
+, line:48,index:186 operator , binary_right_associative|binary_left_associative|prefix|postfix|operator_|comma
+, line:48,index:187 operator ; operator_
+, line:50,index:188 operator paired with 191 ( binary_left_associative|prefix|overloadable|operator_|opening
+, line:50,index:189 numeral 80 literal
+, line:50,index:190 operator , binary_right_associative|binary_left_associative|prefix|postfix|operator_|comma
+, line:50,index:191 operator paired with 188 ) operator_|closing
+, line:50,index:192 operator , binary_right_associative|binary_left_associative|prefix|postfix|operator_|comma
+, line:51,index:193 operator paired with 196 [ binary_left_associative|prefix|overloadable|operator_|opening
+, line:51,index:194 numeral 80 literal
+, line:51,index:195 operator , binary_right_associative|binary_left_associative|prefix|postfix|operator_|comma
+, line:51,index:196 operator paired with 193 ] operator_|closing
+, line:51,index:197 operator , binary_right_associative|binary_left_associative|prefix|postfix|operator_|comma
+, line:51,index:198 operator ; operator_
+, line:53,index:199 litteral "" literal
+, line:53,index:200 operator paired with 203 ( binary_left_associative|prefix|overloadable|operator_|opening
+, line:53,index:201 numeral 80 literal
+, line:53,index:202 operator , binary_right_associative|binary_left_associative|prefix|postfix|operator_|comma
+, line:53,index:203 operator paired with 200 ) operator_|closing
+, line:53,index:204 operator , binary_right_associative|binary_left_associative|prefix|postfix|operator_|comma
+, line:54,index:205 litteral "" literal
+, line:54,index:206 operator paired with 209 [ binary_left_associative|prefix|overloadable|operator_|opening
+, line:54,index:207 numeral 80 literal
+, line:54,index:208 operator , binary_right_associative|binary_left_associative|prefix|postfix|operator_|comma
+, line:54,index:209 operator paired with 206 ] operator_|closing
+, line:54,index:210 operator , binary_right_associative|binary_left_associative|prefix|postfix|operator_|comma
+, line:54,index:211 operator ; operator_
+, line:57,index:212 operator paired with 217 ( binary_left_associative|prefix|overloadable|operator_|opening
+, line:57,index:213 numeral 80 literal
+, line:57,index:214 operator , binary_right_associative|binary_left_associative|prefix|postfix|operator_|comma
+, line:57,index:215 operator + binary_left_associative|prefix|overloadable|operator_|additive|low_prefix|low_postfix|non_assignment
+, line:57,index:216 litteral " " literal
+, line:57,index:217 operator paired with 212 ) operator_|closing
+, line:57,index:218 operator , binary_right_associative|binary_left_associative|prefix|postfix|operator_|comma
+, line:58,index:219 operator paired with 224 [ binary_left_associative|prefix|overloadable|operator_|opening
+, line:58,index:220 numeral 80 literal
+, line:58,index:221 operator , binary_right_associative|binary_left_associative|prefix|postfix|operator_|comma
+, line:58,index:222 operator + binary_left_associative|prefix|overloadable|operator_|additive|low_prefix|low_postfix|non_assignment
+, line:58,index:223 litteral " " literal
+, line:58,index:224 operator paired with 219 ] operator_|closing
+, line:58,index:225 operator , binary_right_associative|binary_left_associative|prefix|postfix|operator_|comma
+, line:58,index:226 operator ; operator_
+, line:60,index:227 litteral "" literal
+, line:60,index:228 operator paired with 233 ( binary_left_associative|prefix|overloadable|operator_|opening
+, line:60,index:229 numeral 80 literal
+, line:60,index:230 operator , binary_right_associative|binary_left_associative|prefix|postfix|operator_|comma
+, line:60,index:231 operator + binary_left_associative|prefix|overloadable|operator_|additive|low_prefix|low_postfix|non_assignment
+, line:60,index:232 litteral " " literal
+, line:60,index:233 operator paired with 228 ) operator_|closing
+, line:60,index:234 operator , binary_right_associative|binary_left_associative|prefix|postfix|operator_|comma
+, line:61,index:235 litteral "" literal
+, line:61,index:236 operator paired with 241 [ binary_left_associative|prefix|overloadable|operator_|opening
+, line:61,index:237 numeral 80 literal
+, line:61,index:238 operator , binary_right_associative|binary_left_associative|prefix|postfix|operator_|comma
+, line:61,index:239 operator + binary_left_associative|prefix|overloadable|operator_|additive|low_prefix|low_postfix|non_assignment
+, line:61,index:240 litteral " " literal
+, line:61,index:241 operator paired with 236 ] operator_|closing
+, line:61,index:242 operator , binary_right_associative|binary_left_associative|prefix|postfix|operator_|comma
+, line:61,index:243 operator ; operator_
+, line:63,index:244 operator paired with 250 ( binary_left_associative|prefix|overloadable|operator_|opening
+, line:63,index:245 numeral 80 literal
+, line:63,index:246 operator , binary_right_associative|binary_left_associative|prefix|postfix|operator_|comma
+, line:63,index:247 operator + binary_left_associative|prefix|overloadable|operator_|additive|low_prefix|low_postfix|non_assignment
+, line:63,index:248 litteral " " literal
+, line:63,index:249 operator , binary_right_associative|binary_left_associative|prefix|postfix|operator_|comma
+, line:63,index:250 operator paired with 244 ) operator_|closing
+, line:63,index:251 operator , binary_right_associative|binary_left_associative|prefix|postfix|operator_|comma
+, line:64,index:252 operator paired with 258 [ binary_left_associative|prefix|overloadable|operator_|opening
+, line:64,index:253 numeral 80 literal
+, line:64,index:254 operator , binary_right_associative|binary_left_associative|prefix|postfix|operator_|comma
+, line:64,index:255 operator + binary_left_associative|prefix|overloadable|operator_|additive|low_prefix|low_postfix|non_assignment
+, line:64,index:256 litteral " " literal
+, line:64,index:257 operator , binary_right_associative|binary_left_associative|prefix|postfix|operator_|comma
+, line:64,index:258 operator paired with 252 ] operator_|closing
+, line:64,index:259 operator , binary_right_associative|binary_left_associative|prefix|postfix|operator_|comma
+, line:64,index:260 operator ; operator_
+, line:66,index:261 litteral "" literal
+, line:66,index:262 operator paired with 268 ( binary_left_associative|prefix|overloadable|operator_|opening
+, line:66,index:263 numeral 80 literal
+, line:66,index:264 operator , binary_right_associative|binary_left_associative|prefix|postfix|operator_|comma
+, line:66,index:265 operator + binary_left_associative|prefix|overloadable|operator_|additive|low_prefix|low_postfix|non_assignment
+, line:66,index:266 litteral " " literal
+, line:66,index:267 operator , binary_right_associative|binary_left_associative|prefix|postfix|operator_|comma
+, line:66,index:268 operator paired with 262 ) operator_|closing
+, line:66,index:269 operator , binary_right_associative|binary_left_associative|prefix|postfix|operator_|comma
+, line:67,index:270 litteral "" literal
+, line:67,index:271 operator paired with 277 [ binary_left_associative|prefix|overloadable|operator_|opening
+, line:67,index:272 numeral 80 literal
+, line:67,index:273 operator , binary_right_associative|binary_left_associative|prefix|postfix|operator_|comma
+, line:67,index:274 operator + binary_left_associative|prefix|overloadable|operator_|additive|low_prefix|low_postfix|non_assignment
+, line:67,index:275 litteral " " literal
+, line:67,index:276 operator , binary_right_associative|binary_left_associative|prefix|postfix|operator_|comma
+, line:67,index:277 operator paired with 271 ] operator_|closing
+, line:67,index:278 operator , binary_right_associative|binary_left_associative|prefix|postfix|operator_|comma
+, line:68,index:279 operator , binary_right_associative|binary_left_associative|prefix|postfix|operator_|comma
+, line:68,index:280 operator ; operator_
+, line:68,index:281 eof reserved
+]
+
+
+

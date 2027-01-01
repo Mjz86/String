@@ -1,0 +1,28 @@
+none:
+line:1,index:1 operator ; operator_:
+|line:1,index:0 litteral "" literal
+line:2,index:3 operator ; operator_:
+|line:2,index:2 litteral "abc" literal
+line:3,index:5 operator ; operator_:
+|line:3,index:4 litteral "abc" literal
+line:4,index:7 operator ; operator_:
+|line:4,index:6 litteral "abc" literal
+line:5,index:9 operator ; operator_:
+|line:5,index:8 litteral "ሀ" literal
+line:6,index:11 operator ; operator_:
+|line:6,index:10 litteral "ሰ0" literal
+line:7,index:13 operator ; operator_:
+|line:7,index:12 litteral "𒍅" literal
+line:8,index:15 operator ; operator_:
+|line:8,index:14 litteral "" literal
+line:10,index:17 operator ; operator_:
+|line:10,index:16 litteral "𑀀" literal
+line:12,index:19 operator ; operator_:
+|line:12,index:18 litteral "￿" literal
+line:13,index:21 operator ; operator_:
+|line:13,index:20 litteral "D800" literal
+line:14,index:23 operator ; operator_:
+|line:14,index:22 litteral "DFFF" literal
+
+
+

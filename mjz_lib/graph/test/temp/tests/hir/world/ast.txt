@@ -1,0 +1,8 @@
+none:
+line:1,index:4 operator ; operator_:
+|line:1,index:1 operator paired with 3 ( binary_left_associative|overloadable|operator_|opening:
+||line:1,index:0 identifier print identifier
+||line:1,index:2 litteral "hi" literal
+
+
+

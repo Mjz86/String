@@ -1,0 +1,12 @@
+[line:1,index:0 operator ( binary_left_associative|prefix|overloadable|operator_|opening
+, line:1,index:1 operator ; operator_
+, line:1,index:2 operator ) operator_|closing
+, line:1,index:3 space/nothing " " 
+, line:1,index:4 identifier o identifier
+, line:1,index:5 identifier o identifier
+, line:1,index:6 operator ; operator_
+, line:1,index:7 eof reserved
+]
+
+
+

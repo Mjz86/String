@@ -1,0 +1,125 @@
+[line:1,index:0 keyword fn keyword|exprstmt
+, line:1,index:1 space/nothing " " 
+, line:1,index:2 identifier adjacency identifier
+, line:1,index:3 operator ( binary_left_associative|prefix|overloadable|operator_|opening
+, line:1,index:4 operator ) operator_|closing
+, line:1,index:5 space/nothing " " 
+, line:1,index:6 operator { prefix|overloadable|operator_|opening
+, line:1,index:7 space/nothing "" 
+, 2 lines from:1,index:8 space/nothing "
+" 
+, line:2,index:9 space/nothing "" 
+, 2 lines from:2,index:10 space/nothing "
+" 
+, line:3,index:11 space/nothing "    " 
+, line:3,index:12 keyword let keyword|exprstmt
+, line:3,index:13 space/nothing " " 
+, line:3,index:14 identifier a identifier
+, line:3,index:15 space/nothing " " 
+, line:3,index:16 operator = binary_right_associative|overloadable|operator_|assignment
+, line:3,index:17 space/nothing " " 
+, line:3,index:18 identifier foo identifier
+, line:3,index:19 space/nothing " " 
+, line:3,index:20 operator . binary_left_associative|prefix|postfix|operator_|high_prefix|high_postfix|access
+, line:3,index:21 identifier bar identifier
+, line:3,index:22 operator ; operator_
+, line:3,index:23 space/nothing "" 
+, 2 lines from:3,index:24 space/nothing "
+" 
+, line:4,index:25 space/nothing "" 
+, 2 lines from:4,index:26 space/nothing "
+" 
+, line:5,index:27 space/nothing "    " 
+, line:5,index:28 keyword let keyword|exprstmt
+, line:5,index:29 space/nothing " " 
+, line:5,index:30 identifier b identifier
+, line:5,index:31 space/nothing " " 
+, line:5,index:32 operator = binary_right_associative|overloadable|operator_|assignment
+, line:5,index:33 space/nothing " " 
+, line:5,index:34 numeral 1 literal
+, line:5,index:35 space/nothing " " 
+, line:5,index:36 numeral 2 literal
+, line:5,index:37 numeral 2 literal
+, line:5,index:38 space/nothing " " 
+, line:5,index:39 numeral 3 literal
+, line:5,index:40 numeral 3 literal
+, line:5,index:41 operator ; operator_
+, line:5,index:42 space/nothing "" 
+, 2 lines from:5,index:43 space/nothing "
+" 
+, line:6,index:44 space/nothing "" 
+, 2 lines from:6,index:45 space/nothing "
+" 
+, line:7,index:46 space/nothing "    " 
+, line:7,index:47 keyword let keyword|exprstmt
+, line:7,index:48 space/nothing " " 
+, line:7,index:49 identifier c identifier
+, line:7,index:50 space/nothing " " 
+, line:7,index:51 operator = binary_right_associative|overloadable|operator_|assignment
+, line:7,index:52 space/nothing " " 
+, line:7,index:53 identifier x identifier
+, line:7,index:54 operator ( binary_left_associative|prefix|overloadable|operator_|opening
+, line:7,index:55 identifier y identifier
+, line:7,index:56 operator ) operator_|closing
+, line:7,index:57 operator . binary_left_associative|prefix|postfix|operator_|high_prefix|high_postfix|access
+, line:7,index:58 identifier z identifier
+, line:7,index:59 operator ; operator_
+, line:7,index:60 space/nothing "" 
+, 2 lines from:7,index:61 space/nothing "
+" 
+, line:8,index:62 space/nothing "" 
+, 2 lines from:8,index:63 space/nothing "
+" 
+, line:9,index:64 space/nothing "    " 
+, line:9,index:65 keyword let keyword|exprstmt
+, line:9,index:66 space/nothing " " 
+, line:9,index:67 identifier d identifier
+, line:9,index:68 space/nothing " " 
+, line:9,index:69 operator = binary_right_associative|overloadable|operator_|assignment
+, line:9,index:70 space/nothing " " 
+, line:9,index:71 operator [ binary_left_associative|prefix|overloadable|operator_|opening
+, line:9,index:72 numeral 1 literal
+, line:9,index:73 operator , binary_right_associative|binary_left_associative|prefix|postfix|operator_|comma
+, line:9,index:74 numeral 2 literal
+, line:9,index:75 operator ] operator_|closing
+, line:9,index:76 operator [ binary_left_associative|prefix|overloadable|operator_|opening
+, line:9,index:77 numeral 3 literal
+, line:9,index:78 operator , binary_right_associative|binary_left_associative|prefix|postfix|operator_|comma
+, line:9,index:79 numeral 4 literal
+, line:9,index:80 operator ] operator_|closing
+, line:9,index:81 operator ; operator_
+, line:9,index:82 space/nothing "" 
+, 2 lines from:9,index:83 space/nothing "
+" 
+, line:10,index:84 space/nothing "" 
+, 2 lines from:10,index:85 space/nothing "
+" 
+, line:11,index:86 space/nothing "    " 
+, line:11,index:87 keyword let keyword|exprstmt
+, line:11,index:88 space/nothing " " 
+, line:11,index:89 identifier e identifier
+, line:11,index:90 space/nothing " " 
+, line:11,index:91 operator = binary_right_associative|overloadable|operator_|assignment
+, line:11,index:92 space/nothing " " 
+, line:11,index:93 identifier foo identifier
+, line:11,index:94 operator ( binary_left_associative|prefix|overloadable|operator_|opening
+, line:11,index:95 operator ) operator_|closing
+, line:11,index:96 operator ( binary_left_associative|prefix|overloadable|operator_|opening
+, line:11,index:97 identifier bar identifier
+, line:11,index:98 operator ) operator_|closing
+, line:11,index:99 operator . binary_left_associative|prefix|postfix|operator_|high_prefix|high_postfix|access
+, line:11,index:100 identifier baz identifier
+, line:11,index:101 operator ; operator_
+, line:11,index:102 space/nothing "" 
+, 2 lines from:11,index:103 space/nothing "
+" 
+, line:12,index:104 space/nothing "" 
+, 2 lines from:12,index:105 space/nothing "
+" 
+, line:13,index:106 operator } operator_|closing
+, line:13,index:107 eof reserved
+, line:13,index:108 eof reserved
+]
+
+
+
