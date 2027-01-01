@@ -119,10 +119,10 @@ MJZ_CX_FN void calculate_dominators_from_entry_and_ranges(
       double_duty_buffer_with_non_overlaping_sub_lifetimes.subspan(
           total_node_count * 2, total_node_count);
   for (uintlen_t i = 0; i < total_node_count; i++) {
-    const uintlen_t time = semi_dominator_discovery_ordinal[i];
-    if (~time)
-      inverse_depth_first_ordinal[time] = i;
+    uintlen_t time = semi_dominator_discovery_ordinal[i];
+    inverse_depth_first_ordinal[~time ? time : uintlen_t()] = i;
   }
+  inverse_depth_first_ordinal[0] = entry_node;
   for (uintlen_t i = 0; i < total_node_count; i++) {
     disjoint_set_union_label_path[i] = disjoint_set_union_parent[i] = i;
   }
