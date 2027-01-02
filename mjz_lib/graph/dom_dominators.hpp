@@ -199,41 +199,16 @@ MJZ_CX_FN void calculate_dominators_from_entry_and_ranges(
   }
 
   immediate_dominators[entry_node] = entry_node;
-  auto pre_fetch_fn_impl = [&](uintlen_t i, intlen_t phase) noexcept {
-    if constexpr (!mjz_do_prefetch_v)
-      return;
-    if (--phase < 0)
-      return;
-    uintlen_t current_ordered_node =
-        mjz_prefetch(inverse_depth_first_ordinal[i]);
-    if (--phase < 0)
-      return;
-    uintlen_t cur_idom =
-        mjz_prefetch(immediate_dominators[current_ordered_node]);
-    uintlen_t cur_sidom =
-        mjz_prefetch(semi_dominator_discovery_ordinal[current_ordered_node]);
-    if (--phase < 0)
-      return;
-    mjz_prefetch(inverse_depth_first_ordinal[cur_sidom]);
-    mjz_prefetch(immediate_dominators[cur_idom]);
-  };
-
-  constexpr uintlen_t ahead_v = 8;
-  for (uintlen_t i = 1; i < std::min(timer, ahead_v); i++) {
-    pre_fetch_fn_impl(i, ahead_v);
-  }
-  for (uintlen_t i = 1; i < std::min(timer, ahead_v); i++) {
-    for (uintlen_t phase = 3, j = i + ahead_v; j < timer && 0 < phase;
-         j++, phase--) {
-      pre_fetch_fn_impl(j, intlen_t(phase));
-    }
+  
+  for (uintlen_t i = 1; i < timer; i++) {
     uintlen_t current_ordered_node = inverse_depth_first_ordinal[i];
-    uintlen_t &cur_idom = immediate_dominators[current_ordered_node];
-    cur_idom =
-        cur_idom != inverse_depth_first_ordinal
-                        [semi_dominator_discovery_ordinal[current_ordered_node]]
-            ? immediate_dominators[cur_idom]
-            : cur_idom;
+
+    immediate_dominators[current_ordered_node] =
+        immediate_dominators[current_ordered_node] !=
+                inverse_depth_first_ordinal
+                    [semi_dominator_discovery_ordinal[current_ordered_node]]
+            ? immediate_dominators[immediate_dominators[current_ordered_node]]
+            : immediate_dominators[current_ordered_node];
   }
   ret_append_intact_sz += total_node_count;
   const bool please_dont_emit_realloc = ret_append_intact_sz <= ret.size();
